@@ -48,10 +48,10 @@ try {
   page.on('response', (r) => {
     if (r.status() >= 400) failures.push(r.url() + ' ' + r.status())
   })
-  async function open(path) {
-    const response = await page.goto(new URL(path, site).href)
-    assert.equal(response.status(), 200, path)
-    await page.evaluate(async () => {
+  // Navigation can finish before lazy thumbnails start. Decode them before
+  // navigating again so a canceled transfer cannot mask a missing asset.
+  async function checkAssets(path, scope = page) {
+    await scope.evaluate(async () => {
       await document.fonts.ready
       await Promise.all(
         [...document.images].map((img) => {
@@ -61,6 +61,11 @@ try {
       )
     })
     assert.deepEqual(failures, [], path)
+  }
+  async function open(path) {
+    const response = await page.goto(new URL(path, site).href)
+    assert.equal(response.status(), 200, path)
+    await checkAssets(path)
   }
   await open('')
   await page.waitForSelector('#campScene[data-ready]')
@@ -79,10 +84,13 @@ try {
   await page.waitForURL('**/gallery/index.html#?component=scene')
   await page.waitForSelector('.entry')
   assert.equal(await page.locator('.entry').count(), 3)
+  await checkAssets('scene thumbnails')
   await open('gallery/')
   assert.equal(await page.locator('.entry').count(), demos.length)
   await page.click('.entry:first-child .preview')
   const demo = page.frameLocator('#demo')
+  await demo.locator('#school[data-ready]').waitFor()
+  await checkAssets('school preview', demo.locator('body'))
   await demo.locator('[data-room="1"]').click()
   assert.ok(await demo.locator('#room').isVisible())
   await page.click('#widths button:nth-child(2)')
