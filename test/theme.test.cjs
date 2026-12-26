@@ -82,6 +82,7 @@ test('archive contains all entry points, fonts and notices', () => {
     'fonts/pixelify-sans-OFL.txt',
     'dist/Tailwind-LICENSE.txt',
     'showcase/index.html',
+    'showcase/star.svg',
     'showcase/components.js',
     'gallery/index.html',
     'gallery/gallery.css',

@@ -237,7 +237,7 @@
     for (const b of $('componentMenu').children)
       b.setAttribute('aria-pressed', String(b.dataset.component === key))
     $('componentName').textContent = entry.title
-    $('demoLink').href = '../gallery/index.html#?component=' + key
+    $('demoLink').href = document.querySelector('.gallery-link').href + '#?component=' + key
     $('componentTip').textContent = entry.tip
     $('moduleName').textContent = 'playroom-theme/' + (entry.module || key) + '.css'
     $('variantField').hidden = !entry.variants

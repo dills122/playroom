@@ -36,9 +36,10 @@
     "gallery/gallery.js"
   ],
   "scripts": {
-    "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs",
+    "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs && node scripts/build-home.cjs",
     "test": "node --test test/*.test.cjs",
     "test:browser": "node test/browser.mjs",
+    "test:pages": "node test/pages.mjs",
     "measure:css": "node scripts/measure-css.cjs",
     "measure": "node scripts/measure-css.cjs",
     "gallery:previews": "node scripts/gallery-previews.cjs"
@@ -55,6 +56,7 @@
     "tailwindcss": "4.3.3"
   },
   "license": "UNLICENSED",
+  "homepage": "https://dills122.github.io/playroom/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dills122/playroom.git"

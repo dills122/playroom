@@ -11,3 +11,4 @@ gallery/previews/*.webp linguist-generated=true
 dist/scene.css linguist-generated=true
 dist/reactions.css linguist-generated=true
 dist/playroom.js linguist-generated=true
+index.html linguist-generated=true

@@ -1,0 +1,121 @@
+// Run locally under the same project path as Pages, or against the live deployment.
+import { chromium } from 'playwright'
+import assert from 'node:assert/strict'
+import { createServer } from 'node:http'
+import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
+import { extname } from 'node:path'
+import demos from '../gallery/catalog.js'
+
+const live = process.argv.includes('--live')
+const site = new URL('https://dills122.github.io/playroom/')
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.webp': 'image/webp',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+}
+const server = createServer(async (req, res) => {
+  const path = new URL(req.url, 'http://127.0.0.1').pathname
+  if (!path.startsWith(site.pathname)) return res.writeHead(404).end()
+  const file = path.slice(site.pathname.length) + (path.endsWith('/') ? 'index.html' : '')
+  const type = types[extname(file)]
+  if (!type || !/^[a-zA-Z0-9_.\/-]+$/.test(file)) return res.writeHead(404).end()
+  try {
+    const data = await readFile(new URL('../' + file, import.meta.url))
+    res.writeHead(200, { 'content-type': type }).end(data)
+  } catch {
+    res.writeHead(404).end()
+  }
+})
+const browser = await chromium.launch()
+try {
+  if (!live) {
+    server.listen(0, '127.0.0.1')
+    await once(server, 'listening')
+    site.protocol = 'http:'
+    site.host = '127.0.0.1:' + server.address().port
+  }
+  const failures = []
+  const page = await browser.newPage({ viewport: { width: 1180, height: 760 }, reducedMotion: 'reduce' })
+  page.on('pageerror', (e) => failures.push(e.message))
+  page.on('requestfailed', (r) => failures.push(r.url() + ' ' + r.failure().errorText))
+  page.on('response', (r) => {
+    if (r.status() >= 400) failures.push(r.url() + ' ' + r.status())
+  })
+  async function open(path) {
+    const response = await page.goto(new URL(path, site).href)
+    assert.equal(response.status(), 200, path)
+    await page.evaluate(async () => {
+      await document.fonts.ready
+      await Promise.all(
+        [...document.images].map((img) => {
+          img.loading = 'eager'
+          return img.decode()
+        })
+      )
+    })
+    assert.deepEqual(failures, [], path)
+  }
+  await open('')
+  await page.waitForSelector('#campScene[data-ready]')
+  assert.equal(await page.locator('#componentMenu button').count(), 16)
+  assert.equal(
+    await page.locator('link[rel="canonical"]').getAttribute('href'),
+    'https://dills122.github.io/playroom/'
+  )
+  assert.equal(
+    await page.locator('.gallery-link').evaluate((el) => el.href),
+    new URL('gallery/index.html', site).href
+  )
+  await page.click('[data-preset="garden"]')
+  assert.equal(await page.getAttribute('body', 'data-playroom'), 'garden')
+  await page.click('#demoLink')
+  await page.waitForURL('**/gallery/index.html#?component=scene')
+  await page.waitForSelector('.entry')
+  assert.equal(await page.locator('.entry').count(), 3)
+  await open('gallery/')
+  assert.equal(await page.locator('.entry').count(), demos.length)
+  await page.click('.entry:first-child .preview')
+  const demo = page.frameLocator('#demo')
+  await demo.locator('[data-room="1"]').click()
+  assert.ok(await demo.locator('#room').isVisible())
+  await page.click('#widths button:nth-child(2)')
+  assert.equal(await demo.locator('body').evaluate(() => innerWidth), 375)
+  await page.click('#close')
+  console.log('Workshop, gallery, scene filters and interactive phone preview passed')
+  for (const path of [
+    'showcase/',
+    'examples/',
+    'docs/v0.4/',
+    'docs/research/kids-web-atlas/',
+    'docs/research/cd-rom-shelf/',
+    ...demos.map((d) => d.path),
+  ]) {
+    await open(path)
+    assert.ok(await page.title(), path)
+  }
+  await open('404.html')
+  assert.equal(
+    await page
+      .locator('main a')
+      .first()
+      .evaluate((el) => el.href),
+    site.href
+  )
+  assert.deepEqual(failures, [])
+  console.log(
+    'Checked both research guides, the comparison, all ' +
+      demos.length +
+      ' demos and the 404 page on ' +
+      site.href
+  )
+} finally {
+  await browser.close()
+  if (server.listening) server.close()
+}

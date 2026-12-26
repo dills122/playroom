@@ -3,8 +3,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Playroom · Tailwind theme workshop</title>
-  <meta name="description" content="Explore six Playroom palettes, independent theme settings and responsive layout recipes for Tailwind CSS 4.">
+  <title>Playroom · A playful design system for Tailwind CSS 4</title>
+  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 16 component examples, copy the CSS, or explore 27 working demo sites.">
+  <meta name="theme-color" content="#185398">
+  <link rel="icon" type="image/svg+xml" href="star.svg">
+  <link rel="canonical" href="https://dills122.github.io/playroom/">
+  <meta property="og:title" content="Playroom · A playful design system for Tailwind CSS 4">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="Mix a theme, try the components and see how they work in 27 interactive demos.">
+  <meta property="og:url" content="https://dills122.github.io/playroom/">
+  <meta property="og:image" content="https://dills122.github.io/playroom/docs/workshop.png">
+  <meta property="og:image:alt" content="The Playroom workshop with its smiling computer and live color controls">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../dist/playroom.css">
   <link rel="stylesheet" href="../dist/scene.css">
   <link rel="stylesheet" href="../dist/reactions.css">
@@ -28,9 +38,12 @@
 <div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
 <div class="py-7">
 <h1 class="pr-display">Playroom</h1>
-<p class="lead">A little theme kit for big, friendly interfaces.</p>
-<p class="tag">Painted colors, chunky type and buttons that feel like toys. Mix your own version and take the CSS with you.</p>
-<a class="pr-button gallery-link" href="../gallery/index.html">Browse all 27 demos ›</a>
+<p class="lead">A design system with the charm of a ’90s CD-ROM.</p>
+<p class="tag">Pick a palette, press a few buttons and copy the CSS. Start with plain HTML or bring it into Tailwind.</p>
+<div class="intro-links">
+  <a class="pr-button gallery-link" href="../gallery/index.html">Browse all 27 demos ›</a>
+  <a class="source-link" href="https://github.com/dills122/playroom">View on GitHub ↗</a>
+</div>
 </div>
 <svg class="mac" role="img" aria-label="A smiling desktop computer with a floppy disk and a corded mouse" viewBox="0 0 440 312" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -159,8 +172,9 @@
 </section>
 <section class="mt-10 pr-panel" id="setup">
 <h2 class="pr-heading">Use Playroom</h2>
-<p class="mt-3">From a Tailwind 4 project, install the unpacked local package. Adjust the path if it lives elsewhere.</p>
-<pre class="sample">npm install ../playroom</pre>
+<p class="mt-3">For a plain HTML example, <a class="snippet" href="../example.html">open Story Spinner</a>. To work locally, <a class="snippet" href="https://github.com/dills122/playroom/archive/refs/heads/main.zip">download the source ZIP</a> and extract it.</p>
+<p class="mt-3">For Tailwind CSS 4, install the extracted folder from your app. Adjust the path to match where you put it.</p>
+<pre class="sample">npm install ../playroom-main</pre>
 <p>Import the theme after Tailwind in your CSS entry point.</p>
 <pre class="sample">@import "tailwindcss";
 @import "playroom-theme";</pre>
@@ -169,6 +183,13 @@
 <p>For plain HTML, keep <code>dist/</code> beside <code>fonts/</code> and link <code>dist/playroom.css</code>. When using the bare Tailwind CLI, copy <code>fonts/</code> beside your build directory so the relative URLs resolve. The compiled stylesheet includes the utilities used here.</p>
 </section>
 </main>
+<footer class="wrap workshop-footer">
+  <strong>★ Playroom v0.4</strong>
+  <a href="../gallery/index.html">Demo gallery</a>
+  <a href="https://dills122.github.io/playroom/docs/research/kids-web-atlas/">Kids’ Web Atlas</a>
+  <a href="https://dills122.github.io/playroom/docs/research/cd-rom-shelf/">The CD-ROM Shelf</a>
+  <a href="https://github.com/dills122/playroom#readme">Documentation ↗</a>
+</footer>
 <div id="notice" role="status"></div>
 <dialog id="manual" aria-labelledby="copyTitle"><h2 class="pr-heading" id="copyTitle">Copy the code</h2><textarea aria-label="Code" readonly rows="8"></textarea><form method="dialog"><button class="pr-button">Close</button></form></dialog>
 </body></html>

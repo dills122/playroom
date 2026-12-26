@@ -2,43 +2,49 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Browse all 27 demos](gallery/index.html)** · [Theme workshop](showcase/index.html) · [Component sampler](showcase/index.html#components) · [Rebuild comparison](docs/v0.4/index.html)
+**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 27 demos](https://dills122.github.io/playroom/gallery/)** · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
-[![Playroom Demo Gallery with search, example previews and saved stars](docs/gallery.png)](gallery/index.html)
+[![Playroom workshop with its smiling computer and live theme controls](docs/workshop.png)](https://dills122.github.io/playroom/)
+
+## Quick start
+
+Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 27 demos and the two field guides run directly from disk.
+
+- [Plain HTML](#start-in-plain-html) uses the prebuilt styles and local fonts.
+- [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
+- [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
 ## New in v0.4.0 · Scenes & Reactions
 
-Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [16 workshop examples](showcase/index.html#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
+Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [16 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
 
-| [Maplewood Elementary](adventures/maplewood/index.html) | [Professor Puddle’s Discovery Lab](adventures/lab/index.html) | [Pocket Planet](adventures/planet/index.html) |
+| [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | [Professor Puddle’s Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) |
 | --- | --- | --- |
 | ![School cutaway and four signposts](docs/v0.4/maplewood.webp) | ![A newt and the water tank](docs/v0.4/lab.webp) | ![Wishflower Isle and the charm bag](docs/v0.4/planet.webp) |
 | Visit four rooms and solve puzzles. | Test three objects in water and near a magnet. | Solve symbol patterns to wake the wish flower. |
 
-[Compare the six rebuilt sites on desktop and phone](docs/v0.4/index.html). Each uses less custom CSS and JavaScript. Across the six pages, minified CSS fell **26.3%** and minified JS fell **9.6%**. The shared code brings the combined download up **2,648 bytes gzipped**. [Reproduce the comparison](#measure-the-rebuilds).
+[Compare the six rebuilt sites on desktop and phone](https://dills122.github.io/playroom/docs/v0.4/). Each uses less custom CSS and JavaScript. Across the six pages, minified CSS fell **26.3%** and minified JS fell **9.6%**. The shared code brings the combined download up **2,648 bytes gzipped**. [Reproduce the comparison](#measure-the-rebuilds).
 
 ![Workshop with an illustrated map, accessible signposts and a copyable example](docs/components.png)
 
 ## Take a look
 
-Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. The examples work offline.
+Start in the [Demo Gallery](https://dills122.github.io/playroom/gallery/). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
 
-Start in the [Demo Gallery](gallery/index.html). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](gallery/index.html#?component=scene) opens a filtered collection.
+[![Playroom Demo Gallery with search, example previews and saved stars](docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
 
-![Playroom workshop with a gallery shortcut and a live preview](docs/workshop.png)
+- **[ClickZip!](https://dills122.github.io/playroom/web/)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](web/README.md).
+- **[The activity shelf](https://dills122.github.io/playroom/examples/)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
+- **[Theme workshop](https://dills122.github.io/playroom/)** lets you try the settings, copy layout recipes and components, and export your theme as HTML and CSS.
+- **[Story Spinner](https://dills122.github.io/playroom/example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
 
-- **[ClickZip!](web/index.html)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](web/README.md).
-- **[The activity shelf](examples/index.html)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
-- **[Theme workshop](showcase/index.html)** lets you try the settings, copy layout recipes and components, and export your theme as HTML and CSS.
-- **[Story Spinner](example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
-
-| [Tidepool Detectives](examples/tidepool/index.html) | [Patchwork Studio](examples/quilt/index.html) | [Lantern Lake](examples/camp/index.html) |
+| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/) | [Lantern Lake](https://dills122.github.io/playroom/examples/camp/) |
 | --- | --- | --- |
 | ![Field guide](examples/previews/tidepool.webp) | ![Quilt editor](examples/previews/quilt.webp) | ![Packing checklist](examples/previews/camp.webp) |
 
 ## Design research
 
-Open the [Kids’ Web Atlas](docs/research/kids-web-atlas/index.html) for 50 sites from 1999–2007 or [The CD-ROM Shelf](docs/research/cd-rom-shelf/index.html) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
+Open the [Kids’ Web Atlas](https://dills122.github.io/playroom/docs/research/kids-web-atlas/) for 50 sites from 1999–2007 or [The CD-ROM Shelf](https://dills122.github.io/playroom/docs/research/cd-rom-shelf/) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
 
 ## Work on Playroom
 
@@ -50,11 +56,12 @@ npm run build
 npm test
 npx playwright install chromium
 npm run test:browser
+npm run test:pages
 ```
 
-Edit the files in [src](src/) and commit the rebuilt `dist/` files alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](showcase/index.html) or [theme source](src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
-The gallery catalog, thumbnails, adventures, activity shelf, web ring, artwork and tests stay in the repository. The package includes the CSS sources, standalone build, fonts, helpers, Story Spinner and workshop. Its gallery link points to the starter and instructions for getting the full examples. To try the distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
+The gallery catalog, thumbnails, adventures, activity shelf, web ring, artwork and tests stay in the repository. The package includes the CSS sources, standalone build, fonts, helpers, Story Spinner and workshop. Its gallery link points to the starter and instructions for getting the full examples. To try the distribution locally, run `npm pack` and install the resulting tarball in a separate app. The repository is public. The theme package remains unpublished on npm. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
 
 When adding a demo, update [gallery/catalog.js](gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
 
@@ -79,10 +86,10 @@ Keep `dist/` and `fonts/` together. Link `dist/playroom.css` and put `data-playr
 
 ## Use in a Tailwind 4 project
 
-Install the local folder from a neighboring project. Adjust the path as needed.
+From a neighboring Tailwind project, install the downloaded folder. The ZIP extracts to `playroom-main` and a default Git clone uses `playroom`. Adjust the path if needed.
 
 ```sh
-npm install ../playroom
+npm install ../playroom-main
 ```
 
 In your CSS entry, import Playroom after Tailwind. Your usual Tailwind build generates the utilities in your templates. The package entry adds the fonts, scoped tokens, components and layout primitives. It has no JavaScript dependency and adds no second reset.
@@ -185,7 +192,7 @@ Sidebars and workspaces expect two direct children. They wrap in source order wh
 </section>
 ```
 
-See [the portal](web/rush/index.html), [the island](web/isles/index.html) and [the quilt workspace](examples/quilt/index.html) for complete examples.
+See [the portal](https://dills122.github.io/playroom/web/rush/), [the island](https://dills122.github.io/playroom/web/isles/) and [the quilt workspace](https://dills122.github.io/playroom/examples/quilt/) for complete examples.
 
 ## Component guide
 
@@ -237,18 +244,18 @@ Set `data-reaction` to `bounce`, `wiggle`, `pop`, `shake`, `float`, `sparkle` or
 
 ### New in v0.3
 
-All eight components are CSS classes on ordinary elements. Use them inside a scope with `data-playroom`. The [workshop](showcase/index.html#components) includes interactive variants, source and copy buttons.
+All eight components are CSS classes on ordinary elements. Use them inside a scope with `data-playroom`. The [workshop](https://dills122.github.io/playroom/#components) includes interactive variants, source and copy buttons.
 
 | Class | Markup and options | In use |
 | --- | --- | --- |
-| `pr-window` | Pair `pr-window-title` with `pr-window-body` or an unpadded list. Choose `data-variant="classic"` (default), `inset`, `floating` or `frameless`. | [ClickZip!](web/index.html) |
-| `pr-section-title` | Use on a heading of the appropriate level. Choose `data-tone="secondary"` (default), `accent` or `primary`. | [Sprout Isles](web/isles/index.html) |
-| `pr-nav` | A wrapping row of direct links and buttons. Set `aria-current="page"` on the current link or `aria-pressed` on toggle buttons. The host owns routing. | [Recess Rush](web/rush/index.html) |
-| `pr-tile` | An image or SVG followed by content. Use `data-layout="vertical"` (default), `horizontal` or `icon`. Wrap horizontal copy in one child. Choose an anchor, a button or a static container. | [ZapTV](web/zap/index.html) |
-| `pr-list-item` | A compact row with an optional direct image, label and trailing content. Use an anchor or button inside a list item for interactive rows. | [Recess Rush](web/rush/index.html#scores) |
-| `pr-swatch` | A named toggle button with a color or gradient in `--pr-swatch`, or an image child. Set `aria-pressed` when the selection changes. A check mark leaves the sample visible. | [Patchwork Studio](examples/quilt/index.html), [BuddyBits](web/buddy/index.html) |
-| `pr-notice` | `data-tone` accepts `info` (default), `hint`, `success`, `warning` or `danger`. Use text to convey the message. Add `role="status"` when updates should be announced. | [Sprout Isles](web/isles/index.html) |
-| `pr-dialog` | A native `<dialog>` with a unique accessible name, optional `pr-dialog-header` and `pr-dialog-actions`. Open with `showModal()` and include a close button in a `method="dialog"` form. | [Pet parlor](web/isles/index.html) |
+| `pr-window` | Pair `pr-window-title` with `pr-window-body` or an unpadded list. Choose `data-variant="classic"` (default), `inset`, `floating` or `frameless`. | [ClickZip!](https://dills122.github.io/playroom/web/) |
+| `pr-section-title` | Use on a heading of the appropriate level. Choose `data-tone="secondary"` (default), `accent` or `primary`. | [Sprout Isles](https://dills122.github.io/playroom/web/isles/) |
+| `pr-nav` | A wrapping row of direct links and buttons. Set `aria-current="page"` on the current link or `aria-pressed` on toggle buttons. The host owns routing. | [Recess Rush](https://dills122.github.io/playroom/web/rush/) |
+| `pr-tile` | An image or SVG followed by content. Use `data-layout="vertical"` (default), `horizontal` or `icon`. Wrap horizontal copy in one child. Choose an anchor, a button or a static container. | [ZapTV](https://dills122.github.io/playroom/web/zap/) |
+| `pr-list-item` | A compact row with an optional direct image, label and trailing content. Use an anchor or button inside a list item for interactive rows. | [Recess Rush](https://dills122.github.io/playroom/web/rush/#scores) |
+| `pr-swatch` | A named toggle button with a color or gradient in `--pr-swatch`, or an image child. Set `aria-pressed` when the selection changes. A check mark leaves the sample visible. | [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/), [BuddyBits](https://dills122.github.io/playroom/web/buddy/) |
+| `pr-notice` | `data-tone` accepts `info` (default), `hint`, `success`, `warning` or `danger`. Use text to convey the message. Add `role="status"` when updates should be announced. | [Sprout Isles](https://dills122.github.io/playroom/web/isles/) |
+| `pr-dialog` | A native `<dialog>` with a unique accessible name, optional `pr-dialog-header` and `pr-dialog-actions`. Open with `showModal()` and include a close button in a `method="dialog"` form. | [Pet parlor](https://dills122.github.io/playroom/web/isles/) |
 
 ```html
 <section class="pr-window" data-variant="floating">
@@ -315,16 +322,16 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](docs/v0.4/measurements.json), the [v0.4 comparison](docs/v0.4/index.html) and the earlier [v0.3](docs/v0.3/index.html) and [v0.2](docs/rebuilds/index.html) reports.
+In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](docs/v0.4/measurements.json), the [v0.4 comparison](https://dills122.github.io/playroom/docs/v0.4/) and the earlier [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports.
 
 | Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
 | --- | ---: | ---: | ---: |
-| [Recess Rush](web/rush/index.html) | 27 → 20 | 1,093 → 828 | 7,502 → 6,767 |
-| [Sprout Isles](web/isles/index.html) | 31 → 24 | 952 → 622 | 3,707 → 3,432 |
-| [Patchwork Studio](examples/quilt/index.html) | 14 → 9 | 456 → 220 | 2,153 → 1,814 |
-| [BuddyBits](web/buddy/index.html) | 26 → 20 | 882 → 697 | 2,934 → 2,862 |
-| [ZapTV](web/zap/index.html) | 37 → 30 | 1,218 → 1,011 | 2,983 → 2,617 |
-| [ClickZip!](web/index.html) | 39 → 31 | 1,424 → 1,060 | 1,131 → 959 |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 27 → 20 | 1,093 → 828 | 7,502 → 6,767 |
+| [Sprout Isles](https://dills122.github.io/playroom/web/isles/) | 31 → 24 | 952 → 622 | 3,707 → 3,432 |
+| [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/) | 14 → 9 | 456 → 220 | 2,153 → 1,814 |
+| [BuddyBits](https://dills122.github.io/playroom/web/buddy/) | 26 → 20 | 882 → 697 | 2,934 → 2,862 |
+| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 37 → 30 | 1,218 → 1,011 | 2,983 → 2,617 |
+| [ClickZip!](https://dills122.github.io/playroom/web/) | 39 → 31 | 1,424 → 1,060 | 1,131 → 959 |
 | **All six** | **174 → 134** | **6,025 → 4,438** | **20,410 → 18,451** |
 
 Lightning CSS counts declarations in page styles and literal style attributes, including coordinates. Both revisions exclude runtime style updates. esbuild minifies each inline script targeting ES2020. Tailwind utilities and moving markup or copy out of scripts also contribute to these savings. With all linked JS counted once, minified JavaScript went from **21,517 to 21,478 bytes**.
@@ -336,4 +343,4 @@ On Node 22, the actual six HTML files shrank from 25,583 to 24,769 bytes gzipped
 - `src/tokens.css`, `src/layouts.css`, `src/components.css` and `src/fonts.css` are separate CSS entry points for selective use. Include the tokens when using components or layouts.
 - Latin WOFF2 files from Fontsource retain the Fredoka, Nunito and Pixelify Sans projects' SIL Open Font License 1.1 notices in `fonts/`.
 - Tailwind CSS is distributed under the MIT license included in `dist/Tailwind-LICENSE.txt`.
-- The library contains no game character artwork, audio or third-party game assets. The font and Tailwind licenses cover their respective materials only. No license has been assigned to the original Playroom work.
+- The font and Tailwind licenses cover their respective materials. No license has been assigned to the original Playroom code, artwork or examples. The theme package excludes game artwork and audio.

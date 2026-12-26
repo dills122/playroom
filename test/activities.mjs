@@ -17,6 +17,18 @@ async function verifyLayout(page, slug) {
   assert.equal(await page.locator('h1').count(), 1, slug)
   for (const href of await page.locator('a[href]').evaluateAll((links) => links.map((a) => a.href))) {
     const url = new URL(href)
+    if (url.protocol === 'https:') {
+      assert.ok(
+        href.startsWith('https://dills122.github.io/playroom/docs/research/') ||
+          [
+            'https://github.com/dills122/playroom',
+            'https://github.com/dills122/playroom#readme',
+            'https://github.com/dills122/playroom/archive/refs/heads/main.zip',
+          ].includes(href),
+        href
+      )
+      continue
+    }
     assert.equal(url.protocol, 'file:', href)
     assert.ok(existsSync(fileURLToPath(url)), href)
   }
