@@ -2,11 +2,39 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 27 demos](https://dills122.github.io/playroom/gallery/)** · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 27 demos](https://dills122.github.io/playroom/gallery/)** · [npm](https://www.npmjs.com/package/playroom-theme) · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
 [![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
 
 ## Quick start
+
+In a Tailwind CSS 4 project (4.1 or later), install the theme.
+
+```sh
+npm install playroom-theme
+```
+
+Import it after Tailwind in your CSS entry.
+
+```css
+@import "tailwindcss";
+@import "playroom-theme";
+```
+
+Choose a palette on any HTML container. The controls work without JavaScript.
+
+```html
+<section data-playroom="garden" class="pr-card pr-stack">
+  <h2 class="pr-heading">Nature club</h2>
+  <label class="pr-choice"><input type="checkbox"> I spotted a ladybug</label>
+</section>
+```
+
+Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.4.0/dist/playroom.css">
+```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 27 demos and the two field guides run directly from disk.
 
@@ -87,10 +115,10 @@ Keep `dist/` and `fonts/` together. Link `dist/playroom.css` and put `data-playr
 
 ## Use in a Tailwind 4 project
 
-From a neighboring Tailwind project, install the downloaded folder. The ZIP extracts to `playroom-main` and a default Git clone uses `playroom`. Adjust the path if needed.
+Use Tailwind CSS 4.1 or later in the 4.x series. To try a local checkout in a neighboring project, substitute `npm install ../playroom` for the registry install.
 
 ```sh
-npm install ../playroom-main
+npm install playroom-theme
 ```
 
 In your CSS entry, import Playroom after Tailwind. Your usual Tailwind build generates the utilities in your templates. The package entry adds the fonts, scoped tokens, components and layout primitives. It has no JavaScript dependency and adds no second reset.

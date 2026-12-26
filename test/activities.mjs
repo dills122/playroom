@@ -24,6 +24,7 @@ async function verifyLayout(page, slug) {
             'https://github.com/dills122/playroom',
             'https://github.com/dills122/playroom#readme',
             'https://github.com/dills122/playroom/archive/refs/heads/main.zip',
+            'https://www.npmjs.com/package/playroom-theme',
           ].includes(href),
         href
       )
