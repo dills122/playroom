@@ -66,10 +66,16 @@ test('the eight v0.3 modules are exported individually and in the full theme', (
   }
 })
 
-test('archive contains all entry points, fonts and notices', () => {
+test('public archive includes code, fonts and notices and excludes the artwork', () => {
+  const manifest = require('../package.json')
+  assert.equal(manifest.name, 'playroom-theme')
+  assert.equal(manifest.license, 'MIT')
+  assert.ok(!manifest.private)
+  assert.equal(manifest.publishConfig.access, 'public')
+  assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/')
   const [pkg] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json']))
   const paths = new Set(pkg.files.map((file) => file.path))
-  const entries = Object.values(require('../package.json').exports).map((p) => p.slice(2))
+  const entries = Object.values(manifest.exports).map((p) => p.slice(2))
   const fonts = [...readFileSync('dist/playroom.css', 'utf8').matchAll(/fonts\/[\w-]+\.woff2/g)].map(
     (match) => match[0]
   )
@@ -81,22 +87,21 @@ test('archive contains all entry points, fonts and notices', () => {
     'fonts/nunito-OFL.txt',
     'fonts/pixelify-sans-OFL.txt',
     'dist/Tailwind-LICENSE.txt',
-    'showcase/index.html',
-    'showcase/star.svg',
-    'showcase/components.js',
-    'gallery/index.html',
-    'gallery/gallery.css',
-    'gallery/gallery.js',
+    'LICENSE',
+    'README.md',
+    'ASSETS.md',
+    'CHANGELOG.md',
     'example.html',
   ]) {
     assert.ok(paths.has(file), file)
   }
-  assert.ok(
-    ![...paths].some((path) =>
-      /^(gallery\/previews|adventures|examples|web|test|\.github|node_modules)\//.test(path)
-    )
-  )
-  assert.ok(!paths.has('gallery/catalog.js'))
+  for (const path of paths) {
+    assert.match(path, /^(?:(?:dist|src|fonts)\/|[^/]+$)/)
+    assert.doesNotMatch(path, /\.(?:svg|png|jpe?g|gif|webp|avif|mp3|ogg|wav)$/i)
+    if (/\.(?:css|js|html)$/.test(path)) {
+      assert.doesNotMatch(readFileSync(path, 'utf8'), /data:(?:image|audio)\//i)
+    }
+  }
 })
 
 test('v0.4 extras stay optional and the packaged helper works without a DOM on import', () => {

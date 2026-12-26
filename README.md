@@ -4,7 +4,7 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 **[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 27 demos](https://dills122.github.io/playroom/gallery/)** · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
-[![Playroom workshop with its smiling computer and live theme controls](docs/workshop.png)](https://dills122.github.io/playroom/)
+[![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
 
 ## Quick start
 
@@ -20,31 +20,31 @@ Turn a picture into a map, give a guide a voice and show what someone has collec
 
 | [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | [Professor Puddle’s Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) |
 | --- | --- | --- |
-| ![School cutaway and four signposts](docs/v0.4/maplewood.webp) | ![A newt and the water tank](docs/v0.4/lab.webp) | ![Wishflower Isle and the charm bag](docs/v0.4/planet.webp) |
+| ![School cutaway and four signposts](https://dills122.github.io/playroom/docs/v0.4/maplewood.webp) | ![A newt and the water tank](https://dills122.github.io/playroom/docs/v0.4/lab.webp) | ![Wishflower Isle and the charm bag](https://dills122.github.io/playroom/docs/v0.4/planet.webp) |
 | Visit four rooms and solve puzzles. | Test three objects in water and near a magnet. | Solve symbol patterns to wake the wish flower. |
 
 [Compare the six rebuilt sites on desktop and phone](https://dills122.github.io/playroom/docs/v0.4/). Each uses less custom CSS and JavaScript. Across the six pages, minified CSS fell **26.3%** and minified JS fell **9.6%**. The shared code brings the combined download up **2,648 bytes gzipped**. [Reproduce the comparison](#measure-the-rebuilds).
 
-![Workshop with an illustrated map, accessible signposts and a copyable example](docs/components.png)
+![Workshop with an illustrated map, accessible signposts and a copyable example](https://dills122.github.io/playroom/docs/components.png)
 
 ## Take a look
 
 Start in the [Demo Gallery](https://dills122.github.io/playroom/gallery/). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
 
-[![Playroom Demo Gallery with search, example previews and saved stars](docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
+[![Playroom Demo Gallery with search, example previews and saved stars](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
 
-- **[ClickZip!](https://dills122.github.io/playroom/web/)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](web/README.md).
-- **[The activity shelf](https://dills122.github.io/playroom/examples/)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
+- **[ClickZip!](https://dills122.github.io/playroom/web/)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](https://github.com/dills122/playroom/blob/main/web/README.md).
+- **[The activity shelf](https://dills122.github.io/playroom/examples/)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](https://github.com/dills122/playroom/blob/main/examples/README.md).
 - **[Theme workshop](https://dills122.github.io/playroom/)** lets you try the settings, copy layout recipes and components, and export your theme as HTML and CSS.
 - **[Story Spinner](https://dills122.github.io/playroom/example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
 
 | [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/) | [Lantern Lake](https://dills122.github.io/playroom/examples/camp/) |
 | --- | --- | --- |
-| ![Field guide](examples/previews/tidepool.webp) | ![Quilt editor](examples/previews/quilt.webp) | ![Packing checklist](examples/previews/camp.webp) |
+| ![Field guide](https://dills122.github.io/playroom/examples/previews/tidepool.webp) | ![Quilt editor](https://dills122.github.io/playroom/examples/previews/quilt.webp) | ![Packing checklist](https://dills122.github.io/playroom/examples/previews/camp.webp) |
 
 ## Design research
 
-Open the [Kids’ Web Atlas](https://dills122.github.io/playroom/docs/research/kids-web-atlas/) for 50 sites from 1999–2007 or [The CD-ROM Shelf](https://dills122.github.io/playroom/docs/research/cd-rom-shelf/) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
+Open the [Kids’ Web Atlas](https://dills122.github.io/playroom/docs/research/kids-web-atlas/) for 50 sites from 1999–2007 or [The CD-ROM Shelf](https://dills122.github.io/playroom/docs/research/cd-rom-shelf/) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](https://github.com/dills122/playroom/blob/main/docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
 
 ## Work on Playroom
 
@@ -54,16 +54,17 @@ Use Node.js 22 and npm. From the repository root, run
 npm ci
 npm run build
 npm test
+npm run test:package
 npx playwright install chromium
 npm run test:browser
 npm run test:pages
 ```
 
-GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](showcase/index.html) or [theme source](src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](https://github.com/dills122/playroom/blob/main/showcase/index.html) or [theme source](https://github.com/dills122/playroom/tree/main/src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
-The gallery catalog, thumbnails, adventures, activity shelf, web ring, artwork and tests stay in the repository. The package includes the CSS sources, standalone build, fonts, helpers, Story Spinner and workshop. Its gallery link points to the starter and instructions for getting the full examples. To try the distribution locally, run `npm pack` and install the resulting tarball in a separate app. The repository is public. The theme package remains unpublished on npm. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
+The npm package includes the CSS sources, standalone build, fonts, optional helpers and Story Spinner. The workshop, gallery, research, illustrated demos and tests stay in the repository. Run `npm run test:package` to install the tarball in a temporary project and compile a consumer stylesheet. See the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md) and [release instructions](https://github.com/dills122/playroom/blob/main/RELEASING.md).
 
-When adding a demo, update [gallery/catalog.js](gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
+When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
 
 ## Start in plain HTML
 
@@ -322,7 +323,7 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](docs/v0.4/measurements.json), the [v0.4 comparison](https://dills122.github.io/playroom/docs/v0.4/) and the earlier [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports.
+In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](https://github.com/dills122/playroom/blob/main/docs/v0.4/measurements.json), the [v0.4 comparison](https://dills122.github.io/playroom/docs/v0.4/) and the earlier [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports.
 
 | Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
 | --- | ---: | ---: | ---: |
@@ -343,4 +344,4 @@ On Node 22, the actual six HTML files shrank from 25,583 to 24,769 bytes gzipped
 - `src/tokens.css`, `src/layouts.css`, `src/components.css` and `src/fonts.css` are separate CSS entry points for selective use. Include the tokens when using components or layouts.
 - Latin WOFF2 files from Fontsource retain the Fredoka, Nunito and Pixelify Sans projects' SIL Open Font License 1.1 notices in `fonts/`.
 - Tailwind CSS is distributed under the MIT license included in `dist/Tailwind-LICENSE.txt`.
-- The font and Tailwind licenses cover their respective materials. No license has been assigned to the original Playroom code, artwork or examples. The theme package excludes game artwork and audio.
+- Playroom’s original code, documentation text and example source are [MIT licensed](https://github.com/dills122/playroom/blob/main/LICENSE). Illustrations, characters, brand artwork and screenshots are excluded. See [asset rights and third-party notices](https://github.com/dills122/playroom/blob/main/ASSETS.md) before reusing demo content.

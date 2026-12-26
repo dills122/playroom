@@ -1,0 +1,61 @@
+// Exercise the archive from a clean project outside the repository.
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const dir = mkdtempSync(join(tmpdir(), 'playroom-consumer-'))
+const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
+const npm = (args, cwd = dir) =>
+  execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, encoding: 'utf8' })
+try {
+  const spec =
+    process.argv[2] ||
+    JSON.parse(npm(['pack', '--json', '--pack-destination', dir], process.cwd()))[0].filename
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'playroom-smoke', private: true }))
+  const tools = ['tailwindcss', '@tailwindcss/cli'].map(
+    (pkg) => pkg + '@' + manifest.devDependencies[pkg]
+  )
+  npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', spec, ...tools])
+
+  const require = createRequire(join(dir, 'package.json'))
+  const installed = join(dir, 'node_modules', manifest.name)
+  const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
+  assert.equal(pkg.version, manifest.version)
+  for (const entry of Object.keys(manifest.exports)) {
+    require.resolve(entry.replace(/^\./, manifest.name))
+  }
+  assert.equal(require('playroom-theme/theme.js').presets.length, 6)
+  assert.equal(typeof require('playroom-theme/playroom.js').scene, 'function')
+
+  writeFileSync(
+    join(dir, 'index.html'),
+    '<button data-playroom="garden" class="pr-button bg-pr-primary">Try it</button>'
+  )
+  writeFileSync(
+    join(dir, 'app.css'),
+    `
+    @import "tailwindcss" source(none);
+    @import "playroom-theme";
+    @import "playroom-theme/scene.css";
+    @import "playroom-theme/reactions.css";
+    @source "./index.html";
+  `
+  )
+  npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
+  const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
+  for (const selector of ['.pr-button', '.bg-pr-primary', '.pr-scene', 'pr-bounce']) {
+    assert.ok(css.includes(selector), selector)
+  }
+  // The plain CLI leaves relative URLs intact. Follow the documented copy step.
+  cpSync(join(installed, 'fonts'), join(dir, 'fonts'), { recursive: true })
+  const urls = [...css.matchAll(/url\(["']?([^"')]+\.woff2)/g)].map((match) => match[1])
+  assert.equal(urls.length, 4)
+  for (const url of urls)
+    assert.equal(readFileSync(join(dir, 'dist', url)).toString('ascii', 0, 4), 'wOF2')
+  console.log('Installed ' + spec + ' and verified exports, CLI output and local fonts')
+} finally {
+  rmSync(dir, { recursive: true, force: true })
+}

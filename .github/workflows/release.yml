@@ -1,0 +1,45 @@
+name: Stage Playroom on npm
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'dills122/playroom' && !github.event.release.prerelease
+    uses: ./.github/workflows/checks.yml
+
+  stage:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install --global --ignore-scripts --no-fund --no-audit npm@11.21.3
+      - name: Pack the verified commit and check the registry
+        id: package
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
+          node scripts/release.mjs "$RUNNER_TEMP/pack.json" "$RELEASE_TAG"
+      - name: Stage for maintainer review with npm trusted publishing
+        if: steps.package.outputs.stage == 'true'
+        env:
+          ARCHIVE: ${{ steps.package.outputs.archive }}
+        run: npm stage publish "./$ARCHIVE" --ignore-scripts --access public --registry=https://registry.npmjs.org/
