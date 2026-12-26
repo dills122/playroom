@@ -611,18 +611,18 @@ On Node 22 with history through `05b83a2` (v0.6.0), run `npm run build` and `npm
 
 | Website | Declarations | CSS bytes | JS bytes | Cold gzip bytes |
 | --- | ---: | ---: | ---: | ---: |
-| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 17 → 17 | 709 → 709 | 6,256 → 6,021 | 28,044 → 30,407 |
-| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 30 → 24 | 1,011 → 766 | 2,617 → 1,431 | 20,554 → 22,743 |
-| [Lantern Library](https://dills122.github.io/playroom/examples/library/) | 20 → 9 | 647 → 272 | 2,047 → 548 | 14,928 → 17,065 |
-| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 59 → 33 | 2,093 → 1,355 | 2,399 → 2,304 | 21,039 → 22,908 |
-| [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) | 114 → 64 | 2,828 → 1,804 | 2,656 → 2,490 | 19,617 → 21,526 |
-| [Word Express](https://dills122.github.io/playroom/examples/train/) | 32 → 21 | 956 → 638 | 1,341 → 1,357 | 14,496 → 17,254 |
-| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 152 → 120 | 4,113 → 3,395 | 3,645 → 3,316 | 27,017 → 29,807 |
-| **Total** | **424 → 288** | **12,357 → 8,939** | **20,961 → 17,467** | **145,695 → 161,710** |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 17 → 17 | 709 → 709 | 6,256 → 6,021 | 28,044 → 30,393 |
+| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 30 → 24 | 1,011 → 766 | 2,617 → 1,431 | 20,554 → 22,729 |
+| [Lantern Library](https://dills122.github.io/playroom/examples/library/) | 20 → 9 | 647 → 272 | 2,047 → 548 | 14,928 → 17,051 |
+| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 59 → 33 | 2,093 → 1,355 | 2,399 → 2,304 | 21,039 → 22,894 |
+| [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) | 114 → 64 | 2,828 → 1,804 | 2,656 → 2,490 | 19,617 → 21,512 |
+| [Word Express](https://dills122.github.io/playroom/examples/train/) | 32 → 21 | 956 → 638 | 1,341 → 1,357 | 14,496 → 17,240 |
+| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 152 → 120 | 4,113 → 3,395 | 3,645 → 3,316 | 27,017 → 29,793 |
+| **Total** | **424 → 288** | **12,357 → 8,939** | **20,961 → 17,467** | **145,695 → 161,612** |
 
 Lightning CSS minifies page styles, literal style attributes and gallery.css. esbuild minifies inline scripts and gallery.js. Custom CSS shrank **27.7%** and custom JavaScript **16.7%**. Roughly 2,324 of the 3,494 saved JavaScript bytes were story arrays moved into HTML. Replacing those arrays with empty arrays in the baseline gives a **6.3%** reduction. Shared scripts and catalog data bring total minified JavaScript from 39,255 to 40,585 bytes.
 
-Cold gzip counts HTML and linked stylesheets and scripts once per site. With shared files counted just once across the group, the total grew from **58,751 to 62,116 bytes** (+3,365). This excludes fonts, artwork, the sticker atlas, HTTP headers and pages inside live previews. The two new stylesheets, combined Showtime script and four individual finishes weigh 5,579 bytes gzipped. Core CSS remains below 11 KiB gzip.
+Cold gzip counts HTML and linked stylesheets and scripts once per site. With shared files counted just once across the group, the total grew from **58,751 to 62,102 bytes** (+3,351). This excludes fonts, artwork, the sticker atlas, HTTP headers and pages inside live previews. The two new stylesheets, combined Showtime script and four individual finishes weigh 5,552 bytes gzipped. Core CSS remains below 11 KiB gzip.
 
 Earlier reports cover [v0.6](https://dills122.github.io/playroom/docs/v0.6/), [v0.5](https://dills122.github.io/playroom/docs/v0.5/) and [v0.4](https://dills122.github.io/playroom/docs/v0.4/). Pass `--v06`, `--v05` or `--v04` after `npm run measure --` to measure those groups against your current checkout.
 

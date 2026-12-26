@@ -177,6 +177,17 @@ export async function showtime(browser) {
           .replace('src="art.webp"', 'src="adventures/workshop/art.webp"')
       )
       await arranged()
+      // Match the README example, with the palette on the component itself.
+      await page.evaluate(() => {
+        document.querySelector('#canvas').removeAttribute('data-playroom')
+        document.querySelector('#layout').dataset.playroom = 'garden'
+      })
+      await fit(1180)
+      await arranged()
+      assert.equal(
+        await page.locator('#layout').evaluate((node) => getComputedStyle(node).position),
+        'relative'
+      )
       await page.evaluate(() => document.querySelector('#hub img').removeAttribute('src'))
       await page.waitForSelector('#layout[data-fallback=image]')
     }

@@ -1,5 +1,5 @@
 @layer components {
-  :where([data-playroom]) :is(.pr-stage, .pr-console, .pr-storybook) {
+  :is(.pr-stage, .pr-console, .pr-storybook) {
     min-width: 0;
     padding: var(--pr-pad);
     border: calc(2 * var(--pr-stroke)) solid var(--pr-navy);

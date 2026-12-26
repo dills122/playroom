@@ -1,6 +1,6 @@
 /* In-flow controls work before script, on narrow screens and if any boxes collide. */
 @layer components {
-  :where([data-playroom]) .pr-composition {
+  .pr-composition {
     position: relative;
     display: flex;
     flex-wrap: wrap;

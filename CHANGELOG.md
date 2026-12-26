@@ -6,7 +6,7 @@
 - Added optional `composition.css` and a [layout studio](https://dills122.github.io/playroom/designer/) for orbits, arcs and free placement. Real links wrap below the picture when space runs out.
 - Import `sequence`, `guide`, `activity`, `viewport` and `composition` individually or use the combined `showtime.js` browser and CommonJS bundle. Existing imports and save keys still work.
 - Try [Saturday Morning TV](https://dills122.github.io/playroom/adventures/saturday/), [Wonder Workshop](https://dills122.github.io/playroom/adventures/workshop/) and [Moonbeam](https://dills122.github.io/playroom/adventures/moonbeam/) in the [30-site gallery](https://dills122.github.io/playroom/gallery/).
-- [Six rebuilds and the gallery](https://dills122.github.io/playroom/docs/v0.7/) use 27.7% less custom CSS and 16.7% less custom JavaScript. Excluding two story arrays moved to HTML, the JS reduction is 6.3%. Compressed HTML and code grew by 3,365 bytes counting shared resources once.
+- [Six rebuilds and the gallery](https://dills122.github.io/playroom/docs/v0.7/) use 27.7% less custom CSS and 16.7% less custom JavaScript. Excluding two story arrays moved to HTML, the JS reduction is 6.3%. Compressed HTML and code grew by 3,351 bytes counting shared resources once.
 - Install with `npm install playroom-theme@0.7.0`. Artwork remains separate.
 
 ## 0.6.0 · My Stuff
