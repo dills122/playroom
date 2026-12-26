@@ -1,0 +1,20 @@
+# Playroom field guides
+
+Open either HTML file in a browser after cloning or extracting the repository. Each guide carries its own styles, scripts, fonts and font notices. The guides live in the repository only and are excluded from the theme package.
+
+| Guide | Where to start |
+| --- | --- |
+| [Kids’ Web Atlas](kids-web-atlas/index.html) | Explore 50 kids’ sites from 1999–2007. Choose a study, filter by design pattern or open the Top eight. Use **Screenshot** for the historical image. The drawings on the cards illustrate patterns. |
+| [The CD-ROM Shelf](cd-rom-shelf/index.html) | Explore 24 games and creative tools. Use the labels on the illustrated room or the buttons below it. **All 24** reveals the entire collection. |
+
+Notes, sketches and controls work offline. External screenshots, articles and archive captures need a connection. Some archived Flash experiences may be incomplete. The Atlas stores stars in the browser when available. Export a CSV to carry a shortlist to another browser or file location.
+
+## Studies to try
+
+- **Finding a destination.** Compare the Atlas entries for Playhouse Disney and PBS Kids with the room labels in The CD-ROM Shelf. Open [Sprout Isles](../../web/isles/index.html) and follow the same route with a mouse, a keyboard and a narrow screen. Can a visitor find every destination even when the artwork is unavailable?
+- **Guiding a first visit.** Compare Starfall and Webkinz with [ClickZip!](../../web/index.html). Which words or pictures tell a first-time visitor where to start? How easily can a returning visitor skip ahead?
+- **Giving feedback.** Compare EekoWorld with the Shelf’s **Reactions** entries. Try selecting a fabric in [Patchwork Studio](../../examples/quilt/index.html) or a portrait in [BuddyBits](../../web/buddy/index.html). Which part of the feedback still works after an animation ends?
+
+The Atlas assigns each example one primary design pattern. Its 50 editorial picks include 10 scenes, 9 character-led screens, 5 paths and 4 feedback examples alongside 9 windows, 7 sidebars and 6 tile layouts. These counts describe this collection alone.
+
+[Compare the six v0.3 rebuilds](../v0.3/index.html) · [Return to Playroom](../../README.md)

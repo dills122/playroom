@@ -25,6 +25,10 @@ Clone the private repository or download its ZIP and extract it. Open the HTML f
 | --- | --- | --- |
 | ![Field guide](examples/previews/tidepool.webp) | ![Quilt editor](examples/previews/quilt.webp) | ![Packing checklist](examples/previews/camp.webp) |
 
+## Design research
+
+Open the [Kids’ Web Atlas](docs/research/kids-web-atlas/index.html) for 50 sites from 1999–2007 or [The CD-ROM Shelf](docs/research/cd-rom-shelf/index.html) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
+
 ## Work on Playroom
 
 Use Node.js 22 and npm. From the repository root, run
