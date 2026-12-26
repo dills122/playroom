@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -45,7 +45,19 @@
     "./materials/cork.css": "./dist/materials/cork.css",
     "./materials/notebook.css": "./dist/materials/notebook.css",
     "./materials/wood.css": "./dist/materials/wood.css",
-    "./materials/sticker.css": "./dist/materials/sticker.css"
+    "./materials/sticker.css": "./dist/materials/sticker.css",
+    "./stage.css": "./dist/stage.css",
+    "./composition.css": "./dist/composition.css",
+    "./materials/glass.css": "./dist/materials/glass.css",
+    "./materials/metal.css": "./dist/materials/metal.css",
+    "./materials/rubber.css": "./dist/materials/rubber.css",
+    "./materials/velvet.css": "./dist/materials/velvet.css",
+    "./showtime.js": "./dist/showtime.js",
+    "./sequence": "./src/showtime/sequence.mjs",
+    "./activity": "./src/showtime/activity.mjs",
+    "./guide": "./src/showtime/guide.mjs",
+    "./composition": "./src/showtime/composition.mjs",
+    "./viewport": "./src/showtime/viewport.mjs"
   },
   "files": [
     "src",

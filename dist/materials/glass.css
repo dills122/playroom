@@ -1,0 +1,1 @@
+@layer components{:where([data-playroom],[data-playroom] *)[data-material=glass]{background-image:linear-gradient(120deg,#fff1 15%,#fff7 16%,#fff1 35%,transparent 36%)}.pr-button[data-material=glass]{background-color:var(--_face)}}

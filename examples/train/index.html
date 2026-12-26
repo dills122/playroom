@@ -7,6 +7,7 @@
     <meta name="description" content="Arrange word tiles to send a sentence down the track." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../examples.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       /* Hallmark · macrostructure: Narrative workflow · tone: playful · anchor hue: Playroom shelf */
       .train {
@@ -20,22 +21,12 @@
       .wrap {
         max-width: 58rem;
       }
-      .station {
-        background: var(--pr-navy);
-        color: var(--pr-paper);
-        border-radius: var(--pr-radius) var(--pr-radius) 0 0;
-        padding-right: 1rem;
-      }
       .station img {
         width: 32%;
-        border-radius: var(--pr-radius) 0 0 0;
         aspect-ratio: 1.25;
       }
       .pr-display {
         font-size: clamp(2.5rem, 5.3vw, 4.2rem);
-      }
-      .pr-panel {
-        padding: clamp(1rem, 3vw, 2rem);
       }
       #track {
         min-height: 4rem;
@@ -56,22 +47,13 @@
         );
         border-block: 4px solid var(--pr-navy);
       }
-      #status {
-        min-height: 1.5rem;
-      }
       @media (max-width: 42rem) {
         .station {
-          display: grid;
-          padding: 0;
-          gap: 0;
+          flex-direction: column;
         }
         .station img {
           width: 100%;
           aspect-ratio: 2.8;
-          border-radius: var(--pr-radius) var(--pr-radius) 0 0;
-        }
-        .station header {
-          padding: 1rem;
         }
       }
     </style>
@@ -79,7 +61,7 @@
   <body data-playroom="shelf" class="train">
     <main>
       <div class="wrap stage">
-        <div class="station flex gap-5 items-center">
+        <div class="station pr-stage flex gap-5 items-center" data-variant="arcade">
           <img
             src="../art/train.webp"
             class="illustration"
@@ -90,20 +72,25 @@
             <p class="lead">Tap the words in order. Tap a word on the track to send it back.</p>
           </header>
         </div>
-        <div class="pr-panel flow">
+        <div class="pr-stage flow" data-variant="studio">
           <div class="flex gap-2 items-center justify-between flex-wrap">
             <h2 class="pr-heading">Build the sentence</h2>
-            <span class="pr-chip" id="level"></span>
+            <span class="pr-readout" id="level"></span>
           </div>
           <div id="track" class="flex flex-wrap gap-3" role="group" aria-label="Sentence"></div>
           <div class="rails"></div>
-          <div class="flex flex-wrap gap-3 py-4" id="yard" role="group" aria-label="Words to use"></div>
-          <div class="flex flex-wrap items-center gap-4">
+          <div
+            class="flex flex-wrap gap-3 py-4"
+            id="yard"
+            role="group"
+            aria-label="Words to use"
+          ></div>
+          <div class="pr-controls">
             <button id="check" class="pr-button">Check sentence</button>
             <button id="undo" class="pr-button" data-tone="paper">Undo</button>
             <button class="pr-button" id="next" data-tone="blue" hidden>Next stop</button>
           </div>
-          <p role="status" id="status" class="font-bold"></p>
+          <p role="status" id="status" class="pr-feedback pr-guide"></p>
         </div>
       </div>
     </main>
@@ -115,8 +102,8 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          Native buttons support touch and keyboard editing without dragging. A live region announces the
-          result.
+          Native buttons support touch and keyboard editing without dragging. A live region announces
+          the result.
         </p>
         <p>
           Uses the shelf palette.
@@ -124,6 +111,8 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/sequence.js"></script>
+    <script src="../../dist/guide.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -133,48 +122,62 @@
         'My red balloon floats away.',
         'That orange fox carries mail.',
       ]
-      let current = 0
-      function move(button, destination) {
-        destination.append(button)
-        $('undo').disabled = !$('track').children.length
-        $('check').disabled = !!$('yard').children.length
-        $('next').hidden = true
-        $('status').textContent = $('yard').children.length
-          ? 'Use all the words before checking.'
-          : 'Ready to check!'
-      }
-      function start() {
-        $('track').replaceChildren()
-        $('yard').replaceChildren()
-        $('level').textContent = 'Stop ' + (current + 1) + ' of ' + lines.length
-        const words = lines[current].split(' ')
-        for (const i of [2, 4, 1, 3, 0]) {
-          const button = document.createElement('button')
-          button.className = 'pr-button'
-          button.textContent = words[i]
-          button.onclick = () => {
-            move(button, button.parentElement === $('yard') ? $('track') : $('yard'))
-            button.focus()
-          }
-          move(button, $('yard'))
+      const track = $('track'),
+        yard = $('yard'),
+        next = $('next')
+      const conductor = Playroom.guide($('status'), {
+        hints: [
+          'Try again. Begin with the capital letter.',
+          'Look for the word with a period. It goes last.',
+        ],
+      })
+      const ride = Playroom.sequence({
+        items: lines,
+        next,
+        end: 'replay',
+        last: 'Ride again',
+        position: $('level'),
+        format: (n, t) => 'Stop ' + n + ' of ' + t,
+        change: start,
+      })
+      function move(b) {
+        if (b) {
+          ;(b.parentElement === yard ? track : yard).append(b)
+          b.focus()
         }
+        $('undo').disabled = !track.children.length
+        $('check').disabled = !!yard.children.length
+        next.hidden = true
+        conductor.say(
+          yard.children.length ? 'Use all the words before checking.' : 'Ready to check!',
+          'partial'
+        )
+      }
+      function start(line) {
+        const focus = document.activeElement === next
+        track.replaceChildren()
+        yard.replaceChildren()
+        const words = line.split(' ')
+        for (const i of [2, 4, 1, 3, 0]) {
+          const tile = document.createElement('button')
+          tile.textContent = words[i]
+          tile.className = 'pr-button'
+          tile.onclick = () => move(tile)
+          yard.append(tile)
+        }
+        conductor.say('')
+        move()
+        if (focus) yard.firstElementChild.focus()
       }
       $('check').onclick = () => {
-        const line = [...$('track').children].map((b) => b.textContent).join(' ')
-        const ok = line === lines[current]
-        $('status').textContent = ok
-          ? 'All aboard! ' + line
-          : 'Try again. Start with “' + lines[current].split(' ')[0] + '” and put the period last.'
-        $('next').hidden = !ok
-        $('next').textContent = current === lines.length - 1 ? 'Ride again' : 'Next stop'
+        const line = [...track.children].map((b) => b.textContent).join(' ')
+        const answer = lines[ride.index]
+        const ok = line === answer
+        if (ok) conductor.celebrate('All aboard! ' + line)
+        else conductor.hint()
+        next.hidden = !ok
       }
-      $('undo').onclick = () => move($('track').lastElementChild, $('yard'))
-      $('next').onclick = () => {
-        current = (current + 1) % lines.length
-        start()
-        $('yard').firstElementChild.focus()
-      }
-      start()
+      $('undo').onclick = () => move(track.lastElementChild)
     </script>
   </body>
 </html>

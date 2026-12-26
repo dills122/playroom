@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layout studio · Playroom</title>
+    <link rel="stylesheet" href="../dist/playroom.css" />
+    <link rel="stylesheet" href="../dist/composition.css" />
+    <link rel="stylesheet" href="../dist/stage.css" />
+    <link rel="stylesheet" href="studio.css" />
+    <script src="../dist/composition.js" defer></script>
+    <script src="../theme.js" defer></script>
+    <script src="studio.js" defer></script>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <nav>
+        <a href="../index.html">★ Playroom</a
+        ><a href="../gallery/index.html#?component=composition">See three live layouts ›</a>
+      </nav>
+      <h1 class="pr-display">Layout studio</h1>
+      <p>Arrange links around a picture. Take the finished page with you.</p>
+    </header>
+    <main>
+      <div class="desk">
+        <section aria-label="Preview" class="pr-stage" data-variant="studio">
+          <div class="pr-pager">
+            <div id="presets" class="pr-controls" role="group" aria-label="Geometry">
+              <button class="pr-button" data-mode="orbit">Orbit</button
+              ><button class="pr-button" data-mode="arc">Arc</button
+              ><button class="pr-button" data-mode="free">Freeform</button>
+            </div>
+            <button id="phone" class="pr-button" data-tone="paper" aria-pressed="false">
+              Phone preview
+            </button>
+          </div>
+          <div id="canvas" data-playroom="shelf">
+            <nav class="pr-composition" id="layout" aria-label="Explore">
+              <div class="pr-center" id="hub">
+                <svg
+                  viewBox="0 0 360 295"
+                  xmlns="http://www.w3.org/2000/svg"
+                  aria-label="Smiling ringed planet"
+                  role="img"
+                >
+                  <defs>
+                    <radialGradient id="glow" cx=".32" cy=".24" r=".78">
+                      <stop stop-color="var(--pr-paper)" />
+                      <stop offset=".35" stop-color="var(--pr-mint)" />
+                      <stop offset=".84" stop-color="var(--pr-sky)" />
+                      <stop offset="1" stop-color="var(--pr-blue)" />
+                    </radialGradient>
+                  </defs>
+                  <g
+                    stroke="#161331"
+                    stroke-width="6"
+                    stroke-linejoin="round"
+                    stroke-linecap="round"
+                    transform="rotate(-18 180 148)"
+                  >
+                    <ellipse cx="180" cy="148" rx="181" ry="48" fill="var(--pr-gold)" />
+                    <ellipse cx="180" cy="148" rx="154" ry="32" fill="var(--pr-navy)" />
+                    <circle cx="180" cy="148" r="123" fill="url(#glow)" />
+                    <path
+                      d="M-1 148a181 48 0 0 0 362 0h-27a154 32 0 0 1-308 0Z"
+                      fill="var(--pr-gold)"
+                    />
+                    <path d="M38 173q100 30 268 5M111 73q16-16 40-20" fill="none" stroke="white" />
+                    <g fill="#1f1632">
+                      <ellipse cx="140" cy="97" rx="7" ry="13" />
+                      <ellipse cx="210" cy="97" rx="7" ry="13" />
+                    </g>
+                    <path d="M145 127q28 44 63-1" fill="none" />
+                    <g stroke="none" fill="#fa91a3">
+                      <ellipse cx="119" cy="121" rx="16" ry="10" />
+                      <ellipse cx="233" cy="121" rx="16" ry="10" />
+                    </g>
+                  </g>
+                  <path
+                    fill="var(--pr-gold)"
+                    d="M28 50l8 22 20 8-20 6-8 22-7-22L0 80l21-8ZM319 198l9 26 25 8-25 8-9 29-9-29-25-8 25-8Z"
+                  />
+                </svg>
+              </div>
+            </nav>
+          </div>
+          <p id="status" role="status"></p>
+          <p>
+            Drag a link or use its arrow keys. Hold Shift for bigger steps. In a tight space, the
+            links wrap below the picture in reading order.
+          </p>
+        </section>
+        <details class="pr-panel" id="export">
+          <summary>Copy or download the HTML</summary>
+          <p>
+            The page loads Playroom v0.7.0 from jsDelivr. If you use your own picture, put it next to
+            the downloaded file.
+          </p>
+          <textarea aria-label="HTML" id="source" readonly rows="7"></textarea>
+          <div class="pr-controls">
+            <button class="pr-button" id="copy">Copy HTML</button
+            ><button class="pr-button" id="download">Download HTML</button
+            ><span role="status" id="copied"></span>
+          </div>
+        </details>
+      </div>
+      <aside class="pr-panel pr-stack" data-density="compact">
+        <div class="pr-pager">
+          <h2 class="pr-heading">Art direction</h2>
+          <button class="pr-button" data-tone="paper" id="reset">Reset</button>
+        </div>
+        <label>Palette<select class="pr-input" id="palette"></select></label>
+        <div id="geometry"></div>
+        <details>
+          <summary>Use your artwork</summary>
+          <label
+            >PNG, JPEG or WebP<input type="file" accept="image/png,image/jpeg,image/webp" id="image"
+          /></label>
+          <label>Picture description<input class="pr-input" id="alt" maxlength="180" /></label>
+          <p id="artNote" role="status">
+            Previewed locally. Replace the sample planet with your own art before publishing.
+          </p>
+        </details>
+        <hr />
+        <h2 class="pr-heading">Edit a link</h2>
+        <label>Reading order<select class="pr-input" id="selected"></select></label>
+        <label>Label<input class="pr-input" id="label" maxlength="60" /></label>
+        <label
+          >Destination<input type="text" class="pr-input" id="target" aria-describedby="urlNote"
+        /></label>
+        <small id="urlNote">Use a page path, #section or HTTPS URL.</small>
+        <div id="local"></div>
+        <div class="pr-controls">
+          <button id="add" class="pr-button">Add link</button
+          ><button id="remove" class="pr-button" data-tone="paper">Remove</button>
+        </div>
+      </aside>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,140 @@
+body {
+  background: radial-gradient(var(--pr-edge) 0.8px, transparent 1px) 0 0/12px 12px var(--pr-canvas);
+}
+header {
+  text-align: center;
+}
+header nav,
+main {
+  max-width: 78rem;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+header nav {
+  font: 700 1.18rem var(--pr-display);
+}
+header nav a:hover {
+  text-decoration: underline;
+}
+header p {
+  font-weight: 700;
+}
+main {
+  padding: 1.25rem;
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(17rem, 27%);
+  gap: 1.25rem;
+}
+.desk {
+  display: grid;
+  gap: 1.25rem;
+  position: sticky;
+  top: 1rem;
+  min-width: 0;
+}
+#canvas {
+  background: radial-gradient(#fff9 1px, transparent 1.4px) 1px 1px/35px 35px,
+    radial-gradient(ellipse, var(--pr-blue), var(--pr-navy));
+  margin: 1rem auto;
+  padding: 0.75rem;
+  border: 4px solid var(--pr-navy);
+  border-radius: var(--pr-radius);
+}
+#canvas.narrow {
+  max-width: 375px;
+}
+.pr-center > * {
+  width: 100%;
+  max-width: 23rem;
+}
+.pr-anchor {
+  touch-action: none;
+  cursor: grab;
+}
+.pr-anchor[data-editing] {
+  outline: 3px dashed white;
+  outline-offset: 4px;
+}
+#ghost {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  translate: -50% -50%;
+  opacity: 0.8;
+}
+#status {
+  margin-bottom: 0.4rem;
+  font-weight: 800;
+  color: var(--pr-blue);
+}
+aside label,
+summary {
+  font-weight: 800;
+}
+summary {
+  cursor: pointer;
+  font-family: var(--pr-display);
+  font-size: 1.2rem;
+}
+aside label {
+  display: block;
+}
+aside .pr-input,
+input,
+textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+aside input[type='range'] {
+  accent-color: var(--pr-blue);
+  height: 1.6rem;
+  cursor: ew-resize;
+}
+output {
+  float: right;
+  color: var(--pr-blue);
+}
+textarea {
+  margin: 1rem auto;
+  font-family: monospace;
+  border: 1px solid;
+  padding: 0.6rem;
+}
+#urlNote[data-error] {
+  color: var(--pr-danger);
+  font-weight: bold;
+}
+#geometry label + label,
+#local label + label,
+details label {
+  margin-top: 0.65rem;
+}
+@media (max-width: 960px) {
+  main {
+    grid-template-columns: 100%;
+    padding: 0.75rem;
+  }
+  .desk {
+    position: static;
+  }
+  main .pr-stage {
+    --pr-pad: 0.75rem;
+  }
+  #presets {
+    gap: 0.5rem;
+  }
+  #presets button {
+    padding: 0.4em 0.65em;
+  }
+}
+@media (max-height: 780px) {
+  .desk {
+    position: static;
+  }
+}

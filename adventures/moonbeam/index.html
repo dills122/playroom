@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Moonbeam Story Machine · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/materials/velvet.css" />
+    <link rel="stylesheet" href="../../dist/materials/metal.css" />
+    <style>
+      body {
+        min-height: 100vh;
+        text-align: center;
+        padding: 0.75rem;
+        font-weight: 700;
+      }
+      main {
+        margin: auto;
+        max-width: 64rem;
+      }
+      h1,
+      h2,
+      h3 {
+        font: 700 1.6rem/1 var(--pr-display);
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 4.1rem);
+      }
+      footer {
+        margin: 1.25rem auto 0.75rem;
+      }
+      footer a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      dialog {
+        margin: auto;
+        width: min(94vw, 34rem);
+        max-height: 90dvh;
+        text-align: left;
+      }
+      dialog::backdrop {
+        background: #0c0626bb;
+      }
+      dialog h2 {
+        margin-bottom: 1rem;
+      }
+      .pr-anchor {
+        --pr-button-size: clamp(1rem, 2vw, 1.38rem);
+      }
+      .pr-center > * {
+        width: 100%;
+      }
+      @media print {
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        footer,
+        button {
+          display: none !important;
+        }
+      }
+      body {
+        --pr-navy: #291b48;
+        --pr-primary: #ffdf97;
+        --pr-on-primary: #40203a;
+        --pr-text: #412149;
+        --pr-secondary: #633775;
+        color: #ffe6ac;
+        background: radial-gradient(#ffc773 1px, transparent 1.8px) 10px 12px/89px 113px,
+          radial-gradient(#fefaff 1px, transparent 2px) 0 0/127px 101px,
+          radial-gradient(ellipse, #7454a0, #19164b 72%, #100f34);
+        padding-top: 1.1rem;
+      }
+      h1 {
+        font-family: Georgia, serif;
+        font-style: italic;
+        line-height: 1.1;
+        letter-spacing: -0.05em;
+        text-shadow: 0 3px #811f43, 0 4px 9px #1e1035;
+      }
+      h1 small {
+        display: block;
+        text-transform: uppercase;
+        font: 700 0.38em var(--pr-display);
+        letter-spacing: 0.28em;
+        margin-top: 0.25em;
+        color: #ffd598;
+      }
+      #layout {
+        --pr-ratio: 1.68;
+        --pr-hub-size: 60%;
+        --pr-origin-y: 55%;
+        --pr-radius-y: 53%;
+        --pr-radius-x: 38%;
+        margin: 0.75rem auto;
+      }
+      #layout:before {
+        content: '';
+        position: absolute;
+        inset: 7% 7% 12%;
+        z-index: -1;
+        border: 7px double #c3844e;
+        border-radius: 50%;
+        background: radial-gradient(
+          ellipse,
+          #4c246a 48%,
+          #371646 63%,
+          #b75b60 64%,
+          #472153 65%,
+          #8e3153 67%,
+          #2c1234 70%
+        );
+        box-shadow: inset 0 0 50px #120722, 0 5px 8px #120728;
+      }
+      .pr-anchor {
+        --pr-button-size: clamp(0.98rem, 1.85vw, 1.25rem);
+        padding: 0.65em 1em;
+        border: 4px ridge #dc985d;
+        box-shadow: 0 4px #331229, inset 0 2px #fff3ab;
+      }
+      .pr-anchor:first-of-type {
+        --pr-tilt: -11deg;
+      }
+      .pr-anchor:last-of-type {
+        --pr-tilt: 11deg;
+      }
+      #book {
+        --pr-pad: 0.5rem;
+        display: grid;
+        grid-template-columns: 46% 54%;
+        padding: 0.6rem;
+        border: 9px ridge #c58046;
+        border-radius: 8% 8% 7% 7% / 4%;
+        background: #5e2146;
+        box-shadow: 0 7px #ffc66b, 0 10px #492039, 0 18px 20px #150c34;
+        max-width: 45rem;
+      }
+      #picture {
+        position: relative;
+        min-height: 22rem;
+      }
+      #picture img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 12% 0 0 7% / 5%;
+        position: absolute;
+        inset: 0;
+      }
+      #picture button {
+        position: absolute;
+        left: var(--x);
+        top: var(--y);
+        transform: translate(-50%, -50%);
+        min-width: 2.75rem;
+        min-height: 2.75rem;
+        background: #31135aab;
+        border: 2px solid #ffdb72;
+        color: #ffe990;
+        font-size: 1.35rem;
+        border-radius: 50%;
+        box-shadow: 0 0 14px #ffef61;
+      }
+      #leaf {
+        padding: 1.4rem 1rem 1.2rem 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        justify-content: space-between;
+        background: linear-gradient(95deg, #b79067, #ffe6b8 6%, #fff5d6 23%, #ffeabe);
+        border-radius: 0 10% 7% 0/5%;
+      }
+      #leaf h2 {
+        color: #69264d;
+        font: 700 clamp(1.4rem, 2.6vw, 2rem) / 1.04 Georgia, serif;
+      }
+      #words {
+        font: 1.2rem/1.45 Georgia, serif;
+        text-align: left;
+      }
+      #words:first-letter {
+        font-weight: bold;
+        color: #7d2546;
+        font-size: 1.45em;
+      }
+      #leaf button,
+      dialog button {
+        --pr-button-size: 1rem;
+        padding: 0.45em 0.7em;
+      }
+      #choices {
+        display: grid;
+        gap: 0.7rem;
+      }
+      #tray {
+        color: #fff2da;
+        margin-top: 0.8rem;
+      }
+      #tray .pr-button {
+        background-color: #ffdb94;
+        color: #3f1c48;
+      }
+      #drawer p {
+        margin: 0.6rem 0;
+      }
+      #drawer button {
+        margin: 0.25rem;
+      }
+      #notice {
+        min-height: 1.7em;
+      }
+      @media (max-width: 860px) {
+        #layout {
+          margin-top: 1.4rem;
+        }
+        #book {
+          margin-bottom: 1rem;
+          max-width: 38rem;
+        }
+        #layout:before {
+          display: none;
+        }
+      }
+      @media (max-width: 580px) {
+        #book {
+          display: block;
+          padding: 0.4rem;
+          border-width: 5px;
+        }
+        #picture {
+          min-height: 0;
+          aspect-ratio: 1.2;
+        }
+        #picture img {
+          object-position: 50% 29%;
+          border-radius: 6% 6% 0 0;
+        }
+        #leaf {
+          padding: 1rem;
+          border-radius: 0 0 4% 4%;
+        }
+        #words {
+          font-size: 1.13rem;
+        }
+        .pr-anchor {
+          padding: 0.5em 0.75em;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <h1>✧ Moonbeam ✧<small>The Story Machine</small></h1>
+      <section class="pr-composition" data-layout="arc" id="layout" aria-label="Reading room">
+        <div class="pr-center">
+          <article class="pr-stage" id="book" data-variant="storybook">
+            <div id="picture">
+              <img
+                src="art.webp"
+                alt="Pip the dormouse sits on a golden moon over a paper boat and a lighthouse."
+              />
+              <button style="--x: 18%; --y: 23%" aria-label="Explore the moon" data-word="0">✦</button
+              ><button style="--x: 61%; --y: 36%" aria-label="Explore the light" data-word="1">
+                ✦</button
+              ><button style="--x: 80%; --y: 71%" aria-label="Explore the sea" data-word="2">
+                ✦
+              </button>
+            </div>
+            <div id="leaf">
+              <h2 id="name"></h2>
+              <p id="words" aria-live="polite"></p>
+              <div id="choices"></div>
+              <div class="pr-pager">
+                <button class="pr-button" data-tone="paper" id="back">‹ Back</button
+                ><span id="position"></span><button class="pr-button" id="next">Next ›</button>
+              </div>
+            </div>
+          </article>
+        </div>
+        <button class="pr-anchor pr-button" data-menu="0" data-material="metal">Bookshelf</button
+        ><button class="pr-anchor pr-button" data-menu="1" data-material="metal">Bookmark</button
+        ><button class="pr-anchor pr-button" data-menu="2" data-material="metal">Word box</button
+        ><button class="pr-anchor pr-button" data-menu="3" data-material="metal">Restart</button>
+      </section>
+      <div id="tray">
+        <p id="notice" role="status">Find three new words. Touch the stars inside the picture.</p>
+        <p id="memory" hidden></p>
+      </div>
+      <dialog id="drawer" class="pr-stage" data-variant="storybook" aria-labelledby="title">
+        <form method="dialog"><button class="pr-button" style="float: right">Close</button></form>
+        <h2 id="title"></h2>
+        <div id="inside"></div>
+      </dialog>
+    </main>
+    <footer><a href="../../gallery/index.html#moonbeam">‹ Playroom gallery</a></footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script src="../../dist/collection.js"></script>
+    <script src="../../dist/showtime.js"></script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const stories = [
+        [
+          'The Missing Beam',
+          'Every night Pip polished the moon. Tonight a little piece of its light was missing. Far below, a paper boat was blinking.',
+          '“I found a spark!” called the sailor. “But how do we get it home?”',
+          [
+            'Lower a rope',
+            'Pip lowered a thread from her scarf. The spark held tight. As it climbed, the thread turned to gold.',
+            'And that’s why, on very clear nights, you can see a golden thread holding up the moon.',
+          ],
+          [
+            'Ask the lighthouse',
+            'The lighthouse took a deep breath and sent a bright beam across the waves. Up rode the spark, laughing all the way.',
+            'Pip put the spark back. Now every time the lighthouse winks, the moon winks too.',
+          ],
+        ],
+        [
+          'A Hat for the Sea',
+          'The sea had caught a cold. Every sneeze tossed Pip right out of her moon hammock. “You need a hat,” she said.',
+          'Pip looked in her sewing basket. A hat for the whole sea would take all winter. What could she use?',
+          [
+            'Stitch clouds',
+            'She sewed nine clouds together. The hat fit from shore to shore. The sea stopped sneezing and began to snore.',
+            'By morning the sky had borrowed it. Everyone on the beach called it fog.',
+          ],
+          [
+            'Fold a paper hat',
+            'Pip folded an old map. The little hat floated off and a sailor climbed inside. “A fine boat!” he said.',
+            'The sea laughed so hard it forgot all about its cold. Pip made a tiny hat for herself.',
+          ],
+        ],
+      ]
+      const dictionary = [
+        ['Crescent', 'A curved shape like a little slice of the moon.'],
+        ['Lantern', 'A lamp with a cover you can carry.'],
+        ['Horizon', 'The far line where the sea seems to meet the sky.'],
+      ]
+      const { data, save } = Playroom.saveSlot(
+        'playroom.moonbeam',
+        { marks: [null, null], words: [], current: 0 },
+        {
+          notice: $('memory'),
+          validate: (d) =>
+            [0, 1].includes(d.current) &&
+            Playroom.indices(d.words, 3) &&
+            d.marks.length === 2 &&
+            d.marks.every(
+              (m) => m === null || (m && [0, 1].includes(m.route) && [0, 1, 2, 3].includes(m.page))
+            ),
+        }
+      )
+      const found = Playroom.collection([0, 1, 2], { owned: data.words, change: save })
+      let id = data.current,
+        route = data.marks[id]?.route ?? 0
+      const book = Playroom.sequence({
+        items: () => [...stories[id].slice(1, 3), ...stories[id][3 + route].slice(1)],
+        previous: $('back'),
+        next: $('next'),
+        end: 'replay',
+        last: 'Again',
+        position: $('position'),
+        initial: data.marks[id]?.page ?? 0,
+        caption: $('words'),
+        change(text, i) {
+          $('name').textContent = stories[id][0]
+          $('choices').replaceChildren()
+          $('next').hidden = i === 1
+          if (i === 1)
+            Playroom.buttons(
+              $('choices'),
+              stories[id].slice(3).map((c) => c[0]),
+              (n) => {
+                route = n
+                book.next()
+                $('next').focus()
+              }
+            )
+          if (i === 3) $('notice').textContent = 'The end. Try the other path or pick another book.'
+          else $('notice').textContent = 'Find three new words. Touch the stars inside the picture.'
+        },
+      })
+      function openDrawer(title) {
+        $('title').textContent = title
+        $('inside').replaceChildren()
+        $('drawer').showModal()
+      }
+      function word(i) {
+        const p = document.createElement('p')
+        p.textContent = dictionary[i].join(' — ')
+        $('inside').append(p)
+      }
+      Playroom.on($('picture'), 'word', (i) => {
+        found.add(+i)
+        openDrawer('Word box • ' + found.size + ' / 3')
+        word(+i)
+      })
+      Playroom.on($('layout'), 'menu', (key) => {
+        if (key === '0') {
+          openDrawer('My bookshelf')
+          Playroom.buttons(
+            $('inside'),
+            stories.map(
+              ([title], i) => title + (data.marks[i] ? ' • Page ' + (data.marks[i].page + 1) : '')
+            ),
+            (n) => {
+              id = n
+              route = data.marks[n]?.route ?? 0
+              book.select(data.marks[n]?.page ?? 0)
+              $('drawer').close()
+            }
+          )
+        } else if (key === '1') {
+          data.current = id
+          data.marks[id] = { route, page: book.index }
+          save()
+          $('notice').textContent =
+            'Bookmark placed on page ' + (book.index + 1) + ' of ' + stories[id][0] + '.'
+        } else if (key === '2') {
+          openDrawer('Word box • ' + found.size + ' / 3')
+          if (!found.size) $('inside').textContent = 'Tap a star on the picture to collect its word.'
+          found.items.forEach(word)
+        } else book.reset()
+      })
+      Playroom.composition($('layout'))
+    </script>
+  </body>
+</html>

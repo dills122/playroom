@@ -80,12 +80,23 @@ test('catalog combines search, multi-value filters, sorting and favorites withou
   )
   list.destroy()
 })
-test('collection assets stay optional and below 5 KiB gzipped including the six bundled finishes', () => {
+test('collection assets stay optional and below 5 KiB gzipped including the ten bundled finishes', () => {
   const files = ['collection.css', 'collection.js', 'materials.css']
   let total = 0
   for (const name of files) total += gzipSync(readFileSync(manifest.exports['./' + name])).length
   assert.ok(total < 5120, 'gzip size ' + total)
-  for (const material of ['foil', 'plastic', 'notebook', 'wood', 'cork', 'sticker']) {
+  for (const material of [
+    'foil',
+    'plastic',
+    'notebook',
+    'wood',
+    'cork',
+    'sticker',
+    'glass',
+    'metal',
+    'rubber',
+    'velvet',
+  ]) {
     assert.match(
       readFileSync(manifest.exports['./materials/' + material + '.css'], 'utf8'),
       new RegExp('data-material=' + material)

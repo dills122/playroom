@@ -7,6 +7,7 @@
     <meta name="description" content="Pick a short story and follow it to the last page." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../examples.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       /* Hallmark · macrostructure: Portfolio grid · tone: playful · anchor hue: Playroom arcade */
       .library {
@@ -18,29 +19,12 @@
       .wrap {
         max-width: 59rem;
       }
-      .shelves article {
-        background: var(--pr-paper);
-        border-radius: 6px 20px 20px 6px;
-        border: 2px solid var(--pr-navy);
-        border-left: 12px solid var(--pr-blue);
-        box-shadow: 0 5px var(--pr-edge), 0 7px var(--pr-navy);
-        padding: 0.675rem;
+      .shelves {
+        --pr-pad: 0.675rem;
       }
       .shelves article:nth-child(2),
       .shelves article:nth-child(3) {
         border-left-color: var(--pr-muted);
-      }
-      .shelves img {
-        width: 100%;
-        border-radius: 4px 12px 12px 4px;
-        aspect-ratio: 2.25;
-        object-fit: cover;
-      }
-      .shelves h2 {
-        font-size: clamp(1.45rem, 3vw, 2rem);
-      }
-      .shelves article > div {
-        padding: 0.75rem 0.5rem 0.5rem;
       }
       #scene {
         max-height: 32vh;
@@ -60,56 +44,112 @@
           </p>
         </header>
         <div class="shelves grid gap-6 mt-6 sm:grid-cols-2">
-          <article>
+          <article class="pr-storybook">
             <img src="../art/tug.webp" alt="" />
-            <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="pr-pager p-2">
               <div>
                 <p class="byline">At the harbor</p>
-                <h2 class="pr-heading">One Last Toot</h2>
+                <h2 class="pr-heading text-2xl">One Last Toot</h2>
               </div>
               <button class="pr-button" aria-label="Read One Last Toot">Read</button>
             </div>
+            <template
+              ><p>
+                Tug had one last job before breakfast. Every morning he tooted three times for the
+                lighthouse keeper. Today the third toot stuck.
+              </p>
+              <p>
+                He tried a cough. He tried a wiggle. A small gull peered down his funnel and said,
+                ‘You’re saving that one for me, aren’t you?’
+              </p>
+              <p>
+                Two toots and a squawk sailed over the bay. The keeper set out three plates for
+                breakfast.
+              </p></template
+            >
           </article>
-          <article>
+          <article class="pr-storybook">
             <img src="../art/rabbit.webp" alt="" />
-            <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="pr-pager p-2">
               <div>
                 <p class="byline">On the hill</p>
-                <h2 class="pr-heading">Moon for Two</h2>
+                <h2 class="pr-heading text-2xl">Moon for Two</h2>
               </div>
               <button class="pr-button" aria-label="Read Moon for Two">Read</button>
             </div>
+            <template
+              ><p>
+                Mina carried her telescope up the hill. She had promised her little brother a piece of
+                the Moon.
+              </p>
+              <p>
+                She pointed to a bright crater. ‘That one’s yours.’ He shook his head. He wanted a
+                piece to take home.
+              </p>
+              <p>
+                At the bottom of the hill he filled a bowl with water. There floated the Moon, right
+                beside his nose. ‘You can have half,’ he said.
+              </p></template
+            >
           </article>
-          <article>
+          <article class="pr-storybook">
             <img src="../art/balloon.webp" alt="" />
-            <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="pr-pager p-2">
               <div>
                 <p class="byline">Above the valley</p>
-                <h2 class="pr-heading">A Red Dot</h2>
+                <h2 class="pr-heading text-2xl">A Red Dot</h2>
               </div>
               <button class="pr-button" aria-label="Read A Red Dot">Read</button>
             </div>
+            <template
+              ><p>
+                Nell’s balloon climbed until the roads looked like threads. ‘Our house is gone!’ she
+                cried.
+              </p>
+              <p>
+                Grandpa pointed at a red dot in the fields. ‘That’s the apple tree. Follow its
+                shadow.’ Sure enough, a little blue roof peeked out.
+              </p>
+              <p>
+                Back on the grass Nell found a note in the tree. ‘We saw you too,’ it said. ‘You
+                looked like a red dot.’
+              </p></template
+            >
           </article>
-          <article>
+          <article class="pr-storybook">
             <img src="../art/fox.webp" alt="" />
-            <div class="flex flex-wrap justify-between items-center gap-3">
+            <div class="pr-pager p-2">
               <div>
                 <p class="byline">In the woods</p>
-                <h2 class="pr-heading">A Letter for Pip</h2>
+                <h2 class="pr-heading text-2xl">A Letter for Pip</h2>
               </div>
               <button class="pr-button" aria-label="Read A Letter for Pip">Read</button>
             </div>
+            <template
+              ><p>
+                Pip delivered every letter in the woods except one. Its envelope read, ‘For the fox
+                who always brings good news.’
+              </p>
+              <p>
+                He asked at the bakery. He asked under the bridge. At every door a friend smiled and
+                sent him on his way.
+              </p>
+              <p>
+                Home at last, Pip looked in the mirror. ‘Oh!’ Inside the envelope were forty tiny
+                signatures and a very big thank-you.
+              </p></template
+            >
           </article>
         </div>
       </div>
-      <dialog class="pr-panel dialog" aria-labelledby="book">
+      <dialog class="pr-panel dialog pr-stage" data-variant="storybook" aria-labelledby="book">
         <div class="flex justify-between items-center gap-3">
-          <h2 id="book" class="pr-heading"></h2>
+          <h2 id="book" class="pr-heading text-2xl"></h2>
           <form method="dialog"><button class="pr-button" data-tone="paper">Close</button></form>
         </div>
         <img alt="" id="scene" src="../art/tug.webp" class="illustration my-5" />
-        <p class="lead" id="story" aria-live="polite"></p>
-        <div class="flex gap-3 flex-wrap justify-between items-center mt-5">
+        <p class="lead pr-caption" id="story" aria-live="polite"></p>
+        <div class="pr-pager mt-5">
           <button class="pr-button" data-tone="paper" id="back">Back</button>
           <span class="font-bold" id="number"></span>
           <button id="turn" class="pr-button">Next</button>
@@ -117,14 +157,15 @@
       </dialog>
     </main>
     <footer class="guide">
-      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+      <div class="wrap pr-pager p-2">
         <a href="../index.html#library">‹ All examples</a>
         <a href="../garden/index.html">Next activity ›</a>
       </div>
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          A native dialog manages focus and Escape. Story and pagination state stay local to this page.
+          A native dialog manages focus and Escape. Story and pagination state stay local to this
+          page.
         </p>
         <p>
           Uses the arcade palette.
@@ -132,51 +173,31 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
-      const stories = [
-        [
-          'Tug had one last job before breakfast. Every morning he tooted three times for the lighthouse keeper. Today the third toot stuck.',
-          'He tried a cough. He tried a wiggle. A small gull peered down his funnel and said, ‘You’re saving that one for me, aren’t you?’',
-          'Two toots and a squawk sailed over the bay. The keeper set out three plates for breakfast.',
-        ],
-        [
-          'Mina carried her telescope up the hill. She had promised her little brother a piece of the Moon.',
-          'She pointed to a bright crater. ‘That one’s yours.’ He shook his head. He wanted a piece to take home.',
-          'At the bottom of the hill he filled a bowl with water. There floated the Moon, right beside his nose. ‘You can have half,’ he said.',
-        ],
-        [
-          'Nell’s balloon climbed until the roads looked like threads. ‘Our house is gone!’ she cried.',
-          'Grandpa pointed at a red dot in the fields. ‘That’s the apple tree. Follow its shadow.’ Sure enough, a little blue roof peeked out.',
-          'Back on the grass Nell found a note in the tree. ‘We saw you too,’ it said. ‘You looked like a red dot.’',
-        ],
-        [
-          'Pip delivered every letter in the woods except one. Its envelope read, ‘For the fox who always brings good news.’',
-          'He asked at the bakery. He asked under the bridge. At every door a friend smiled and sent him on his way.',
-          'Home at last, Pip looked in the mirror. ‘Oh!’ Inside the envelope were forty tiny signatures and a very big thank-you.',
-        ],
-      ]
       const $ = (id) => document.getElementById(id)
       const dialog = document.querySelector('dialog')
-      let book, current
-      function read(i) {
-        current = i
-        $('number').textContent = i + 1 + ' / 3'
-        $('story').textContent = stories[book][i]
-        $('back').disabled = i === 0
-        $('turn').textContent = i === 2 ? 'Finish' : 'Next'
-      }
-      document.querySelectorAll('article').forEach((article, i) => {
+      let pages
+      const reader = Playroom.sequence({
+        items: () => pages,
+        initial: false,
+        previous: $('back'),
+        next: $('turn'),
+        position: $('number'),
+        caption: $('story'),
+        end: () => dialog.close(),
+        last: 'Finish',
+      })
+      document.querySelectorAll('article').forEach((article) => {
         article.querySelector('button').onclick = () => {
-          book = i
+          pages = article.querySelector('template').content.children
           $('book').textContent = article.querySelector('h2').textContent
           $('scene').src = article.querySelector('img').src
-          read(0)
+          reader.reset()
           dialog.showModal()
         }
       })
-      $('turn').onclick = () => (current === 2 ? dialog.close() : read(current + 1))
-      $('back').onclick = () => read(current - 1)
     </script>
   </body>
 </html>

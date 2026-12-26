@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Saturday Morning TV · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/materials/glass.css" />
+    <link rel="stylesheet" href="../../dist/materials/rubber.css" />
+    <style>
+      body {
+        min-height: 100vh;
+        text-align: center;
+        padding: 0.75rem;
+        font-weight: 700;
+      }
+      main {
+        margin: auto;
+        max-width: 67rem;
+      }
+      h1,
+      h2,
+      h3 {
+        font: 700 1.6rem/1 var(--pr-display);
+      }
+      h1 {
+        font-size: clamp(2rem, 5vw, 4.1rem);
+      }
+      footer {
+        margin: 1.25rem auto 0.75rem;
+      }
+      footer a {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      dialog {
+        margin: auto;
+        width: min(94vw, 34rem);
+        max-height: 90dvh;
+        text-align: left;
+      }
+      dialog::backdrop {
+        background: #0c0626bb;
+      }
+      dialog h2 {
+        margin-bottom: 1rem;
+      }
+      .pr-anchor {
+        --pr-button-size: clamp(1rem, 2vw, 1.38rem);
+      }
+      .pr-center > * {
+        width: 100%;
+      }
+      @media print {
+        body {
+          background: white !important;
+          color: black !important;
+        }
+        footer,
+        button {
+          display: none !important;
+        }
+      }
+      body {
+        --pr-primary: #ffed4f;
+        --pr-navy: #21103d;
+        --pr-secondary: #8636d2;
+        --pr-on-primary: #290e46;
+        background: radial-gradient(#ffe877 1px, transparent 2px) 0 0/71px 69px,
+          radial-gradient(#fff 1px, transparent 2px) 7px 24px/111px 135px,
+          radial-gradient(ellipse, #4147b6, #150d48 75%);
+        color: white;
+      }
+      h1 {
+        color: #fff563;
+        letter-spacing: -0.04em;
+        paint-order: stroke fill;
+        -webkit-text-stroke: 0.11em #200638;
+        transform: skew(-10deg) rotate(-3deg);
+        text-shadow: 0 0.08em #ff6718, 0 0.16em #240540;
+        margin: 0 auto 0.5rem;
+      }
+      h1 span {
+        color: #68fff9;
+      }
+      h1 em {
+        color: white;
+        display: inline-block;
+        rotate: 9deg;
+        background: #ce1979;
+        padding: 0 0.18em 0.08em;
+        border: 4px solid #1a0634;
+        border-radius: 15% 35%;
+      }
+      #layout {
+        --pr-ratio: 1.33;
+        --pr-hub-size: 46%;
+        --pr-start: 0deg;
+        --pr-radius-y: 46.5%;
+        --pr-radius-x: 39%;
+        margin: auto;
+        max-width: 57rem;
+      }
+      #layout:before,
+      #layout:after {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        pointer-events: none;
+      }
+      #layout:before {
+        width: 64%;
+        aspect-ratio: 1;
+        left: 18%;
+        top: 50%;
+        translate: 0 -50%;
+        border-radius: 50%;
+        border: 5px solid var(--pr-navy);
+        background: radial-gradient(
+          circle at 28% 21%,
+          #a7ffff 1%,
+          #02ded5 17%,
+          #009ec6 41%,
+          #223982 69%,
+          #3437cc 76%,
+          #ff76f3
+        );
+        box-shadow: inset 8px 6px #fff7, 0 0 44px #49dafa77;
+      }
+      #layout:after {
+        inset: 32% 3%;
+        rotate: -16deg;
+        border-radius: 50%;
+        border: 1.4rem double #ffb027;
+        box-shadow: 0 5px #b94340, inset 0 6px #fd7;
+      }
+      .pr-anchor {
+        --pr-primary: #ffed4f;
+        border: 3px solid #210739;
+        box-shadow: inset 0 5px #fff9, 0 6px #271140, 0 9px #13062980;
+        border-radius: 60% 38% 56% 35%;
+        padding: 0.66em 1em;
+      }
+      .pr-anchor:nth-of-type(2n) {
+        --pr-primary: #9afe6e;
+        --pr-tilt: 6deg;
+      }
+      .pr-anchor:nth-of-type(3n) {
+        --pr-primary: #ff9adb;
+        --pr-tilt: -7deg;
+      }
+      .pr-anchor:nth-of-type(5) {
+        --pr-primary: #72fffb;
+        --pr-tilt: -6deg;
+      }
+      #tube {
+        --pr-ratio: 1.5;
+        --pr-pad: clamp(0.65rem, 2vw, 1.2rem);
+        max-width: 31rem;
+        box-shadow: inset 0 7px #e098ff, inset 0 -8px #370981, 0 9px #140434;
+        position: relative;
+      }
+      #still {
+        background: url(art.webp) 0 0/200% 200%;
+        border: 7px solid #1e092b;
+      }
+      #caption {
+        font-size: clamp(1rem, 1.65vw, 1.12rem);
+        padding: 0.45rem 0.6rem;
+        min-height: 3.6em;
+        display: grid;
+        align-items: center;
+      }
+      #band {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 0 5% 0.35rem;
+        font-family: var(--pr-display);
+        line-height: 1;
+        font-size: 1.15rem;
+      }
+      #band small {
+        color: #9affa7;
+      }
+      #tube .pr-pager {
+        gap: 0.35rem;
+        margin: 0 0.5rem 0.25rem;
+      }
+      #tube .pr-button {
+        --pr-button-size: 1rem;
+        padding: 0.34em 0.74em;
+      }
+      .pr-controls {
+        gap: 0.5rem;
+      }
+      #menu button {
+        margin: 0.25rem;
+      }
+      #menu p {
+        margin: 0.7em 0;
+      }
+      #sheet {
+        display: none;
+      }
+      @media (max-width: 900px) {
+        #layout {
+          margin: 1.5rem auto;
+        }
+        #layout:before {
+          width: 88%;
+          left: 6%;
+        }
+        .pr-anchor {
+          padding: 0.5em 0.8em;
+        }
+      }
+      @media print {
+        body > *:not(main),
+        main > *:not(#sheet) {
+          display: none !important;
+        }
+        #sheet {
+          display: block;
+        }
+        #sheet div {
+          height: 16rem;
+          border: 2px dashed;
+          margin: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade">
+    <main>
+      <h1>Saturday <span>Morning</span> <em>TV</em></h1>
+      <section
+        id="layout"
+        class="pr-composition"
+        data-layout="orbit"
+        aria-label="Choose a channel or visit the clubhouse"
+      >
+        <div class="pr-center">
+          <article id="tube" class="pr-stage" data-variant="television">
+            <h2 id="band"><small class="pr-led" id="channel"></small><span id="episode"></span></h2>
+            <div class="pr-screen" role="img" id="still"></div>
+            <p id="caption" aria-live="polite"></p>
+            <div class="pr-pager">
+              <button class="pr-button" id="back">◀ Back</button
+              ><span class="pr-readout" id="position"></span
+              ><button class="pr-button" id="next">Next ▶</button>
+            </div>
+          </article>
+        </div>
+        <button data-go="0" class="pr-anchor pr-button" data-material="glass">TV guide</button
+        ><button data-go="1" class="pr-anchor pr-button" data-material="glass">The gang</button
+        ><button data-go="2" class="pr-anchor pr-button" data-material="glass">Print club</button
+        ><button data-go="3" class="pr-anchor pr-button" data-material="glass">Vote now!</button
+        ><button data-go="4" class="pr-anchor pr-button" data-material="glass">Channel 1</button
+        ><button data-go="5" class="pr-anchor pr-button" data-material="glass">Channel 2</button>
+      </section>
+      <p>★ Channel 1 • Flip in Space &nbsp; ★ &nbsp; Channel 2 • Parcel Pete &nbsp; ★</p>
+      <p role="status" id="saveNotice" hidden></p>
+      <dialog id="menu" class="pr-stage" data-variant="studio" aria-labelledby="heading">
+        <form method="dialog"><button class="pr-button" style="float: right">Close</button></form>
+        <h2 id="heading"></h2>
+        <div id="list"></div>
+        <p role="status" id="message"></p>
+      </dialog>
+      <section id="sheet">
+        <h2>Saturday Morning TV • Print club</h2>
+        <p id="challenge"></p>
+        <div></div>
+        <div></div>
+        <p>Drawn by ______________________</p>
+      </section>
+    </main>
+    <footer><a href="../../gallery/index.html#saturday">‹ Playroom gallery</a></footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script src="../../dist/collection.js"></script>
+    <script src="../../dist/showtime.js"></script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const shows = [
+        {
+          name: 'Flip in Space',
+          bio: 'Flip is a raccoon with a frying pan and a pilot’s license. Space station rule number one is to keep breakfast inside the ship.',
+          lines: [
+            '“Just one little pancake,” said Flip.',
+            'One little flip. One little problem. No gravity!',
+            '“Come back! You forgot your syrup!”',
+            'Next stop, the Milky Way. Bring a fork!',
+          ],
+        },
+        {
+          name: 'Parcel Pete',
+          bio: 'Pete knows every rooftop in town. His very first delivery was a letter to himself.',
+          lines: [
+            'A parcel for the movies. Pete could hear something rattling inside.',
+            'POP! The parcel wiggled. POP! It grew two sizes.',
+            '“Delivery for row seven!” Pete brought enough popcorn for the whole theater.',
+          ],
+        },
+      ]
+      const { data, save } = Playroom.saveSlot(
+        'playroom.saturday',
+        { vote: -1 },
+        { notice: $('saveNotice'), validate: (p) => [-1, 0, 1].includes(p.vote) }
+      )
+      let ch = 0
+      const reel = Playroom.sequence({
+        items: () => shows[ch].lines,
+        previous: $('back'),
+        next: $('next'),
+        position: $('position'),
+        caption: $('caption'),
+        end: 'replay',
+        change(line, i) {
+          $('channel').textContent = 'CH 0' + (ch + 1)
+          $('episode').textContent = shows[ch].name
+          $('still').style.background = ch
+            ? 'center/cover url(../../web/art/tv' + i + '.webp)'
+            : (i % 2) * 100 + '% ' + (i > 1 ? 100 : 0) + '% / 200% 200% url(art.webp)'
+          $('still').setAttribute(
+            'aria-label',
+            ch
+              ? 'Pete the pigeon on his delivery route'
+              : [
+                  'Flip pours pancake batter',
+                  'A pancake floats up',
+                  'Breakfast escapes the hatch',
+                  'Flip surfs on the pancake',
+                ][i]
+          )
+        },
+      })
+      function tune(i) {
+        ch = i
+        reel.reset()
+        $('menu').close()
+        $('next').focus()
+      }
+      function page(i, title) {
+        if (i > 3) return tune(i - 4)
+        const list = $('list')
+        list.replaceChildren()
+        $('heading').textContent = title
+        $('message').textContent = ''
+        const play = (label, id) => Playroom.buttons(list, [label], () => tune(id))
+        const text = (t) => {
+          const p = document.createElement('p')
+          p.textContent = t
+          list.append(p)
+        }
+        if (i === 0) {
+          text('Saturday • Pick a show to tune in.')
+          play('8 AM • Flip in Space', 0)
+          play('9 AM • Parcel Pete', 1)
+          if (data.vote >= 0) play('10 AM • Your pick • ' + shows[data.vote].name, data.vote)
+          else text('10 AM • Vote for your encore!')
+        } else if (i === 1)
+          shows.forEach((s, id) => {
+            text(s.bio)
+            play('Watch ' + s.name, id)
+          })
+        else if (i === 2) {
+          text('Choose a two-panel comic sheet to finish on paper.')
+          Playroom.buttons(list, ['Flip’s lunch', 'Pete’s route'], (n) => {
+            $('challenge').textContent = n
+              ? 'Draw a map to your secret clubhouse. What does Pete deliver there?'
+              : 'What does Flip eat for lunch? Draw the food and the planet it lands on.'
+            $('menu').close()
+            window.print()
+          })
+        } else {
+          text('Pick next Saturday’s 10 AM encore on this TV.')
+          Playroom.buttons(
+            list,
+            shows.map((s) => s.name)
+          )
+          Playroom.picker(list, data.vote, (n) => {
+            data.vote = n
+            save()
+            $('message').textContent = shows[n].name + ' is on your TV guide!'
+          })
+        }
+        $('menu').showModal()
+      }
+      Playroom.on($('layout'), 'go', (i, b) => page(+i, b.textContent))
+      Playroom.composition($('layout'))
+    </script>
+  </body>
+</html>

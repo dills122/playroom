@@ -10,7 +10,9 @@ const baseline =
     ? '30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596'
     : process.argv.includes('--v05')
     ? '39ae0c6f336dc0420225f8388f46b894fefc63a3'
-    : 'ccf08b2ebd3dbc8004f143f432e73e34d3f25178')
+    : process.argv.includes('--v06')
+    ? 'ccf08b2ebd3dbc8004f143f432e73e34d3f25178'
+    : '05b83a2ac7ae4d2419bf8e4e1d7f63b84283e74c')
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -32,13 +34,23 @@ const files = process.argv.includes('--original-three')
       'web/buddy/index.html',
       'web/vault/index.html',
     ]
-  : [
+  : process.argv.includes('--v06')
+  ? [
       'web/vault',
       'web/rush',
       'web/isles',
       'web/fizz',
       'examples/tidepool',
       'examples/space',
+      'gallery',
+    ].map((folder) => folder + '/index.html')
+  : [
+      'web/rush',
+      'web/zap',
+      'examples/library',
+      'adventures/lab',
+      'adventures/planet',
+      'examples/train',
       'gallery',
     ].map((folder) => folder + '/index.html')
 const read = (path, rev) =>
@@ -59,12 +71,16 @@ const minJS = (code) =>
 
 function measure(path, rev, resources) {
   const html = read(path, rev)
+  const pageFiles = new Set()
   for (const [, url] of html.matchAll(
     /<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:css|js))"/gi
   )) {
     const file = join(dirname(path), url)
     // Unchanged base64 illustration atlas, accounted for as media.
-    if (file !== 'web/art/stickers.js') resources.add(file)
+    if (file !== 'web/art/stickers.js') {
+      resources.add(file)
+      pageFiles.add(file)
+    }
   }
   const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(
     (m) => m[1]
@@ -94,6 +110,10 @@ function measure(path, rev, resources) {
     js: scripts.reduce((total, code) => total + minJS(code), 0),
     html: Buffer.byteLength(html),
     gzipHtml: gzipSync(html).length,
+    coldGzip: [...pageFiles].reduce(
+      (total, file) => total + gzipSync(read(file, rev)).length,
+      gzipSync(html).length
+    ),
   }
 }
 function snapshot(rev) {
@@ -105,6 +125,7 @@ function snapshot(rev) {
       files.reduce((n, path) => n + metrics[path][key], 0),
     ])
   )
+  delete totals.coldGzip
   const shared = {}
   for (const path of resources) {
     const contents = read(path, rev)
@@ -132,6 +153,26 @@ if (files.includes('gallery/index.html')) {
     (bytes, name) => bytes + gzipSync(read('dist/' + name)).length,
     0
   )
+}
+if (files.includes('web/zap/index.html') && files.includes('gallery/index.html')) {
+  // Isolate the contribution of moving the two old text arrays into HTML templates.
+  before.storyArraysJS = ['web/zap/index.html', 'examples/library/index.html'].reduce(
+    (total, path) => {
+      const script = read(path, baseline).split('<script>').at(-1).split('</script>')[0]
+      return (
+        total +
+        minJS(script) -
+        minJS(script.replace(/const (shows|stories) = \[[\s\S]*?\n      \]/, 'const $1 = []'))
+      )
+    },
+    0
+  )
+  after.showtimeGzip = [
+    'stage.css',
+    'composition.css',
+    'showtime.js',
+    ...['glass', 'metal', 'rubber', 'velvet'].map((m) => 'materials/' + m + '.css'),
+  ].reduce((n, f) => n + gzipSync(read('dist/' + f)).length, 0)
 }
 const savings = Object.fromEntries(
   ['declarations', 'css', 'js'].map((key) => {

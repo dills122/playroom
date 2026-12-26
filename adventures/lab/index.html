@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../../dist/path.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       /* Hallmark · macrostructure: Demonstration bench · tone: playful · theme: Playroom garden */
       /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
@@ -36,11 +37,6 @@
         rotate: -2deg;
         text-shadow: 0 0.055em #e5661c, 0 0.1em #142238;
       }
-      #professor {
-        --pr-portrait: 76%;
-        flex-direction: column-reverse;
-        padding-inline: 0.8rem;
-      }
       #professor img {
         filter: drop-shadow(0 7px #03132c57);
         margin-top: 0.7rem;
@@ -51,24 +47,11 @@
         background: #fffced;
         box-shadow: 0 0.3em #072542;
       }
-      #professor .pr-speech:before {
-        left: 55%;
-        top: 100%;
-        transform: translate(-50%, -45%) rotate(225deg);
-      }
       #console {
-        background: #b3e2c8;
-        border: 4px solid #091e35;
-        box-shadow: inset 0 4px white, inset 0 -6px #88aeab, 0 6px #04213d;
-        border-radius: 2rem;
-        padding: clamp(0.8rem, 2vw, 1.35rem);
+        --pr-accent: #b3e2c8;
       }
       #apparatus {
-        border: 5px solid var(--pr-navy);
         background: linear-gradient(#cefffd, #fff7c4);
-        overflow: hidden;
-        border-radius: 1rem;
-        position: relative;
       }
       #apparatus svg {
         display: block;
@@ -105,30 +88,6 @@
           transition: transform 0.65s ease-in-out;
         }
       }
-      #prompt {
-        font: 700 clamp(1.3rem, 2.7vw, 1.7rem) / 1.1 var(--pr-display);
-        text-align: center;
-      }
-      @media (max-width: 42rem) {
-        #professor {
-          flex-direction: row;
-          --pr-portrait: 24%;
-          padding: 0;
-          gap: 0.7rem;
-        }
-        #professor .pr-speech {
-          font-size: 0.96rem;
-          padding: 0.75rem;
-        }
-        #professor .pr-speech:before {
-          top: 50%;
-          left: 0;
-          transform: translate(-55%, -50%) rotate(-45deg);
-        }
-        #console {
-          gap: 0.75rem;
-        }
-      }
     </style>
   </head>
   <body class="min-h-screen px-2 pt-4 pb-4" data-playroom="garden">
@@ -138,18 +97,28 @@
         <h1 class="pr-display">Discovery Lab</h1>
       </header>
       <div id="bench" class="grid grid-cols-[.78fr_1.3fr] items-center gap-4 max-[672px]:grid-cols-1">
-        <div class="pr-character" id="professor">
+        <div class="pr-character pr-guide" id="professor">
           <img src="puddle.webp" alt="Professor Puddle, a newt wearing big blue goggles" />
-          <p class="pr-speech" role="status" id="speech">
+          <p class="pr-speech pr-feedback" role="status" id="speech">
             Hello, lab partner! What will happen when I drop this into the tank? Pick your prediction.
           </p>
         </div>
-        <section id="console" class="pr-stack" aria-label="Experiment bench">
-          <div id="experiments" class="pr-cluster *:flex-1 *:p-2" role="group" aria-label="Experiment">
+        <section
+          id="console"
+          class="pr-stack pr-stage"
+          data-variant="laboratory"
+          aria-label="Experiment bench"
+        >
+          <div
+            id="experiments"
+            class="pr-cluster *:flex-1 *:p-2"
+            role="group"
+            aria-label="Experiment"
+          >
             <button class="pr-button" data-tone="paper">Sink or float?</button
             ><button class="pr-button" data-tone="paper">Magnet test</button>
           </div>
-          <div id="apparatus">
+          <div id="apparatus" class="pr-screen">
             <svg viewBox="0 0 440 212" aria-hidden="true">
               <defs>
                 <linearGradient id="sea" x1="0" x2="0" y1="0" y2="1">
@@ -206,8 +175,8 @@
               </g>
             </svg>
           </div>
-          <h2 id="prompt"></h2>
-          <div id="choices" class="pr-cluster *:flex-1 *:px-2"></div>
+          <h2 id="prompt" class="pr-stage-title"></h2>
+          <div id="choices" class="pr-controls *:flex-1 *:px-2"></div>
         </section>
       </div>
       <section class="pr-card pr-cluster justify-center sm:justify-between p-4 mt-5" id="journal">
@@ -235,6 +204,7 @@
     </footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
+    <script src="../../dist/guide.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -253,8 +223,7 @@
         ],
       ]
       const marks = samples.map((x) => 'Tank · ' + x).concat(samples.map((x) => 'Magnet · ' + x))
-      let mode = 0,
-        index = 0
+      const professor = Playroom.guide($('speech'))
       const select = Playroom.picker($('experiments'), 0, (i) => start(i))
       const tests = Playroom.path($('marks'), {
         labels: marks,
@@ -272,33 +241,37 @@
         $('notes').append(row)
         $('clear').hidden = tests.next !== -1
       }
-      function start(i, next = 0) {
-        mode = i
+      function start(mode, index = 0) {
         select(mode)
-        tests.select(i * 3 + next)
-        index = next
+        const id = mode * 3 + index
+        tests.select(id)
         const stage = $('apparatus')
         stage.dataset.mode = mode
         delete stage.dataset.result
         document
           .querySelectorAll('#object > g')
           .forEach((node, n) => (node.style.display = n === index ? '' : 'none'))
-        $('speech').textContent = mode
-          ? 'Will it stick to the magnet? Make a prediction, then check your notebook.'
-          : 'Hello, lab partner! What will happen when I drop this into the tank? Pick your prediction.'
+        if (mode)
+          professor.say(
+            'Will it stick to the magnet? Make a prediction, then check your notebook.',
+            'hint'
+          )
+        else professor.repeat()
         $('prompt').textContent = samples[index] + ' · Test ' + (index + 1) + ' of 3'
         $('choices').replaceChildren()
         const labels = mode ? ['Stick', 'Stay put'] : ['Sink', 'Float']
         Playroom.buttons($('choices'), labels, (n) => {
           const [answer, why] = results[mode][index]
-          const id = mode * 3 + index
+
           record(id, answer)
           stage.dataset.result = answer.toLowerCase()
 
-          $('speech').textContent =
+          professor.say(
             (answer === labels[n] ? 'You called it! ' : 'Surprise! ') +
-            why +
-            (tests.next === -1 ? ' Notebook complete!' : '')
+              why +
+              (tests.next === -1 ? ' Notebook complete!' : ''),
+            answer === labels[n] ? 'correct' : 'discovery'
+          )
           Playroom.react(document.querySelector('#professor img'), 'wiggle')
           Playroom.react($('marks').children[id], 'stamp')
           $('choices').replaceChildren()

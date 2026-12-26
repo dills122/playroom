@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../web.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       .zap {
         --pr-container-width: 810px;
@@ -46,18 +47,8 @@
       nav {
         font: 700 clamp(17px, 3vw, 23px) / 1.15 var(--pr-display);
       }
-      .tv {
-        background: linear-gradient(160deg, #7c759d, #413961);
-        box-shadow: 0 6px #271536, inset 0 5px #b4aac7;
-        border-radius: 15%/10%;
-      }
       #still {
-        aspect-ratio: 1.15;
-        border: 6px solid #180b23;
-        border-radius: 14% / 21%;
-      }
-      .grille {
-        background: repeating-linear-gradient(#1e1233 0 4px, transparent 4px 9px);
+        --pr-ratio: 1.15;
       }
     </style>
   </head>
@@ -81,30 +72,35 @@
         <div>
           <section data-page="shows">
             <div
-              class="tv grid grid-cols-[1fr_72px] max-[675px]:grid-cols-[1fr_56px] items-center border-4 border-pr-navy p-4 max-[675px]:p-2"
+              data-variant="television"
+              class="pr-stage grid grid-cols-[1fr_72px] max-[675px]:grid-cols-[1fr_56px] items-center border-4 border-pr-navy p-4 max-[675px]:p-2"
             >
               <img
                 id="still"
-                class="w-full object-cover"
+                class="pr-screen"
                 src="../art/tv0.webp"
                 alt="Pete the pigeon delivering a parcel"
               />
               <div
-                class="controls grid justify-items-center text-white text-xs gap-pr-gap font-bold max-[675px]:*:text-xs max-[675px]:[&_button]:px-2"
+                data-axis="vertical"
+                class="controls pr-controls justify-items-center text-white text-xs gap-pr-gap font-bold max-[675px]:*:text-xs max-[675px]:[&_button]:px-2"
               >
                 <b>CH.<span id="channel"></span></b
-                ><button aria-label="Channel 01" class="pr-button" data-toon="0">01</button
-                ><button aria-label="Channel 02" class="pr-button" data-toon="1">02</button
-                ><button aria-label="Channel 03" class="pr-button" data-toon="2">03</button>
-                <div class="grille w-2/3 h-11 max-[675px]:h-5"></div>
+                ><button aria-label="Channel 01" class="pr-tool-button" data-toon="0">01</button
+                ><button aria-label="Channel 02" class="pr-tool-button" data-toon="1">02</button
+                ><button aria-label="Channel 03" class="pr-tool-button" data-toon="2">03</button>
+                <div class="pr-grille w-2/3 h-11 max-[675px]:h-5"></div>
               </div>
             </div>
             <div class="pr-window pr-stack p-3.5 mt-4 border-3" data-variant="floating">
               <h2 class="pr-heading" id="episode"></h2>
-              <div data-side="top"><p id="line" class="pr-speech min-h-10" aria-live="polite"></p></div>
-              <div class="pr-cluster justify-between">
+              <div data-side="top">
+                <p id="line" class="pr-caption min-h-10" aria-live="polite"></p>
+              </div>
+              <div class="pr-pager">
                 <button id="prev" class="pr-button" data-tone="paper">◀ Back</button
-                ><b id="frame" class="pr-counter"></b><button class="pr-button" id="next">Next ▶</button>
+                ><b id="frame" class="pr-readout"></b
+                ><button class="pr-button" id="next">Next ▶</button>
               </div>
             </div>
           </section>
@@ -137,7 +133,18 @@
             <div
               id="bios"
               class="*:px-0 *:border-b-2 *:border-dashed *:text-pr-text [&_img]:w-1/4 [&_img]:rounded-xl [&_img]:border-2 [&_img]:border-pr-navy pr-stack"
-            ></div>
+            >
+              <button class="pr-list-item" data-toon="0">
+                <img src="../art/tv0.webp" alt="" />Pete can cross town in two minutes. He’s still
+                working on the landings.</button
+              ><button class="pr-list-item" data-toon="1">
+                <img src="../art/tv3.webp" alt="" />Kip likes big ramps and tiny sandwiches. He never
+                takes off his helmet.</button
+              ><button class="pr-list-item" data-toon="2">
+                <img src="../art/tv6.webp" alt="" />Rivet builds kitchen gadgets that are much too
+                good at their jobs.
+              </button>
+            </div>
           </section>
           <section
             data-page="vote"
@@ -150,7 +157,15 @@
             <div
               id="choices"
               class="*:px-0 *:border-b-2 *:border-dashed *:text-pr-text [&_img]:w-1/4 [&_img]:rounded-xl [&_img]:border-2 [&_img]:border-pr-navy"
-            ></div>
+            >
+              <button class="pr-list-item" data-pick="0">
+                <img src="../art/tv0.webp" alt="" />Parcel Pete</button
+              ><button class="pr-list-item" data-pick="1">
+                <img src="../art/tv3.webp" alt="" />Kip Flips</button
+              ><button class="pr-list-item" data-pick="2">
+                <img src="../art/tv6.webp" alt="" />Rivet
+              </button>
+            </div>
             <p id="result" class="pr-notice" role="status"></p>
             <a class="pr-button" href="#guide">See TV guide</a>
           </section>
@@ -163,7 +178,29 @@
           <div
             id="lineup"
             class="*:text-center *:font-pr-display *:font-bold *:text-lg *:leading-tight *:bg-pr-primary *:p-0 *:pb-1 max-[675px]:*:text-sm [&_img]:rounded-none [&_img]:aspect-2/1 max-[675px]:[&_img]:aspect-square pr-collection grid-cols-1 max-[675px]:grid-cols-3 max-[675px]:gap-1 items-start"
-          ></div>
+          >
+            <button class="pr-tile" data-toon="0" data-episode="Special Delivery">
+              <img src="../art/tv0.webp" alt="" />Parcel Pete<template
+                ><p>One package for the movie theater. It says “Keep away from heat.”</p>
+                <p>Pete takes a shortcut through a very sunny alley. POP! POP! POP!</p>
+                <p>“Delivery for screen three! Anyone got a VERY big bucket?”</p></template
+              ></button
+            ><button class="pr-tile" data-toon="1" data-episode="Piece of Cake">
+              <img src="../art/tv3.webp" alt="" />Kip Flips<template
+                ><p>“I can jump the whole birthday party,” says Kip. “Piece of cake.”</p>
+                <p>The wind picks up. The board goes left. The rest of Kip goes right.</p>
+                <p>“I meant ONE piece of cake!”</p></template
+              ></button
+            ><button class="pr-tile" data-toon="2" data-episode="Lift Off">
+              <img src="../art/tv6.webp" alt="" />Rivet<template
+                ><p>Rivet fits a rocket to the toaster. “Breakfast in two seconds flat!”</p>
+                <p>Three. Two. One. The toaster heads for the ceiling.</p>
+                <p>
+                  The toast lands butter-side down. “Finally, a hat that smells delicious!”
+                </p></template
+              >
+            </button>
+          </div>
           <a
             class="bg-pr-danger pr-tile text-center font-pr-display font-bold text-lg text-white leading-tight hover:bg-pr-danger"
             href="#vote"
@@ -182,90 +219,51 @@
     <script src="../shared.js"></script>
     <script src="../web.js"></script>
     <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
-      const shows = [
-        [
-          'Parcel Pete',
-          'Special Delivery',
-          'Pete can cross town in two minutes. He’s still working on the landings.',
-          'One package for the movie theater. It says “Keep away from heat.”',
-          'Pete takes a shortcut through a very sunny alley. POP! POP! POP!',
-          '“Delivery for screen three! Anyone got a VERY big bucket?”',
-        ],
-        [
-          'Kip Flips',
-          'Piece of Cake',
-          'Kip likes big ramps and tiny sandwiches. He never takes off his helmet.',
-          '“I can jump the whole birthday party,” says Kip. “Piece of cake.”',
-          'The wind picks up. The board goes left. The rest of Kip goes right.',
-          '“I meant ONE piece of cake!”',
-        ],
-        [
-          'Rivet',
-          'Lift Off',
-          'Rivet builds kitchen gadgets that are much too good at their jobs.',
-          'Rivet fits a rocket to the toaster. “Breakfast in two seconds flat!”',
-          'Three. Two. One. The toaster heads for the ceiling.',
-          'The toast lands butter-side down. “Finally, a hat that smells delicious!”',
-        ],
-      ]
+      const shows = all('#lineup button')
+      const channels = Playroom.picker(document.querySelector('.controls'), 0, () => {})
       const [prefs, save] = remember('zap', { vote: null })
-      let show = 0,
-        frame = 0
-      function draw() {
-        const data = shows[show]
-        $('channel').textContent = '0' + (show + 1)
-        $('still').src = '../art/tv' + (show * 3 + frame) + '.webp'
-        $('still').alt = data[0] + ', scene ' + (frame + 1)
-        $('episode').textContent = data[0] + ' • ' + data[1]
-        $('line').textContent = data[3 + frame]
-        $('frame').textContent = frame + 1 + ' / 3'
-        $('prev').disabled = frame === 0
-        $('next').textContent = frame === 2 ? 'Replay' : 'Next ▶'
-        for (const b of all('.controls button')) b.setAttribute('aria-pressed', +b.dataset.toon === show)
-      }
-      function row(i, copy, key = 'toon') {
-        return (
-          '<button class="pr-list-item" data-' +
-          key +
-          '="' +
-          i +
-          '">' +
-          thumbnail(i) +
-          copy +
-          '</button>'
-        )
-      }
-      const thumbnail = (i) => '<img src="../art/tv' + i * 3 + '.webp" alt="">'
+      let show = 0
+      const player = Playroom.sequence({
+        items: () => shows[show].querySelector('template').content.children,
+        caption: $('line'),
+        previous: $('prev'),
+        next: $('next'),
+        position: $('frame'),
+        end: 'replay',
+        change(_, frame) {
+          const data = shows[show]
+          $('channel').textContent = '0' + (show + 1)
+          $('still').src = '../art/tv' + (show * 3 + frame) + '.webp'
+          $('still').alt = data.textContent.trim() + ', scene ' + (frame + 1)
+          $('episode').textContent = data.textContent.trim() + ' • ' + data.dataset.episode
+          channels(show)
+        },
+      })
       function schedule() {
         const sat = $('day').selectedIndex === 0
         const list = sat ? [0, 1, 2] : [2, 0, 1]
         if (sat && prefs.vote !== null) list.push(prefs.vote)
-        $('schedule').innerHTML = list
-          .map((n, i) =>
-            row(
-              n,
-              ['9:00', '9:30', '10:00', '10:30'][i] +
-                ' am • ' +
-                shows[n][0] +
-                (i === 3 ? ' (your encore)' : '')
-            )
+        $('schedule').replaceChildren()
+        list.forEach((n, i) => {
+          const card = shows[n].cloneNode(false)
+          card.className = 'pr-list-item'
+          card.append(
+            shows[n].firstElementChild.cloneNode(),
+            ['9:00', '9:30', '10:00', '10:30'][i] +
+              ' am • ' +
+              shows[n].textContent.trim() +
+              (i === 3 ? ' (your encore)' : '')
           )
-          .join('')
+          $('schedule').append(card)
+        })
         $('result').textContent =
           prefs.vote === null
             ? 'No vote yet.'
-            : 'Your pick: ' + shows[prefs.vote][0] + ' at 10:30 am Saturday!'
+            : 'Your pick: ' + shows[prefs.vote].textContent.trim() + ' at 10:30 am Saturday!'
       }
-      $('lineup').innerHTML = shows
-        .map(
-          ([name], i) =>
-            '<button class="pr-tile" data-toon="' + i + '">' + thumbnail(i) + name + '</button>'
-        )
-        .join('')
-      $('bios').innerHTML = shows.map((s, i) => row(i, s[2])).join('')
-      $('choices').innerHTML = shows.map((s, i) => row(i, s[0], 'pick')).join('')
       Playroom.picker($('choices'), prefs.vote, (i) => {
         prefs.vote = i
         save()
@@ -275,21 +273,13 @@
       })
       Playroom.on(document, 'toon', (id) => {
         show = +id
-        frame = 0
+        player.reset()
         location.hash = 'shows'
-        draw()
+
         window.scrollTo(0, 0)
       })
-      $('next').onclick = () => {
-        frame = (frame + 1) % 3
-        draw()
-      }
-      $('prev').onclick = () => {
-        frame--
-        draw()
-      }
       $('day').onchange = schedule
-      draw()
+
       schedule()
       navigate()
     </script>

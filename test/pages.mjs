@@ -42,7 +42,10 @@ try {
     site.host = '127.0.0.1:' + server.address().port
   }
   const failures = []
-  const page = await browser.newPage({ viewport: { width: 1180, height: 760 }, reducedMotion: 'reduce' })
+  const page = await browser.newPage({
+    viewport: { width: 1180, height: 760 },
+    reducedMotion: 'reduce',
+  })
   page.on('pageerror', (e) => failures.push(e.message))
   page.on('requestfailed', (r) => failures.push(r.url() + ' ' + r.failure().errorText))
   page.on('response', (r) => {
@@ -69,7 +72,7 @@ try {
   }
   await open('')
   await page.waitForSelector('#campScene[data-ready]')
-  assert.equal(await page.locator('#componentMenu button').count(), 23)
+  assert.equal(await page.locator('#componentMenu button').count(), 29)
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
     'https://dills122.github.io/playroom/'
@@ -103,6 +106,8 @@ try {
     'docs/v0.4/',
     'docs/v0.5/',
     'docs/v0.6/',
+    'docs/v0.7/',
+    'designer/',
     'docs/research/kids-web-atlas/',
     'docs/research/cd-rom-shelf/',
     ...demos.map((d) => d.path),

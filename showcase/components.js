@@ -36,6 +36,123 @@
         Playroom.scene(document.getElementById('campScene'))
       },
     },
+    composition: {
+      title: 'Composition',
+      variants: ['orbit', 'arc', 'free'],
+      tip: 'Load composition.js. Each link stays in reading order when the layout gets too tight. Open the layout studio to position links and export a whole page.',
+      render: (
+        mode
+      ) => `<nav id="sky" class="pr-composition" data-layout="${mode}" aria-label="Camp guide" style="--pr-hub-size:32%;--pr-ratio:1.7;--pr-start:${
+        mode === 'arc' ? 180 : 0
+      }deg">
+ <div class="pr-center">${hillside}</div>
+ ${['Colors', 'Tools', 'Layouts', 'Setup']
+   .map(
+     (name, i) =>
+       `<a class="pr-button pr-anchor" href="#${
+         ['tokens', 'controls', 'layouts', 'setup'][i]
+       }" style="--pr-tilt:${i % 2 ? 6 : -6}deg${
+         mode === 'free'
+           ? ';--pr-x:' + [14, 45, 85, 57][i] + '%;--pr-y:' + [35, 14, 61, 85][i] + '%'
+           : ''
+       }">${name}</a>`
+   )
+   .join('\n')}
+</nav>`,
+      bind: function place() {
+        return Playroom.composition(document.getElementById('sky'), { minWidth: 460 })
+      },
+    },
+    stage: {
+      title: 'Activity stage',
+      variants: ['television', 'arcade', 'theater', 'storybook', 'laboratory', 'studio'],
+      tip: 'Put an image, video, SVG or activity inside the screen. Set --pr-ratio on the screen for a fixed frame. Use aria-busy during loading and include a readable fallback.',
+      render: (variant) => `<section class="pr-stage pr-stack" data-variant="${variant}">
+ <h4 class="pr-stage-title">Welcome to Lantern Lake</h4>
+ <div class="pr-screen">${hillside}</div>
+ <div class="pr-controls"><span class="pr-led pr-readout">On air</span><a href="#layouts" class="pr-button">Explore</a></div>
+</section>`,
+    },
+    console: {
+      title: 'Control panel',
+      module: 'stage',
+      variants: ['metal', 'rubber', 'glass', 'velvet'],
+      tip: 'The switches use native buttons and aria-checked. Load materials.css for surface finishes. Use data-axis="vertical" for a tool rack.',
+      render: (mat) => `<div class="pr-console pr-controls" data-material="${mat}">
+ <button id="lampSwitch" class="pr-tool-button" role="switch" aria-checked="false">Lamp</button>
+ <span id="lampDisplay" class="pr-readout pr-led" role="status">Off</span>
+</div>`,
+      bind: function lamp() {
+        const b = document.getElementById('lampSwitch')
+        b.onclick = () => {
+          const on = b.getAttribute('aria-checked') !== 'true'
+          b.setAttribute('aria-checked', on)
+          document.getElementById('lampDisplay').textContent = on ? 'On' : 'Off'
+        }
+      },
+    },
+    storybook: {
+      title: 'Storybook',
+      module: 'stage',
+      tip: 'Load sequence.js. Supply a list of pages, buttons and a caption. Choose replay, wrap or a finish callback.',
+      render: () => `<article class="pr-storybook pr-stack">
+ ${hillside}
+ <p class="pr-caption" id="tale" aria-live="polite"></p>
+ <div class="pr-pager"><button class="pr-button" id="prior">Back</button><span id="place"></span><button class="pr-button" id="turn">Next</button></div>
+</article>`,
+      bind: function read() {
+        const byId = (id) => document.getElementById(id)
+        return Playroom.sequence({
+          items: [
+            'A tent yawned on the hillside.',
+            'The sun opened one eye.',
+            '“Five more minutes,” said the tent.',
+          ],
+          caption: byId('tale'),
+          previous: byId('prior'),
+          next: byId('turn'),
+          position: byId('place'),
+          end: 'replay',
+        })
+      },
+    },
+    guide: {
+      title: 'Guide and hints',
+      module: 'stage',
+      tip: 'Load guide.js. Announce the next clue politely and let readers repeat the instructions at any time.',
+      render: () => `<div class="pr-guide pr-stack">
+ <p class="pr-feedback pr-callout" id="cue">What makes the lake look blue?</p>
+ <div class="pr-controls"><button class="pr-button" id="clue">Hint</button><button class="pr-button" id="again">Repeat</button></div>
+</div>`,
+      bind: function promptGuide() {
+        return Playroom.guide(document.getElementById('cue'), {
+          hint: document.getElementById('clue'),
+          repeat: document.getElementById('again'),
+          hints: ['Look up at the sky.', 'The surface reflects the blue sky.'],
+        })
+      },
+    },
+    start: {
+      title: 'Start and results',
+      module: 'stage',
+      tip: 'Load activity.js. Playroom switches panels, returns focus and cancels pending timers. You decide the rules and rewards.',
+      render: () => `<div id="round" class="pr-stage" data-variant="arcade">
+ <p class="pr-start" data-state-view="ready">Find the sun in the morning sky.</p>
+ <button class="pr-button" data-state-view="playing" id="sun" hidden>☀ Sun</button>
+ <p class="pr-result" data-state-view="complete" role="status" hidden>Good morning! One star earned.</p>
+ <button id="begin" class="pr-button">Start</button>
+</div>`,
+      bind: function game() {
+        const sun = document.getElementById('sun')
+        const run = Playroom.activity(document.getElementById('round'), {
+          start: document.getElementById('begin'),
+          focus: sun,
+        })
+        sun.onclick = () => run.finish()
+        return run
+      },
+    },
+
     collectible: {
       title: 'Collectible',
       module: 'collection',
@@ -426,6 +543,7 @@
   }
   const picker = $('componentVariant')
   const preview = $('componentPreview')
+  let mounted
   function choose(key) {
     const entry = entries[key]
     for (const b of $('componentMenu').children)
@@ -439,8 +557,9 @@
     for (const value of entry.variants || []) picker.add(new Option(label(value), value))
     picker.onchange = () => {
       const html = entry.render(picker.value)
+      mounted?.destroy?.()
       preview.innerHTML = html
-      entry.bind?.()
+      mounted = entry.bind?.()
       $('componentCode').textContent =
         html + (entry.bind ? '\n<script>(' + entry.bind.toString() + ')()</script>' : '')
     }

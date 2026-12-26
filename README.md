@@ -2,7 +2,7 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 27 demos](https://dills122.github.io/playroom/gallery/)** · [npm](https://www.npmjs.com/package/playroom-theme) · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 30 demos](https://dills122.github.io/playroom/gallery/)** · [Layout studio](https://dills122.github.io/playroom/designer/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
 [![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
 
@@ -33,18 +33,92 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/playroom.css">
 ```
 
-Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 27 demos and the two field guides run directly from disk.
+Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 30 demos and the two field guides run directly from disk.
 
 - [Plain HTML](#start-in-plain-html) uses the prebuilt styles and local fonts.
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
-## New in v0.6.0 · My Stuff
+## New in v0.7.0 · Showtime!
 
-Make a field guide, a prize shelf or a catalog of favorites. Try the [23 workshop examples](https://dills122.github.io/playroom/#components) or [compare all seven rebuilds](https://dills122.github.io/playroom/docs/v0.6/). The collection styles, scripts and materials are optional. Existing imports and save keys still work.
+Try the **[layout studio](https://dills122.github.io/playroom/designer/)**. Choose a palette, place a picture in the middle and arrange real links around it. Adjust the ellipse and starting angle, drag a single link or nudge it with the arrow keys. Shift moves it five percentage points. Toggle the phone preview, then copy or download working HTML. A local image stays on your device. Save it alongside the exported file. Replace the sample artwork with your own before publishing.
+
+| [Saturday Morning TV](https://dills122.github.io/playroom/adventures/saturday/) | [Wonder Workshop](https://dills122.github.io/playroom/adventures/workshop/) | [Moonbeam Story Machine](https://dills122.github.io/playroom/adventures/moonbeam/) |
+| --- | --- | --- |
+| ![A purple TV with channels in orbit](https://dills122.github.io/playroom/gallery/previews/saturday.webp) | ![Inventor’s controls around an illustrated bench](https://dills122.github.io/playroom/gallery/previews/workshop.webp) | ![An open book with an arc of brass buttons](https://dills122.github.io/playroom/gallery/previews/moonbeam.webp) |
+| Vote for a rerun, read a comic and print a drawing prompt. | Wire three inventions or experiment freely with a light, motor and bell. | Choose a path, mark a page and collect words from the picture. |
+
+### Place controls around artwork
+
+Import `playroom-theme/composition.css` after the theme. For plain HTML, load `dist/playroom.css`, `dist/composition.css` and `dist/composition.js`. Keep the center and the links as direct children. Choose their HTML order for reading and keyboard navigation first.
+
+```html
+<nav data-playroom="garden" class="pr-composition" id="island" data-layout="orbit"
+     aria-label="Explore the island" style="--pr-hub-size:36%; --pr-radius-x:38%">
+  <div class="pr-center"><img src="island.webp" alt="An island with a lighthouse"></div>
+  <a class="pr-anchor pr-button" href="beach.html">Beach</a>
+  <a class="pr-anchor pr-button" href="dock.html" style="--pr-tilt:6deg">Dock</a>
+  <a class="pr-anchor pr-button" href="tower.html">Tower</a>
+  <a class="pr-anchor pr-button" href="trail.html">Trail</a>
+</nav>
+<script>Playroom.composition(document.getElementById('island'))</script>
+```
+
+| Control | Where it applies |
+| --- | --- |
+| `data-layout="orbit"` | Space links around a full ellipse. Set `--pr-start` and `--pr-sweep` in degrees. Zero points right and positive turns go clockwise. |
+| `data-layout="arc"` | Include both end points. The default arc runs from left to right above the center. |
+| `data-layout="free"` | Set `--pr-x` and `--pr-y` on each anchor in percentages of the whole frame. You can also override either axis on an orbit or arc. Unset coordinates follow the ellipse. |
+| Frame | Set `--pr-ratio` (width divided by height), `--pr-origin-x`, `--pr-origin-y`, `--pr-radius-x`, `--pr-radius-y` and `--pr-hub-size` (center width). Set a separate ratio on any nested screen. |
+| Individual controls | Set `--pr-tilt` in degrees and `--pr-anchor-max` to cap width. Buttons still inherit Playroom colors, type, density and focus styling. |
+
+The default is an in-flow picture and wrapping controls. The optional helper checks actual bounds, including rotations and the center, after fonts, content or container sizes change. A missing image, an edge crossing, an overlap or a narrow frame restores normal flow. The layout keeps the original nodes and tab order. Fit checks use rectangular bounds, so an irregular drawing can leave some unused space. Put decorative layers outside the measured center.
+
+`composition(root, { minWidth: 520, gap: 8, change })` takes pixel thresholds. The root gets `data-arranged` on success or `data-fallback` with a reason. The callback receives the reason or an empty string. Call `refresh()` after editing geometry tokens and `destroy()` before discarding the component. Use [scene hotspots](#scenes-and-reactions) for labels that belong on the artwork.
+
+### Stage, playback and feedback
+
+Import `playroom-theme/stage.css` separately. The [workshop](https://dills122.github.io/playroom/#components) has copyable examples. Use ordinary elements for your content and keep native button names and form labels.
+
+| Parts | Usage |
+| --- | --- |
+| `pr-stage`, `pr-stage-title`, `pr-screen` | Choose `television`, `arcade`, `theater`, `storybook`, `laboratory` or `studio` with `data-variant`. Give the screen an optional `--pr-ratio`. Use native video posters, `aria-busy` and visible fallback text or a link to the original. |
+| `pr-console`, `pr-controls`, `pr-tool-button` | Group buttons and ranges. Use `data-axis="vertical"` for a rack, `data-kind="pad"` for four directional buttons in up, left, right, down order, or a button with `role="switch"` and `aria-checked` for a rocker. |
+| `pr-readout`, `pr-led`, `pr-grille` | Use a recessed display, status light with text or decorative speaker vents. Add glass, metal, velvet or rubber with `data-material` and the corresponding `playroom-theme/materials/metal.css` style of import. |
+| `pr-storybook`, `pr-caption`, `pr-pager` | Frame a cover, describe the illustration and group Back, position and Next. |
+| `pr-start`, `pr-result`, `pr-scoreboard` | Present instructions, play, retry and personal bests. The site supplies rules and scoring. |
+| `pr-guide`, `pr-callout`, `pr-feedback` | Combine with `pr-character` and `pr-speech` from scene.css or use a plain status paragraph. Use words alongside `data-feedback="correct"`, `incorrect`, `partial`, `hint`, `discovery` or `complete`. |
+
+Use one named ES module per helper, a single browser script such as `dist/sequence.js`, or all five with `dist/showtime.js` and the `Playroom` global. CommonJS consumers can use `require('playroom-theme/showtime.js')`. No runtime dependencies were added.
+
+```js
+import { sequence } from 'playroom-theme/sequence'
+
+const story = sequence({
+  items: ['The light blinked.', 'A boat answered.'],
+  previous: document.querySelector('#back'),
+  next: document.querySelector('#next'),
+  position: document.querySelector('#position'),
+  caption: document.querySelector('#caption'),
+  end: 'replay'
+})
+```
+
+- **sequence** takes an array, DOM collection or getter. Set `initial` to a zero-based index or `false` for deferred display. Supply `change(item, index)`, `format(number, total)`, `last` for the final button label, and `end` as `'wrap'`, `'replay'` or a function. Use `index`, `select(i)`, `previous()`, `next()` or `reset()`. Save an index with an existing save slot if needed.
+- **activity** accepts `(root, { start, play, focus, change, replay })`. Pass the start button, play function, focus element or getter, state callback and optional replay label. Panels with `data-state-view="ready instructions"` show in either named state. Call `start()`, `pause()`, `resume()`, `finish(result)`, `reset()` or `set('retry')`. Use `delay(fn, ms)` and `frame(fn)` for tasks the helper can suspend and cancel. The application owns its clock and any other timers.
+- **guide** accepts `(output, { welcome, hints, hint, repeat, portrait, poses })`. Supply a list of clues, optional hint and repeat buttons, a portrait image and a map of feedback states to image URLs. Use `say(text)` to start a new instruction, `hint()` to progress, `repeat()`, `say(text, 'partial')` or `celebrate(text)` to respond.
+- **viewport** accepts an iframe inside a sized `pr-screen` and an optional `{ width }`. `fit(375)` and `fit(1180)` preserve the active document. `open(url, title)` creates a fresh frame for a trusted preview. `clear()` releases the current preview. Use an appropriate iframe sandbox for external content.
+- Each helper returns a controller with `destroy()` to release its listeners, observers or scheduled work.
+
+[Compare the seven rebuilds](https://dills122.github.io/playroom/docs/v0.7/) or [review the measurement method](#measure-the-rebuilds).
+
+
+## v0.6.0 · My Stuff
+
+Make a field guide, a prize shelf or a catalog of favorites. Try the [29 workshop examples](https://dills122.github.io/playroom/#components) or [compare all seven rebuilds](https://dills122.github.io/playroom/docs/v0.6/). The collection styles, scripts and materials are optional. Existing imports and save keys still work.
 
 | [Volt Vault](https://dills122.github.io/playroom/web/vault/#binder) | [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) |
 | --- | --- |
@@ -55,9 +129,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [23 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -67,7 +141,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -89,7 +163,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
 </script>
 ```
 
-For Tailwind, import `playroom-theme/collection.css` after `playroom-theme`. Add `playroom-theme/materials.css` for all six finishes or import an individual file such as `playroom-theme/materials/foil.css`. Load `dist/collection.js` as a browser script or use `require('playroom-theme/collection.js')`. The helper reads storage only when given a key.
+For Tailwind, import `playroom-theme/collection.css` after `playroom-theme`. Add `playroom-theme/materials.css` for all ten finishes or import an individual file such as `playroom-theme/materials/foil.css`. Load `dist/collection.js` as a browser script or use `require('playroom-theme/collection.js')`. The helper reads storage only when given a key.
 
 ### Collection styles
 
@@ -123,7 +197,7 @@ Give visitors a first step, a record of what they finished and a way back in. Fo
 
 ## Scenes and reactions in v0.4.0
 
-Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [23 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
+Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [29 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
 
 | [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | [Professor Puddle’s Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) |
 | --- | --- | --- |
@@ -151,7 +225,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -533,24 +607,24 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-Run `npm run build` and `npm run measure` on Node 22 with history through `ccf08b2` (v0.5.0). The [interactive comparison](https://dills122.github.io/playroom/docs/v0.6/) includes desktop and phone screenshots, a link to each site and the raw measurements.
+On Node 22 with history through `05b83a2` (v0.6.0), run `npm run build` and `npm run measure`. The [v0.7 comparison](https://dills122.github.io/playroom/docs/v0.7/) shows matching desktop and phone screenshots, interactive demos and the [raw measurements](https://dills122.github.io/playroom/docs/v0.7/measurements.json). The three new adventures are outside the seven-page sample.
 
-| Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
-| --- | ---: | ---: | ---: |
-| [Volt Vault](https://dills122.github.io/playroom/web/vault/) | 111 → 84 | 2,836 → 2,228 | 2,749 → 2,729 |
-| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 18 → 17 | 741 → 709 | 6,328 → 6,256 |
-| [Sprout Isles](https://dills122.github.io/playroom/web/isles/) | 24 → 22 | 622 → 567 | 3,432 → 2,822 |
-| [FizzFrenzy](https://dills122.github.io/playroom/web/fizz/) | 158 → 104 | 3,787 → 2,749 | 2,686 → 2,467 |
-| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | 13 → 5 | 465 → 172 | 811 → 787 |
-| [Orbit Room](https://dills122.github.io/playroom/examples/space/) | 72 → 45 | 2,246 → 1,519 | 1,268 → 209 |
-| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 221 → 152 | 5,813 → 4,113 | 5,082 → 3,645 |
-| **All seven** | **617 → 429** | **16,510 → 12,057** | **22,356 → 18,915** |
+| Website | Declarations | CSS bytes | JS bytes | Cold gzip bytes |
+| --- | ---: | ---: | ---: | ---: |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 17 → 17 | 709 → 709 | 6,256 → 6,021 | 28,044 → 30,407 |
+| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 30 → 24 | 1,011 → 766 | 2,617 → 1,431 | 20,554 → 22,743 |
+| [Lantern Library](https://dills122.github.io/playroom/examples/library/) | 20 → 9 | 647 → 272 | 2,047 → 548 | 14,928 → 17,065 |
+| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 59 → 33 | 2,093 → 1,355 | 2,399 → 2,304 | 21,039 → 22,908 |
+| [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) | 114 → 64 | 2,828 → 1,804 | 2,656 → 2,490 | 19,617 → 21,526 |
+| [Word Express](https://dills122.github.io/playroom/examples/train/) | 32 → 21 | 956 → 638 | 1,341 → 1,357 | 14,496 → 17,254 |
+| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 152 → 120 | 4,113 → 3,395 | 3,645 → 3,316 | 27,017 → 29,807 |
+| **Total** | **424 → 288** | **12,357 → 8,939** | **20,961 → 17,467** | **145,695 → 161,710** |
 
-Lightning CSS counts declarations in style blocks, literal style attributes and the gallery stylesheet. esbuild minifies inline scripts and the gallery behavior. Tailwind utilities and moving content into HTML contribute to the savings. Including linked scripts and catalog data once, minified JS grew from 35,434 to 37,209 bytes.
+Lightning CSS minifies page styles, literal style attributes and gallery.css. esbuild minifies inline scripts and gallery.js. Custom CSS shrank **27.7%** and custom JavaScript **16.7%**. Roughly 2,324 of the 3,494 saved JavaScript bytes were story arrays moved into HTML. Replacing those arrays with empty arrays in the baseline gives a **6.3%** reduction. Shared scripts and catalog data bring total minified JavaScript from 39,255 to 40,585 bytes.
 
-The seven compressed HTML files plus one copy of each stylesheet and script grew from **55,894 to 60,406 bytes**. This excludes fonts, artwork, the sticker atlas and pages inside live previews. The optional collection CSS, helper and all six materials weigh 4,694 gzip bytes combined on Node 22. The standalone core stays under 11 KiB gzipped.
+Cold gzip counts HTML and linked stylesheets and scripts once per site. With shared files counted just once across the group, the total grew from **58,751 to 62,116 bytes** (+3,365). This excludes fonts, artwork, the sticker atlas, HTTP headers and pages inside live previews. The two new stylesheets, combined Showtime script and four individual finishes weigh 5,579 bytes gzipped. Core CSS remains below 11 KiB gzip.
 
-See the earlier [v0.5](https://dills122.github.io/playroom/docs/v0.5/) and [v0.4](https://dills122.github.io/playroom/docs/v0.4/) reports. Use `npm run measure -- --v05` or `--v04` for those groups against your current checkout.
+Earlier reports cover [v0.6](https://dills122.github.io/playroom/docs/v0.6/), [v0.5](https://dills122.github.io/playroom/docs/v0.5/) and [v0.4](https://dills122.github.io/playroom/docs/v0.4/). Pass `--v06`, `--v05` or `--v04` after `npm run measure --` to measure those groups against your current checkout.
 
 ## Files and attribution
 

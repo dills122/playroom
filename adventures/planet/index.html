@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       /* Hallmark · macrostructure: World map and collection · tone: playful · theme: Playroom arcade */
       /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
@@ -18,19 +19,6 @@
         min-height: 100vh;
         padding: clamp(0.5rem, 2.5vw, 2rem) 0.55rem 1rem;
       }
-      footer {
-        margin: 1.2rem auto 0;
-        text-align: center;
-        font-weight: 700;
-        font-size: 0.93rem;
-      }
-      footer a {
-        display: inline-block;
-        padding: 0.5rem;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
       body {
         --pr-primary: #ffe079;
         --pr-brown: #311344;
@@ -42,19 +30,6 @@
         background: radial-gradient(circle, #e9f3ff 1px, transparent 1.7px) 5px 9px/113px 117px,
           radial-gradient(circle, #9291ce 1px, transparent 2px) 0 0/79px 81px,
           radial-gradient(ellipse at center, #432272, #120b35 67%);
-      }
-      main {
-        max-width: 71rem;
-        margin: auto;
-      }
-      header {
-        color: white;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        gap: 1rem;
-        flex-wrap: wrap;
-        padding: 0 1rem 0.9rem;
       }
       h1 {
         font: 700 clamp(2.45rem, 7vw, 5.2rem) / 1.07 var(--pr-display);
@@ -73,18 +48,13 @@
       #badge {
         color: #ffe479;
         font: 700 1.2rem var(--pr-display);
-        display: flex;
-        gap: 0.6rem;
-        align-items: center;
       }
       #badge svg {
         width: 4.6rem;
       }
       #cockpit {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 16rem;
-        align-items: start;
-        gap: 1rem;
+        --pr-sidebar-width: 16rem;
+        --pr-content-min: 33rem;
       }
       #map {
         background: #190f36;
@@ -109,61 +79,21 @@
         font: 700 1.13rem/1.3 var(--pr-body);
         text-align: center;
       }
-      aside {
-        margin-top: 0.25rem;
-        background: linear-gradient(105deg, #f4e3fd, #fff6fe);
-        border: 4px solid #28113b;
-        box-shadow: 0 5px #986abe, inset 0 0 0 4px #c69ef2;
-        border-radius: 1.6rem;
-        padding: 1rem;
-      }
-      aside h2 {
-        font: 700 1.65rem var(--pr-display);
-        color: #522478;
-      }
       #items li {
-        display: flex;
-        gap: 0.65rem;
-        align-items: center;
-        font-weight: 700;
         border-bottom: 2px dotted #c9a6d0;
         padding: 0.57rem 0;
       }
       #items .pr-stamp {
         font-size: 1.15rem;
       }
-      #move {
-        background: #271744;
-        color: #fff1ad;
-        letter-spacing: 0.1em;
-        font-size: 1.5rem;
-        border-radius: 0.75rem;
-        padding: 0.45rem;
-        text-align: center;
-      }
-      #sequence {
-        display: flex;
-        justify-content: center;
-        gap: 0.6rem;
-        text-align: center;
-        font-size: 1.3rem;
-      }
       #sequence b {
         min-width: 2rem;
         border-bottom: 3px solid #6c4899;
-      }
-      #keys .pr-button {
-        flex: 1;
-        font-size: 1.4rem;
-        padding: 0.5em;
       }
       footer {
         color: #e8d9ff;
       }
       @media (max-width: 51rem) {
-        #cockpit {
-          grid-template-columns: 1fr;
-        }
         header {
           justify-content: center;
           gap: 0;
@@ -198,10 +128,10 @@
     </style>
   </head>
   <body data-playroom="arcade">
-    <main>
-      <header>
+    <main class="pr-container">
+      <header class="pr-cluster justify-between text-white p-3">
         <h1>Pocket <span>Planet</span></h1>
-        <div id="badge">
+        <div id="badge" class="pr-cluster">
           <svg viewBox="0 0 110 80" aria-hidden="true">
             <g transform="rotate(-23 55 40)" stroke="#321344" stroke-width="4">
               <circle cx="55" cy="40" r="34" fill="#ff907c" />
@@ -218,7 +148,7 @@
           <span>World 01<br />Wishflower Isle</span>
         </div>
       </header>
-      <div id="cockpit">
+      <div id="cockpit" class="pr-sidebar">
         <div id="world">
           <div id="map" class="pr-scene">
             <img
@@ -264,26 +194,36 @@
           </div>
           <p id="log" role="status">Pick a place on the planet to start exploring.</p>
         </div>
-        <aside class="pr-stack">
-          <h2>My charm bag</h2>
+        <aside class="pr-stage pr-stack" data-variant="storybook">
+          <h2 class="pr-stage-title">My charm bag</h2>
           <p>Collect all four charms to wake up the wish flower!</p>
-          <ul id="items"></ul>
+          <ul id="items">
+            <li class="pr-cluster font-bold"><span class="pr-stamp">?</span> Starlight</li>
+            <li class="pr-cluster font-bold"><span class="pr-stamp">?</span> Pink quartz</li>
+            <li class="pr-cluster font-bold"><span class="pr-stamp">?</span> Glow cap</li>
+            <li class="pr-cluster font-bold"><span class="pr-stamp">?</span> Moon drop</li>
+          </ul>
           <div class="pr-cluster justify-center">
             <span class="pr-counter" id="count"></span>
             <button class="pr-button" id="wake" hidden>Wake the flower</button>
           </div>
         </aside>
       </div>
-      <dialog id="activity" class="pr-dialog pr-stack" aria-labelledby="title">
+      <dialog
+        id="activity"
+        class="pr-dialog pr-stack pr-stage"
+        data-variant="studio"
+        aria-labelledby="title"
+      >
         <div class="pr-dialog-header">
           <h2 class="pr-heading" id="title"></h2>
           <form method="dialog"><button class="pr-button" data-tone="paper">Back</button></form>
         </div>
         <p id="task" class="font-bold"></p>
-        <p id="move"></p>
-        <div id="sequence"></div>
-        <div id="keys" class="pr-cluster"></div>
-        <div id="result" class="pr-notice" role="status"></div>
+        <p id="move" class="pr-readout text-2xl"></p>
+        <div id="sequence" class="pr-controls text-xl"></div>
+        <div id="keys" class="pr-controls *:flex-1"></div>
+        <div id="result" class="pr-feedback pr-callout" role="status"></div>
         <button id="done" class="pr-button" hidden>Pack charm</button>
       </dialog>
       <dialog class="pr-dialog pr-stack text-center" id="flower" aria-labelledby="bloom">
@@ -302,7 +242,7 @@
           </g>
         </svg>
         <h2 class="pr-heading" id="bloom">You woke the wish flower!</h2>
-        <p class="pr-notice pr-reward">
+        <p class="pr-notice pr-reward pr-result">
           A new star is shining over Wishflower Isle. Your charms are safe in your bag.
         </p>
         <form method="dialog" class="pr-stack">
@@ -311,19 +251,24 @@
         </form>
       </dialog>
     </main>
-    <footer aria-label="More Playroom adventures">
+    <footer
+      class="pr-controls font-bold text-sm mt-5 [&_a]:underline"
+      aria-label="More Playroom adventures"
+    >
       <a href="../maplewood/index.html">Maplewood Elementary</a> ★
       <a href="../lab/index.html">Discovery Lab</a> ★ <a href="../../web/index.html">ClickZip!</a>
     </footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../web/shared.js"></script>
     <script src="../../web/web.js"></script>
+    <script src="../../dist/guide.js"></script>
     <script>
       'use strict'
 
       const zones = all('[data-zone]')
       const names = zones.map((b) => b.textContent)
-      const charms = ['Starlight', 'Pink quartz', 'Glow cap', 'Moon drop']
+      const response = Playroom.guide($('result'))
+      const badges = all('#items span')
       const quests = [
         ['Copy the constellation from left to right.', '★ ☾ ✦', '☾ ★ ✦ ★'],
         ['Open the crystal lock. Tap the numbers from smallest to largest.', '5 2 8', '8 2 5'],
@@ -333,18 +278,14 @@
       const [planet, save] = remember('wishflower', { bag: [], awake: false })
       function draw() {
         const full = planet.bag.length === 4
-        $('items').replaceChildren()
+
         zones.forEach((b, i) => {
           const found = planet.bag.includes(i)
           b.toggleAttribute('data-earned', found)
           b.textContent = names[i] + (found ? ' ★' : '')
-          const item = document.createElement('li')
-          const mark = document.createElement('span')
-          mark.className = 'pr-stamp'
+          const mark = badges[i]
           mark.toggleAttribute('data-earned', found)
           mark.textContent = found ? ['★', '♦', '♣', '☾'][i] : '?'
-          item.append(mark, charms[i] + (found ? ' ✓' : ''))
-          $('items').append(item)
         })
         $('count').textContent = planet.bag.length + ' / 4 found'
         $('wake').hidden = !full
@@ -360,13 +301,16 @@
         const i = +id
         const [prompt, keys, code] = quests[i]
         const steps = code.split(' ')
-        const solution = [steps, [...steps].sort(), steps.flatMap((s) => [s, s]), [...steps].reverse()][
-          i
-        ]
+        const solution = [
+          steps,
+          [...steps].sort(),
+          steps.flatMap((s) => [s, s]),
+          [...steps].reverse(),
+        ][i]
         $('title').textContent = names[i]
         $('move').textContent = code
         $('task').textContent = prompt
-        $('result').textContent = ''
+        response.say('')
         $('keys').replaceChildren()
         $('sequence').replaceChildren()
         $('done').hidden = true
@@ -374,19 +318,19 @@
         let n = 0
         Playroom.buttons($('keys'), keys.split(' '), (_, button) => {
           if (button.textContent !== solution[n]) {
-            $('result').textContent = 'Almost! Try a different symbol for spot ' + (n + 1) + '.'
+            response.hint('Almost! Try ' + solution[n] + ' in spot ' + (n + 1) + '.')
             Playroom.react($('sequence').children[n], 'shake')
             return
           }
           $('sequence').children[n++].textContent = button.textContent
-          $('result').textContent = n + ' of ' + solution.length + ' in place.'
+          response.say(n + ' of ' + solution.length + ' in place.', 'partial')
           if (n !== solution.length) return
           if (!planet.bag.includes(i)) {
             planet.bag.push(i)
             save()
             draw()
           }
-          $('result').textContent = '★ ' + charms[i] + ' is in your bag!'
+          response.celebrate('★ ' + badges[i].nextSibling.textContent + ' is in your bag!')
           Playroom.react($('result'), 'sparkle')
           $('keys').replaceChildren()
           $('done').hidden = false

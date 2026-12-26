@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
     <link rel="stylesheet" href="../../dist/collection.css" />
+    <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
       .rush {
         --pr-container-width: 846px;
@@ -127,7 +128,7 @@
             <h2 class="pr-section-title text-xl">My high scores</h2>
             <div id="records" class="*:bg-pr-surface"></div>
           </section>
-          <section id="play" data-page="play" class="pr-window">
+          <section id="play" data-page="play" class="pr-stage pr-stack" data-variant="arcade">
             <h2 class="pr-window-title">
               <span id="game"></span
               ><button
@@ -138,7 +139,7 @@
                 aria-label="Favorite game"
               ></button>
             </h2>
-            <div class="pr-window-body pr-stack text-center">
+            <div class="pr-stack text-center">
               <p id="rules"></p>
               <template id="track"
                 ><div class="relative w-full h-13 bg-pr-danger border-2 border-white">
@@ -149,9 +150,9 @@
               >
               <div
                 id="board"
-                class="border-4 border-pr-sky grid place-items-center p-3 min-h-56 bg-pr-navy text-white"
+                class="pr-screen pr-start p-3 min-h-56 bg-pr-navy text-white border-pr-sky"
               ></div>
-              <p id="score" class="pr-counter mx-auto" role="status"></p>
+              <p id="score" class="pr-scoreboard pr-readout mx-auto" role="status"></p>
               <div class="pr-cluster justify-center">
                 <button class="pr-button" id="start">Start game</button
                 ><a href="#home" class="pr-button" data-tone="paper">Game list</a>
@@ -241,6 +242,7 @@
     <script src="../../dist/progress.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/collection.js"></script>
+    <script src="../../dist/activity.js"></script>
     <script>
       'use strict'
       const games = all('.rankings a').sort((a, b) => a.dataset.game - b.dataset.game)
@@ -260,9 +262,7 @@
         action: 'Action',
         favorites: 'My favorites',
       }
-      let selected = 0,
-        frame,
-        waiting
+      let selected = 0
       const mainList = games.map((_, i) => i)
       const image = (i, classes = '') => `<img src="../art/game${i}.webp" alt="" class="${classes}">`
       const title = (i) => games[i].textContent.trim()
@@ -275,17 +275,18 @@
         } • Play ▶</small></a>`
       }
       $('fresh').innerHTML = [1, 2, 3, 4, 5, 0].map(card).join('')
-      function stop() {
-        cancelAnimationFrame(frame)
-        clearTimeout(waiting)
-      }
+      const game = Playroom.activity($('play'), {
+        start: $('start'),
+        play: () => [catchIt, recall, pairs, bubbles, shift, numbers][selected](),
+        focus: () => $('board').querySelector('button'),
+      })
       const faves = Playroom.collection(mainList, { owned: profile.favorites, change: save })
       const catalog = Playroom.catalog(
         games.map((g, id) => ({ id, name: title(id), kind: g.dataset.kind }))
       )
       const favorite = () => faves.mark($('favorite'), selected)
       function route(page, hash) {
-        stop()
+        game.reset()
         if (hash === 'random') {
           location.replace('#game' + choose(mainList))
           return
@@ -295,8 +296,6 @@
           $('game').textContent = title(selected)
           $('rules').textContent = games[selected].dataset.rules
           $('board').innerHTML = image(selected, 'w-50 max-h-50 border-3 border-white')
-          $('start').textContent = 'Start game'
-          $('start').hidden = false
           $('score').textContent = 'My best: ' + (profile.best[selected] || 0)
           favorite()
         } else if (page === 'catalog') {
@@ -337,16 +336,13 @@
       })
       const statusLine = (message) => ($('score').textContent = message)
       function finish(points) {
-        stop()
+        game.finish()
         points = Math.max(0, Math.round(points))
         profile.best[selected] = Math.max(profile.best[selected] || 0, points)
         save()
         $('board').innerHTML = image(8, 'w-50 max-h-50 border-3 border-white')
         Playroom.react($('score'), 'sparkle')
         statusLine('Score: ' + points + ' • Your best: ' + profile.best[selected])
-        $('start').hidden = false
-        $('start').textContent = 'Play again'
-        $('start').focus({ preventScroll: true })
       }
       function tiles(n, action) {
         const grid = document.createElement('div')
@@ -412,9 +408,9 @@
             return
           }
           statusLine('Flash ' + (n + 1) + ' of 4 • Pad ' + (order[n] + 1))
-          waiting = setTimeout(() => {
+          game.delay(() => {
             grid[order[n]].classList.remove('lit')
-            waiting = setTimeout(() => show(n + 1), 210)
+            game.delay(() => show(n + 1), 210)
           }, 720)
         }
         show(0)
@@ -448,7 +444,7 @@
             if (matched === 6) return finish(600 - (moves - 6) * 10)
           } else {
             locked = true
-            waiting = setTimeout(() => {
+            game.delay(() => {
               for (const n of [first, i]) {
                 grid[n].textContent = '?'
                 grid[n].setAttribute('aria-label', 'Card ' + (n + 1))
@@ -503,7 +499,7 @@
           zone.style.left = goals[gear] + '%'
           $('shift').textContent =
             position >= goals[gear] && position <= goals[gear] + 20 ? 'SHIFT NOW!' : 'SHIFT'
-          frame = requestAnimationFrame(update)
+          game.frame(update)
         }
         $('shift').onclick = () => {
           const hit = position >= goals[gear] && position <= goals[gear] + 20
@@ -513,7 +509,7 @@
           statusLine((hit ? 'Good shift! ' : 'Missed! ') + 'Gear ' + (gear + 1) + ' of 3')
         }
         statusLine('Gear 1 of 3')
-        $('shift').focus({ preventScroll: true })
+
         update(performance.now())
       }
       function numbers() {
@@ -531,10 +527,6 @@
           b.textContent = order[i]
         })
         statusLine('Find 1')
-      }
-      $('start').onclick = () => {
-        $('start').hidden = true
-        ;[catchIt, recall, pairs, bubbles, shift, numbers][selected]()
       }
     </script>
   </body>

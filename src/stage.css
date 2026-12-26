@@ -1,0 +1,225 @@
+@layer components {
+  :where([data-playroom]) :is(.pr-stage, .pr-console, .pr-storybook) {
+    min-width: 0;
+    padding: var(--pr-pad);
+    border: calc(2 * var(--pr-stroke)) solid var(--pr-navy);
+    border-radius: var(--pr-radius);
+    color: var(--pr-text);
+    background: var(--pr-surface-raised);
+    box-shadow: var(--pr-bevel), 0 var(--pr-depth) var(--pr-navy);
+  }
+  .pr-stage[data-variant='television'] {
+    background: linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--pr-secondary), white 23%),
+      var(--pr-navy)
+    );
+    color: var(--pr-paper);
+    border-radius: 15% / 10%;
+  }
+  .pr-stage[data-variant='television'] .pr-screen {
+    border-radius: 14% / 21%;
+  }
+  .pr-grille {
+    background: repeating-linear-gradient(var(--pr-navy) 0 4px, transparent 4px 9px);
+  }
+  .pr-stage[data-variant='arcade'] {
+    background: var(--pr-navy);
+    color: var(--pr-paper);
+    box-shadow: inset 0 0 0 3px var(--pr-primary), 0 5px var(--pr-secondary);
+  }
+  .pr-stage[data-variant='theater'] {
+    background: repeating-linear-gradient(90deg, #4003, transparent 2%, #4003 5%) var(--pr-danger);
+    color: white;
+    border-color: var(--pr-gold);
+    border-bottom-width: 10px;
+  }
+  .pr-stage[data-variant='storybook'],
+  .pr-storybook {
+    border-radius: 6px 20px 20px 6px;
+    border-width: 2px 2px 2px 12px;
+    border-left-color: var(--pr-blue);
+    background: var(--pr-paper);
+    box-shadow: 0 5px var(--pr-edge), 0 7px var(--pr-navy);
+  }
+  .pr-storybook > img {
+    width: 100%;
+    border-radius: 4px 12px 12px 4px;
+    aspect-ratio: var(--pr-ratio, 2.25);
+    object-fit: cover;
+  }
+  .pr-stage[data-variant='laboratory'] {
+    background: radial-gradient(circle, #fffc 2px, var(--pr-navy) 3px 4px, transparent 5px)
+      center/calc(100% - 22px) calc(100% - 22px) var(--pr-accent);
+    border-radius: 2rem;
+  }
+  .pr-stage[data-variant='studio'] {
+    background: var(--pr-surface);
+    border-color: var(--pr-border);
+  }
+  .pr-stage-title {
+    font: 700 clamp(1.3rem, 2.7vw, 1.7rem) / 1.1 var(--pr-display);
+    text-align: center;
+  }
+  .pr-screen {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--pr-radius);
+    border: 5px solid var(--pr-navy);
+    width: 100%;
+    aspect-ratio: var(--pr-ratio, auto);
+    object-fit: cover;
+    background: var(--pr-surface-inset);
+    color: var(--pr-text);
+  }
+  .pr-screen[aria-busy='true'] {
+    cursor: progress;
+  }
+  .pr-screen > iframe {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform-origin: top left;
+    background: var(--pr-canvas);
+    border: 0;
+    max-width: none;
+  }
+  .pr-controls,
+  .pr-pager,
+  .pr-scoreboard,
+  .pr-start,
+  .pr-result {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pr-cluster-gap);
+    text-align: center;
+  }
+  .pr-pager {
+    justify-content: space-between;
+  }
+  :is(.pr-controls[data-axis='vertical'], .pr-start, .pr-result) {
+    flex-direction: column;
+  }
+  .pr-controls[data-kind='pad'] {
+    display: grid;
+    grid-template-columns: repeat(3, var(--pr-control-size));
+  }
+  .pr-controls[data-kind='pad'] > :is(:first-child, :last-child) {
+    grid-column: 2;
+  }
+  .pr-controls[data-kind='pad'] > :nth-child(2) {
+    grid-column: 1;
+  }
+  .pr-controls[data-kind='pad'] > :nth-child(3) {
+    grid-column: 3;
+  }
+  .pr-tool-button {
+    border: var(--pr-stroke) solid var(--pr-navy);
+    border-radius: 50%;
+    min-width: var(--pr-control-size);
+    min-height: var(--pr-control-size);
+    padding: 0.35em;
+    background: var(--pr-primary);
+    color: var(--pr-on-primary);
+    box-shadow: var(--pr-bevel), 0 var(--pr-depth) var(--pr-navy);
+    font: 700 1.1rem var(--pr-display);
+    cursor: pointer;
+  }
+  .pr-tool-button[role='switch'] {
+    border-radius: 8px;
+    padding-inline: 0.8em;
+  }
+  .pr-tool-button:is(:active, [aria-pressed='true'], [aria-checked='true']) {
+    box-shadow: inset 0 3px #0005;
+    background: var(--pr-accent);
+    text-decoration: underline;
+    color: var(--pr-text);
+  }
+  .pr-tool-button:focus-visible {
+    outline: 3px solid var(--pr-focus);
+    outline-offset: 3px;
+  }
+  .pr-tool-button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .pr-readout {
+    background: var(--pr-navy);
+    color: var(--pr-mint);
+    font: bold 1em monospace;
+    letter-spacing: 0.08em;
+    border-radius: 0.6rem;
+    text-align: center;
+    padding: 0.45rem;
+    box-shadow: inset 0 3px #0005;
+  }
+  .pr-led:before {
+    content: '';
+    display: inline-block;
+    margin-right: 0.4em;
+    background: currentColor;
+    width: 0.6em;
+    height: 0.6em;
+    border-radius: 50%;
+    box-shadow: 0 0 0.45em;
+  }
+  .pr-caption,
+  .pr-callout {
+    font-weight: bold;
+    line-height: 1.4;
+    padding: var(--pr-cluster-gap);
+    border-radius: var(--pr-radius);
+    color: var(--pr-text);
+    background: var(--pr-surface);
+  }
+  .pr-guide.pr-character {
+    --pr-portrait: 76%;
+    flex-direction: column-reverse;
+    padding-inline: 0.8rem;
+  }
+  .pr-guide.pr-character .pr-speech:before {
+    left: 55%;
+    top: 100%;
+    transform: translate(-50%, -45%) rotate(225deg);
+  }
+  @media (max-width: 42rem) {
+    .pr-guide.pr-character {
+      flex-direction: row;
+      --pr-portrait: 24%;
+      padding: 0;
+      gap: 0.7rem;
+    }
+    .pr-guide.pr-character .pr-speech:before {
+      top: 50%;
+      left: 0;
+      transform: translate(-55%, -50%) rotate(-45deg);
+    }
+  }
+  .pr-feedback {
+    font-weight: 700;
+    min-height: 1.5em;
+  }
+  .pr-feedback:is([data-feedback='correct'], [data-feedback='complete']) {
+    color: var(--pr-success);
+  }
+  .pr-feedback[data-feedback='incorrect'] {
+    color: var(--pr-danger);
+  }
+  .pr-feedback:is([data-feedback='partial'], [data-feedback='hint']) {
+    color: var(--pr-warning);
+  }
+  .pr-feedback[data-feedback='discovery'] {
+    color: var(--pr-blue);
+  }
+  :is(.pr-start, .pr-result, .pr-controls, .pr-screen, .pr-stage, .pr-tool-button, .pr-pager, .pr-feedback)[hidden] {
+    display: none;
+  }
+  @media (forced-colors: active) {
+    .pr-tool-button:is([aria-checked='true'], [aria-pressed='true']) {
+      border-color: Highlight;
+    }
+  }
+}

@@ -26,7 +26,7 @@ export async function collections(browser) {
   assert.ok(await page.isVisible('#empty'))
   assert.ok(await page.isVisible('#empty button:focus'))
   await page.click('#empty button')
-  assert.equal(await page.locator('#cards .entry').count(), 27)
+  assert.equal(await page.locator('#cards .entry').count(), 30)
   await open('web/fizz/index.html#swag')
   assert.equal(await page.locator('#prizes button:enabled').count(), 2)
   await page.click('[href="#codes"]')

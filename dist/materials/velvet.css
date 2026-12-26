@@ -1,0 +1,1 @@
+@layer components{:where([data-playroom],[data-playroom] *)[data-material=velvet]{background-image:repeating-linear-gradient(90deg,#4005,transparent 3%,#4006 6%)}.pr-button[data-material=velvet]{background-color:var(--_face)}}

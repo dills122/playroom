@@ -33,6 +33,11 @@ try {
 
   assert.equal(typeof require('playroom-theme/progress.js').pages, 'function')
   assert.equal(typeof require('playroom-theme/collection.js').collection, 'function')
+  for (const name of ['sequence', 'guide', 'activity', 'composition', 'viewport']) {
+    const file = require.resolve('playroom-theme/' + name)
+    assert.equal(typeof (await import(file))[name], 'function')
+    assert.equal(typeof require('playroom-theme/showtime.js')[name], 'function')
+  }
   writeFileSync(
     join(dir, 'index.html'),
     '<button data-playroom="garden" class="pr-button bg-pr-primary">Try it</button>'
@@ -47,12 +52,16 @@ try {
     @import "playroom-theme/path.css";
     @import "playroom-theme/collection.css";
     @import "playroom-theme/materials.css";
+    @import "playroom-theme/stage.css";
+    @import "playroom-theme/composition.css";
     @source "./index.html";
   `
   )
   npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
   for (const selector of [
+    '.pr-stage',
+    '.pr-composition',
     '.pr-button',
     '.bg-pr-primary',
     '.pr-scene',

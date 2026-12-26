@@ -6,8 +6,7 @@
   $('catalog').hidden = $('more').hidden = false
   const list = $('cards')
   const viewer = $('viewer')
-  const stage = $('stage')
-  let frame = $('demo')
+
   const starred = Playroom.collection(
     demos.map((d) => d.id),
     { key: 'playroom.gallery.favorites', notice: $('storage') }
@@ -26,7 +25,7 @@
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
-  let small = matchMedia('(max-width: 42rem)').matches
+  const small = matchMedia('(max-width: 42rem)').matches
   function address() {
     if (onlySaved) params.set('saved', '1')
     else params.delete('saved')
@@ -111,43 +110,32 @@
       },
     }
   )
-  function fit() {
-    if (!viewer.open) return
-    const width = small ? 375 : 1180
-    const scale = Math.min(1, stage.clientWidth / width)
-    frame.style.width = width + 'px'
-    frame.style.height = Math.round(stage.clientHeight / scale) + 'px'
-    frame.style.transform = 'scale(' + scale + ') translateX(-50%)'
-  }
-  new ResizeObserver(fit).observe(stage)
-  Playroom.picker($('widths'), Number(small), (i) => {
-    small = !!i
-    fit()
+  const preview = Playroom.viewport($('demo'), { width: small ? 375 : 1180 })
+  Playroom.picker($('widths'), Number(small), (i) => preview.fit(i ? 375 : 1180))
+  const reel = Playroom.sequence({
+    items: () => filtered,
+    initial: false,
+    end: 'wrap',
+    position: $('position'),
+    previous: $('prev'),
+    next: $('next'),
+    change(d) {
+      selected = d
+      $('title').textContent = d.name
+      $('hint').textContent = d.features
+      $('launch').href = '../' + d.path
+      if (!viewer.open) viewer.showModal()
+      preview.open($('launch').href, 'Try ' + d.name)
+      address()
+    },
   })
   function show(d) {
-    selected = d
-    $('title').textContent = d.name
-    $('hint').textContent = d.features
-    $('position').textContent = filtered.indexOf(d) + 1 + ' / ' + filtered.length
-    $('prev').disabled = $('next').disabled = filtered.length === 1
-    $('launch').href = '../' + d.path
-    frame.title = 'Try ' + d.name
-
-    if (!viewer.open) viewer.showModal()
-    fit()
-    // Replacing the frame avoids adding one browser history entry per preview.
-    const nextFrame = frame.cloneNode(false)
-    nextFrame.src = $('launch').href
-    frame.replaceWith(nextFrame)
-    frame = nextFrame
-    address()
+    reel.select(filtered.indexOf(d))
   }
-  $('prev').onclick = () => show(filtered.at(filtered.indexOf(selected) - 1))
-  $('next').onclick = () => show(filtered[(filtered.indexOf(selected) + 1) % filtered.length])
   $('surprise').onclick = () => show(filtered[Math.floor(Math.random() * filtered.length)])
   $('close').onclick = () => viewer.close()
   viewer.addEventListener('close', () => {
-    frame.removeAttribute('src')
+    preview.clear()
     selected = null
     address()
   })

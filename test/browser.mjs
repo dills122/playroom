@@ -1,3 +1,4 @@
+import { showtime } from './showtime.mjs'
 import { collections } from './collections.mjs'
 import { activities } from './activities.mjs'
 import { foundations } from './foundations.mjs'
@@ -35,6 +36,7 @@ try {
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'arcade')
   assert.notEqual(await page.locator('article h2').first().innerText(), 'A sleepy pirate')
   await activities(page, open)
+  await showtime(browser)
   await progress(browser)
   await collections(browser)
   assert.deepEqual(errors, [])

@@ -10,9 +10,9 @@ export async function gallery(page, open, audit) {
   const count = async (n) => assert.equal(await page.locator('.entry').count(), n)
   await count(3)
   await page.click('#filters [type=reset]')
-  await count(27)
+  await count(30)
   await audit('Demo gallery')
-  assert.equal(new Set(demos.map((d) => d.path)).size, 27)
+  assert.equal(new Set(demos.map((d) => d.path)).size, 30)
   const paths = await page
     .locator('.actions a')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
@@ -27,7 +27,7 @@ export async function gallery(page, open, audit) {
       const found =
         key === 'reactions'
           ? html.includes('dist/reactions.css')
-          : new RegExp('\\bpr-' + key + '(?![\\w-])').test(html)
+          : new RegExp('(?<![-\\w])pr-' + key + '(?![\\w-])').test(html)
       assert.equal(ids.includes(demo.id), found, demo.name + ' ' + key)
     }
   }
@@ -44,7 +44,7 @@ export async function gallery(page, open, audit) {
   await page.click('.star')
   await count(0)
   await page.click('#empty button')
-  await count(27)
+  await count(30)
   await page.selectOption('#component', 'scene')
   await count(3)
   await page.selectOption('#palette', 'Shelf')
@@ -86,5 +86,5 @@ export async function gallery(page, open, audit) {
   assert.equal(await page.innerText('#title'), demos.at(-1).name)
   await page.keyboard.press('Escape')
   assert.ok(await page.isHidden('#viewer'))
-  console.log('Gallery filters, 27 previews, local stars, live resizing and component links passed')
+  console.log('Gallery filters, 30 previews, local stars, live resizing and component links passed')
 }
