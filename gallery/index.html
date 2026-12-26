@@ -9,7 +9,10 @@
     <meta name="theme-color" content="#164f8f" />
     <meta property="og:title" content="Playroom · 27 interactive demos" />
     <meta property="og:type" content="website" />
-    <meta property="og:description" content="Try the games, learning activities and creative tools built with Playroom." />
+    <meta
+      property="og:description"
+      content="Try the games, learning activities and creative tools built with Playroom."
+    />
     <meta property="og:url" content="https://dills122.github.io/playroom/gallery/" />
     <meta property="og:image" content="https://dills122.github.io/playroom/docs/gallery.png" />
     <meta property="og:image:alt" content="Playroom's gallery of interactive websites" />
@@ -20,6 +23,8 @@
     />
     <link rel="stylesheet" href="../dist/playroom.css" />
     <link rel="stylesheet" href="../dist/reactions.css" />
+    <link rel="stylesheet" href="../dist/collection.css" />
+    <script src="../dist/collection.js" defer></script>
     <link rel="stylesheet" href="gallery.css" />
     <script src="../dist/playroom.js" defer></script>
     <script src="catalog.js" defer></script>
@@ -48,7 +53,11 @@
                 <stop offset=".4" stop-color="#ffde58" />
                 <stop offset="1" stop-color="#ffae28" />
               </linearGradient>
-              <path id="star" d="M0 -18 Q4 -4 16 0 Q4 4 0 18 Q-4 4 -16 0 Q-4 -4 0 -18Z" fill="#fff6ab" />
+              <path
+                id="star"
+                d="M0 -18 Q4 -4 16 0 Q4 4 0 18 Q-4 4 -16 0 Q-4 -4 0 -18Z"
+                fill="#fff6ab"
+              />
             </defs>
             <ellipse cx="183" cy="192" rx="126" ry="12" fill="#062051" opacity=".52" />
             <g stroke="#382345" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
@@ -66,7 +75,15 @@
                 <path d="M155 35h32m-32 15h70m-70 15h46" stroke="#317a65" stroke-width="8" />
                 <g transform="rotate(13 250 83)">
                   <rect x="206" y="34" width="89" height="108" rx="9" fill="#fff6d9" />
-                  <rect x="216" y="44" width="69" height="63" rx="5" fill="#70cdff" stroke-width="3" />
+                  <rect
+                    x="216"
+                    y="44"
+                    width="69"
+                    height="63"
+                    rx="5"
+                    fill="#70cdff"
+                    stroke-width="3"
+                  />
                   <circle cx="260" cy="60" r="10" fill="#ffe864" stroke-width="2" />
                   <path d="m217 82 20-19 18 19 11-8 19 10v22h-68Z" fill="#95d762" stroke-width="3" />
                 </g>
@@ -99,20 +116,25 @@
       <section id="starter" class="pr-stack pr-panel">
         <h2 class="pr-heading">Find the examples</h2>
         <p>
-          Story Spinner comes with the theme. To try all 27 demos, visit the online gallery
-          or download the source ZIP and open <code>gallery/index.html</code> with JavaScript enabled.
+          Story Spinner comes with the theme. To try all 27 demos, visit the online gallery or
+          download the source ZIP and open <code>gallery/index.html</code> with JavaScript enabled.
         </p>
         <div class="pr-cluster">
           <a href="../example.html" class="pr-button">Open Story Spinner</a>
-          <a class="pr-button" href="https://dills122.github.io/playroom/gallery/">Online gallery ↗</a>
-          <a class="pr-button" data-tone="paper" href="https://github.com/dills122/playroom/archive/refs/heads/main.zip"
+          <a class="pr-button" href="https://dills122.github.io/playroom/gallery/"
+            >Online gallery ↗</a
+          >
+          <a
+            class="pr-button"
+            data-tone="paper"
+            href="https://github.com/dills122/playroom/archive/refs/heads/main.zip"
             >Download ZIP</a
           >
         </div>
       </section>
-      <div id="catalog" hidden>
+      <div id="catalog" class="pr-workspace" hidden>
         <aside>
-          <form id="filters" class="pr-panel pr-stack" role="search">
+          <form id="filters" class="pr-panel pr-filter-bar" data-layout="stack" role="search">
             <div class="pr-cluster justify-between">
               <h2>Find a demo</h2>
               <button type="reset" class="under">Reset</button>
@@ -153,7 +175,7 @@
               <button type="button" class="pr-button">All demos</button>
               <button type="button" class="pr-button" id="saved">★ Saved (0)</button>
             </div>
-            <button type="button" id="surprise" class="under">Surprise me!</button>
+            <button type="button" id="surprise" class="under col-span-full">Surprise me!</button>
           </form>
           <p id="storage" role="status" hidden>Stars last for this visit. Storage is unavailable.</p>
         </aside>
@@ -169,7 +191,33 @@
               </select></label
             >
           </div>
-          <div id="cards" class="pr-collection"></div>
+          <template id="entry">
+            <article class="entry pr-collectible" data-variant="listing">
+              <div class="shot">
+                <button class="preview">
+                  <img alt="" width="660" height="441" loading="lazy" />
+                </button>
+                <button
+                  data-on="★"
+                  data-off="☆"
+                  class="star pr-favorite"
+                  data-position="corner"
+                ></button>
+              </div>
+              <div class="copy flex flex-col flex-1 p-4 gap-1.5">
+                <div class="meta pr-stat flex-wrap text-sm text-pr-secondary">
+                  <span data-field="group"></span><span data-field="palette"></span>
+                </div>
+                <h3 class="pr-heading text-2xl"><a data-field="name"></a></h3>
+                <p class="font-bold" data-field="action"></p>
+                <div class="actions pr-cluster mt-auto pt-3 justify-between">
+                  <a class="pr-button">Open site ›</a>
+                  <button class="under preview">Preview</button>
+                </div>
+              </div>
+            </article>
+          </template>
+          <div id="cards" class="pr-catalog"></div>
           <p id="empty" class="pr-notice" hidden>
             <span></span> <button class="under">Show all demos</button>
           </p>
@@ -178,7 +226,7 @@
     </main>
     <footer class="pr-container pr-cluster" id="more" hidden>
       <strong>More to explore</strong><a href="../examples/index.html">Activity shelf</a
-      ><a href="../docs/v0.5/index.html">Six rebuilds</a>
+      ><a href="../docs/v0.6/index.html">Seven rebuilds</a>
       <a href="../docs/research/kids-web-atlas/index.html">Kids’ Web Atlas</a
       ><a href="../docs/research/cd-rom-shelf/index.html">CD-ROM Shelf</a>
     </footer>

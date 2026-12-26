@@ -28,6 +28,10 @@ The busy TV portal and arcade draw on [Animation World Network’s July 2004 cov
 
 **Files you can take away.** The sticker sheet in [art/stickers.js](art/stickers.js) embeds nine WebP images so a canvas can export PNGs from a local page without fetching an image across origins. The art was generated with OpenAI image generation. The directory and all seven sites are excluded from the npm package.
 
+## Collections in v0.6
+
+Recess Rush uses a catalog and saved favorites. Volt Vault pairs the binder with a beast inspector. Sprout Isles displays treasures on a wooden shelf and FizzFrenzy unlocks downloadable prizes. Their save keys still work. [Compare the seven rebuilds](../docs/v0.6/index.html).
+
 ## Returning visitors in v0.5
 
 Recess Rush, BuddyBits and Volt Vault use the optional progress module. Try a link into a game, reload a buddy icon or return to a binder. Each reads the same save key as v0.4. Keep [shared.js](shared.js) for the collection’s small utility functions. Earlier examples also load [web.js](web.js). [Compare all six rebuilds](../docs/v0.5/index.html).

@@ -7,6 +7,7 @@
     <meta name="description" content="Compare the planets on a pocket solar map." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../examples.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
     <style>
       /* Hallmark · macrostructure: Map diagram · tone: playful · anchor hue: Playroom shelf */
       .space {
@@ -27,33 +28,6 @@
         color: var(--pr-paper);
         padding-bottom: 3rem;
         text-align: center;
-      }
-      .lead {
-        margin-inline: auto;
-      }
-      .solar {
-        display: grid;
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-        gap: 0.6rem;
-        padding-block: 1rem;
-      }
-      .planet {
-        display: grid;
-        grid-template-rows: 6.75rem auto;
-        justify-items: center;
-        align-items: center;
-        font-weight: bold;
-        border: 2px solid transparent;
-        border-radius: 1rem;
-        padding-bottom: 0.6rem;
-      }
-      .planet[aria-pressed='true'] {
-        border-color: var(--pr-gold);
-        background: var(--shadow);
-        color: var(--pr-gold);
-      }
-      .planet:focus-visible {
-        outline-color: var(--pr-paper);
       }
       .sphere {
         width: var(--size);
@@ -107,30 +81,10 @@
         --size: 50%;
         --surface: #3d79f1;
       }
-      .destination {
-        margin-top: -2rem;
-        max-width: 54rem;
-        text-align: center;
-        padding: 2rem;
-      }
       #globe .sphere {
         width: 6rem;
       }
-      @media (min-width: 44rem) {
-        .destination {
-          grid-template-columns: 9rem 1fr auto;
-          text-align: left;
-        }
-      }
       @media (max-width: 52rem) {
-        .solar {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 0.25rem;
-        }
-        .planet {
-          grid-template-rows: 5.5rem auto;
-          font-size: clamp(0.85rem, 3.5vw, 1rem);
-        }
         .sphere {
           max-width: 4.75rem;
         }
@@ -142,37 +96,77 @@
       <div class="sky">
         <div class="wrap stage flow">
           <h1 class="pr-display">Orbit Room</h1>
-          <p class="lead">Travel outward from the Sun. Pick a planet to see where it belongs.</p>
-          <div class="solar" role="group" aria-label="Planets in order from the Sun">
-            <button class="planet" aria-pressed="false">
+          <p class="lead mx-auto">
+            Travel outward from the Sun. Pick a planet to see where it belongs.
+          </p>
+          <div
+            id="solar"
+            class="pr-catalog"
+            data-layout="strip"
+            role="group"
+            aria-label="Planets in order from the Sun"
+          >
+            <button
+              class="planet"
+              data-fact="Mercury comes first. Between the Sun and Venus, it has just one planetary neighbor."
+              aria-pressed="false"
+            >
               <span class="sphere Mercury" aria-hidden="true"></span>
               Mercury
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Venus sits between Mercury and Earth. Follow the row one place outward to find home."
+              aria-pressed="false"
+            >
               <span class="sphere Venus" aria-hidden="true"></span>
               Venus
             </button>
-            <button class="planet" aria-pressed="true">
+            <button
+              class="planet"
+              data-fact="Earth is our home. Count the planets before it, then name the one that comes next."
+              aria-pressed="true"
+            >
               <span class="sphere Earth" aria-hidden="true"></span>
               Earth
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Mars is the last of the four rocky planets. The next stop is a giant."
+              aria-pressed="false"
+            >
               <span class="sphere Mars" aria-hidden="true"></span>
               Mars
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Jupiter starts the outer group. Four planets are closer to the Sun than Jupiter."
+              aria-pressed="false"
+            >
               <span class="sphere Jupiter" aria-hidden="true"></span>
               Jupiter
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Saturn is the second of the outer planets. Its rings make it easy to spot in the lineup."
+              aria-pressed="false"
+            >
               <span class="sphere Saturn" aria-hidden="true"></span>
               Saturn
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Uranus comes just before Neptune. Can you name the six planets closer to the Sun?"
+              aria-pressed="false"
+            >
               <span class="sphere Uranus" aria-hidden="true"></span>
               Uranus
             </button>
-            <button class="planet" aria-pressed="false">
+            <button
+              class="planet"
+              data-fact="Neptune is the last planet in our tour. Try naming all eight on your way back."
+              aria-pressed="false"
+            >
               <span class="sphere Neptune" aria-hidden="true"></span>
               Neptune
             </button>
@@ -180,14 +174,14 @@
           <p class="text-center">An imaginary lineup. Sizes and gaps are drawn for visibility.</p>
         </div>
       </div>
-      <article class="wrap destination grid items-center gap-5 pr-panel">
+      <article class="wrap pr-inspector gap-5 pr-panel -mt-8 max-w-[54rem] p-8" data-layout="rail">
         <div class="flex items-center justify-center" id="globe">
           <span class="sphere Earth" aria-hidden="true"></span>
         </div>
         <div class="flow" aria-live="polite">
-          <span class="pr-chip" data-tone="sky" id="position"></span>
+          <span class="pr-chip" data-tone="sky">Planet <span id="position"></span></span>
           <h2 class="pr-heading" id="name"></h2>
-          <p class="lead" id="fact"></p>
+          <p class="lead mx-auto" id="fact"></p>
         </div>
         <div class="grid gap-4">
           <button class="pr-button" id="out">Farther out</button>
@@ -212,35 +206,19 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
-      const planets = [...document.querySelectorAll('.planet')]
-      const facts = [
-        'Mercury comes first. Between the Sun and Venus, it has just one planetary neighbor.',
-        'Venus sits between Mercury and Earth. Follow the row one place outward to find home.',
-        'Earth is our home. Count the planets before it, then name the one that comes next.',
-        'Mars is the last of the four rocky planets. The next stop is a giant.',
-        'Jupiter starts the outer group. Four planets are closer to the Sun than Jupiter.',
-        'Saturn is the second of the outer planets. Its rings make it easy to spot in the lineup.',
-        'Uranus comes just before Neptune. Can you name the six planets closer to the Sun?',
-        'Neptune is the last planet in our tour. Try naming all eight on your way back.',
-      ]
       const $ = (id) => document.getElementById(id)
-      let current = 2
-      function visit(i) {
-        current = i
-        planets.forEach((button, j) => button.setAttribute('aria-pressed', i === j))
-        $('globe').replaceChildren(planets[i].firstElementChild.cloneNode())
-        $('name').textContent = planets[i].textContent.trim()
-        $('position').textContent = 'Planet ' + (i + 1) + ' of 8'
-        $('fact').textContent = facts[i]
-        $('in').disabled = i === 0
-        $('out').disabled = i === 7
-      }
-      planets.forEach((button, i) => (button.onclick = () => visit(i)))
-      $('in').onclick = () => visit(current - 1)
-      $('out').onclick = () => visit(current + 1)
-      visit(current)
+      Playroom.inspector($('solar'), {
+        initial: 2,
+        title: $('name'),
+        position: $('position'),
+        preview: $('globe'),
+        previous: $('in'),
+        next: $('out'),
+        details: { fact: $('fact') },
+      })
     </script>
   </body>
 </html>

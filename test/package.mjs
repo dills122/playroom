@@ -4,15 +4,16 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 
 const dir = mkdtempSync(join(tmpdir(), 'playroom-consumer-'))
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
 const npm = (args, cwd = dir) =>
   execFileSync(process.execPath, [process.env.npm_execpath, ...args], { cwd, encoding: 'utf8' })
 try {
+  const requested = process.argv[2]
   const spec =
-    process.argv[2] ||
+    (requested?.endsWith('.tgz') ? resolve(requested) : requested) ||
     JSON.parse(npm(['pack', '--json', '--pack-destination', dir], process.cwd()))[0].filename
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'playroom-smoke', private: true }))
   const tools = ['tailwindcss', '@tailwindcss/cli'].map(
@@ -31,6 +32,7 @@ try {
   assert.equal(typeof require('playroom-theme/playroom.js').scene, 'function')
 
   assert.equal(typeof require('playroom-theme/progress.js').pages, 'function')
+  assert.equal(typeof require('playroom-theme/collection.js').collection, 'function')
   writeFileSync(
     join(dir, 'index.html'),
     '<button data-playroom="garden" class="pr-button bg-pr-primary">Try it</button>'
@@ -43,12 +45,23 @@ try {
     @import "playroom-theme/scene.css";
     @import "playroom-theme/reactions.css";
     @import "playroom-theme/path.css";
+    @import "playroom-theme/collection.css";
+    @import "playroom-theme/materials.css";
     @source "./index.html";
   `
   )
   npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
-  for (const selector of ['.pr-button', '.bg-pr-primary', '.pr-scene', '.pr-path', 'pr-bounce']) {
+  for (const selector of [
+    '.pr-button',
+    '.bg-pr-primary',
+    '.pr-scene',
+    '.pr-path',
+    '.pr-collectible',
+    '.pr-binder',
+    'data-material',
+    'pr-bounce',
+  ]) {
     assert.ok(css.includes(selector), selector)
   }
   // The plain CLI leaves relative URLs intact. Follow the documented copy step.

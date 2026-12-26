@@ -12,6 +12,8 @@
     <link rel="stylesheet" href="../web.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
+    <link rel="stylesheet" href="../../dist/materials/wood.css" />
     <style>
       .isles {
         --pr-container-width: 898px;
@@ -24,10 +26,7 @@
         background: radial-gradient(ellipse at 5% 0%, #fff9 0, transparent 45%),
           repeating-radial-gradient(ellipse at 10% 20%, #54d6e9 0 14px, #58ddeb 15px 27px);
       }
-      main {
-        border: 4px solid #074b67;
-        box-shadow: 0 6px #074b67;
-      }
+
       header {
         background: radial-gradient(ellipse at top, #c0ff53, #70c138 57%, #27722d 100%);
         border-bottom: 4px solid #325b1b;
@@ -45,10 +44,14 @@
     </style>
   </head>
   <body data-playroom="garden" data-density="compact" data-typography="classic-web" class="era isles">
-    <main class="pr-container bg-pr-surface-raised rounded-3xl overflow-hidden">
+    <main
+      class="pr-container border-4 border-pr-navy shadow-pr bg-pr-surface-raised rounded-3xl overflow-hidden"
+    >
       <header class="pr-cluster justify-between px-5 py-3 max-[680px]:px-3">
         <h1 class="pr-display -rotate-2">Sprout Isles</h1>
-        <div class="pr-counter text-xl max-[680px]:text-sm">★ <span id="money"></span> shells</div>
+        <div class="pr-stat pr-counter text-xl max-[680px]:text-sm">
+          ★ <span id="money"></span> shells
+        </div>
       </header>
       <div class="pr-sidebar items-stretch p-pr-pad max-[680px]:p-1.5" data-side="start">
         <div class="pr-stack">
@@ -92,7 +95,11 @@
               Star Market
             </button>
           </div>
-          <div id="notice" class="pr-notice pr-character p-2 font-bold bg-pr-surface" data-tone="hint">
+          <div
+            id="notice"
+            class="pr-notice pr-character p-2 font-bold bg-pr-surface"
+            data-tone="hint"
+          >
             <img class="w-14" data-sticker="2" alt="" />
             <p role="status" class="pr-speech border-pr-border p-2" id="news">
               Welcome, explorer! Pick a place on the island. Visit all four to get a golden passport.
@@ -100,7 +107,7 @@
           </div>
         </div>
         <aside
-          class="pr-window pr-stack p-pr-gap text-center max-[680px]:grid grid-cols-2 max-[680px]:items-center"
+          class="pr-window pr-profile p-pr-gap max-[680px]:grid grid-cols-2 max-[680px]:items-center"
         >
           <h2 class="pr-section-title col-span-full" data-tone="accent">My little sprout</h2>
           <img id="pet" class="w-28 mx-auto" alt="" data-sticker="0" />
@@ -117,12 +124,72 @@
           </div>
           <h2 class="pr-section-title col-span-full" data-tone="accent">Island passport</h2>
           <div class="pr-meter justify-center col-span-full" id="stamps"></div>
-          <p id="progress" class="col-span-full text-xs"></p>
+          <p id="progress" class="pr-ribbon col-span-full text-xs"></p>
         </aside>
       </div>
       <div class="pr-cluster justify-between bg-pr-navy text-white text-xs font-bold py-1.5 px-3.5">
         <span>Sprout Isles Pet Club • Summer 2002</span
         ><button id="help" class="p-1.5 underline">How to play</button>
+      </div>
+      <div hidden id="rooms">
+        <div class="pr-stack">
+          <div class="pr-award" id="passport" hidden>
+            <b class="pr-badge" data-rarity="gold">★</b><strong>Golden passport</strong>All four
+            island stops visited!
+          </div>
+          <p>Your treasure shelf</p>
+          <div id="shelf" class="pr-binder grid-cols-3 text-xs" data-material="wood">
+            <div class="pr-collectible">
+              <span class="pr-badge" data-rarity="silver">◉</span>Moon pearl
+            </div>
+            <div class="pr-collectible">
+              <span class="pr-badge" data-rarity="bronze">✿</span>Rainbow marble
+            </div>
+            <div class="pr-collectible">
+              <span class="pr-badge" data-rarity="gold">☀</span>Sun stone
+            </div>
+          </div>
+          <p id="emptyShelf">It’s empty. Find shiny things at Star Market!</p>
+          <button class="pr-button" id="nap">Take a nap</button>
+        </div>
+        <div class="pr-stack" id="cafe">
+          <p>One berry bun costs 2 shells. A whole cake costs 4.</p>
+          <button class="pr-button" value="2">Berry bun · 2</button>
+          <button class="pr-button" value="4">Cake · 4</button>
+        </div>
+        <div class="pr-stack" id="rocks">
+          <p>
+            Pick a rock. One hides eight shells and the others hide two. Make another trip to try
+            again.
+          </p>
+          <button class="pr-button">Rock 1</button>
+          <button class="pr-button">Rock 2</button>
+          <button class="pr-button">Rock 3</button>
+        </div>
+        <div class="pr-stack" id="market">
+          <p>Spend shells on treasures for the treehouse.</p>
+          <button class="pr-button" value="4">Moon pearl · 4</button>
+          <button class="pr-button" value="8">Rainbow marble · 8</button>
+          <button class="pr-button" value="12">Sun stone · 12</button>
+        </div>
+        <div class="pr-stack">
+          <p>Choose your island friend. Your passport and treasures travel with you.</p>
+          <div class="critters pr-collection grid-cols-3 gap-1.5 max-[380px]:text-xs">
+            <button class="pr-tile pr-collectible" data-variant="portrait">
+              <img alt="" data-sticker="0" />Pogo
+            </button>
+            <button class="pr-tile pr-collectible" data-variant="portrait">
+              <img alt="" data-sticker="1" />Marmalade
+            </button>
+            <button class="pr-tile pr-collectible" data-variant="portrait">
+              <img alt="" data-sticker="2" />Binky
+            </button>
+          </div>
+        </div>
+        <p>
+          Visit the four places on the map for stamps. Dig at Shell Falls to earn shells for treats or
+          treasures. Your friend, treasures and stamps stay in this browser when storage is available.
+        </p>
       </div>
       <dialog
         id="place"
@@ -145,6 +212,7 @@
     <script src="../web.js"></script>
     <script src="../art/stickers.js"></script>
     <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
       const [player, save] = remember('sprouts', {
@@ -155,9 +223,27 @@
         visited: [],
         treasures: [],
       })
-      const pets = ['Pogo', 'Marmalade', 'Binky']
+      const group = document.querySelector('.critters')
+      const pets = all('.critters button').map((b) => b.textContent.trim())
+      Playroom.picker(group, player.pet, (i) => {
+        player.pet = i
+        say(pets[i] + ' joined your adventure!')
+        $('place').close()
+      })
       const names = [...all('[data-place]').map((b) => b.textContent), 'Pet parlor', 'How to play']
-      const prizes = ['Moon pearl', 'Rainbow marble', 'Sun stone']
+      const rooms = all('#rooms > *')
+      const prizes = all('#shelf > div')
+      const rocks = all('#rocks button')
+      const empty = document.createElement('div')
+      empty.className = 'pr-slot'
+      empty.textContent = 'Empty'
+      const shelf = Playroom.collection([0, 1, 2], {
+        initial: player.treasures,
+        change: () => (player.treasures = shelf.items),
+      })
+      const tray = $('shelf'),
+        hint = $('emptyShelf'),
+        passport = $('passport')
       function paint() {
         $('money').textContent = player.coins
         $('pet').src = stickers[player.pet]
@@ -180,91 +266,53 @@
         if (i < 4 && !player.visited.includes(i)) player.visited.push(i)
         $('title').textContent = names[i]
         $('feedback').textContent = ''
-        $('things').replaceChildren()
-        function line(text) {
-          const p = document.createElement('p')
-          p.textContent = text
-          $('things').append(p)
-          return p
-        }
-        const action = (label, fn, parent = $('things')) => Playroom.buttons(parent, [label], fn)[0]
+        $('things').replaceChildren(rooms[i])
         if (i === 0) {
-          line('Your treasure shelf')
-          line(
-            player.treasures.map((id) => prizes[id]).join(' • ') ||
-              'It’s empty. Find shiny things at Star Market!'
-          )
-          action('Take a nap', () => {
-            player.happy = 5
-            say(pets[player.pet] + ' is wide awake and happy!')
-          })
-        } else if (i === 1) {
-          line('One berry bun costs 2 shells. A whole cake costs 4.')
-          function eat(cost, n) {
-            if (player.full === 5) return say('Already full! Try hunting shells.')
-            if (player.coins < cost) return say('Find some shells at the falls first.')
-            player.coins -= cost
-            player.full = Math.min(5, player.full + n)
-            say('Yum! ' + pets[player.pet] + ' has a fuller tummy.')
-          }
-          action('Berry bun · 2', () => eat(2, 2))
-          action('Cake · 4', () => eat(4, 5))
-        } else if (i === 2) {
-          line(
-            'Pick a rock. One hides eight shells and the others hide two. Make another trip to try again.'
-          )
-          const secret = Math.floor(Math.random() * 3)
-          for (let n = 0; n < 3; n++)
-            action('Rock ' + (n + 1), () => {
-              const won = secret === n ? 8 : 2
+          passport.hidden = player.visited.length !== 4
+          hint.hidden = !!shelf.size
+          tray.replaceChildren(...prizes.map((p, n) => (shelf.has(n) ? p : empty.cloneNode(true))))
+        }
+        if (i === 2) {
+          const secret = choose(rocks)
+          rocks.forEach((b) => {
+            b.disabled = false
+            b.onclick = () => {
+              const won = secret === b ? 8 : 2
               player.coins += won
               player.full = Math.max(0, player.full - 1)
-              all('#things button').forEach((b) => (b.disabled = true))
+              rocks.forEach((r) => (r.disabled = true))
               say('Found ' + won + ' shells! Digging uses one tummy point.')
-            })
-        } else if (i === 3) {
-          line('Spend shells on treasures for the treehouse.')
-          prizes.forEach((title, id) => {
-            const price = (id + 1) * 4
-            const button = action(title + ' · ' + price, () => {
-              if (player.coins < price) return say('Try Shell Falls for more shells.')
-              player.coins -= price
-              player.treasures.push(id)
-              button.disabled = true
-              say('Added ' + title + ' to your treehouse!')
-            })
-            button.disabled = player.treasures.includes(id)
+            }
           })
-        } else if (i === 4) {
-          line('Choose your island friend. Your passport and treasures travel with you.')
-          const group = document.createElement('div')
-          group.className = 'critters pr-collection grid-cols-3 gap-1.5'
-          $('things').append(group)
-          pets.forEach((name, n) => {
-            const b = action(
-              name,
-              () => {
-                player.pet = n
-                say(name + ' joined your adventure!')
-                $('place').close()
-              },
-              group
-            )
-            const img = new Image()
-            img.alt = ''
-            img.src = stickers[n]
-            img.className = 'w-16 rounded-full'
-            b.prepend(img)
-            b.className = 'pr-tile rounded-xl max-[380px]:text-xs max-[380px]:px-0.5'
-            b.dataset.layout = 'icon'
-          })
-        } else
-          line(
-            'Visit the four places on the map for stamps. Dig at Shell Falls to earn shells for treats or treasures. Your friend, treasures and stamps stay in this browser when storage is available.'
-          )
+        }
         paint()
         $('place').showModal()
       }
+      $('nap').onclick = () => {
+        player.happy = 5
+        say(pets[player.pet] + ' is wide awake and happy!')
+      }
+      all('#cafe button').forEach(
+        (b) =>
+          (b.onclick = () => {
+            if (player.full === 5) return say('Already full! Try hunting shells.')
+            const price = +b.value
+            if (player.coins < price) return say('Find some shells at the falls first.')
+            player.coins -= price
+            player.full = Math.min(5, player.full + price + (price === 4 ? 1 : 0))
+            say('Yum! ' + pets[player.pet] + ' has a fuller tummy.')
+          })
+      )
+      all('#market button').forEach((button, id) => {
+        button.disabled = shelf.has(id)
+        button.onclick = () => {
+          if (player.coins < +button.value) return say('Try Shell Falls for more shells.')
+          if (!shelf.add(id)) return
+          player.coins -= +button.value
+          button.disabled = true
+          say('Added ' + button.textContent.split(' ·')[0] + ' to your treehouse!')
+        }
+      })
       $('help').onclick = () => visit(5)
       $('adopt').onclick = () => visit(4)
       $('petting').onclick = () => {

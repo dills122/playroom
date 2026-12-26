@@ -1,0 +1,1 @@
+@layer components{:where([data-playroom],[data-playroom] *)[data-material=sticker]{filter:drop-shadow(2px 0 white) drop-shadow(-2px 0 white) drop-shadow(0 2px white) drop-shadow(0 -2px white) drop-shadow(0 3px 1px #0004)}}

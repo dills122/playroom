@@ -1,0 +1,287 @@
+{
+  "baseline": "ccf08b2ebd3dbc8004f143f432e73e34d3f25178",
+  "before": {
+    "metrics": {
+      "web/vault/index.html": {
+        "declarations": 111,
+        "css": 2836,
+        "js": 2749,
+        "html": 15379,
+        "gzipHtml": 5178
+      },
+      "web/rush/index.html": {
+        "declarations": 18,
+        "css": 741,
+        "js": 6328,
+        "html": 21070,
+        "gzipHtml": 6362
+      },
+      "web/isles/index.html": {
+        "declarations": 24,
+        "css": 622,
+        "js": 3432,
+        "html": 11521,
+        "gzipHtml": 3882
+      },
+      "web/fizz/index.html": {
+        "declarations": 158,
+        "css": 3787,
+        "js": 2686,
+        "html": 14473,
+        "gzipHtml": 4648
+      },
+      "examples/tidepool/index.html": {
+        "declarations": 13,
+        "css": 465,
+        "js": 811,
+        "html": 6479,
+        "gzipHtml": 2337
+      },
+      "examples/space/index.html": {
+        "declarations": 72,
+        "css": 2246,
+        "js": 1268,
+        "html": 8773,
+        "gzipHtml": 2823
+      },
+      "gallery/index.html": {
+        "declarations": 221,
+        "css": 5813,
+        "js": 5082,
+        "html": 9914,
+        "gzipHtml": 3056
+      }
+    },
+    "totals": {
+      "declarations": 617,
+      "css": 16510,
+      "js": 22356,
+      "html": 87609,
+      "gzipHtml": 28286
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 53516,
+        "gzip": 11019
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "web/shared.js": {
+        "bytes": 465,
+        "gzip": 310,
+        "js": 291
+      },
+      "dist/progress.js": {
+        "bytes": 4001,
+        "gzip": 1839,
+        "js": 4001
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "dist/playroom.js": {
+        "bytes": 1902,
+        "gzip": 888,
+        "js": 1902
+      },
+      "web/web.js": {
+        "bytes": 1446,
+        "gzip": 720,
+        "js": 878
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      },
+      "dist/path.css": {
+        "bytes": 1864,
+        "gzip": 733
+      },
+      "gallery/gallery.css": {
+        "bytes": 7646,
+        "gzip": 2308
+      },
+      "gallery/catalog.js": {
+        "bytes": 7610,
+        "gzip": 2582,
+        "js": 6006
+      },
+      "gallery/gallery.js": {
+        "bytes": 7726,
+        "gzip": 2853,
+        "js": 5082
+      }
+    },
+    "minifiedJSWithShared": 35434,
+    "gzipHtmlAndCode": 55894
+  },
+  "after": {
+    "metrics": {
+      "web/vault/index.html": {
+        "declarations": 84,
+        "css": 2228,
+        "js": 2729,
+        "html": 15090,
+        "gzipHtml": 5145
+      },
+      "web/rush/index.html": {
+        "declarations": 17,
+        "css": 709,
+        "js": 6256,
+        "html": 21188,
+        "gzipHtml": 6392
+      },
+      "web/isles/index.html": {
+        "declarations": 22,
+        "css": 567,
+        "js": 2822,
+        "html": 13501,
+        "gzipHtml": 4191
+      },
+      "web/fizz/index.html": {
+        "declarations": 104,
+        "css": 2749,
+        "js": 2467,
+        "html": 14811,
+        "gzipHtml": 4672
+      },
+      "examples/tidepool/index.html": {
+        "declarations": 5,
+        "css": 172,
+        "js": 787,
+        "html": 6388,
+        "gzipHtml": 2277
+      },
+      "examples/space/index.html": {
+        "declarations": 45,
+        "css": 1519,
+        "js": 209,
+        "html": 7787,
+        "gzipHtml": 2444
+      },
+      "gallery/index.html": {
+        "declarations": 152,
+        "css": 4113,
+        "js": 3645,
+        "html": 11568,
+        "gzipHtml": 3475
+      }
+    },
+    "totals": {
+      "declarations": 429,
+      "css": 12057,
+      "js": 18915,
+      "html": 90333,
+      "gzipHtml": 28596
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 54736,
+        "gzip": 11198
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "dist/collection.css": {
+        "bytes": 6156,
+        "gzip": 1874
+      },
+      "dist/materials/foil.css": {
+        "bytes": 219,
+        "gzip": 184
+      },
+      "web/shared.js": {
+        "bytes": 465,
+        "gzip": 310,
+        "js": 291
+      },
+      "dist/progress.js": {
+        "bytes": 4001,
+        "gzip": 1839,
+        "js": 4001
+      },
+      "dist/collection.js": {
+        "bytes": 4753,
+        "gzip": 2264,
+        "js": 4753
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "dist/playroom.js": {
+        "bytes": 1902,
+        "gzip": 888,
+        "js": 1902
+      },
+      "dist/materials/wood.css": {
+        "bytes": 266,
+        "gzip": 217
+      },
+      "web/web.js": {
+        "bytes": 1446,
+        "gzip": 720,
+        "js": 878
+      },
+      "dist/materials/plastic.css": {
+        "bytes": 213,
+        "gzip": 186
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      },
+      "dist/path.css": {
+        "bytes": 1864,
+        "gzip": 733
+      },
+      "dist/materials/notebook.css": {
+        "bytes": 321,
+        "gzip": 224
+      },
+      "gallery/gallery.css": {
+        "bytes": 5463,
+        "gzip": 1897
+      },
+      "gallery/catalog.js": {
+        "bytes": 8181,
+        "gzip": 2719,
+        "js": 6469
+      },
+      "gallery/gallery.js": {
+        "bytes": 5875,
+        "gzip": 2201,
+        "js": 3645
+      }
+    },
+    "minifiedJSWithShared": 37209,
+    "gzipHtmlAndCode": 60406,
+    "collectionGzip": 4694
+  },
+  "savings": {
+    "declarations": {
+      "saved": 188,
+      "percent": 30.5
+    },
+    "css": {
+      "saved": 4453,
+      "percent": 27
+    },
+    "js": {
+      "saved": 3441,
+      "percent": 15.4
+    }
+  }
+}

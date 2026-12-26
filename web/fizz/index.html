@@ -10,6 +10,8 @@
     />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
+    <link rel="stylesheet" href="../../dist/materials/plastic.css" />
     <style>
       /* Hallmark · macrostructure: Flash promo · tone: kids web 2004 · anchor hue: Playroom arcade */
       .fizz {
@@ -23,16 +25,11 @@
         --pr-button-radius: 22px;
         --soda: #f82b8d;
         --deep: #950341;
-        background: repeating-conic-gradient(from 6deg at 42% 38%, #ff9800 0 12deg, #ff7417 12deg 24deg);
-      }
-      main {
-        padding-block: 10px;
-      }
-      header {
-        text-align: center;
-        position: relative;
-        z-index: 1;
-        transform: rotate(-5deg);
+        background: repeating-conic-gradient(
+          from 6deg at 42% 38%,
+          #ff9800 0 12deg,
+          #ff7417 12deg 24deg
+        );
       }
       h1 {
         font: italic 1000 clamp(47px, 11vw, 111px) / 0.95 var(--pr-display);
@@ -43,49 +40,22 @@
         text-shadow: 0 0.095em #32063e;
         filter: drop-shadow(0 0 4px white);
       }
-      h1 span {
-        color: #fff;
-      }
-      .slogan {
-        display: inline-block;
-        background: #41063c;
-        color: #fff;
-        padding: 3px 14px;
-        border-radius: 4px;
-        transform: rotate(8deg);
-        font-weight: bold;
-      }
       .factory {
         background: radial-gradient(ellipse at 40% 55%, #ab58ef, #572191 74%);
         border: 6px solid #390c59;
         box-shadow: 0 7px #3a123e, inset 0 8px #f07bff;
         border-radius: 50px 26px 45px 22px;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        align-items: center;
-        gap: 10px;
-        padding: 20px;
-        margin-top: -12px;
       }
       nav {
-        grid-column: 1/-1;
-        display: flex;
-        justify-content: center;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin: 12px 0;
+        --pr-nav-active: #80f7e9;
+        --pr-nav-text: white;
       }
-      .era nav a {
-        color: #fff;
-        font: 700 clamp(16px, 3vw, 22px) var(--pr-display);
-        text-decoration: none;
+      nav a {
         background: #370e55;
-        padding: 6px 14px;
         border-radius: 20px;
-        box-shadow: 0 3px #1e0429;
       }
       .era nav a[aria-current],
-      nav a:hover {
+      .era nav a:hover {
         color: #34103d;
         background: linear-gradient(white, #6af8ec);
       }
@@ -172,21 +142,10 @@
         border: 5px dashed #f99c00;
         box-shadow: 0 3px 0 4px #2a0a36;
       }
-      .dash {
-        padding: 20px;
-        border-radius: 26px;
-        background: #fffadc;
-        box-shadow: inset 0 4px white, 0 6px #331341;
-        border: 4px solid #331341;
-      }
       h2 {
         font: 700 clamp(26px, 4vw, 35px) / 1 var(--pr-display);
         letter-spacing: -0.025em;
         color: #78076d;
-      }
-      label {
-        display: block;
-        font-weight: bold;
       }
       .pr-range {
         min-height: 30px;
@@ -208,29 +167,7 @@
         border: 2px dashed;
         padding: 8px;
       }
-      #taste,
-      #result {
-        font-weight: bold;
-      }
-      #prizes button {
-        display: block;
-        width: 100%;
-      }
-      footer {
-        font-weight: bold;
-        margin-top: 18px;
-        padding: 9px 15px;
-        background: #35064a;
-        color: white;
-        border-radius: 20px;
-        font-size: 12px;
-      }
       @media (max-width: 660px) {
-        .factory {
-          grid-template-columns: 1fr;
-          padding: 10px;
-          gap: 0;
-        }
         .machine {
           min-height: 226px;
         }
@@ -243,31 +180,21 @@
           width: 59px;
           font-size: 16px;
         }
-        .era nav a {
-          padding: 5px 7px;
-        }
-        nav {
-          margin: 16px 0 2px;
-          gap: 5px;
-        }
-        .dash {
-          padding: 13px;
-          z-index: 1;
-        }
-        .slogan {
-          font-size: 12px;
-        }
       }
     </style>
   </head>
   <body data-playroom="arcade" class="era fizz">
-    <main>
-      <header>
-        <h1>Fizz<span>Frenzy!</span></h1>
-        <div class="slogan">Shake up your screen!</div>
+    <main class="py-2.5">
+      <header class="text-center relative z-1 -rotate-5">
+        <h1>Fizz<span class="text-white">Frenzy!</span></h1>
+        <div class="pr-ribbon rotate-8 max-[660px]:text-xs">Shake up your screen!</div>
       </header>
-      <div class="factory">
-        <nav>
+      <div
+        class="factory grid grid-cols-2 items-center gap-2.5 p-5 -mt-3 max-[660px]:grid-cols-1 max-[660px]:p-2.5 max-[660px]:gap-0"
+      >
+        <nav
+          class="pr-nav col-span-full flex-wrap justify-center gap-2 my-3 bg-transparent text-white *:font-pr-display *:text-lg *:no-underline max-[660px]:*:text-sm max-[660px]:gap-1"
+        >
           <a href="#mix">Mix Lab</a><a href="#codes">Cap Codes</a><a href="#swag">Free Stuff!</a>
         </nav>
         <div class="machine">
@@ -279,7 +206,9 @@
           </div>
           <button id="cap" aria-label="Flip me! Look under the cap">FLIP<br />ME!</button>
         </div>
-        <div class="dash">
+        <div
+          class="pr-panel bg-pr-cream border-4 border-pr-navy z-1 max-[660px]:p-3 [&_label]:block [&_label]:font-bold"
+        >
           <section data-page="mix" class="stack">
             <h2>Monster Mix Lab</h2>
             <p>Crank up a flavor. Find out which monster comes bubbling out!</p>
@@ -312,12 +241,13 @@
               <button class="pr-button" id="mixIt">MIX IT!</button
               ><button class="pr-button" data-tone="paper" id="wild">Go wild</button>
             </div>
-            <p role="status" id="taste"></p>
+            <p role="status" id="taste" class="font-bold"></p>
           </section>
           <section data-page="codes" hidden class="stack">
             <h2>Cap Codes</h2>
             <p>
-              Each flavor has a code hidden under its cap. Mix up a new flavor, then flip the yellow cap!
+              Each flavor has a code hidden under its cap. Mix up a new flavor, then flip the yellow
+              cap!
             </p>
             <p class="code" id="clue">Flip the cap to find a code.</p>
             <form id="redeem" class="stack">
@@ -330,18 +260,61 @@
                   autocomplete="off" /></label
               ><button class="pr-button">Unlock!</button>
             </form>
-            <p role="status" id="result"></p>
+            <p role="status" id="result" class="font-bold"></p>
           </section>
           <section data-page="swag" class="stack" hidden>
             <h2>Desktop candy</h2>
             <p>Unlock all three monsters for a bonus wallpaper!</p>
-            <div class="stack" id="prizes"></div>
+            <div class="pr-binder grid-cols-2 gap-2" id="prizes">
+              <button
+                class="pr-collectible items-center text-xs"
+                data-material="plastic"
+                data-unlock="0"
+                disabled
+              >
+                <img data-sticker="3" class="size-14 rounded-full" alt="" />Berry Blast<small
+                  data-status="Download ↓"
+                  >Locked</small
+                >
+              </button>
+              <button
+                class="pr-collectible items-center text-xs"
+                data-material="plastic"
+                data-unlock="1"
+                disabled
+              >
+                <img data-sticker="4" class="size-14 rounded-full" alt="" />Lime Slime<small
+                  data-status="Download ↓"
+                  >Locked</small
+                >
+              </button>
+              <button
+                class="pr-collectible items-center text-xs"
+                data-material="plastic"
+                data-unlock="2"
+                disabled
+              >
+                <img data-sticker="5" class="size-14 rounded-full" alt="" />Orange Pop<small
+                  data-status="Download ↓"
+                  >Locked</small
+                >
+              </button>
+              <button
+                class="pr-collectible items-center text-xs"
+                data-material="plastic"
+                data-unlock="*"
+                disabled
+              >
+                <span class="pr-badge" data-rarity="gold" aria-hidden="true">★</span>All the
+                monsters<small data-status="Download ↓">Locked</small>
+              </button>
+            </div>
             <p id="won" role="status"></p>
             <a href="#codes">Hunt for cap codes ›</a>
           </section>
         </div>
       </div>
-      <footer class="line bar">
+      <footer class="pr-stat mt-4 px-4 py-2 rounded-3xl bg-pr-navy text-white text-xs flex-wrap">
         <strong id="tally"></strong><span>FizzFrenzy • Bottled in cyberspace • 2004</span>
       </footer>
     </main>
@@ -352,6 +325,7 @@
     <script src="../shared.js"></script>
     <script src="../web.js"></script>
     <script src="../art/stickers.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
       const flavors = ['Berry Blast', 'Lime Slime', 'Orange Pop']
@@ -359,6 +333,17 @@
       const colors = ['#f82b8d', '#9ddb0b', '#ff7907']
       const dark = ['#950341', '#17621a', '#ab3106']
       const [club, save] = remember('frenzy', { unlocked: [] })
+      const caps = Playroom.collection([0, 1, 2], {
+        initial: club.unlocked,
+        change: () => {
+          club.unlocked = caps.items
+          save()
+        },
+        rewards: $('prizes'),
+        total: $('tally'),
+        unit: 'caps collected',
+      })
+      all('#prizes button').forEach((b, i) => (b.onclick = () => wallpaper(i)))
       let current = 0
       const sliders = all('input[type=range]')
       function mix() {
@@ -371,19 +356,6 @@
         document.body.style.setProperty('--deep', dark[current])
         $('taste').textContent = flavors[current] + ' wins! Flip the cap for your code.'
         $('clue').textContent = 'Flip the cap to find a code.'
-      }
-      function prizes() {
-        $('prizes').replaceChildren()
-        const count = club.unlocked.length
-        $('tally').textContent = count + ' of 3 caps collected'
-        ;[...flavors, 'All the monsters'].forEach((name, i) => {
-          const button = document.createElement('button')
-          button.className = 'pr-button'
-          button.disabled = i === 3 ? count < 3 : !club.unlocked.includes(i)
-          button.textContent = name + (button.disabled ? ' · Locked' : ' ↓')
-          button.onclick = () => wallpaper(i)
-          $('prizes').append(button)
-        })
       }
       async function wallpaper(index) {
         const canvas = document.createElement('canvas')
@@ -445,17 +417,13 @@
           $('result').textContent = 'That code fizzled. Check the cap and try again.'
           return
         }
-        if (club.unlocked.includes(index)) {
+        if (!caps.add(index)) {
           $('result').textContent = 'You already have that one. Try a different flavor.'
           return
         }
-        club.unlocked.push(index)
-        save()
-        prizes()
         $('result').textContent = flavors[index] + ' unlocked! Look in Free Stuff.'
       }
       mix()
-      prizes()
       navigate()
     </script>
   </body>

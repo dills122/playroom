@@ -1,0 +1,8 @@
+@layer components {
+  :where([data-playroom], [data-playroom] *)[data-material='wood'] {
+    background: repeating-linear-gradient(2deg, #753c181c 0 2px, transparent 2px 9px),
+      linear-gradient(#e3a869, #ffdb9d 80%, #d08a44);
+    color: #301c15;
+    box-shadow: inset 0 -6px #995325, 0 4px #54311b;
+  }
+}

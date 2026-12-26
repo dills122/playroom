@@ -8,10 +8,10 @@
 
 | Example | Base palette | What to try |
 | --- | --- | --- |
-| [Tidepool Detectives](tidepool/index.html) | Shelf | The v0.5 picture path, a visit-only notebook and progress for unique sightings. |
+| [Tidepool Detectives](tidepool/index.html) | Shelf | A specimen frame, a picture path, a visit-only notebook and progress for unique sightings. |
 | [Patchwork Studio](quilt/index.html) | Arcade | Arrow-key navigation, mirror painting, undo and a real PNG export. |
 | [Short Stack](pancakes/index.html) | Garden | Fractional quantities, a labeled `pr-range` and independent checkboxes. |
-| [Orbit Room](space/index.html) | Shelf | One selection synchronized across a diagram and text controls. |
+| [Orbit Room](space/index.html) | Shelf | An inspector with synchronized planet buttons, facts and step controls. |
 | [Lantern Library](library/index.html) | Arcade | Four original short stories with a native dialog and page navigation. |
 | [Little Plot](garden/index.html) | Garden | Pressed tool buttons, an illustrated planting grid and derived counts. |
 | [Saturday Matinee](cinema/index.html) | Arcade | Unavailable seats, reversible choices and a ticket preview. |

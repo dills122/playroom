@@ -8,7 +8,9 @@ const baseline =
   process.argv.slice(2).find((arg) => !arg.startsWith('--')) ||
   (process.argv.includes('--original-three') || process.argv.includes('--v04')
     ? '30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596'
-    : '39ae0c6f336dc0420225f8388f46b894fefc63a3')
+    : process.argv.includes('--v05')
+    ? '39ae0c6f336dc0420225f8388f46b894fefc63a3'
+    : 'ccf08b2ebd3dbc8004f143f432e73e34d3f25178')
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -21,7 +23,8 @@ const files = process.argv.includes('--original-three')
   ? allFiles.slice(0, 3)
   : process.argv.includes('--v04')
   ? allFiles
-  : [
+  : process.argv.includes('--v05')
+  ? [
       'adventures/maplewood/index.html',
       'adventures/lab/index.html',
       'examples/tidepool/index.html',
@@ -29,6 +32,15 @@ const files = process.argv.includes('--original-three')
       'web/buddy/index.html',
       'web/vault/index.html',
     ]
+  : [
+      'web/vault',
+      'web/rush',
+      'web/isles',
+      'web/fizz',
+      'examples/tidepool',
+      'examples/space',
+      'gallery',
+    ].map((folder) => folder + '/index.html')
 const read = (path, rev) =>
   rev
     ? execFileSync('git', ['show', rev + ':' + path], { encoding: 'utf8' })
@@ -47,7 +59,9 @@ const minJS = (code) =>
 
 function measure(path, rev, resources) {
   const html = read(path, rev)
-  for (const [, url] of html.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:css|js))"/gi)) {
+  for (const [, url] of html.matchAll(
+    /<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:css|js))"/gi
+  )) {
     const file = join(dirname(path), url)
     // Unchanged base64 illustration atlas, accounted for as media.
     if (file !== 'web/art/stickers.js') resources.add(file)
@@ -56,6 +70,12 @@ function measure(path, rev, resources) {
     (m) => m[1]
   )
   const sheets = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])
+  // The gallery keeps its own styles and behavior in external files.
+  // Count those as custom code. Catalog data is counted in the total download.
+  if (path === 'gallery/index.html') {
+    scripts.push(read('gallery/gallery.js', rev))
+    sheets.push(read('gallery/gallery.css', rev))
+  }
   const inline = [...html.matchAll(/\sstyle=(['"])(.*?)\1/gi)].map((m) => '.inline{' + m[2] + '}')
   let declarations = 0
   const { code } = transform({
@@ -97,11 +117,22 @@ function snapshot(rev) {
   const gzipHtmlAndCode =
     totals.gzipHtml + Object.values(shared).reduce((sum, item) => sum + item.gzip, 0)
   const minifiedJSWithShared =
-    totals.js + Object.values(shared).reduce((sum, item) => sum + (item.js ?? 0), 0)
+    totals.js +
+    Object.entries(shared).reduce(
+      (sum, [name, item]) => sum + (name === 'gallery/gallery.js' ? 0 : item.js ?? 0),
+      0
+    )
   return { metrics, totals, shared, minifiedJSWithShared, gzipHtmlAndCode }
 }
 const before = snapshot(baseline),
   after = snapshot()
+if (files.includes('gallery/index.html')) {
+  // A separate install budget. The demos can also link individual finishes.
+  after.collectionGzip = ['collection.css', 'collection.js', 'materials.css'].reduce(
+    (bytes, name) => bytes + gzipSync(read('dist/' + name)).length,
+    0
+  )
+}
 const savings = Object.fromEntries(
   ['declarations', 'css', 'js'].map((key) => {
     const saved = before.totals[key] - after.totals[key]

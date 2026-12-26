@@ -1,0 +1,15 @@
+@layer components {
+  :where([data-playroom], [data-playroom] *)[data-material='foil'] {
+    background: linear-gradient(
+        126deg,
+        #fff7 6%,
+        #fff0 25%,
+        #fff9 37%,
+        #80380024 54%,
+        #fff0 66%,
+        #fff8 85%
+      ),
+      var(--pr-metal, #ffda6a);
+    color: #241637;
+  }
+}

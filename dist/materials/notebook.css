@@ -1,0 +1,1 @@
+@layer components{:where([data-playroom],[data-playroom] *)[data-material=notebook]{background:linear-gradient(90deg,transparent .6rem,#ec9b9b .6rem .7rem,transparent .7rem),repeating-linear-gradient(var(--pr-paper) 0 calc(1.6em - 1px),#9bc5eb88 calc(1.6em - 1px) 1.6em);color:var(--pr-ink);padding-inline-start:1.5rem}}

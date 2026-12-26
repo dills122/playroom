@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.6.0 · My Stuff
+
+- Added optional `collection.css` and `collection.js` for collectible cards, binders, searchable catalogs, favorites, inspectors, profiles and awards. Existing theme imports still work.
+- Added six optional finishes. Import `materials.css` for all six or pick foil, plastic, cork, notebook, wood or sticker separately.
+- Added six [workshop examples](https://dills122.github.io/playroom/#components) with copyable code. Try the [gallery](https://dills122.github.io/playroom/gallery/) with saved favorites and live previews.
+- [Rebuilt six sites and the gallery](https://dills122.github.io/playroom/docs/v0.6/) with their existing save keys. Minified custom CSS fell 27.0% and custom JavaScript fell 15.4%. The compressed HTML and linked code grew by 4,512 bytes in total.
+- Install with `npm install playroom-theme@0.6.0`.
+
 ## 0.5.0 · Pick up where you left off
 
 - Added optional `path.css` and `progress.js`. Build an activity path with text, numbered or picture buttons. Let visitors explore freely or unlock stops in order.

@@ -8,14 +8,10 @@
   const viewer = $('viewer')
   const stage = $('stage')
   let frame = $('demo')
-  const key = 'playroom.gallery.favorites'
-  const starred = new Set()
-  try {
-    const saved = JSON.parse(localStorage.getItem(key) || '[]')
-    for (const d of demos) if (Array.isArray(saved) && saved.includes(d.id)) starred.add(d.id)
-  } catch {
-    $('storage').hidden = false
-  }
+  const starred = Playroom.collection(
+    demos.map((d) => d.id),
+    { key: 'playroom.gallery.favorites', notice: $('storage') }
+  )
   for (const name of ['topic', 'palette']) {
     for (const label of [...new Set(demos.map((d) => d[name]))].sort())
       $(name).add(new Option(label, label))
@@ -27,23 +23,11 @@
   }
   const [start, filters = ''] = location.hash.slice(1).split('?')
   const params = new URLSearchParams(filters)
-  const fields = ['search', 'collection', 'topic', 'palette', 'component', 'order']
-  for (const field of fields) {
-    const value = params.get(field)
-    const el = $(field)
-    if (value && (!el.options || [...el.options].some((o) => o.value === value))) el.value = value
-  }
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
   let small = matchMedia('(max-width: 42rem)').matches
   function address() {
-    const params = new URLSearchParams()
-    for (const name of fields) {
-      const value = $(name).value
-      if (value && value !== 'featured') params.set(name, value)
-      else params.delete(name)
-    }
     if (onlySaved) params.set('saved', '1')
     else params.delete('saved')
     const hash = (selected?.id || '') + (params.size ? '?' + params : '')
@@ -52,89 +36,81 @@
     } catch {}
   }
   function updateStar(d, button) {
-    const on = starred.has(d.id)
-    button.setAttribute('aria-pressed', on)
+    starred.mark(button, d.id)
     button.setAttribute('aria-label', 'Save ' + d.name)
-    button.title = on ? 'Remove from saved' : 'Save this demo'
-    button.textContent = on ? '★' : '☆'
     $('saved').textContent = '★ Saved (' + starred.size + ')'
   }
-  function card(d) {
-    const node = document.createElement('article')
-    node.className = 'entry'
+  function card(d, node) {
     node.dataset.set = d.collection
     node.dataset.key = d.id
-    const path = '../' + d.path
-    node.innerHTML = `<div class="shot">
-  <button class="preview" aria-label="Try ${
-    d.name
-  } in a live preview"><img alt="" width="660" height="441" loading="lazy" src="previews/${
-      d.id
-    }.webp"></button>
-  <button class="star"></button></div>
-  <div class="copy"><div class="meta"><span>${d.year ? d.year + ' · ' : ''}${d.collection}</span><span>${
-      d.palette
-    }</span></div>
-  <h3><a href="${path}">${d.name}</a></h3>
-  <p>${d.action}</p>
-  <div class="actions"><a href="${path}" class="pr-button" aria-label="Open site › ${d.name}">Open site ›</a>
-  <button class="under preview" aria-label="Preview ${d.name}">Preview</button></div></div>`
+    node.querySelector('img').src = 'previews/' + d.id + '.webp'
+    for (const link of node.querySelectorAll('a')) link.href = '../' + d.path
+    node.querySelector('.actions a').setAttribute('aria-label', 'Open site › ' + d.name)
     const star = node.querySelector('.star')
     updateStar(d, star)
     star.onclick = () => {
       const index = filtered.indexOf(d)
-      if (starred.has(d.id)) starred.delete(d.id)
-      else starred.add(d.id)
-      try {
-        localStorage.setItem(key, JSON.stringify([...starred]))
-      } catch {
-        $('storage').hidden = false
-      }
+      starred.toggle(d.id)
       updateStar(d, star)
       if (onlySaved) {
-        render()
+        catalog.update()
         const next = list.children[Math.min(index, filtered.length - 1)]
         ;(next?.querySelector('.star') || $('empty').querySelector('button')).focus()
       } else Playroom.react(star, 'pop')
     }
-    for (const button of node.querySelectorAll('.preview')) button.onclick = () => show(d)
-    return node
+    for (const button of node.querySelectorAll('.preview')) {
+      button.setAttribute('aria-label', 'Preview ' + d.name)
+      button.onclick = () => show(d)
+    }
   }
   const setMode = Playroom.picker($('modes'), Number(onlySaved), (i) => {
     onlySaved = !!i
-    render()
+    catalog.update()
   })
-  function render() {
-    const terms = $('search').value.toLowerCase().trim().split(/\s+/)
-    filtered = demos.filter((d) => {
-      if (onlySaved && !starred.has(d.id)) return false
-      if (['collection', 'topic', 'palette'].some((name) => $(name).value && d[name] !== $(name).value))
-        return false
-      const choice = $('component').value
-      if (choice && !componentsByDemo[choice][1].includes(d.id)) return false
-      const tags = Object.entries(componentsByDemo)
-        .filter(([, pair]) => pair[1].includes(d.id))
-        .map(([key, [label]]) => 'pr-' + key + ' ' + label)
-      const entry = [...Object.values(d), ...tags].join(' ').toLowerCase()
-      return terms.every((word) => entry.includes(word))
-    })
-    const order = $('order').value
-    if (order !== 'featured')
-      filtered.sort((a, b) => a[order].localeCompare(b[order]) || a.name.localeCompare(b.name))
-    list.replaceChildren(...filtered.map(card))
-    $('saved').textContent = '★ Saved (' + starred.size + ')'
-    $('shelf').firstChild.nodeValue = onlySaved
-      ? 'Saved demos '
-      : $('collection').selectedIndex
-      ? $('collection').selectedOptions[0].text + ' '
-      : 'All examples '
-    $('total').textContent = '· ' + filtered.length + ' of ' + demos.length
-    $('empty').hidden = !!filtered.length
-    $('empty').querySelector('span').textContent =
-      onlySaved && !starred.size ? 'Star a demo to keep it here.' : 'No demos match those filters.'
-    $('surprise').disabled = !filtered.length
-    address()
-  }
+  const catalog = Playroom.catalog(
+    demos.map((d) => {
+      const tags = Object.entries(componentsByDemo).filter(([, [, ids]]) => ids.includes(d.id))
+      return {
+        ...d,
+        group: (d.year ? d.year + ' · ' : '') + d.collection,
+        component: tags.map(([key]) => key),
+        tags: tags.map(([key, [label]]) => 'pr-' + key + ' ' + label),
+      }
+    }),
+    {
+      search: $('search'),
+      sort: $('order'),
+      filters: {
+        collection: $('collection'),
+        topic: $('topic'),
+        palette: $('palette'),
+        component: $('component'),
+      },
+      saved: starred,
+      only: () => onlySaved,
+      params,
+      list,
+      template: $('entry'),
+      render: card,
+      empty: $('empty'),
+      total: $('total'),
+      change(matches) {
+        filtered = matches
+        $('saved').textContent = '★ Saved (' + starred.size + ')'
+        $('shelf').firstChild.nodeValue = onlySaved
+          ? 'Saved demos '
+          : $('collection').selectedIndex
+          ? $('collection').selectedOptions[0].text + ' '
+          : 'All examples '
+        $('empty').querySelector('span').textContent =
+          onlySaved && !starred.size
+            ? 'Star a demo to keep it here.'
+            : 'No demos match those filters.'
+        $('surprise').disabled = !filtered.length
+        address()
+      },
+    }
+  )
   function fit() {
     if (!viewer.open) return
     const width = small ? 375 : 1180
@@ -178,21 +154,15 @@
   $('filters').onsubmit = (e) => e.preventDefault()
   $('filters').onreset = (event) => {
     event.preventDefault()
-    $('search').value = ''
-    for (const select of $('filters').querySelectorAll('select')) select.selectedIndex = 0
     onlySaved = false
     setMode(0)
-    $('order').selectedIndex = 0
-    render()
+    catalog.reset()
   }
   $('empty').querySelector('button').onclick = () => {
     $('filters').reset()
     $('search').focus()
   }
-  $('search').oninput = render
-  for (const name of fields.slice(1)) $(name).onchange = render
-
-  render()
+  catalog.update()
   const initial = filtered.find((d) => d.id === start)
   if (initial) show(initial)
 })()

@@ -1,0 +1,7 @@
+@layer components {
+  :where([data-playroom], [data-playroom] *)[data-material='cork'] {
+    background: radial-gradient(#854e3155 0.9px, transparent 1.5px) 1px 2px/7px 9px,
+      radial-gradient(#fff6 1px, transparent 1.5px) 0 0/9px 5px, #e6ae77;
+    color: #331e14;
+  }
+}

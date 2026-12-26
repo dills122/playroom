@@ -4,6 +4,12 @@ export async function components(page) {
   const keys = [
     'scene',
     'path',
+    'collectible',
+    'binder',
+    'catalog',
+    'inspector',
+    'award',
+    'profile',
     'character',
     'reactions',
     'meter',
@@ -40,7 +46,11 @@ export async function components(page) {
         if (variant) await page.selectOption('#componentVariant', variant)
         const selector =
           key === 'reactions' ? '#componentPreview [data-reaction]' : '#componentPreview .pr-' + key
-        const module = ['character', 'meter', 'reward', 'board', 'spotlight', 'signpost'].includes(key)
+        const module = ['collectible', 'binder', 'catalog', 'inspector', 'award', 'profile'].includes(
+          key
+        )
+          ? 'collection'
+          : ['character', 'meter', 'reward', 'board', 'spotlight', 'signpost'].includes(key)
           ? 'scene'
           : key
         assert.equal(await page.textContent('#moduleName'), 'playroom-theme/' + module + '.css')
@@ -65,6 +75,20 @@ export async function components(page) {
     }
   }
   await page.setViewportSize(size)
+  await choose('binder')
+  assert.ok(await page.isDisabled('#prize button'))
+  for (const b of await page.locator('#keepsakes button').all()) await b.click()
+  await page.click('#prize button')
+  assert.ok(await page.isVisible('#ribbon'))
+  await choose('catalog')
+  await page.selectOption('#habitat', 'Lake')
+  assert.equal(await page.locator('#critters li').count(), 2)
+  await page.fill('#findCritter', 'fox')
+  assert.ok(await page.isVisible('#none'))
+  await choose('inspector')
+  await page.click('#nextOne')
+  assert.equal(await page.innerText('#objectName'), 'Moon')
+  assert.ok(await page.isDisabled('#nextOne'))
   await choose('path')
   await page.selectOption('#componentVariant', 'ordered')
   const stops = page.locator('#trail button')
@@ -88,7 +112,10 @@ export async function components(page) {
   assert.equal(await page.textContent('#paintName'), 'Mint')
   assert.equal(await style(mint, 'backgroundColor'), before)
   assert.equal(await page.locator('#paints [aria-pressed="true"]').count(), 1)
-  assert.equal(await page.locator(mint).evaluate((el) => getComputedStyle(el, '::after').content), '"✓"')
+  assert.equal(
+    await page.locator(mint).evaluate((el) => getComputedStyle(el, '::after').content),
+    '"✓"'
+  )
   await choose('dialog')
   assert.equal(await style('#campPass', 'display'), 'none')
   await page.click('#getPass')
@@ -122,6 +149,7 @@ export async function components(page) {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await choose('scene')
   await page.waitForSelector('#campScene[data-ready]')
-  if (process.env.CAPTURE) await page.locator('#components').screenshot({ path: 'docs/components.png' })
-  console.log('Seventeen workshop examples, keyboard controls, reaction preferences and dialogs passed')
+  if (process.env.CAPTURE)
+    await page.locator('#components').screenshot({ path: 'docs/components.png' })
+  console.log('23 workshop examples, keyboard controls, reaction preferences and dialogs passed')
 }

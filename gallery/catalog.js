@@ -1,4 +1,15 @@
 const componentsByDemo = {
+  award: ['Award', ['isles']],
+  'filter-bar': ['Filter bar', ['vault']],
+  collectible: ['Collectible', ['vault', 'isles', 'fizz', 'tidepool']],
+  binder: ['Binder', ['vault', 'isles', 'fizz']],
+  slot: ['Collection slot', ['vault', 'isles']],
+  catalog: ['Catalog', ['vault', 'rush', 'space']],
+  inspector: ['Inspector', ['vault', 'space', 'tidepool']],
+  profile: ['Profile', ['isles']],
+  stat: ['Stat', ['vault', 'isles', 'fizz']],
+  badge: ['Badge', ['isles', 'fizz']],
+  ribbon: ['Ribbon', ['rush', 'isles', 'fizz']],
   scene: ['Scene', ['isles', 'maplewood', 'planet']],
   character: ['Guide', ['isles', 'lab']],
   reactions: [
@@ -13,11 +24,14 @@ const componentsByDemo = {
   spotlight: ['Spotlight', ['rush', 'web']],
   window: ['Window', ['buddy', 'isles', 'rush', 'web', 'zap']],
   'section-title': ['Section title', ['buddy', 'isles', 'rush']],
-  nav: ['Navigation', ['buddy', 'rush', 'vault', 'web', 'zap']],
+  nav: ['Navigation', ['fizz', 'buddy', 'rush', 'vault', 'web', 'zap']],
   tile: ['Media tile', ['isles', 'rush', 'web', 'zap']],
   'list-item': ['List item', ['rush', 'web', 'zap']],
   swatch: ['Swatch', ['buddy', 'quilt']],
-  notice: ['Notice', ['buddy', 'isles', 'maplewood', 'planet', 'quilt', 'rush', 'vault', 'web', 'zap']],
+  notice: [
+    'Notice',
+    ['buddy', 'isles', 'maplewood', 'planet', 'quilt', 'rush', 'vault', 'web', 'zap'],
+  ],
   dialog: ['Dialog', ['isles', 'maplewood', 'planet']],
   counter: ['Counter', ['isles', 'lab', 'maplewood', 'planet', 'rush', 'web', 'zap']],
   speech: ['Speech', ['isles', 'lab', 'zap']],
@@ -285,7 +299,11 @@ const demos = [
 ].map(([id, name, collection, palette, topic, action, features, year]) => {
   const folder = { Activity: 'examples', 'Web ring': 'web', Adventure: 'adventures' }[collection]
   const path =
-    id === 'web' ? 'web/index.html' : id === 'story' ? 'example.html' : folder + '/' + id + '/index.html'
+    id === 'web'
+      ? 'web/index.html'
+      : id === 'story'
+      ? 'example.html'
+      : folder + '/' + id + '/index.html'
   return { id, name, collection, palette, topic, action, features, year, path }
 })
 if (typeof module === 'object') module.exports = demos

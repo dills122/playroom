@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.5.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 27 demos and the two field guides run directly from disk.
@@ -42,7 +42,78 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
-## New in v0.5.0 · Pick up where you left off
+## New in v0.6.0 · My Stuff
+
+Make a field guide, a prize shelf or a catalog of favorites. Try the [23 workshop examples](https://dills122.github.io/playroom/#components) or [compare all seven rebuilds](https://dills122.github.io/playroom/docs/v0.6/). The collection styles, scripts and materials are optional. Existing imports and save keys still work.
+
+| [Volt Vault](https://dills122.github.io/playroom/web/vault/#binder) | [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) |
+| --- | --- |
+| ![Trading card binder with numbered missing slots](https://dills122.github.io/playroom/docs/v0.6/vault-after-1180.webp) | ![A specimen beside a lined field notebook](https://dills122.github.io/playroom/docs/v0.6/tidepool-after-1180.webp) |
+
+### A shelf of favorites
+
+Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
+
+```html
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/materials/wood.css">
+<section class="pr-card pr-stack" data-playroom="garden">
+  <h2 class="pr-heading">My finds</h2>
+  <div class="pr-binder" data-material="wood" id="finds">
+    <button type="button" class="pr-collectible" value="shell">Sea shell</button>
+    <button type="button" class="pr-collectible" value="pearl">Moon pearl</button>
+  </div>
+  <output id="count"></output>
+  <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/collection.js"></script>
+<script>
+  const buttons = [...document.querySelectorAll('#finds button')]
+  const album = Playroom.collection(buttons.map(b => b.value), {
+    key: 'nature-club.finds',
+    total: document.getElementById('count'),
+    unit: 'favorites',
+    notice: document.getElementById('memory')
+  })
+  for (const button of buttons) {
+    button.setAttribute('aria-label', button.textContent)
+    button.dataset.off = '☆ ' + button.textContent
+    button.dataset.on = '★ ' + button.textContent
+    album.mark(button, button.value)
+    button.onclick = () => {
+      album.toggle(button.value)
+      album.mark(button, button.value)
+    }
+  }
+</script>
+```
+
+For Tailwind, import `playroom-theme/collection.css` after `playroom-theme`. Add `playroom-theme/materials.css` for all six finishes or import an individual file such as `playroom-theme/materials/foil.css`. Load `dist/collection.js` as a browser script or use `require('playroom-theme/collection.js')`. The helper reads storage only when given a key.
+
+### Collection styles
+
+| Classes | How to use them |
+| --- | --- |
+| `pr-collectible` | Frame an image and label. Choose `data-variant="trading"`, `sticker`, `specimen`, `portrait` or `listing`. Use `data-state` for `new`, `owned`, `missing`, `locked` or `selected`. Give each state visible text and use native `disabled` or `aria-pressed` for interactive states. |
+| `pr-binder`, `pr-slot` | Use auto-fitting pockets or set columns with Tailwind. Give each missing item a labeled slot. The existing `pr-collection` remains a plain layout. |
+| `pr-catalog`, `pr-filter-bar` | Arrange items beside labeled search and filter controls. Choose `data-layout="stack"` for a filter sidebar. A catalog with `data-layout="strip"` shows picture buttons in a row. Set `--pr-columns` and `--pr-narrow-columns` to override eight and four columns. |
+| `pr-inspector` | Pair a picker with a preview. Choose `data-layout="split"` for flexible panes or `rail` for a picture, description and controls. |
+| `pr-profile`, `pr-stat`, `pr-favorite` | Group a portrait and status rows. Give a star button a stable accessible name and set `aria-pressed`. Use `data-position="corner"` inside a positioned parent. |
+| `pr-award`, `pr-badge`, `pr-ribbon` | Frame an achievement, medal and caption. Set `data-rarity="gold"`, `silver` or `bronze` on a badge or card. Pair the certificate with the [print recipe](#print-and-png-recipes). |
+
+Inside a `data-playroom` scope, use `data-material` with `foil`, `plastic`, `cork`, `notebook`, `wood` or `sticker`. Each finish has its own stylesheet. Keep custom artwork in the site using the library.
+
+### Collection helpers
+
+- **Collect.** `Playroom.collection(ids, options)` expects distinct nonempty strings or safe integers. Keep IDs stable across sorting. Use `add(id)`, `remove(id)`, `toggle(id)` and `has(id)`. Writes return true when membership changes. `items` and `missing` return snapshots. `size` gives the current count. The optional `change(id, on)` callback runs once per change. `mark(button, id)` reflects membership through `aria-pressed` and optional `data-on` and `data-off` text.
+- **Restore.** Choose `owned` to share a validated ID array by reference, for example `owned: slot.data.cards, change: slot.save` with [save slots](#activity-paths-and-saved-progress). Call `refresh()` after an external reset to repaint the total and rewards. Choose `initial` instead to copy an older list and ignore duplicates or unknown IDs. A separate `key` stores a standalone array of IDs. Pass a hidden `notice` element for unreadable or unavailable storage.
+- **Unlock.** Pass `rewards` as a container. Inside it, `<button data-unlock="0" disabled>` unlocks on collection of the first ID in the original list. Use `data-unlock="*"` for the full set. A nested `<span data-status="Download">` reads “Locked” until available. The site decides when to grant items and what the reward does.
+- **Browse.** `Playroom.catalog(items, options)` takes records with scalar or array fields. Supply `search`, `sort`, a `filters` map of field names to controls, `total`, `empty` and `list` as needed. Pass a `template` with one root and `data-field` children for plain text. Add `render(item, node)` for custom controls, or omit the template and return a node from `render(item)`. Call `update()` to start. It returns matches, preserves source order by default and accepts overrides such as `{ query: 'fox', where: { home: 'Woods' }, order: 'name' }`. Use `-date` for descending ISO dates. Supply `saved` as a collection and `onlySaved: true` to `update` for favorites. The `only` callback can supply this flag on control changes. Optional `params` accepts URLSearchParams. `reset()` restores defaults and `destroy()` removes the listeners.
+- **Inspect.** `Playroom.inspector(source, options)` uses a fixed set of buttons or a native select. Pass `title`, `position`, `previous`, `next`, `initial` (zero-based), `wrap` and `details` such as `{ fact: paragraph }` for `data-fact`. The optional `preview` uses a button’s first child, either an image with `data-alt` on its button or a decorative element without IDs or controls. Use `change(index, item)` for custom details. `select(index)` updates the view. Set `listen: false` when a path already owns the buttons. `destroy()` detaches the listeners.
+
+
+## v0.5.0 · Pick up where you left off
 
 Give visitors a first step, a record of what they finished and a way back in. Follow a trail in the [workshop](https://dills122.github.io/playroom/#components), [try all three activity paths](https://dills122.github.io/playroom/gallery/#?component=path) or [compare the six rebuilds](https://dills122.github.io/playroom/docs/v0.5/). Use the new modules independently. Existing imports still work.
 
@@ -52,7 +123,7 @@ Give visitors a first step, a record of what they finished and a way back in. Fo
 
 ## Scenes and reactions in v0.4.0
 
-Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [17 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
+Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [23 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
 
 | [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | [Professor Puddle’s Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) |
 | --- | --- | --- |
@@ -80,7 +151,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.5.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.6.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -462,21 +533,24 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-Run `npm run build` and `npm run measure` on Node 22 with history through `39ae0c6` (v0.4.0). The [interactive comparison](https://dills122.github.io/playroom/docs/v0.5/) has desktop and phone captures for all six sites. The [raw measurements](https://github.com/dills122/playroom/blob/main/docs/v0.5/measurements.json) include shared code. Use `--v04` or `--original-three` after `npm run measure --` to select an earlier cohort. The archived [v0.4](https://dills122.github.io/playroom/docs/v0.4/), [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports retain their original results.
+Run `npm run build` and `npm run measure` on Node 22 with history through `ccf08b2` (v0.5.0). The [interactive comparison](https://dills122.github.io/playroom/docs/v0.6/) includes desktop and phone screenshots, a link to each site and the raw measurements.
 
 | Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
 | --- | ---: | ---: | ---: |
-| [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | 60 → 41 | 1,449 → 1,016 | 2,133 → 1,810 |
-| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 98 → 59 | 2,990 → 2,093 | 2,490 → 2,399 |
-| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | 27 → 13 | 851 → 465 | 1,539 → 811 |
-| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 20 → 18 | 828 → 741 | 6,767 → 6,328 |
-| [BuddyBits](https://dills122.github.io/playroom/web/buddy/) | 20 → 19 | 697 → 644 | 2,862 → 2,717 |
-| [Volt Vault](https://dills122.github.io/playroom/web/vault/) | 142 → 111 | 3,508 → 2,836 | 2,855 → 2,749 |
-| **All six** | **367 → 261** | **10,323 → 7,795** | **18,646 → 16,814** |
+| [Volt Vault](https://dills122.github.io/playroom/web/vault/) | 111 → 84 | 2,836 → 2,228 | 2,749 → 2,729 |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 18 → 17 | 741 → 709 | 6,328 → 6,256 |
+| [Sprout Isles](https://dills122.github.io/playroom/web/isles/) | 24 → 22 | 622 → 567 | 3,432 → 2,822 |
+| [FizzFrenzy](https://dills122.github.io/playroom/web/fizz/) | 158 → 104 | 3,787 → 2,749 | 2,686 → 2,467 |
+| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | 13 → 5 | 465 → 172 | 811 → 787 |
+| [Orbit Room](https://dills122.github.io/playroom/examples/space/) | 72 → 45 | 2,246 → 1,519 | 1,268 → 209 |
+| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 221 → 152 | 5,813 → 4,113 | 5,082 → 3,645 |
+| **All seven** | **617 → 429** | **16,510 → 12,057** | **22,356 → 18,915** |
 
-Lightning CSS counts declarations in style blocks and literal style attributes. esbuild minifies inline scripts targeting ES2020. Tailwind utilities, native controls and moving content into HTML contribute to the savings. Including linked scripts once, minified JS grew from 21,673 to 23,008 bytes.
+Lightning CSS counts declarations in style blocks, literal style attributes and the gallery stylesheet. esbuild minifies inline scripts and the gallery behavior. Tailwind utilities and moving content into HTML contribute to the savings. Including linked scripts and catalog data once, minified JS grew from 35,434 to 37,209 bytes.
 
-The compressed HTML plus one copy of each linked stylesheet and script grew from **42,442 to 45,223 bytes**. The optional path CSS costs 733 compressed bytes and the progress helper costs 1,839. The core remains under 11 KiB gzipped. These figures exclude fonts, artwork, screenshots and the unchanged sticker atlas.
+The seven compressed HTML files plus one copy of each stylesheet and script grew from **55,894 to 60,406 bytes**. This excludes fonts, artwork, the sticker atlas and pages inside live previews. The optional collection CSS, helper and all six materials weigh 4,694 gzip bytes combined on Node 22. The standalone core stays under 11 KiB gzipped.
+
+See the earlier [v0.5](https://dills122.github.io/playroom/docs/v0.5/) and [v0.4](https://dills122.github.io/playroom/docs/v0.4/) reports. Use `npm run measure -- --v05` or `--v04` for those groups against your current checkout.
 
 ## Files and attribution
 

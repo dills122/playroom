@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../examples.css" />
     <link rel="stylesheet" href="../../dist/path.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
+    <link rel="stylesheet" href="../../dist/materials/notebook.css" />
     <style>
       /* Hallmark · macrostructure: Split studio · tone: playful · anchor hue: Playroom shelf */
       .tidepool {
@@ -20,28 +22,6 @@
         --pr-blue: var(--pr-gold);
         --pr-paper: var(--pr-navy);
         border-color: var(--pr-paper);
-      }
-      #portrait {
-        aspect-ratio: 1.12;
-        box-shadow: 0 5px var(--pr-navy);
-      }
-      article {
-        border-left: 0.75rem solid var(--pr-blue);
-        padding: clamp(1rem, 3vw, 2.25rem);
-      }
-      @media (min-width: 48rem) {
-        .research {
-          grid-template-columns: 1.05fr 1fr;
-          gap: 4%;
-        }
-      }
-      @media (max-width: 47.99rem) {
-        .research {
-          max-width: 32rem;
-        }
-        #portrait {
-          aspect-ratio: 1.25;
-        }
       }
     </style>
   </head>
@@ -56,14 +36,17 @@
           </div>
         </div>
       </header>
-      <div class="wrap stage grid items-center gap-6 research">
+      <div class="wrap stage pr-inspector gap-6 max-md:max-w-lg md:grid-cols-2">
         <div class="grid gap-4">
-          <img
-            id="portrait"
-            class="illustration"
-            src="../art/star.webp"
-            alt="Orange sea star on a rock among blue mussels"
-          />
+          <figure class="pr-collectible" data-variant="specimen">
+            <img
+              id="portrait"
+              class="illustration"
+              src="../art/star.webp"
+              alt="Orange sea star on a rock among blue mussels"
+            />
+            <figcaption>Plate <span id="label"></span></figcaption>
+          </figure>
           <div
             class="pr-path"
             data-variant="pictures"
@@ -101,7 +84,7 @@
             </button>
           </div>
         </div>
-        <article class="pr-card flow">
+        <article class="pr-card flow border-l-8 border-l-pr-blue" data-material="notebook">
           <p class="pr-label text-pr-muted">My field notebook</p>
           <h2 class="title" id="animal" aria-live="polite">Sea star</h2>
           <p class="lead" id="clue"></p>
@@ -133,35 +116,37 @@
       </details>
     </footer>
     <script src="../../dist/progress.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
       const notes = []
       const path = Playroom.path($('animals'), {
         progress: document.querySelector('progress'),
-        onSelect: show,
+        onSelect: (i) => guide.select(i),
       })
-      function show(i) {
-        path.select(i)
-        const pick = $('animals').children[i]
-        $('animal').textContent = pick.title
-        $('clue').textContent = pick.dataset.clue
-        $('portrait').src = pick.firstElementChild.src
-        $('portrait').alt = pick.dataset.alt
-        $('notes').value = notes[i] || ''
-        $('spot').disabled = path.done.includes(i)
-        $('spot').textContent = $('spot').disabled ? 'Spotted ✓' : 'Mark spotted'
-      }
+      const guide = Playroom.inspector($('animals'), {
+        listen: false,
+        title: $('animal'),
+        position: $('label'),
+        preview: $('portrait'),
+        details: { clue: $('clue') },
+        change(i) {
+          path.select(i)
+          $('notes').value = notes[i] || ''
+          $('spot').disabled = path.done.includes(i)
+          $('spot').textContent = $('spot').disabled ? 'Spotted ✓' : 'Mark spotted'
+        },
+      })
       $('notes').oninput = (e) => (notes[path.current] = e.target.value)
-      $('next').onclick = () => show(path.next < 0 ? (path.current + 1) % 4 : path.next)
+      $('next').onclick = () => guide.select(path.next < 0 ? (path.current + 1) % 4 : path.next)
       $('spot').onclick = () => {
         path.complete()
         $('total').textContent =
           path.done.length === 4 ? 'All four spotted!' : path.done.length + ' of 4 spotted'
-        show(path.current)
+        guide.select(path.current)
         $('next').focus()
       }
-      show(0)
     </script>
   </body>
 </html>

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../web.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
     <style>
       .rush {
         --pr-container-width: 846px;
@@ -49,9 +50,6 @@
       @media (max-width: 490px) {
         h1 {
           font-size: clamp(30px, 9vw, 44px);
-        }
-        .stamp {
-          font-size: 10px !important;
         }
       }
     </style>
@@ -95,8 +93,8 @@
       </nav>
       <p hidden id="saving" class="pr-notice" role="status"></p>
       <div class="bg-pr-navy text-white text-xs py-1.5 px-3">
-        <b class="text-pr-primary">WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just pulled
-        into the garage!
+        <b class="text-pr-primary">WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just
+        pulled into the garage!
       </div>
       <div class="pr-sidebar p-pr-gap max-[490px]:p-1.5" data-side="start">
         <div class="pr-stack">
@@ -108,19 +106,19 @@
                 alt="Alien pilot hurtling through an asteroid belt"
               />
               <div class="pr-stack items-start p-3.5 max-[490px]:p-pr-gap">
-                <span class="stamp">Game of the week!</span>
+                <span class="pr-ribbon -rotate-3 max-[490px]:text-xs">Game of the week!</span>
                 <h2 class="pr-spotlight-title">Saucer<br />Scramble</h2>
                 <p>Eight landings. One slippery little alien. Can you catch it?</p>
                 <a href="#game0" class="pr-button font-pr-display text-lg">PLAY NOW ▶</a>
               </div>
             </div>
             <h2 class="pr-section-title text-xl">Fresh from the arcade</h2>
-            <div id="fresh" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
+            <div id="fresh" class="pr-catalog grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
           </section>
           <section id="all" data-page="catalog" class="pr-stack">
             <span id="favorites" hidden></span>
             <h2 class="pr-section-title text-xl" id="category"></h2>
-            <div id="collection" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
+            <div id="collection" class="pr-catalog grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
             <p id="empty" class="pr-notice" hidden>
               Open a game and hit “Add to faves” to keep it here.
             </p>
@@ -135,6 +133,9 @@
               ><button
                 class="font-pr-body font-bold text-sm text-pr-primary underline min-h-7"
                 id="favorite"
+                data-on="★ Remove from faves"
+                data-off="☆ Add to faves"
+                aria-label="Favorite game"
               ></button>
             </h2>
             <div class="pr-window-body pr-stack text-center">
@@ -184,7 +185,8 @@
                 data-game="0"
                 data-kind="action"
                 data-rules="Tap the saucer eight times. A quicker catch earns more points."
-                ><img src="../art/game0.webp" alt="" class="border border-pr-navy" />Saucer Scramble</a
+                ><img src="../art/game0.webp" alt="" class="border border-pr-navy" />Saucer
+                Scramble</a
               ><a
                 class="pr-list-item"
                 href="#game2"
@@ -212,7 +214,8 @@
                 data-game="3"
                 data-kind="brain"
                 data-rules="Turn all the yellow bubbles blue. Each press flips its neighbors too."
-                ><img src="../art/game3.webp" alt="" class="border border-pr-navy" />Bubble Blackout</a
+                ><img src="../art/game3.webp" alt="" class="border border-pr-navy" />Bubble
+                Blackout</a
               >
             </div>
           </div>
@@ -237,6 +240,7 @@
     <script src="../shared.js"></script>
     <script src="../../dist/progress.js"></script>
     <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
       const games = all('.rankings a').sort((a, b) => a.dataset.game - b.dataset.game)
@@ -266,17 +270,20 @@
         return `<a class="pr-tile" href="#game${i}" data-game="${i}">${image(
           i,
           'max-[690px]:aspect-4/3'
-        )}<b class="underline">${title(i)}</b><small>${cats[games[i].dataset.kind]} • Play ▶</small></a>`
+        )}<b class="underline">${title(i)}</b><small>${
+          cats[games[i].dataset.kind]
+        } • Play ▶</small></a>`
       }
       $('fresh').innerHTML = [1, 2, 3, 4, 5, 0].map(card).join('')
       function stop() {
         cancelAnimationFrame(frame)
         clearTimeout(waiting)
       }
-      function favorite() {
-        const on = profile.favorites.includes(selected)
-        $('favorite').textContent = on ? '★ Remove from faves' : '☆ Add to faves'
-      }
+      const faves = Playroom.collection(mainList, { owned: profile.favorites, change: save })
+      const catalog = Playroom.catalog(
+        games.map((g, id) => ({ id, name: title(id), kind: g.dataset.kind }))
+      )
+      const favorite = () => faves.mark($('favorite'), selected)
       function route(page, hash) {
         stop()
         if (hash === 'random') {
@@ -295,32 +302,27 @@
         } else if (page === 'catalog') {
           $('category').textContent = cats[hash]
           const ids =
-            hash === 'all'
-              ? [...mainList].sort((a, b) => title(a).localeCompare(title(b)))
-              : hash === 'favorites'
-              ? profile.favorites
-              : mainList.filter((i) => games[i].dataset.kind === hash)
+            hash === 'favorites'
+              ? faves.items
+              : catalog
+                  .update(hash === 'all' ? { order: 'name' } : { where: { kind: hash } })
+                  .map((g) => g.id)
+          $('empty').hidden = !!ids.length
           $('collection').innerHTML = ids.map(card).join('')
-          $('empty').hidden = ids.length > 0
         } else if (page === 'scores') {
-          $('records').replaceChildren(
-            ...games.map((item, i) => {
-              const row = item.cloneNode(true)
-              const points = document.createElement('strong')
-              points.className = 'ml-auto'
-              points.textContent = profile.best[i] ?? '—'
-              row.append(points)
-              return row
-            })
-          )
+          $('records').innerHTML = games
+            .map(
+              (g, i) =>
+                `<a class="pr-list-item" href="${g.hash}">${g.innerHTML}<strong class="ml-auto">${
+                  profile.best[i] ?? '—'
+                }</strong></a>`
+            )
+            .join('')
         }
       }
       $('favorite').onclick = () => {
-        const list = profile.favorites
-        if (list.includes(selected)) list.splice(list.indexOf(selected), 1)
-        else list.push(selected)
+        faves.toggle(selected)
         favorite()
-        save()
       }
       Playroom.pages(document.querySelector('main'), {
         change: route,

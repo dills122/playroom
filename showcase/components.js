@@ -36,6 +36,141 @@
         Playroom.scene(document.getElementById('campScene'))
       },
     },
+    collectible: {
+      title: 'Collectible',
+      module: 'collection',
+      variants: ['trading', 'sticker', 'specimen', 'portrait'],
+      tip: 'Choose a frame for your artwork. Load materials.css for foil or die-cut edges. Change the artwork and write its name below.',
+      render: (
+        style
+      ) => `<figure class="pr-collectible mx-auto" style="max-width:12rem" data-variant="${style}"${
+        style === 'trading'
+          ? ' data-material="foil" data-rarity="gold"'
+          : style === 'sticker'
+          ? ' data-material="sticker"'
+          : ''
+      }>
+  ${hillside}
+  <figcaption>Lantern Lake<br><small>Camp series · 01</small></figcaption>
+</figure>`,
+    },
+    binder: {
+      title: 'Binder',
+      module: 'collection',
+      variants: ['wood', 'cork', 'notebook', 'plastic'],
+      tip: 'Collect a keepsake to fill its slot. The ribbon unlocks when you have all three. Use collection.js and materials.css. This example starts fresh each visit.',
+      render: (style) => `<div class="pr-stack">
+  <div class="pr-binder grid-cols-3" id="keepsakes" data-material="${style}">
+    <button type="button" class="pr-slot">Shell</button>
+    <button type="button" class="pr-slot">Key</button>
+    <button type="button" class="pr-slot">Map</button>
+  </div>
+  <p id="tally" role="status"></p>
+  <div id="prize"><button type="button" class="pr-button" data-unlock="*" disabled>Ribbon · <span data-status="Claim">Locked</span></button></div>
+  <p class="pr-ribbon" id="ribbon" role="status" hidden>Lake explorer</p>
+</div>`,
+      bind: function mountBinder() {
+        const get = (id) => document.getElementById(id)
+        const album = Playroom.collection(['shell', 'key', 'map'], {
+          total: get('tally'),
+          unit: 'keepsakes',
+          rewards: get('prize'),
+        })
+        for (const button of get('keepsakes').children) {
+          const name = button.textContent
+          button.onclick = () => {
+            if (!album.add(name.toLowerCase())) return
+            button.className = 'pr-collectible justify-center'
+            button.textContent = '✓ ' + name
+            button.disabled = true
+          }
+        }
+        get('prize').querySelector('button').onclick = () => {
+          get('ribbon').hidden = false
+          get('prize').hidden = true
+          get('tally').textContent = 'Ribbon earned! Lake explorer.'
+        }
+      },
+    },
+    catalog: {
+      title: 'Catalog',
+      module: 'collection',
+      tip: 'Type a name or filter by habitat. Try a search with no matches. Load collection.js and call update once after mounting.',
+      render: () => `<div class="pr-stack">
+  <div class="pr-filter-bar">
+    <label>Search<input type="search" class="pr-input" id="findCritter"></label>
+    <label>Habitat<select class="pr-input" id="habitat"><option value="">All</option><option>Lake</option><option>Woods</option></select></label>
+  </div>
+  <template id="critter"><li class="pr-list-item"><b data-field="name"></b> <small data-field="home"></small></li></template>
+  <ul class="pr-catalog" id="critters"></ul>
+  <p id="none" hidden>No animals found. Try a shorter name.</p>
+  <output id="found"></output>
+</div>`,
+      bind: function mountCatalog() {
+        const get = (id) => document.getElementById(id)
+        Playroom.catalog(
+          [
+            { name: 'Otter', home: 'Lake' },
+            { name: 'Fox', home: 'Woods' },
+            { name: 'Frog', home: 'Lake' },
+          ],
+          {
+            search: get('findCritter'),
+            filters: { home: get('habitat') },
+            template: get('critter'),
+            list: get('critters'),
+            total: get('found'),
+            empty: get('none'),
+          }
+        ).update()
+      },
+    },
+    inspector: {
+      title: 'Inspector',
+      module: 'collection',
+      tip: 'Choose a subject or step through it with the arrows. Load collection.js. The preview copies static artwork, so keep interactive controls outside the picture.',
+      render: () => `<section class="pr-inspector">
+  <div class="pr-cluster" id="skyObjects" role="group" aria-label="Sky objects">
+    <button class="pr-button" data-fact="Our closest star.">Sun</button>
+    <button class="pr-button" data-fact="Our planet’s natural satellite.">Moon</button>
+  </div>
+  <div class="pr-panel" aria-live="polite"><h4 class="pr-heading" id="objectName"></h4><p id="objectFact"></p></div>
+  <div class="pr-stat"><button class="pr-button" id="backOne">‹ Back</button><span id="pos"></span><button class="pr-button" id="nextOne">Next ›</button></div>
+</section>`,
+      bind: function mountInspector() {
+        const get = (id) => document.getElementById(id)
+        Playroom.inspector(get('skyObjects'), {
+          title: get('objectName'),
+          details: { fact: get('objectFact') },
+          previous: get('backOne'),
+          next: get('nextOne'),
+          position: get('pos'),
+        })
+      },
+    },
+    award: {
+      title: 'Award',
+      module: 'collection',
+      variants: ['gold', 'silver', 'bronze'],
+      tip: 'A double border doubles as a printable certificate. Choose a medal finish with materials/foil.css and explain what earned it in text.',
+      render: (tone) => `<article class="pr-award">
+  <b class="pr-badge" data-material="foil" data-rarity="${tone}" aria-hidden="true">★</b>
+  <h4 class="pr-heading">Trail finder</h4>
+  <p>You found all three trails at Lantern Lake.</p>
+  <strong class="pr-ribbon">Camp field club</strong>
+</article>`,
+    },
+    profile: {
+      title: 'Profile',
+      module: 'collection',
+      tip: 'Pair the portrait with a status row and a clear next step. Supply your own link and totals from a save slot.',
+      render: () => `<aside class="pr-profile mx-auto" style="max-width:18rem">
+  <div class="pr-collectible mx-auto" data-variant="portrait" style="width:7rem">${hillside}</div>
+  <h4 class="pr-heading">Camp Pip</h4>
+  <p class="pr-stat">Trail stamps <b>2 of 3</b></p>
+  <a href="#layouts" class="pr-button">Explore layouts ›</a>
+</aside>`,
+    },
     path: {
       title: 'Activity path',
       variants: ['explore', 'ordered'],
@@ -121,7 +256,8 @@
 </div>`,
       bind: function replay() {
         const badge = document.getElementById('badge')
-        document.getElementById('replay').onclick = () => Playroom.react(badge, badge.dataset.reaction)
+        document.getElementById('replay').onclick = () =>
+          Playroom.react(badge, badge.dataset.reaction)
       },
     },
     meter: {

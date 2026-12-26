@@ -12,3 +12,7 @@ dist/scene.css linguist-generated=true
 dist/reactions.css linguist-generated=true
 dist/playroom.js linguist-generated=true
 index.html linguist-generated=true
+dist/collection.css linguist-generated=true
+dist/collection.js linguist-generated=true
+dist/materials.css linguist-generated=true
+dist/materials/*.css linguist-generated=true

@@ -1,0 +1,276 @@
+// Optional, DOM-free on import. Use stable string or integer keys, never display order.
+;(function (root) {
+  'use strict'
+  function collection(
+    ids,
+    { owned = [], initial, key, notice, change, total, unit = '', rewards } = {}
+  ) {
+    if (!Array.isArray(ids) || !Array.isArray(owned)) throw new TypeError('Expected ID arrays')
+    ids = ids.slice()
+    const allowed = new Set(ids)
+    if (
+      allowed.size !== ids.length ||
+      ids.some((id) => !(typeof id === 'string' && id.length) && !Number.isSafeInteger(id))
+    )
+      throw new TypeError('Expected unique string or integer IDs')
+    // Use initial for imported/legacy lists. An explicitly owned array is shared by reference.
+    const restore = (values) => [...new Set(values.filter((id) => allowed.has(id)))]
+    if (initial !== undefined) owned = Array.isArray(initial) ? restore(initial) : []
+    const warn = () => {
+      if (notice) notice.hidden = false
+    }
+    if (key) {
+      try {
+        const raw = root.localStorage.getItem(key)
+        if (raw !== null) {
+          const saved = JSON.parse(raw)
+          if (!Array.isArray(saved)) throw new TypeError()
+          owned.splice(0, owned.length, ...restore(saved))
+        }
+      } catch {
+        warn()
+      }
+    }
+    if (new Set(owned).size !== owned.length || owned.some((id) => !allowed.has(id)))
+      throw new RangeError('Unknown or duplicate collection item')
+    const has = (id) => owned.includes(id)
+    const paint = () => {
+      if (rewards)
+        for (const button of rewards.querySelectorAll('button[data-unlock]')) {
+          const value = button.dataset.unlock
+          const open =
+            value === '*'
+              ? owned.length === ids.length
+              : /^(0|[1-9]\d*)$/.test(value) && has(ids[Number(value)])
+          button.disabled = !open
+          button.dataset.state = open ? 'owned' : 'locked'
+          const status = button.querySelector('[data-status]')
+          if (status) status.textContent = open ? status.dataset.status || 'Unlocked' : 'Locked'
+        }
+      if (total) total.textContent = (owned.length + ' of ' + ids.length + ' ' + unit).trim()
+    }
+    function set(id, on) {
+      if (!allowed.has(id) || has(id) === on) return false
+      if (on) owned.push(id)
+      else owned.splice(owned.indexOf(id), 1)
+      paint()
+      if (key)
+        try {
+          root.localStorage.setItem(key, JSON.stringify(owned))
+        } catch {
+          warn()
+        }
+      change?.(id, on)
+      return true
+    }
+    // Reflect state without replacing an author's icon or changing the accessible name.
+    function mark(button, id) {
+      const on = has(id)
+      button.setAttribute('aria-pressed', on)
+      const label = on ? button.dataset.on : button.dataset.off
+      if (label != null) button.textContent = label
+    }
+    paint()
+    return {
+      has,
+      mark,
+      refresh: paint,
+      add: (id) => set(id, true),
+      remove: (id) => set(id, false),
+      toggle: (id) => set(id, !has(id)),
+      get size() {
+        return owned.length
+      },
+      get items() {
+        return owned.slice()
+      },
+      get missing() {
+        return ids.filter((id) => !has(id))
+      },
+    }
+  }
+
+  // Dataset entries can have scalar or multi-valued facets. Preserve the source order.
+  function catalog(
+    items,
+    {
+      search,
+      filters = {},
+      sort,
+      saved,
+      list,
+      template,
+      render,
+      empty,
+      total,
+      change,
+      params,
+      only = () => false,
+    } = {}
+  ) {
+    const fields = { ...filters }
+    if (search) fields.search = search
+    if (sort) fields.order = sort
+    const defaults = new Map()
+    const events = []
+    let visible = []
+    for (const [name, field] of Object.entries(fields)) {
+      defaults.set(field, field.value)
+      const initial = params?.get(name)
+      if (initial && (!field.options || [...field.options].some((o) => o.value === initial)))
+        field.value = initial
+      const event = field === search ? 'input' : 'change'
+      const apply = () => update()
+      field.addEventListener(event, apply)
+      events.push(() => field.removeEventListener(event, apply))
+    }
+    function update({
+      query = search?.value || '',
+      where = {},
+      order = sort?.value,
+      onlySaved = only(),
+    } = {}) {
+      const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+      const matches = {
+        ...Object.fromEntries(Object.entries(filters).map(([k, f]) => [k, f.value])),
+        ...where,
+      }
+      for (const [name, field] of Object.entries(fields)) {
+        if (params) {
+          if (field.value === defaults.get(field)) params.delete(name)
+          else params.set(name, field.value)
+        }
+      }
+      visible = items.filter((item) => {
+        if (onlySaved && !saved?.has(item.id)) return false
+        for (const [key, value] of Object.entries(matches)) {
+          if (value !== '' && value != null && ![item[key]].flat().includes(value)) return false
+        }
+        if (!terms.length) return true
+        const text = Object.values(item).flat().join(' ').toLowerCase()
+        return terms.every((t) => text.includes(t))
+      })
+      if (order && order !== 'featured') {
+        const desc = order.startsWith('-')
+        const field = desc ? order.slice(1) : order
+        visible.sort(
+          (a, b) =>
+            (desc ? -1 : 1) *
+              String(a[field]).localeCompare(String(b[field]), undefined, { numeric: true }) ||
+            String(a.name).localeCompare(String(b.name))
+        )
+      }
+      if (list && (render || template))
+        list.replaceChildren(
+          ...visible.map((item) => {
+            if (!template) return render(item)
+            const entry = template.content.firstElementChild.cloneNode(true)
+            for (const el of entry.querySelectorAll('[data-field]'))
+              el.textContent = item[el.dataset.field] ?? ''
+            render?.(item, entry)
+            return entry
+          })
+        )
+      if (empty) empty.hidden = !!visible.length
+      if (total) total.textContent = visible.length + ' of ' + items.length
+      change?.(visible)
+      return visible
+    }
+    function reset() {
+      for (const [field, value] of defaults) field.value = value
+      return update()
+    }
+    return {
+      update,
+      reset,
+      destroy: () => events.forEach((off) => off()),
+      get visible() {
+        return visible.slice()
+      },
+    }
+  }
+
+  // A fixed set of ordinary buttons or a native select can drive a detail view.
+  function inspector(
+    source,
+    {
+      initial = 0,
+      previous,
+      next,
+      wrap = false,
+      title,
+      position,
+      preview,
+      details = {},
+      change,
+      listen = true,
+    } = {}
+  ) {
+    const items = [...(source.options || source.querySelectorAll('button'))]
+    const count = items.length
+    const events = []
+    let current
+    const on = (node, event, fn) => {
+      if (!node) return
+      node.addEventListener(event, fn)
+      events.push(() => node.removeEventListener(event, fn))
+    }
+    function neighbor(step) {
+      for (let offset = 1; offset < count; offset++) {
+        const i = current + step * offset
+        const index = wrap ? (i + count) % count : i
+        if (items[index] && !items[index].disabled) return index
+      }
+      return -1
+    }
+    function select(i) {
+      if (!Number.isInteger(i)) return false
+      if (i < 0 || i >= count) return false
+      const item = items[i]
+      if (!item || item.disabled) return false
+      current = i
+      if (source.options) source.selectedIndex = i
+      else if (listen) items.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
+      if (previous) previous.disabled = neighbor(-1) === -1
+      if (next) next.disabled = neighbor(1) === -1
+      if (title)
+        title.textContent =
+          item.dataset.name ||
+          item.title ||
+          item.textContent.trim() ||
+          item.getAttribute('aria-label')
+      if (position) position.textContent = i + 1 + ' of ' + count
+      if (preview) {
+        const art = item.firstElementChild
+        if (preview.tagName === 'IMG') {
+          preview.hidden = !art?.src
+          if (art?.src) {
+            preview.src = art.src
+            preview.alt = item.dataset.alt || art.alt || ''
+          }
+        } else preview.replaceChildren(...(art ? [art.cloneNode(true)] : []))
+      }
+      for (const [name, field] of Object.entries(details))
+        field.textContent = item.dataset[name] || ''
+      change?.(i, item)
+      return true
+    }
+    if (!count || !select(initial)) throw new RangeError('Expected an item to inspect')
+    if (listen) {
+      if (source.options) on(source, 'change', () => select(source.selectedIndex))
+      else items.forEach((b, i) => on(b, 'click', () => select(i)))
+    }
+    on(previous, 'click', () => select(neighbor(-1)))
+    on(next, 'click', () => select(neighbor(1)))
+    return {
+      select,
+      get current() {
+        return current
+      },
+      destroy: () => events.forEach((off) => off()),
+    }
+  }
+  const api = { collection, catalog, inspector }
+  if (typeof module === 'object' && module.exports) module.exports = api
+  else root.Playroom = Object.assign(root.Playroom || {}, api)
+})(globalThis)

@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -36,7 +36,16 @@
     "./reactions.css": "./dist/reactions.css",
     "./path.css": "./dist/path.css",
     "./progress.js": "./dist/progress.js",
-    "./playroom.js": "./dist/playroom.js"
+    "./playroom.js": "./dist/playroom.js",
+    "./collection.js": "./dist/collection.js",
+    "./collection.css": "./dist/collection.css",
+    "./materials.css": "./dist/materials.css",
+    "./materials/foil.css": "./dist/materials/foil.css",
+    "./materials/plastic.css": "./dist/materials/plastic.css",
+    "./materials/cork.css": "./dist/materials/cork.css",
+    "./materials/notebook.css": "./dist/materials/notebook.css",
+    "./materials/wood.css": "./dist/materials/wood.css",
+    "./materials/sticker.css": "./dist/materials/sticker.css"
   },
   "files": [
     "src",

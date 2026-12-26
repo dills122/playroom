@@ -1,3 +1,4 @@
+import { collections } from './collections.mjs'
 import { activities } from './activities.mjs'
 import { foundations } from './foundations.mjs'
 import { components } from './components.mjs'
@@ -35,6 +36,7 @@ try {
   assert.notEqual(await page.locator('article h2').first().innerText(), 'A sleepy pirate')
   await activities(page, open)
   await progress(browser)
+  await collections(browser)
   assert.deepEqual(errors, [])
   console.log('Workshop and Story Spinner passed')
 } finally {

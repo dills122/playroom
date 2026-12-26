@@ -13,7 +13,9 @@ const demos = require('../gallery/catalog.js')
       offline: true,
       reducedMotion: 'reduce',
     })
+    const ids = process.argv.slice(2)
     for (const demo of demos) {
+      if (ids.length && !ids.includes(demo.id)) continue
       await page.goto(pathToFileURL(demo.path).href)
       await page.evaluate(async () => {
         await document.fonts.ready
