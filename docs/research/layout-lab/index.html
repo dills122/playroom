@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Layout Lab 2.0 · Playroom research</title>
+    <title>Layout Lab 3.0 · Playroom research</title>
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/composition.css" />
     <link rel="stylesheet" href="../../../dist/direction.css" />
@@ -11,6 +11,11 @@
     <link rel="stylesheet" href="lab.css" />
     <script defer src="geometry.js"></script>
     <script defer src="screen-source.js"></script>
+    <link rel="stylesheet" href="../../../dist/world.css" />
+    <link rel="stylesheet" href="../../../dist/motion.css" />
+    <script defer src="../../../dist/world.js"></script>
+    <script defer src="bundle.js"></script>
+    <script defer src="studio.js"></script>
     <script defer src="lab.js"></script>
   </head>
   <body data-playroom="shelf">
@@ -20,8 +25,8 @@
         ><a href="../../../designer/index.html">Original studio ↗</a>
       </nav>
       <div class="mast">
-        <h1>Layout Lab 2.0</h1>
-        <p>Shape a menu around a picture. Keep your place while you edit.</p>
+        <h1>Layout Lab 3.0</h1>
+        <p>Draw a route, wire up signs and test a world at any size.</p>
       </div>
     </header>
     <main>
@@ -134,6 +139,13 @@
                   <div id="extras" aria-hidden="true"></div>
                   <div id="zone"></div>
                   <div id="links"></div>
+                  <svg
+                    hidden
+                    id="ink"
+                    viewBox="0 0 100 100"
+                    preserveAspectRatio="none"
+                    aria-label="Draw on canvas"
+                  ></svg>
                   <div id="nodes"></div>
                 </div>
               </div>
@@ -157,12 +169,124 @@
             <div id="tabs" role="group" aria-label="Inspector">
               <button data-tab="shape">Shape</button><button data-tab="link">Links</button
               ><button data-tab="picture">Art</button><button data-tab="fit">Fit</button
-              ><button data-tab="layers">Layers</button>
+              ><button data-tab="layers">Layers</button><button data-tab="studio">Studio ✦</button>
             </div>
+            <section id="studio" hidden>
+              <h2>World builder</h2>
+              <label>Start with a composition<select id="starter" class="pr-input"></select></label>
+              <button id="plant">Use starter</button>
+              <details open>
+                <summary>Draw a path</summary>
+                <p>
+                  Sketch a line or tap points. For a smooth curve, place an anchor, two handles and
+                  another anchor. Drag points to refine.
+                </p>
+                <div class="row">
+                  <button id="sketch">Sketch</button><button id="pen">Pen</button
+                  ><button id="trace">Edit points</button><button id="endPath">Done</button>
+                </div>
+                <label
+                  >Trace an SVG path<input type="file" id="pathFile" accept=".svg,image/svg+xml"
+                /></label>
+                <p>Reads only the first path, without transforms.</p>
+                <div class="row">
+                  <button id="undoPoint">Remove last</button><button id="grow">Expand</button
+                  ><button id="shrink">Shrink</button>
+                </div>
+                <div class="row">
+                  <label><input type="checkbox" id="closed" /> Closed</label
+                  ><label><input type="checkbox" id="reverse" /> Reverse</label
+                  ><label><input type="checkbox" id="tangentPath" /> Follow angle</label>
+                </div>
+                <label
+                  >Start offset <output id="pct">0%</output
+                  ><input type="range" id="offset" min="-100" max="100" value="0"
+                /></label>
+              </details>
+              <details open>
+                <summary>Connect & animate</summary>
+                <label
+                  >Route<select id="material" class="pr-input">
+                    <option value="">None</option>
+                    <option>dots</option>
+                    <option>beads</option>
+                    <option>wire</option>
+                    <option>railroad</option>
+                  </select></label
+                >
+                <label
+                  >Artwork motion<select id="effect" class="pr-input">
+                    <option value="">Still</option>
+                    <option>float</option>
+                    <option>bob</option>
+                    <option>swing</option>
+                    <option>twinkle</option>
+                    <option>pulse</option>
+                    <option>drift</option>
+                    <option>blink</option>
+                    <option>wobble</option>
+                    <option>chase</option>
+                  </select></label
+                >
+                <button id="hold">Pause motion</button>
+              </details>
+              <details>
+                <summary>Responsive layouts</summary>
+                <p>
+                  Capture this canvas at a size range. The first matching layout wins in Compare &amp;
+                  export. Leave a limit blank for any size.
+                </p>
+                <label
+                  >Layout name<input class="pr-input" id="sizeName" maxlength="30" value="Landscape"
+                /></label>
+                <div class="limits">
+                  <label
+                    >Min width<input
+                      class="pr-input"
+                      type="number"
+                      min="0"
+                      max="8192"
+                      id="minWidth"
+                      value="640" /></label
+                  ><label
+                    >Max width<input
+                      class="pr-input"
+                      type="number"
+                      min="0"
+                      max="8192"
+                      id="maxWidth" /></label
+                  ><label
+                    >Min height<input
+                      class="pr-input"
+                      type="number"
+                      min="0"
+                      max="8192"
+                      id="minHeight" /></label
+                  ><label
+                    >Max height<input
+                      class="pr-input"
+                      type="number"
+                      min="0"
+                      max="8192"
+                      id="maxHeight"
+                      value="480"
+                  /></label>
+                </div>
+                <button id="captureSize">Save size</button>
+                <div id="sizes"></div>
+                <label><input type="checkbox" id="partial" /> Dock crowded signs individually</label>
+              </details>
+              <p id="autosave" role="status"></p>
+              <button id="recover">Restore autosave</button>
+            </section>
             <section id="layers" hidden>
               <h2>Paths & layers</h2>
               <p>Choose signs in reading order. Lock keeps their coordinates fixed on this canvas.</p>
               <div id="multi"></div>
+              <div class="row">
+                <button id="boxPick">Box select</button><button id="spreadX">Space X</button
+                ><button id="spreadY">Space Y</button><button id="duplicate">Duplicate</button>
+              </div>
               <div class="row">
                 <button id="alignX">Align X</button><button id="alignY">Align Y</button
                 ><button id="lock">Lock</button><button id="unlock">Unlock</button>
@@ -251,6 +375,22 @@
                 Unpinned links keep their offsets when you reshape the path. Pins keep their
                 percentage coordinates. Earlier and Later change reading order.
               </p>
+              <h3>When pressed</h3>
+              <label
+                >Action<select id="action" class="pr-input">
+                  <option value="">Go to link</option>
+                  <option value="message">Show message</option>
+                  <option value="toggle">Toggle</option>
+                  <option value="count">Count clicks</option>
+                  <option value="motion">Pause or play</option>
+                  <option value="dialog">Open dialog</option>
+                  <option value="event">Send pr:action</option>
+                </select></label
+              >
+              <label
+                >Message or event detail<input id="actionText" class="pr-input" maxlength="160"
+              /></label>
+              <label><input id="dockSign" type="checkbox" /> Always dock this sign</label>
             </section>
             <section id="picture" hidden>
               <h2>Direct the artwork</h2>
@@ -348,6 +488,15 @@
             <input id="simulateHeight" type="range" min="320" max="1080" value="600" />
           </label>
         </div>
+        <label
+          >Fit mode<select id="fitMode" class="pr-input">
+            <option value="contain">Contain</option>
+            <option value="adaptive">Adaptive</option>
+            <option value="pixel">Pixel</option>
+            <option value="kiosk">Kiosk</option>
+            <option value="cover">Cover (may crop)</option>
+          </select></label
+        >
         <p id="fitHelp" hidden>
           Scale the whole layout without stretching it. The phone preview is 667 px high. If the
           layout would shrink below 65%, visitors can scroll instead.
@@ -370,9 +519,24 @@
           </div>
         </div>
         <p id="advice"></p>
+        <details id="checks">
+          <summary>Size checks &amp; stress tests</summary>
+          <div class="row">
+            <label><input id="verbose" type="checkbox" /> Long labels</label
+            ><label><input id="bigType" type="checkbox" /> Larger type</label
+            ><label><input id="noArt" type="checkbox" /> Missing picture</label
+            ><label><input id="still" type="checkbox" /> Reduce motion</label>
+          </div>
+          <div class="row">
+            <button id="sizesTest">Check 10 sizes</button><button id="sweep">Sweep widths</button
+            ><button id="heights">Sweep heights</button>
+          </div>
+          <p id="findings" role="status"></p>
+          <div id="heat"></div>
+        </details>
         <h3>Take it with you</h3>
         <p>
-          HTML uses playroom-theme@0.8.0 from jsDelivr. Your pictures are embedded. Demo art is
+          HTML uses playroom-theme@0.9.0 from jsDelivr. Your pictures are embedded. Demo art is
           replaced with a placeholder of the same shape. Replace it and check your destinations before
           sharing.
         </p>
@@ -381,13 +545,15 @@
             <option value="html">Complete HTML</option>
             <option value="css">CSS</option>
             <option value="js">JavaScript</option>
+            <option value="tailwind">Tailwind 4</option>
+            <option value="project">Scene JSON</option>
             <option value="json">Runtime settings</option>
           </select></label
         >
         <textarea id="source" aria-label="Layout code" readonly rows="6"></textarea>
         <div class="row">
-          <button id="copy">Copy code</button><button id="download">Download HTML ↓</button
-          ><span role="status" id="confirm"></span>
+          <button id="zip">Offline ZIP ↓</button><button id="copy">Copy code</button
+          ><button id="download">Download HTML ↓</button><span role="status" id="confirm"></span>
         </div>
       </dialog>
       <section id="study">

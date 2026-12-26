@@ -41,13 +41,28 @@ try {
   for (const [entry, names] of Object.entries({
     direction: ['direction', 'movable', 'drawer', 'fitScreen'],
     atlas: ['atlas'],
-    viewer: ['viewer'],
+    viewer: ['viewer', 'previewCard'],
+    activities: ['connect', 'route', 'match'],
+    world: [
+      'connect',
+      'history',
+      'timeline',
+      'place',
+      'route',
+      'motion',
+      'match',
+      'actions',
+      'pattern',
+      'storyboard',
+      'announce',
+    ],
     question: ['question'],
     geometry: ['plot', 'inspect', 'settle', 'fitMode', 'obstacles'],
   })) {
     const api = await import(require.resolve('playroom-theme/' + entry))
     for (const name of names) assert.equal(typeof api[name], 'function', name)
   }
+  assert.equal(typeof require('playroom-theme/world.js').connect, 'function')
   assert.equal(typeof require('playroom-theme/direction.js').direction, 'function')
   writeFileSync(
     join(dir, 'index.html'),
@@ -59,6 +74,8 @@ try {
     @import "tailwindcss" source(none);
     @import "playroom-theme";
     @import "playroom-theme/scene.css";
+    @import "playroom-theme/world.css";
+    @import "playroom-theme/motion.css";
     @import "playroom-theme/reactions.css";
     @import "playroom-theme/path.css";
     @import "playroom-theme/collection.css";
@@ -72,6 +89,10 @@ try {
   npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
   for (const selector of [
+    '.pr-world',
+    '.pr-orb',
+    '.pr-preview-card',
+    'pr-twinkle',
     '.pr-stage',
     '.pr-composition',
     'data-pr-fit',

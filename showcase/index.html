@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Playroom · A playful design system for Tailwind CSS 4</title>
-  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 29 component examples, copy the CSS, or explore 45 working demo sites.">
+  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 32 component examples, copy the CSS, or explore 45 working demo sites.">
   <meta name="theme-color" content="#185398">
   <link rel="icon" type="image/svg+xml" href="star.svg">
   <link rel="canonical" href="https://dills122.github.io/playroom/">
   <meta property="og:title" content="Playroom · A playful design system for Tailwind CSS 4">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Mix a theme, try the components and see how they work in 45 interactive demos.">
+  <meta property="og:description" content="Mix a theme, try the components and see how they work in 48 interactive demos.">
   <meta property="og:url" content="https://dills122.github.io/playroom/">
   <meta property="og:image" content="https://dills122.github.io/playroom/docs/workshop.png">
   <meta property="og:image:alt" content="The Playroom workshop with its smiling computer and live color controls">
@@ -27,6 +27,11 @@
   <script src="../dist/progress.js" defer></script>
   <link rel="stylesheet" href="../dist/stage.css">
   <link rel="stylesheet" href="../dist/composition.css">
+  <link rel="stylesheet" href="../dist/direction.css">
+  <link rel="stylesheet" href="../dist/world.css">
+  <link rel="stylesheet" href="../dist/motion.css">
+  <script src="../dist/direction.js" defer></script>
+  <script src="../dist/world.js" defer></script>
   <script src="../dist/showtime.js" defer></script>
   <script src="../theme.js" defer></script>
   <script src="main.js" defer></script>
@@ -49,8 +54,8 @@
 <p class="lead">A design system with the charm of a ’90s CD-ROM.</p>
 <p class="tag">Pick a palette, press a few buttons and copy the CSS. Start with plain HTML or bring it into Tailwind.</p>
 <div class="intro-links">
-  <a class="pr-button gallery-link" href="../gallery/index.html">Browse all 45 demos ›</a>
-  <a class="source-link" href="../docs/research/layout-lab/index.html">Layout Lab 2.0 ›</a> <a class="source-link" href="../gallery/index.html#?collection=Time+capsule">Time capsule ›</a>
+  <a class="pr-button gallery-link" href="../gallery/index.html">Browse all 48 demos ›</a>
+  <a class="source-link" href="../docs/research/layout-lab/index.html">Layout Lab 3.0 ›</a> <a class="source-link" href="../gallery/index.html#?collection=Time+capsule">Time capsule ›</a>
   <a class="source-link" href="https://github.com/dills122/playroom">View on GitHub ↗</a>
 </div>
 </div>
@@ -101,7 +106,7 @@
 <main class="wrap pb-12">
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.8</span></div>
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.9</span></div>
 <div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
 <div id="axes" class="grid grid-cols-2 gap-3"></div>
 <details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
@@ -135,7 +140,7 @@
     <h2 class="pr-heading">Stages, scenes &amp; components</h2>
     <a class="snippet" href="#controls">Change the theme ↑</a>
   </div>
-  <p>Try the <a class="source-link" href="../docs/research/layout-lab/index.html">new art direction tools</a> with <code>dist/direction.css</code> and <code>dist/direction.js</code>. Start with the theme and add the stylesheet shown below. Activity paths use <code>dist/progress.js</code>. Collections use <code>dist/collection.js</code> and optional <code>dist/materials.css</code>. Stages and compositions use <code>dist/showtime.js</code> or the individual scripts below. Other interactive examples use <code>dist/playroom.js</code>. <a class="snippet" href="../docs/v0.8/index.html">Compare the seven v0.8 rebuilds ›</a></p>
+  <p>Try the <a class="source-link" href="../docs/research/layout-lab/index.html">Studio tools in Layout Lab 3.0</a> with <code>dist/direction.css</code> and <code>dist/direction.js</code>. Start with the theme and add the stylesheet shown below. Activity paths use <code>dist/progress.js</code>. Collections use <code>dist/collection.js</code> and optional <code>dist/materials.css</code>. Stages and compositions use <code>dist/showtime.js</code> or the individual scripts below. Other interactive examples use <code>dist/playroom.js</code>. <a class="snippet" href="../docs/v0.9/index.html">Compare the seven v0.9 rebuilds ›</a></p>
   <div class="pr-panel pr-workspace" id="sampler">
     <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
     <div class="pr-card pr-stack">
@@ -193,7 +198,7 @@
 </section>
 </main>
 <footer class="wrap workshop-footer">
-  <strong>★ Playroom v0.8</strong>
+  <strong>★ Playroom v0.9</strong>
   <a href="../gallery/index.html">Demo gallery</a>
   <a href="https://dills122.github.io/playroom/docs/research/kids-web-atlas/">Kids’ Web Atlas</a>
   <a href="https://dills122.github.io/playroom/docs/research/cd-rom-shelf/">The CD-ROM Shelf</a>

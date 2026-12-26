@@ -35,9 +35,18 @@ buildSync({
   target: 'es2020',
 })
 buildSync({
+  entryPoints: ['src/world.css'],
+  bundle: true,
+  minify: true,
+  outfile: 'dist/world.css',
+  target: 'es2020',
+})
+buildSync({
   outbase: 'src',
   entryPoints: [
     'src/stage.css',
+    'src/activities.css',
+    'src/motion.css',
     'src/composition.css',
     'src/collection.js',
     'src/collection.css',
@@ -86,7 +95,6 @@ for (const name of [
   'viewport',
   'guide',
   'composition',
-  'viewer',
   'atlas',
   'question',
 ]) {
@@ -106,13 +114,16 @@ for (const name of [
 
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
+  ['viewer', 'dist/viewer.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
+  ['activities', 'dist/activities.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
+  ['world', 'dist/world.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['geometry', 'docs/research/layout-lab/geometry.js', 'globalThis.LayoutGeometry=api'],
   ['direction', 'dist/direction.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
 ])
   buildSync({
     entryPoints: ['src/showtime/' + file + '.mjs'],
     bundle: true,
-    minify: file === 'direction',
+    minify: file !== 'geometry',
     target: 'es2020',
     format: 'iife',
     globalName: 'api',
@@ -139,3 +150,25 @@ const nextAtlas = atlas.replace(
   '<style id="playroom-select">' + selectCSS + '</style>'
 )
 if (nextAtlas !== atlas) writeFileSync(atlasFile, nextAtlas)
+
+// Accessible on file: URLs too. Only the Lab ships the extra offline export payload.
+const payload = {}
+for (const asset of [
+  'playroom.css',
+  'composition.css',
+  'direction.css',
+  'world.css',
+  'motion.css',
+  'direction.js',
+  'world.js',
+])
+  payload['dist/' + asset] = readFileSync('dist/' + asset, 'base64')
+for (const font of require('node:fs')
+  .readdirSync('fonts')
+  .filter((f) => /\.(woff2|txt)$/.test(f)))
+  payload['fonts/' + font] = readFileSync('fonts/' + font, 'base64')
+payload['LICENSE'] = readFileSync('LICENSE', 'base64')
+writeFileSync(
+  'docs/research/layout-lab/bundle.js',
+  '// Generated for offline ZIP export\nglobalThis.LabBundle=' + JSON.stringify(payload) + '\n'
+)

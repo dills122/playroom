@@ -70,3 +70,10 @@
     display: none;
   }
 }
+
+[data-fit-mode='cover'] > [data-pr-canvas] {
+  transform-origin: var(--pr-fit-focus);
+}
+[data-fit-mode='pixel'] > [data-pr-canvas] img {
+  image-rendering: pixelated;
+}

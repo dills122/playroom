@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../club.css" />
+    <link rel="stylesheet" href="../../dist/activities.css" />
     <style>
       /* Hallmark · Twin banks · P5 H4 E5 S5 R4 V5 */
       body {
@@ -24,42 +25,22 @@
         text-shadow: 5px 6px #dc2375;
       }
       #board {
+        --pr-dial-edge: #7885b3;
         background: linear-gradient(170deg, #f6fcff, #8794b6 25%, #e9f4ff 40%, #8ba4c4 63%, #43467a);
         border: 9px ridge #a6bfe3;
         border-radius: 20% 20% 14% 14%/35%;
         box-shadow: 0 14px #111335, inset 0 8px white;
         margin: 2rem auto;
       }
-      #dial {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 8px ridge #7782aa;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: repeating-radial-gradient(#1a2336 0 4px, #090518 4px 7px);
-        box-shadow: 0 0 0 5px #161229;
-        font: 700 clamp(1.3rem, 3vw, 2rem) 'Playroom Pixelify';
-        max-width: 14rem;
+      @media (max-width: 520px) {
+        #dial #screen {
+          font-size: 1rem;
+        }
       }
       #dial strong {
         padding: 0.2em;
         background: #131b2d;
         border: 3px inset #656d7c;
-      }
-      #board .pr-anchor {
-        width: 11%;
-        border-radius: 50%;
-        font-size: 1.5rem;
-        color: #100921;
-        border: 4px solid #252034;
-        background: radial-gradient(ellipse at 40% 0, white, var(--light) 64%);
-        box-shadow: inset 0 -6px #2207424f, 0 5px #101123;
-      }
-      #board .lit {
-        outline: 7px solid white;
-        filter: brightness(1.3);
-        box-shadow: 0 0 30px 18px var(--light);
       }
       #msg {
         color: white;
@@ -69,7 +50,7 @@
       }
       @media (max-width: 600px) {
         #dial {
-          width: 7rem;
+          width: 5.7rem;
         }
         main {
           margin-top: 0.25rem;
@@ -78,22 +59,26 @@
     </style>
   </head>
   <body data-playroom="arcade">
-    <main>
+    <main class="pr-adaptive" style="--pr-side-rows: 4">
       <h1>BLINK-O-MATIC</h1>
       <p>Repeat the flashing pattern</p>
       <section id="board" class="pr-composition" aria-label="Blink-O-Matic">
         <div class="pr-center">
-          <div id="dial"><strong id="screen">READY</strong></div>
+          <div id="dial" class="pr-dial">
+            <strong id="screen" class="pr-counter" data-look="led">READY</strong>
+          </div>
         </div>
-        <button class="pr-anchor pr-button" data-key="k0"><span>1</span></button>
-        <button class="pr-anchor pr-button" data-key="k1"><span>2</span></button>
-        <button class="pr-anchor pr-button" data-key="k2"><span>3</span></button>
-        <button class="pr-anchor pr-button" data-key="k3"><span>4</span></button>
-        <button class="pr-anchor pr-button" data-key="k4"><span>5</span></button>
-        <button class="pr-anchor pr-button" data-key="k5"><span>6</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k0"><span>1</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k1"><span>2</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k2"><span>3</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k3"><span>4</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k4"><span>5</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k5"><span>6</span></button>
       </section>
       <button id="go" class="pr-button">Start round</button>
-      <p id="msg" role="status">Watch the numbered lights. Then copy them.</p>
+      <p class="pr-message-strip" id="msg" role="status">
+        Watch the numbered lights. Then copy them.
+      </p>
     </main>
     <footer>
       <a href="../stars/index.html">« Prev</a
@@ -101,61 +86,26 @@
       ><a href="../rail/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
-        threshold: 520,
+        pads = [...document.querySelectorAll('.pr-anchor')]
+      Playroom.direction($('board'), {
+        partial: true,
+        threshold: 440,
         budget: 22,
         wide: { kind: 'clusters', rx: 39, ry: 38, start: 90, ratio: 224, artSize: 21 },
-        phone: { kind: 'clusters', rx: 39, ry: 44, start: 90, ratio: 92, artSize: 28 },
+        phone: { kind: 'orbit', rx: 35, ry: 35, start: 120, ratio: 100, artSize: 30 },
       })
-      let sequence = [],
-        pos = 0,
-        busy = false
-      const wait = (n) => new Promise((ok) => setTimeout(ok, n))
-      $('go').onclick = async () => {
-        if (busy) return
-        busy = true
-        pos = 0
-        $('go').disabled = true
-        sequence.push(Math.floor(Math.random() * 6))
-        tell('Watch the lights…')
-        for (const k of sequence) {
-          pads[k].classList.add('lit')
-          $('screen').textContent = k + 1
-          await wait(700)
-          pads[k].classList.remove('lit')
-          $('screen').textContent = '–'
-          await wait(260)
-        }
-        busy = false
-        tell('Your turn!')
-        $('screen').textContent = 'GO'
-      }
-      pads.forEach((pad, i) => {
+      pads.forEach((pad, i) =>
         pad.style.setProperty(
           '--light',
           ['#fe6888', '#83f475', '#ffc361', '#87e9ff', '#db94ff', '#f9ea46'][i]
         )
-        pad.onclick = () => {
-          if (busy || !$('go').disabled) return
-          if (i !== sequence[pos]) {
-            tell('It was ' + (sequence[pos] + 1) + '. Try a fresh round.')
-            sequence = []
-          } else if (++pos === sequence.length) {
-            tell('You matched ' + pos + '! Add another light.')
-          } else {
-            tell(pos + ' right. Keep going!')
-            return
-          }
-          $('screen').textContent = sequence.length + ' PTS'
-          $('go').disabled = false
-        }
-      })
-      Playroom.fitScreen(document.body)
+      )
+      Playroom.pattern($('board'), { start: $('go'), screen: $('screen'), message: $('msg') })
+      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

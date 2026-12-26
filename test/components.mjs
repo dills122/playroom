@@ -3,6 +3,9 @@ import assert from 'node:assert/strict'
 export async function components(page) {
   const keys = [
     'scene',
+    'world',
+    'orb',
+    'object',
     'composition',
     'stage',
     'console',
@@ -60,6 +63,8 @@ export async function components(page) {
           ? 'scene'
           : ['console', 'storybook', 'guide', 'start'].includes(key)
           ? 'stage'
+          : ['orb', 'object'].includes(key)
+          ? 'world'
           : key
         assert.equal(await page.textContent('#moduleName'), 'playroom-theme/' + module + '.css')
         assert.ok(
@@ -159,5 +164,5 @@ export async function components(page) {
   await page.waitForSelector('#campScene[data-ready]')
   if (process.env.CAPTURE)
     await page.locator('#components').screenshot({ path: 'docs/components.png' })
-  console.log('29 workshop examples, keyboard controls, reaction preferences and dialogs passed')
+  console.log('32 workshop examples, keyboard controls, reaction preferences and dialogs passed')
 }

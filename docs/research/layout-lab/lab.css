@@ -773,3 +773,88 @@ aside .field {
     width: 100%;
   }
 }
+
+#tabs {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+#tabs [data-tab='studio']:not([aria-pressed='true']) {
+  background: var(--pr-gold);
+  color: var(--pr-navy);
+}
+#ink {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20;
+  cursor: crosshair;
+  touch-action: none;
+  background: #331f6133;
+}
+#ink[hidden] {
+  display: none;
+}
+#studio details,
+#checks {
+  padding: 0.65rem;
+  border: 2px solid var(--pr-border);
+  border-radius: 0.85rem;
+  background: var(--pr-paper);
+  color: var(--pr-text);
+}
+#studio details > * + *,
+#checks > * + * {
+  margin-top: 0.65rem;
+}
+#studio summary,
+#checks summary {
+  cursor: pointer;
+  font: 700 1.14rem var(--pr-display);
+}
+#studio input[type='range'] {
+  display: block;
+  width: 100%;
+}
+#studio .row label {
+  width: auto;
+}
+.limits,
+#heat {
+  display: grid;
+  gap: 0.42rem;
+  grid-template-columns: 1fr 1fr;
+}
+#heat {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+#heat button {
+  font-size: 0.88rem;
+  padding: 0.4rem;
+  background: #cbefcd;
+  color: #192548;
+}
+#heat [data-grade='warn'] {
+  background: #ffdd80;
+}
+#heat [data-grade='bad'] {
+  background: #ffbbad;
+}
+#ink circle {
+  cursor: move;
+}
+#board .pr-connection {
+  z-index: 1;
+}
+#links .sign[data-chosen] {
+  outline: 4px dashed #ffce47;
+}
+#sizes .row {
+  margin: 0.5rem auto;
+}
+#sizes button {
+  overflow-wrap: anywhere;
+}
+#pathFile {
+  max-width: 100%;
+}

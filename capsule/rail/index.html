@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../club.css" />
+    <link rel="stylesheet" href="../../dist/activities.css" />
     <style>
       /* Hallmark · Winding rail · P5 H4 E5 S5 R4 V5 */
       body {
@@ -41,18 +42,6 @@
         border: 5px solid #723a24;
         box-shadow: 0 4px #d49448;
       }
-      #board:after {
-        content: '';
-        position: absolute;
-        left: 4%;
-        right: 4%;
-        height: 12px;
-        top: 76%;
-        background: repeating-linear-gradient(90deg, #352329 0 5px, transparent 5px 14px);
-        border-block: 3px solid #422b2a;
-        z-index: -1;
-        rotate: -4deg;
-      }
       #board .pr-anchor {
         background: #185041;
         color: #fff6bc;
@@ -70,15 +59,17 @@
         color: #6f2513;
         min-height: 4em;
       }
-      #board:not([data-arranged]):after {
-        display: none;
-      }
     </style>
   </head>
   <body data-playroom="shelf">
-    <main>
+    <main class="pr-adaptive" style="--pr-side-rows: 3">
       <h1>Whistle Stop Railway</h1>
-      <section id="board" class="pr-composition" aria-label="Whistle Stop">
+      <section
+        id="board"
+        class="pr-composition"
+        style="--pr-route: #ffde66; --pr-track: #573321"
+        aria-label="Whistle Stop"
+      >
         <div class="pr-center">
           <img src="../../examples/art/train.webp" alt="Little red mountain train" />
         </div>
@@ -87,8 +78,11 @@
         <button class="pr-anchor pr-button" data-key="k2">Ridge</button>
         <button class="pr-anchor pr-button" data-key="k3">Lake</button>
         <button class="pr-anchor pr-button" data-key="k4">Pier</button>
+        <span id="train" class="pr-marker" aria-hidden="true">🚂</span>
       </section>
-      <p id="msg" role="status">All aboard at Mill! Take the train to the pier.</p>
+      <p class="pr-message-strip" id="msg" role="status">
+        All aboard at Mill! Take the train to the pier.
+      </p>
       <button id="reset" class="pr-button">New ticket</button>
     </main>
     <footer>
@@ -97,20 +91,22 @@
       ><a href="../stick/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
-        threshold: 520,
+      Playroom.direction($('board'), {
+        partial: true,
+        threshold: 440,
         budget: 22,
         wide: {
-          kind: 'trail',
+          kind: 'drawn',
+          pen: true,
           artSize: 78,
           ay: 30,
           ratio: 192,
-          curve: [
+          nodes: [
             [10, 82],
             [38, 53],
             [65, 96],
@@ -118,38 +114,40 @@
           ],
         },
         phone: {
-          kind: 'trail',
-          curve: [
-            [15, 50],
-            [29, 145],
-            [74, 9],
-            [84, 84],
+          kind: 'drawn',
+          nodes: [
+            [18, 48],
+            [50, 63],
+            [82, 48],
+            [82, 84],
+            [38, 85],
           ],
           ratio: 87,
-          artSize: 95,
+          artSize: 90,
           ay: 20,
         },
       })
-      let stop = 0
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            if (i !== stop) return tell('Your ticket says ' + pads[stop].textContent + ' next.')
-            b.disabled = true
-            stop++
-            tell(
-              stop === 5
-                ? 'Welcome to the pier! All five stops punched.'
-                : 'Ticket punched at ' + b.textContent + ' • Next train to ' + pads[stop].textContent
-            )
-          })
-      )
-      $('reset').onclick = () => {
-        stop = 0
-        pads.forEach((b) => (b.disabled = false))
-        tell('New ticket • Begin at Mill.')
-      }
-      Playroom.fitScreen(document.body)
+      Playroom.route($('board'), {
+        disable: true,
+        reset: $('reset'),
+        connection: Playroom.connect($('board'), {
+          material: 'railroad',
+          path: 'smooth',
+          marker: $('train'),
+        }),
+        change(n, next, wrong) {
+          tell(
+            !next
+              ? 'Welcome to the pier! All five stops punched.'
+              : (wrong
+                  ? 'Your ticket says '
+                  : n
+                  ? 'Ticket punched • Next train to '
+                  : 'All aboard at ') + next.textContent
+          )
+        },
+      })
+      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

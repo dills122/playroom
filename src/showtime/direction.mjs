@@ -35,6 +35,13 @@ export function direction(root, options = {}) {
     }
   })
   observer.observe(root)
+  if (options.variants?.length) window.addEventListener('resize', queue)
+  const resetDock = () => {
+    root.style.removeProperty('--pr-dock-height')
+    root.style.removeProperty('--pr-dock-base')
+    root.removeAttribute('data-partial')
+    for (const el of owned) el.removeAttribute('data-docked')
+  }
   const mutations = new MutationObserver(queue)
   mutations.observe(root, {
     childList: true,
@@ -66,24 +73,53 @@ export function direction(root, options = {}) {
     const center = nodes.find((el) => el.matches('.pr-center') && !el.hidden)
     const keys = anchors.map((el, i) => el.dataset.key || String(i))
     small = fitMode(root.clientWidth, threshold, small)
-    const config = small && phone ? phone : wide
-    root.toggleAttribute('data-compact', small)
+    resetDock()
+    const { width: vw = innerWidth, height: vh = innerHeight } = options.viewport || {}
+    const selected = options.variants?.find(
+      (v) =>
+        vw >= (v.minWidth ?? 0) &&
+        vw <= (v.maxWidth ?? Infinity) &&
+        vh >= (v.minHeight ?? 0) &&
+        vh <= (v.maxHeight ?? Infinity)
+    )
+    const config = selected
+      ? { ...(selected.inherit === 'phone' ? phone : wide), ...selected.layout }
+      : small && phone
+      ? phone
+      : wide
+    root.toggleAttribute('data-loop', !!config.closed)
+    let docked = [],
+      locations = []
+    root.toggleAttribute('data-compact', selected ? selected.inherit === 'phone' : small)
+    if (selected) root.dataset.variant = String(options.variants.indexOf(selected))
+    else delete root.dataset.variant
     root.toggleAttribute('data-wrap-early', !!config.wrapEarly)
     const finish = (reason, conflicts = [], moves = []) => {
       root.toggleAttribute('data-arranged', !reason)
       if (reason) root.dataset.fallback = reason
       else delete root.dataset.fallback
-      report = { reason, compact: small, keys, conflicts, moves }
+      report = {
+        reason,
+        compact: root.hasAttribute('data-compact'),
+        closed: !!config.closed,
+        keys,
+        conflicts,
+        moves,
+        docked,
+        locations,
+        variant: selected?.name || (small ? 'phone' : 'wide'),
+      }
       const next = JSON.stringify(report)
       if (next !== signature) {
         signature = next
         change?.(report)
+        root.dispatchEvent(new CustomEvent('pr:layout', { detail: report }))
       }
       return report
     }
     if (!anchors.length) return finish('empty')
     if (new Set(keys).size !== keys.length) return finish('duplicate')
-    if (small && (!phone || phone.dock)) return finish('width')
+    if (config.dock || (small && !selected && !phone)) return finish('width')
     if (
       center &&
       [...center.querySelectorAll('img')].some((img) => !img.complete || !img.naturalWidth)
@@ -164,24 +200,71 @@ export function direction(root, options = {}) {
       })
     }
     const boxes = anchors.map((el, i) => {
+      if (plotted.angles[i]) prop(el, 'tilt', plotted.angles[i] + (s.links[i].tilt || 0) + 'deg')
       const p = plotted.positions[i],
         b = el.getBoundingClientRect()
       return box(i, p.x, p.y, b.width / scale, b.height / scale, 0, !!s.links[i].pin)
     })
-    const input = [...fixed, ...boxes]
-    const raw = inspect(input, w, h, gap)
-    const fit = settle(input, w, h, gap, budget)
+    const excluded = new Set(boxes.filter((b, i) => s.links[i].dock).map((b) => b.id))
+    const input = () => [...fixed, ...boxes.filter((b) => !excluded.has(b.id))]
+    const raw = inspect(input(), w, h, gap)
+    let fit = settle(input(), w, h, gap, budget)
+    // Move only a conflicting, unpinned control. Never move DOM nodes or change focus order.
+    while (
+      (s.partial ?? options.partial) &&
+      fit.conflicts.length &&
+      excluded.size < boxes.length - 1
+    ) {
+      const movable = fit.conflicts.flat().filter((i) => typeof i === 'number' && !boxes[i].locked)
+      if (!movable.length) break
+      excluded.add(
+        movable.sort((a, b) => (s.links[a].priority || 0) - (s.links[b].priority || 0) || b - a)[0]
+      )
+      fit = settle(input(), w, h, gap, budget)
+    }
+    if (excluded.size === boxes.length) return finish('width')
     if (fit.conflicts.length)
       return finish(
         fit.conflicts.some((pair) => pair.includes('edge')) ? 'edge' : 'overlap',
         fit.conflicts
       )
-    anchors.forEach((el, i) => {
-      const p = fit.boxes[i + fixed.length]
-      prop(el, 'x', p.x + 'px')
-      prop(el, 'y', p.y + 'px')
+    const positionsById = new Map(fit.boxes.map((b, i) => [b.id, { ...b, move: fit.moves[i] }]))
+    if (excluded.size) {
+      const ordered = boxes.filter((b) => excluded.has(b.id))
+      docked = ordered.map((b) => keys[b.id])
+      const cols = Math.max(
+        1,
+        Math.min(ordered.length, Math.floor(w / (Math.max(...ordered.map((b) => b.w)) * 2 + gap)))
+      )
+      const cell = w / cols
+      for (const b of ordered) {
+        anchors[b.id].setAttribute('data-docked', '')
+        prop(anchors[b.id], 'width', Math.max(1, cell - gap) + 'px')
+      }
+      const row = Math.max(...ordered.map((b) => anchors[b.id].offsetHeight)) + gap * 2
+      ordered.forEach((b, j) =>
+        positionsById.set(b.id, {
+          x: ((j % cols) + 0.5) * cell,
+          y: h + (Math.floor(j / cols) + 0.5) * row,
+          move: 0,
+        })
+      )
+      root.dataset.partial = ''
+      root.style.setProperty('--pr-dock-base', h + 'px')
+      root.style.setProperty('--pr-dock-height', Math.ceil(ordered.length / cols) * row + 'px')
+      if (center) prop(center, 'y', (h * s.ay) / 100 + 'px')
+    }
+    locations = anchors.map((el, i) => {
+      const { x, y } = positionsById.get(i)
+      prop(el, 'x', x + 'px')
+      prop(el, 'y', y + 'px')
+      return { key: keys[i], x, y }
     })
-    return finish('', raw, fit.moves.slice(fixed.length))
+    return finish(
+      '',
+      raw,
+      anchors.map((_, i) => positionsById.get(i).move)
+    )
   }
   refresh()
   return {
@@ -191,6 +274,8 @@ export function direction(root, options = {}) {
     },
     destroy() {
       closed = true
+      resetDock()
+      window.removeEventListener('resize', queue)
       cancelAnimationFrame(task)
       observer.disconnect()
       mutations.disconnect()
@@ -198,7 +283,15 @@ export function direction(root, options = {}) {
       root.removeEventListener('error', queue, true)
       document.fonts?.removeEventListener('loadingdone', queue)
       for (const el of owned) clear(el)
-      for (const k of ['arranged', 'compact', 'directed', 'wrap-early', 'fallback'])
+      for (const k of [
+        'arranged',
+        'compact',
+        'loop',
+        'variant',
+        'directed',
+        'wrap-early',
+        'fallback',
+      ])
         root.removeAttribute('data-' + k)
     },
   }

@@ -1,0 +1,293 @@
+/* Hallmark · Activity controls · P5 H5 E5 S5 R4 V5 */
+@layer components {
+  .pr-connection {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    fill: none;
+    stroke: var(--pr-route, var(--pr-gold));
+    stroke-width: var(--pr-line-width, 3px);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    overflow: visible;
+    z-index: 0;
+  }
+  .pr-connection ~ .pr-anchor {
+    z-index: 1;
+  }
+  .pr-connection path:first-child {
+    stroke: var(--pr-track, transparent);
+  }
+  .pr-connection[data-material-line='dots'] {
+    stroke-dasharray: 3 7;
+  }
+  .pr-connection[data-material-line='railroad'] {
+    --pr-track: var(--pr-brown);
+    stroke-width: 10;
+  }
+  .pr-connection[data-material-line='railroad'] path:last-child {
+    stroke-width: 5;
+    stroke-dasharray: 6 7;
+    stroke-linecap: butt;
+  }
+  .pr-connection[data-material-line='beads'] {
+    stroke-linecap: round;
+    stroke-dasharray: 1 14;
+    stroke-width: 9;
+  }
+  .pr-connection[data-material-line='wire'] {
+    stroke-width: 5;
+    filter: drop-shadow(0 3px var(--pr-navy));
+  }
+  .pr-marker {
+    translate: -50% -120%;
+    pointer-events: none;
+    z-index: 3;
+    transition: left 0.35s, top 0.35s;
+  }
+}
+@layer components {
+  .pr-counter[data-look='led'] {
+    font: 700 1.35rem/1.1 'Playroom Pixelify', monospace;
+    background: var(--pr-navy);
+    color: var(--pr-gold);
+    padding: 0.3em 0.6em;
+    border: 3px inset var(--pr-sky);
+    border-radius: 0.3em;
+  }
+  .pr-toolbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+  }
+  .pr-toolbox img {
+    width: 4rem;
+    height: 3rem;
+    border: 2px dashed var(--pr-cream);
+    object-fit: cover;
+  }
+  .pr-message-strip {
+    min-height: var(--pr-lines, 3lh);
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    color: var(--pr-message-ink, inherit);
+    background: var(--pr-message-paper, transparent);
+    border: var(--pr-message-edge, none);
+    padding: 0.4em;
+    text-align: center;
+  }
+  .pr-card-fan {
+    display: flex;
+    justify-content: center;
+    isolation: isolate;
+  }
+  .pr-card-fan > * {
+    rotate: var(--pr-tilt, 0deg);
+    transform-origin: center 160%;
+    margin-inline: -0.35rem;
+  }
+  .pr-card-fan > :is(:hover, :focus-visible) {
+    z-index: 2;
+    translate: 0 -0.45rem;
+  }
+  .pr-decal {
+    position: absolute;
+    width: 21%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 4px solid var(--pr-paper);
+    box-shadow: 1px 3px 3px #29142288;
+    object-fit: cover;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pr-marker {
+      transition: none;
+    }
+  }
+}
+.pr-button.pr-orb {
+  width: var(--pr-orb-size, 66px);
+  flex: none;
+  height: var(--pr-orb-size, 66px);
+  padding: 0;
+  border-radius: 50%;
+  font: 700 var(--pr-orb-type, 2rem) 'Playroom Pixelify', monospace;
+  background: radial-gradient(
+    ellipse at 41% 16%,
+    var(--pr-paper),
+    var(--pr-orb, var(--pr-gold)) 62%,
+    var(--pr-rim, var(--pr-brown))
+  );
+  color: var(--pr-orb-ink, var(--pr-navy));
+  box-shadow: 0 4px var(--pr-orb-ink, var(--pr-navy));
+}
+.pr-button.pr-orb[aria-pressed='true'] {
+  background: var(--pr-mint);
+  outline: 4px dashed var(--pr-paper);
+}
+.pr-button.pr-orb:disabled {
+  opacity: 0.32;
+}
+.pr-button.pr-light-pad {
+  padding: 0.4em 0;
+  min-width: 44px;
+  width: var(--pr-light-size, 11%);
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: var(--pr-navy);
+  border: 4px solid var(--pr-navy);
+  background: radial-gradient(ellipse at 40% 0, white, var(--light, var(--pr-sky)) 64%);
+  box-shadow: 0 5px var(--pr-navy);
+}
+.pr-button.pr-light-pad:is(.lit, [aria-pressed='true']) {
+  background: white;
+  outline: 6px solid white;
+  filter: brightness(1.25);
+  box-shadow: 0 0 24px 9px var(--light, var(--pr-sky));
+}
+.pr-button.pr-ticket {
+  color: var(--pr-brown);
+  background: var(--pr-cream);
+  border-radius: 2px;
+  border: 3px dashed var(--pr-brown);
+  padding: 0.4rem 0.65rem;
+}
+.pr-button.pr-stamp {
+  background: var(--pr-paper);
+  padding: 5px;
+  border: 2px dashed var(--pr-stamp-ink, var(--pr-danger));
+  font: 700 0.94rem var(--pr-body);
+  color: var(--pr-stamp-ink, var(--pr-brown));
+  border-radius: 0;
+  width: 6.6rem;
+  box-shadow: 2px 5px 6px #8b004344;
+}
+.pr-button.pr-stamp img {
+  width: 5rem;
+  height: 4rem;
+  object-fit: cover;
+}
+.pr-button.pr-stamp[aria-pressed='true'] {
+  background: var(--pr-gold);
+}
+.pr-dial {
+  display: grid;
+  place-items: center;
+  border: 8px ridge var(--pr-dial-edge, var(--pr-sky));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(var(--pr-navy) 0 4px, var(--pr-dial-face, #090518) 4px 7px);
+  box-shadow: 0 0 0 5px var(--pr-navy);
+  font: 700 clamp(1.3rem, 3vw, 2rem) 'Playroom Pixelify', monospace;
+  max-width: 14rem;
+}
+.pr-marquee-light {
+  background: var(--pr-marquee-bg, var(--pr-navy));
+  padding: 0.25em;
+  border: 9px dotted var(--pr-gold);
+  box-shadow: 0 0 0 4px var(--pr-marquee-edge, var(--pr-brown)), 0 8px var(--pr-navy);
+}
+@media (max-height: 32rem) and (min-width: 40rem) and (orientation: landscape) {
+  [data-fit-mode='adaptive'] > .pr-adaptive {
+    display: grid;
+    grid-template-columns: minmax(0, var(--pr-stage-share, 68%)) minmax(0, 1fr);
+    grid-template-rows: repeat(var(--pr-side-rows, 2), auto);
+    align-items: center;
+    gap: 6px 12px;
+    transform: none;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive > .pr-composition {
+    grid-area: 1 / 1 / -1 / 2;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive > :not(.pr-composition) {
+    grid-column: 2;
+    grid-row: auto;
+    min-width: 0;
+    max-width: 100%;
+    margin-block: 0;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive .pr-stamp {
+    width: 5rem;
+    font-size: 0.84rem;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive .pr-stamp img {
+    width: 100%;
+    height: 2.9rem;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive h1 {
+    font-size: 1.7rem !important;
+  }
+  [data-fit-mode='adaptive'] > .pr-adaptive [role='status'] {
+    font-size: 1rem;
+    min-height: 0;
+    padding: 0.3rem;
+  }
+}
+
+.pr-picture-card {
+  position: relative;
+  background: var(--pr-paper);
+  color: var(--pr-brown);
+  border: 8px solid var(--pr-paper);
+  box-shadow: 0 4px 13px #29094266;
+  font: bold 1.2rem Georgia, serif;
+}
+.pr-picture-card > img:first-child {
+  width: 100%;
+  object-fit: cover;
+  aspect-ratio: var(--pr-picture-ratio, 1.5);
+}
+.pr-picture-card > figcaption {
+  padding: 0.45rem;
+}
+.pr-picture-card > input {
+  width: 100%;
+  text-align: center;
+  background: inherit;
+  color: inherit;
+  font: inherit;
+}
+.pr-orb[data-glow] {
+  border: 3px solid var(--pr-paper);
+  box-shadow: 0 0 11px var(--pr-sky);
+  background: var(--pr-orb, var(--pr-navy));
+}
+.pr-orb[data-glow][aria-pressed='true'] {
+  background: var(--pr-gold);
+  color: var(--pr-navy);
+}
+.pr-composition[data-rings][data-arranged]::before {
+  position: absolute;
+  content: '';
+  inset: 2%;
+  background: repeating-radial-gradient(
+    ellipse,
+    transparent 0 29px,
+    var(--pr-ring, #84f8ff7d) 31px 32px,
+    transparent 33px 47px
+  );
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+}
+.pr-composition[data-rings]:not([data-arranged]) {
+  border-radius: 1rem;
+}
+.pr-composition[data-rings] .pr-center > img {
+  border-radius: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  box-shadow: 0 0 22px var(--pr-sky);
+}
+.pr-composition[data-rings]:not([data-arranged]) img {
+  max-width: 8rem;
+}

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Clockwork Curiosity Museum · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/world.css" />
+    <link rel="stylesheet" href="../../dist/motion.css" />
+    <style>
+      /* Hallmark · The Clockwork Curiosity Museum · P5 H5 E5 S5 R4 V5 */
+      footer {
+        font-size: 0.91rem;
+      }
+      footer button {
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      footer button[aria-pressed='true']:not([data-fit-toggle]) {
+        color: #ffdc60;
+      }
+
+      body {
+        background: radial-gradient(ellipse, #493070, #191332 75%);
+        color: #ffe49b;
+        --pr-page-width: 58rem;
+      }
+      h1 {
+        --pr-ink: #361341;
+        --pr-slant: 0deg;
+        --pr-letter: #ffda78;
+        margin-bottom: 0.2em;
+      }
+      #stage {
+        border: 5px ridge #d29a5a;
+        border-radius: 47% 47% 1.7rem 1.7rem / 11% 11% 1.7rem 1.7rem;
+        box-shadow: 0 0 0 5px #261039, 0 0 0 7px #e6b068, 0 12px 20px #0009;
+        background: #1d1940;
+        --pr-route: #fff3ab;
+        --pr-track: #ae711c;
+      }
+      #stage .pr-center img {
+        border-radius: inherit;
+      }
+      #stage .pr-center {
+        border-radius: inherit;
+        z-index: -1;
+      }
+      #stage .pr-button {
+        background: linear-gradient(#8d3e36, #451636);
+        color: #ffea97;
+        border: 3px double #ffd480;
+        padding: 0.35em 0.9em;
+        min-height: 46px;
+        box-shadow: 0 4px 0 #3a1528, 0 6px 12px #0b0a31;
+        outline-offset: 4px;
+      }
+      #stage [data-earned] {
+        color: #331a27;
+        background: #ffda78;
+      }
+      #stage [data-earned]::before {
+        content: '★ ';
+      }
+      #stage::after {
+        content: '✦';
+        position: absolute;
+        pointer-events: none;
+        left: 50%;
+        top: 33%;
+        translate: -50% -50%;
+        font-size: 2rem;
+        text-shadow: 0 0 12px white;
+        color: #fffeea;
+      }
+      #stage:not([data-arranged])::after {
+        display: none;
+      }
+      #passport {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        flex-wrap: wrap;
+        padding-top: 0.7em;
+      }
+      #passport b {
+        font: 700 1.2rem var(--pr-display);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+      #passport span {
+        border: 2px dashed #ffc576;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        width: 2rem;
+        height: 2rem;
+        color: #ffc578;
+      }
+      #passport [data-earned] {
+        background: #ffda78;
+        color: #842d30;
+        border: 3px double;
+      }
+      #question {
+        max-width: min(29rem, 92vw);
+        margin: auto;
+        background: #fff1c9;
+        color: #311735;
+        border: 7px ridge #c6792e;
+        border-radius: 1.6rem;
+        padding: 1.4rem;
+        text-align: center;
+      }
+      #question::backdrop {
+        background: #130623b3;
+      }
+      #question button {
+        margin-top: 0.6rem;
+      }
+      #question h2 {
+        font-size: 2rem;
+        margin: 0.4em auto;
+      }
+      #hint {
+        margin-top: 1em;
+      }
+      @media (max-width: 540px) {
+        #stage .pr-button {
+          padding: 0.1em 0.32em;
+          font-size: 0.9rem;
+        }
+        #passport b {
+          width: 100%;
+        }
+        #stage::after {
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="shelf">
+    <main class="pr-world pr-adaptive">
+      <h1 data-region="masthead" class="pr-marquee"><small>The Clockwork</small>Curiosity Museum</h1>
+      <section data-region="stage" id="stage" class="pr-composition" aria-label="Choose an exhibit">
+        <div class="pr-center">
+          <img
+            src="hall.webp"
+            width="1536"
+            height="1024"
+            alt="A moonlit clock tower with four exhibits on wooden balconies"
+          />
+        </div>
+        <button class="pr-button pr-anchor pr-object">Star room</button
+        ><button class="pr-button pr-anchor pr-object">Aviary</button
+        ><button class="pr-button pr-anchor pr-object">Shipyard</button
+        ><button class="pr-button pr-anchor pr-object">Fossil hall</button>
+      </section>
+      <div data-region="readout">
+        <div id="passport">
+          <b>Visitor passport</b><span>1</span><span>2</span><span>3</span><span>4</span>
+        </div>
+        <p role="status" id="msg">Pick a room to earn a stamp.</p>
+        <button id="reset" style="text-decoration: underline" hidden>Start a new passport</button>
+      </div>
+    </main>
+    <dialog id="question" aria-labelledby="room">
+      <h2 id="room"></h2>
+      <p id="prompt"></p>
+      <div class="pr-toolbox">
+        <button class="pr-button" id="a"></button><button class="pr-button" id="b"></button>
+      </div>
+      <p id="hint" role="status"></p>
+      <button class="pr-button" id="close">Back to the clock</button>
+    </dialog>
+    <footer>
+      <a href="../../gallery/index.html#clockwork?collection=Adventure">« Gallery · 2005</a
+      ><button id="pause">Pause motion</button><button data-fit-toggle hidden>Fit screen</button>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/world.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        board = $('stage')
+      const puzzles = [
+        [
+          'The brass rings trace paths through the sky. Which star does Earth circle?',
+          'The Sun',
+          'Polaris',
+          0,
+          'Polaris helps you find north.',
+        ],
+        [
+          'Our mechanical bird has a key in its back. What stores the energy when you wind it?',
+          'A feather',
+          'A spring',
+          1,
+          'Look for something that coils up.',
+        ],
+        [
+          'Which part catches the wind to move the model ship?',
+          'Its anchor',
+          'Its sails',
+          1,
+          'The anchor helps it stay put.',
+        ],
+        [
+          'What might a dinosaur leave in soft mud that could become a fossil?',
+          'A footprint',
+          'A roar',
+          0,
+          'Choose something that leaves a shape.',
+        ],
+      ]
+      const pads = [...board.querySelectorAll('button')],
+        key = 'playroom.curiosity.passport.v1'
+      let stamps = new Set()
+      try {
+        stamps = new Set(
+          JSON.parse(localStorage.getItem(key) || '[]').filter((n) => pads[n] && Number.isInteger(n))
+        )
+      } catch {}
+      const layout = {
+        kind: 'free',
+        ratio: 150,
+        protect: 0,
+        artSize: 100,
+        links: [
+          [20, 43],
+          [80, 43],
+          [80, 84],
+          [20, 84],
+        ].map((pin) => ({ pin })),
+      }
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
+      const path = []
+      const thread = Playroom.connect(board, { points: path, material: 'dots' })
+      function render() {
+        path.splice(0, path.length, ...stamps)
+        thread.refresh()
+        pads.forEach((pad, i) => {
+          const earned = stamps.has(i)
+          pad.toggleAttribute('data-earned', earned)
+          $('passport').children[i + 1].toggleAttribute('data-earned', earned)
+          pad.setAttribute('aria-label', pad.textContent + (earned ? ', stamped' : ''))
+        })
+        $('msg').textContent =
+          stamps.size === 4
+            ? 'All four stamps! You’re an honorary curator.'
+            : stamps.size
+            ? stamps.size + ' of 4 stamps. Visit another room.'
+            : 'Pick a room to earn a stamp.'
+        $('reset').hidden = !stamps.size
+        try {
+          localStorage.setItem(key, JSON.stringify([...stamps]))
+        } catch {}
+      }
+      pads.forEach(
+        (pad, i) =>
+          (pad.onclick = () => {
+            const [q, a, b, right, hint] = puzzles[i]
+            $('room').textContent = pad.textContent
+            $('prompt').textContent = q
+            $('hint').textContent = ''
+            ;[a, b].forEach((label, n) => {
+              const el = $(n ? 'b' : 'a')
+              el.textContent = label
+              el.onclick = () => {
+                if (n !== right) return Playroom.announce($('hint'), hint + ' Try again.')
+                stamps.add(i)
+                render()
+                $('question').close()
+              }
+            })
+            $('question').showModal()
+          })
+      )
+      $('close').onclick = () => $('question').close()
+      $('reset').onclick = () => {
+        stamps.clear()
+        render()
+        pads[0].focus()
+      }
+      render()
+      Playroom.motion(document.querySelector('main'), $('pause'))
+      Playroom.fitScreen(document.body, { mode: 'adaptive', minTarget: 31 })
+    </script>
+  </body>
+</html>

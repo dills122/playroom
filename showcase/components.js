@@ -36,6 +36,83 @@
         Playroom.scene(document.getElementById('campScene'))
       },
     },
+    world: {
+      title: 'World',
+      variants: ['classic', 'cockpit', 'theater', 'desktop', 'sidebar'],
+      tip: 'Change the arrangement to move regions without changing the reading order. For a whole screen, add direction.css and call fitScreen from direction.js.',
+      render: (
+        mode
+      ) => `<section class="pr-world" data-arrangement="${mode}" aria-label="Field journal">
+  <h3 data-region="masthead" class="pr-heading">Sunrise Camp</h3>
+  <div data-region="stage">${hillside}</div>
+  <span data-region="rail" class="pr-chip">Day 2</span>
+  <a data-region="dock" class="pr-button" href="#layouts">Layouts</a>
+  <p data-region="readout">Clear skies over the valley.</p>
+</section>`,
+    },
+    orb: {
+      title: 'Orbit buttons',
+      module: 'world',
+      variants: ['dots', 'wire', 'railroad', 'beads'],
+      tip: 'Include composition.css, direction.css, direction.js and world.js. Follow the numbers, then switch the route finish. The connector always follows the controls.',
+      render: (
+        mode
+      ) => `<section id="starPath" data-line="${mode}" class="pr-composition" aria-label="Star route" style="--pr-orb-size:48px;--pr-route:#ffb23d;--pr-track:#624269">
+  <button class="pr-anchor pr-button pr-orb">1</button>
+  <button class="pr-anchor pr-button pr-orb">2</button>
+  <button class="pr-anchor pr-button pr-orb">3</button>
+</section>
+<div class="pr-toolbox"><button class="pr-button" id="retryStars">Reset</button><span role="status" id="starCount"></span></div>`,
+      bind: function traceStars() {
+        const root = document.getElementById('starPath')
+        const layout = {
+          kind: 'drawn',
+          nodes: [
+            [17, 60],
+            [50, 32],
+            [83, 60],
+          ],
+          ratio: 210,
+        }
+        const board = Playroom.direction(root, {
+          wide: layout,
+          phone: { ...layout, ratio: 140 },
+          budget: 12,
+        })
+        const line = Playroom.connect(root, { material: root.dataset.line })
+        const route = Playroom.route(root, {
+          connection: line,
+          reset: document.getElementById('retryStars'),
+          change(n) {
+            document.getElementById('starCount').textContent =
+              n === 3 ? 'All connected!' : 'Pick ' + (n + 1)
+          },
+        })
+        return {
+          destroy() {
+            route.destroy()
+            line.destroy()
+            board.destroy()
+          },
+        }
+      },
+    },
+    object: {
+      title: 'Art button',
+      module: 'world',
+      variants: ['float', 'wobble', 'pulse', 'swing'],
+      tip: 'The illustration moves inside a stationary button. Include motion.css for optional effects. Press the scene to pause or resume. Reduced motion keeps the art still.',
+      render: (
+        effect
+      ) => `<button id="campArt" aria-pressed="false" class="pr-object" style="max-width:15rem">
+  <span data-motion="${effect}" style="display:block">${hillside}</span>
+  <span data-label class="pr-chip">Pause motion</span>
+</button>`,
+      bind: function campMotion() {
+        const target = document.getElementById('campArt')
+        return Playroom.motion(target, target)
+      },
+    },
     composition: {
       title: 'Composition',
       variants: ['orbit', 'arc', 'free'],

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Wacky Switchboard · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/world.css" />
+    <link rel="stylesheet" href="../../dist/motion.css" />
+    <style>
+      /* Hallmark · The Wacky Switchboard · P5 H5 E5 S5 R4 V5 */
+      footer {
+        font-size: 0.91rem;
+      }
+      footer button {
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      footer button[aria-pressed='true']:not([data-fit-toggle]) {
+        color: #ffdc60;
+      }
+
+      body {
+        background: radial-gradient(#59cac7 2px, transparent 3px) 0 0/18px 18px, #20878e;
+        color: #fff;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 41% 59%;
+        align-items: center;
+        --pr-side-rows: 2;
+      }
+      h1 {
+        --pr-letter: #ffea66;
+        --pr-slant: -6deg;
+        --pr-ink: #411542;
+        font-size: clamp(2rem, 5.4vw, 4.2rem) !important;
+        line-height: 0.98 !important;
+      }
+      aside {
+        padding: 0.95rem 1rem 1.1rem;
+        margin: 1.9rem auto 0;
+        max-width: 24rem;
+        background: repeating-linear-gradient(#fffac9 0 31px, #8ec7ca 31px 32px);
+        color: #421641;
+        border: 4px solid;
+        box-shadow: -5px 6px #48184c;
+        transform: rotate(2deg);
+        border-radius: 0.4rem 1.5rem 0.4rem 0.5rem;
+      }
+      aside h2 {
+        letter-spacing: 0.08em;
+        border-bottom: 3px solid;
+      }
+      #directory {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        line-height: 32px;
+        text-align: left;
+        gap: 0 0.4rem;
+        font-size: clamp(0.87rem, 1.8vw, 1.21rem);
+      }
+      #directory b {
+        color: #941a40;
+      }
+      #message {
+        font: 700 clamp(1.05rem, 2.3vw, 1.5rem) / 1.15 var(--pr-display);
+        margin-top: 1.1rem;
+        background: white;
+        color: #371139;
+        box-shadow: 0 5px #371139;
+        border: 3px solid;
+        border-radius: 1.5rem 0.4rem 1.5rem 1.5rem;
+        --pr-lines: 3.9lh;
+      }
+      #stage {
+        --pr-orb-size: clamp(44px, 6.2vw, 73px);
+        --pr-orb: #fff6ce;
+        --pr-rim: #f89a31;
+        --pr-orb-ink: #3a143d;
+        --pr-track: #53142e;
+        --pr-route: #ffe56e;
+        --pr-line-width: 6px;
+      }
+      #stage .pr-center {
+        z-index: -1;
+      }
+      #stage button {
+        border: 4px solid #541128;
+        box-shadow: 0 4px #2d122e, inset 0 4px white;
+        font: 700 clamp(1.45rem, 4vw, 2.1rem) var(--pr-display);
+      }
+      #stage button[data-earned] {
+        background: #90fa92;
+      }
+      #stage svg [data-motion] {
+        transform-box: fill-box;
+      }
+      #score {
+        position: absolute;
+        top: 59%;
+        left: 50%;
+        translate: -50% -50%;
+        font: 700 clamp(1.1rem, 3.1vw, 2rem) var(--pr-display);
+        color: #471438;
+        pointer-events: none;
+      }
+      #stage:not([data-arranged]) #score {
+        display: none;
+      }
+      @media (max-width: 670px) {
+        main {
+          display: block;
+        }
+        header {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          align-items: center;
+          gap: 0.5rem;
+        }
+        h1 {
+          grid-column: 1/-1;
+          font-size: 2.25rem !important;
+        }
+        h1 small {
+          display: inline !important;
+          font-size: 0.7em !important;
+        }
+        aside,
+        #message {
+          margin: 0.8rem 0 0;
+          transform: none;
+          padding: 0.4rem;
+        }
+        aside h2 {
+          font-size: 1rem !important;
+        }
+        #directory {
+          grid-template-columns: 1fr;
+          line-height: 1.24;
+        }
+        #stage {
+          max-width: 26rem;
+          margin: auto;
+        }
+      }
+      @media (max-height: 32rem) and (min-width: 40rem) {
+        main {
+          --pr-stage-share: 52%;
+          --pr-side-rows: 1;
+        }
+        header {
+          display: block;
+        }
+        aside {
+          margin-top: 0.7rem;
+        }
+        #directory {
+          grid-template-columns: 1fr 1fr;
+          line-height: 1.2;
+        }
+        #message {
+          min-height: 4rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="arcade">
+    <main class="pr-adaptive">
+      <header>
+        <h1 class="pr-marquee">
+          <small>The </small>Wacky<br />
+          Switchboard
+        </h1>
+        <aside>
+          <h2>Town directory</h2>
+          <div id="directory"></div>
+        </aside>
+        <p class="pr-message-strip" role="status" id="message"></p>
+        <button class="pr-button" hidden id="again">New calls</button>
+      </header>
+      <section class="pr-composition" id="stage" aria-label="Dial the shop number">
+        <div class="pr-center">
+          <svg aria-hidden="true" viewBox="0 0 600 620">
+            <defs>
+              <linearGradient id="red" x2=".25" y2="1">
+                <stop stop-color="#ffbe76" />
+                <stop offset=".22" stop-color="#ff4333" />
+                <stop offset=".77" stop-color="#e81936" />
+                <stop offset="1" stop-color="#920e35" />
+              </linearGradient>
+              <radialGradient id="blue">
+                <stop stop-color="#314969" />
+                <stop offset="1" stop-color="#12142c" />
+              </radialGradient>
+            </defs>
+            <g stroke="#391333" stroke-width="10" stroke-linejoin="round">
+              <path
+                d="M95 153 C-62 302 161 251 59 379 Q-12 480 126 507"
+                stroke-width="22"
+                fill="none"
+              />
+              <path
+                d="M95 153 C-62 302 161 251 59 379 Q-12 480 126 507"
+                stroke="#956b86"
+                stroke-dasharray="3 9"
+                stroke-width="16"
+                fill="none"
+              />
+              <path fill="#681434" d="M68 488H536L559 553Q559 604 478 605H140Q43 604 48 553Z" />
+              <path
+                fill="url(#red)"
+                d="M156 122Q160 74 192 76H410Q444 80 448 132L557 505Q576 560 492 563H108Q21 561 51 493Z"
+              />
+              <circle cx="300" cy="366" r="205" fill="#ff9e61" />
+              <circle cx="300" cy="366" r="194" fill="url(#blue)" />
+              <circle cx="300" cy="366" r="95" fill="#fff0ba" stroke="#902737" />
+              <circle cx="300" cy="366" r="77" fill="none" stroke="#e19447" stroke-width="4" />
+              <g data-motion="wobble" style="--pr-speed: 4s">
+                <path
+                  d="M49 123 Q49 15 298 17T551 123L445 145Q442 85 300 90T151 145Z"
+                  fill="url(#red)"
+                />
+                <path
+                  d="M28 175Q11 89 94 83Q170 82 178 151Q133 198 28 175ZM572 175Q589 89 506 83Q430 82 422 151Q467 198 572 175Z"
+                  fill="url(#red)"
+                />
+                <path
+                  d="M155 53Q275 15 438 52M54 133Q67 104 102 107M450 129Q470 101 499 107"
+                  fill="none"
+                  stroke="#ffdb9a"
+                  stroke-linecap="round"
+                />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <strong id="score"></strong> <button class="pr-button pr-anchor pr-orb">1</button
+        ><button class="pr-button pr-anchor pr-orb">2</button
+        ><button class="pr-button pr-anchor pr-orb">3</button
+        ><button class="pr-button pr-anchor pr-orb">4</button
+        ><button class="pr-button pr-anchor pr-orb">5</button
+        ><button class="pr-button pr-anchor pr-orb">6</button
+        ><button class="pr-button pr-anchor pr-orb">7</button
+        ><button class="pr-button pr-anchor pr-orb">8</button>
+      </section>
+    </main>
+    <footer>
+      <a href="../../gallery/index.html#switchboard?collection=Adventure">« Gallery · 2001</a
+      ><button id="pause">Pause motion</button><button data-fit-toggle hidden>Fit screen</button>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/world.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        board = $('stage')
+      const calls = [
+        ['Bakery', 'My birthday cake needs frosting!'],
+        ['Pet shop', 'Who sells food for my goldfish?'],
+        ['Garage', 'My car has a flat tire!'],
+        ['Library', 'I have three books to return.'],
+        ['Florist', 'I need a dozen roses.'],
+        ['Barber', 'My bangs are over my eyes!'],
+        ['Theater', 'When is the next show?'],
+        ['Post office', 'My letter needs a stamp.'],
+      ]
+      const layout = {
+        kind: 'orbit',
+        artSize: 100,
+        start: -90,
+        cy: 59,
+        rx: 24.5,
+        ry: 23.7,
+        protect: 0,
+        ratio: 96.77,
+      }
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
+      const pads = [...board.querySelectorAll('button')],
+        points = [],
+        wire = Playroom.connect(board, { points, material: 'wire' })
+      const order = [2, 6, 1, 7, 3, 0, 5, 4]
+      const update = (feedback) => {
+        const n = points.length
+        $('score').textContent = n + ' / 8'
+        $('again').hidden = n !== 8
+        Playroom.announce(
+          $('message'),
+          n === 8
+            ? 'All eight calls connected. Take a break, operator!'
+            : feedback + ' “' + calls[order[n]][1] + '” Dial a number.'
+        )
+        wire.refresh()
+      }
+      pads.forEach((pad, i) => {
+        const item = document.createElement('span')
+        item.innerHTML = '<b>' + (i + 1) + '.</b> ' + calls[i][0]
+        $('directory').append(item)
+        pad.setAttribute('aria-label', i + 1 + ' ' + calls[i][0])
+        pad.onclick = () => {
+          if (points.length === 8) return
+          if (order[points.length] !== i)
+            return update('Oops! That’s the ' + calls[i][0].toLowerCase() + '.')
+          points.push(i)
+          pad.dataset.earned = ''
+          update('Connected! Next call.')
+        }
+      })
+      $('again').onclick = () => {
+        points.length = 0
+        order.push(order.shift())
+        pads.forEach((b) => delete b.dataset.earned)
+        update('Ring ring!')
+        pads[0].focus()
+      }
+      update('Ring ring!')
+      Playroom.motion(document.querySelector('main'), $('pause'))
+      Playroom.fitScreen(document.body, { mode: 'adaptive', minTarget: 31 })
+    </script>
+  </body>
+</html>

@@ -1,8 +1,13 @@
 # Playroom changelog
 
-## Unreleased
+## 0.9.0 · Living Worlds
 
-- Added optional viewport fitting with a visitor toggle and a minimum readable scale. Try it on the 12 Time capsule sites, six illustrated adventures and Layout Lab exports.
+- Build illustrated layouts with drawn paths, named viewport variants, selective docking and connected controls. Keep links in keyboard order as the picture scales.
+- Add world regions, artwork buttons, optional motion or the smaller activity entry. Reuse route, memory, matching, stamp, history and picture playback helpers.
+- [Layout Lab 3.0](https://dills122.github.io/playroom/docs/research/layout-lab/) adds ten starters, drawing and SVG tracing, actions, size sweeps, autosave and offline ZIP exports. Existing drafts still open.
+- Play [The Wacky Switchboard](https://dills122.github.io/playroom/adventures/switchboard/), [Deep Sea Explorer](https://dills122.github.io/playroom/adventures/deepsea/) and [The Clockwork Curiosity Museum](https://dills122.github.io/playroom/adventures/clockwork/). The [48-site gallery](https://dills122.github.io/playroom/gallery/) now previews landscape screens.
+- The [six rebuilds and gallery](https://dills122.github.io/playroom/docs/v0.9/) use 29.9% less custom CSS and 33.0% less custom JavaScript. Compressed HTML and code including shared files once grew from 52,914 to 58,021 bytes. Artwork, previews and the editor stay outside npm.
+- Added optional viewport fitting with a visitor toggle and a minimum readable scale. Try it on the 12 Time capsule sites, nine illustrated adventures and Layout Lab exports.
 - Updated single-select carets, keyboard highlighting and native popup menus where supported. Improved narrow gallery filters and small-screen controls.
 - Adjusted desktop dragging for scaled panels and made Professor Pixel’s windows switchable on phones.
 

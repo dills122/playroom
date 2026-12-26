@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../club.css" />
+    <link rel="stylesheet" href="../../dist/activities.css" />
     <style>
       /* Hallmark · Scatter · P5 H4 E5 S5 R4 V5 */
       body {
@@ -28,51 +29,6 @@
       }
       #board {
         max-width: 54rem;
-      }
-      #post {
-        position: relative;
-        box-shadow: 0 4px 13px #84345488;
-        border: 9px solid white;
-        background: #fff;
-      }
-      #post > img:first-child {
-        width: 100%;
-        aspect-ratio: 1.5;
-        object-fit: cover;
-      }
-      #post input {
-        width: 100%;
-        background: white;
-        text-align: center;
-        font: bold 1.2rem Georgia, serif;
-        color: #791444;
-      }
-      #board .pr-anchor {
-        background: white;
-        padding: 5px;
-        border: 2px dashed #bc1858;
-        font: 700 0.94rem var(--pr-body);
-        color: #712245;
-        border-radius: 0;
-        width: 6.6rem;
-        box-shadow: 2px 5px 6px #8b004344;
-      }
-      #board .pr-anchor img {
-        width: 5rem;
-        height: 4rem;
-        object-fit: cover;
-      }
-      #board .pr-anchor[aria-pressed='true'] {
-        background: #ffdf67;
-      }
-      .decal {
-        position: absolute;
-        width: 21%;
-        aspect-ratio: 1;
-        border-radius: 100%;
-        border: 4px solid white;
-        box-shadow: 1px 3px 3px #29142288;
-        object-fit: cover;
       }
       @media print {
         main {
@@ -95,11 +51,17 @@
     </style>
   </head>
   <body data-playroom="bubblegum">
-    <main>
+    <main class="pr-adaptive" style="--pr-side-rows: 3; --pr-stage-share: 76%">
       <h1>Peachy Post</h1>
       <section id="board" class="pr-composition" aria-label="Peachy Post">
         <div class="pr-center">
-          <div id="post">
+          <div
+            id="post"
+            class="pr-picture-card"
+            tabindex="0"
+            role="group"
+            aria-label="Postcard. Arrow keys move the latest stamp."
+          >
             <img src="../../examples/art/balloon.webp" alt="Meadows and mountains" /><input
               aria-label="Postcard caption"
               maxlength="30"
@@ -107,28 +69,33 @@
             />
           </div>
         </div>
-        <button class="pr-anchor pr-button" data-key="k0">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k0">
           <span><img alt="" src="../../examples/art/fox.webp" />Fox</span>
         </button>
-        <button class="pr-anchor pr-button" data-key="k1">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k1">
           <span><img alt="" src="../../examples/art/rabbit.webp" />Bun</span>
         </button>
-        <button class="pr-anchor pr-button" data-key="k2">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k2">
           <span><img alt="" src="../../examples/art/star.webp" />Star</span>
         </button>
-        <button class="pr-anchor pr-button" data-key="k3">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k3">
           <span><img alt="" src="../../examples/art/toys.webp" />Bear</span>
         </button>
-        <button class="pr-anchor pr-button" data-key="k4">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k4">
           <span><img alt="" src="../../examples/art/pancakes.webp" />Cake</span>
         </button>
-        <button class="pr-anchor pr-button" data-key="k5">
+        <button class="pr-anchor pr-button pr-stamp" data-key="k5">
           <span><img alt="" src="../../examples/art/crab.webp" />Crab</span>
         </button>
       </section>
-      <p id="msg" role="status">Pick a stamp. Tap the postcard to place it.</p>
-      <button id="remove" class="pr-button">Undo</button>
-      <button class="pr-button" onclick="print()">Print</button>
+      <p class="pr-message-strip" id="msg" role="status">
+        Pick a stamp. Tap the postcard to place it.
+      </p>
+      <div class="pr-toolbox">
+        <button class="pr-button" id="redo">Redo</button
+        ><button id="remove" class="pr-button">Undo</button>
+        <button class="pr-button" onclick="print()">Print</button>
+      </div>
     </main>
     <footer>
       <a href="../rail/index.html">« Prev</a
@@ -136,13 +103,14 @@
       ><a href="../dig/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
-        threshold: 520,
+      Playroom.direction($('board'), {
+        partial: true,
         budget: 22,
         wide: {
           kind: 'free',
@@ -158,39 +126,23 @@
           },
         },
         phone: { dock: true },
+        variants: [
+          { name: 'short', maxHeight: 512, minWidth: 640, layout: { artSize: 42, ratio: 174 } },
+        ],
       })
-      let current
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            pads.forEach((p) => p.setAttribute('aria-pressed', p === b))
-            current = b.querySelector('img').cloneNode()
-            current.className = 'decal'
-            current.alt = b.textContent
-            $('post').append(current)
-            move(15 + Math.random() * 68, 15 + Math.random() * 48)
-            tell(
-              'Tap the picture to move your ' +
-                b.textContent +
-                ' stamp. Change the message underneath!'
-            )
-          })
-      )
-      function move(x, y) {
-        current.style.left = Math.min(78, Math.max(0, x - 10)) + '%'
-        current.style.top = Math.min(62, Math.max(0, y - 14)) + '%'
-      }
-      $('post').onclick = (e) => {
-        if (!current || e.target.tagName === 'INPUT') return
-        const r = $('post').getBoundingClientRect()
-        move(((e.clientX - r.left) * 100) / r.width, ((e.clientY - r.top) * 100) / r.height)
-      }
-      $('remove').onclick = () => {
-        current?.remove()
-        current = $('post').querySelector('.decal:last-child')
-        tell('Last stamp removed.')
-      }
-      Playroom.fitScreen(document.body)
+      Playroom.place($('post'), {
+        items: pads,
+        undo: $('remove'),
+        redo: $('redo'),
+        change(b) {
+          tell(
+            b
+              ? 'Tap or use arrows to move your ' + b.textContent.trim() + ' stamp.'
+              : 'Pick a stamp. Tap the postcard to place it.'
+          )
+        },
+      })
+      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

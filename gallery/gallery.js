@@ -40,34 +40,20 @@
       history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : ''))
     } catch {}
   }
-  function updateStar(d, button) {
-    starred.mark(button, d.id)
-    button.setAttribute('aria-label', 'Save ' + d.name)
-    $('saved').textContent = '★ Saved (' + starred.size + ')'
-  }
-  function card(d, node) {
-    node.dataset.set = d.collection
-    node.dataset.key = d.id
-    node.querySelector('img').src = 'previews/' + d.id + '.webp'
-    for (const link of node.querySelectorAll('a')) link.href = '../' + d.path
-    node.querySelector('.actions a').setAttribute('aria-label', 'Open site › ' + d.name)
-    const star = node.querySelector('.star')
-    updateStar(d, star)
-    star.onclick = () => {
+  const card = Playroom.previewCard({
+    image: (d) => 'previews/' + d.id + '.webp',
+    url: (d) => '../' + d.path,
+    starred,
+    show,
+    change(d, star) {
+      $('saved').textContent = '★ Saved (' + starred.size + ')'
+      if (!onlySaved) return Playroom.react(star, 'pop')
       const index = filtered.indexOf(d)
-      starred.toggle(d.id)
-      updateStar(d, star)
-      if (onlySaved) {
-        catalog.update()
-        const next = list.children[Math.min(index, filtered.length - 1)]
-        ;(next?.querySelector('.star') || $('empty').querySelector('button')).focus()
-      } else Playroom.react(star, 'pop')
-    }
-    for (const button of node.querySelectorAll('.preview')) {
-      button.setAttribute('aria-label', 'Preview ' + d.name)
-      button.onclick = () => show(d)
-    }
-  }
+      catalog.update()
+      const next = list.children[Math.min(index, filtered.length - 1)]
+      ;(next?.querySelector('.star') || $('empty').querySelector('button')).focus()
+    },
+  })
   const setMode = Playroom.picker($('modes'), Number(onlySaved), (i) => {
     onlySaved = !!i
     catalog.update()

@@ -4,7 +4,7 @@ Open these HTML files in a browser after cloning or extracting the repository. T
 
 | Guide | Where to start |
 | --- | --- |
-| [Layout Lab 2.0](layout-lab/index.html) | Layer paths and artwork, pin signs, compare the phone layout and export a working page. The original v0.7 experiment is preserved. [Read the findings](layout-lab/findings.md) or [inspect the measurements](layout-lab/results.json). |
+| [Layout Lab 3.0](layout-lab/index.html) | Draw or import paths, add actions, compare named layouts, run size sweeps and export a working offline ZIP. The original v0.7 experiment is preserved. [Read the findings](layout-lab/findings.md) or [inspect the measurements](layout-lab/results.json). |
 | [Kids’ Web Atlas](kids-web-atlas/index.html) | Explore 50 kids’ sites from 1999–2007. Choose a study, filter by design pattern or open the Top eight. Use **Screenshot** for the historical image. The drawings on the cards illustrate patterns. |
 | [The CD-ROM Shelf](cd-rom-shelf/index.html) | Explore 24 games and creative tools. Use the labels on the illustrated room or the buttons below it. **All 24** reveals the entire collection. |
 

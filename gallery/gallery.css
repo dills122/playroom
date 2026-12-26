@@ -94,15 +94,10 @@ footer a {
 #order {
   color: var(--pr-secondary);
   font-weight: 800;
-  --pr-input-pad: .32rem .65rem;
+  --pr-input-pad: 0.32rem 0.65rem;
 }
 #total::before {
   content: '· ';
-}
-.shot {
-  border-radius: 1rem 1rem 0 0;
-  background: var(--pr-cream);
-  border-bottom: 2px solid var(--pr-border);
 }
 .entry[data-set='Adventure'] .shot {
   background: #c4efda;
@@ -116,31 +111,6 @@ footer a {
 }
 .entry[data-key='maplewood'] .shot {
   background: #ffe8b0;
-}
-.shot .preview {
-  display: block;
-  width: 100%;
-  border-radius: 0.55rem;
-}
-.shot img {
-  width: 100%;
-  aspect-ratio: 1.5;
-  object-fit: cover;
-  border-radius: inherit;
-  outline: 1px solid #1d234455;
-}
-.copy h3 a:hover {
-  text-decoration: underline;
-}
-.actions .pr-button {
-  flex: 1;
-  font-size: 1.07rem;
-  padding-inline: 0.4rem;
-  min-height: 2.6rem;
-}
-.actions .under {
-  font-size: 0.95rem;
-  padding: 0.4rem 0.1rem;
 }
 footer {
   border-top: 2px solid var(--pr-border);

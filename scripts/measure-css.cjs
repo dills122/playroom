@@ -14,7 +14,9 @@ const baseline =
     ? 'ccf08b2ebd3dbc8004f143f432e73e34d3f25178'
     : process.argv.includes('--v07')
     ? '05b83a2ac7ae4d2419bf8e4e1d7f63b84283e74c'
-    : '75bf459d4f52707f0ca1dd7e664dd79dda5b66d6')
+    : process.argv.includes('--v08')
+    ? '75bf459d4f52707f0ca1dd7e664dd79dda5b66d6'
+    : '334398f920b16332e5b70a46d6b7e940b848fe79')
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -44,6 +46,16 @@ const files = process.argv.includes('--original-three')
       'web/fizz',
       'examples/tidepool',
       'examples/space',
+      'gallery',
+    ].map((folder) => folder + '/index.html')
+  : !process.argv.includes('--v07') && !process.argv.includes('--v08')
+  ? [
+      'capsule/stars',
+      'capsule/rail',
+      'capsule/blink',
+      'capsule/show',
+      'capsule/stick',
+      'capsule/orbit',
       'gallery',
     ].map((folder) => folder + '/index.html')
   : !process.argv.includes('--v07')

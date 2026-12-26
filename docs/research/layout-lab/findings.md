@@ -1,6 +1,6 @@
 # Where the links should go
 
-> These observations and recorded measurements describe the original v0.7 studio and the first Lab prototype. [Layout Lab 2.0](index.html) now uses the v0.8 geometry module. [Explore the v0.8 rebuilds](../../v0.8/index.html) or the [Time capsule](../../../capsule/README.md) to see how the findings were applied.
+> These observations and recorded measurements describe the original v0.7 studio and the first Lab prototype. [Layout Lab 3.0](index.html) now uses the v0.8 geometry module. [Explore the v0.8 rebuilds](../../v0.8/index.html) or the [Time capsule](../../../capsule/README.md) to see how the findings were applied.
 
 [Open the layout lab](index.html) · [Try the published design locally](../../../designer/index.html) · [Inspect the data](results.json)
 

@@ -1,6 +1,6 @@
 # Time capsule
 
-[Browse all twelve](../gallery/index.html#?collection=Time+capsule) · [Try Layout Lab 2.0](../docs/research/layout-lab/index.html) · [Explore the historical atlas](../docs/research/kids-web-atlas/index.html)
+[Browse all twelve](../gallery/index.html#?collection=Time+capsule) · [Try Layout Lab 3.0](../docs/research/layout-lab/index.html) · [Explore the historical atlas](../docs/research/kids-web-atlas/index.html)
 
 These original sites imagine what a child might have bookmarked between 1999 and 2006. The years indicate design inspiration. Follow **Next** to tour the collection offline. Each page has its own activity and a call to `Playroom.direction` near the end of the file. [club.css](club.css) holds shared styles.
 
@@ -11,7 +11,7 @@ These original sites imagine what a child might have bookmarked between 1999 and
 | 2001 | [Scoops by Dot](scoops/index.html) | Wings · `wings` | Build a sundae and print a recipe for a friend. |
 | 2002 | [Camp Firefly](stars/index.html) | Star chart · `free` | Connect stars by number to finish a constellation. |
 | 2005 | [Blink-O-Matic](blink/index.html) | Twin banks · `clusters` | Repeat a growing light sequence on a silent memory machine. |
-| 1999 | [Whistle Stop](rail/index.html) | Winding rail · `trail` | Ride the mountain railway and punch a souvenir ticket. |
+| 1999 | [Whistle Stop](rail/index.html) | Winding rail · `drawn` | Ride the mountain railway and punch a souvenir ticket. |
 | 2003 | [Peachy Post](stick/index.html) | Scatter · `free` | Decorate a picture postcard with repositionable stamps. |
 | 2000 | [Dino Dig Club](dig/index.html) | Perspective · `perspective` | Brush away layers of rock to assemble a fossil. |
 | 2001 | [Pocket Picture Palace](show/index.html) | Stage arch · `arc` | Arrange three comic frames and play the story back. |

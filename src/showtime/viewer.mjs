@@ -9,7 +9,7 @@ export function viewer(dialog, { items, url, change }) {
     options = { signal: events.signal }
   function size(button) {
     widths.forEach((b) => b.setAttribute('aria-pressed', b === button))
-    preview.fit(Number(button.dataset.width))
+    preview.fit(Number(button.dataset.width), Number(button.dataset.height))
   }
   widths.forEach((b) => b.addEventListener('click', () => size(b), options))
   if (widths.length)
@@ -51,5 +51,41 @@ export function viewer(dialog, { items, url, change }) {
       preview.clear()
       preview.destroy()
     },
+  }
+}
+
+export function previewCard({
+  image,
+  url,
+  starred,
+  show,
+  change,
+  saveLabel = 'Save',
+  openLabel = 'Open site',
+  previewLabel = 'Preview',
+}) {
+  return (item, node) => {
+    node.dataset.key = item.id
+    if (item.collection) node.dataset.set = item.collection
+    node.querySelector('img').src = image(item)
+    for (const link of node.querySelectorAll('a')) {
+      link.href = url(item)
+      if (link.closest('[data-actions]'))
+        link.setAttribute('aria-label', openLabel + ' › ' + item.name)
+    }
+    const star = node.querySelector('.pr-favorite')
+    if (star && starred) {
+      starred.mark(star, item.id)
+      star.setAttribute('aria-label', saveLabel + ' ' + item.name)
+      star.onclick = () => {
+        starred.toggle(item.id)
+        starred.mark(star, item.id)
+        change?.(item, star)
+      }
+    }
+    for (const trigger of node.querySelectorAll('[data-preview]')) {
+      trigger.setAttribute('aria-label', previewLabel + ' ' + item.name)
+      trigger.onclick = () => show(item)
+    }
   }
 }

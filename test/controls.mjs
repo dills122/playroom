@@ -29,12 +29,35 @@ try {
   const sites = demos.filter(
     (d) =>
       d.collection === 'Time capsule' ||
-      ['starhopper', 'treetop', 'pixel', 'saturday', 'workshop', 'moonbeam'].includes(d.id)
+      [
+        'clockwork',
+        'switchboard',
+        'deepsea',
+        'starhopper',
+        'treetop',
+        'pixel',
+        'saturday',
+        'workshop',
+        'moonbeam',
+      ].includes(d.id)
   )
-  assert.equal(sites.length, 18)
+  assert.equal(sites.length, 21)
   for (const { path, id } of sites) {
     await open(path)
     for (const [width, height] of [
+      ...([
+        'clockwork',
+        'switchboard',
+        'deepsea',
+        'stars',
+        'rail',
+        'blink',
+        'show',
+        'stick',
+        'orbit',
+      ].includes(id)
+        ? [[844, 390]]
+        : []),
       [1366, 768],
       [1024, 768],
       [768, 940],
@@ -61,7 +84,9 @@ try {
         !status.mode ||
         (status.mode === 'on' && !status.ok) ||
         (status.mode !== 'on' &&
-          (width >= 1024 || (id !== 'pixel' && path.startsWith('capsule/') && width >= 375)))
+          (width >= 1024 ||
+            width === 844 ||
+            (id !== 'pixel' && path.startsWith('capsule/') && width >= 375)))
       )
         problems.push([id, width, status])
     }

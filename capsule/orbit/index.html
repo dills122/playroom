@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../club.css" />
+    <link rel="stylesheet" href="../../dist/activities.css" />
     <style>
       /* Hallmark · Spiral · P5 H4 E5 S5 R4 V5 */
       body {
@@ -18,13 +19,6 @@
       main {
         max-width: 53rem;
       }
-      header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-      }
       h1 {
         font-family: 'Playroom Pixelify' !important;
         transform: skew(-8deg);
@@ -32,80 +26,38 @@
         text-shadow: 4px 4px #aa1088;
       }
       #board {
+        --pr-orb-size: clamp(46px, 13vw, 66px);
+        --pr-orb: #ffbe21;
+        --pr-rim: #c6390b;
+        --pr-orb-ink: #23082d;
         background: repeating-conic-gradient(from 25deg, #30157e77 0 10deg, #008aea55 10deg 18deg);
         border-radius: 50%;
         margin: 1em auto;
         border: 4px double #58ddfd;
-      }
-      #board[data-arranged]:before {
-        position: absolute;
-        content: '';
-        inset: 2%;
-        background: repeating-radial-gradient(
-          ellipse,
-          transparent 0 29px,
-          #84f8ff7d 31px 32px,
-          transparent 33px 47px
-        );
-        border-radius: 50%;
-        pointer-events: none;
-        z-index: -1;
-        rotate: 0deg;
-      }
-      #board img {
-        border-radius: 50%;
-        width: 100%;
-        aspect-ratio: 1;
-        object-fit: cover;
-        box-shadow: 0 0 22px #34deea;
-      }
-      #board .pr-anchor {
-        width: 66px;
-        flex: none;
-        height: 66px;
-        padding: 0;
-        border-radius: 50%;
-        font: 700 2rem 'Playroom Pixelify';
-        background: radial-gradient(ellipse at 41% 16%, #fff9f2, #ffbe21 62%, #c6390b);
-        color: #23082d;
-        box-shadow: 0 4px #4c123d;
-      }
-      #board .pr-anchor[aria-pressed='true'] {
-        background: #79ff96;
-        outline: 4px dashed white;
-      }
-      #board .pr-anchor:disabled {
-        opacity: 0.25;
       }
       #msg {
         background: #091538;
         color: #aaf458;
         border: 3px dotted #7ae0e4;
       }
-      #board:not([data-arranged]) {
-        border-radius: 1rem;
-      }
-      #board:not([data-arranged]) img {
-        max-width: 8rem;
-      }
     </style>
   </head>
   <body data-playroom="electric">
-    <main>
-      <header>
+    <main class="pr-adaptive" style="--pr-side-rows: 2">
+      <header class="pr-toolbox" style="justify-content: space-between">
         <h1>Number Vortex</h1>
         <button id="new" class="pr-button">Refuel</button>
       </header>
-      <section id="board" class="pr-composition" aria-label="Number Vortex">
+      <section id="board" data-rings class="pr-composition" aria-label="Number Vortex">
         <div class="pr-center"><img src="../../web/art/game0.webp" alt="A space visitor" /></div>
-        <button class="pr-anchor pr-button" data-key="k0">4</button>
-        <button class="pr-anchor pr-button" data-key="k1">1</button>
-        <button class="pr-anchor pr-button" data-key="k2">7</button>
-        <button class="pr-anchor pr-button" data-key="k3">6</button>
-        <button class="pr-anchor pr-button" data-key="k4">5</button>
-        <button class="pr-anchor pr-button" data-key="k5">2</button>
-        <button class="pr-anchor pr-button" data-key="k6">8</button>
-        <button class="pr-anchor pr-button" data-key="k7">3</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k0">4</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k1">1</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k2">7</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k3">6</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k4">5</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k5">2</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k6">8</button>
+        <button class="pr-anchor pr-button pr-orb" data-key="k7">3</button>
       </section>
       <p role="status" id="msg">Pick two numbers that add up to 9.</p>
     </main>
@@ -115,13 +67,13 @@
       ><a href="../skate/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
-        threshold: 520,
+      Playroom.direction($('board'), {
+        partial: true,
         budget: 22,
         wide: {
           kind: 'spiral',
@@ -144,37 +96,24 @@
           boundary: 'oval',
         },
       })
-      let first = null,
-        pairs = 0
-      pads.forEach(
-        (b) =>
-          (b.onclick = () => {
-            if (!first) {
-              first = b
-              b.setAttribute('aria-pressed', 'true')
-              tell(b.textContent + ' + ? = 9')
-              return
-            }
-            const sum = +first.textContent + +b.textContent
-            if (sum === 9) {
-              pairs++
-              first.disabled = b.disabled = true
-              tell(pairs === 4 ? 'Tank full! You made four pairs.' : 'Nine! Find another pair.')
-            } else tell(first === b ? 'Pick two different numbers.' : sum + ' is not 9. Try again.')
-            first.setAttribute('aria-pressed', 'false')
-            first = null
-          })
-      )
-      $('new').onclick = () => {
-        first = null
-        pairs = 0
-        pads.forEach((b) => {
-          b.disabled = false
-          b.removeAttribute('aria-pressed')
-        })
-        tell('Make four pairs of 9.')
-      }
-      Playroom.fitScreen(document.body)
+      Playroom.match($('board'), {
+        reset: $('new'),
+        test: (a, b) => +a.textContent + +b.textContent === 9,
+        select: (b) => tell(b.textContent + ' + ? = 9'),
+        change(a, b, ok, n) {
+          tell(
+            ok
+              ? n === 4
+                ? 'Tank full! You made four pairs.'
+                : 'Nine! Find another pair.'
+              : a === b
+              ? 'Pick two different numbers.'
+              : +a.textContent + +b.textContent + ' is not 9. Try again.'
+          )
+        },
+      })
+      $('new').onclick = () => tell('Make four pairs of 9.')
+      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

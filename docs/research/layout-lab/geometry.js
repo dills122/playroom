@@ -123,7 +123,32 @@ var api = (() => {
     });
     const rx = w * s.rx / 100, ry = h * s.ry / 100;
     let d = "", handles = [];
-    if (s.kind === "trail") {
+    const angles = [];
+    if (s.kind === "drawn" && s.nodes?.length >= 2) {
+      handles = s.nodes.map(pt);
+      d = "M" + xy(handles[0]);
+      let i = 1;
+      for (; i < handles.length; i++) {
+        if (s.pen && i + 2 < handles.length) {
+          d += " C" + handles.slice(i, i + 3).map(xy).join(" ");
+          i += 2;
+        } else d += " L" + xy(handles[i]);
+      }
+      if (s.closed) d += " Z";
+      path.setAttribute("d", d);
+      const length = path.getTotalLength();
+      for (let j = 0; j < n; j++) {
+        let t = n === 1 ? 0.5 : j / (s.closed ? n : n - 1);
+        t = (s.reverse ? 1 - t : t) + (s.offset || 0) / 100;
+        t = s.closed ? (t % 1 + 1) % 1 : clamp(t, 0, 1);
+        const at = length * t;
+        points.push(path.getPointAtLength(at));
+        if (s.tangent) {
+          const a = path.getPointAtLength(Math.max(0, at - 1)), b = path.getPointAtLength(Math.min(length, at + 1));
+          angles[j] = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + (s.reverse ? 180 : 0);
+        }
+      }
+    } else if (s.kind === "trail") {
       handles = s.curve.map(pt);
       d = "M" + xy(handles[0]) + " C" + handles.slice(1).map(xy).join(" ");
       path.setAttribute("d", d);
@@ -174,6 +199,7 @@ var api = (() => {
     path.setAttribute("d", d);
     return {
       points,
+      angles,
       handles,
       positions: points.map((p, i) => {
         const link = s.links[i];
@@ -185,7 +211,7 @@ var api = (() => {
     return width < threshold + (wasSmall ? 24 : 0);
   }
   function plot(s, w, h, path) {
-    const points = [], positions = [], lines = [];
+    const points = [], positions = [], angles = [], lines = [];
     let handles = [];
     const groups = s.groups || [];
     for (let id = 0; id <= groups.length; id++) {
@@ -201,10 +227,11 @@ var api = (() => {
       ix.forEach((i, j) => {
         points[i] = piece.points[j];
         positions[i] = piece.positions[j];
+        angles[i] = piece.angles[j] || 0;
       });
     }
     path.setAttribute("d", lines.join(" "));
-    return { points, positions, handles };
+    return { points, positions, handles, angles };
   }
   function obstacles(zones = [], w, h) {
     return zones.map(({ x, y, width, height, oval }, i) => ({

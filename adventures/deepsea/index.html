@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Professor Periwinkle’s Deep Sea Explorer · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/world.css" />
+    <link rel="stylesheet" href="../../dist/motion.css" />
+    <style>
+      /* Hallmark · Professor Periwinkle’s Deep Sea Explorer · P5 H5 E5 S5 R4 V5 */
+      footer {
+        font-size: 0.91rem;
+      }
+      footer button {
+        cursor: pointer;
+        text-decoration: underline;
+      }
+      footer button[aria-pressed='true']:not([data-fit-toggle]) {
+        color: #ffdc60;
+      }
+      body {
+        background: repeating-linear-gradient(96deg, #152a47 0 5px, #0e223b 6px 10px);
+        color: #eafcff;
+      }
+      main {
+        background: linear-gradient(#547698, #14273c 32%, #203955 79%, #7690a1);
+        border: 10px ridge #78a5ad;
+        border-radius: 6rem 6rem 2rem 2rem;
+        padding: 1rem;
+        box-shadow: inset 0 0 14px #091823, 0 6px #080b23;
+        --pr-world-gap: 0.4rem;
+      }
+      h1 {
+        --pr-letter: #91ffed;
+        --pr-slant: 0deg;
+        --pr-ink: #0a1435;
+        font-size: clamp(1.85rem, 4.5vw, 3.7rem) !important;
+      }
+      h1 small {
+        color: #ffdd77;
+      }
+      #stage {
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          #170e2f 59%,
+          #ffb929 60%,
+          #ffd26e 61%,
+          #e69c27 64%,
+          #7e320f 68%,
+          #ffd95c 69%,
+          #241325 70%
+        );
+        box-shadow: 0 8px 0 #05152b, 0 12px 20px #010721;
+      }
+      #stage svg {
+        border-radius: 50%;
+        background: linear-gradient(#79ffed, #0489b9 53%, #10347d);
+      }
+      #stage[data-depth='1'] svg {
+        background: linear-gradient(#185db8, #191d6a 72%, #080e33);
+      }
+      #stage[data-depth='2'] svg {
+        background: linear-gradient(#112558, #020626);
+      }
+      [data-fish] {
+        display: none;
+        transform-box: fill-box;
+      }
+      #stage[data-depth='0'] [data-fish='0'] {
+        display: block;
+      }
+      #stage[data-depth='1'] [data-fish='1'] {
+        display: block;
+      }
+      #stage[data-depth='2'] [data-fish='2'] {
+        display: block;
+      }
+      #stage button.pr-orb {
+        --pr-orb-size: clamp(44px, 5vw, 56px);
+        --pr-orb: #ffba35;
+        --pr-rim: #b26717;
+        font-size: 1.38rem;
+        box-shadow: 0 4px #42223b;
+      }
+      #depth {
+        display: block;
+        font-size: clamp(1.4rem, 3.2vw, 2.1rem);
+        color: #afffaf;
+        white-space: nowrap;
+      }
+      aside {
+        font: 700 1.3rem var(--pr-display);
+      }
+      aside > span {
+        display: block;
+        height: 10rem;
+        max-width: 2.1rem;
+        border: 4px inset #93aece;
+        background: repeating-linear-gradient(to bottom, #bdefe2 0 2px, transparent 2px 12px),
+          linear-gradient(#60e4d5, #03305f);
+        margin: 0.6rem auto;
+        position: relative;
+      }
+      #needle {
+        position: absolute;
+        background: #ff6927;
+        border: 2px solid #ffbe44;
+        height: 0.7rem;
+        left: -0.55rem;
+        right: -0.55rem;
+        top: var(--depth, 0%);
+        box-shadow: 0 2px #482a28;
+      }
+      #log {
+        padding: 0.65rem;
+        border: 4px double #e78026;
+        background: #fff2b7;
+        color: #112347;
+        rotate: 3deg;
+        border-radius: 0.35rem;
+        font-size: 1.15rem;
+      }
+      #log p {
+        margin: 0.7rem 0;
+      }
+      #read {
+        color: #b0ffcf;
+        font-family: monospace;
+        background: #091c32;
+        border: 4px inset #5089a8;
+        padding: 0.6em;
+        border-radius: 0.5rem;
+        min-height: 4em;
+        margin-top: 0.5em;
+        font-size: clamp(0.96rem, 2vw, 1.15rem);
+      }
+      @media (max-width: 42rem) {
+        main {
+          padding: 0.55rem;
+          border-width: 6px;
+          border-radius: 2rem;
+        }
+        aside > span {
+          display: none;
+        }
+        #depth {
+          display: inline;
+          margin-left: 0.5em;
+        }
+        #log {
+          rotate: none;
+          font-size: 1rem;
+          padding: 0.3em;
+        }
+        #log h2,
+        #log p {
+          display: inline;
+          font-size: 1rem;
+        }
+        #log p {
+          margin: 0 0.5em;
+        }
+        #stage {
+          max-width: 22rem;
+          margin: auto;
+        }
+      }
+
+      @media (min-width: 40rem) and (max-height: 32rem) {
+        main.pr-world[data-arrangement] {
+          grid-template-columns: 1fr min(40%, 19rem) 1fr;
+          grid-template-areas: 'masthead stage dock' 'rail stage dock' 'readout readout readout';
+          padding: 0.65rem 1rem;
+          border-radius: 2rem;
+        }
+        #stage {
+          justify-self: center;
+        }
+        h1 {
+          font-size: 1.8rem !important;
+        }
+        aside > span {
+          height: 4rem;
+        }
+        #read {
+          min-height: 3.5em;
+          margin-top: 0.2rem;
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="shelf">
+    <main class="pr-world" data-arrangement="cockpit">
+      <h1 class="pr-marquee" data-region="masthead">
+        <small>Professor Periwinkle’s</small>Deep Sea Explorer
+      </h1>
+      <aside data-region="rail">
+        DEPTH<span><i id="needle"></i></span><b id="depth" class="pr-counter" data-look="led">15 m</b>
+      </aside>
+      <section
+        data-region="stage"
+        id="stage"
+        class="pr-composition"
+        aria-label="Choose dive level 1, 2 or 3"
+      >
+        <div class="pr-center">
+          <svg aria-hidden="true" viewBox="0 0 460 460">
+            <defs>
+              <linearGradient id="scale" x2=".15" y2="1">
+                <stop stop-color="#ffe769" />
+                <stop offset="1" stop-color="#ff5a1e" />
+              </linearGradient>
+            </defs>
+            <path d="M86 0L50 379L150 0L214 0L134 410L297 0" fill="#deffff" opacity=".14" />
+            <g fill="none" stroke="#d0ffff" stroke-width="3" opacity=".75" data-motion="float">
+              <circle cx="40" cy="45" r="4" />
+              <circle cx="113" cy="166" r="11" />
+              <circle cx="186" cy="287" r="5" />
+              <circle cx="259" cy="46" r="12" />
+              <circle cx="332" cy="167" r="6" />
+              <circle cx="405" cy="288" r="13" />
+              <circle cx="98" cy="47" r="7" />
+              <circle cx="171" cy="168" r="14" />
+              <circle cx="244" cy="289" r="8" />
+              <circle cx="317" cy="48" r="15" />
+              <circle cx="390" cy="169" r="9" />
+              <circle cx="83" cy="290" r="16" />
+              <circle cx="156" cy="49" r="10" />
+              <circle cx="229" cy="170" r="4" />
+              <circle cx="302" cy="291" r="11" />
+              <circle cx="375" cy="50" r="5" />
+            </g>
+            <g fill="none" stroke-linecap="round">
+              <path d="M0 480 q-32 -62 -3 -104 t0 -24" stroke="#092d61" stroke-width="10" />
+              <path d="M22 480 q-32 -62 -3 -104 t0 -73" stroke="#18848a" stroke-width="11" />
+              <path d="M44 480 q-32 -62 -3 -104 t0 -50" stroke="#48ce8a" stroke-width="12" />
+              <path d="M66 480 q-32 -62 -3 -104 t0 -27" stroke="#092d61" stroke-width="13" />
+              <path d="M88 480 q-32 -62 -3 -104 t0 -76" stroke="#092d61" stroke-width="14" />
+              <path d="M110 480 q-32 -62 -3 -104 t0 -53" stroke="#18848a" stroke-width="15" />
+              <path d="M132 480 q-32 -62 -3 -104 t0 -30" stroke="#48ce8a" stroke-width="16" />
+              <path d="M154 480 q-32 -62 -3 -104 t0 -79" stroke="#092d61" stroke-width="17" />
+              <path d="M176 480 q-32 -62 -3 -104 t0 -56" stroke="#092d61" stroke-width="10" />
+              <path d="M198 480 q-32 -62 -3 -104 t0 -33" stroke="#18848a" stroke-width="11" />
+              <path d="M220 480 q-32 -62 -3 -104 t0 -82" stroke="#48ce8a" stroke-width="12" />
+              <path d="M242 480 q-32 -62 -3 -104 t0 -59" stroke="#092d61" stroke-width="13" />
+              <path d="M264 480 q-32 -62 -3 -104 t0 -36" stroke="#092d61" stroke-width="14" />
+              <path d="M286 480 q-32 -62 -3 -104 t0 -85" stroke="#18848a" stroke-width="15" />
+              <path d="M308 480 q-32 -62 -3 -104 t0 -62" stroke="#48ce8a" stroke-width="16" />
+              <path d="M330 480 q-32 -62 -3 -104 t0 -39" stroke="#092d61" stroke-width="17" />
+              <path d="M352 480 q-32 -62 -3 -104 t0 -88" stroke="#092d61" stroke-width="10" />
+              <path d="M374 480 q-32 -62 -3 -104 t0 -65" stroke="#18848a" stroke-width="11" />
+              <path d="M396 480 q-32 -62 -3 -104 t0 -42" stroke="#48ce8a" stroke-width="12" />
+              <path d="M418 480 q-32 -62 -3 -104 t0 -91" stroke="#092d61" stroke-width="13" />
+              <path d="M440 480 q-32 -62 -3 -104 t0 -68" stroke="#092d61" stroke-width="14" />
+              <path d="M462 480 q-32 -62 -3 -104 t0 -45" stroke="#18848a" stroke-width="15" />
+            </g>
+            <g stroke="#192051" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+              <g data-motion="drift" data-fish="0">
+                <path
+                  fill="url(#scale)"
+                  d="M153 182Q193 60 296 148L252 190M145 228Q29 109 66 213Q85 236 62 270Q47 359 145 253"
+                />
+                <path
+                  fill="url(#scale)"
+                  d="M123 229Q194 82 337 171Q394 231 356 270Q249 347 123 229Z"
+                />
+                <path
+                  d="M171 185Q135 235 195 276M232 154Q166 213 246 297M302 158Q249 211 303 287"
+                  stroke="#fffed2"
+                  stroke-width="21"
+                  fill="none"
+                />
+                <circle cx="323" cy="209" r="28" fill="white" />
+                <circle cx="332" cy="212" r="12" />
+                <path d="M322 252Q350 277 370 237" fill="none" />
+                <path d="M235 232Q129 226 187 261Q207 271 235 232" fill="#fd952c" />
+              </g>
+              <g data-motion="float" data-fish="1">
+                <path
+                  d="M142 180 q-28 41 1 80 t-4 51"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  d="M176 180 q-28 41 1 80 t-4 65"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  d="M210 180 q-28 41 1 80 t-4 79"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  d="M244 180 q-28 41 1 80 t-4 51"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  d="M278 180 q-28 41 1 80 t-4 65"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  d="M312 180 q-28 41 1 80 t-4 79"
+                  fill="none"
+                  stroke="#ffabd7"
+                  stroke-width="14"
+                />
+                <path
+                  fill="#af73f1"
+                  d="M105 213C110 29 344 47 355 213Q320 265 287 218Q250 259 217 218Q165 262 158 218Q132 259 105 213Z"
+                />
+                <path d="M158 160Q173 119 218 114" stroke="#ffcaff" stroke-width="17" fill="none" />
+                <circle cx="212" cy="178" r="6" />
+                <circle cx="272" cy="178" r="6" />
+              </g>
+              <g data-motion="bob" data-fish="2">
+                <path d="M225 192Q275 15 365 134" stroke="#7fcebf" stroke-width="11" fill="none" />
+                <circle
+                  cx="365"
+                  cy="134"
+                  r="24"
+                  fill="#ffff6f"
+                  stroke="#80ffd3"
+                  data-motion="pulse"
+                />
+                <path
+                  fill="#524189"
+                  stroke="#8180db"
+                  d="M146 223L60 174L79 250L66 311L148 265C215 399 367 310 353 265L275 242L345 208C318 104 191 114 146 223Z"
+                />
+                <path
+                  fill="white"
+                  stroke-width="3"
+                  d="M302 228L325 246L330 216ZM298 247L319 229L324 257Z"
+                />
+                <circle cx="266" cy="189" r="30" fill="#96ffda" />
+                <circle cx="275" cy="193" r="18" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <button class="pr-anchor pr-orb pr-button" aria-label="Level 1">1</button
+        ><button class="pr-anchor pr-orb pr-button" aria-label="Level 2">2</button
+        ><button class="pr-anchor pr-orb pr-button" aria-label="Level 3">3</button>
+      </section>
+      <div id="log" data-region="dock">
+        <h2>Captain’s log</h2>
+        <p id="count">0 of 3 found</p>
+        <button class="pr-button" id="record">Log fish</button>
+      </div>
+      <p id="read" data-region="readout" role="status"></p>
+    </main>
+    <footer>
+      <a href="../../gallery/index.html#deepsea?collection=Adventure">« Gallery · 2003</a
+      ><button id="pause">Pause motion</button><button data-fit-toggle hidden>Fit screen</button>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/world.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        board = $('stage')
+      const layout = {
+        kind: 'drawn',
+        nodes: [
+          [20, 80],
+          [50, 87],
+          [80, 80],
+        ],
+        ratio: 100,
+        artSize: 84,
+        protect: 0,
+      }
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 3, budget: 8 })
+      const data = [
+        ['15 m', 'Reef fish', 'Its stripes make it harder to spot among coral.'],
+        ['400 m', 'Jellyfish', 'A jellyfish pulses its bell to swim.'],
+        ['1,200 m', 'Anglerfish', 'A glowing lure attracts prey in the dark.'],
+      ]
+      const seen = new Set(),
+        pads = [...board.querySelectorAll('button')]
+      let level = 0
+      function dive(i) {
+        level = i
+        board.dataset.depth = i
+        const [depth, name, fact] = data[i]
+        $('depth').textContent = depth
+        $('needle').style.setProperty('--depth', i * 46 + '%')
+        pads.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
+        $('record').disabled = seen.has(i)
+        $('record').textContent = seen.has(i) ? 'Logged ✓' : 'Log find'
+        $('count').textContent = seen.size + ' of 3 found'
+        Playroom.announce(
+          $('read'),
+          (seen.size === 3
+            ? 'Mission complete! '
+            : seen.has(i)
+            ? 'Choose another level. '
+            : 'Press 1, 2 or 3 to dive. ') +
+            name +
+            ' • ' +
+            fact
+        )
+      }
+      pads.forEach((b, i) => (b.onclick = () => dive(i)))
+      $('record').onclick = () => {
+        seen.add(level)
+        dive(level)
+        pads[(level + 1) % 3].focus()
+      }
+      dive(0)
+      Playroom.motion(document.querySelector('main'), $('pause'))
+      Playroom.fitScreen(document.body, { mode: 'adaptive', minTarget: 31 })
+    </script>
+  </body>
+</html>

@@ -5,6 +5,9 @@ export function fitScreen(
   {
     canvas = host.querySelector(':scope > main'),
     toggle = host.querySelector('[data-fit-toggle]'),
+    mode = 'contain',
+    minTarget = 0,
+    focus = '50% 50%',
     minScale = 0.65,
     maxScale = 1.4,
     enabled = true,
@@ -41,7 +44,7 @@ export function fitScreen(
     // Allow a rotated canvas without measuring a previously scaled rectangle.
     const transform = getComputedStyle(canvas).transform
     const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform)
-    const scale = Math.max(
+    let scale = Math.max(
       0,
       Math.min(
         maxScale,
@@ -49,8 +52,20 @@ export function fitScreen(
         height / (Math.abs(matrix.b) * w + Math.abs(matrix.d) * h)
       )
     )
-    if (scale >= minScale) forceFit = false
-    const fits = scale > 0 && (forceFit || scale >= minScale)
+    if (mode === 'cover') scale = Math.max(width / w, height / h)
+    if (mode === 'pixel' && scale >= 1)
+      scale = Math.max(1, Math.floor(Math.min(width / w, height / h, maxScale)))
+    const targets = minTarget
+      ? [...canvas.querySelectorAll('button,a[href],input,select,[data-target]')].filter(
+          (el) => el.offsetWidth
+        )
+      : []
+    const floor = Math.max(
+      minScale,
+      ...targets.map((el) => minTarget / Math.min(el.offsetWidth, el.offsetHeight))
+    )
+    if (scale >= floor) forceFit = false
+    const fits = scale > 0 && (forceFit || mode === 'kiosk' || mode === 'cover' || scale >= floor)
     host.dataset.prFit = fits ? 'on' : 'flow'
     canvas.style.setProperty('--pr-screen-scale', fits ? scale : 1)
     publish(fits ? scale : 1, fits)
@@ -58,12 +73,14 @@ export function fitScreen(
   function clear() {
     watch.disconnect()
     host.removeAttribute('data-pr-fit')
+    host.removeAttribute('data-fit-mode')
+    canvas.style.removeProperty('--pr-fit-focus')
     canvas.removeAttribute('data-pr-canvas')
     canvas.style.removeProperty('--pr-screen-scale')
   }
   function set(value, force = false) {
     if (disposed) return
-    enabled = Boolean(value)
+    enabled = Boolean(value) && mode !== 'natural'
     forceFit = enabled && force
     if (!enabled) {
       clear()
@@ -72,6 +89,8 @@ export function fitScreen(
     }
     host.dataset.prFit = 'on'
     canvas.dataset.prCanvas = ''
+    host.dataset.fitMode = mode
+    canvas.style.setProperty('--pr-fit-focus', focus)
     for (const el of [host, canvas, footer]) if (el) watch.observe(el, { box: 'border-box' })
     refresh()
   }
