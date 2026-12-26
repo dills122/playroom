@@ -1,0 +1,26 @@
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./components.css";
+
+/* Inline keeps the variable lookup on the element using the utility. */
+@theme inline {
+  --color-pr-canvas: var(--pr-canvas);
+  --color-pr-paper: var(--pr-paper);
+  --color-pr-cream: var(--pr-cream);
+  --color-pr-edge: var(--pr-edge);
+  --color-pr-ink: var(--pr-ink);
+  --color-pr-muted: var(--pr-muted);
+  --color-pr-navy: var(--pr-navy);
+  --color-pr-blue: var(--pr-blue);
+  --color-pr-gold: var(--pr-gold);
+  --color-pr-brown: var(--pr-brown);
+  --color-pr-sky: var(--pr-sky);
+  --color-pr-mint: var(--pr-mint);
+  --color-pr-rose: var(--pr-rose);
+  --color-pr-focus: var(--pr-focus);
+  --font-pr-display: var(--pr-display);
+  --font-pr-body: var(--pr-body);
+  --radius-pr: var(--pr-radius);
+  --radius-pr-button: var(--pr-button-radius);
+  --shadow-pr: 0 var(--pr-depth) var(--pr-edge);
+}

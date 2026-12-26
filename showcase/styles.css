@@ -1,0 +1,201 @@
+/* The demo uses Playroom for surfaces and Tailwind for all layout primitives. */
+.wrap {
+  width: min(1104px, 91%);
+  margin-inline: auto;
+}
+.skip {
+  position: absolute;
+  left: 1rem;
+  top: -8rem;
+  background: white;
+  color: #143358;
+  padding: 1rem;
+  z-index: 1;
+}
+.skip:focus {
+  top: 1rem;
+}
+nav {
+  border-bottom: 1px solid #ffffff52;
+  color: white;
+}
+nav a {
+  text-underline-offset: 5px;
+}
+nav a:focus-visible {
+  outline-color: white;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+nav .pr-label {
+  color: var(--pr-cream);
+}
+.mac {
+  width: 100%;
+  max-height: 310px;
+  justify-self: center;
+  margin: 6px 0 16px;
+}
+.lead {
+  color: #fff;
+  font-size: clamp(1.22rem, 2vw, 1.55rem);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 20px 0 8px;
+}
+.tag {
+  color: white;
+  max-width: 42ch;
+  font-size: 1.15rem;
+  line-height: 1.42;
+}
+main {
+  font-size: 1.09rem;
+}
+main .pr-heading {
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+}
+section {
+  scroll-margin-top: 1rem;
+}
+.workshop input {
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--pr-blue);
+  height: 22px;
+}
+.workshop output {
+  font-variant-numeric: tabular-nums;
+}
+.snippet,
+.copyName {
+  color: var(--pr-blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+#stars > svg {
+  max-width: 17%;
+  width: 4.5rem;
+  height: auto;
+  aspect-ratio: 1;
+}
+#stars .waiting {
+  filter: grayscale(1);
+  opacity: 0.25;
+}
+#patternsGrid .justify-between > h3 {
+  font: 700 1.35rem var(--pr-display);
+  color: var(--pr-navy);
+}
+.swatch {
+  border: 2px solid var(--pr-edge);
+  border-radius: var(--pr-radius);
+  background: var(--pr-paper);
+  padding: 10px;
+  min-width: 0;
+}
+.swatch input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 64px;
+  border-radius: calc(var(--pr-radius) / 2);
+  border: 1px solid #0003;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+}
+.swatch input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.swatch input::-webkit-color-swatch {
+  border: none;
+}
+.swatch input::-moz-color-swatch {
+  border: none;
+}
+.swatch code {
+  color: var(--pr-muted);
+  font-size: 0.83rem;
+}
+.sample {
+  background: var(--pr-navy);
+  color: #fffefa;
+  padding: 1rem;
+  border-radius: 12px;
+  font-size: 0.92rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+#notice:not(:empty) {
+  position: fixed;
+  inset: auto 0 1.5rem;
+  margin: auto;
+  width: fit-content;
+  background: var(--pr-navy);
+  color: white;
+  padding: 0.8rem 1.25rem;
+  border-radius: 99px;
+  font-weight: 700;
+  box-shadow: 0 4px 0 #0004;
+  pointer-events: none;
+}
+#manual {
+  margin: auto;
+  width: min(34rem, 92%);
+  border: 3px solid var(--pr-navy);
+  border-radius: 20px;
+  background: var(--pr-paper);
+  padding: 1.5rem;
+}
+#manual::backdrop {
+  background: #0d2033aa;
+}
+#manual textarea {
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  padding: 8px;
+  border: 2px solid var(--pr-navy);
+  font: 1rem monospace;
+}
+@media (max-width: 767px) {
+  .mac {
+    max-height: 190px;
+    margin: 0 0 14px;
+  }
+  .intro .py-7 {
+    padding-bottom: 4px;
+  }
+  nav > div {
+    gap: 8px 16px;
+    font-size: 15px;
+  }
+  .tag {
+    font-size: 1rem;
+  }
+  main {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 430px) {
+  .wrap {
+    width: 92%;
+  }
+  nav > div {
+    font-size: 14px;
+    gap: 6px 12px;
+  }
+  .intro .pr-display {
+    font-size: 3.5rem;
+  }
+  .workshop .pr-button {
+    font-size: 1rem;
+    padding-inline: 0.8rem;
+  }
+}

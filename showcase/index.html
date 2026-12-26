@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Playroom · Tailwind theme workshop</title>
+  <meta name="description" content="Explore three tactile themes, color tokens and reusable components inspired by illustrated CD-ROM games.">
+  <link rel="stylesheet" href="../dist/playroom.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="../theme.js" defer></script>
+  <script src="main.js" defer></script>
+</head>
+<body data-playroom="shelf">
+<a class="skip" href="#controls">Skip to theme controls</a>
+<svg class="absolute size-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="star" viewBox="0 0 64 64"><path d="M28 7Q32 0 36 7L43 20L57 23Q64 25 59 31L49 42L50 56Q50 63 44 60L32 54L19 60Q12 63 13 55L15 42L5 31Q0 25 8 23L21 20Z" stroke="var(--pr-brown)" stroke-width="3.7" stroke-linejoin="round" fill="var(--pr-gold)"/><path d="M9 28L23 25L30 12" stroke="#fff7b2" fill="none" stroke-linecap="round" stroke-width="4"/><path d="M20 52L32 46L46 53L46 57L32 51L18 57Z" fill="#a34e15" opacity=".4"/></symbol>
+</defs></svg>
+<header class="pr-banner">
+<div class="wrap">
+<nav aria-label="On this page" class="flex flex-wrap justify-between items-center gap-3 py-4">
+<span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
+<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#patterns">Components</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
+</nav>
+<div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
+<div class="py-7">
+<h1 class="pr-display">Playroom</h1>
+<p class="lead">A little theme kit for big, friendly interfaces.</p>
+<p class="tag">Painted colors, chunky type and buttons that feel like toys. Mix your own version and take the CSS with you.</p>
+</div>
+<svg class="mac" role="img" aria-label="A smiling desktop computer with a floppy disk and a corded mouse" viewBox="0 0 440 312" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="cream" x2=".25" y2="1"><stop stop-color="#fffdeb"/><stop offset=".68" stop-color="var(--pr-cream)"/><stop offset="1" stop-color="#de9c59"/></linearGradient>
+<linearGradient id="tube" x2=".1" y2="1"><stop stop-color="var(--pr-navy)"/><stop offset="1" stop-color="var(--pr-blue)"/></linearGradient>
+<path id="shine" d="M0 -16 Q2 -2 11 0 Q2 1 0 16 Q-2 1 -11 0Q-2 -2 0 -16" fill="#fffcd6"/>
+</defs>
+<ellipse cx="223" cy="279" rx="188" ry="20" fill="#051535" opacity=".38"/>
+<path d="M245 258C295 218 393 270 402 199S328 168 345 238" stroke="#221b33" stroke-width="9" fill="none"/>
+<path d="M245 258C295 218 393 270 402 199S328 168 345 238" stroke="#e3bd8f" stroke-width="3" fill="none"/>
+<use href="#shine" x="67" y="142"/><use href="#shine" x="373" y="91"/><use href="#shine" x="306" y="27"/>
+<use href="#star" width="57" height="57" transform="translate(40 35) rotate(-14 29 29)"/>
+<use href="#star" width="36" height="36" transform="translate(378 117) rotate(12 18 18)"/>
+<g stroke="#34213a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<g transform="rotate(-5 217 155)">
+<path d="M141 211V245Q145 256 164 256H277Q296 255 295 239V206Z" fill="#e69d5d"/>
+<rect x="129" y="39" width="199" height="188" rx="27" fill="#de9456"/>
+<path d="M301 74H322M301 86H322M301 98H322" stroke="#884327" stroke-width="4"/>
+<rect x="102" y="35" width="202" height="196" rx="26" fill="url(#cream)"/>
+<path d="M112 108V66Q110 44 138 44H270" stroke="#fff" fill="none" stroke-width="6"/>
+<rect x="119" y="55" width="167" height="121" rx="22" fill="#b1754d" stroke-width="4"/>
+<rect x="125" y="64" width="155" height="106" rx="20" fill="url(#tube)" stroke-width="4"/>
+<path d="M137 92Q135 76 153 76H172" stroke="#fff" opacity=".45" stroke-width="7" fill="none"/>
+<g stroke="none">
+<ellipse cx="175" cy="111" rx="7" ry="12" fill="#fffcec"/><ellipse cx="229" cy="111" rx="7" ry="12" fill="#fffcec"/>
+<ellipse cx="161" cy="132" rx="12" ry="6" fill="#ff9a93"/><ellipse cx="243" cy="132" rx="12" ry="6" fill="#ff9a93"/>
+</g>
+<path d="M187 130Q201 151 217 130" stroke="#fffcec" stroke-width="6" fill="none"/>
+<circle cx="134" cy="202" r="9" fill="#7fdb86" stroke-width="4"/><rect x="192" y="198" width="86" height="7" rx="3" fill="#6a3742" stroke-width="3"/>
+</g>
+<path d="M115 238L258 232L298 261V274L135 282L100 264V254Z" fill="#c77f4b"/>
+<path d="M116 231L261 228L298 260L135 268L94 253Z" fill="url(#cream)"/>
+<path d="M124 239L254 236M118 246L265 242M141 255L274 249" stroke="#9d6d4d" stroke-width="5" stroke-dasharray="9 6"/>
+<path d="M156 257L225 254" stroke="#fff7da" stroke-width="6"/>
+<g transform="rotate(12 353 259)">
+<rect x="327" y="231" width="55" height="50" rx="23" fill="#e9a966"/>
+<rect x="325" y="225" width="54" height="49" rx="22" fill="url(#cream)"/>
+<path d="M329 245H376M352 226V244" stroke-width="3"/>
+</g>
+<g transform="rotate(-13 77 239)">
+<path d="M34 191H104L116 204V276H34Z" fill="#fa7b60"/>
+<path d="M52 192H96V221H52Z" fill="#fff2b3" stroke-width="3"/><path d="M85 198V214" stroke-width="7"/>
+<path d="M49 275V239H100V275" fill="var(--pr-sky)" stroke-width="3"/><path d="M57 249H89M57 258H82" stroke-width="3"/>
+</g></g></svg>
+</div></div></header>
+<main class="wrap pb-12">
+<section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
+<div class="pr-panel workshop">
+<h2 class="pr-heading">Theme workshop</h2>
+<div class="flex flex-wrap gap-3 my-4" role="group" aria-label="Choose a preset">
+<button type="button" class="pr-button" data-preset="shelf" aria-pressed="true">Shelf</button>
+<button type="button" class="pr-button" data-preset="arcade" aria-pressed="false">Arcade</button>
+<button type="button" class="pr-button" data-preset="garden" aria-pressed="false">Garden</button>
+</div>
+<div class="grid gap-2">
+<label for="corners" class="flex items-center justify-between font-bold">Corner radius <output for="corners" id="cornerValue"></output></label>
+<input id="corners" type="range" min="0" max="32" step="1">
+<label for="lift" class="flex items-center justify-between font-bold">Button depth <output for="lift" id="liftValue"></output></label>
+<input id="lift" type="range" min="0" max="8" step="1">
+</div>
+<div class="flex flex-wrap gap-3 mt-5">
+<button type="button" class="pr-button" id="export">Copy theme CSS</button>
+<button type="button" class="pr-button" data-tone="paper" id="reset">Reset</button></div>
+</div>
+<div class="pr-card flex flex-col justify-between gap-3" id="demo">
+<div class="flex justify-between gap-3 items-center"><span class="pr-chip" data-tone="mint">Live preview</span><button type="button" class="snippet" data-copy="preview">Copy HTML</button></div>
+<div id="preview">
+<h2 class="pr-heading">Star collector</h2>
+<p class="mt-2">Fill the row to earn a sticker.</p>
+<div aria-hidden="true" class="flex items-center gap-2 my-5" id="stars"></div>
+<div class="flex flex-wrap gap-3">
+<button type="button" class="pr-button" id="more">Add a star</button>
+<button type="button" class="pr-button" data-tone="blue" id="restart">Start over</button>
+</div>
+<p class="mt-4 font-bold" role="status" id="count"></p>
+</div></div>
+</section>
+<section id="patterns">
+<h2 class="pr-heading">Component shelf</h2>
+<p class="my-2">Copy a pattern into any element with a Playroom theme. The layout classes are standard Tailwind.</p>
+<div class="grid gap-5 md:grid-cols-2 mt-5" id="patternsGrid"></div>
+</section>
+<section class="mt-10" id="tokens">
+<h2 class="pr-heading">Color tokens</h2>
+<p class="my-2">Select a color to change it. Use the name to copy its CSS variable. Check contrast after customizing.</p>
+<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4" id="swatches"></div>
+</section>
+<section class="mt-10 pr-panel" id="setup">
+<h2 class="pr-heading">Use Playroom</h2>
+<p class="mt-3">From a Tailwind 4 project, install the unpacked local package. Adjust the path if it lives elsewhere.</p>
+<pre class="sample">npm install ../playroom</pre>
+<p>Import the theme after Tailwind in your CSS entry point.</p>
+<pre class="sample">@import "tailwindcss";
+@import "playroom-theme";</pre>
+<p>Choose a theme on the page or scope it to a panel. The workshop’s CSS can be pasted after your imports.</p>
+<pre class="sample" id="themeCode"></pre>
+<p>For plain HTML, keep <code>dist/</code> beside <code>fonts/</code> and link <code>dist/playroom.css</code>. When using the bare Tailwind CLI, copy <code>fonts/</code> beside your build directory so the relative URLs resolve. The compiled stylesheet includes the utilities used here.</p>
+</section>
+</main>
+<div id="notice" role="status"></div>
+<dialog id="manual" aria-labelledby="copyTitle"><h2 class="pr-heading" id="copyTitle">Copy the code</h2><textarea aria-label="Code" readonly rows="8"></textarea><form method="dialog"><button class="pr-button">Close</button></form></dialog>
+</body></html>

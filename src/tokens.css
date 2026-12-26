@@ -1,0 +1,60 @@
+/* Every scope starts from the shelf. A nested shelf resets its parent's palette. */
+@layer theme {
+  :where([data-playroom]) {
+    --pr-canvas: #fffaea;
+    --pr-paper: #fffefa;
+    --pr-cream: #ffedbe;
+    --pr-edge: #d4b686;
+    --pr-ink: #26354c;
+    --pr-muted: #725442;
+    --pr-navy: #172f50;
+    --pr-blue: #185398;
+    --pr-gold: #ffe178;
+    --pr-brown: #512e1e;
+    --pr-sky: #d9f1ff;
+    --pr-mint: #c6f3d9;
+    --pr-rose: #ffd8dd;
+    --pr-focus: #ae3119;
+
+    --pr-radius: 18px;
+    --pr-button-radius: 999px;
+    --pr-stroke: 2px;
+    --pr-depth: 4px;
+    --pr-display: "Playroom Fredoka", ui-rounded, system-ui, sans-serif;
+    --pr-body: "Playroom Nunito", ui-rounded, system-ui, sans-serif;
+  }
+
+  :where([data-playroom="arcade"]) {
+    --pr-canvas: #fff4ed;
+    --pr-paper: #fffdf9;
+    --pr-cream: #ffdfcc;
+    --pr-edge: #d4a295;
+    --pr-ink: #382746;
+    --pr-muted: #775066;
+    --pr-navy: #321d55;
+    --pr-blue: #694393;
+    --pr-gold: #ffb392;
+    --pr-brown: #55233a;
+    --pr-sky: #e5dcff;
+    --pr-mint: #baf5ec;
+    --pr-rose: #ffcae6;
+    --pr-focus: #005d77;
+  }
+
+  :where([data-playroom="garden"]) {
+    --pr-canvas: #f3fae8;
+    --pr-paper: #fffef8;
+    --pr-cream: #ebf2bf;
+    --pr-edge: #abc487;
+    --pr-ink: #193a38;
+    --pr-muted: #4a6348;
+    --pr-navy: #103d3c;
+    --pr-blue: #04655f;
+    --pr-gold: #aaf1bb;
+    --pr-brown: #253d2c;
+    --pr-sky: #cdf1f2;
+    --pr-mint: #caf5cd;
+    --pr-rose: #ffdbcb;
+    --pr-focus: #972051;
+  }
+}

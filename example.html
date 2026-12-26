@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Story Spinner · Playroom</title>
+  <link rel="stylesheet" href="dist/playroom.css">
+</head>
+<body data-playroom="shelf">
+  <header class="pr-banner px-4 py-10 text-center">
+    <p class="pr-label mb-3">Playroom &nbsp; / &nbsp; Writing club</p>
+    <h1 class="pr-display">Story Spinner</h1>
+    <p class="mt-5 text-lg font-bold">Three clues for your next tall tale.</p>
+  </header>
+
+  <main class="mx-auto grid max-w-4xl gap-6 px-5 py-8">
+    <div class="pr-panel flex flex-wrap items-center justify-between gap-4">
+      <label class="flex flex-wrap items-center gap-3">
+        <span class="pr-label">Palette</span>
+        <select class="pr-input" id="palette">
+          <option value="shelf">Shelf</option>
+          <option value="arcade">Arcade</option>
+          <option value="garden">Garden</option>
+        </select>
+      </label>
+      <button type="button" class="pr-button" id="spin">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"
+             fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10A8 8 0 1 0 19 17 M20 4v6h-6"/>
+        </svg>
+        Spin a story
+      </button>
+    </div>
+
+    <section class="grid gap-5 sm:grid-cols-3" aria-live="polite" aria-atomic="true" aria-label="Story clues">
+      <article class="pr-card">
+        <span class="pr-chip" data-tone="rose">Who?</span>
+        <h2 class="pr-heading mt-3 text-2xl">A sleepy pirate</h2>
+      </article>
+      <article class="pr-card">
+        <span class="pr-chip" data-tone="sky">Where?</span>
+        <h2 class="pr-heading mt-3 text-2xl">A cloud bakery</h2>
+      </article>
+      <article class="pr-card">
+        <span class="pr-chip" data-tone="mint">What goes wrong?</span>
+        <h2 class="pr-heading mt-3 text-2xl">Gravity quits</h2>
+      </article>
+    </section>
+    <p class="text-center font-bold text-pr-muted">What happens next? Write the first sentence.</p>
+    <textarea class="pr-input w-full" rows="3" aria-label="Your opening line" placeholder="Once upon a time…"></textarea>
+  </main>
+
+  <script>
+    document.querySelector("#palette").addEventListener("change", event => {
+      document.body.dataset.playroom = event.target.value;
+    });
+    const clues = [
+      ["A sleepy pirate", "A dancing snail", "A tiny giant", "A nervous wizard"],
+      ["A cloud bakery", "A moon motel", "A secret beach", "A toy hospital"],
+      ["Gravity quits", "Time runs backward", "The floor sneezes", "The sun turns green"]
+    ];
+    document.querySelector("#spin").addEventListener("click", () => {
+      document.querySelectorAll("article h2").forEach((heading, i) => {
+        const next = clues[i].filter(text => text !== heading.textContent);
+        heading.textContent = next[Math.floor(Math.random() * next.length)];
+      });
+    });
+  </script>
+</body>
+</html>
