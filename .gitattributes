@@ -24,3 +24,5 @@ dist/guide.js linguist-generated=true
 dist/activity.js linguist-generated=true
 dist/composition.js linguist-generated=true
 dist/viewport.js linguist-generated=true
+docs/components/files.js linguist-generated=true
+docs/components/index-data.js linguist-generated=true

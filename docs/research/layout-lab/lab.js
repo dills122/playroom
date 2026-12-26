@@ -425,7 +425,10 @@
         const img = new Image()
         img.onload = queue
         img.onerror = () =>
-          message('Could not load that picture. Restore the scene art or choose another file.', true)
+          message(
+            'Could not load that picture. Restore the scene art or choose another file.',
+            true
+          )
         img.src = url
         asset = img
         art.replaceChildren(img)
@@ -465,6 +468,7 @@
     state.links.forEach((b, i) => {
       const name = b.name || 'Untitled'
       const el = links.children[i]
+      el.classList.toggle('pr-orb', !!state.orbSize)
       if (el.textContent !== name) el.textContent = name
       el.style.rotate = layout().links[i].tilt + 'deg'
       el.toggleAttribute('data-pinned', !!layout().links[i].pin && !visit)
@@ -490,12 +494,15 @@
     press($('wide'), !portrait)
     press($('phone'), portrait)
     board.dataset.playroom = state.palette
+    board.style.setProperty('--pr-orb-size', (state.orbSize || 48) + 'px')
+    art.hidden = !!state.orbSize && !state.image
     for (const b of $('tabs').children) {
       press(b, b.dataset.tab === tab)
       $(b.dataset.tab).hidden = visit || b.dataset.tab !== tab
     }
     $('tabs').hidden = visit
     $('visitor').hidden = !visit
+    $('scene').options[0].textContent = state.orbSize ? 'Orbit buttons' : 'Planet club'
     $('scene').value = state.scene
     for (const key of ['scene', 'reset', 'load', 'grid', 'guides']) $(key).disabled = visit
     $('chooser').hidden = visit
@@ -764,7 +771,10 @@
     }
     const change = (x, y, magnet) => {
       if (handle)
-        layout().curve[i] = [G.clamp((x / last.w) * 100, 0, 100), G.clamp((y / last.h) * 100, 0, 100)]
+        layout().curve[i] = [
+          G.clamp((x / last.w) * 100, 0, 100),
+          G.clamp((y / last.h) * 100, 0, 100),
+        ]
       else {
         if (magnet && state.snap) [x, y] = snap(x, y, i)
         position(i, G.clamp((x / last.w) * 100, 0, 100), G.clamp((y / last.h) * 100, 0, 100))
@@ -1038,6 +1048,7 @@
     const short = (v, n) => typeof v === 'string' && v.length <= n
     check(s && s.version === 1 && typeof s.scene === 'string' && Object.hasOwn(scenes, s.scene))
     check(Array.from($('palette').options).some((o) => o.value === s.palette))
+    check(s.orbSize === undefined || [48, 56, 64, 72].includes(s.orbSize))
     check(short(s.alt, 160) && short(s.image, 2670000) && typeof s.snap === 'boolean')
     check(Array.isArray(s.links) && s.links.length > 0 && s.links.length <= 12)
     check(
@@ -1511,8 +1522,22 @@
       .replaceAll('<', '&lt;')
       .replaceAll('>', '&gt;')
       .replaceAll('"', '&quot;')
+  // Copied into standalone exports as well as used in both comparison views.
+  function wireRoute(root, host, connection) {
+    return Playroom.route(root, {
+      connection,
+      reset: host.querySelector('[data-retry]'),
+      change(n, button) {
+        host.querySelector('[data-route-status]').textContent = button
+          ? 'Pick ' + button.textContent
+          : 'All connected!'
+      },
+    })
+  }
   function output(local) {
-    const base = local ? '../../../dist/' : 'https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/'
+    const base = local
+      ? '../../../dist/'
+      : 'https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/'
     const keys = state.links.map((b, i) => b.id || 'item' + i)
     function variant(l) {
       if (!l) return null
@@ -1563,6 +1588,7 @@
             '" alt="">'
         )
         .join('')
+    const numbered = state.orbSize && state.links.every((link) => !link.action && link.url === '#')
     const fitted = state.fitScreen === true
     const commands = Object.fromEntries(
       state.links.flatMap((b, i) =>
@@ -1575,6 +1601,9 @@
       ? '<output data-status role="status"></output><dialog aria-label="Message"><p data-content></p><form method="dialog"><button class="pr-button">Close</button></form></dialog>'
       : ''
     const extras =
+      (numbered
+        ? '<button class="pr-button" data-retry>Reset</button><output data-route-status></output>'
+        : '') +
       feedback +
       (state.effect
         ? '<button data-stop class="pr-button" aria-pressed="false">Pause motion</button>'
@@ -1585,12 +1614,25 @@
       variants
         .map(
           (_, i) =>
-            '.drawing-example[data-arranged][data-variant="' + i + '"]>.size' + i + '{display:block}'
+            '.drawing-example[data-arranged][data-variant="' +
+            i +
+            '"]>.size' +
+            i +
+            '{display:block}'
         )
         .join('')
 
     const css =
       rules +
+      (state.orbSize
+        ? '.drawing-example>.pr-anchor.pr-orb{width:' +
+          state.orbSize +
+          'px;height:' +
+          state.orbSize +
+          'px;padding:0;--pr-orb-size:' +
+          state.orbSize +
+          'px}.drawing-example{--pr-route:#ffb23d;--pr-track:#624269}'
+        : '') +
       '.drawing-page>footer{text-align:center;display:flex;gap:.6em;flex-wrap:wrap;justify-content:center;align-items:center}.drawing-page dialog{margin:auto;padding:1.25em;border-radius:1rem;max-width:90vw}.drawing-page dialog::backdrop{background:#191634aa}.drawing-page [data-stop][aria-pressed=true]{filter:grayscale(1)}' +
       (fitted
         ? LayoutScreen.css +
@@ -1601,7 +1643,9 @@
       '<nav id="artboard" class="pr-composition drawing-example" aria-label="Explore" data-playroom="' +
       state.palette +
       '"><div class="pr-center">' +
-      (state.effect
+      (state.orbSize && !state.image
+        ? ''
+        : state.effect
         ? picture.replace(/^<(img|svg)/, '<$1 data-motion="' + state.effect + '"')
         : picture) +
       '</div>' +
@@ -1610,6 +1654,14 @@
       variants.map((v, i) => decor(v.layout, 'size' + i)).join('') +
       state.links
         .map((b, i) => {
+          if (numbered)
+            return (
+              '<button class="pr-button pr-anchor pr-orb" data-key="' +
+              keys[i] +
+              '">' +
+              safe(b.name) +
+              '</button>'
+            )
           if (b.action)
             return (
               '<button class="pr-button pr-anchor" data-key="' +
@@ -1645,11 +1697,18 @@
       json +
       ');' +
       (state.material
-        ? 'Playroom.connect(stage,{material:' +
+        ? 'const line=Playroom.connect(stage,{material:' +
           JSON.stringify(state.material) +
           ',closed:' +
           JSON.stringify('layout') +
           '});'
+        : '') +
+      (numbered
+        ? '(' +
+          wireRoute.toString() +
+          ')(stage,document,' +
+          (state.material ? 'line' : 'null') +
+          ');'
         : '') +
       (interactive
         ? 'Playroom.actions(stage,' +
@@ -1730,8 +1789,11 @@
         })
       )
       if (state.effect) previewers.push(Playroom.motion(root, host.querySelector('[data-stop]')))
-      if (state.material)
-        previewers.push(Playroom.connect(root, { material: state.material, closed: 'layout' }))
+      const line = state.material
+        ? Playroom.connect(root, { material: state.material, closed: 'layout' })
+        : null
+      if (line) previewers.push(line)
+      if (host.querySelector('[data-retry]')) previewers.push(wireRoute(root, host, line))
       stress(root)
       host.style.width = widths[i] + 'px'
       host.style.setProperty('--pr-screen-height', height + 'px')
@@ -2053,7 +2115,8 @@
       })
       sync()
     }
-  const draftKey = 'playroom.layout-lab.autosave.3'
+  const draftKey =
+    'playroom.layout-lab.autosave.3' + (location.hash.startsWith('#orb?') ? '.orb' : '')
   let saveTask
   function saveSoon() {
     if (!prior.length && !future.length) return
@@ -2120,7 +2183,8 @@
     invalidate()
     const { markup, settings } = output(true)
     const holder = document.createElement('div')
-    holder.style.cssText = 'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;'
+    holder.style.cssText =
+      'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;'
     holder.inert = true
     holder.innerHTML =
       '<div class="drawing-page" data-playroom="' + state.palette + '">' + markup + '</div>'
@@ -2218,6 +2282,49 @@
   $('heights').onclick = () =>
     measureSizes(Array.from({ length: 20 }, (_, i) => [+$('simulate').value, 320 + 40 * i]))
 
+  function jump(id) {
+    const el = $(id)
+    el.scrollIntoView({ block: 'start' })
+    el.querySelector('button:not([disabled])')?.focus({ preventScroll: true })
+  }
+  $('toEditor').onclick = () => jump(visit ? 'visitor' : 'tabs')
+  $('toCanvas').onclick = () => jump('easel')
+  $('starters').onclick = () => {
+    if (visit) $('edit').click()
+    document.querySelector('[data-tab=studio]').click()
+    $('starter').focus()
+    $('starter').scrollIntoView({ block: 'center' })
+  }
+  // Accept only supported values from a published recipe, never arbitrary markup or saved work.
+  if (location.hash.startsWith('#orb?')) {
+    const params = new URLSearchParams(location.hash.split('?')[1])
+    const palette = params.get('palette'),
+      material = params.get('style'),
+      size = Number(params.get('size'))
+    state = fresh('planet')
+    if ([...$('palette').options].some((o) => o.value === palette)) state.palette = palette
+    state.material = ['dots', 'wire', 'beads', 'railroad'].includes(material) ? material : 'dots'
+    state.orbSize = [48, 56, 64, 72].includes(size) ? size : 48
+    state.budget = 12
+    state.links = [1, 2, 3].map((n) => ({ name: String(n), url: '#' }))
+    how(state.wide, 'drawn')
+    Object.assign(state.wide, {
+      nodes: [
+        [17, 60],
+        [50, 32],
+        [83, 60],
+      ],
+      ratio: 210,
+      pen: true,
+      protect: 0,
+      links: state.links.map((_, i) => ({ ...newPosition(i), tilt: 0 })),
+    })
+    state.phone = { ...structuredClone(state.wide), ratio: 140 }
+    tab = 'studio'
+    message(
+      'Orbit buttons loaded. Move a stop, then use Compare & export to play the route. Assign links or actions to switch to navigation.'
+    )
+  }
   buildFields()
   sync()
   compare()

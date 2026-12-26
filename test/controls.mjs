@@ -130,6 +130,7 @@ try {
     'example.html',
     'gallery/index.html',
     'designer/index.html',
+    'docs/components/index.html',
     'examples/weather/index.html',
     'docs/research/layout-lab/index.html',
     'docs/research/kids-web-atlas/index.html',

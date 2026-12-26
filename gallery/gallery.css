@@ -197,3 +197,13 @@ footer {
     border-color: ButtonText;
   }
 }
+
+#parts {max-height:55dvh;overflow:auto;overscroll-behavior:contain}
+#parts p {margin:.55rem 0}
+#partsList a,#guideMatches a,#parts p a {color:var(--pr-secondary);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+#partsList a,#guideMatches a {padding:.4rem .6rem;background:var(--pr-paper);border:1px solid var(--pr-edge);border-radius:10px}
+#partsList,#guideMatches {gap:.55rem}
+#guideMatches:not([hidden]){margin:.8rem 0 1rem}
+#viewer .tools {flex-wrap:wrap}
+#widths {margin-right:auto}
+#viewer [hidden],#guideMatches[hidden]{display:none}

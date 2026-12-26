@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Component guide · Playroom</title>
+    <meta
+      name="description"
+      content="Try Playroom components and copy complete HTML pages or Tailwind 4 starters. Find keyboard checks, examples and files for each variation."
+    />
+    <link rel="icon" href="../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <script defer src="../../theme.js"></script>
+    <script defer src="../../gallery/catalog.js"></script>
+    <script defer src="../../showcase/basics.js"></script>
+    <script defer src="../../showcase/recipes.js"></script>
+    <script defer src="../download.js"></script>
+    <script defer src="library.js"></script>
+    <script defer src="index-data.js"></script>
+    <script defer src="files.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <a href="#content" id="skip">Skip to example</a>
+    <header>
+      <div class="bound">
+        <a href="../../index.html" class="brand"
+          ><img src="../../showcase/star.svg" width="30" height="30" alt="" />Playroom</a
+        >
+        <nav aria-label="Main">
+          <a href="#get-started" id="startLink">Get started</a>
+          <a href="#select" id="componentLink">Components</a>
+          <a href="../../gallery/index.html">Examples</a>
+          <a href="../research/layout-lab/index.html">Layout Lab</a>
+        </nav>
+        <a href="https://github.com/dills122/playroom" id="version">GitHub ↗</a>
+      </div>
+    </header>
+    <div class="bound guide">
+      <aside aria-label="Component index" id="rail">
+        <label for="find">Find a component</label>
+        <input
+          id="find"
+          type="search"
+          class="pr-input"
+          placeholder="Name, class or style…"
+          autocomplete="off"
+          aria-controls="results"
+        />
+        <button
+          type="button"
+          class="pr-button"
+          id="browse"
+          aria-expanded="false"
+          aria-controls="results"
+        >
+          Browse
+        </button>
+        <div id="results">
+          <p id="hits" role="status"></p>
+          <nav aria-label="Components" id="catalog"></nav>
+        </div>
+      </aside>
+      <main id="content" tabindex="-1">
+        <noscript
+          >Enable JavaScript for the playground or read the
+          <a href="https://github.com/dills122/playroom#quick-start">HTML quick start</a>.</noscript
+        >
+        <div class="intro">
+          <div>
+            <div id="group" class="eyebrow"></div>
+            <h1 id="title"></h1>
+          </div>
+          <button id="share" class="quiet" type="button">Copy link</button>
+        </div>
+        <p id="usage"></p>
+        <section id="setup" hidden>
+          <div class="actions">
+            <button type="button" id="starter" class="pr-button">Download starter</button>
+            <a href="../../index.html#controls">Customize a theme ›</a>
+          </div>
+          <p id="startHelp"></p>
+          <details>
+            <summary>Use an existing Tailwind project</summary>
+            <p>Install the package, then import Playroom after Tailwind in your CSS entry.</p>
+            <pre><code>npm install playroom-theme</code></pre>
+            <pre><code>@import "tailwindcss";
+@import "playroom-theme";</code></pre>
+            <p>
+              Choose Snippet below and paste the scoped markup into your HTML. With the bare
+              Tailwind CLI, copy the package’s fonts/ next to your CSS output folder.
+            </p>
+          </details>
+        </section>
+        <div class="tabs" role="group" aria-label="Project type">
+          <button data-type="html">Plain HTML</button
+          ><button data-type="tailwind">Tailwind 4</button>
+          <a href="#get-started" id="install">Setup guide ›</a>
+        </div>
+        <section class="bench" aria-label="Live example">
+          <div id="tools">
+            <label>Palette<select class="pr-input" id="palette"></select></label>
+            <label id="styles">Style<select class="pr-input" id="variant"></select></label>
+            <label id="sizes">Button size<select class="pr-input" id="size"></select></label>
+            <label hidden id="stillField" class="pr-choice"
+              ><input type="checkbox" id="still" />Still preview</label
+            >
+            <button class="quiet" id="restart">Reset</button>
+          </div>
+          <div id="canvas"><iframe id="example" title="Working example"></iframe></div>
+          <div id="tip"></div>
+        </section>
+        <div id="lab" hidden>
+          <a class="pr-button" href="../research/layout-lab/index.html" id="editRoute"
+            >Edit route in Lab ›</a
+          >
+          <span>Move the stops, test widths and export a layout.</span>
+        </div>
+        <section class="source">
+          <h2 id="codeTitle">Use this example</h2>
+          <p id="instructions"></p>
+          <div class="tabs" role="group" aria-label="Source view">
+            <button data-code="snippet">Snippet</button><button data-code="page">Full page</button
+            ><button data-code="css">CSS entry</button>
+          </div>
+          <pre tabindex="0" aria-label="Example source"><code id="output"></code></pre>
+          <div class="actions">
+            <button id="copy" class="pr-button">Copy snippet</button>
+            <button id="save" class="pr-button" data-tone="blue">Download ZIP</button>
+            <button id="expand" class="quiet" aria-expanded="false" aria-controls="output">
+              Expand code
+            </button>
+          </div>
+          <div id="needed"></div>
+        </section>
+        <section class="test">
+          <h2>Try it yourself</h2>
+          <p id="check"></p>
+        </section>
+        <section id="related">
+          <h2>In real sites</h2>
+          <div id="examples"></div>
+          <a id="more" href="../../gallery/index.html">Browse all examples ›</a>
+        </section>
+        <footer>
+          <a href="../../index.html#controls">Theme workshop</a>
+          <a href="../research/docs-field-guide/index.html">Docs Field Guide</a>
+          <a href="https://github.com/dills122/playroom/blob/main/ASSETS.md">Artwork terms ↗</a>
+        </footer>
+      </main>
+    </div>
+    <dialog id="manual" class="pr-dialog">
+      <form method="dialog">
+        <label>Copy this text<textarea readonly rows="8"></textarea></label
+        ><button class="pr-button">Close</button>
+      </form>
+    </dialog>
+    <div id="toast" role="status"></div>
+  </body>
+</html>

@@ -23,6 +23,7 @@ async function verifyLayout(page, slug) {
           [
             'https://github.com/dills122/playroom',
             'https://github.com/dills122/playroom#readme',
+            'https://github.com/dills122/playroom/blob/main/ASSETS.md',
             'https://github.com/dills122/playroom#print-and-png-recipes',
             'https://github.com/dills122/playroom/archive/refs/heads/main.zip',
             'https://www.npmjs.com/package/playroom-theme',

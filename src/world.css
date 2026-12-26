@@ -70,6 +70,10 @@
     z-index: var(--pr-z, auto);
     cursor: pointer;
   }
+  /* A viewBox-only SVG inside a shrink-to-fit button needs a preferred width. */
+  button.pr-object:has(> [data-motion] > svg:only-child) {
+    width: min(100%, var(--pr-art-width, 15rem));
+  }
   .pr-object > img {
     width: 100%;
     display: block;

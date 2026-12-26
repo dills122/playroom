@@ -86,7 +86,10 @@ export async function gallery(page, open, audit) {
   assert.equal(await frame.locator('body').evaluate(() => innerWidth), 375)
   assert.ok(await frame.locator('#room').isVisible())
   await page.click('[data-width="844"]')
-  assert.deepEqual(await frame.locator('body').evaluate(() => [innerWidth, innerHeight]), [844, 390])
+  assert.deepEqual(
+    await frame.locator('body').evaluate(() => [innerWidth, innerHeight]),
+    [844, 390]
+  )
   await page.click('#close')
   await page.click('#filters [type=reset]')
   await page.selectOption('#order', 'name')
@@ -97,6 +100,11 @@ export async function gallery(page, open, audit) {
     if (i) await page.click('#next')
     await loaded()
     assert.equal(await page.innerText('#title'), d.name)
+    assert.equal(
+      await page.getAttribute('#source', 'href'),
+      'https://github.com/dills122/playroom/blob/main/' + d.path
+    )
+    assert.ok(await page.locator('#partsList a').count(), d.name + ' has component recipes')
     assert.ok((await page.getAttribute('#demo', 'src')).endsWith('/' + d.path))
     assert.ok((await page.getAttribute('#launch', 'href')).endsWith('/' + d.path))
   }

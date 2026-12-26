@@ -31,6 +31,7 @@
     <link rel="stylesheet" href="../dist/direction.css" />
     <script src="../dist/viewer.js" defer></script>
     <script src="catalog.js" defer></script>
+    <script src="../docs/components/index-data.js" defer></script>
     <script src="gallery.js" defer></script>
   </head>
   <body data-playroom="shelf">
@@ -39,7 +40,7 @@
       <div class="pr-container">
         <nav aria-label="Playroom" class="pr-cluster justify-between">
           <a href="../showcase/index.html" class="brand">★ Playroom</a>
-          <a href="../showcase/index.html#components">Component workshop ›</a>
+          <a href="../docs/components/index.html">Components ›</a>
         </nav>
         <div class="cover grid items-center gap-4">
           <div>
@@ -230,6 +231,7 @@
             </article>
           </template>
           <div id="cards" class="pr-catalog"></div>
+          <p class="pr-cluster" hidden id="guideMatches"></p>
           <p id="empty" class="pr-notice" hidden>
             <span></span> <button class="under">Show all demos</button>
           </p>
@@ -266,8 +268,17 @@
           ><button class="pr-button" data-width="768">Tablet</button
           ><button class="pr-button" data-width="844" data-height="390">Landscape</button>
         </div>
+        <button type="button" class="pr-button" data-tone="paper" id="inspect" aria-expanded="false" aria-controls="parts">How it’s built</button>
         <a data-view="launch" id="launch" class="pr-button">Open site ›</a>
       </div>
+      <section id="parts" class="pr-panel" hidden>
+        <h3 class="pr-heading">How it’s built</h3>
+        <p id="custom"></p>
+        <p>Try a part, change its settings or download a starter.</p>
+        <div id="partsList" class="pr-cluster"></div>
+        <p><a id="source">View site source ↗</a> · <a href="https://github.com/dills122/playroom/blob/main/ASSETS.md">Artwork terms ↗</a></p>
+        <p>Code is MIT licensed. Replace demo illustrations with your own.</p>
+      </section>
       <div id="stage" class="pr-screen"><iframe title="Live demo" id="demo"></iframe></div>
       <div class="pr-pager">
         <button data-view="prev" id="prev" class="pr-button" data-tone="paper">‹ Prev</button>

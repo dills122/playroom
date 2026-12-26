@@ -15,13 +15,14 @@
     <link rel="stylesheet" href="../../../dist/motion.css" />
     <script defer src="../../../dist/world.js"></script>
     <script defer src="bundle.js"></script>
+    <script defer src="../../download.js"></script>
     <script defer src="studio.js"></script>
     <script defer src="lab.js"></script>
   </head>
   <body data-playroom="shelf">
     <header>
       <nav>
-        <a href="../../../index.html">★ Playroom</a><a href="#study">Field notes ↓</a
+        <a href="../../../index.html">★ Playroom</a><a href="../../components/index.html#orb">Components</a><a href="#study">Field notes ↓</a
         ><a href="../../../designer/index.html">Original studio ↗</a>
       </nav>
       <div class="mast">
@@ -36,6 +37,7 @@
       <div id="lab">
         <div class="toolbar">
           <div class="row">
+            <button id="starters">Starters</button>
             <label for="scene">Try a scene</label>
             <select id="scene" class="pr-input">
               <option value="planet">Planet club</option>
@@ -58,6 +60,7 @@
             </button>
           </div>
         </div>
+        <div id="jump"><button id="toCanvas">↑ Canvas</button><button id="toEditor">Edit tools ↓</button></div>
         <p id="message" role="status"></p>
         <div class="bench">
           <section class="drawing" aria-label="Composition">
@@ -536,7 +539,7 @@
         </details>
         <h3>Take it with you</h3>
         <p>
-          HTML uses playroom-theme@0.9.0 from jsDelivr. Your pictures are embedded. Demo art is
+          HTML uses playroom-theme@0.10.0 from jsDelivr. Your pictures are embedded. Demo art is
           replaced with a placeholder of the same shape. Replace it and check your destinations before
           sharing.
         </p>

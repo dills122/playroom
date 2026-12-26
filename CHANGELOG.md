@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.10.0 · Component guide
+
+- [Get started](https://dills122.github.io/playroom/docs/components/#get-started) with a plain HTML or Tailwind 4 project. Both downloads include only the required styles and scripts, local fonts and a working page.
+- [Search 90 guides](https://dills122.github.io/playroom/docs/components/) with 162 example states. Each has a live preview, file list, source, usage advice, a manual check and a shareable link.
+- Try [Select](https://dills122.github.io/playroom/docs/components/#select), [Art button](https://dills122.github.io/playroom/docs/components/#object) and [Orbit buttons](https://dills122.github.io/playroom/docs/components/#orb?style=railroad). Take numbered routes into Layout Lab and back to a playable ZIP.
+- Open **How it’s built** in any of the [48 demos](https://dills122.github.io/playroom/gallery/) for its source and matching guides. Shared gallery links remember the selected preview size.
+- Fixed overflow on long single-select labels and sizing for animated SVG buttons. The Art button recipe includes world.js. The workshop sampler remembers variations and brings the result into view on phones.
+- Preserved the [Docs Field Guide](https://dills122.github.io/playroom/docs/research/docs-field-guide/) alongside both historical collections. Documentation, demo art and offline starter bundles stay outside the npm package.
+
 ## 0.9.0 · Living Worlds
 
 - Build illustrated layouts with drawn paths, named viewport variants, selective docking and connected controls. Keep links in keyboard order as the picture scales.

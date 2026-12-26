@@ -858,3 +858,11 @@ aside .field {
 #pathFile {
   max-width: 100%;
 }
+
+#jump {display:none}
+#board:has(.pr-orb) {--pr-route:#ffb23d;--pr-track:#624269}
+#links .sign.pr-orb {width:var(--pr-orb-size);height:var(--pr-orb-size);padding:0}
+@media(max-width:48rem) {
+ #jump {display:flex;gap:.5rem;position:sticky;top:0;z-index:15;justify-content:center;padding:.4rem;background:var(--pr-canvas)}
+ #tabs, #easel,#visitor {scroll-margin-top:4rem}
+}

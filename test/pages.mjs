@@ -66,8 +66,15 @@ try {
     assert.deepEqual(failures, [], path)
   }
   async function open(path) {
+    // A hash-only jump does not make a new HTTP request. Test every permalink cold.
+    if (path.startsWith('docs/components/')) await page.goto('about:blank')
     const response = await page.goto(new URL(path, site).href)
     assert.equal(response.status(), 200, path)
+    if (path.startsWith('docs/components/')) {
+      const key = path.split('#')[1].split('?')[0]
+      await page.locator('#catalog [aria-current][href*="#' + key + '"]').waitFor()
+      await page.frameLocator('#example').locator('main').waitFor()
+    }
     await checkAssets(path)
   }
   await open('')
@@ -109,6 +116,10 @@ try {
     'docs/v0.7/',
     'docs/v0.8/',
     'docs/v0.9/',
+    'docs/research/docs-field-guide/',
+    'docs/components/#orb?style=railroad',
+    'docs/components/#object',
+    'docs/components/#select',
     'docs/research/layout-lab/',
     'designer/',
     'docs/research/kids-web-atlas/',
@@ -128,7 +139,7 @@ try {
   )
   assert.deepEqual(failures, [])
   console.log(
-    'Checked both research guides, the comparison, all ' +
+    'Checked the component guide, all three research guides, the comparison, all ' +
       demos.length +
       ' demos and the 404 page on ' +
       site.href

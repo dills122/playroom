@@ -2,7 +2,7 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 48 demos](https://dills122.github.io/playroom/gallery/)** · [Layout Lab 3.0](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Component sampler](https://dills122.github.io/playroom/#components) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 48 demos](https://dills122.github.io/playroom/gallery/)** · [Layout Lab 3.0](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
 [![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
 
@@ -33,16 +33,34 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/playroom.css">
 ```
 
-Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 48 demos and the two field guides run directly from disk.
+Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 48 demos and the component guide and all three field guides run directly from disk.
 
 - [Plain HTML](#start-in-plain-html) uses the prebuilt styles and local fonts.
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
-## New in v0.9.0 · Living Worlds
+## New in v0.10.0 · Component guide
+
+[Search 90 guides](https://dills122.github.io/playroom/docs/components/) by name, class or style. Change an example and copy its link to reopen the same configuration. The preview runs in an isolated page with its own styles and scripts.
+
+| Try a guide | What to explore |
+| --- | --- |
+| [Select](https://dills122.github.io/playroom/docs/components/#select) | Compare radio buttons, a long option and a disabled field. |
+| [Art button](https://dills122.github.io/playroom/docs/components/#object?style=swing) | Switch the motion style, pause with Space and preview a still picture. |
+| [Orbit buttons](https://dills122.github.io/playroom/docs/components/#orb?style=railroad&size=64&palette=garden) | Complete a route, edit it in Layout Lab and export it for offline use. |
+
+**Reusing an example**. Copy a scoped snippet into a page that already loads the listed files. Choose Full page in Plain HTML for versioned CDN links. The HTML and Tailwind ZIPs include local fonts, the required distribution files and a ready-to-open page. To recompile the Tailwind starter, run `npm install` and `npm run build` in its folder.
+
+Visit the [demo gallery](https://dills122.github.io/playroom/gallery/), open a preview and choose **How it’s built** for source links and reusable parts. Replace demo art with your own. See [asset rights](https://github.com/dills122/playroom/blob/main/ASSETS.md).
+
+[![Orbit buttons with live style, palette and size controls](https://dills122.github.io/playroom/docs/reference.png)](https://dills122.github.io/playroom/docs/components/#orb?style=railroad&size=64&palette=garden)
+
+Read the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md) for earlier releases or jump to the [layout primitives](#layout-primitives), [component guide](#component-guide) or [browser helper](#optional-browser-helper).
+
+## v0.9.0 · Living Worlds
 
 [The Wacky Switchboard](https://dills122.github.io/playroom/adventures/switchboard/) puts a connected route on a rotary dial. [Professor Periwinkle’s Deep Sea Explorer](https://dills122.github.io/playroom/adventures/deepsea/) places controls around a porthole. [The Clockwork Curiosity Museum](https://dills122.github.io/playroom/adventures/clockwork/) turns a painted clock tower into a tour with a saved passport. Explore all three in the [gallery](https://dills122.github.io/playroom/gallery/#?collection=Adventure). Change the preview to landscape to test a short screen without reloading the activity.
 
@@ -273,9 +291,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -285,7 +303,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -369,7 +387,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.9.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -472,6 +490,8 @@ Start in the [Demo Gallery](https://dills122.github.io/playroom/gallery/). Searc
 
 ## Design research
 
+The [Docs Field Guide](https://dills122.github.io/playroom/docs/research/docs-field-guide/) compares twelve design systems and tools, records the v0.9 workshop audit and explains the three pilots. Its measurements describe the original v0.9.0 release.
+
 Open the [Kids’ Web Atlas](https://dills122.github.io/playroom/docs/research/kids-web-atlas/) for 50 sites from 1999–2007 or [The CD-ROM Shelf](https://dills122.github.io/playroom/docs/research/cd-rom-shelf/) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](https://github.com/dills122/playroom/blob/main/docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
 
 ## Work on Playroom
@@ -491,6 +511,8 @@ npm run test:pages
 GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](https://github.com/dills122/playroom/blob/main/showcase/index.html) or [theme source](https://github.com/dills122/playroom/tree/main/src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
 The npm package includes the CSS sources, standalone build, fonts, optional helpers and Story Spinner. The workshop, gallery, research, illustrated demos and tests stay in the repository. Run `npm run test:package` to install the tarball in a temporary project and compile a consumer stylesheet. See the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md) and [release instructions](https://github.com/dills122/playroom/blob/main/RELEASING.md).
+
+To add a reference page, edit [library.js](https://github.com/dills122/playroom/blob/main/docs/components/library.js). Declare the usage note, keyboard check, file dependencies and markup together. The workshop and guide share [recipes.js](https://github.com/dills122/playroom/blob/main/showcase/recipes.js) and [basics.js](https://github.com/dills122/playroom/blob/main/showcase/basics.js). Run `npm run build` to regenerate the search index, demo links and offline bundles. Use `npm run test:reference` to check both viewport sizes, shared links and downloaded projects.
 
 When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
 

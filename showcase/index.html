@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Playroom · A playful design system for Tailwind CSS 4</title>
-  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 32 component examples, copy the CSS, or explore 45 working demo sites.">
+  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 32 component examples, copy the CSS, or explore 48 working demo sites.">
   <meta name="theme-color" content="#185398">
   <link rel="icon" type="image/svg+xml" href="star.svg">
   <link rel="canonical" href="https://dills122.github.io/playroom/">
@@ -34,6 +34,8 @@
   <script src="../dist/world.js" defer></script>
   <script src="../dist/showtime.js" defer></script>
   <script src="../theme.js" defer></script>
+  <script src="basics.js" defer></script>
+  <script src="recipes.js" defer></script>
   <script src="main.js" defer></script>
   <script src="components.js" defer></script>
 </head>
@@ -46,7 +48,7 @@
 <div class="wrap">
 <nav aria-label="Playroom" class="flex flex-wrap justify-between items-center gap-3 py-4">
 <span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
-<div class="flex gap-5 flex-wrap font-bold"><a href="../gallery/index.html">Demo gallery</a><a href="#controls">Workshop</a><a href="#components">Components</a><a href="../docs/research/layout-lab/index.html">Layout Lab</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
+<div class="flex gap-5 flex-wrap font-bold"><a href="../docs/components/index.html#get-started">Get started</a><a href="../docs/components/index.html">Components</a><a href="../gallery/index.html">Examples</a><a href="../docs/research/layout-lab/index.html">Layout Lab</a></div>
 </nav>
 <div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
 <div class="py-7">
@@ -54,8 +56,9 @@
 <p class="lead">A design system with the charm of a ’90s CD-ROM.</p>
 <p class="tag">Pick a palette, press a few buttons and copy the CSS. Start with plain HTML or bring it into Tailwind.</p>
 <div class="intro-links">
-  <a class="pr-button gallery-link" href="../gallery/index.html">Browse all 48 demos ›</a>
-  <a class="source-link" href="../docs/research/layout-lab/index.html">Layout Lab 3.0 ›</a> <a class="source-link" href="../gallery/index.html#?collection=Time+capsule">Time capsule ›</a>
+  <a class="pr-button" href="../docs/components/index.html#get-started">Start a page ›</a>
+  <a class="pr-button gallery-link" data-tone="paper" href="../gallery/index.html">Browse all 48 demos ›</a>
+  <a class="source-link" href="../docs/components/index.html">Component guide ›</a>
   <a class="source-link" href="https://github.com/dills122/playroom">View on GitHub ↗</a>
 </div>
 </div>
@@ -104,9 +107,12 @@
 </g></g></svg>
 </div></div></header>
 <main class="wrap pb-12">
+<nav class="local-links pr-cluster" aria-label="Workshop sections">
+  <a href="#controls">Theme workshop</a><a href="#components">Sampler</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a>
+</nav>
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.9</span></div>
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.10</span></div>
 <div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
 <div id="axes" class="grid grid-cols-2 gap-3"></div>
 <details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
@@ -119,11 +125,11 @@
 </details>
 <div class="pr-cluster mt-5">
 <button type="button" class="pr-button" id="export">Copy CSS</button>
-<button type="button" class="pr-button" id="markup" data-tone="blue">Copy HTML</button>
+<button type="button" class="pr-button" id="markup" data-tone="blue">Copy theme wrapper</button>
 <button type="button" class="pr-button" data-tone="paper" id="reset">Reset</button></div>
 </div>
 <div class="pr-card pr-stack justify-between" id="demo">
-<div class="flex justify-between gap-3 items-center"><span class="pr-chip" data-tone="mint">Live preview</span><button type="button" class="snippet" data-copy="preview">Copy HTML</button></div>
+<div class="flex justify-between gap-3 items-center"><span class="pr-chip" data-tone="mint">Live preview</span><button type="button" class="snippet" data-copy="preview">Copy snippet</button></div>
 <div id="preview">
 <h2 class="pr-heading">Star collector</h2>
 <p class="mt-2">Fill the row to earn a sticker.</p>
@@ -137,23 +143,25 @@
 </section>
 <section id="components" class="pr-stack my-8">
   <div class="pr-cluster justify-between">
-    <h2 class="pr-heading">Stages, scenes &amp; components</h2>
+    <h2 class="pr-heading">Component sampler</h2>
     <a class="snippet" href="#controls">Change the theme ↑</a>
   </div>
-  <p>Try the <a class="source-link" href="../docs/research/layout-lab/index.html">Studio tools in Layout Lab 3.0</a> with <code>dist/direction.css</code> and <code>dist/direction.js</code>. Start with the theme and add the stylesheet shown below. Activity paths use <code>dist/progress.js</code>. Collections use <code>dist/collection.js</code> and optional <code>dist/materials.css</code>. Stages and compositions use <code>dist/showtime.js</code> or the individual scripts below. Other interactive examples use <code>dist/playroom.js</code>. <a class="snippet" href="../docs/v0.9/index.html">Compare the seven v0.9 rebuilds ›</a></p>
+  <p>Try 32 examples in your current theme. <a class="snippet" href="../docs/components/index.html">Search the full component guide ›</a></p>
   <div class="pr-panel pr-workspace" id="sampler">
     <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
     <div class="pr-card pr-stack">
       <div class="pr-cluster justify-between">
-        <h3 class="pr-label" id="componentName"></h3>
+        <h3 class="pr-label" id="componentName" tabindex="-1"></h3>
         <label id="variantField" class="pr-cluster">Style <select class="pr-input" id="componentVariant"></select></label>
       </div>
       <div id="componentPreview"></div>
       <p id="componentTip"></p>
+      <a class="snippet" id="openRecipe" href="../docs/components/index.html">Open guide &amp; download starter ›</a>
+      <code id="files"></code>
       <a class="snippet" id="demoLink" href="../gallery/index.html">See this component in action ›</a>
       <div class="pr-cluster justify-between">
         <code id="moduleName"></code>
-        <button type="button" id="copyComponent" class="pr-button">Copy example</button>
+        <button type="button" id="copyComponent" class="pr-button">Copy snippet</button>
       </div>
       <details><summary class="font-bold">View code</summary><pre class="sample" id="componentCode"></pre></details>
     </div>
@@ -198,12 +206,14 @@
 </section>
 </main>
 <footer class="wrap workshop-footer">
-  <strong>★ Playroom v0.9</strong>
+  <strong>★ Playroom v0.10</strong>
   <a href="../gallery/index.html">Demo gallery</a>
   <a href="https://dills122.github.io/playroom/docs/research/kids-web-atlas/">Kids’ Web Atlas</a>
   <a href="https://dills122.github.io/playroom/docs/research/cd-rom-shelf/">The CD-ROM Shelf</a>
   <a href="https://github.com/dills122/playroom#print-and-png-recipes">Print and PNG recipes ↗</a>
-  <a href="https://github.com/dills122/playroom#readme">Documentation ↗</a>
+  <a href="../docs/research/docs-field-guide/index.html">Docs Field Guide</a>
+  <a href="../docs/components/index.html">Components</a>
+  <a href="../docs/v0.9/index.html">v0.9 rebuilds</a>
 </footer>
 <div id="notice" role="status"></div>
 <dialog id="manual" aria-labelledby="copyTitle"><h2 class="pr-heading" id="copyTitle">Copy the code</h2><textarea aria-label="Code" readonly rows="8"></textarea><form method="dialog"><button class="pr-button">Close</button></form></dialog>

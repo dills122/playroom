@@ -151,7 +151,7 @@ const nextAtlas = atlas.replace(
 )
 if (nextAtlas !== atlas) writeFileSync(atlasFile, nextAtlas)
 
-// Accessible on file: URLs too. Only the Lab ships the extra offline export payload.
+// Accessible on file: URLs too. Ship just the files used by Lab exports.
 const payload = {}
 for (const asset of [
   'playroom.css',

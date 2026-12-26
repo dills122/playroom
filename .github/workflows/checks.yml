@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: git diff --exit-code -- dist/ index.html docs/research/layout-lab/geometry.js docs/research/layout-lab/screen-source.js docs/research/layout-lab/bundle.js docs/research/kids-web-atlas/index.html
+      - run: git diff --exit-code -- dist/ index.html docs/components/files.js docs/components/index-data.js docs/research/layout-lab/geometry.js docs/research/layout-lab/screen-source.js docs/research/layout-lab/bundle.js docs/research/kids-web-atlas/index.html
       - run: npm test
       - run: npm run test:package
       - run: npx playwright install --with-deps chromium

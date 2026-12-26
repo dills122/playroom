@@ -29,12 +29,15 @@
   }
   const [start, filters = ''] = location.hash.slice(1).split('?')
   const params = new URLSearchParams(filters)
+  let width = params.get('width')
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
   function address() {
     if (onlySaved) params.set('saved', '1')
     else params.delete('saved')
+    if (selected && width) params.set('width', width)
+    else params.delete('width')
     const hash = (selected?.id || '') + (params.size ? '?' + params : '')
     try {
       history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : ''))
@@ -65,7 +68,12 @@
         ...d,
         group: (d.year ? d.year + ' · ' : '') + d.collection,
         component: tags.map(([key]) => key),
-        tags: tags.map(([key, [label]]) => 'pr-' + key + ' ' + label),
+        tags: [
+          ...(recipeIndex.select.sites.includes(d.id)
+            ? ['dropdown drop-down select pr-input']
+            : []),
+          ...tags.map(([key, [label]]) => 'pr-' + key + ' ' + label),
+        ],
       }
     }),
     {
@@ -98,15 +106,59 @@
             ? 'Star a demo to keep it here.'
             : 'No demos match those filters.'
         $('surprise').disabled = !filtered.length
+        const term = $('search').value.trim().toLowerCase()
+        const guideMatches = term
+          ? Object.entries(recipeIndex).filter(([id, r]) =>
+              (id + ' pr-' + id + ' ' + r.terms + ' ' + r.title).toLowerCase().includes(term)
+            )
+          : []
+        $('guideMatches').hidden = !guideMatches.length
+        $('guideMatches').replaceChildren(
+          'Component guides ',
+          ...guideMatches.slice(0, 4).map(([id, r]) => guideLink(id, r))
+        )
         address()
       },
     }
   )
+  function guideLink(id, recipe) {
+    const a = document.createElement('a')
+    a.href = '../docs/components/index.html#' + id
+    a.textContent = recipe.title
+    return a
+  }
+  function inspect(on) {
+    $('parts').hidden = !on
+    $('stage').hidden = on
+    $('inspect').setAttribute('aria-expanded', String(on))
+    $('inspect').textContent = on ? 'Back to preview' : 'How it’s built'
+  }
+  $('inspect').onclick = () => inspect($('parts').hidden)
+  const sizes = Array.from($('widths').children)
+  for (const button of sizes)
+    button.addEventListener('click', () => {
+      width = button.dataset.width
+      inspect(false)
+      address()
+    })
   const reel = Playroom.viewer(viewer, {
     items: () => filtered,
     url: (d) => '../' + d.path,
     change(item) {
       selected = item
+      inspect(false)
+      if (item) {
+        $('source').href = 'https://github.com/dills122/playroom/blob/main/' + item.path
+        $('custom').textContent = item.name + ' · ' + item.features
+        const matches = Object.entries(recipeIndex).filter(([, recipe]) =>
+          recipe.sites.includes(item.id)
+        )
+        matches.sort(
+          ([a], [b]) =>
+            Number(b === params.get('component')) - Number(a === params.get('component'))
+        )
+        $('partsList').replaceChildren(...matches.map(([id, r]) => guideLink(id, r)))
+      }
       address()
     },
   })
@@ -127,5 +179,8 @@
   }
   catalog.update()
   const initial = filtered.find((d) => d.id === start)
-  if (initial) show(initial)
+  if (initial) {
+    show(initial)
+    sizes.find((button) => button.dataset.width === width)?.click()
+  }
 })()
