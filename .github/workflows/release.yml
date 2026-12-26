@@ -120,21 +120,41 @@ jobs:
           main=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
           test "$GITHUB_SHA" = "$main" || { echo 'main moved during checks.'; exit 1; }
           npm publish "./$ARCHIVE" --ignore-scripts --access public --tag "$CHANNEL" --registry=https://registry.npmjs.org/
+
+  # npm can take several minutes to list a new version. Keep retries read-only.
+  confirm-npm:
+    needs: [prepare, publish-npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
       - name: Confirm the registry serves the tested version
         env:
           EXPECTED: ${{ needs.prepare.outputs.integrity }}
         run: |
-          for delay in 0 3 6 12 24; do
-            sleep "$delay"
-            actual=$(npm view "playroom-theme@${GITHUB_REF_NAME#v}" dist.integrity --prefer-online --fetch-retries=0 --registry=https://registry.npmjs.org/) || continue
-            test "$actual" = "$EXPECTED" && exit 0
+          package="playroom-theme@${GITHUB_REF_NAME#v}"
+          deadline=$((SECONDS + 480))
+          while (( SECONDS < deadline )); do
+            if actual=$(npm view "$package" dist.integrity --silent --prefer-online --fetch-timeout=10000 --fetch-retries=0 --registry=https://registry.npmjs.org/) && [[ -n "$actual" ]]; then
+              if [[ "$actual" == "$EXPECTED" ]]; then
+                echo "Confirmed $package matches the tested archive."
+                exit 0
+              fi
+              echo "::error::The integrity of $package differs from the tested archive."
+              exit 1
+            fi
+            echo "Waiting for npm to list $package."
+            sleep 15
           done
-          echo 'Could not confirm the archive on npm.'
+          echo "::error::Could not confirm $package on npm. Re-run failed jobs once the version is visible."
           exit 1
 
   github-release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
-    needs: [prepare, publish-npm]
+    needs: [prepare, confirm-npm]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
