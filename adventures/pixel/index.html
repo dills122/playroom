@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Professor Pixel’s Desktop · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <style>
+      /* Hallmark · illustrated pixel · pre-emit critique P5 H5 E4 S5 R4 V5 */
+      body {
+        --pr-page-width: 65rem;
+        --pr-ink: #311951;
+        --pr-letter: #ffef67;
+        --pr-blue: #6231a2;
+        --pr-primary: #ffda5e;
+        --pr-on-primary: var(--pr-ink);
+        background: #462578;
+        color: #fff;
+      }
+      #desk {
+        background: radial-gradient(ellipse at 20% 123%, #96ee40 0 32%, transparent 32.25%),
+          radial-gradient(ellipse at 95% 123%, #52c453 0 34%, transparent 34.25%),
+          radial-gradient(ellipse at 16% 18%, #fff9 0 11%, transparent 12%),
+          linear-gradient(#3285ef, #b5feff);
+        height: 38rem;
+        border: 6px ridge #c4a6ff;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        color: var(--pr-ink);
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding-bottom: 0.8rem;
+      }
+      header h1.pr-marquee {
+        font-size: clamp(1.8rem, 4vw, 2.95rem);
+        margin: 0;
+      }
+      nav {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      nav .pr-button {
+        font-size: 1rem;
+        padding: 0.38rem 0.8rem;
+      }
+      .panel {
+        position: absolute;
+        left: 4%;
+        top: 5%;
+        padding: 5px;
+        border: 3px solid var(--pr-ink);
+        background: #ffe7f1;
+        box-shadow: inset 3px 3px white, inset -3px -3px #cca2ef, 6px 7px #30205666;
+        border-radius: 13px;
+        max-width: 97%;
+      }
+      #paint {
+        width: 24rem;
+      }
+      #mail {
+        left: 51%;
+        top: 12%;
+        width: 22rem;
+        background: #fff4ce;
+        rotate: 1deg;
+      }
+      .bar {
+        display: flex;
+        gap: 0.35rem;
+      }
+      .bar button {
+        border: 2px solid var(--pr-ink);
+        background: #ffa1be;
+        font: 600 1.23rem var(--pr-display);
+        border-radius: 0.34em;
+        color: var(--pr-ink);
+        min-width: 36px;
+      }
+      .bar button:first-child {
+        cursor: move;
+        flex: 1;
+        background: linear-gradient(110deg, #5522a1, #af298e);
+        color: white;
+        text-align: left;
+        touch-action: none;
+        padding: 0.14em 0.45em;
+      }
+      .content {
+        padding: 0.8rem;
+      }
+      #pixels {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        max-width: 20rem;
+        margin: 0.55rem auto;
+        border: 3px solid var(--pr-ink);
+      }
+      #pixels button {
+        aspect-ratio: 1;
+        background: var(--color);
+        border: 1px solid #47214e26;
+        cursor: crosshair;
+      }
+      #inks {
+        display: flex;
+        justify-content: center;
+        gap: 6px;
+      }
+      #inks button {
+        background: var(--color);
+        border: 2px solid var(--pr-ink);
+        width: 12%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+      }
+      #inks [aria-pressed='true'] {
+        outline: 3px solid white;
+        box-shadow: 0 0 0 6px var(--pr-ink);
+      }
+      #mail label {
+        display: block;
+        text-align: left;
+      }
+      textarea {
+        display: block;
+        width: 100%;
+        padding: 0.6rem;
+        font: 600 1.07rem/1.3 var(--pr-body);
+        border: 2px solid var(--pr-ink);
+        background: #fffcf3;
+        color: var(--pr-ink);
+      }
+      canvas {
+        width: 8rem;
+        image-rendering: pixelated;
+        border: 5px dotted #be397e;
+        margin: auto auto 0.8rem;
+        display: block;
+      }
+      #saveArt {
+        display: inline-block;
+        margin-top: 0.65rem;
+        text-decoration: underline;
+      }
+      #buddy {
+        display: flex;
+        gap: 0.3rem;
+        align-items: center;
+        position: absolute;
+        bottom: 1%;
+        right: 3%;
+        width: 46%;
+        text-align: left;
+      }
+      #buddy svg {
+        width: 7.2rem;
+        flex: none;
+      }
+      #buddy p {
+        background: white;
+        border: 3px solid;
+        border-radius: 1.3rem;
+        padding: 0.52rem 0.85rem;
+      }
+      button:focus-visible,
+      textarea:focus-visible {
+        outline: 4px double var(--pr-navy);
+        outline-offset: 1px;
+        z-index: 5;
+      }
+      @media (max-width: 920px) {
+        header {
+          justify-content: center;
+        }
+        #desk {
+          height: auto;
+          padding: 0.6rem;
+        }
+        .panel,
+        #buddy {
+          position: relative;
+          inset: auto !important;
+          width: 100% !important;
+          max-width: 24rem;
+          margin: 0.75rem auto;
+          rotate: none !important;
+        }
+        .bar button:first-child {
+          touch-action: auto;
+          cursor: default;
+        }
+        #buddy svg {
+          width: 25%;
+        }
+        .content {
+          padding: 0.6rem 0.25rem;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="bubblegum">
+    <main>
+      <header>
+        <h1 class="pr-marquee">Professor Pixel’s Desktop</h1>
+        <nav aria-label="Desktop tools">
+          <button class="pr-button" data-win="paint">Paint</button
+          ><button class="pr-button" data-win="mail">Postcard</button
+          ><button class="pr-button" id="tidy">Tidy up</button>
+        </nav>
+      </header>
+      <div id="desk">
+        <aside id="buddy">
+          <svg viewBox="0 0 166 155" aria-hidden="true">
+            <g stroke="#301955" stroke-width="5" stroke-linejoin="round">
+              <path fill="#e58a48" d="M76 110l-13 25h-26l-5 13h100l-4-13h-25l-10-25" />
+              <path d="M25 13L138 8l20 18-5 80-14 11-119 3-11-15 3-78Z" fill="#a483f7" />
+              <rect x="8" y="10" width="134" height="105" rx="15" fill="#ffde94" />
+              <rect x="21" y="23" width="108" height="72" rx="14" fill="#74f4de" />
+              <path d="M31 104h27M111 104h6M70 66q10 14 20-1" fill="none" stroke-linecap="round" />
+              <circle cx="51" cy="52" r="20" fill="#fffbff" />
+              <circle cx="101" cy="50" r="20" fill="#fffbff" />
+              <path d="M73 50h8" />
+              <circle cx="54" cy="54" r="5" />
+              <circle cx="104" cy="52" r="5" />
+            </g>
+          </svg>
+          <p id="tip" role="status">
+            Choose an ink and paint a stamp. It goes right onto your postcard!
+          </p>
+        </aside>
+        <section class="panel" id="paint" aria-label="Paint a stamp">
+          <div class="bar">
+            <button
+              aria-label="Stamp painter. Move paint window with arrow keys"
+              title="Drag to move, or use arrow keys. Home resets."
+            >
+              ✎ Stamp painter</button
+            ><button aria-label="Hide paint window">×</button>
+          </div>
+          <div class="content">
+            <div id="inks" role="group" aria-label="Ink colors"></div>
+            <div id="pixels" role="group" aria-label="Stamp grid"></div>
+            <nav aria-label="Edit stamp">
+              <button class="pr-button" id="clear">Clear</button
+              ><button class="pr-button" id="undo">Undo</button
+              ><button class="pr-button" id="sample">Smiley</button>
+            </nav>
+          </div>
+        </section>
+        <section class="panel" id="mail" aria-label="Postcard">
+          <div class="bar">
+            <button
+              aria-label="My postcard. Move mail window with arrow keys"
+              title="Drag to move, or use arrow keys. Home resets."
+            >
+              ✉ My postcard</button
+            ><button aria-label="Hide mail window">×</button>
+          </div>
+          <div class="content">
+            <canvas width="8" height="8" aria-label="Your painted stamp"></canvas
+            ><label
+              >Message<textarea rows="3" maxlength="120" id="message">
+Sending you a pocket full of sunshine!</textarea
+              ></label
+            ><a id="saveArt" download="pixel-postcard.png">Save postcard as PNG ↓</a>
+          </div>
+        </section>
+      </div>
+      <p id="memory" hidden>Progress stays in this window.</p>
+    </main>
+    <footer><a href="../../gallery/index.html#pixel">‹ Playroom gallery</a></footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const inks = ['#fff9e7', '#391b57', '#ffde33', '#ff5481', '#48e0c2', '#8b55ea']
+      const stamp = [...'0022220002222220221221222212212222222222212222120221112000222200'].map(
+        Number
+      )
+      const { data, save } = Playroom.saveSlot(
+        'playroom.pixel',
+        { color: 3, stamp, text: $('message').value },
+        {
+          notice: $('memory'),
+          validate: (s) =>
+            s &&
+            Array.isArray(s.stamp) &&
+            s.stamp.length === 64 &&
+            [...s.stamp, s.color].every((v) => Number.isInteger(v) && v >= 0 && v < 6) &&
+            typeof s.text === 'string' &&
+            s.text.length <= 120,
+        }
+      )
+      const canvas = document.querySelector('canvas'),
+        c = canvas.getContext('2d'),
+        past = []
+      $('message').value = data.text
+      const colors = Playroom.buttons(
+        $('inks'),
+        ['Cream', 'Plum', 'Gold', 'Pink', 'Mint', 'Violet'],
+        (i) => {
+          data.color = i
+          draw()
+        },
+        ''
+      )
+      colors.forEach((b, i) => {
+        b.setAttribute('aria-label', b.textContent)
+        b.textContent = ''
+        b.style.setProperty('--color', inks[i])
+      })
+      const pixels = Playroom.buttons(
+        $('pixels'),
+        Array(64).fill(''),
+        (i) => change(data.stamp.map((v, n) => (n === i ? data.color : v))),
+        ''
+      )
+      Playroom.grid($('pixels'), 8)
+      function draw() {
+        data.stamp.forEach((v, i) => {
+          c.fillStyle = inks[v]
+          c.fillRect(i % 8, i >> 3, 1, 1)
+          const b = pixels[i]
+          b.style.setProperty('--color', inks[v])
+          b.setAttribute(
+            'aria-label',
+            'Row ' +
+              ((i >> 3) + 1) +
+              ' column ' +
+              ((i % 8) + 1) +
+              ' ' +
+              colors[v].getAttribute('aria-label')
+          )
+        })
+        colors.forEach((el, i) => el.setAttribute('aria-pressed', i === data.color))
+        $('undo').disabled = !past.length
+        const out = document.createElement('canvas')
+        out.width = 800
+        out.height = 440
+        const ctx = out.getContext('2d')
+        ctx.fillStyle = inks[0]
+        ctx.fillRect(0, 0, 800, 440)
+        ctx.imageSmoothingEnabled = false
+        ctx.drawImage(canvas, 32, 68, 304, 304)
+        ctx.fillStyle = inks[1]
+        ctx.font = 'bold 23px sans-serif'
+        let line = '',
+          y = 65
+        for (const letter of data.text + '\n') {
+          if (letter === '\n' || ctx.measureText(line + letter).width > 392) {
+            ctx.fillText(line, 370, y)
+            line = ''
+            y += 30
+          }
+          if (letter !== '\n') line += letter
+        }
+        $('saveArt').href = out.toDataURL()
+      }
+      function change(next) {
+        past.push(data.stamp)
+        if (past.length > 40) past.shift()
+        data.stamp = next
+        save()
+        draw()
+      }
+      $('message').oninput = (e) => {
+        data.text = e.target.value
+        save()
+        draw()
+      }
+      $('undo').onclick = () => {
+        data.stamp = past.pop()
+        save()
+        draw()
+      }
+      $('clear').onclick = () => change(Array(64).fill(0))
+      $('sample').onclick = () => change(stamp.slice())
+      let z = 1
+      const windows = ['paint', 'mail'].map((id) => {
+        const panel = $(id),
+          [bar, hide] = panel.querySelectorAll('.bar button'),
+          launcher = document.querySelector('[data-win=' + id + ']')
+        const front = () => (panel.style.zIndex = ++z)
+        panel.onpointerdown = panel.onfocusin = front
+        launcher.onclick = () => {
+          panel.hidden = false
+          bar.focus()
+          front()
+          panel.scrollIntoView({ block: 'nearest' })
+        }
+        hide.onclick = () => {
+          panel.hidden = true
+          launcher.focus()
+        }
+        return Playroom.movable(panel, bar)
+      })
+      $('tidy').onclick = () => {
+        windows.forEach((w) => w.reset())
+        $('paint').hidden = $('mail').hidden = false
+      }
+      draw()
+    </script>
+  </body>
+</html>

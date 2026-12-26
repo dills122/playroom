@@ -7,62 +7,11 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/stage.css" />
     <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/materials/glass.css" />
     <link rel="stylesheet" href="../../dist/materials/rubber.css" />
     <style>
-      body {
-        min-height: 100vh;
-        text-align: center;
-        padding: 0.75rem;
-        font-weight: 700;
-      }
-      main {
-        margin: auto;
-        max-width: 67rem;
-      }
-      h1,
-      h2,
-      h3 {
-        font: 700 1.6rem/1 var(--pr-display);
-      }
-      h1 {
-        font-size: clamp(2rem, 5vw, 4.1rem);
-      }
-      footer {
-        margin: 1.25rem auto 0.75rem;
-      }
-      footer a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-      dialog {
-        margin: auto;
-        width: min(94vw, 34rem);
-        max-height: 90dvh;
-        text-align: left;
-      }
-      dialog::backdrop {
-        background: #0c0626bb;
-      }
-      dialog h2 {
-        margin-bottom: 1rem;
-      }
-      .pr-anchor {
-        --pr-button-size: clamp(1rem, 2vw, 1.38rem);
-      }
-      .pr-center > * {
-        width: 100%;
-      }
-      @media print {
-        body {
-          background: white !important;
-          color: black !important;
-        }
-        footer,
-        button {
-          display: none !important;
-        }
-      }
+      /* Hallmark · illustrated stage · P5 H5 E4 S5 R4 V5 */
       body {
         --pr-primary: #ffed4f;
         --pr-navy: #21103d;
@@ -76,9 +25,8 @@
       h1 {
         color: #fff563;
         letter-spacing: -0.04em;
-        paint-order: stroke fill;
         -webkit-text-stroke: 0.11em #200638;
-        transform: skew(-10deg) rotate(-3deg);
+        transform: skew(-10deg);
         text-shadow: 0 0.08em #ff6718, 0 0.16em #240540;
         margin: 0 auto 0.5rem;
       }
@@ -95,16 +43,13 @@
         border-radius: 15% 35%;
       }
       #layout {
-        --pr-ratio: 1.33;
+        --pr-ratio: 1.19;
         --pr-hub-size: 46%;
-        --pr-start: 0deg;
-        --pr-radius-y: 46.5%;
-        --pr-radius-x: 39%;
         margin: auto;
         max-width: 57rem;
       }
       #layout:before,
-      #layout:after {
+      #layout[data-arranged]:after {
         content: '';
         position: absolute;
         z-index: -1;
@@ -129,7 +74,7 @@
         );
         box-shadow: inset 8px 6px #fff7, 0 0 44px #49dafa77;
       }
-      #layout:after {
+      #layout[data-arranged]:after {
         inset: 32% 3%;
         rotate: -16deg;
         border-radius: 50%;
@@ -169,7 +114,7 @@
       #caption {
         font-size: clamp(1rem, 1.65vw, 1.12rem);
         padding: 0.45rem 0.6rem;
-        min-height: 3.6em;
+        --pr-reserve: 5.4em;
         display: grid;
         align-items: center;
       }
@@ -218,13 +163,6 @@
         }
       }
       @media print {
-        body > *:not(main),
-        main > *:not(#sheet) {
-          display: none !important;
-        }
-        #sheet {
-          display: block;
-        }
         #sheet div {
           height: 16rem;
           border: 2px dashed;
@@ -233,9 +171,9 @@
       }
     </style>
   </head>
-  <body data-playroom="arcade">
+  <body class="pr-adventure" data-playroom="arcade">
     <main>
-      <h1>Saturday <span>Morning</span> <em>TV</em></h1>
+      <h1 class="pr-marquee">Saturday <span>Morning</span> <em>TV</em></h1>
       <section
         id="layout"
         class="pr-composition"
@@ -246,7 +184,7 @@
           <article id="tube" class="pr-stage" data-variant="television">
             <h2 id="band"><small class="pr-led" id="channel"></small><span id="episode"></span></h2>
             <div class="pr-screen" role="img" id="still"></div>
-            <p id="caption" aria-live="polite"></p>
+            <p class="pr-reserve" id="caption" aria-live="polite"></p>
             <div class="pr-pager">
               <button class="pr-button" id="back">◀ Back</button
               ><span class="pr-readout" id="position"></span
@@ -254,22 +192,28 @@
             </div>
           </article>
         </div>
-        <button data-go="0" class="pr-anchor pr-button" data-material="glass">TV guide</button
-        ><button data-go="1" class="pr-anchor pr-button" data-material="glass">The gang</button
-        ><button data-go="2" class="pr-anchor pr-button" data-material="glass">Print club</button
-        ><button data-go="3" class="pr-anchor pr-button" data-material="glass">Vote now!</button
-        ><button data-go="4" class="pr-anchor pr-button" data-material="glass">Channel 1</button
-        ><button data-go="5" class="pr-anchor pr-button" data-material="glass">Channel 2</button>
+        <button data-go="0" class="pr-anchor pr-button pr-sign" data-material="glass">TV guide</button
+        ><button data-go="1" class="pr-anchor pr-button pr-sign" data-material="glass">
+          The gang</button
+        ><button data-go="2" class="pr-anchor pr-button pr-sign" data-material="glass">
+          Print club</button
+        ><button data-go="3" class="pr-anchor pr-button pr-sign" data-material="glass">
+          Vote now!</button
+        ><button data-go="4" class="pr-anchor pr-button pr-sign" data-material="glass">
+          Channel 1</button
+        ><button data-go="5" class="pr-anchor pr-button pr-sign" data-material="glass">
+          Channel 2
+        </button>
       </section>
       <p>★ Channel 1 • Flip in Space &nbsp; ★ &nbsp; Channel 2 • Parcel Pete &nbsp; ★</p>
       <p role="status" id="saveNotice" hidden></p>
-      <dialog id="menu" class="pr-stage" data-variant="studio" aria-labelledby="heading">
+      <dialog id="menu" class="pr-drawer pr-stage" data-variant="studio" aria-labelledby="heading">
         <form method="dialog"><button class="pr-button" style="float: right">Close</button></form>
         <h2 id="heading"></h2>
-        <div id="list"></div>
+        <div id="list" data-body></div>
         <p role="status" id="message"></p>
       </dialog>
-      <section id="sheet">
+      <section class="pr-print-sheet" id="sheet">
         <h2>Saturday Morning TV • Print club</h2>
         <p id="challenge"></p>
         <div></div>
@@ -280,8 +224,8 @@
     <footer><a href="../../gallery/index.html#saturday">‹ Playroom gallery</a></footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
-    <script src="../../dist/collection.js"></script>
-    <script src="../../dist/showtime.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -344,11 +288,11 @@
         $('menu').close()
         $('next').focus()
       }
+      const show = Playroom.drawer($('menu'))
       function page(i, title) {
         if (i > 3) return tune(i - 4)
         const list = $('list')
-        list.replaceChildren()
-        $('heading').textContent = title
+        show(title)
         $('message').textContent = ''
         const play = (label, id) => Playroom.buttons(list, [label], () => tune(id))
         const text = (t) => {
@@ -388,10 +332,13 @@
             $('message').textContent = shows[n].name + ' is on your TV guide!'
           })
         }
-        $('menu').showModal()
       }
       Playroom.on($('layout'), 'go', (i, b) => page(+i, b.textContent))
-      Playroom.composition($('layout'))
+      Playroom.direction($('layout'), {
+        budget: 16,
+        wide: { rx: 39, ry: 46.5 },
+        phone: { dock: true },
+      })
     </script>
   </body>
 </html>

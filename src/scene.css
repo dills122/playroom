@@ -47,7 +47,7 @@
   }
   /* Keep a single set of links in reading order, including when the image fails. */
   @container pr-scene (min-width: 28rem) {
-    .pr-scene[data-ready] > .pr-hotspot {
+    .pr-scene[data-ready]:not([data-crowded]) > .pr-hotspot {
       position: absolute;
       left: var(--pr-x, 50%);
       top: var(--pr-y, 50%);
@@ -218,3 +218,6 @@
     }
   }
 }
+
+@media (max-width:42rem){.pr-scene[data-map] .pr-hotspot{flex-basis:7rem;padding-inline:.3em}}
+.pr-scene[data-map] .pr-signpost[data-earned]{background:linear-gradient(var(--pr-surface),var(--pr-mint))}

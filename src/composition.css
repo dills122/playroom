@@ -51,6 +51,7 @@
     --pr-radius-y: 55%;
   }
   .pr-composition > .pr-anchor:focus-visible {
+    isolation: isolate;
     z-index: 2;
     outline: 3px solid var(--pr-focus);
     outline-offset: 3px;

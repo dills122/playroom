@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Playroom v0.8 · Seven rebuilds</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <style>
+      body {
+        --pr-container-width: min(94%, 76rem);
+        --pr-gap: 1.25rem;
+      }
+      header {
+        padding: 1rem 0 1.75rem;
+      }
+      header .pr-display {
+        font-size: clamp(2.6rem, 6vw, 4.5rem);
+      }
+      .deck {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 1rem;
+      }
+      .deck svg {
+        width: 9rem;
+      }
+      .deck p {
+        margin-top: 1rem;
+        font-size: 1.2rem;
+        max-width: 62ch;
+      }
+      .kicker {
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      a:not(.pr-button) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      main {
+        padding: 1.75rem 0 3rem;
+      }
+      .pr-nav {
+        border-radius: var(--pr-radius);
+        overflow: hidden;
+      }
+      .pr-nav button {
+        flex: 1 1 8rem;
+      }
+      .pr-nav button[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 3px var(--pr-brown);
+        border-radius: var(--pr-radius);
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.7rem 1rem;
+      }
+      .summary p {
+        max-width: 74ch;
+        grid-column: 1/-1;
+      }
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .figures figure {
+        padding: 0.65rem;
+        background: var(--pr-sky);
+        border-radius: 1rem;
+        text-align: center;
+      }
+      .figures figure + figure {
+        background: var(--pr-mint);
+      }
+      figcaption {
+        font-weight: 700;
+        padding-bottom: 0.65rem;
+      }
+      figure img {
+        border-radius: 0.6rem;
+        margin: auto;
+      }
+      .counts {
+        font-weight: 700;
+        color: var(--pr-text-muted);
+      }
+      #table {
+        font-variant-numeric: tabular-nums;
+      }
+      .stats {
+        width: 100%;
+        text-align: right;
+      }
+      .stats th,
+      .stats td {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--pr-border);
+      }
+      .stats tbody th,
+      .stats th:first-child {
+        text-align: left;
+      }
+      .stats tfoot {
+        font-weight: 700;
+        background: var(--pr-surface-raised);
+      }
+      .stats a {
+        color: var(--pr-secondary);
+      }
+      #viewer {
+        scroll-margin: 1rem;
+      }
+      details {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 45rem) {
+        .deck svg {
+          display: none;
+        }
+        .deck,
+        .summary,
+        .figures {
+          grid-template-columns: 1fr;
+        }
+        .summary .pr-button {
+          justify-self: start;
+        }
+        .pr-nav button {
+          flex: 1 1 50%;
+          padding: 0.6rem 0.2rem;
+        }
+        .stats :is(td, th) {
+          padding: 0.45rem 0.15rem;
+        }
+        #table {
+          font-size: 0.875rem;
+        }
+        .pr-card,
+        .pr-panel {
+          padding: 0.8rem;
+        }
+      }
+      @media (max-width: 32rem) {
+        #table {
+          font-size: 0.79rem;
+        }
+        .stats {
+          table-layout: fixed;
+        }
+        .stats th,
+        .stats td {
+          overflow-wrap: anywhere;
+        }
+        .stats tr > :nth-child(2) {
+          display: none;
+        }
+      }
+      #adventures .pr-tile > img {
+        aspect-ratio: auto;
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="pr-container">
+        <div class="pr-cluster justify-between kicker">
+          <span class="pr-chip">Playroom v0.8</span
+          ><a href="../../showcase/index.html#components">Try the components ↗</a>
+        </div>
+        <div class="deck">
+          <div>
+            <h1 class="pr-display">Art Direction</h1>
+            <p>
+              Six sites and the gallery use <strong>17.3% less custom CSS</strong> and
+              <strong>4.6% less custom JavaScript</strong>. Compare both sizes, then try
+              <a href="../research/layout-lab/index.html" style="text-decoration: underline"
+                >Layout Lab 2.0</a
+              >.
+            </p>
+          </div>
+          <svg
+            role="img"
+            aria-label="A smiling desktop computer with a floppy disk and a corded mouse"
+            viewBox="0 0 440 312"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="cream" x2=".25" y2="1">
+                <stop stop-color="#fffdeb" />
+                <stop offset=".68" stop-color="var(--pr-cream)" />
+                <stop offset="1" stop-color="#de9c59" />
+              </linearGradient>
+              <linearGradient id="tube" x2=".1" y2="1">
+                <stop stop-color="var(--pr-navy)" />
+                <stop offset="1" stop-color="var(--pr-blue)" />
+              </linearGradient>
+              <path
+                id="shine"
+                d="M0 -16 Q2 -2 11 0 Q2 1 0 16 Q-2 1 -11 0Q-2 -2 0 -16"
+                fill="#fffcd6"
+              />
+            </defs>
+            <ellipse cx="223" cy="279" rx="188" ry="20" fill="#051535" opacity=".38" />
+            <path
+              d="M245 258C295 218 393 270 402 199S328 168 345 238"
+              stroke="#221b33"
+              stroke-width="9"
+              fill="none"
+            />
+            <path
+              d="M245 258C295 218 393 270 402 199S328 168 345 238"
+              stroke="#e3bd8f"
+              stroke-width="3"
+              fill="none"
+            />
+            <use href="#shine" x="67" y="142" />
+            <use href="#shine" x="373" y="91" />
+            <use href="#shine" x="306" y="27" />
+            <use href="#star" width="57" height="57" transform="translate(40 35) rotate(-14 29 29)" />
+            <use
+              href="#star"
+              width="36"
+              height="36"
+              transform="translate(378 117) rotate(12 18 18)"
+            />
+            <g stroke="#34213a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-5 217 155)">
+                <path d="M141 211V245Q145 256 164 256H277Q296 255 295 239V206Z" fill="#e69d5d" />
+                <rect x="129" y="39" width="199" height="188" rx="27" fill="#de9456" />
+                <path d="M301 74H322M301 86H322M301 98H322" stroke="#884327" stroke-width="4" />
+                <rect x="102" y="35" width="202" height="196" rx="26" fill="url(#cream)" />
+                <path d="M112 108V66Q110 44 138 44H270" stroke="#fff" fill="none" stroke-width="6" />
+                <rect
+                  x="119"
+                  y="55"
+                  width="167"
+                  height="121"
+                  rx="22"
+                  fill="#b1754d"
+                  stroke-width="4"
+                />
+                <rect
+                  x="125"
+                  y="64"
+                  width="155"
+                  height="106"
+                  rx="20"
+                  fill="url(#tube)"
+                  stroke-width="4"
+                />
+                <path
+                  d="M137 92Q135 76 153 76H172"
+                  stroke="#fff"
+                  opacity=".45"
+                  stroke-width="7"
+                  fill="none"
+                />
+                <g stroke="none">
+                  <ellipse cx="175" cy="111" rx="7" ry="12" fill="#fffcec" />
+                  <ellipse cx="229" cy="111" rx="7" ry="12" fill="#fffcec" />
+                  <ellipse cx="161" cy="132" rx="12" ry="6" fill="#ff9a93" />
+                  <ellipse cx="243" cy="132" rx="12" ry="6" fill="#ff9a93" />
+                </g>
+                <path d="M187 130Q201 151 217 130" stroke="#fffcec" stroke-width="6" fill="none" />
+                <circle cx="134" cy="202" r="9" fill="#7fdb86" stroke-width="4" />
+                <rect x="192" y="198" width="86" height="7" rx="3" fill="#6a3742" stroke-width="3" />
+              </g>
+              <path d="M115 238L258 232L298 261V274L135 282L100 264V254Z" fill="#c77f4b" />
+              <path d="M116 231L261 228L298 260L135 268L94 253Z" fill="url(#cream)" />
+              <path
+                d="M124 239L254 236M118 246L265 242M141 255L274 249"
+                stroke="#9d6d4d"
+                stroke-width="5"
+                stroke-dasharray="9 6"
+              />
+              <path d="M156 257L225 254" stroke="#fff7da" stroke-width="6" />
+              <g transform="rotate(12 353 259)">
+                <rect x="327" y="231" width="55" height="50" rx="23" fill="#e9a966" />
+                <rect x="325" y="225" width="54" height="49" rx="22" fill="url(#cream)" />
+                <path d="M329 245H376M352 226V244" stroke-width="3" />
+              </g>
+              <g transform="rotate(-13 77 239)">
+                <path d="M34 191H104L116 204V276H34Z" fill="#fa7b60" />
+                <path d="M52 192H96V221H52Z" fill="#fff2b3" stroke-width="3" />
+                <path d="M85 198V214" stroke-width="7" />
+                <path d="M49 275V239H100V275" fill="var(--pr-sky)" stroke-width="3" />
+                <path d="M57 249H89M57 258H82" stroke-width="3" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+    <main class="pr-container pr-stack">
+      <article id="viewer" class="pr-stack">
+        <div class="pr-nav" role="group" id="sitePicker" aria-label="Choose a site"></div>
+        <div class="summary" aria-live="polite">
+          <div class="pr-cluster">
+            <h2 class="pr-heading" id="name"></h2>
+            <span id="saving" class="pr-chip" data-tone="mint"></span>
+          </div>
+          <a id="open" class="pr-button">Open demo ↗</a>
+          <p id="notes"></p>
+        </div>
+        <div class="pr-cluster justify-between">
+          <p class="counts" id="counts"></p>
+          <div class="pr-cluster" role="group" aria-label="Screenshot width">
+            <button class="pr-button" data-size="1180">Desktop</button>
+            <button class="pr-button" data-size="375">Phone</button>
+          </div>
+        </div>
+        <div class="figures">
+          <figure>
+            <figcaption>v0.7 · Before</figcaption>
+            <a><img id="before" /></a>
+          </figure>
+          <figure>
+            <figcaption>v0.8 · After</figcaption>
+            <a><img id="after" /></a>
+          </figure>
+        </div>
+        <p>
+          Open an image at full size to see the details. The desktop captures are 1180px wide and the
+          phone captures are 375px wide. Both captures show the same activity and starting progress.
+          The gallery grew from 30 to 45 sites.
+        </p>
+      </article>
+      <section class="pr-window" id="table">
+        <h2 class="pr-window-title">Page code · v0.7 to v0.8</h2>
+        <div style="overflow: auto" tabindex="0" role="region" aria-label="Compare page sizes">
+          <table class="stats" aria-label="Page styles and scripts before and after the rebuild">
+            <thead>
+              <tr>
+                <th>Website</th>
+                <th>Declarations</th>
+                <th>CSS bytes</th>
+                <th>JS bytes</th>
+                <th>Cold gzip bytes</th>
+              </tr>
+            </thead>
+            <tbody id="metrics"></tbody>
+            <tfoot>
+              <tr>
+                <th>Total</th>
+                <td>649 → 505</td>
+                <td>16,942 → 14,012</td>
+                <td>19,246 → 18,362</td>
+                <td>175,816 → 189,057</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+      <section class="pr-panel pr-stack">
+        <h2 class="pr-heading">What moved into Playroom?</h2>
+        <p>
+          Playroom positions controls on rails or curves, measures space for labels, places picture
+          overlays and handles crowded maps. A shared viewer handles live previews. The six sites
+          still own their stories, challenges and save data.
+        </p>
+        <p>
+          Page-specific CSS fell by 2,930 bytes and JavaScript by 884 bytes. With linked scripts and
+          the full catalog included once, minified JavaScript went from 46,598 to 57,990 bytes.
+        </p>
+        <div class="pr-notice">
+          <strong>Compressed HTML and code grew by 5,934 bytes.</strong> Counting shared files once,
+          the seven pages went from 65,998 to 71,932 bytes. The cold column counts the full linked
+          download for each page.
+        </div>
+        <h3 class="pr-heading">Fifteen more experiments</h3>
+        <p>
+          Outside the comparison, try
+          <a href="../../adventures/starhopper/index.html">Starhopper Station</a>,
+          <a href="../../adventures/treetop/index.html">The Treetop Clubhouse</a>,
+          <a href="../../adventures/pixel/index.html">Professor Pixel’s Desktop</a> and the
+          <a href="../../gallery/index.html#?collection=Time+capsule"
+            >12 illustrated time capsule sites</a
+          >.
+        </p>
+        <details>
+          <summary>Repeat the measurements</summary>
+          <p>
+            Use Node 22 and v0.8.0 with the history of <code>75bf459</code>. Run
+            <code>npm run measure</code>. Lightning CSS minifies style blocks, literal inline styles
+            and gallery.css. esbuild minifies inline scripts and gallery.js. Gzip includes actual
+            HTML, linked scripts, catalog and styles, excluding artwork, stickers, fonts, HTTP headers
+            and sites loaded inside previews. See <a href="measurements.json">the recorded data</a>.
+          </p>
+        </details>
+        <a href="../v0.7/index.html">See the v0.7 rebuilds →</a>
+      </section>
+      <a class="pr-button" href="../../gallery/index.html">Browse all 45 demos ›</a>
+    </main>
+    <script>
+      const data = [
+        {
+          name: 'Saturday Morning TV',
+          key: 'saturday',
+          path: 'adventures/saturday/index.html',
+          note: 'Turn the pages on both channels at 744 px. The taller orbit and a reserved caption keep the controls in place as lines wrap.',
+          was: 3200,
+          now: 2461,
+          priorJS: 2695,
+          js: 2719,
+          old: 117,
+          declarations: 89,
+          cold: 25601,
+          load: 27251,
+        },
+        {
+          name: 'Wonder Workshop',
+          key: 'workshop',
+          path: 'adventures/workshop/index.html',
+          note: 'Choose a challenge on the side rails. The dial and the Run button remain attached to the illustration. Print the diploma after the third invention.',
+          was: 3428,
+          now: 2629,
+          priorJS: 2535,
+          js: 2587,
+          old: 148,
+          declarations: 106,
+          cold: 27553,
+          load: 29464,
+        },
+        {
+          name: 'Moonbeam',
+          key: 'moonbeam',
+          path: 'adventures/moonbeam/index.html',
+          note: 'Follow a story branch and save a bookmark. The book uses an arc and the word buttons share the overlay style.',
+          was: 3532,
+          now: 2769,
+          priorJS: 3578,
+          js: 3586,
+          old: 137,
+          declarations: 106,
+          cold: 26097,
+          load: 30044,
+        },
+        {
+          name: 'Pocket Planet',
+          key: 'planet',
+          path: 'adventures/planet/index.html',
+          note: 'Collect a charm and check your bag. Named map points and earned marks now share a controller.',
+          was: 1804,
+          now: 1705,
+          priorJS: 2490,
+          js: 2287,
+          old: 64,
+          declarations: 55,
+          cold: 21512,
+          load: 22363,
+        },
+        {
+          name: 'Maplewood Elementary',
+          key: 'maplewood',
+          path: 'adventures/maplewood/index.html',
+          note: 'Visit four rooms. The map checks actual label bounds as the school shrinks and preserves keyboard order.',
+          was: 1016,
+          now: 935,
+          priorJS: 1810,
+          js: 1356,
+          old: 41,
+          declarations: 31,
+          cold: 20311,
+          load: 21667,
+        },
+        {
+          name: 'Sprout Isles',
+          key: 'isles',
+          path: 'web/isles/index.html',
+          note: 'Adopt a pet, then collect shells. The map remembers visited places and keeps its original save data.',
+          was: 567,
+          now: 537,
+          priorJS: 2822,
+          js: 2835,
+          old: 22,
+          declarations: 14,
+          cold: 24949,
+          load: 25915,
+        },
+        {
+          name: 'Demo gallery',
+          key: 'gallery',
+          path: 'gallery/index.html',
+          note: 'Compare the same TV demo at two sizes. The gallery also offers a tablet preview and a Time capsule filter.',
+          was: 3395,
+          now: 2976,
+          priorJS: 3316,
+          js: 2992,
+          old: 120,
+          declarations: 104,
+          cold: 29793,
+          load: 32353,
+        },
+      ]
+      const get = (id) => document.getElementById(id)
+      const fmt = (n) => n.toLocaleString('en-US')
+      const change = (old, now, type) =>
+        old === now
+          ? 'Same ' + type
+          : Math.abs((1 - now / old) * 100).toFixed(1) + '% ' + (now > old ? 'more ' : 'less ') + type
+      let width = matchMedia('(max-width: 45rem)').matches ? '375' : '1180'
+      let current
+      function screenshots() {
+        for (const b of document.querySelectorAll('[data-size]'))
+          b.setAttribute('aria-pressed', String(b.dataset.size === width))
+        for (const stage of ['before', 'after']) {
+          const image = get(stage)
+          image.alt = current.name + ' ' + stage + ' the rebuild at ' + width + 'px'
+          image.src = image.parentElement.href = current.key + '-' + stage + '-' + width + '.webp'
+        }
+      }
+      function select(item) {
+        current = item
+        for (const b of get('sitePicker').children)
+          b.setAttribute('aria-pressed', String(b.dataset.key === item.key))
+        get('name').textContent = item.name
+        get('saving').textContent =
+          change(item.was, item.now, 'CSS') + ' · ' + change(item.priorJS, item.js, 'JS')
+        get('counts').textContent =
+          item.old +
+          ' → ' +
+          item.declarations +
+          ' declarations • ' +
+          fmt(item.was) +
+          ' → ' +
+          fmt(item.now) +
+          ' CSS bytes • ' +
+          fmt(item.priorJS) +
+          ' → ' +
+          fmt(item.js) +
+          ' JS bytes • ' +
+          fmt(item.cold) +
+          ' → ' +
+          fmt(item.load) +
+          ' gzip bytes on first load'
+        get('notes').textContent = item.note
+        get('open').href = '../../' + item.path
+        screenshots()
+      }
+      for (const b of document.querySelectorAll('[data-size]'))
+        b.onclick = () => {
+          width = b.dataset.size
+          screenshots()
+        }
+      for (const item of data) {
+        const b = document.createElement('button')
+        b.textContent = item.name
+        b.dataset.key = item.key
+        b.onclick = () => {
+          select(item)
+          try {
+            history.replaceState(null, '', '#' + item.key)
+          } catch {}
+        }
+        get('sitePicker').append(b)
+        const row = get('metrics').insertRow()
+        row.innerHTML =
+          '<th scope="row"><a href="#viewer">' +
+          item.name +
+          '</a></th><td>' +
+          item.old +
+          ' → ' +
+          item.declarations +
+          '</td><td>' +
+          fmt(item.was) +
+          ' → ' +
+          fmt(item.now) +
+          '</td><td>' +
+          fmt(item.priorJS) +
+          ' → ' +
+          fmt(item.js) +
+          '</td><td>' +
+          fmt(item.cold) +
+          ' → ' +
+          fmt(item.load) +
+          '</td>'
+        row.querySelector('a').onclick = () => select(item)
+      }
+      select(data.find((d) => d.key === location.hash.slice(1)) || data[0])
+    </script>
+  </body>
+</html>

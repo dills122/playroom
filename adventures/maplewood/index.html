@@ -67,10 +67,6 @@
         #school img {
           border: 2px solid #67361b;
         }
-        #school button {
-          flex-basis: 7rem;
-          padding-inline: 0.3em;
-        }
       }
     </style>
   </head>
@@ -98,14 +94,14 @@
       <p class="text-center py-3 px-2 font-bold">
         Pick a place to visit. Solve a puzzle in each one to earn all four stars!
       </p>
-      <div id="school" class="pr-scene">
+      <div id="school" data-map class="pr-scene">
         <img
           src="school.webp"
           alt="Maplewood in autumn. Upstairs are two classrooms. Downstairs the library opens onto the playground."
         />
         <button
           class="pr-button pr-hotspot pr-signpost"
-          style="--pr-x: 19%; --pr-y: 51%"
+          data-at="19,51"
           data-room="0"
           data-attention
           aria-haspopup="dialog"
@@ -114,7 +110,7 @@
         </button>
         <button
           class="pr-button pr-hotspot pr-signpost"
-          style="--pr-x: 49%; --pr-y: 51%"
+          data-at="49,51"
           data-room="1"
           data-attention
           aria-haspopup="dialog"
@@ -123,7 +119,7 @@
         </button>
         <button
           class="pr-button pr-hotspot pr-signpost"
-          style="--pr-x: 30%; --pr-y: 80%"
+          data-at="30,80"
           data-room="2"
           data-attention
           aria-haspopup="dialog"
@@ -132,7 +128,7 @@
         </button>
         <button
           class="pr-button pr-hotspot pr-signpost"
-          style="--pr-x: 84%; --pr-y: 67%"
+          data-at="84,67"
           data-room="3"
           data-attention
           aria-haspopup="dialog"
@@ -179,19 +175,22 @@
           data-hint="Try saying “chair” and “bear” aloud. Which word rhymes?"
           data-why="Chair, bear and hair all rhyme!"
           ><p class="font-bold text-xl">
-            The last word of this poem has gone missing. “On my chair sits a bear, on my head grows my …”
+            The last word of this poem has gone missing. “On my chair sits a bear, on my head grows my
+            …”
           </p>
           <button class="pr-button">hat</button><button class="pr-button">ear</button
           ><button class="pr-button" data-correct>hair</button></template
         >
-        <template data-hint="Two hops, then one sound." data-why="Clap! Now you can lead the next round."
+        <template
+          data-hint="Two hops, then one sound."
+          data-why="Clap! Now you can lead the next round."
           ><p class="font-bold text-xl">
             Finish the jump rope pattern. Hop, hop, clap, hop, hop, clap, hop, hop…
           </p>
           <button class="pr-button">Hop</button><button class="pr-button" data-correct>Clap</button
           ><button class="pr-button">Spin</button></template
         >
-        <div id="answers" class="pr-stack"></div>
+        <div data-body id="answers" class="pr-stack"></div>
         <p id="response" role="status" class="pr-notice"></p>
       </dialog>
     </main>
@@ -199,9 +198,12 @@
       class="mt-5 text-center text-sm font-bold *:inline-block *:p-2 *:underline"
       aria-label="More Playroom adventures"
     >
-      <a href="../lab/index.html">Discovery Lab</a> ★ <a href="../planet/index.html">Pocket Planet</a> ★
+      <a href="../lab/index.html">Discovery Lab</a> ★
+      <a href="../planet/index.html">Pocket Planet</a> ★
       <a href="../../web/index.html">ClickZip!</a>
     </footer>
+    <script src="../../dist/question.js"></script>
+    <script src="../../dist/atlas.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
     <script>
@@ -228,7 +230,7 @@
       })
       function report() {
         const next = path.done.length === names.length ? -1 : path.current
-        rooms.forEach((b, i) => b.toggleAttribute('data-earned', path.done.includes(i)))
+        school.mark(path.done)
         $('note').textContent =
           next < 0
             ? 'You’re a Maplewood All-Star!'
@@ -242,38 +244,21 @@
           $('resume').onclick = () => visit(next)
         }
       }
-      Playroom.scene($('school'))
-      Playroom.on($('school'), 'room', (key) => visit(+key))
+      const school = Playroom.atlas($('school'), 'room', visit)
       function visit(i) {
         path.select(i)
-        const lesson = $('room').querySelectorAll('template')[i]
-        $('location').textContent = names[i]
-        const answers = $('answers'),
-          response = $('response')
-        response.textContent = ''
-        answers.replaceChildren(lesson.content.cloneNode(true))
-        answers.onclick = (event) => {
-          const answer = event.target.closest('button')
-          if (!answer) return
-          const success = answer.hasAttribute('data-correct')
-          response.textContent = success
-            ? '★ ' + lesson.dataset.why + ' Star earned!'
-            : lesson.dataset.hint
-          response.dataset.tone = success ? 'success' : 'hint'
-          Playroom.react(response, success ? 'stamp' : 'shake')
-          if (!success) return
-          if (path.complete(i)) day.save()
-          path.select(path.next)
-          report()
-          answers.replaceChildren()
-          answers.onclick = null
-          Playroom.buttons(
-            answers,
-            [path.done.length === 4 ? 'See my stars' : 'Visit another room'],
-            () => $('room').close()
-          )[0].focus()
-        }
-        $('room').showModal()
+        Playroom.question($('room'), {
+          title: names[i],
+          lesson: $('room').querySelectorAll('template')[i],
+          suffix: ' Star earned!',
+          react: Playroom.react,
+          complete() {
+            if (path.complete(i)) day.save()
+            path.select(path.next)
+            report()
+            return path.done.length === 4 ? 'See my stars' : 'Visit another room'
+          },
+        })
         $('room').onclose = () => {
           if (document.activeElement === document.body) rooms[i].focus()
         }

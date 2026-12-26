@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>The Treetop Clubhouse · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <style>
+      /* Hallmark · illustrated treetop · pre-emit critique P5 H5 E4 S5 R4 V5 */
+      .pr-anchor[data-earned]::before {
+        content: '★';
+        color: var(--pr-blue);
+      }
+      .pr-drawer {
+        font-size: 1.14rem;
+        line-height: 1.5;
+      }
+      .pr-drawer p {
+        margin-block: 1em;
+      }
+      #response {
+        min-height: 3em;
+      }
+      .report {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: clamp(1rem, 1.9vw, 1.3rem);
+        margin-top: 1rem;
+      }
+      #meter {
+        font: 700 1.28rem var(--pr-display);
+        border: 2px solid;
+        border-radius: 2em;
+        padding: 0.18em 0.75em;
+      }
+      #finish {
+        background: var(--pr-paper);
+        color: var(--pr-navy);
+        margin: 1rem auto;
+        padding: 1rem;
+        border: 6px double var(--pr-brown);
+        max-width: 36rem;
+      }
+      #finish p {
+        margin-block: 1rem;
+      }
+      .pr-anchor:focus-visible {
+        outline: 4px solid white;
+        box-shadow: 0 0 0 8px var(--pr-navy);
+      }
+      body {
+        --bark: #45200d;
+        --cream: #fff3b5;
+        --spring: #e4ff80;
+        --pr-page-width: 57rem;
+        --pr-ink: var(--bark);
+        --pr-primary: #ffdf78;
+        --pr-on-primary: var(--bark);
+        --pr-letter: var(--cream);
+        --pr-depth: 5px;
+        --pr-page-pad: 0.65rem;
+        background: repeating-linear-gradient(88deg, #16050029 0 2px, transparent 2px 17px),
+          repeating-linear-gradient(
+            90deg,
+            #5c280d,
+            #944915 3%,
+            #693212 7%,
+            #371904 7.3%,
+            #884418 7.6%
+          );
+        color: var(--cream);
+      }
+      h1 {
+        margin: 0.15em auto 0.35em;
+        --pr-slant: -1deg;
+        filter: drop-shadow(0 4px 0 var(--bark));
+      }
+      h1 span {
+        color: var(--spring);
+      }
+      #forest {
+        border-radius: 5% 6% 7% 5% / 10% 7% 8% 6%;
+        box-shadow: 0 0 0 4px var(--bark), 0 0 0 8px var(--pr-primary), 0 8px 0 6px var(--bark);
+      }
+      #forest img {
+        width: 100%;
+        height: auto;
+        border-radius: inherit;
+        display: block;
+      }
+      .pr-center {
+        border-radius: inherit;
+      }
+      #forest .pr-anchor {
+        background: linear-gradient(#fff7bb, #ffcb57);
+        font-size: clamp(1rem, 2.1vw, 1.38rem);
+        color: var(--bark);
+        padding: 0.36em 0.72em;
+        border: 3px solid var(--bark);
+      }
+      #forest .pr-anchor[data-earned] {
+        background: var(--spring);
+      }
+      #forest:not([data-arranged]) {
+        background: var(--bark);
+        padding-bottom: 1rem;
+        gap: 0.75rem;
+      }
+      .report {
+        background: #193f21;
+        border: 3px solid var(--bark);
+        border-radius: 1.3rem;
+        padding: 0.5em 0.7em;
+        margin-top: 1.4rem;
+      }
+      #meter {
+        color: var(--spring);
+      }
+      @media (max-width: 560px) {
+        #forest .pr-anchor {
+          font-size: 0.96rem;
+          padding: 0.55em 0.22em;
+        }
+        h1 span {
+          display: block;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="garden">
+    <main>
+      <h1 class="pr-marquee">The Treetop <span>Clubhouse</span></h1>
+      <section id="forest" class="pr-composition" aria-label="Explore the oak">
+        <div class="pr-center">
+          <img
+            src="art.webp"
+            width="1536"
+            height="1024"
+            alt="A squirrel waves from a giant oak with rope bridges, an observatory, a red cottage, a birdhouse and a green door."
+          />
+        </div>
+        <button class="pr-button pr-anchor pr-sign" aria-haspopup="dialog" data-key="stop0">
+          Book Nook</button
+        ><button class="pr-button pr-anchor pr-sign" aria-haspopup="dialog" data-key="stop1">
+          Sky Watch</button
+        ><button class="pr-button pr-anchor pr-sign" aria-haspopup="dialog" data-key="stop2">
+          Bird House</button
+        ><button class="pr-button pr-anchor pr-sign" aria-haspopup="dialog" data-key="stop3">
+          Acorn Den
+        </button>
+      </section>
+      <div class="report">
+        <strong id="meter"></strong
+        ><span
+          id="log"
+          data-start="Pip hid four acorns. Visit a treehouse to find one!"
+          role="status"
+        ></span>
+      </div>
+      <p id="memory" hidden>Progress is saved for this visit.</p>
+      <section id="finish" class="pr-print-sheet" hidden>
+        <h2>★ Honorary Keeper of the Oak ★</h2>
+        <p>Presented to ____________________</p>
+        <button id="print" class="pr-button" onclick="window.print()">Print award</button>
+        <button id="again" class="pr-button">Start again</button>
+      </section>
+      <dialog id="room" class="pr-dialog pr-drawer" aria-labelledby="name">
+        <h2 id="name"></h2>
+        <div data-body></div>
+        <p id="response" role="status"></p>
+        <form method="dialog">
+          <button class="pr-button" data-tone="paper" data-dismiss="Back to map" id="leave">
+            Back to map
+          </button>
+        </form>
+      </dialog>
+    </main>
+    <footer><a href="../../gallery/index.html#treetop">‹ Playroom gallery</a></footer>
+    <script src="../../dist/question.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+
+      const names = ['Book Nook', 'Sky Watch', 'Bird House', 'Acorn Den'],
+        challenges = [
+          [
+            'A sleepy squirrel snores softly. Which word starts with the same sound as sleepy?',
+            ['Tree', 'Sun', 'Moon'],
+            1,
+            'Listen for the hiss of an S.',
+            'Sun and sleepy both start with S. You found the first acorn in a book!',
+          ],
+          [
+            'Which instrument on the roof would help Pip see the craters on the Moon?',
+            ['Telescope', 'Compass', 'Thermometer'],
+            0,
+            'Pip wants a closer look at something far away.',
+            'A telescope makes distant objects look larger.',
+          ],
+          [
+            'Three robins land on the rail. Two more join them, then one flies away. How many stay?',
+            ['Three', 'Five', 'Four'],
+            2,
+            'Start with five. Take away one.',
+            'Four robins saved an acorn for you.',
+          ],
+          [
+            'Which tiny treasure could grow into another oak tree?',
+            ['A feather', 'An acorn', 'A pine cone'],
+            1,
+            'Look at the nuts on the branch beside Pip.',
+            'An acorn contains the seed of an oak.',
+          ],
+        ]
+      const slot = Playroom.saveSlot(
+        'playroom.treetop',
+        { done: [] },
+        {
+          notice: $('memory'),
+          validate: (s) => Array.isArray(s?.done) && Playroom.indices(s.done, names.length),
+        }
+      )
+      const done = slot.data.done,
+        signs = [...document.querySelectorAll('.pr-anchor')]
+      function update() {
+        signs.forEach((b, i) => {
+          b.toggleAttribute('data-earned', done.includes(i))
+          b.setAttribute('aria-label', names[i] + (done.includes(i) ? ' • Complete' : ''))
+        })
+        $('meter').textContent = done.length + ' / ' + names.length
+        $('finish').hidden = done.length !== names.length
+        $('log').textContent =
+          done.length === names.length
+            ? 'All four acorns found! Your clubhouse badge is ready.'
+            : done.length
+            ? 'Next stop • ' + names.find((_, i) => !done.includes(i))
+            : $('log').dataset.start
+      }
+      function enter(i) {
+        Playroom.question($('room'), {
+          title: names[i],
+          lesson: challenges[i],
+          complete() {
+            if (!done.includes(i)) {
+              done.push(i)
+              slot.save()
+              update()
+            }
+            return done.length === names.length ? 'See award' : 'Back to map'
+          },
+        })
+      }
+      signs.forEach((b, i) => (b.onclick = () => enter(i)))
+      $('again').onclick = () => {
+        done.length = 0
+        slot.save()
+        update()
+        signs[0].focus()
+      }
+      update()
+
+      Playroom.direction($('forest'), {
+        threshold: 485,
+        budget: 12,
+        wide: {
+          kind: 'contour',
+          ratio: 150,
+          artSize: 100,
+          protect: 0,
+          curve: [
+            [20, 56],
+            [53, 31],
+            [82, 52],
+            [50, 86],
+          ],
+          links: { stop0: { tilt: -5 }, stop1: { tilt: 3 }, stop2: { tilt: -3 }, stop3: { tilt: 2 } },
+          zones: [{ x: 88, y: 71, width: 15, height: 18, oval: true }],
+        },
+        phone: { dock: true },
+      })
+    </script>
+  </body>
+</html>

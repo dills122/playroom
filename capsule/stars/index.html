@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Camp Firefly · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Star chart · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: linear-gradient(#140e3999, #09082dbb),
+          url(../../examples/art/tent.webp) center/cover fixed;
+        color: #ffe799;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 28% 70%;
+        align-items: center;
+        gap: 0.5em;
+      }
+      h1 {
+        color: #ffcd70;
+        transform: rotate(-6deg);
+        text-shadow: 0 5px #bf450a;
+      }
+      aside img {
+        border-radius: 50%;
+        width: 80%;
+        margin: 1.4rem auto;
+        border: 5px double #ffdc7b;
+      }
+      #board {
+        width: 100%;
+        background: radial-gradient(white 1px, transparent 2px) 12px 17px/57px 69px,
+          radial-gradient(#6051ae, #0d1545);
+        border: 7px ridge #deac6a;
+        border-radius: 50%;
+      }
+      #board .pr-anchor {
+        border-radius: 50%;
+        width: 49px;
+        height: 49px;
+        flex: none;
+        color: white;
+        background: #422c8e;
+        border: 3px solid #fff;
+        box-shadow: 0 0 11px #c7f6ff;
+      }
+      #board .pr-anchor[aria-pressed='true'] {
+        background: #fff468;
+        color: #321451;
+        box-shadow: 0 0 20px #ffeb7b;
+      }
+      #board:not([data-arranged]) {
+        border-radius: 1rem;
+      }
+      #msg {
+        grid-column: 1/-1;
+        background: #172339;
+        border: 3px solid #ffbd68;
+      }
+      @media (max-width: 840px) {
+        main {
+          display: block;
+        }
+        aside img {
+          display: none;
+        }
+        h1 {
+          margin-bottom: 0.5em;
+          rotate: 0deg;
+          transform: none;
+        }
+        #board {
+          margin: 1rem auto;
+          max-width: 38rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="cosmic">
+    <main>
+      <aside>
+        <h1>Camp Firefly</h1>
+        <img src="../../examples/art/rabbit.webp" alt="A rabbit with a telescope" />
+        <p>Trace the Little Dipper</p>
+        <button class="pr-button" id="clear">Clear sky</button>
+      </aside>
+      <section id="board" class="pr-composition" aria-label="Camp Firefly">
+        <div class="pr-center">
+          <svg viewBox="0 0 100 86" aria-hidden="true">
+            <polyline
+              id="line"
+              fill="none"
+              stroke="#ffe579"
+              stroke-dasharray="2 1"
+              stroke-width="1.2"
+            />
+          </svg>
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">1</button>
+        <button class="pr-anchor pr-button" data-key="k1">2</button>
+        <button class="pr-anchor pr-button" data-key="k2">3</button>
+        <button class="pr-anchor pr-button" data-key="k3">4</button>
+        <button class="pr-anchor pr-button" data-key="k4">5</button>
+        <button class="pr-anchor pr-button" data-key="k5">6</button>
+        <button class="pr-anchor pr-button" data-key="k6">7</button>
+      </section>
+      <p role="status" id="msg">Start with star 1. Follow the numbers.</p>
+    </main>
+    <footer>
+      <a href="../scoops/index.html">« Prev</a
+      ><a href="../../gallery/index.html#stars?collection=Time+capsule">Time capsule · 2002</a
+      ><a href="../blink/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'free',
+          artSize: 100,
+          protect: 0,
+          ratio: 116,
+          links: {
+            k0: { pin: [19, 37] },
+            k1: { pin: [31, 34] },
+            k2: { pin: [43, 38] },
+            k3: { pin: [53, 49] },
+            k4: { pin: [66, 46] },
+            k5: { pin: [74, 61] },
+            k6: { pin: [59, 66] },
+          },
+        },
+        phone: {
+          kind: 'free',
+          links: {
+            k0: { free: [18, 35] },
+            k1: { free: [31, 29] },
+            k2: { free: [45, 35] },
+            k3: { free: [55, 49] },
+            k4: { free: [68, 46] },
+            k5: { free: [74, 63] },
+            k6: { free: [57, 69] },
+          },
+          ratio: 95,
+          artSize: 100,
+          protect: 0,
+        },
+      })
+      const small = () => $('board').hasAttribute('data-compact'),
+        compact = [
+          [18, 35],
+          [31, 29],
+          [45, 35],
+          [55, 49],
+          [68, 46],
+          [74, 63],
+          [57, 69],
+        ]
+      let n = 0
+      new ResizeObserver(() => trace()).observe($('board'))
+      function trace() {
+        const points = []
+        pads.forEach((b, i) => {
+          b.setAttribute('aria-pressed', i < n)
+          if (i < n) {
+            const [x, y] = small() ? compact[i] : frameCoords[i]
+            points.push(x + ',' + (small() ? (y - 9.15) / 0.95 : y * 0.86))
+          }
+        })
+        if (n === 7) points.push(points[3])
+        $('line').setAttribute('points', points.join(' '))
+        tell(
+          n === 7
+            ? 'You found the Little Dipper! Its handle ends at Polaris.'
+            : 'Light star ' + (n + 1) + ' next.'
+        )
+      }
+      const frameCoords = [
+        [19, 37],
+        [31, 34],
+        [43, 38],
+        [53, 49],
+        [66, 46],
+        [74, 61],
+        [59, 66],
+      ]
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (n === i) n++
+            trace()
+          })
+      )
+      $('clear').onclick = () => {
+        n = 0
+        trace()
+      }
+    </script>
+  </body>
+</html>

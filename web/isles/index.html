@@ -55,7 +55,7 @@
       </header>
       <div class="pr-sidebar items-stretch p-pr-pad max-[680px]:p-1.5" data-side="start">
         <div class="pr-stack">
-          <div class="pr-scene rounded-pr">
+          <div data-map class="pr-scene rounded-pr">
             <img
               class="w-full border-3 border-pr-secondary"
               src="../art/island.webp"
@@ -63,7 +63,7 @@
             />
             <button
               class="pr-button pr-hotspot pr-signpost"
-              style="--pr-x: 27%; --pr-y: 39%"
+              data-at="27,39"
               data-attention
               aria-haspopup="dialog"
               data-place="0"
@@ -71,7 +71,7 @@
               Treehouse</button
             ><button
               class="pr-button pr-hotspot pr-signpost"
-              style="--pr-x: 75%; --pr-y: 39%"
+              data-at="75,39"
               data-attention
               aria-haspopup="dialog"
               data-place="1"
@@ -79,7 +79,7 @@
               Cupcake Café</button
             ><button
               class="pr-button pr-hotspot pr-signpost"
-              style="--pr-x: 28%; --pr-y: 80%"
+              data-at="28,80"
               data-attention
               aria-haspopup="dialog"
               data-place="2"
@@ -87,7 +87,7 @@
               Shell Falls</button
             ><button
               class="pr-button pr-hotspot pr-signpost"
-              style="--pr-x: 76%; --pr-y: 80%"
+              data-at="76,80"
               data-attention
               aria-haspopup="dialog"
               data-place="3"
@@ -211,6 +211,7 @@
     <script src="../shared.js"></script>
     <script src="../web.js"></script>
     <script src="../art/stickers.js"></script>
+    <script src="../../dist/atlas.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/collection.js"></script>
     <script>
@@ -245,6 +246,7 @@
         hint = $('emptyShelf'),
         passport = $('passport')
       function paint() {
+        islands.mark(player.visited)
         $('money').textContent = player.coins
         $('pet').src = stickers[player.pet]
         $('pet').alt = pets[player.pet]
@@ -321,8 +323,7 @@
         say(pets[player.pet] + ' gives you a giant hug back!')
       }
       const map = document.querySelector('.pr-scene')
-      Playroom.scene(map)
-      Playroom.on(map, 'place', (id) => visit(+id))
+      const islands = Playroom.atlas(map, 'place', visit)
       paint()
     </script>
   </body>

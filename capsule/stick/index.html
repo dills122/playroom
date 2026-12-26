@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Peachy Post · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Scatter · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: radial-gradient(#fff6bd 2px, transparent 3px) 0 0/21px 21px, #e7728e;
+        color: #501939;
+      }
+      main {
+        background: repeating-linear-gradient(#fffcdf 0 29px, #81d4d8 30px 31px);
+        border-left: 14px dotted #f69aba;
+        box-shadow: 6px 10px #60215366;
+        padding: 1rem;
+        transform: rotate(-1deg);
+      }
+      h1 {
+        color: #ac194e;
+        transform: rotate(-4deg);
+        text-shadow: 4px 4px #ffd266;
+      }
+      #board {
+        max-width: 54rem;
+      }
+      #post {
+        position: relative;
+        box-shadow: 0 4px 13px #84345488;
+        border: 9px solid white;
+        background: #fff;
+      }
+      #post > img:first-child {
+        width: 100%;
+        aspect-ratio: 1.5;
+        object-fit: cover;
+      }
+      #post input {
+        width: 100%;
+        background: white;
+        text-align: center;
+        font: bold 1.2rem Georgia, serif;
+        color: #791444;
+      }
+      #board .pr-anchor {
+        background: white;
+        padding: 5px;
+        border: 2px dashed #bc1858;
+        font: 700 0.94rem var(--pr-body);
+        color: #712245;
+        border-radius: 0;
+        width: 6.6rem;
+        box-shadow: 2px 5px 6px #8b004344;
+      }
+      #board .pr-anchor img {
+        width: 5rem;
+        height: 4rem;
+        object-fit: cover;
+      }
+      #board .pr-anchor[aria-pressed='true'] {
+        background: #ffdf67;
+      }
+      .decal {
+        position: absolute;
+        width: 21%;
+        aspect-ratio: 1;
+        border-radius: 100%;
+        border: 4px solid white;
+        box-shadow: 1px 3px 3px #29142288;
+        object-fit: cover;
+      }
+      @media print {
+        main {
+          transform: none;
+        }
+        #msg {
+          display: none;
+        }
+      }
+      @media (max-width: 540px) {
+        main {
+          padding: 0.25rem;
+          transform: none;
+        }
+        #board:not([data-arranged]) .pr-anchor {
+          max-width: 29%;
+          font-size: 0.84rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="bubblegum">
+    <main>
+      <h1>Peachy Post</h1>
+      <section id="board" class="pr-composition" aria-label="Peachy Post">
+        <div class="pr-center">
+          <div id="post">
+            <img src="../../examples/art/balloon.webp" alt="Meadows and mountains" /><input
+              aria-label="Postcard caption"
+              maxlength="30"
+              value="Wish you were here!"
+            />
+          </div>
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">
+          <span><img alt="" src="../../examples/art/fox.webp" />Fox</span>
+        </button>
+        <button class="pr-anchor pr-button" data-key="k1">
+          <span><img alt="" src="../../examples/art/rabbit.webp" />Bun</span>
+        </button>
+        <button class="pr-anchor pr-button" data-key="k2">
+          <span><img alt="" src="../../examples/art/star.webp" />Star</span>
+        </button>
+        <button class="pr-anchor pr-button" data-key="k3">
+          <span><img alt="" src="../../examples/art/toys.webp" />Bear</span>
+        </button>
+        <button class="pr-anchor pr-button" data-key="k4">
+          <span><img alt="" src="../../examples/art/pancakes.webp" />Cake</span>
+        </button>
+        <button class="pr-anchor pr-button" data-key="k5">
+          <span><img alt="" src="../../examples/art/crab.webp" />Crab</span>
+        </button>
+      </section>
+      <p id="msg" role="status">Pick a stamp. Tap the postcard to place it.</p>
+      <button id="remove" class="pr-button">Undo</button>
+      <button class="pr-button" onclick="print()">Print</button>
+    </main>
+    <footer>
+      <a href="../rail/index.html">« Prev</a
+      ><a href="../../gallery/index.html#stick?collection=Time+capsule">Time capsule · 2003</a
+      ><a href="../dig/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'free',
+          ratio: 160,
+          artSize: 49,
+          links: {
+            k0: { free: [15, 20], tilt: -9 },
+            k1: { free: [11, 51], tilt: 6 },
+            k2: { free: [17, 81], tilt: -5 },
+            k3: { free: [86, 19], tilt: 8 },
+            k4: { free: [89, 50], tilt: -7 },
+            k5: { free: [82, 81], tilt: 11 },
+          },
+        },
+        phone: { dock: true },
+      })
+      let current
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            pads.forEach((p) => p.setAttribute('aria-pressed', p === b))
+            current = b.querySelector('img').cloneNode()
+            current.className = 'decal'
+            current.alt = b.textContent
+            $('post').append(current)
+            move(15 + Math.random() * 68, 15 + Math.random() * 48)
+            tell(
+              'Tap the picture to move your ' +
+                b.textContent +
+                ' stamp. Change the message underneath!'
+            )
+          })
+      )
+      function move(x, y) {
+        current.style.left = Math.min(78, Math.max(0, x - 10)) + '%'
+        current.style.top = Math.min(62, Math.max(0, y - 14)) + '%'
+      }
+      $('post').onclick = (e) => {
+        if (!current || e.target.tagName === 'INPUT') return
+        const r = $('post').getBoundingClientRect()
+        move(((e.clientX - r.left) * 100) / r.width, ((e.clientY - r.top) * 100) / r.height)
+      }
+      $('remove').onclick = () => {
+        current?.remove()
+        current = $('post').querySelector('.decal:last-child')
+        tell('Last stamp removed.')
+      }
+    </script>
+  </body>
+</html>

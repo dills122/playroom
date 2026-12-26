@@ -38,6 +38,17 @@ try {
     assert.equal(typeof (await import(file))[name], 'function')
     assert.equal(typeof require('playroom-theme/showtime.js')[name], 'function')
   }
+  for (const [entry, names] of Object.entries({
+    direction: ['direction', 'movable', 'drawer'],
+    atlas: ['atlas'],
+    viewer: ['viewer'],
+    question: ['question'],
+    geometry: ['plot', 'inspect', 'settle', 'fitMode', 'obstacles'],
+  })) {
+    const api = await import(require.resolve('playroom-theme/' + entry))
+    for (const name of names) assert.equal(typeof api[name], 'function', name)
+  }
+  assert.equal(typeof require('playroom-theme/direction.js').direction, 'function')
   writeFileSync(
     join(dir, 'index.html'),
     '<button data-playroom="garden" class="pr-button bg-pr-primary">Try it</button>'
@@ -54,6 +65,7 @@ try {
     @import "playroom-theme/materials.css";
     @import "playroom-theme/stage.css";
     @import "playroom-theme/composition.css";
+    @import "playroom-theme/direction.css";
     @source "./index.html";
   `
   )
@@ -62,6 +74,8 @@ try {
   for (const selector of [
     '.pr-stage',
     '.pr-composition',
+    '.pr-adventure',
+    '.pr-frame',
     '.pr-button',
     '.bg-pr-primary',
     '.pr-scene',

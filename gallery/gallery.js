@@ -4,6 +4,13 @@
   const $ = (id) => document.getElementById(id)
   $('starter').remove()
   $('catalog').hidden = $('more').hidden = false
+  $('capsule').onclick = (e) => {
+    e.preventDefault()
+    $('filters').reset()
+    $('collection').value = 'Time capsule'
+    catalog.update()
+    $('cards').scrollIntoView()
+  }
   const list = $('cards')
   const viewer = $('viewer')
 
@@ -25,7 +32,6 @@
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
-  const small = matchMedia('(max-width: 42rem)').matches
   function address() {
     if (onlySaved) params.set('saved', '1')
     else params.delete('saved')
@@ -110,22 +116,11 @@
       },
     }
   )
-  const preview = Playroom.viewport($('demo'), { width: small ? 375 : 1180 })
-  Playroom.picker($('widths'), Number(small), (i) => preview.fit(i ? 375 : 1180))
-  const reel = Playroom.sequence({
+  const reel = Playroom.viewer(viewer, {
     items: () => filtered,
-    initial: false,
-    end: 'wrap',
-    position: $('position'),
-    previous: $('prev'),
-    next: $('next'),
-    change(d) {
-      selected = d
-      $('title').textContent = d.name
-      $('hint').textContent = d.features
-      $('launch').href = '../' + d.path
-      if (!viewer.open) viewer.showModal()
-      preview.open($('launch').href, 'Try ' + d.name)
+    url: (d) => '../' + d.path,
+    change(item) {
+      selected = item
       address()
     },
   })
@@ -133,12 +128,6 @@
     reel.select(filtered.indexOf(d))
   }
   $('surprise').onclick = () => show(filtered[Math.floor(Math.random() * filtered.length)])
-  $('close').onclick = () => viewer.close()
-  viewer.addEventListener('close', () => {
-    preview.clear()
-    selected = null
-    address()
-  })
   $('filters').onsubmit = (e) => e.preventDefault()
   $('filters').onreset = (event) => {
     event.preventDefault()

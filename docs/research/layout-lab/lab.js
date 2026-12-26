@@ -1,0 +1,1656 @@
+'use strict'
+;(() => {
+  const $ = (id) => document.getElementById(id)
+  const G = LayoutGeometry
+  const board = $('board'),
+    wrap = $('wrap'),
+    links = $('links'),
+    art = $('art'),
+    planet = art.firstElementChild
+  const presets = {
+    orbit: [50, 50, 38, 44, 0, 360],
+    arc: [50, 68, 38, 54, 180, 180],
+    wings: [50, 50, 38, 33, 0, 360],
+    trail: [50, 50, 38, 44, 0, 360],
+    free: [50, 50, 38, 44, 0, 360],
+  }
+  const shapes = {
+    orbit: [
+      'Orbit',
+      'M8 18a27 13 0 1 0 54 0a27 13 0 1 0 -54 0',
+      'The last space closes the ring. Rotate it with the start angle.',
+    ],
+    arc: [
+      'Arc',
+      'M6 29Q35 -16 64 29',
+      'An open curve puts a link at each end. Move the artwork separately on the Art tab.',
+    ],
+    wings: [
+      'Wings',
+      'M19 5Q1 18 19 31M51 5Q69 18 51 31',
+      'Two side rails frame an illustration. Adjust the bow to make them hug the art.',
+    ],
+    trail: [
+      'Trail',
+      'M4 25C23 -22 45 58 66 10',
+      'The signs follow the length of your curve. Move either end or bend.',
+    ],
+    free: [
+      'Free',
+      'M8 7L24 23L42 6L59 29',
+      'Start with the current positions. Drag signs wherever you want or enter their coordinates.',
+    ],
+  }
+  const experiments = {
+    spiral: [
+      'Spiral',
+      'M3 20C22 -16 69 1 64 21S14 37 24 17Q36 4 47 19',
+      'Wind signs out from the center. Try a small picture.',
+    ],
+    fan: ['Fan', 'M5 27L35 5L65 27M35 5V31', 'Change the sweep to open or close the fan.'],
+    constellation: [
+      'Stars',
+      'M4 8L24 28L35 5L55 25L67 12',
+      'A staggered route with reproducible heights.',
+    ],
+    scatter: [
+      'Scatter',
+      'M8 8h5M45 22h5M32 6h5M23 26h5M62 10h5',
+      'A fixed scatter pattern keeps the same order while you adjust it.',
+    ],
+    contour: [
+      'Contour',
+      'M7 18L38 4L62 20L26 32Z',
+      'Drag four corners to trace a silhouette. Signs follow its perimeter.',
+    ],
+    clusters: [
+      'Clusters',
+      'M3 18a12 12 0 1 0 24 0a12 12 0 1 0 -24 0M43 18a12 12 0 1 0 24 0a12 12 0 1 0 -24 0',
+      'Two small constellations share a center.',
+    ],
+    perspective: [
+      'Perspective',
+      'M4 31L21 4H49L66 31ZM13 17H57',
+      'Rows spread as they approach the foreground.',
+    ],
+    ribbon: [
+      'Ribbon',
+      'M4 15Q20 -6 35 15T66 15',
+      'A rolling path. Change the start angle to shift its wave.',
+    ],
+  }
+  Object.assign(shapes, experiments)
+  for (const k of Object.keys(experiments))
+    presets[k] = k === 'fan' ? [50, 52, 38, 40, -85, 170] : [50, 50, 38, 38, 0, 360]
+  const scenes = {
+    planet: [
+      'orbit',
+      'shelf',
+      [50, 50, 39],
+      ['Gallery', 'Colors', 'Workshop', 'Layouts', 'Controls', 'Studies'],
+      null,
+      'Smiling ringed planet',
+    ],
+    machine: [
+      'wings',
+      'garden',
+      [50, 50, 51],
+      ['Free play', 'Bell bot', 'Light', 'Windmill', 'Hints', 'Reset'],
+      '../../../adventures/workshop/art.webp',
+      'Professor Pickle beside a little robot',
+    ],
+    moon: [
+      'arc',
+      'cosmic',
+      [50, 62, 28],
+      ['Shelf', 'Bookmark', 'Words', 'Restart'],
+      '../../../adventures/moonbeam/art.webp',
+      'A mouse on a crescent moon',
+    ],
+    harbor: [
+      'trail',
+      'electric',
+      [50, 32, 31],
+      ['Dock', 'Boats', 'Lighthouse', 'Keeper', 'Map'],
+      '../../../examples/art/tug.webp',
+      'A tugboat in the harbor',
+    ],
+  }
+  const layoutKeys = ['cx', 'cy', 'rx', 'ry', 'start', 'span']
+  const how = (s, kind) => {
+    s.kind = kind
+    layoutKeys.forEach((key, i) => (s[key] = presets[kind][i]))
+    s.turn = 0
+    s.bend = 13
+    s.uniform = false
+  }
+  const newLink = (name, i) => ({
+    name,
+    url:
+      [
+        '../../../gallery/index.html',
+        '../../../index.html#tokens',
+        '../../../index.html#components',
+        '../../../index.html#layouts',
+        '../../../index.html#controls',
+        '../kids-web-atlas/index.html',
+      ][i] || '#',
+  })
+  const newPosition = (i) => ({
+    pin: null,
+    dx: 0,
+    dy: 0,
+    free: [12 + 15 * (i % 6), i < 6 ? 15 : 85],
+    tilt: i % 2 ? 5 : -6,
+  })
+  function fresh(scene) {
+    const [kind, palette, [ax, ay, artSize], names, , alt] = scenes[scene]
+    const wide = {
+      wrapEarly: false,
+      ax,
+      ay,
+      artSize,
+      boundary: scene === 'planet' ? 'oval' : 'box',
+      protect: 100,
+      curve: [
+        [12, 79],
+        [22, 34],
+        [76, 98],
+        [88, 65],
+      ],
+      links: names.map((_, i) => newPosition(i)),
+      ratio: 165,
+    }
+    how(wide, kind)
+    if (kind === 'wings') wide.bend = 6
+    if (kind === 'arc') {
+      wide.cy = 65
+      wide.ry = 51
+    }
+    return {
+      scene,
+      version: 1,
+      palette,
+      alt,
+      image: '',
+      links: names.map((name, i) =>
+        scene === 'planet'
+          ? newLink(name, i)
+          : { name, url: '#' + name.toLowerCase().replaceAll(' ', '-') }
+      ),
+      gap: 8,
+      budget: 32,
+      threshold: 480,
+      snap: true,
+      wide,
+      phone: null,
+    }
+  }
+  function makePhone() {
+    const phone = {
+      wrapEarly: true,
+      ax: 50,
+      ay: 21,
+      artSize: 36,
+      boundary: state.wide.boundary,
+      protect: 100,
+      curve: [
+        [21, 48],
+        [89, 41],
+        [10, 89],
+        [78, 88],
+      ],
+      links: state.links.map((_, i) => newPosition(i)),
+      ratio: 65,
+    }
+    how(phone, 'wings')
+    return Object.assign(phone, { cx: 50, cy: 67, rx: 25, ry: 21, bend: 0 })
+  }
+  let state = fresh('planet'),
+    tab = 'shape',
+    index = 0,
+    knot = 0,
+    visit = false,
+    narrow = false,
+    viewWidth = 800,
+    policy = 'local'
+  let portrait = false,
+    zoom = false,
+    peek = false
+  let prior = [],
+    future = [],
+    drag,
+    last,
+    source,
+    frame = 0,
+    asset
+  // Text and order are shared. Each artboard owns its geometry and pins.
+  const current = () => state.links[index]
+  const usingPhone = () => !!state.phone && (visit ? narrow : portrait)
+  const layout = () => (usingPhone() ? state.phone : state.wide)
+  const selectedPosition = () => layout().links[index]
+  const target = (k) => (['snap', 'gap', 'budget', 'threshold'].includes(k) ? state : layout())
+  const layouts = () => [state.wide, state.phone].filter(Boolean)
+  const snapshot = () => ({ state, portrait, index, tab, knot })
+  const message = (text = '', error = false) => {
+    $('message').textContent = text
+    $('message').toggleAttribute('data-error', error)
+  }
+  const press = (b, on) => b.setAttribute('aria-pressed', on)
+  const remember = () => {
+    peek = false
+    prior.push(structuredClone(snapshot()))
+    if (prior.length > 40) prior.shift()
+    future = []
+    message()
+    historyButtons()
+  }
+  function historyButtons() {
+    $('undo').disabled = !prior.length || visit
+    $('redo').disabled = !future.length || visit
+  }
+  function travel(from, to) {
+    if (!from.length) return
+    to.push(snapshot())
+    ;({ state, portrait, index, tab, knot } = from.pop())
+    message()
+    sync()
+  }
+  $('undo').onclick = () => travel(prior, future)
+  $('redo').onclick = () => travel(future, prior)
+  function allowed(v) {
+    if (!v.trim() || v.startsWith('//') || /[\\\x00-\x1f]/.test(v)) return false
+    try {
+      return new URL(v, 'https://example.org/').protocol === 'https:'
+    } catch {
+      return false
+    }
+  }
+  const fields = {
+    geometry: [
+      ['rx', 'Horizontal radius', 4, 53],
+      ['ry', 'Vertical radius', 4, 86],
+      ['start', 'Start angle', -180, 180, '°'],
+      ['span', 'Sweep', 10, 360, '°'],
+      ['turn', 'Rotate path', -180, 180, '°'],
+      ['bend', 'Bow', -40, 72],
+      ['cx', 'Center across', 10, 90],
+      ['cy', 'Center down', 10, 90],
+    ],
+    handleFields: [
+      ['hx', 'Handle across', -60, 160],
+      ['hy', 'Handle down', -60, 160],
+    ],
+    individual: [
+      ['x', 'Across', 0, 100],
+      ['y', 'Down', 0, 100],
+      ['tilt', 'Tilt', -60, 60, '°'],
+    ],
+    artFields: [
+      ['artSize', 'Picture width', 8, 95],
+      ['ax', 'Picture across', 5, 95],
+      ['ay', 'Picture down', 5, 95],
+      ['protect', 'Protected area', 0, 100],
+    ],
+    safety: [
+      ['gap', 'Clearance', 0, 36, 'px'],
+      ['budget', 'Max adjustment', 0, 80, 'px'],
+      ['threshold', 'Switch below', 320, 760, 'px'],
+      ['ratio', 'Width ÷ height', 48, 240],
+    ],
+    previewFields: [['viewWidth', 'Preview width', 320, 1100, 'px']],
+  }
+  function coord(p) {
+    return [(p.x * 100) / last.w, (p.y * 100) / last.h]
+  }
+  function position(i, x, y) {
+    const b = layout().links[i],
+      base = coord(last.plot.points[i])
+    if (b.pin) b.pin = [x, y]
+    else {
+      b.dx = x - base[0]
+      b.dy = y - base[1]
+    }
+  }
+  function get(k) {
+    if (k === 'viewWidth') return viewWidth
+    if (k === 'hx' || k === 'hy') return layout().curve[knot][k === 'hx' ? 0 : 1]
+    if (k === 'tilt') return selectedPosition().tilt
+    if (k === 'x' || k === 'y') return coord(last.plot.positions[index])[k === 'x' ? 0 : 1]
+    return target(k)[k]
+  }
+  function write(k, v) {
+    peek = false
+    if (k === 'viewWidth') viewWidth = v
+    else if (k === 'hx' || k === 'hy') layout().curve[knot][k === 'hx' ? 0 : 1] = v
+    else if (k === 'tilt') selectedPosition().tilt = v
+    else if (k === 'x' || k === 'y')
+      position(index, k === 'x' ? v : get('x'), k === 'y' ? v : get('y'))
+    else target(k)[k] = v
+    render()
+  }
+  function refreshFields() {
+    for (const [key] of Object.values(fields).flat()) {
+      const v = Math.round(get(key))
+      $(key).value = v
+      if (document.activeElement !== $(key + 'Value')) $(key + 'Value').value = v
+    }
+  }
+  function buildFields() {
+    for (const [group, list] of Object.entries(fields)) {
+      for (const [key, title, min, max, unit = '%'] of list) {
+        const el = document.createElement('div')
+        el.className = 'field'
+        el.id = key + 'Row'
+        el.innerHTML =
+          '<div><label for="' +
+          key +
+          '">' +
+          title +
+          '</label><input aria-label="' +
+          title +
+          ' numeric value" type="number" min="' +
+          min +
+          '" max="' +
+          max +
+          '" id="' +
+          key +
+          'Value"><span>' +
+          unit +
+          '</span></div><input id="' +
+          key +
+          '" type="range" min="' +
+          min +
+          '" max="' +
+          max +
+          '">'
+        $(group).append(el)
+        const range = $(key),
+          num = $(key + 'Value')
+        let changing = false
+        range.oninput = () => {
+          if (!changing && !visit) remember()
+          changing = true
+          write(key, +range.value)
+        }
+        range.onchange = () => (changing = false)
+        num.onchange = () => {
+          if (!visit) remember()
+          const v = G.clamp(Math.round(+num.value), min, max)
+          num.value = v
+          write(key, v)
+        }
+      }
+    }
+    for (const [kind, [name, path]] of Object.entries(shapes)) {
+      const b = document.createElement('button')
+      b.dataset.kind = kind
+      b.innerHTML =
+        '<svg viewBox="0 0 70 36" aria-hidden="true"><path d="' +
+        path +
+        '" stroke="currentColor" stroke-width="3" stroke-linecap="round" fill="none"/></svg>' +
+        name
+      b.onclick = () => {
+        if (kind === layout().kind) return
+        remember()
+        if (kind === 'free')
+          layout().links.forEach((b, i) => {
+            b.free = coord(last.plot.positions[i])
+            b.dx = b.dy = 0
+          })
+        how(layout(), kind)
+        sync()
+      }
+      $(experiments[kind] ? 'experimental' : 'shapes').append(b)
+    }
+  }
+  function picture() {
+    const url = state.image || scenes[state.scene][4]
+    if (url !== source) {
+      source = url
+      if (url) {
+        const img = new Image()
+        img.onload = queue
+        img.onerror = () =>
+          message('Could not load that picture. Restore the scene art or choose another file.', true)
+        img.src = url
+        asset = img
+        art.replaceChildren(img)
+      } else {
+        asset = null
+        art.replaceChildren(planet)
+      }
+    }
+    if (asset) asset.alt = state.alt
+    else planet.setAttribute('aria-label', state.alt || 'Planet')
+  }
+  function button(parent, text, cls) {
+    const b = document.createElement('button')
+    b.className = cls
+    b.textContent = text
+    parent.append(b)
+    return b
+  }
+  function buttons() {
+    const selected = $('choose'),
+      chooser = $('chooser')
+    if (links.children.length !== state.links.length) {
+      links.replaceChildren()
+      selected.replaceChildren()
+      chooser.replaceChildren()
+      state.links.forEach((b, i) => {
+        const el = button(links, b.name, 'pr-button sign')
+        bindMove(el, i, false)
+        selected.add(new Option(b.name, i))
+        button(chooser, b.name, '').onclick = () => {
+          index = i
+          tab = 'link'
+          sync()
+        }
+      })
+    }
+    state.links.forEach((b, i) => {
+      const name = b.name || 'Untitled'
+      const el = links.children[i]
+      if (el.textContent !== name) el.textContent = name
+      el.style.rotate = layout().links[i].tilt + 'deg'
+      el.toggleAttribute('data-pinned', !!layout().links[i].pin && !visit)
+      if (i === index && !visit) el.setAttribute('aria-current', 'true')
+      else el.removeAttribute('aria-current')
+      const label = i + 1 + ' · ' + name
+      selected.options[i].textContent = label
+      chooser.children[i].textContent = label
+      press(chooser.children[i], i === index)
+    })
+    selected.selectedIndex = index
+  }
+  function sync() {
+    assignIds()
+    showLayers()
+    peek = false
+    const s = layout(),
+      trail = ['trail', 'contour'].includes(s.kind),
+      free = s.kind === 'free',
+      arc = ['orbit', 'arc', 'spiral', 'fan', 'ribbon'].includes(s.kind)
+    $('variants').hidden = !state.phone || visit
+    $('variant').textContent = state.phone ? 'Remove phone layout' : 'Design phone layout'
+    press($('wide'), !portrait)
+    press($('phone'), portrait)
+    board.dataset.playroom = state.palette
+    for (const b of $('tabs').children) {
+      press(b, b.dataset.tab === tab)
+      $(b.dataset.tab).hidden = visit || b.dataset.tab !== tab
+    }
+    $('tabs').hidden = visit
+    $('visitor').hidden = !visit
+    $('scene').value = state.scene
+    for (const key of ['scene', 'reset', 'load', 'grid', 'guides']) $(key).disabled = visit
+    $('chooser').hidden = visit
+    $('peek').hidden = visit
+    $('tidy').hidden = visit
+    for (const key of ['uniform', 'snap', 'wrapEarly']) $(key).checked = target(key)[key]
+    $('boundary').value = s.boundary
+    $('palette').value = state.palette
+    $('alt').value = state.alt
+    $('name').value = current().name
+    $('url').value = current().url
+    urlNote()
+    $('pin').checked = !!selectedPosition().pin
+    for (const key of ['pin', 'x', 'xValue', 'y', 'yValue', 'tilt', 'tiltValue', 'restore'])
+      $(key).disabled = !!selectedPosition().locked
+    $('handle').selectedIndex = knot
+    $('restore').textContent = free ? 'Clear offset' : 'Rejoin path'
+    $('earlier').disabled = !index
+    $('later').disabled = index === s.links.length - 1
+    $('remove').disabled = s.links.length === 1
+    $('add').disabled = s.links.length >= 12
+    $('handles').hidden = !trail
+    $('equal').hidden = !['orbit', 'arc'].includes(s.kind)
+    $('geometry').hidden = trail || free
+    $('bendRow').hidden = s.kind !== 'wings'
+    $('spanRow').hidden = $('startRow').hidden = !arc
+    $('explain').textContent = shapes[s.kind][2]
+    for (const b of document.querySelectorAll('[data-kind]')) press(b, b.dataset.kind === s.kind)
+    press($('edit'), !visit)
+    press($('preview'), visit)
+    $('tip').textContent = visit
+      ? 'Preview uses the same draft at a different size. Edits stay on the canvas.'
+      : trail
+      ? 'Drag a numbered bend or use its numeric coordinates. Select a sign to edit its label.'
+      : 'Drag a sign or select it and use the arrow keys. Hold Shift for a larger step.'
+    historyButtons()
+    picture()
+    buttons()
+    render()
+  }
+  function queue() {
+    if (!frame)
+      frame = requestAnimationFrame(() => {
+        frame = 0
+        render()
+      })
+  }
+  function put(el, p) {
+    el.style.left = p.x + 'px'
+    el.style.top = p.y + 'px'
+  }
+  function dimensions(el, w, h) {
+    el.style.width = w + 'px'
+    el.style.height = h + 'px'
+  }
+  function room() {
+    const outer = $('easel')
+    return outer.clientWidth - parseFloat(getComputedStyle(outer).paddingLeft) * 2
+  }
+  function render() {
+    if (visit) narrow = G.fitMode(viewWidth, state.threshold, narrow)
+    const s = layout(),
+      w = visit ? viewWidth : portrait ? 375 : 800,
+      h = (w * 100) / s.ratio
+    const scale = zoom ? 1 : Math.min(1, room() / w)
+    if (scale <= 0) return
+    dimensions(board, w, h)
+    board.classList.toggle('early', s.wrapEarly)
+    board.classList.remove('flow')
+    board.classList.toggle('visit', visit)
+    board.classList.toggle('gridOn', $('grid').checked && !visit)
+    board.style.transform = 'scale(' + scale + ')'
+    const plot = G.plot(s, w, h, $('curve')),
+      cx = (s.ax * w) / 100,
+      cy = (s.ay * h) / 100
+    const aw = (w * s.artSize) / 100,
+      ah = aw * (asset && asset.naturalWidth ? asset.naturalHeight / asset.naturalWidth : 295 / 360)
+    put(art, { x: cx, y: cy })
+    dimensions(art, aw, ah)
+    let boxes = s.protect
+      ? [G.box('art', cx, cy, (aw * s.protect) / 100, (ah * s.protect) / 100, 0, true)]
+      : []
+    if (s.protect) boxes[0].oval = s.boundary === 'oval'
+    const els = [...links.children]
+    if (visit) els.forEach((el, i) => (el.style.rotate = s.links[i].tilt + 'deg'))
+    const measures = els.map((el, i) => {
+      const r = el.getBoundingClientRect(),
+        p = plot.positions[i]
+      return {
+        id: i,
+        x: p.x,
+        y: p.y,
+        w: r.width / scale / 2,
+        h: r.height / scale / 2,
+        locked: !!s.links[i].pin,
+      }
+    })
+    const zones = G.obstacles(decorate(s), w, h)
+    if (boxes.length) boxes[0].zone = true
+    boxes.push(...zones, ...measures)
+    const raw = G.inspect(boxes, w, h, state.gap)
+    const repair = G.settle(boxes, w, h, state.gap, state.budget)
+    const fixed = repair.boxes.slice(-els.length)
+    const marked = new Set(raw.flat())
+    const ready = !!raw.length && !repair.conflicts.length
+    last = { w, h, scale, plot, fixed, raw, repair }
+    if (!ready || visit) peek = false
+    $('peek').disabled = !ready
+    $('peek').textContent = peek ? 'See draft' : 'See fix'
+    press($('peek'), peek)
+    let fallback = false,
+      positions = peek ? fixed : measures
+    if (visit) {
+      $('viewName').textContent = usingPhone()
+        ? 'Phone layout'
+        : narrow
+        ? 'No phone layout yet'
+        : 'Wide layout'
+      if (policy === 'edges')
+        positions = measures.map((b) =>
+          b.locked
+            ? b
+            : {
+                ...b,
+                x: G.clamp(b.x, b.w + state.gap + 0.25, w - b.w - state.gap - 0.25),
+                y: G.clamp(b.y, b.h + state.gap + 0.25, h - b.h - state.gap - 0.25),
+              }
+        )
+      if (policy === 'local') positions = fixed
+      fallback =
+        (narrow && !state.phone) ||
+        !!G.inspect([...boxes.filter((b) => b.zone), ...positions], w, h, state.gap).length ||
+        !!(asset && !asset.naturalWidth)
+    }
+    board.classList.toggle('flow', fallback)
+    const showGuides = $('guides').checked && !visit
+    $('guidelines').style.display = showGuides ? '' : 'none'
+    $('zone').hidden = !showGuides || !s.protect
+    put($('zone'), { x: cx, y: cy })
+    dimensions($('zone'), (aw * s.protect) / 100, (ah * s.protect) / 100)
+    $('zone').classList.toggle('oval', s.boundary === 'oval')
+    $('zone').classList.toggle('problem', marked.has('art') && !peek)
+    const pts = plot.handles
+    $('nodes').hidden = !showGuides || !pts.length || tab !== 'shape'
+    $('tangent').setAttribute(
+      'd',
+      pts.length && tab === 'shape'
+        ? 'M' +
+            pts[0].x +
+            ' ' +
+            pts[0].y +
+            ' L' +
+            pts[1].x +
+            ' ' +
+            pts[1].y +
+            ' M' +
+            pts[2].x +
+            ' ' +
+            pts[2].y +
+            ' L' +
+            pts[3].x +
+            ' ' +
+            pts[3].y
+        : ''
+    )
+    pts.forEach((p, i) =>
+      put($('nodes').children[i], { x: G.clamp(p.x, 20, w - 20), y: G.clamp(p.y, 20, h - 20) })
+    )
+    els.forEach((el, i) => {
+      const b = positions[i]
+      el.classList.toggle('problem', marked.has(i) && !visit && !peek)
+      // Retain a visible grip even for a deliberately off-board position.
+      put(el, visit ? b : { x: G.clamp(b.x, 16, w - 16), y: G.clamp(b.y, 16, h - 16) })
+    })
+    if (fallback) {
+      board.style.height = 'auto'
+      dimensions(art, Math.min(aw, w - 50), Math.min(ah, h * 0.7))
+    }
+    dimensions(wrap, w * scale, (fallback ? board.offsetHeight : h) * scale)
+    const distance = Math.max(...repair.moves)
+    $('tidy').disabled = !ready
+    $('size').textContent = w + ' × ' + Math.round(h)
+    $('result').classList.toggle('warning', visit ? fallback : raw.length > 0)
+    if (visit) {
+      $('result').textContent = fallback ? 'List view' : 'Spatial menu'
+      $('details').textContent = fallback
+        ? narrow && !state.phone
+          ? 'Below the return threshold.'
+          : 'The arrangement needs more space.'
+        : raw.length && policy === 'local'
+        ? 'The largest adjustment is ' + distance.toFixed(1) + ' px.'
+        : 'The draft is unchanged.'
+    } else {
+      const name = (id) =>
+        String(id).startsWith('zone')
+          ? 'Protected area'
+          : id === 'art'
+          ? 'Picture'
+          : id === 'edge'
+          ? 'edge'
+          : state.links[id].name || 'Untitled'
+      if (peek) {
+        $('result').textContent = 'Proposed positions'
+        $('details').textContent =
+          'Largest move is ' + distance.toFixed(1) + ' px. Fit links keeps these edits.'
+      } else {
+        $('result').textContent = raw.length
+          ? raw.length + (raw.length === 1 ? ' spacing conflict' : ' spacing conflicts')
+          : 'Everything fits'
+        $('details').textContent = raw.length
+          ? raw
+              .slice(0, 2)
+              .map(([a, b]) => name(a) + ' / ' + name(b))
+              .join(' · ') +
+            (ready
+              ? ' · Move up to ' + distance.toFixed(1) + ' px.'
+              : ' · Adjust the path, pins or picture.')
+          : 'Your signs clear the picture, one another and the edges.'
+      }
+    }
+    refreshFields()
+  }
+  function snap(x, y, i) {
+    const vs = [last.w / 2],
+      hs = [last.h / 2]
+    last.plot.positions.forEach((p, j) => {
+      if (j !== i) {
+        vs.push(p.x)
+        hs.push(p.y)
+      }
+    })
+    const near = (a, n) =>
+      a.reduce((best, v) => (Math.abs(v - n) < Math.abs(best - n) ? v : best), Infinity)
+    const X = near(vs, x),
+      Y = near(hs, y),
+      tol = 5 / last.scale
+    let path = ''
+    if (Math.abs(x - X) < tol) {
+      x = X
+      path += 'M' + X + ' 0V' + last.h
+    }
+    if (Math.abs(y - Y) < tol) {
+      y = Y
+      path += 'M0 ' + Y + 'H' + last.w
+    }
+    $('axis').setAttribute('d', path)
+    return [x, y]
+  }
+  function bindMove(el, i, handle) {
+    const pick = () => {
+      if (handle) {
+        knot = i
+        tab = 'shape'
+      } else {
+        index = i
+        tab = 'link'
+      }
+      sync()
+    }
+    const change = (x, y, magnet) => {
+      if (handle)
+        layout().curve[i] = [G.clamp((x / last.w) * 100, 0, 100), G.clamp((y / last.h) * 100, 0, 100)]
+      else {
+        if (magnet && state.snap) [x, y] = snap(x, y, i)
+        position(i, G.clamp((x / last.w) * 100, 0, 100), G.clamp((y / last.h) * 100, 0, 100))
+      }
+      render()
+    }
+    const location = () => (handle ? last.plot.handles[i] : last.plot.positions[i])
+    el.onpointerdown = (e) => {
+      if (visit || (!handle && layout().links[i].locked) || e.button !== 0 || !e.isPrimary) return
+      if (peek) {
+        peek = false
+        render()
+        return
+      }
+      pick()
+      el.setPointerCapture(e.pointerId)
+      drag = { el, id: e.pointerId, x: e.clientX, y: e.clientY, p: location(), scale: last.scale }
+    }
+    el.onpointermove = (e) => {
+      if (drag?.el !== el || drag.id !== e.pointerId) return
+      const dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y
+      if (!drag.changed) {
+        if (Math.hypot(dx, dy) < 3) return
+        remember()
+        drag.changed = true
+      }
+      change(drag.p.x + dx / drag.scale, drag.p.y + dy / drag.scale, !e.altKey)
+    }
+    const release = () => {
+      if (drag?.el === el) {
+        drag = null
+        $('axis').setAttribute('d', '')
+      }
+    }
+    el.onpointercancel = el.onlostpointercapture = el.onpointerup = release
+    el.onclick = () => {
+      if (visit) {
+        const b = state.links[i]
+        $('destination').textContent =
+          b.name + ' → ' + (allowed(b.url) ? b.url : 'Invalid destination')
+        return
+      }
+      pick()
+    }
+    el.onkeydown = (e) => {
+      const dir = { ArrowUp: [0, -1], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowLeft: [-1, 0] }[
+        e.key
+      ]
+      if (visit || (!handle && layout().links[i].locked) || !dir) return
+      e.preventDefault()
+      pick()
+      if (!e.repeat) remember()
+      const p = location(),
+        step = e.shiftKey ? 10 : 1
+      change(p.x + dir[0] * step, p.y + dir[1] * step, false)
+    }
+  }
+  function urlNote() {
+    const ok = allowed(current().url)
+    $('urlNote').toggleAttribute('data-error', !ok)
+    $('urlNote').textContent = ok
+      ? 'Use HTTPS or a relative page path.'
+      : 'Enter a valid HTTPS URL or page path to save.'
+  }
+  for (const b of $('tabs').children)
+    b.onclick = () => {
+      tab = b.dataset.tab
+      sync()
+    }
+  for (let i = 0; i < 4; i++) {
+    const el = button($('nodes'), i + 1, 'knot')
+    el.setAttribute('aria-label', 'Curve handle ' + (i + 1))
+    bindMove(el, i, true)
+  }
+  $('edit').onclick = () => {
+    visit = false
+    sync()
+  }
+  $('preview').onclick = () => {
+    if (visit) return
+    viewWidth = portrait ? 375 : G.clamp(Math.floor(room()), 320, 800)
+    $('destination').textContent =
+      'Choose a link to inspect its destination without leaving this draft.'
+    visit = true
+    narrow = false
+    sync()
+  }
+  $('zoom').onclick = () => {
+    zoom = !zoom
+    press($('zoom'), zoom)
+    $('easel').classList.toggle('zoom', zoom)
+    render()
+    if (zoom) {
+      const el = $('easel')
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+    }
+  }
+  $('peek').onclick = () => {
+    peek = !peek
+    render()
+  }
+  $('boundary').onchange = (e) => {
+    remember()
+    layout().boundary = e.target.value
+    render()
+  }
+  $('policy').onchange = (e) => {
+    policy = e.target.value
+    render()
+  }
+  document.querySelectorAll('[data-width]').forEach(
+    (el) =>
+      (el.onclick = () => {
+        viewWidth = +el.dataset.width
+        render()
+      })
+  )
+  $('grid').onchange = $('guides').onchange = render
+  $('handle').onchange = (e) => {
+    knot = e.target.selectedIndex
+    refreshFields()
+  }
+  $('choose').onchange = (e) => {
+    index = e.target.selectedIndex
+    sync()
+  }
+  $('variant').onclick = () => {
+    remember()
+    state.phone = state.phone ? null : makePhone()
+    portrait = !!state.phone
+    tab = 'shape'
+    sync()
+  }
+  $('wide').onclick = () => {
+    portrait = false
+    sync()
+  }
+  $('phone').onclick = () => {
+    portrait = true
+    sync()
+  }
+  function changeScene() {
+    remember()
+    portrait = false
+    state = fresh($('scene').value)
+    tab = 'shape'
+    index = knot = 0
+    sync()
+  }
+  $('scene').onchange = $('reset').onclick = changeScene
+  $('palette').onchange = (e) => {
+    remember()
+    state.palette = e.target.value
+    sync()
+  }
+  for (const key of ['snap', 'uniform', 'wrapEarly'])
+    $(key).onchange = (e) => {
+      remember()
+      target(key)[key] = e.target.checked
+      render()
+    }
+  $('pin').onchange = (e) => {
+    remember()
+    const [x, y] = coord(last.plot.positions[index])
+    selectedPosition().pin = e.target.checked ? [x, y] : null
+    position(index, x, y)
+    sync()
+  }
+  $('tidy').onclick = () => {
+    if (last.repair.conflicts.length) return
+    remember()
+    last.fixed.forEach((b, i) => {
+      if (!b.locked) position(i, ...coord(b))
+    })
+    render()
+  }
+  $('restore').onclick = () => {
+    remember()
+    Object.assign(selectedPosition(), { dx: 0, dy: 0, pin: null })
+    sync()
+  }
+  $('add').onclick = () => {
+    remember()
+    index = state.links.length
+    state.links.push({ name: 'Link ' + (index + 1), url: '#' })
+    for (const l of layouts()) l.links.push(newPosition(index))
+    sync()
+  }
+  $('remove').onclick = () => {
+    remember()
+    for (const l of [state, ...layouts()]) l.links.splice(index, 1)
+    index = Math.max(0, index - 1)
+    sync()
+  }
+  function reorder(delta) {
+    remember()
+    for (const l of [state, ...layouts()]) {
+      const [b] = l.links.splice(index, 1)
+      l.links.splice(index + delta, 0, b)
+    }
+    index += delta
+    sync()
+  }
+  $('earlier').onclick = () => reorder(-1)
+  $('later').onclick = () => reorder(1)
+  for (const key of ['name', 'url', 'alt']) {
+    let started = false
+    $(key).oninput = (e) => {
+      if (!started) {
+        remember()
+        started = true
+      }
+      if (key === 'alt') {
+        state.alt = e.target.value
+        picture()
+      } else {
+        current()[key] = e.target.value
+        urlNote()
+        buttons()
+        render()
+      }
+    }
+    $(key).onblur = () => (started = false)
+  }
+  $('original').onclick = () => {
+    remember()
+    state.image = ''
+    state.alt = scenes[state.scene][5]
+    sync()
+  }
+  function readImage(file) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 2000000)
+      throw Error('Choose a PNG, JPEG or WebP under 2 MB.')
+    return new Promise((ok, fail) => {
+      const reader = new FileReader()
+      reader.onload = () => ok(reader.result)
+      reader.onerror = () => fail(Error('The image could not be read.'))
+      reader.readAsDataURL(file)
+    })
+  }
+  async function verifyImage(src) {
+    if (!/^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(src) || src.length > 2670000)
+      throw Error('Unsupported picture data.')
+    const img = new Image()
+    img.src = src
+    await img.decode()
+    if (img.naturalWidth * img.naturalHeight > 24000000) throw Error('Choose a smaller image.')
+  }
+  $('upload').onchange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    try {
+      const image = await readImage(file)
+      await verifyImage(image)
+      remember()
+      state.image = image
+      state.alt = file.name.slice(0, 160)
+      sync()
+    } catch (error) {
+      message(error.message, true)
+    }
+    e.target.value = ''
+  }
+  function validate(s) {
+    const check = (value) => {
+      if (!value) throw Error('This is not a valid layout lab draft.')
+    }
+    const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi
+    const pair = (p) => Array.isArray(p) && p.length === 2 && p.every((t) => num(t, -250, 250))
+    const short = (v, n) => typeof v === 'string' && v.length <= n
+    check(s && s.version === 1 && typeof s.scene === 'string' && Object.hasOwn(scenes, s.scene))
+    check(Array.from($('palette').options).some((o) => o.value === s.palette))
+    check(short(s.alt, 160) && short(s.image, 2670000) && typeof s.snap === 'boolean')
+    check(Array.isArray(s.links) && s.links.length > 0 && s.links.length <= 12)
+    check(
+      s.links.every((b) => b && (!b.id || (typeof b.id === 'string' && /^sign[0-9]+$/.test(b.id))))
+    )
+    check(
+      new Set(s.links.filter((b) => b.id).map((b) => b.id)).size ===
+        s.links.filter((b) => b.id).length
+    )
+    for (const b of s.links)
+      check(b && short(b.name, 50) && b.name.trim() && short(b.url, 400) && allowed(b.url))
+    for (const [key, , lo, hi] of fields.safety) if (key !== 'ratio') check(num(s[key], lo, hi))
+    for (const l of s.phone === null ? [s.wide] : [s.wide, s.phone]) {
+      check(
+        l &&
+          ['box', 'oval'].includes(l.boundary) &&
+          typeof l.kind === 'string' &&
+          Object.hasOwn(shapes, l.kind) &&
+          typeof l.uniform === 'boolean' &&
+          typeof l.wrapEarly === 'boolean' &&
+          num(l.ratio, 48, 240)
+      )
+      for (const [key, , lo, hi] of [...fields.geometry, ...fields.artFields])
+        check(num(l[key], lo, hi))
+      check(
+        Array.isArray(l.curve) &&
+          l.curve.length === 4 &&
+          l.curve.every((p) => pair(p) && p.every((v) => num(v, -60, 160)))
+      )
+      if (l.groups !== undefined) {
+        check(Array.isArray(l.groups) && l.groups.length === 2)
+        for (const g of l.groups)
+          check(
+            g &&
+              subShapes.includes(g.kind) &&
+              ['cx', 'cy', 'rx', 'ry', 'span', 'start'].every((k) => num(g[k], -180, 360)) &&
+              Object.keys(g).every((k) =>
+                ['cx', 'cy', 'rx', 'ry', 'span', 'start', 'kind'].includes(k)
+              )
+          )
+      }
+      if (l.layers !== undefined) {
+        check(Array.isArray(l.layers) && l.layers.length <= 8)
+        for (const layer of l.layers)
+          check(
+            layer &&
+              num(layer.x, 0, 100) &&
+              num(layer.y, 0, 100) &&
+              num(layer.width, 1, 100) &&
+              num(layer.height, 1, 100) &&
+              (layer.image === undefined || short(layer.image, 2670000))
+          )
+      }
+      check(Array.isArray(l.links) && l.links.length === s.links.length)
+      for (const b of l.links)
+        check(
+          b &&
+            (b.group === undefined ||
+              (Number.isInteger(b.group) && b.group >= 0 && b.group <= (l.groups?.length || 0))) &&
+            num(b.dx, -400, 400) &&
+            num(b.dy, -400, 400) &&
+            num(b.tilt, -60, 60) &&
+            pair(b.free) &&
+            (b.pin === null || pair(b.pin))
+        )
+    }
+  }
+  $('load').onclick = () => $('file').click()
+  $('file').onchange = async (e) => {
+    const file = e.target.files[0]
+    if (!file) return
+    try {
+      if (file.size > 48000000) throw Error('Choose a smaller draft.')
+      const data = JSON.parse(await file.text())
+      validate(data)
+      if (data.image) await verifyImage(data.image)
+      for (const l of [data.wide, data.phone].filter(Boolean))
+        for (const item of l.layers || []) if (item.image) await verifyImage(item.image)
+      remember()
+      portrait = false
+      state = data
+      index = knot = 0
+      tab = 'shape'
+      sync()
+      message('Draft opened.')
+    } catch {
+      message('Unable to open this file. Choose a saved layout lab JSON draft.', true)
+    }
+    e.target.value = ''
+  }
+  $('save').onclick = () => {
+    try {
+      validate(state)
+    } catch {
+      message('Check each sign has a label and a valid destination before saving.', true)
+      return
+    }
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+    )
+    a.download = state.scene + '-layout.json'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+    message('Draft saved. Use Open draft to continue editing the JSON file.')
+  }
+  function compare() {
+    const value = +$('probe').value
+    $('pval').textContent = value + '%'
+    const w = 549,
+      h = 332.71875
+    // The 961px sample measured by test/layout-lab.cjs, including rotations.
+    const boxes = [
+      [109.797, 89.969],
+      [54.597, 27.376],
+      [49.875, 26.112],
+      [64.24, 28.39],
+      [56.755, 26.714],
+      [58.91, 27.829],
+      [53.369, 26.418],
+    ].map(([x, y], id) => {
+      const a = ((id - 1) * Math.PI) / 3
+      return {
+        id,
+        x: w / 2 + (id ? ((w * value) / 100) * Math.cos(a) : 0),
+        y: h / 2 + (id ? h * 0.45 * Math.sin(a) : 0),
+        w: x,
+        h: y,
+        locked: !id,
+      }
+    })
+    const raw = G.inspect(boxes, w, h, 8)
+    const fit = G.settle(boxes, w, h, 8, 32)
+    const draw = (el, list, stack) => {
+      el.innerHTML =
+        '<circle cx="274.5" cy="' +
+        (stack ? 89 : h / 2) +
+        '" r="76" fill="var(--ice)"/><path d="M249 ' +
+        (stack ? 96 : 175) +
+        ' q25 33 51 0" stroke="var(--plum)" stroke-width="6" fill="none"/>' +
+        list
+          .slice(1)
+          .map((b, i) => {
+            const x = stack ? 120 + (i % 3) * 155 : b.x,
+              y = stack ? 216 + Math.floor(i / 3) * 65 : b.y
+            return (
+              '<rect x="' +
+              (x - b.w) +
+              '" y="' +
+              (y - b.h) +
+              '" width="' +
+              b.w * 2 +
+              '" height="' +
+              b.h * 2 +
+              '" rx="24" fill="var(--lemon)"/><text text-anchor="middle" x="' +
+              x +
+              '" y="' +
+              (y + 8) +
+              '" font-size="24" fill="var(--plum)">' +
+              (i + 1) +
+              '</text>'
+            )
+          })
+          .join('')
+    }
+    draw($('before'), boxes, raw.length > 0)
+    draw($('after'), fit.boxes, fit.conflicts.length > 0)
+    $('old').textContent = raw.length ? 'All six links switch to rows.' : 'All six links fit.'
+    const n = fit.moves.filter((d) => d > 0.01).length
+    $('modern').textContent = fit.conflicts.length
+      ? 'Use rows in visitor preview.'
+      : n
+      ? n +
+        (n === 1 ? ' link moves ' : ' links move by at most ') +
+        Math.max(...fit.moves).toFixed(1) +
+        ' px.'
+      : 'All six links fit.'
+  }
+  $('probe').oninput = compare
+  document.querySelectorAll('[data-probe]').forEach(
+    (b) =>
+      (b.onclick = () => {
+        $('probe').value = b.dataset.probe
+        compare()
+      })
+  )
+  function assignIds() {
+    const taken = new Set(state.links.map((b) => b.id))
+    for (const link of state.links)
+      if (!link.id) {
+        let i = 1
+        while (taken.has('sign' + i)) i++
+        link.id = 'sign' + i
+        taken.add(link.id)
+      }
+    for (const b of chosen) if (!state.links.includes(b)) chosen.delete(b)
+  }
+  let layerIndex = 0
+  const chosen = new Set()
+  const list = () => layout().layers || []
+  const active = () => list()[layerIndex]
+  const group = () => (layout().groups || [])[$('pathSelect').selectedIndex - 1]
+  const groups = () => {
+    const l = layout()
+    if (!l.groups)
+      l.groups = [
+        { kind: 'arc', cx: 50, cy: 50, rx: 36, ry: 39, start: 180, span: 180 },
+        { kind: 'wings', cx: 50, cy: 50, rx: 39, ry: 38, start: 0, span: 360 },
+      ]
+    return l.groups
+  }
+  const subShapes = [
+    'orbit',
+    'arc',
+    'wings',
+    'ribbon',
+    'spiral',
+    'fan',
+    'scatter',
+    'constellation',
+    'perspective',
+    'clusters',
+  ]
+  for (const k of subShapes) $('subkind').add(new Option(shapes[k][0], k))
+  function setFields(id, keys, current) {
+    for (const [key, title, min, max] of keys) {
+      const node = document.createElement('label')
+      node.textContent = title
+      const value = document.createElement('output'),
+        range = document.createElement('input')
+      range.type = 'range'
+      range.min = min
+      range.max = max
+      range.id = id + key
+      range.addEventListener('input', () => {
+        if (!range.dirty) remember()
+        range.dirty = true
+        const pick = current()
+        if (pick && !pick.locked) {
+          pick[key] = +range.value
+          value.textContent = ' ' + range.value
+          render()
+        }
+      })
+      range.onchange = () => (range.dirty = false)
+      node.append(value, range)
+      $(id).append(node)
+    }
+    return () => {
+      const pick = current()
+      $(id).hidden = !pick
+      if (pick)
+        for (const [key] of keys) {
+          const input = $(id + key)
+          input.disabled = !!pick.locked
+          input.value = pick[key]
+          input.previousElementSibling.textContent = ' ' + pick[key]
+        }
+    }
+  }
+  const subFields = setFields(
+    'subFields',
+    [
+      ['cx', 'Across', 0, 100],
+      ['cy', 'Down', 0, 100],
+      ['rx', 'Radius X', 1, 60],
+      ['ry', 'Radius Y', 1, 70],
+      ['start', 'Start', -180, 180],
+      ['span', 'Sweep', 1, 360],
+    ],
+    group
+  )
+  const zoneFields = setFields(
+    'zoneFields',
+    [
+      ['x', 'Across', 0, 100],
+      ['y', 'Down', 0, 100],
+      ['width', 'Width', 1, 100],
+      ['height', 'Height', 1, 100],
+    ],
+    active
+  )
+  const selected = () => state.links.map((b, i) => (chosen.has(b) ? i : -1)).filter((i) => i !== -1)
+  function showLayers() {
+    $('multi').replaceChildren()
+    state.links.forEach((link, i) => {
+      const label = document.createElement('label'),
+        box = document.createElement('input')
+      box.type = 'checkbox'
+      box.checked = chosen.has(link)
+      box.onchange = () => (box.checked ? chosen.add(link) : chosen.delete(link))
+      label.append(
+        box,
+        ' ' +
+          link.name +
+          ' · ' +
+          ((layout().links[i].group || 0) + 1) +
+          (layout().links[i].locked ? ' (locked)' : '')
+      )
+      $('multi').append(label)
+    })
+    $('pathSetup').hidden = !group()
+    if (group()) $('subkind').value = group().kind
+    subFields()
+    layerIndex = Math.max(0, Math.min(layerIndex, list().length - 1))
+    $('layerTools').hidden = !active()
+    $('layerList').replaceChildren(
+      ...list().map(
+        (l, i) => new Option(i + 1 + ' · ' + (l.image ? 'Picture' : l.oval ? 'Oval' : 'Box'), i)
+      )
+    )
+    $('layerList').selectedIndex = layerIndex
+    if (active()) {
+      $('hideLayer').textContent = active().hidden ? 'Show' : 'Hide'
+      $('lockLayer').textContent = active().locked ? 'Unlock' : 'Lock'
+      $('raise').disabled = active().locked || layerIndex === list().length - 1
+      $('dropLayer').disabled = active().locked
+    }
+    zoneFields()
+  }
+  function pickMany(fn) {
+    const indices = selected()
+    if (!indices.length) {
+      message('Choose one or more signs under Layers.', true)
+      return
+    }
+    remember()
+    const first = coord(last.plot.positions[indices[0]])
+    for (const i of indices) fn(layout().links[i], i, first)
+    sync()
+  }
+  $('assign').onclick = () =>
+    pickMany((b) => {
+      if (!b.locked) {
+        groups()
+        b.group = $('pathSelect').selectedIndex
+        b.dx = b.dy = 0
+        b.pin = null
+      }
+    })
+  $('pathSelect').onchange = () => {
+    groups()
+    showLayers()
+  }
+  $('subkind').onchange = (e) => {
+    remember()
+    group().kind = e.target.value
+    sync()
+  }
+  for (const a of ['X', 'Y'])
+    $('align' + a).onclick = () =>
+      pickMany((b, i, p) => {
+        if (b.locked) return
+        const xy = coord(last.plot.positions[i])
+        position(i, a === 'X' ? p[0] : xy[0], a === 'Y' ? p[1] : xy[1])
+      })
+  $('lock').onclick = () =>
+    pickMany((b, i) => {
+      b.pin = coord(last.plot.positions[i])
+      b.locked = true
+    })
+  $('unlock').onclick = () =>
+    pickMany((b) => {
+      b.locked = false
+    })
+  function addLayer(attrs) {
+    if (list().length >= 8) return message('Up to eight extra layers per layout.', true)
+    remember()
+    const items = (layout().layers ||= [])
+    layerIndex = items.push({ x: 50, y: 50, width: 26, height: 24, ...attrs }) - 1
+    sync()
+  }
+  $('rect').onclick = () => addLayer({ oval: false })
+  $('oval').onclick = () => addLayer({ oval: true })
+  $('layerFile').onchange = async (e) => {
+    try {
+      if (e.target.files[0]) {
+        const image = await readImage(e.target.files[0])
+        await verifyImage(image)
+        addLayer({ image })
+      }
+    } catch (error) {
+      message(error.message, true)
+    }
+    e.target.value = ''
+  }
+  $('layerList').onchange = (e) => {
+    layerIndex = e.target.selectedIndex
+    showLayers()
+  }
+  for (const [key, op] of Object.entries({
+    hideLayer: (l) => (l.hidden = !l.hidden),
+    lockLayer: (l) => (l.locked = !l.locked),
+    raise: (l) => {
+      list().splice(layerIndex, 1)
+      list().push(l)
+      layerIndex = list().length - 1
+    },
+    dropLayer: () => list().splice(layerIndex, 1),
+  }))
+    $(key).onclick = () => {
+      remember()
+      op(active())
+      sync()
+    }
+  function decorate(s) {
+    const visible = (s.layers || []).filter((l) => !l.hidden)
+    $('extras').replaceChildren(
+      ...visible
+        .filter((l) => l.image || (!visit && $('guides').checked))
+        .map((l) => {
+          const el = document.createElement(l.image ? 'img' : 'div')
+          if (l.image) {
+            el.alt = ''
+            el.src = l.image
+          }
+          Object.assign(el.style, {
+            left: l.x + '%',
+            top: l.y + '%',
+            width: l.width + '%',
+            height: l.height + '%',
+            borderRadius: l.oval ? '50%' : '0',
+          })
+          return el
+        })
+    )
+    return visible.filter((l) => !l.image)
+  }
+  $('divisions').oninput = () => {
+    board.style.setProperty('--step', 100 / +$('divisions').value + '%')
+    $('grid').checked = true
+    render()
+  }
+
+  // Use the actual packaged runtime at two widths before producing portable markup.
+  const safe = (v) =>
+    String(v)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+  function output(local) {
+    const base = local ? '../../../dist/' : 'https://cdn.jsdelivr.net/npm/playroom-theme@0.8.0/dist/'
+    const keys = state.links.map((b, i) => b.id || 'item' + i)
+    function variant(l) {
+      if (!l) return null
+      const { layers = [], links, ...spec } = l
+      return {
+        ...spec,
+        zones: layers.filter((z) => !z.image && !z.hidden),
+        links: Object.fromEntries(links.map((b, i) => [keys[i], b])),
+      }
+    }
+    const settings = {
+      wide: variant(state.wide),
+      phone: variant(state.phone),
+      budget: state.budget,
+      gap: state.gap,
+      threshold: state.threshold,
+    }
+    const json = JSON.stringify(settings, null, 2).replaceAll('<', '\\u003c')
+    const artRatio = asset?.naturalWidth ? asset.naturalWidth / asset.naturalHeight : 360 / 295
+    const placeholder =
+      '<svg viewBox="0 0 360 ' +
+      360 / artRatio +
+      '" role="img" aria-label="Place your artwork here"><ellipse cx="50%" cy="50%" rx="49%" ry="49%" fill="var(--pr-gold)"/><text x="50%" y="54%" font-size="30" text-anchor="middle" fill="var(--pr-navy)">Your artwork</text></svg>'
+    const picture = state.image
+      ? '<img src="' + state.image + '" alt="' + safe(state.alt) + '">'
+      : local
+      ? art.innerHTML
+      : placeholder
+    const decor = (l, variant) =>
+      (l?.layers || [])
+        .filter((el) => el.image && !el.hidden)
+        .map(
+          (el) =>
+            '<img class="pr-overlay ' +
+            variant +
+            '" style="--pr-x:' +
+            el.x +
+            '%;--pr-y:' +
+            el.y +
+            '%;width:' +
+            el.width +
+            '%;height:' +
+            el.height +
+            '%;object-fit:contain;pointer-events:none;--pr-layer:0" src="' +
+            el.image +
+            '" alt="">'
+        )
+        .join('')
+    const css =
+      '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}'
+    const markup =
+      '<nav id="artboard" class="pr-composition drawing-example" aria-label="Explore" data-playroom="' +
+      state.palette +
+      '"><div class="pr-center">' +
+      picture +
+      '</div>' +
+      decor(state.wide, 'wide') +
+      decor(state.phone, 'phone') +
+      state.links
+        .map((b, i) => {
+          const href =
+            b.url.includes('../') && b.url === newLink(b.name, i).url
+              ? new URL(b.url, 'https://dills122.github.io/playroom/docs/research/layout-lab/').href
+              : b.url
+          return (
+            '<a class="pr-button pr-anchor" data-key="' +
+            keys[i] +
+            '" href="' +
+            safe(href) +
+            '">' +
+            safe(b.name) +
+            '</a>'
+          )
+        })
+        .join('\n') +
+      '</nav>'
+    const js = "Playroom.direction(document.getElementById('artboard')," + json + ')'
+    const html =
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore</title>' +
+      ['playroom', 'composition', 'direction']
+        .map((f) => '<link rel="stylesheet" href="' + base + f + '.css">')
+        .join('\n') +
+      '<style>' +
+      css +
+      '</style></head><body data-playroom="' +
+      state.palette +
+      '">' +
+      markup +
+      '<script src="' +
+      base +
+      'direction.js"></script><script>' +
+      js +
+      '</script></body></html>'
+    return { css, js, json, html, settings, markup }
+  }
+  let previewers = []
+  function livePairs() {
+    previewers.forEach((p) => p.destroy())
+    previewers = []
+    const { settings, markup, css } = output(true)
+    const widths = [375, +$('simulate').value]
+    $('atWidth').textContent = widths[1]
+    const boxes = [...document.querySelectorAll('.sample')]
+    const feedback = []
+    boxes.forEach((wrap, i) => {
+      wrap.innerHTML =
+        '<style>' +
+        css +
+        '</style>' +
+        markup.replace('id="artboard"', 'id="test' + i + '"') +
+        '<p></p>'
+      const root = wrap.querySelector('nav'),
+        text = wrap.querySelector('p')
+      root.onclick = (e) => e.preventDefault()
+      root.style.width = widths[i] + 'px'
+      root.style.maxWidth = 'none'
+      root.style.margin = 0
+      const report = (r) => {
+        feedback[i] =
+          widths[i] +
+          ' px · ' +
+          (r.reason
+            ? 'List (' + r.reason + ')'
+            : 'Spatial · largest move ' + Math.max(0, ...r.moves).toFixed(1) + ' px')
+        const links = [...root.querySelectorAll('.pr-anchor')]
+        const tight = links
+          .filter((a) => a.offsetWidth < 44 || a.offsetHeight < 44)
+          .map((a) => a.textContent)
+        text.textContent =
+          (tight.length ? 'Under 44 px: ' + tight.join(', ') : 'All targets at least 44 × 44 px') +
+          ' · Tab order: ' +
+          links.map((a) => a.textContent).join(' → ')
+        $('advice').textContent = feedback.join('   /   ')
+      }
+      // Apply scale outside the engine so measurements stay in design pixels.
+      const resize = () => {
+        root.style.zoom = Math.min(1, wrap.clientWidth / widths[i])
+      }
+      const control = Playroom.direction(root, { ...settings, change: report })
+      resize()
+      const watch = new ResizeObserver(resize)
+      watch.observe(wrap)
+      previewers.push({
+        destroy() {
+          watch.disconnect()
+          control.destroy()
+        },
+      })
+    })
+  }
+  $('export').onclick = () => {
+    try {
+      validate(state)
+    } catch {
+      return message('Check the labels and destinations first.', true)
+    }
+    $('confirm').textContent = ''
+    $('publish').showModal()
+    $('format').value = 'html'
+    $('format').onchange()
+    livePairs()
+  }
+  $('publish').onclose = () => {
+    previewers.forEach((p) => p.destroy())
+    previewers = []
+  }
+  $('simulate').oninput = livePairs
+  $('format').onchange = () => {
+    $('source').value = output(false)[$('format').value]
+  }
+  $('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('source').value)
+      $('confirm').textContent = 'Copied.'
+    } catch {
+      $('source').select()
+      $('confirm').textContent = 'Selected. Use your keyboard to copy.'
+    }
+  }
+  $('download').onclick = () => {
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([output(false).html], { type: 'text/html' }))
+    a.download = state.scene + '.html'
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000)
+  }
+
+  buildFields()
+  sync()
+  compare()
+  new ResizeObserver(queue).observe($('easel'))
+  document.fonts.ready.then(queue)
+})()

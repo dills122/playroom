@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Starhopper Station · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <style>
+      /* Hallmark · illustrated starhopper · pre-emit critique P5 H5 E4 S5 R4 V5 */
+      .pr-anchor[data-earned]::before {
+        content: '★';
+        color: var(--pr-blue);
+      }
+      .pr-drawer {
+        font-size: 1.14rem;
+        line-height: 1.5;
+      }
+      .pr-drawer p {
+        margin-block: 1em;
+      }
+      #response {
+        min-height: 3em;
+      }
+      .report {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        font-size: clamp(1rem, 1.9vw, 1.3rem);
+        margin-top: 1rem;
+      }
+      #meter {
+        font: 700 1.28rem var(--pr-display);
+        border: 2px solid;
+        border-radius: 2em;
+        padding: 0.18em 0.75em;
+      }
+      #finish {
+        background: var(--pr-paper);
+        color: var(--pr-navy);
+        margin: 1rem auto;
+        padding: 1rem;
+        border: 6px double var(--pr-brown);
+        max-width: 36rem;
+      }
+      #finish p {
+        margin-block: 1rem;
+      }
+      .pr-anchor:focus-visible {
+        outline: 4px solid white;
+        box-shadow: 0 0 0 8px var(--pr-navy);
+      }
+      body {
+        --pr-page-width: 62rem;
+        --pr-page-pad: 1rem;
+        --pr-ink: #140f43;
+        --pr-primary: #ffdb42;
+        --pr-letter: #ffef83;
+        --pr-on-primary: var(--pr-ink);
+        --pr-focus: #ff62a7;
+        background: radial-gradient(#fff 1px, transparent 1.6px) 21px 33px/97px 111px,
+          radial-gradient(#72deff 1px, transparent 2px) 0 0/57px 111px,
+          radial-gradient(#ffd28f 1px, transparent 2px) 60px 42px/123px 83px,
+          radial-gradient(ellipse at 54% 47%, #6e2db3, #1d195c 62%, #080d29);
+        color: #fff;
+      }
+      h1 {
+        transform: skew(-11deg);
+        --pr-slant: -4deg;
+        filter: drop-shadow(0 4px #ef531e);
+        margin-bottom: 0.45em;
+      }
+      h1 em {
+        color: var(--pr-gold);
+        display: inline-block;
+        font-style: normal;
+        rotate: 6deg;
+      }
+      #sky {
+        margin: auto;
+        max-width: 57rem;
+      }
+      #sky:before,
+      #sky:after {
+        content: '';
+        position: absolute;
+        inset: 12% 10%;
+        border: 3px dashed var(--pr-gold);
+        opacity: 0.7;
+        border-radius: 50%;
+        rotate: -13deg;
+        z-index: -1;
+      }
+      #sky:after {
+        inset: 22% 6%;
+        border: 6px double #ec90fe;
+        rotate: 19deg;
+      }
+      .pr-center svg {
+        max-width: 24rem;
+        filter: drop-shadow(0 0 28px #5ff3ff88);
+      }
+      #sky .pr-anchor {
+        --pr-primary: #ffde50;
+        color: #17173c;
+        padding: 0.46em 0.7em;
+        font-size: clamp(1rem, 2.35vw, 1.5rem);
+        border-radius: 52% 44% 48% 41%;
+        box-shadow: inset 0 0.26em #ffffff82, 0 0.18em #e97f4c, 0 0.35em var(--pr-navy);
+      }
+      #sky .pr-anchor:nth-of-type(even) {
+        --pr-primary: var(--pr-gold);
+      }
+      #sky .pr-anchor:nth-of-type(3n) {
+        --pr-primary: #ffaacf;
+      }
+      #sky:not([data-arranged]) .pr-anchor {
+        position: relative;
+      }
+      #sky .pr-anchor span {
+        display: block;
+        position: absolute;
+        top: -17px;
+        right: 3%;
+        height: 32px;
+        width: 32px;
+        border: 3px solid var(--pr-navy);
+        border-radius: 50%;
+        background: radial-gradient(ellipse at 34% 24%, #fff 4%, #fc99ff 27%, #b646af 58%, #2a176b);
+      }
+      #sky .pr-anchor[data-earned] span {
+        background: var(--pr-mint);
+      }
+      .report {
+        background: var(--pr-navy);
+        border-radius: 45px;
+        border: 3px solid #9482d9;
+        box-shadow: inset 0 3px #432a95, 0 3px var(--pr-ink);
+        margin-inline: auto;
+        padding: 0.5em;
+        max-width: 42rem;
+      }
+      #meter {
+        color: var(--pr-gold);
+      }
+      #sky:not([data-arranged]) {
+        row-gap: 1.5rem;
+      }
+      @media (max-width: 600px) {
+        h1 em {
+          display: block;
+        }
+        #sky:after,
+        #sky:before {
+          inset: 15% 5% 50%;
+        }
+        #sky svg {
+          max-width: 64vw;
+        }
+        #sky .pr-anchor span {
+          width: 24px;
+          height: 24px;
+        }
+      }
+    </style>
+  </head>
+  <body class="pr-adventure" data-playroom="cosmic">
+    <main>
+      <h1 class="pr-marquee">Starhopper <em>Station</em></h1>
+      <section class="pr-composition" id="sky" aria-label="Space stations">
+        <div class="pr-center">
+          <svg
+            viewBox="0 0 400 400"
+            role="img"
+            aria-label="Pilot Zuzu in a round, copper and turquoise space station"
+          >
+            <defs>
+              <radialGradient id="chrome" cx=".32" cy=".19" r=".82">
+                <stop stop-color="white" />
+                <stop offset=".26" stop-color="#8cfff2" />
+                <stop offset=".6" stop-color="#29afc1" />
+                <stop offset=".85" stop-color="#243877" />
+                <stop offset="1" stop-color="#8a49bb" />
+              </radialGradient>
+              <linearGradient id="metal" x2=".18" y2="1">
+                <stop stop-color="#fffab3" />
+                <stop offset=".42" stop-color="#ffa932" />
+                <stop offset=".52" stop-color="#d3384a" />
+                <stop offset=".7" stop-color="#ff7739" />
+                <stop offset="1" stop-color="#ffdc54" />
+              </linearGradient>
+              <radialGradient id="frog" cx=".4" cy=".26" r=".8">
+                <stop stop-color="#f7ffb5" />
+                <stop offset=".61" stop-color="#b7ed42" />
+                <stop offset="1" stop-color="#30a445" />
+              </radialGradient>
+            </defs>
+            <g stroke="#140f43" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-15 200 200)">
+                <circle cx="200" cy="200" r="158" fill="url(#chrome)" />
+                <ellipse cx="200" cy="210" rx="195" ry="64" fill="url(#metal)" />
+                <ellipse cx="200" cy="196" rx="195" ry="59" fill="url(#chrome)" />
+                <circle cx="200" cy="200" r="132" fill="url(#metal)" />
+                <circle cx="200" cy="200" r="110" fill="#13124b" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(0 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(30 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(60 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(90 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(120 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(150 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(180 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(210 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(240 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(270 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#ffed80" transform="rotate(300 200 200)" />
+                <circle cx="200" cy="56" r="8" fill="#f974a2" transform="rotate(330 200 200)" />
+              </g>
+              <path d="M186 49L160 20" fill="none" />
+              <circle cx="158" cy="20" r="15" fill="#fd4681" />
+              <path d="M160 166l-17-41m95 43 22-43" stroke="#a2dc36" stroke-width="9" />
+              <circle cx="142" cy="124" r="10" fill="#fff783" />
+              <circle cx="259" cy="124" r="10" fill="#fff783" />
+              <ellipse cx="200" cy="213" rx="91" ry="73" fill="url(#frog)" />
+              <g fill="#1b1641">
+                <ellipse cx="161" cy="205" rx="13" ry="20" />
+                <ellipse cx="239" cy="205" rx="13" ry="20" />
+              </g>
+              <g stroke="none" fill="#fff">
+                <circle cx="157" cy="197" r="7" />
+                <circle cx="235" cy="197" r="7" />
+                <path d="M95 153Q124 88 175 84" stroke="white" stroke-width="9" fill="none" />
+                <ellipse cx="142" cy="230" rx="14" ry="8" fill="#fd897b" />
+                <ellipse cx="258" cy="230" rx="14" ry="8" fill="#fd897b" />
+              </g>
+              <path d="M179 236Q200 263 222 236" fill="none" />
+              <path d="M128 279Q200 305 273 279L249 309Q200 334 146 307Z" fill="url(#chrome)" />
+              <path
+                d="M137 282q-12-28 3-28 7-11 18-2 20-3 15 31m51 0q-5-31 15-31 11-9 18 2 15 0 3 28"
+                fill="url(#frog)"
+              />
+            </g>
+          </svg>
+        </div>
+        <button class="pr-button pr-anchor pr-sign" data-key="port0" aria-haspopup="dialog">
+          <span></span>Fuel Bay</button
+        ><button class="pr-button pr-anchor pr-sign" data-key="port1" aria-haspopup="dialog">
+          <span></span>Moon Lab</button
+        ><button class="pr-button pr-anchor pr-sign" data-key="port2" aria-haspopup="dialog">
+          <span></span>Radar</button
+        ><button class="pr-button pr-anchor pr-sign" data-key="port3" aria-haspopup="dialog">
+          <span></span>Star Mail</button
+        ><button class="pr-button pr-anchor pr-sign" data-key="port4" aria-haspopup="dialog">
+          <span></span>Launch
+        </button>
+      </section>
+      <div class="report">
+        <strong id="meter"></strong
+        ><span
+          id="log"
+          data-start="Pilot Zuzu needs five repairs. Choose a port!"
+          role="status"
+        ></span>
+      </div>
+      <p id="memory" hidden>Progress is saved for this visit.</p>
+      <section id="finish" class="pr-print-sheet" hidden>
+        <h2>★ Starhopper Flight Crew ★</h2>
+        <p>Presented to ____________________</p>
+        <button id="print" class="pr-button" onclick="window.print()">Print award</button>
+        <button id="again" class="pr-button">Start again</button>
+      </section>
+      <dialog id="room" class="pr-dialog pr-drawer" aria-labelledby="name">
+        <h2 id="name"></h2>
+        <div data-body></div>
+        <p id="response" role="status"></p>
+        <form method="dialog">
+          <button class="pr-button" data-tone="paper" data-dismiss="Back to map" id="leave">
+            Back to map
+          </button>
+        </form>
+      </dialog>
+    </main>
+    <footer><a href="../../gallery/index.html#starhopper">‹ Playroom gallery</a></footer>
+    <script src="../../dist/question.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+
+      const names = ['Fuel Bay', 'Moon Lab', 'Radar', 'Star Mail', 'Launch'],
+        challenges = [
+          [
+            'The tank needs 12 cells. It has 7. How many more?',
+            ['4 cells', '5 cells', '7 cells'],
+            1,
+            'Count up from seven to twelve.',
+            'Fuel cells installed!',
+          ],
+          [
+            'Which object gives the Moon its familiar glow?',
+            ['The Sun', 'Earth’s core', 'Our station'],
+            0,
+            'Think about reflected light.',
+            'The Moon reflects sunlight. The panels are working!',
+          ],
+          [
+            'Our scanner shows a repeating signal. ✦ • • ✦ • • ✦ … What comes next?',
+            ['✦ ✦', '• ✦', '• •'],
+            2,
+            'The pattern is three symbols long.',
+            'Signal locked. Radar is online.',
+          ],
+          [
+            'Zuzu sends one postcard to each planet in our solar system. How many stamps?',
+            ['7', '8', '9'],
+            1,
+            'Pluto is a dwarf planet.',
+            'Eight postcards are on the way.',
+          ],
+          [
+            'The countdown goes 15, 12, 9, 6 … What comes next?',
+            ['3', '4', '5'],
+            0,
+            'Each number drops by three.',
+            'Blast off! The ignition works.',
+          ],
+        ]
+      const slot = Playroom.saveSlot(
+        'playroom.starhopper',
+        { done: [] },
+        {
+          notice: $('memory'),
+          validate: (s) => Array.isArray(s?.done) && Playroom.indices(s.done, names.length),
+        }
+      )
+      const done = slot.data.done,
+        signs = [...document.querySelectorAll('.pr-anchor')]
+      function update() {
+        signs.forEach((b, i) => {
+          b.toggleAttribute('data-earned', done.includes(i))
+          b.setAttribute('aria-label', names[i] + (done.includes(i) ? ' • Complete' : ''))
+        })
+        $('meter').textContent = done.length + ' / ' + names.length
+        $('finish').hidden = done.length !== names.length
+        $('log').textContent =
+          done.length === names.length
+            ? 'All systems go. Zuzu made it home!'
+            : done.length
+            ? 'Next stop • ' + names.find((_, i) => !done.includes(i))
+            : $('log').dataset.start
+      }
+      function enter(i) {
+        Playroom.question($('room'), {
+          title: names[i],
+          lesson: challenges[i],
+          complete() {
+            if (!done.includes(i)) {
+              done.push(i)
+              slot.save()
+              update()
+            }
+            return done.length === names.length ? 'See award' : 'Back to map'
+          },
+        })
+      }
+      signs.forEach((b, i) => (b.onclick = () => enter(i)))
+      $('again').onclick = () => {
+        done.length = 0
+        slot.save()
+        update()
+        signs[0].focus()
+      }
+      update()
+
+      Playroom.direction($('sky'), {
+        threshold: 540,
+        budget: 24,
+        wide: {
+          kind: 'arc',
+          ratio: 175,
+          rx: 39,
+          ry: 39,
+          artSize: 38,
+          boundary: 'oval',
+          start: 195,
+          span: 150,
+          groups: [{ kind: 'arc', rx: 43, ry: 45, start: 43, span: 94 }],
+          links: {
+            port0: { tilt: -8 },
+            port1: { tilt: 3 },
+            port2: { tilt: 6 },
+            port3: { group: 1, tilt: -4 },
+            port4: { group: 1, tilt: 5 },
+          },
+        },
+        phone: { dock: true },
+      })
+    </script>
+  </body>
+</html>

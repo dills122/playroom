@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Pocket Picture Palace · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Stage arch · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: repeating-linear-gradient(
+          90deg,
+          #56051e 0,
+          #bf1a34 27px,
+          #7a1129 42px,
+          #350422 66px
+        );
+        color: #ffde76;
+      }
+      main {
+        max-width: 55rem;
+      }
+      h1 {
+        font-family: Georgia, serif !important;
+        font-weight: bold;
+        font-size: clamp(1.95rem, 5vw, 4rem) !important;
+        background: #6a0f16;
+        padding: 0.25em;
+        border: 9px dotted #ffdf50;
+        box-shadow: 0 0 0 4px #ecad44, 0 8px #200412;
+        rotate: -1deg;
+        margin: 0.5rem auto;
+      }
+      #board {
+        background: radial-gradient(ellipse at center, #3e0024, #1d0b21);
+        border-radius: 48% 48% 0 0;
+        margin-top: 1.5rem;
+        border-bottom: 1rem ridge #bd8e35;
+      }
+      #board .pr-anchor {
+        color: #512811;
+        background: #ffe6a8;
+        border-radius: 2px;
+        border: 3px dashed #8b3f19;
+        padding: 0.4rem 0.65rem;
+      }
+      #screen {
+        color: #2c0b16;
+        background: #fff0ae;
+        border: 7px double #bd8232;
+        font: 700 1.2rem Georgia, serif;
+      }
+      #screen img {
+        width: 100%;
+        aspect-ratio: 1.85;
+        object-fit: cover;
+      }
+      #screen figcaption {
+        padding: 0.45rem;
+      }
+      #strip {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-top: 0.7rem;
+      }
+      #strip img {
+        width: 4rem;
+        height: 3rem;
+        border: 2px dashed #fff7ac;
+        object-fit: cover;
+      }
+      #msg {
+        color: #fff6be;
+        background: #4c1224;
+      }
+      #board:not([data-arranged]) {
+        border-radius: 0;
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade">
+    <main>
+      <h1>Pocket Picture Palace</h1>
+      <section id="board" class="pr-composition" aria-label="Pocket Picture Palace">
+        <div class="pr-center">
+          <figure id="screen">
+            <img src="../../examples/art/popcorn.webp" alt="A happy popcorn box" id="still" />
+            <figcaption id="caption">Tonight’s picture • You direct!</figcaption>
+          </figure>
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">The call</button>
+        <button class="pr-anchor pr-button" data-key="k1">Delivery</button>
+        <button class="pr-anchor pr-button" data-key="k2">Oops!</button>
+        <button class="pr-anchor pr-button" data-key="k3">The chase</button>
+        <button class="pr-anchor pr-button" data-key="k4">Popcorn</button>
+      </section>
+      <div id="strip">
+        <button id="go" class="pr-button">Play</button
+        ><button id="clear" class="pr-button">Clear</button>
+      </div>
+      <p id="msg" role="status">Choose three tickets to make a tiny cartoon.</p>
+    </main>
+    <footer>
+      <a href="../dig/index.html">« Prev</a
+      ><a href="../../gallery/index.html#show?collection=Time+capsule">Time capsule · 2001</a
+      ><a href="../wind/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'arc',
+          start: 180,
+          span: 180,
+          cx: 50,
+          cy: 66,
+          rx: 39,
+          ry: 53,
+          ratio: 174,
+          artSize: 52,
+          ay: 64,
+        },
+        phone: {
+          kind: 'arc',
+          start: 180,
+          span: 180,
+          rx: 36,
+          ry: 29,
+          cy: 41,
+          artSize: 86,
+          ay: 71,
+          ratio: 73,
+        },
+      })
+      let list = [],
+        timer
+      const lines = [
+        'The phone rang twice.',
+        'A parcel arrived at last.',
+        'Out came a surprise!',
+        'Nobody could catch it.',
+        'Time for a snack!',
+      ]
+      function show(n) {
+        $('still').src = '../../web/art/tv' + n + '.webp'
+        $('still').alt = lines[n]
+        $('caption').textContent = lines[n]
+      }
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (list.length === 3) return tell('Play your picture or clear the strip.')
+            show(i)
+            list.push(i)
+            $('strip').append($('still').cloneNode())
+            $('strip').lastChild.removeAttribute('id')
+            tell(list.length === 3 ? 'Ready to roll! Press Play.' : list.length + ' of 3 tickets')
+          })
+      )
+      $('go').onclick = () => {
+        if (!list.length) return tell('Choose a ticket first!')
+        let k = 0
+        clearInterval(timer)
+        show(list[0])
+        tell('Now showing • Your picture')
+        timer = setInterval(() => {
+          k++
+          if (k === list.length) {
+            clearInterval(timer)
+            tell('The end. Encore?')
+          } else show(list[k])
+        }, 1800)
+      }
+      $('clear').onclick = () => {
+        clearInterval(timer)
+        list = []
+        $('strip')
+          .querySelectorAll('img')
+          .forEach((img) => img.remove())
+        $('still').src = '../../examples/art/popcorn.webp'
+        $('still').alt = 'A popcorn box'
+        $('caption').textContent = 'Ready for tickets.'
+        tell('Choose a new sequence.')
+      }
+    </script>
+  </body>
+</html>

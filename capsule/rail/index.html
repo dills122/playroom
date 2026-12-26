@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Whistle Stop · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Winding rail · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: #68422d repeating-linear-gradient(0deg, transparent 0 12px, #31090035 13px 16px);
+        color: #311d10;
+      }
+      main {
+        border: 9px double #593316;
+        background: #fff0b9;
+        padding: 0.55em;
+        box-shadow: 0 3px 18px #230f14;
+      }
+      h1 {
+        font-family: Georgia, serif !important;
+        font-variant: small-caps;
+        color: #fff7cc;
+        background: #9b2418;
+        border: 5px double;
+        padding: 0.12em;
+        font-size: clamp(2.1rem, 5vw, 4.5rem) !important;
+      }
+      #board {
+        margin-top: 0.5rem;
+        background: linear-gradient(#f2d99255, #994b141c);
+        border-bottom: 3px dashed #573321;
+      }
+      #board img {
+        object-fit: cover;
+        aspect-ratio: 3.2;
+        object-position: 50% 65%;
+        border: 5px solid #723a24;
+        box-shadow: 0 4px #d49448;
+      }
+      #board:after {
+        content: '';
+        position: absolute;
+        left: 4%;
+        right: 4%;
+        height: 12px;
+        top: 76%;
+        background: repeating-linear-gradient(90deg, #352329 0 5px, transparent 5px 14px);
+        border-block: 3px solid #422b2a;
+        z-index: -1;
+        rotate: -4deg;
+      }
+      #board .pr-anchor {
+        background: #185041;
+        color: #fff6bc;
+        border: 4px ridge #ffc57c;
+        font-family: Georgia, serif;
+        border-radius: 4px;
+      }
+      #board .pr-anchor[disabled] {
+        background: #9c281e;
+        opacity: 1;
+      }
+      #msg {
+        font-family: 'Playroom Pixelify';
+        margin: 1rem auto;
+        color: #6f2513;
+        min-height: 4em;
+      }
+      #board:not([data-arranged]):after {
+        display: none;
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <h1>Whistle Stop Railway</h1>
+      <section id="board" class="pr-composition" aria-label="Whistle Stop">
+        <div class="pr-center">
+          <img src="../../examples/art/train.webp" alt="Little red mountain train" />
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">Mill</button>
+        <button class="pr-anchor pr-button" data-key="k1">Falls</button>
+        <button class="pr-anchor pr-button" data-key="k2">Ridge</button>
+        <button class="pr-anchor pr-button" data-key="k3">Lake</button>
+        <button class="pr-anchor pr-button" data-key="k4">Pier</button>
+      </section>
+      <p id="msg" role="status">All aboard at Mill! Take the train to the pier.</p>
+      <button id="reset" class="pr-button">New ticket</button>
+    </main>
+    <footer>
+      <a href="../blink/index.html">« Prev</a
+      ><a href="../../gallery/index.html#rail?collection=Time+capsule">Time capsule · 1999</a
+      ><a href="../stick/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'trail',
+          artSize: 78,
+          ay: 30,
+          ratio: 192,
+          curve: [
+            [10, 82],
+            [38, 53],
+            [65, 96],
+            [90, 72],
+          ],
+        },
+        phone: {
+          kind: 'trail',
+          curve: [
+            [15, 50],
+            [29, 145],
+            [74, 9],
+            [84, 84],
+          ],
+          ratio: 87,
+          artSize: 95,
+          ay: 20,
+        },
+      })
+      let stop = 0
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (i !== stop) return tell('Your ticket says ' + pads[stop].textContent + ' next.')
+            b.disabled = true
+            stop++
+            tell(
+              stop === 5
+                ? 'Welcome to the pier! All five stops punched.'
+                : 'Ticket punched at ' + b.textContent + ' • Next train to ' + pads[stop].textContent
+            )
+          })
+      )
+      $('reset').onclick = () => {
+        stop = 0
+        pads.forEach((b) => (b.disabled = false))
+        tell('New ticket • Begin at Mill.')
+      }
+    </script>
+  </body>
+</html>

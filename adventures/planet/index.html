@@ -67,9 +67,6 @@
         font-size: clamp(0.87rem, 2.15cqi, 1.1rem);
         padding: 0.45em 0.75em;
       }
-      #map button[data-earned] {
-        background: linear-gradient(#e0fff5, #66edc5);
-      }
       #world {
         margin: 0.5rem;
       }
@@ -150,7 +147,7 @@
       </header>
       <div id="cockpit" class="pr-sidebar">
         <div id="world">
-          <div id="map" class="pr-scene">
+          <div id="map" data-map class="pr-scene">
             <img
               src="world.webp"
               alt="A golden flower grows between a tiny observatory, sparkling crystal cave, mushroom grove and turquoise lagoon on a floating planet."
@@ -159,7 +156,7 @@
               class="pr-button pr-hotspot pr-signpost"
               data-attention
               aria-haspopup="dialog"
-              style="--pr-x: 25%; --pr-y: 33%"
+              data-at="25,33"
               data-zone="0"
             >
               Star tower
@@ -168,7 +165,7 @@
               class="pr-button pr-hotspot pr-signpost"
               data-attention
               aria-haspopup="dialog"
-              style="--pr-x: 71%; --pr-y: 34%"
+              data-at="71,34"
               data-zone="1"
             >
               Gem cave
@@ -177,7 +174,7 @@
               class="pr-button pr-hotspot pr-signpost"
               data-attention
               aria-haspopup="dialog"
-              style="--pr-x: 24%; --pr-y: 76%"
+              data-at="24,76"
               data-zone="2"
             >
               Moss grove
@@ -186,7 +183,7 @@
               class="pr-button pr-hotspot pr-signpost"
               data-attention
               aria-haspopup="dialog"
-              style="--pr-x: 73%; --pr-y: 78%"
+              data-at="73,78"
               data-zone="3"
             >
               Moon pool
@@ -258,6 +255,7 @@
       <a href="../maplewood/index.html">Maplewood Elementary</a> ★
       <a href="../lab/index.html">Discovery Lab</a> ★ <a href="../../web/index.html">ClickZip!</a>
     </footer>
+    <script src="../../dist/atlas.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../web/shared.js"></script>
     <script src="../../web/web.js"></script>
@@ -265,8 +263,8 @@
     <script>
       'use strict'
 
-      const zones = all('[data-zone]')
-      const names = zones.map((b) => b.textContent)
+      const map = Playroom.atlas($('map'), 'zone', visit),
+        names = map.labels
       const response = Playroom.guide($('result'))
       const badges = all('#items span')
       const quests = [
@@ -279,14 +277,7 @@
       function draw() {
         const full = planet.bag.length === 4
 
-        zones.forEach((b, i) => {
-          const found = planet.bag.includes(i)
-          b.toggleAttribute('data-earned', found)
-          b.textContent = names[i] + (found ? ' ★' : '')
-          const mark = badges[i]
-          mark.toggleAttribute('data-earned', found)
-          mark.textContent = found ? ['★', '♦', '♣', '☾'][i] : '?'
-        })
+        map.mark(planet.bag, { marks: badges, symbols: '★♦♣☾', suffix: ' ★' })
         $('count').textContent = planet.bag.length + ' / 4 found'
         $('wake').hidden = !full
         $('wake').textContent = planet.awake ? 'Visit the flower' : 'Wake the flower'
@@ -296,9 +287,7 @@
           ? 'You found all four! Visit your charm bag.'
           : 'Pick a place on the planet to start exploring.'
       }
-      Playroom.scene($('map'))
-      Playroom.on($('map'), 'zone', (id) => {
-        const i = +id
+      function visit(i) {
         const [prompt, keys, code] = quests[i]
         const steps = code.split(' ')
         const solution = [
@@ -337,7 +326,7 @@
           $('done').focus()
         })
         $('activity').showModal()
-      })
+      }
       $('done').onclick = () => {
         $('activity').close()
         if (planet.bag.length === 4) $('wake').focus()

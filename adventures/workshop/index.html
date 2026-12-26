@@ -7,63 +7,12 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/stage.css" />
     <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/materials/metal.css" />
     <link rel="stylesheet" href="../../dist/materials/rubber.css" />
     <link rel="stylesheet" href="../../dist/collection.css" />
     <style>
-      body {
-        min-height: 100vh;
-        text-align: center;
-        padding: 0.75rem;
-        font-weight: 700;
-      }
-      main {
-        margin: auto;
-        max-width: 67rem;
-      }
-      h1,
-      h2,
-      h3 {
-        font: 700 1.6rem/1 var(--pr-display);
-      }
-      h1 {
-        font-size: clamp(2rem, 5vw, 4.1rem);
-      }
-      footer {
-        margin: 1.25rem auto 0.75rem;
-      }
-      footer a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-      dialog {
-        margin: auto;
-        width: min(94vw, 34rem);
-        max-height: 90dvh;
-        text-align: left;
-      }
-      dialog::backdrop {
-        background: #0c0626bb;
-      }
-      dialog h2 {
-        margin-bottom: 1rem;
-      }
-      .pr-anchor {
-        --pr-button-size: clamp(1rem, 2vw, 1.38rem);
-      }
-      .pr-center > * {
-        width: 100%;
-      }
-      @media print {
-        body {
-          background: white !important;
-          color: black !important;
-        }
-        footer,
-        button {
-          display: none !important;
-        }
-      }
+      /* Hallmark · illustrated stage · P5 H5 E4 S5 R4 V5 */
       body {
         --pr-primary: #ffcb52;
         --pr-on-primary: #411f18;
@@ -85,12 +34,9 @@
       }
       h1 {
         color: #ffe077;
-        letter-spacing: -0.03em;
-        paint-order: stroke fill;
         -webkit-text-stroke: 0.11em #210f1c;
         text-shadow: 0 0.07em #b24411, 0 0.12em #220e19;
         margin-bottom: 0.38em;
-        rotate: -2deg;
       }
       h1 small {
         font-size: 0.52em;
@@ -126,13 +72,11 @@
         width: 100%;
       }
       #beam {
-        position: absolute;
-        top: 58%;
-        left: 49%;
+        --pr-y: 58%;
+        --pr-x: 49%;
         width: 9%;
         aspect-ratio: 1;
         border-radius: 50%;
-        transform: translate(-50%, -50%);
         background: var(--light, #684529);
         box-shadow: 0 0 12px 4px var(--light, #381508);
         border: 3px solid #632717;
@@ -142,10 +86,8 @@
         font: 700 1.1rem var(--pr-display);
       }
       #fire {
-        position: absolute;
-        top: 73%;
-        left: 76%;
-        transform: translate(-50%, -50%);
+        --pr-y: 73%;
+        --pr-x: 76%;
         border: 4px solid #4b150e;
         border-radius: 50%;
         background: radial-gradient(ellipse at 40% 20%, #ff896f 1%, #d62216 30%, #91020e 68%);
@@ -159,7 +101,7 @@
         box-shadow: 0 4px #450e13, 0 6px #ffb82a;
       }
       #fire:active {
-        translate: 0 4px;
+        translate: -50% calc(-50% + 4px);
       }
       .pr-anchor {
         width: 15%;
@@ -226,9 +168,6 @@
         max-width: 10rem;
       }
       @media print {
-        main > *:not(#diploma) {
-          display: none !important;
-        }
         #diploma {
           margin: 3rem auto;
           padding: 2rem;
@@ -236,58 +175,59 @@
       }
     </style>
   </head>
-  <body data-playroom="garden">
+  <body class="pr-adventure" data-playroom="garden">
     <main>
-      <h1><small>Professor Pickle’s</small> Wonder Workshop</h1>
-      <section class="pr-composition" data-layout="free" id="layout" aria-label="Inventor’s bench">
+      <h1 class="pr-marquee"><small>Professor Pickle’s</small> Wonder Workshop</h1>
+      <section class="pr-composition" data-layout="wings" id="layout" aria-label="Inventor’s bench">
         <div class="pr-center">
-          <div id="bench">
+          <div class="pr-frame pr-illustration" id="bench">
             <img
               src="art.webp"
               alt="Professor Pickle, wrench in hand, beside a little brass robot in his attic lab."
-            /><span id="beam" aria-hidden="true">Z</span><button id="fire">Run!</button>
+            /><span class="pr-overlay" id="beam" aria-hidden="true">Z</span
+            ><button class="pr-overlay" id="fire">Run!</button>
           </div>
         </div>
         <button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="0"
-          style="--pr-x: 11%; --pr-y: 19%; --pr-tilt: -8deg"
+          style="--pr-tilt: -8deg"
         >
           Free play</button
         ><button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="1"
-          style="--pr-x: 10%; --pr-y: 48%; --pr-tilt: -2deg"
+          style="--pr-tilt: -2deg"
         >
           Bell bot</button
         ><button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="2"
-          style="--pr-x: 10%; --pr-y: 79%; --pr-tilt: 7deg"
+          style="--pr-tilt: 7deg"
         >
           Night light</button
         ><button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="3"
-          style="--pr-x: 90%; --pr-y: 22%; --pr-tilt: 6deg"
+          style="--pr-tilt: 6deg"
         >
           Windmill</button
         ><button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="4"
-          style="--pr-x: 90%; --pr-y: 54%; --pr-tilt: -5deg"
+          style="--pr-tilt: -5deg"
         >
           Get a hint</button
         ><button
-          class="pr-button pr-anchor"
+          class="pr-button pr-anchor pr-sign"
           data-material="metal"
           data-action="5"
-          style="--pr-x: 89%; --pr-y: 82%; --pr-tilt: 5deg"
+          style="--pr-tilt: 5deg"
         >
           Reset
         </button>
@@ -326,7 +266,7 @@
         <button class="pr-button" id="repeat">Repeat task</button>
       </div>
       <p id="memory" hidden>Progress stays in this window.</p>
-      <section id="diploma" class="pr-award" hidden>
+      <section id="diploma" class="pr-print-sheet pr-award" hidden>
         <h2>Official Junior Inventor</h2>
         <p>Presented to _______________________</p>
         <p>for building three working machines in Professor Pickle’s Wonder Workshop.</p>
@@ -335,9 +275,9 @@
     </main>
     <footer><a href="../../gallery/index.html#workshop">‹ Playroom gallery</a></footer>
     <script src="../../dist/playroom.js"></script>
-    <script src="../../dist/progress.js"></script>
     <script src="../../dist/collection.js"></script>
-    <script src="../../dist/showtime.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/guide.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -455,7 +395,11 @@
       mark()
       preview()
       choose(0)
-      Playroom.composition($('layout'))
+      Playroom.direction($('layout'), {
+        budget: 20,
+        wide: { rx: 40, ry: 30, bend: 3 },
+        phone: { dock: true },
+      })
     </script>
   </body>
 </html>

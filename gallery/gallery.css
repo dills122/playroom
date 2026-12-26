@@ -147,25 +147,6 @@ footer {
   border-top: 2px solid var(--pr-border);
   padding: 1.25rem 0 2rem;
 }
-#viewer {
-  --pr-dialog-width: 72rem;
-  --pr-pad: 1rem;
-  --pr-button-size: 1rem;
-  --pr-control-pad: 0.4em 0.8em;
-  max-height: 96dvh;
-  --pr-control-size: 2.4rem;
-}
-#viewer[open] {
-  --pr-gap: 0.6rem;
-}
-body:has(#viewer[open]) {
-  overflow: hidden;
-}
-#stage {
-  background: var(--pr-navy);
-  height: 62dvh;
-  min-height: 12rem;
-}
 @media (max-width: 52rem) {
   #filters > label:last-of-type,
   #filters > div:first-child,
@@ -223,17 +204,6 @@ body:has(#viewer[open]) {
     display: block;
     font-size: 0.9rem;
   }
-  #viewer {
-    --pr-pad: 0.6rem;
-  }
-  #viewer .pr-cluster,
-  #viewer .pr-pager {
-    gap: 0.3rem;
-  }
-  #viewer .pr-button {
-    padding-inline: 0.45em;
-    font-size: 0.9rem;
-  }
   #viewer .tools {
     justify-content: center;
     gap: 0.5rem;
@@ -245,12 +215,6 @@ body:has(#viewer[open]) {
 @media (max-height: 38rem) {
   aside {
     position: static;
-  }
-  #viewer[open] {
-    display: block;
-  }
-  #viewer > * + * {
-    margin-top: 0.5rem;
   }
 }
 @media (min-width: 52.01rem) and (min-height: 48rem) {

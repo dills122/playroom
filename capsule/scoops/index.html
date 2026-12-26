@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Scoops by Dot · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Wings · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: repeating-linear-gradient(90deg, #ffe4ef 0 36px, #fff7d9 36px 72px);
+        color: #701942;
+      }
+      main {
+        border: 5px solid #84123f;
+        border-radius: 4rem 4rem 1rem 1rem;
+        background: radial-gradient(#f2a2a7 12%, transparent 13%) 0 0/19px 19px, #fff5d7;
+        overflow: hidden;
+      }
+      h1 {
+        color: white;
+        background: #bf1555;
+        text-shadow: 0 0.08em #740d35;
+        padding: 0.25em;
+        font-style: italic;
+        border-bottom: 10px dotted #fff5d7;
+      }
+      #board .pr-anchor {
+        background: #e4ffff;
+        border: 4px double #08786a;
+        color: #125055;
+        border-radius: 40% 19% 40% 22%;
+        box-shadow: 0 6px #349580;
+      }
+      #msg {
+        background: #b2144b;
+        color: white;
+      }
+      #board {
+        max-width: 52rem;
+      }
+      #board svg {
+        max-width: 17rem;
+      }
+      @media (max-width: 600px) {
+        #board svg {
+          max-width: 10rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="bubblegum">
+    <main>
+      <h1>Scoops by Dot</h1>
+      <section id="board" class="pr-composition" aria-label="Scoops by Dot">
+        <div class="pr-center">
+          <svg viewBox="0 0 300 394" aria-label="A glass sundae dish" role="img">
+            <defs>
+              <radialGradient id="shine" cx=".35" cy=".26" r=".7">
+                <stop stop-color="#fff" stop-opacity=".8" />
+                <stop offset=".5" stop-color="#fff" stop-opacity="0" />
+                <stop offset="1" stop-color="#7d0831" stop-opacity=".32" />
+              </radialGradient>
+            </defs>
+            <g stroke="#693147" stroke-width="6">
+              <ellipse cx="150" cy="370" rx="86" ry="16" fill="#8deae4" />
+              <path d="M138 255h24l15 111h-54Z" fill="#adfff3" />
+              <g id="balls"></g>
+              <path d="M14 220H286Q255 314 150 318T14 220" fill="#a5f8ff" />
+              <ellipse cx="149" cy="265" rx="25" ry="15" fill="#ff87ae" />
+              <path d="M81 251v16m136-16v16m-91 13q24 26 48 0" fill="none" stroke-linecap="round" />
+            </g>
+          </svg>
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">Mint</button>
+        <button class="pr-anchor pr-button" data-key="k1">Berry</button>
+        <button class="pr-anchor pr-button" data-key="k2">Chocolate</button>
+        <button class="pr-anchor pr-button" data-key="k3">Sprinkles</button>
+        <button class="pr-anchor pr-button" data-key="k4">Undo</button>
+        <button class="pr-anchor pr-button" data-key="k5">Print</button>
+      </section>
+      <p id="msg" role="status">Pick up to three scoops, then add sprinkles!</p>
+    </main>
+    <footer>
+      <a href="../drakes/index.html">« Prev</a
+      ><a href="../../gallery/index.html#scoops?collection=Time+capsule">Time capsule · 2001</a
+      ><a href="../stars/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: { kind: 'wings', rx: 34, ry: 30, bend: 14, ratio: 173, artSize: 34 },
+        phone: {
+          kind: 'wings',
+          cx: 50,
+          cy: 72,
+          rx: 26,
+          ry: 16,
+          artSize: 54,
+          ay: 24,
+          ratio: 55,
+          bend: 4,
+        },
+      })
+      const flavors = ['#65edcb', '#ff8da7', '#ad6651'],
+        order = []
+      function show() {
+        const balls = order.filter((i) => i < 3)
+        $('balls').innerHTML = balls
+          .map(
+            (f, i) =>
+              '<g transform="translate(' +
+              [102, 199, 150][i] +
+              ' ' +
+              [194, 194, 105][i] +
+              ')"><circle r="68" fill="' +
+              flavors[f] +
+              '"/><circle r="67" fill="url(#shine)" stroke="none"/>' +
+              (order.includes(3)
+                ? '<path d="M-39-17l9-9M18-41l6 11M27 7l12 4M-11 23l9-10" stroke="#b0085a" stroke-width="9"/>'
+                : '') +
+              '</g>'
+          )
+          .join('')
+        tell(order.map((i) => pads[i].textContent).join(' + ') || 'Ready for a new order!')
+      }
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (i === 5) return print()
+            if (i === 4) order.pop()
+            else if (i === 3) {
+              if (!order.length) return tell('Choose a scoop first.')
+              if (!order.includes(3)) order.push(3)
+            } else if (order.filter((v) => v < 3).length < 3) order.push(i)
+            else return tell('Three scoops high! Use Undo to swap one.')
+            show()
+          })
+      )
+      order.push(0, 1)
+      show()
+    </script>
+  </body>
+</html>

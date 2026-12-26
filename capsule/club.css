@@ -1,0 +1,131 @@
+/* Shared web ring navigation and input defaults. All scenes own their compositions. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0.9rem;
+  font-weight: 750;
+  text-align: center;
+  font-family: var(--pr-body);
+  --pr-ink: #211438;
+  --pr-on-primary: var(--pr-ink);
+  --pr-primary: #ffe465;
+  --pr-depth: 5px;
+}
+main {
+  max-width: 60rem;
+  margin: auto;
+}
+footer {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem 1.4rem;
+  flex-wrap: wrap;
+  width: fit-content;
+  font: 600 1rem/1.6 'Playroom Pixelify', monospace;
+  margin: 1.25rem auto 0.5rem;
+  padding: 0.35rem 1rem;
+  color: #fff9b7;
+  background: #20173b;
+  border: 2px outset #9978c8;
+}
+footer a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+footer a:hover {
+  color: #fff;
+}
+main h1 {
+  font: 700 clamp(2.3rem, 6vw, 4.8rem) / 1 var(--pr-display);
+  letter-spacing: -0.04em;
+}
+main h2 {
+  font: 600 clamp(1.35rem, 3vw, 2.2rem) / 1 var(--pr-display);
+}
+p {
+  font-size: clamp(1rem, 1.85vw, 1.25rem);
+}
+.pr-composition {
+  margin: auto;
+}
+.pr-center > * {
+  width: 100%;
+  display: block;
+}
+.pr-composition > .pr-anchor,
+main .pr-button {
+  font: 600 clamp(1rem, 1.9vw, 1.35rem) / 1.1 var(--pr-display);
+  padding: 0.55em 0.8em;
+  min-height: 44px;
+  min-width: 44px;
+  touch-action: manipulation;
+}
+footer a:focus-visible,
+main button:focus-visible,
+main input:focus-visible,
+main .pr-composition > .pr-anchor:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 7px #27103d;
+  z-index: 5;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+}
+[hidden] {
+  display: none !important;
+}
+#msg {
+  min-height: 2.8em;
+  display: grid;
+  place-items: center;
+  padding: 0.45em 0.8em;
+  line-height: 1.25;
+}
+.pr-composition:not([data-arranged]) {
+  gap: 0.75rem;
+  padding: 0.75rem;
+}
+.pr-composition:not([data-arranged]) > .pr-center {
+  max-width: 24rem;
+}
+@media (max-width: 620px) {
+  body {
+    padding: 0.65rem;
+  }
+  .pr-composition:not([data-arranged]) > .pr-anchor {
+    font-size: 1rem;
+    padding: 0.5em 0.32em;
+    max-width: 46%;
+    min-width: 0;
+  }
+  footer {
+    gap: 0.4rem 0.8rem;
+  }
+}
+@media print {
+  footer,
+  button {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+    color: black !important;
+  }
+}
+#board[data-arranged][data-compact] > .pr-anchor {
+  font-size: 1rem;
+  padding: 0.4em 0.45em;
+  min-width: 44px;
+}
+#board[data-arranged][data-compact] > .pr-center {
+  max-width: none;
+}
+#board[data-compact] .pr-anchor img {
+  max-width: 100%;
+}

@@ -107,6 +107,8 @@ try {
     'docs/v0.5/',
     'docs/v0.6/',
     'docs/v0.7/',
+    'docs/v0.8/',
+    'docs/research/layout-lab/',
     'designer/',
     'docs/research/kids-web-atlas/',
     'docs/research/cd-rom-shelf/',

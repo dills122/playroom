@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="../showcase/star.svg" />
     <link rel="canonical" href="https://dills122.github.io/playroom/gallery/" />
     <meta name="theme-color" content="#164f8f" />
-    <meta property="og:title" content="Playroom · 30 interactive demos" />
+    <meta property="og:title" content="Playroom · 45 interactive demos" />
     <meta property="og:type" content="website" />
     <meta
       property="og:description"
@@ -28,8 +28,8 @@
     <link rel="stylesheet" href="gallery.css" />
     <script src="../dist/playroom.js" defer></script>
     <link rel="stylesheet" href="../dist/stage.css" />
-    <script src="../dist/sequence.js" defer></script>
-    <script src="../dist/viewport.js" defer></script>
+    <link rel="stylesheet" href="../dist/direction.css" />
+    <script src="../dist/viewer.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="gallery.js" defer></script>
   </head>
@@ -45,8 +45,11 @@
           <div>
             <h1 class="pr-display">Demo Gallery</h1>
             <p>
-              Explore <strong>30 working websites</strong> built with Playroom. Try them at two screen
-              sizes and star your favorites.
+              Explore <strong>45 working websites</strong> built with Playroom. Try them at three
+              screen sizes and star your favorites.
+              <a href="#?collection=Time+capsule" id="capsule" style="text-decoration: underline"
+                >Explore 12 time capsule sites →</a
+              >
             </p>
           </div>
           <svg viewBox="0 0 352 210" aria-hidden="true">
@@ -119,7 +122,7 @@
       <section id="starter" class="pr-stack pr-panel">
         <h2 class="pr-heading">Find the examples</h2>
         <p>
-          Story Spinner comes with the theme. To try all 30 demos, visit the online gallery or
+          Story Spinner comes with the theme. To try all 45 demos, visit the online gallery or
           download the source ZIP and open <code>gallery/index.html</code> with JavaScript enabled.
         </p>
         <div class="pr-cluster">
@@ -156,6 +159,7 @@
                 <option value="Adventure">Adventures</option>
                 <option value="Web ring">Web ring</option>
                 <option value="Activity">Activities</option>
+                <option value="Time capsule">Time capsule (1999–2006)</option>
                 <option value="Starter">Starter</option>
               </select></label
             >
@@ -233,35 +237,41 @@
       </div>
     </main>
     <footer class="pr-container pr-cluster" id="more" hidden>
-      <strong>More to explore</strong><a href="../designer/index.html">Layout studio</a
+      <strong>More to explore</strong
+      ><a href="../docs/research/layout-lab/index.html">Layout Lab 2.0</a
+      ><a href="../designer/index.html">Layout studio</a
       ><a href="../examples/index.html">Activity shelf</a
       ><a href="../docs/v0.6/index.html">Seven rebuilds</a>
       <a href="../docs/research/kids-web-atlas/index.html">Kids’ Web Atlas</a
       ><a href="../docs/research/cd-rom-shelf/index.html">CD-ROM Shelf</a>
     </footer>
     <dialog
-      class="pr-dialog pr-stage pr-stack"
+      class="pr-dialog pr-viewer pr-stage pr-stack"
       data-variant="studio"
       id="viewer"
       data-density="compact"
       aria-labelledby="title"
     >
       <div class="pr-dialog-header">
-        <h2 id="title" class="pr-stage-title flex-1 min-w-0"></h2>
-        <button class="pr-button" id="close" data-tone="paper" autofocus>Close</button>
+        <h2 data-view="title" id="title" class="pr-stage-title flex-1 min-w-0"></h2>
+        <button class="pr-button" data-view="close" id="close" data-tone="paper" autofocus>
+          Close
+        </button>
       </div>
-      <p id="hint" class="font-bold"></p>
+      <p data-view="hint" id="hint" class="font-bold"></p>
       <div class="pr-pager tools">
         <div class="pr-cluster" id="widths" role="group" aria-label="Preview size">
-          <button class="pr-button">Desktop</button><button class="pr-button">Phone</button>
+          <button class="pr-button" data-width="1180">Desktop</button
+          ><button class="pr-button" data-width="375">Phone</button
+          ><button class="pr-button" data-width="768">Tablet</button>
         </div>
-        <a id="launch" class="pr-button">Open site ›</a>
+        <a data-view="launch" id="launch" class="pr-button">Open site ›</a>
       </div>
       <div id="stage" class="pr-screen"><iframe title="Live demo" id="demo"></iframe></div>
       <div class="pr-pager">
-        <button id="prev" class="pr-button" data-tone="paper">‹ Prev</button>
-        <span class="pr-readout" id="position" role="status"></span>
-        <button id="next" class="pr-button" data-tone="paper">Next ›</button>
+        <button data-view="prev" id="prev" class="pr-button" data-tone="paper">‹ Prev</button>
+        <span class="pr-readout" data-view="position" id="position" role="status"></span>
+        <button data-view="next" id="next" class="pr-button" data-tone="paper">Next ›</button>
       </div>
     </dialog>
   </body>

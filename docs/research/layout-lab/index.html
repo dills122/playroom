@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layout Lab 2.0 · Playroom research</title>
+    <link rel="stylesheet" href="../../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../../dist/composition.css" />
+    <link rel="stylesheet" href="../../../dist/direction.css" />
+    <script defer src="../../../dist/direction.js"></script>
+    <link rel="stylesheet" href="lab.css" />
+    <script defer src="geometry.js"></script>
+    <script defer src="lab.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <header>
+      <nav>
+        <a href="../../../index.html">★ Playroom</a><a href="#study">Field notes ↓</a
+        ><a href="../../../designer/index.html">Original studio ↗</a>
+      </nav>
+      <div class="mast">
+        <h1>Layout Lab 2.0</h1>
+        <p>Shape a menu around a picture. Keep your place while you edit.</p>
+      </div>
+    </header>
+    <main>
+      <noscript
+        >Enable JavaScript to try the experiments. You can still read the field notes below.</noscript
+      >
+      <div id="lab">
+        <div class="toolbar">
+          <div class="row">
+            <label for="scene">Try a scene</label>
+            <select id="scene" class="pr-input">
+              <option value="planet">Planet club</option>
+              <option value="machine">Pickle’s console</option>
+              <option value="moon">Moonbeam</option>
+              <option value="harbor">Harbor trail</option>
+            </select>
+          </div>
+          <div class="row">
+            <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button
+            ><button id="reset">Reset scene</button>
+          </div>
+          <div class="row">
+            <button id="export">Compare &amp; export</button><button id="load">Open draft</button
+            ><input hidden id="file" type="file" accept=".json,application/json" /><button
+              class="pr-button"
+              id="save"
+            >
+              Save draft ↓
+            </button>
+          </div>
+        </div>
+        <p id="message" role="status"></p>
+        <div class="bench">
+          <section class="drawing" aria-label="Composition">
+            <div class="row boardtools">
+              <div class="row" role="group" aria-label="View">
+                <button id="edit" aria-pressed="true">Edit</button
+                ><button id="preview" aria-pressed="false">Visitor preview</button>
+              </div>
+              <div class="row">
+                <label><input type="checkbox" id="grid" /> Grid</label
+                ><label><input type="checkbox" id="guides" checked /> Guides</label
+                ><button id="zoom" aria-label="1∶1 full size and scroll" aria-pressed="false">
+                  1∶1</button
+                ><span id="size"></span>
+              </div>
+            </div>
+            <div class="row boardtools" id="variants" role="group" aria-label="Edit layout for">
+              <div class="row"><button id="wide">Wide</button><button id="phone">Phone</button></div>
+              <span>Same links, separate positions</span>
+            </div>
+            <div id="easel">
+              <div id="wrap">
+                <div id="board" data-playroom="shelf">
+                  <svg aria-hidden="true" id="guidelines">
+                    <path id="curve"></path>
+                    <path id="tangent"></path>
+                    <path id="axis"></path>
+                  </svg>
+                  <div id="art">
+                    <svg
+                      viewBox="0 0 360 295"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-label="Smiling ringed planet"
+                      role="img"
+                    >
+                      <defs>
+                        <radialGradient id="glow" cx=".32" cy=".24" r=".78">
+                          <stop stop-color="var(--pr-paper)" />
+                          <stop offset=".35" stop-color="var(--pr-mint)" />
+                          <stop offset=".84" stop-color="var(--pr-sky)" />
+                          <stop offset="1" stop-color="var(--pr-blue)" />
+                        </radialGradient>
+                      </defs>
+                      <g
+                        stroke="#161331"
+                        stroke-width="6"
+                        stroke-linejoin="round"
+                        stroke-linecap="round"
+                        transform="rotate(-18 180 148)"
+                      >
+                        <ellipse cx="180" cy="148" rx="181" ry="48" fill="var(--pr-gold)" />
+                        <ellipse cx="180" cy="148" rx="154" ry="32" fill="var(--pr-navy)" />
+                        <circle cx="180" cy="148" r="123" fill="url(#glow)" />
+                        <path
+                          d="M-1 148a181 48 0 0 0 362 0h-27a154 32 0 0 1-308 0Z"
+                          fill="var(--pr-gold)"
+                        />
+                        <path
+                          d="M38 173q100 30 268 5M111 73q16-16 40-20"
+                          fill="none"
+                          stroke="white"
+                        />
+                        <g fill="#1f1632">
+                          <ellipse cx="140" cy="97" rx="7" ry="13" />
+                          <ellipse cx="210" cy="97" rx="7" ry="13" />
+                        </g>
+                        <path d="M145 127q28 44 63-1" fill="none" />
+                        <g stroke="none" fill="#fa91a3">
+                          <ellipse cx="119" cy="121" rx="16" ry="10" />
+                          <ellipse cx="233" cy="121" rx="16" ry="10" />
+                        </g>
+                      </g>
+                      <path
+                        fill="var(--pr-gold)"
+                        d="M28 50l8 22 20 8-20 6-8 22-7-22L0 80l21-8ZM319 198l9 26 25 8-25 8-9 29-9-29-25-8 25-8Z"
+                      />
+                    </svg>
+                  </div>
+                  <div id="extras" aria-hidden="true"></div>
+                  <div id="zone"></div>
+                  <div id="links"></div>
+                  <div id="nodes"></div>
+                </div>
+              </div>
+            </div>
+            <div class="feedback">
+              <div>
+                <p id="result" role="status"></p>
+                <p id="details"></p>
+              </div>
+              <div class="row actions">
+                <button id="peek" aria-pressed="false" disabled>See fix</button
+                ><button id="tidy" class="pr-button">Fit links</button>
+              </div>
+            </div>
+            <div id="chooser" role="group" aria-label="Select a link in reading order"></div>
+            <p class="hint" id="tip">
+              Drag a sign or select it and use the arrow keys. Hold Shift for a larger step.
+            </p>
+          </section>
+          <aside aria-label="Editor">
+            <div id="tabs" role="group" aria-label="Inspector">
+              <button data-tab="shape">Shape</button><button data-tab="link">Links</button
+              ><button data-tab="picture">Art</button><button data-tab="fit">Fit</button
+              ><button data-tab="layers">Layers</button>
+            </div>
+            <section id="layers" hidden>
+              <h2>Paths & layers</h2>
+              <p>Choose signs in reading order. Lock keeps their coordinates fixed on this canvas.</p>
+              <div id="multi"></div>
+              <div class="row">
+                <button id="alignX">Align X</button><button id="alignY">Align Y</button
+                ><button id="lock">Lock</button><button id="unlock">Unlock</button>
+              </div>
+              <label
+                >Send selected signs to<select class="pr-input" id="pathSelect">
+                  <option>Main path</option>
+                  <option>Second path</option>
+                  <option>Third path</option>
+                </select></label
+              >
+              <button id="assign">Assign signs</button>
+              <div id="pathSetup">
+                <label>Path shape<select class="pr-input" id="subkind"></select></label>
+                <div id="subFields"></div>
+              </div>
+              <h2>Artwork & clear space</h2>
+              <p>Place decorative pictures behind signs or protect extra areas from overlap.</p>
+              <div class="row"><button id="rect">+ Box</button><button id="oval">+ Oval</button></div>
+              <label
+                >Add a picture<input
+                  id="layerFile"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+              /></label>
+              <div id="layerTools">
+                <label>Layer<select class="pr-input" id="layerList"></select></label>
+                <div class="row">
+                  <button id="hideLayer">Hide</button><button id="lockLayer">Lock</button
+                  ><button id="raise">Raise</button><button id="dropLayer">Remove</button>
+                </div>
+                <div id="zoneFields"></div>
+              </div>
+            </section>
+            <section id="shape">
+              <h2>Trace a path</h2>
+              <div id="shapes" role="group" aria-label="Layout shape"></div>
+              <details id="explore">
+                <summary>8 experimental paths</summary>
+                <div id="experimental"></div>
+              </details>
+              <div id="geometry"></div>
+              <label id="equal"
+                ><input id="uniform" type="checkbox" /> Space evenly along the path</label
+              >
+              <div id="handles" hidden>
+                <label
+                  >Curve handle
+                  <select id="handle" class="pr-input">
+                    <option>Start</option>
+                    <option>First bend</option>
+                    <option>Last bend</option>
+                    <option>End</option>
+                  </select></label
+                >
+                <div id="handleFields"></div>
+                <p>Move the four white handles to bend the path.</p>
+              </div>
+              <label
+                >Grid divisions<input type="range" id="divisions" min="4" max="32" value="20"
+              /></label>
+              <p id="explain"></p>
+            </section>
+            <section id="link" hidden>
+              <h2>Place a link</h2>
+              <div class="row">
+                <select class="pr-input" id="choose" aria-label="Select link"></select
+                ><button id="add">+ Add</button><button id="remove">Remove</button>
+              </div>
+              <label>Label<input id="name" class="pr-input" maxlength="50" /></label>
+              <label
+                >Destination<input
+                  id="url"
+                  class="pr-input"
+                  aria-describedby="urlNote"
+                  maxlength="400"
+              /></label>
+              <small id="urlNote">Use HTTPS or a relative page path.</small>
+              <label><input id="pin" type="checkbox" /> Pin to the canvas</label>
+              <div id="individual"></div>
+              <div class="row">
+                <button id="restore">Rejoin path</button><button id="earlier">Earlier</button
+                ><button id="later">Later</button>
+              </div>
+              <p>
+                Unpinned links keep their offsets when you reshape the path. Pins keep their
+                percentage coordinates. Earlier and Later change reading order.
+              </p>
+            </section>
+            <section id="picture" hidden>
+              <h2>Direct the artwork</h2>
+              <label
+                >Playroom palette<select class="pr-input" id="palette">
+                  <option>shelf</option>
+                  <option>garden</option>
+                  <option>cosmic</option>
+                  <option>arcade</option>
+                  <option>bubblegum</option>
+                  <option>electric</option>
+                </select></label
+              >
+              <label
+                >Protected shape<select id="boundary" class="pr-input">
+                  <option value="box">Rectangle</option>
+                  <option value="oval">Oval</option>
+                </select></label
+              >
+              <div id="artFields"></div>
+              <p>
+                An oval leaves the corners open. Set the protected area to zero to let links cover the
+                picture.
+              </p>
+              <label
+                >Picture<input id="upload" type="file" accept="image/jpeg,image/png,image/webp"
+              /></label>
+              <label>Image description<input class="pr-input" id="alt" maxlength="160" /></label>
+              <button id="original">Restore picture</button>
+              <p>
+                Local PNG, JPEG or WebP up to 2 MB. A saved draft includes your uploaded image. The
+                example art belongs to the demos.
+              </p>
+            </section>
+            <section id="fit" hidden>
+              <h2>Make room</h2>
+              <button id="variant">Design phone layout</button>
+              <p>
+                Give small screens their own path, artwork position and pins. Labels, destinations,
+                picture and reading order stay in sync.
+              </p>
+              <label><input id="wrapEarly" type="checkbox" /> Wrap long signs earlier</label>
+              <p>
+                Limit each sign to 42% of this canvas and use less side padding. Letter size stays the
+                same.
+              </p>
+              <div id="safety"></div>
+              <label><input id="snap" type="checkbox" /> Snap to center and nearby links</label>
+              <p>
+                On the Art tab, choose the shape and size of the area to protect. Hold Alt to ignore
+                snapping while you drag.
+              </p>
+              <p>
+                Fit links tries small moves within the distance limit. Pins stay fixed. Undo restores
+                the whole edit.
+              </p>
+            </section>
+            <section id="visitor" hidden>
+              <h2>Test the result</h2>
+              <label
+                >Spacing policy<select id="policy" class="pr-input">
+                  <option value="local">Adjust nearby links</option>
+                  <option value="strict">No adjustments</option>
+                  <option value="edges">Keep inside edges</option>
+                </select></label
+              >
+              <p id="viewName"></p>
+              <div id="previewFields"></div>
+              <div class="row">
+                <button data-width="320">320</button><button data-width="375">375</button
+                ><button data-width="549">549</button><button data-width="800">800</button>
+              </div>
+              <p>
+                Try the menu at different widths. Add a phone layout under Fit to use it on narrow
+                screens. Unresolved layouts use a list. Returning from narrow view takes 24 more
+                pixels to prevent flicker.
+              </p>
+              <p id="destination" role="status">
+                Choose a link to inspect its destination without leaving this draft.
+              </p>
+            </section>
+          </aside>
+        </div>
+      </div>
+      <dialog id="publish" class="pr-drawer" aria-labelledby="outputTitle">
+        <form method="dialog"><button id="shut">Close</button></form>
+        <h2 id="outputTitle">Check your layout</h2>
+        <p>
+          Both previews use the Playroom runtime. Adjust the second width to check the transition.
+        </p>
+        <div id="twins">
+          <div>
+            <strong>Phone · 375 px</strong>
+            <div class="sample"></div>
+          </div>
+          <div>
+            <label
+              >Width <output id="atWidth">800</output> px<input
+                type="range"
+                id="simulate"
+                min="320"
+                max="1280"
+                value="800"
+            /></label>
+            <div class="sample"></div>
+          </div>
+        </div>
+        <p id="advice"></p>
+        <h3>Take it with you</h3>
+        <p>
+          HTML uses playroom-theme@0.8.0 from jsDelivr. Your pictures are embedded. Demo art is
+          replaced with a placeholder of the same shape. Replace it and check your destinations before
+          sharing.
+        </p>
+        <label
+          >Code format<select class="pr-input" id="format">
+            <option value="html">Complete HTML</option>
+            <option value="css">CSS</option>
+            <option value="js">JavaScript</option>
+            <option value="json">Runtime settings</option>
+          </select></label
+        >
+        <textarea id="source" aria-label="Layout code" readonly rows="6"></textarea>
+        <div class="row">
+          <button id="copy">Copy code</button><button id="download">Download HTML ↓</button
+          ><span role="status" id="confirm"></span>
+        </div>
+      </dialog>
+      <section id="study">
+        <h2>What makes a layout jump?</h2>
+        <p>
+          Playroom 0.7 moves every link below the picture when a single box enters the 8 px margin.
+          That also disables direct placement. Try the same one-step change here.
+        </p>
+        <div class="experiment">
+          <div>
+            <h3>One tick on the dial</h3>
+            <label for="probe">Horizontal radius <output id="pval">38%</output></label
+            ><input type="range" id="probe" min="34" max="45" value="38" />
+            <div class="row">
+              <button data-probe="38">38%</button><button data-probe="39">39%</button
+              ><button data-probe="44">44%</button>
+            </div>
+            <p>
+              549 px canvas · six links. Model uses measured label sizes from the original studio. The
+              diagrams are scaled down.
+            </p>
+          </div>
+          <figure>
+            <figcaption>0.7 · Strict</figcaption>
+            <svg id="before" viewBox="0 0 549 335" aria-hidden="true"></svg>
+            <p id="old"></p>
+          </figure>
+          <figure>
+            <figcaption>Local adjustment</figcaption>
+            <svg id="after" viewBox="0 0 549 335" aria-hidden="true"></svg>
+            <p id="modern"></p>
+          </figure>
+        </div>
+        <h3>When do the links stay put?</h3>
+        <p>
+          We replayed 2,895 slider positions on the six-link planet at five browser widths. Each row
+          shows how often a visitor would get a list and how often the format would change between
+          ticks.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th>Spacing rule</th>
+              <th>List views</th>
+              <th>Changes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>0.7 strict</th>
+              <td>2,191</td>
+              <td>87</td>
+            </tr>
+            <tr>
+              <th>Edges only</th>
+              <td>1,441</td>
+              <td>145</td>
+            </tr>
+            <tr>
+              <th>16 px limit</th>
+              <td>1,046</td>
+              <td>91</td>
+            </tr>
+            <tr>
+              <th>32 px limit</th>
+              <td>584</td>
+              <td>32</td>
+            </tr>
+            <tr>
+              <th>32 px + oval</th>
+              <td>540</td>
+              <td>32</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <strong>Try matching the boundary to the drawing.</strong> Across 1,800 one-degree turns,
+          the largest jump with a rectangular boundary was 39.4 px. With the same adjustment limit and
+          an oval around the planet, the largest was 5.8 px. An oval leaves the corners unprotected.
+          Keep a rectangle for art that fills the frame.
+        </p>
+        <p>
+          Rotation accounts for 1,805 of the positions. Across the four other sliders, changes fell
+          from 35 to 32. That’s why this editor keeps your draft in place even if it would be hard to
+          use at a smaller size.
+        </p>
+        <h3>Can a phone keep the illustration?</h3>
+        <p>
+          We tried four scenes at 20 phone widths. Changing the first label to “Explore the entire
+          collection” forced a list in 57 of 80 cases. Wrapping signs earlier and trimming the side
+          padding kept all 80 menus around the artwork. The type stayed at 20 px.
+        </p>
+        <h3>What to try next</h3>
+        <ol>
+          <li>
+            Choose <strong>Harbor trail</strong>. Move either bend. A label follows the curve until
+            you pin it.
+          </li>
+          <li>
+            Open <strong>Pickle’s console</strong>. Change the bow of the side rails, then rotate the
+            whole path.
+          </li>
+          <li>
+            Choose <strong>Planet club</strong>. Set Horizontal radius to 44% and try
+            <strong>See fix</strong>. Use <strong>See draft</strong> to compare. Apply a fix only when
+            you like it.
+          </li>
+          <li>
+            Open <strong>Fit</strong> and choose <strong>Design phone layout</strong>. Edit its shape,
+            then return to Wide. Compare 375 and 800 in Visitor preview.
+          </li>
+        </ol>
+        <p>
+          <a href="findings.md">Read the research and measurements ↗</a> ·
+          <a href="results.json">Raw results</a> ·
+          <a href="../kids-web-atlas/index.html">Kids’ Web Atlas</a> ·
+          <a href="../cd-rom-shelf/index.html">CD-ROM Shelf</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Drake Deck · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Fan of cards · P5 H4 E5 S5 R4 V5 */
+      body {
+        color: #ffeebb;
+        background: repeating-linear-gradient(55deg, #120d22 0 9px, #21132c 9px 11px);
+      }
+      main {
+        border: 7px ridge #e6aa45;
+        background: radial-gradient(ellipse at top, #6a3267, #1d1535 75%);
+        padding: 0.6rem;
+      }
+      h1 {
+        font-family: Georgia, serif !important;
+        text-transform: uppercase;
+        font-style: italic;
+        color: #ffe491;
+        text-shadow: 0 5px #b32824, 2px 9px #10071a;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 34% 66%;
+        align-items: center;
+      }
+      #rival {
+        background: #772635;
+        border: 7px ridge #d99851;
+        rotate: -3deg;
+        margin: 1rem;
+        color: white;
+        box-shadow: 7px 8px #18031d;
+      }
+      #rival img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      #rival p,
+      #msg {
+        padding: 0.6em;
+      }
+      #board {
+        width: 100%;
+      }
+      #board .pr-anchor {
+        padding: 0.3em;
+        background: linear-gradient(#fff7b0, #f3a758);
+        border-radius: 8px;
+        border: 5px ridge #e8b449;
+        color: #29103a;
+        width: 26%;
+        box-shadow: 3px 6px #130821;
+      }
+      .pr-anchor img {
+        width: 100%;
+        display: block;
+        border: 2px solid;
+        margin-bottom: 0.35em;
+        aspect-ratio: 0.9;
+        object-fit: cover;
+      }
+      #msg {
+        color: #bdfaff;
+        font-family: Georgia, serif;
+      }
+      #score {
+        font: 700 1.25rem Georgia, serif;
+        color: #fee2a1;
+      }
+      @media (max-width: 780px) {
+        article {
+          display: block;
+        }
+        #rival {
+          width: 43%;
+          margin: 1rem auto 0;
+        }
+        #board:not([data-arranged]) .pr-anchor {
+          max-width: 30%;
+          padding: 0.23em;
+        }
+        #rival p {
+          padding: 0.23em;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="cosmic">
+    <main>
+      <h1>Drake Deck</h1>
+      <p>Fire melts Ice • Ice chills Wind • Wind blows out Fire</p>
+      <article>
+        <section id="rival">
+          <img src="../../web/art/beast0.webp" id="enemy" alt="Your rival" />
+          <p id="foe">Rival • Fire</p>
+        </section>
+        <section id="board" class="pr-composition" aria-label="Drake Deck">
+          <div class="pr-center"><p id="score">Your hand · 0 wins</p></div>
+          <button class="pr-anchor pr-button" data-key="k0">
+            <span><img alt="" src="../../web/art/beast0.webp" />Fire</span>
+          </button>
+          <button class="pr-anchor pr-button" data-key="k1">
+            <span><img alt="" src="../../web/art/beast5.webp" />Ice</span>
+          </button>
+          <button class="pr-anchor pr-button" data-key="k2">
+            <span><img alt="" src="../../web/art/beast2.webp" />Wind</span>
+          </button>
+        </section>
+      </article>
+      <p id="msg" role="status">Choose an elemental card to challenge the dragon.</p>
+    </main>
+    <footer>
+      <a href="../lagoon/index.html">« Prev</a
+      ><a href="../../gallery/index.html#drakes?collection=Time+capsule">Time capsule · 2004</a
+      ><a href="../scoops/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'fan',
+          cy: 55,
+          rx: 39,
+          ry: 43,
+          start: -55,
+          span: 110,
+          ay: 88,
+          artSize: 85,
+          ratio: 123,
+          links: { k0: { tilt: -12 }, k2: { tilt: 12 } },
+        },
+        phone: {
+          kind: 'fan',
+          cy: 50,
+          rx: 40,
+          ry: 38,
+          start: -54,
+          span: 108,
+          ay: 88,
+          artSize: 88,
+          ratio: 114,
+          links: { k0: { tilt: -7 }, k2: { tilt: 7 } },
+        },
+      })
+      let foe = 0,
+        wins = 0
+      const elements = ['Fire', 'Ice', 'Wind']
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            const result = i === foe ? 'A tie!' : (i + 1) % 3 === foe ? 'You won!' : 'Rival wins!'
+            if (result === 'You won!') wins++
+            tell(elements[i] + ' against ' + elements[foe] + '. ' + result)
+            foe = (foe + 1 + Math.floor(Math.random() * 2)) % 3
+            $('enemy').src = pads[foe].querySelector('img').src
+            $('foe').textContent = 'Rival • ' + elements[foe]
+            $('score').textContent = 'Your hand · ' + wins + ' wins'
+          })
+      )
+    </script>
+  </body>
+</html>

@@ -1,0 +1,396 @@
+{
+  "baseline": "75bf459d4f52707f0ca1dd7e664dd79dda5b66d6",
+  "before": {
+    "metrics": {
+      "adventures/saturday/index.html": {
+        "declarations": 117,
+        "css": 3200,
+        "js": 2695,
+        "html": 12529,
+        "gzipHtml": 4206,
+        "coldGzip": 25601
+      },
+      "adventures/workshop/index.html": {
+        "declarations": 148,
+        "css": 3428,
+        "js": 2535,
+        "html": 13788,
+        "gzipHtml": 4282,
+        "coldGzip": 27553
+      },
+      "adventures/moonbeam/index.html": {
+        "declarations": 137,
+        "css": 3532,
+        "js": 3578,
+        "html": 14156,
+        "gzipHtml": 4722,
+        "coldGzip": 26097
+      },
+      "adventures/planet/index.html": {
+        "declarations": 64,
+        "css": 1804,
+        "js": 2490,
+        "html": 13303,
+        "gzipHtml": 4299,
+        "coldGzip": 21512
+      },
+      "adventures/maplewood/index.html": {
+        "declarations": 41,
+        "css": 1016,
+        "js": 1810,
+        "html": 10653,
+        "gzipHtml": 3630,
+        "coldGzip": 20311
+      },
+      "web/isles/index.html": {
+        "declarations": 22,
+        "css": 567,
+        "js": 2822,
+        "html": 13501,
+        "gzipHtml": 4191,
+        "coldGzip": 24949
+      },
+      "gallery/index.html": {
+        "declarations": 120,
+        "css": 3395,
+        "js": 3316,
+        "html": 12117,
+        "gzipHtml": 3641,
+        "coldGzip": 29793
+      }
+    },
+    "totals": {
+      "declarations": 649,
+      "css": 16942,
+      "js": 19246,
+      "html": 90047,
+      "gzipHtml": 28971
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 54796,
+        "gzip": 11206
+      },
+      "dist/stage.css": {
+        "bytes": 4859,
+        "gzip": 1674
+      },
+      "dist/composition.css": {
+        "bytes": 1360,
+        "gzip": 595
+      },
+      "dist/materials/glass.css": {
+        "bytes": 232,
+        "gzip": 178
+      },
+      "dist/materials/rubber.css": {
+        "bytes": 261,
+        "gzip": 196
+      },
+      "dist/playroom.js": {
+        "bytes": 1902,
+        "gzip": 888,
+        "js": 1902
+      },
+      "dist/progress.js": {
+        "bytes": 4001,
+        "gzip": 1839,
+        "js": 4001
+      },
+      "dist/collection.js": {
+        "bytes": 4753,
+        "gzip": 2264,
+        "js": 4753
+      },
+      "dist/showtime.js": {
+        "bytes": 5619,
+        "gzip": 2555,
+        "js": 5595
+      },
+      "dist/materials/metal.css": {
+        "bytes": 234,
+        "gzip": 180
+      },
+      "dist/collection.css": {
+        "bytes": 6156,
+        "gzip": 1874
+      },
+      "dist/materials/velvet.css": {
+        "bytes": 227,
+        "gzip": 174
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "web/shared.js": {
+        "bytes": 465,
+        "gzip": 310,
+        "js": 291
+      },
+      "web/web.js": {
+        "bytes": 1446,
+        "gzip": 720,
+        "js": 878
+      },
+      "dist/guide.js": {
+        "bytes": 662,
+        "gzip": 400,
+        "js": 661
+      },
+      "dist/path.css": {
+        "bytes": 1864,
+        "gzip": 733
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "dist/materials/wood.css": {
+        "bytes": 266,
+        "gzip": 217
+      },
+      "gallery/gallery.css": {
+        "bytes": 4570,
+        "gzip": 1648
+      },
+      "dist/sequence.js": {
+        "bytes": 959,
+        "gzip": 558,
+        "js": 958
+      },
+      "dist/viewport.js": {
+        "bytes": 545,
+        "gzip": 380,
+        "js": 544
+      },
+      "gallery/catalog.js": {
+        "bytes": 9726,
+        "gzip": 3157,
+        "js": 7769
+      },
+      "gallery/gallery.js": {
+        "bytes": 5245,
+        "gzip": 2002,
+        "js": 3316
+      }
+    },
+    "minifiedJSWithShared": 46598,
+    "gzipHtmlAndCode": 65998
+  },
+  "after": {
+    "metrics": {
+      "adventures/saturday/index.html": {
+        "declarations": 89,
+        "css": 2461,
+        "js": 2719,
+        "html": 11575,
+        "gzipHtml": 3988,
+        "coldGzip": 27251
+      },
+      "adventures/workshop/index.html": {
+        "declarations": 106,
+        "css": 2629,
+        "js": 2587,
+        "html": 12669,
+        "gzipHtml": 4058,
+        "coldGzip": 29464
+      },
+      "adventures/moonbeam/index.html": {
+        "declarations": 106,
+        "css": 2769,
+        "js": 3586,
+        "html": 13506,
+        "gzipHtml": 4537,
+        "coldGzip": 30044
+      },
+      "adventures/planet/index.html": {
+        "declarations": 55,
+        "css": 1705,
+        "js": 2287,
+        "html": 12844,
+        "gzipHtml": 4187,
+        "coldGzip": 22363
+      },
+      "adventures/maplewood/index.html": {
+        "declarations": 31,
+        "css": 935,
+        "js": 1356,
+        "html": 9830,
+        "gzipHtml": 3371,
+        "coldGzip": 21667
+      },
+      "web/isles/index.html": {
+        "declarations": 14,
+        "css": 537,
+        "js": 2835,
+        "html": 13507,
+        "gzipHtml": 4194,
+        "coldGzip": 25915
+      },
+      "gallery/index.html": {
+        "declarations": 104,
+        "css": 2976,
+        "js": 2992,
+        "html": 12724,
+        "gzipHtml": 3809,
+        "coldGzip": 32353
+      }
+    },
+    "totals": {
+      "declarations": 505,
+      "css": 14012,
+      "js": 18362,
+      "html": 86655,
+      "gzipHtml": 28144
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 54796,
+        "gzip": 11206
+      },
+      "dist/stage.css": {
+        "bytes": 4859,
+        "gzip": 1674
+      },
+      "dist/composition.css": {
+        "bytes": 1378,
+        "gzip": 599
+      },
+      "dist/direction.css": {
+        "bytes": 3741,
+        "gzip": 1378
+      },
+      "dist/materials/glass.css": {
+        "bytes": 232,
+        "gzip": 178
+      },
+      "dist/materials/rubber.css": {
+        "bytes": 261,
+        "gzip": 196
+      },
+      "dist/playroom.js": {
+        "bytes": 1902,
+        "gzip": 888,
+        "js": 1902
+      },
+      "dist/progress.js": {
+        "bytes": 4001,
+        "gzip": 1839,
+        "js": 4001
+      },
+      "dist/direction.js": {
+        "bytes": 10196,
+        "gzip": 4747,
+        "js": 10100
+      },
+      "dist/sequence.js": {
+        "bytes": 959,
+        "gzip": 558,
+        "js": 958
+      },
+      "dist/materials/metal.css": {
+        "bytes": 234,
+        "gzip": 180
+      },
+      "dist/collection.css": {
+        "bytes": 6156,
+        "gzip": 1874
+      },
+      "dist/collection.js": {
+        "bytes": 4753,
+        "gzip": 2264,
+        "js": 4753
+      },
+      "dist/guide.js": {
+        "bytes": 662,
+        "gzip": 400,
+        "js": 661
+      },
+      "dist/materials/velvet.css": {
+        "bytes": 227,
+        "gzip": 174
+      },
+      "dist/scene.css": {
+        "bytes": 4484,
+        "gzip": 1574
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "dist/atlas.js": {
+        "bytes": 1705,
+        "gzip": 903,
+        "js": 1701
+      },
+      "web/shared.js": {
+        "bytes": 465,
+        "gzip": 310,
+        "js": 291
+      },
+      "web/web.js": {
+        "bytes": 1446,
+        "gzip": 720,
+        "js": 878
+      },
+      "dist/path.css": {
+        "bytes": 1864,
+        "gzip": 733
+      },
+      "dist/question.js": {
+        "bytes": 1315,
+        "gzip": 652,
+        "js": 1311
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "dist/materials/wood.css": {
+        "bytes": 266,
+        "gzip": 217
+      },
+      "gallery/gallery.css": {
+        "bytes": 3966,
+        "gzip": 1487
+      },
+      "dist/viewer.js": {
+        "bytes": 2339,
+        "gzip": 1218,
+        "js": 2338
+      },
+      "gallery/catalog.js": {
+        "bytes": 13613,
+        "gzip": 4240,
+        "js": 10734
+      },
+      "gallery/gallery.js": {
+        "bytes": 4780,
+        "gzip": 1814,
+        "js": 2992
+      }
+    },
+    "minifiedJSWithShared": 57990,
+    "gzipHtmlAndCode": 71932,
+    "collectionGzip": 4846
+  },
+  "savings": {
+    "declarations": {
+      "saved": 144,
+      "percent": 22.2
+    },
+    "css": {
+      "saved": 2930,
+      "percent": 17.3
+    },
+    "js": {
+      "saved": 884,
+      "percent": 4.6
+    }
+  }
+}

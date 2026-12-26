@@ -10,7 +10,7 @@ Story Spinner (`example.html`) and its inline refresh icon are included under MI
 
 The MIT grant excludes Playroom’s illustrations, character designs, logos, brand artwork, screenshots and preview images, including artwork embedded in HTML, SVG, CSS or JavaScript. All rights reserved to the extent permitted by law. Use your own artwork and branding or obtain separate permission before reusing these assets. This license grants no trademark rights.
 
-Examples include the workshop mascot and `showcase/star.svg`, the layout studio’s sample planet, the adventure scenes, `examples/art/`, `web/art/` (including the images inside `stickers.js`), `examples/previews/`, `gallery/previews/` and screenshots in `docs/`. Some demo illustrations were generated using OpenAI image generation. The npm distribution excludes these assets. You can explore the complete sites in the [demo gallery](https://dills122.github.io/playroom/gallery/).
+Examples include the workshop mascot and `showcase/star.svg`, the layout studio’s sample planet, the adventure scenes (including the generated Treetop painting), the Time capsule illustrations in `capsule/`, `examples/art/`, `web/art/` (including the images inside `stickers.js`), `examples/previews/`, `gallery/previews/` and screenshots in `docs/`. Some demo illustrations were generated using OpenAI image generation. The npm distribution excludes these assets. You can explore the complete sites in the [demo gallery](https://dills122.github.io/playroom/gallery/).
 
 ## Third-party materials
 

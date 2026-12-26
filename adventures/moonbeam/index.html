@@ -7,62 +7,11 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/stage.css" />
     <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/materials/velvet.css" />
     <link rel="stylesheet" href="../../dist/materials/metal.css" />
     <style>
-      body {
-        min-height: 100vh;
-        text-align: center;
-        padding: 0.75rem;
-        font-weight: 700;
-      }
-      main {
-        margin: auto;
-        max-width: 64rem;
-      }
-      h1,
-      h2,
-      h3 {
-        font: 700 1.6rem/1 var(--pr-display);
-      }
-      h1 {
-        font-size: clamp(2rem, 5vw, 4.1rem);
-      }
-      footer {
-        margin: 1.25rem auto 0.75rem;
-      }
-      footer a {
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-      dialog {
-        margin: auto;
-        width: min(94vw, 34rem);
-        max-height: 90dvh;
-        text-align: left;
-      }
-      dialog::backdrop {
-        background: #0c0626bb;
-      }
-      dialog h2 {
-        margin-bottom: 1rem;
-      }
-      .pr-anchor {
-        --pr-button-size: clamp(1rem, 2vw, 1.38rem);
-      }
-      .pr-center > * {
-        width: 100%;
-      }
-      @media print {
-        body {
-          background: white !important;
-          color: black !important;
-        }
-        footer,
-        button {
-          display: none !important;
-        }
-      }
+      /* Hallmark · illustrated stage · P5 H5 E4 S5 R4 V5 */
       body {
         --pr-navy: #291b48;
         --pr-primary: #ffdf97;
@@ -91,11 +40,8 @@
         color: #ffd598;
       }
       #layout {
-        --pr-ratio: 1.68;
+        --pr-ratio: 1.55;
         --pr-hub-size: 60%;
-        --pr-origin-y: 55%;
-        --pr-radius-y: 53%;
-        --pr-radius-x: 38%;
         margin: 0.75rem auto;
       }
       #layout:before {
@@ -152,12 +98,6 @@
         inset: 0;
       }
       #picture button {
-        position: absolute;
-        left: var(--x);
-        top: var(--y);
-        transform: translate(-50%, -50%);
-        min-width: 2.75rem;
-        min-height: 2.75rem;
         background: #31135aab;
         border: 2px solid #ffdb72;
         color: #ffe990;
@@ -252,21 +192,37 @@
       }
     </style>
   </head>
-  <body data-playroom="shelf">
+  <body class="pr-adventure" data-playroom="shelf">
     <main>
-      <h1>✧ Moonbeam ✧<small>The Story Machine</small></h1>
+      <h1 class="pr-marquee">✧ Moonbeam ✧<small>The Story Machine</small></h1>
       <section class="pr-composition" data-layout="arc" id="layout" aria-label="Reading room">
         <div class="pr-center">
           <article class="pr-stage" id="book" data-variant="storybook">
-            <div id="picture">
+            <div id="picture" class="pr-illustration">
               <img
                 src="art.webp"
                 alt="Pip the dormouse sits on a golden moon over a paper boat and a lighthouse."
               />
-              <button style="--x: 18%; --y: 23%" aria-label="Explore the moon" data-word="0">✦</button
-              ><button style="--x: 61%; --y: 36%" aria-label="Explore the light" data-word="1">
+              <button
+                class="pr-overlay"
+                style="--pr-x: 18%; --pr-y: 23%"
+                aria-label="Explore the moon"
+                data-word="0"
+              >
                 ✦</button
-              ><button style="--x: 80%; --y: 71%" aria-label="Explore the sea" data-word="2">
+              ><button
+                class="pr-overlay"
+                style="--pr-x: 61%; --pr-y: 36%"
+                aria-label="Explore the light"
+                data-word="1"
+              >
+                ✦</button
+              ><button
+                class="pr-overlay"
+                style="--pr-x: 80%; --pr-y: 71%"
+                aria-label="Explore the sea"
+                data-word="2"
+              >
                 ✦
               </button>
             </div>
@@ -281,26 +237,32 @@
             </div>
           </article>
         </div>
-        <button class="pr-anchor pr-button" data-menu="0" data-material="metal">Bookshelf</button
-        ><button class="pr-anchor pr-button" data-menu="1" data-material="metal">Bookmark</button
-        ><button class="pr-anchor pr-button" data-menu="2" data-material="metal">Word box</button
-        ><button class="pr-anchor pr-button" data-menu="3" data-material="metal">Restart</button>
+        <button class="pr-anchor pr-button pr-sign" data-menu="0" data-material="metal">
+          Bookshelf</button
+        ><button class="pr-anchor pr-button pr-sign" data-menu="1" data-material="metal">
+          Bookmark</button
+        ><button class="pr-anchor pr-button pr-sign" data-menu="2" data-material="metal">
+          Word box</button
+        ><button class="pr-anchor pr-button pr-sign" data-menu="3" data-material="metal">
+          Restart
+        </button>
       </section>
       <div id="tray">
         <p id="notice" role="status">Find three new words. Touch the stars inside the picture.</p>
         <p id="memory" hidden></p>
       </div>
-      <dialog id="drawer" class="pr-stage" data-variant="storybook" aria-labelledby="title">
+      <dialog id="drawer" class="pr-drawer pr-stage" data-variant="storybook" aria-labelledby="title">
         <form method="dialog"><button class="pr-button" style="float: right">Close</button></form>
         <h2 id="title"></h2>
-        <div id="inside"></div>
+        <div id="inside" data-body></div>
       </dialog>
     </main>
     <footer><a href="../../gallery/index.html#moonbeam">‹ Playroom gallery</a></footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
     <script src="../../dist/collection.js"></script>
-    <script src="../../dist/showtime.js"></script>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -385,11 +347,7 @@
           else $('notice').textContent = 'Find three new words. Touch the stars inside the picture.'
         },
       })
-      function openDrawer(title) {
-        $('title').textContent = title
-        $('inside').replaceChildren()
-        $('drawer').showModal()
-      }
+      const openDrawer = Playroom.drawer($('drawer'))
       function word(i) {
         const p = document.createElement('p')
         p.textContent = dictionary[i].join(' — ')
@@ -427,7 +385,11 @@
           found.items.forEach(word)
         } else book.reset()
       })
-      Playroom.composition($('layout'))
+      Playroom.direction($('layout'), {
+        budget: 20,
+        wide: { cy: 55, ay: 55, ry: 53, start: 180, span: 180 },
+        phone: { dock: true },
+      })
     </script>
   </body>
 </html>

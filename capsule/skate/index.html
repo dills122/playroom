@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Sidewalk Lab · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Zigzag · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: repeating-linear-gradient(-34deg, #26212e 0 16px, #201927 17px 27px);
+        color: #fdf7e1;
+      }
+      main {
+        background: linear-gradient(125deg, transparent 55%, #e12765 55% 72%, transparent 72%),
+          linear-gradient(45deg, #fbde14 18%, transparent 18%), #215863;
+        padding: 1.5rem;
+        border: 4px solid black;
+        box-shadow: 9px 9px black;
+      }
+      h1 {
+        font-family: Impact, 'Playroom Pixelify', sans-serif !important;
+        letter-spacing: -0.04em !important;
+        text-align: left;
+        transform: skew(-14deg) rotate(-3deg);
+        color: #eeff1b;
+        text-transform: uppercase;
+        text-shadow: 6px 6px black;
+      }
+      #board img {
+        rotate: -7deg;
+        border: 9px solid #fffde2;
+        box-shadow: 6px 7px black;
+        aspect-ratio: 1.45;
+        object-fit: cover;
+      }
+      #board .pr-anchor {
+        font-family: 'Playroom Pixelify';
+        font-size: 1.2rem;
+        border: 3px solid black;
+        background: #eeff19;
+        box-shadow: 4px 6px black;
+        color: black;
+        border-radius: 1px;
+      }
+      #board .pr-anchor:nth-of-type(even) {
+        background: #fd91ba;
+      }
+      #msg {
+        background: #190e1d;
+        color: white;
+        border-left: solid 9px #fafa08;
+        flex: 1 1 15rem;
+      }
+      #bar {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      #board:not([data-arranged]) img {
+        margin: 1.5em auto;
+      }
+      @media (max-width: 540px) {
+        main {
+          padding: 0.8rem;
+        }
+        h1 {
+          font-size: 2.1rem !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade">
+    <main>
+      <h1>Sidewalk Lab</h1>
+      <section id="board" class="pr-composition" aria-label="Sidewalk Lab">
+        <div class="pr-center">
+          <img alt="A crocodile riding a skateboard" src="../../web/art/tv4.webp" />
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">Ollie</button>
+        <button class="pr-anchor pr-button" data-key="k1">Grind</button>
+        <button class="pr-anchor pr-button" data-key="k2">Kickflip</button>
+        <button class="pr-anchor pr-button" data-key="k3">Push</button>
+        <button class="pr-anchor pr-button" data-key="k4">Slide</button>
+      </section>
+      <div id="bar">
+        <p role="status" id="msg">Combo challenge • Push, Ollie, Grind</p>
+        <button class="pr-button" id="skip">New line</button>
+      </div>
+    </main>
+    <footer>
+      <a href="../orbit/index.html">« Prev</a
+      ><a href="../../gallery/index.html#skate?collection=Time+capsule">Time capsule · 2004</a
+      ><a href="../lagoon/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: {
+          kind: 'constellation',
+          rx: 39,
+          cy: 75,
+          ry: 13,
+          ay: 33,
+          ratio: 182,
+          artSize: 42,
+          links: {
+            k0: { tilt: -7 },
+            k1: { tilt: 10 },
+            k2: { tilt: -9 },
+            k3: { tilt: 7 },
+            k4: { tilt: -6 },
+          },
+        },
+        phone: { kind: 'constellation', rx: 38, ry: 22, cy: 70, ratio: 76, artSize: 75, ay: 26 },
+      })
+      const lines = [
+        [3, 0, 1],
+        [3, 2, 4],
+        [0, 2, 1, 4],
+      ]
+      let n = 0,
+        step = 0
+      const clue = () =>
+        lines[n]
+          .slice(step)
+          .map((i) => pads[i].textContent)
+          .join(' → ')
+      $('skip').onclick = () => {
+        n = (n + 1) % 3
+        step = 0
+        tell(clue())
+      }
+      pads.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            if (i !== lines[n][step]) {
+              step = 0
+              tell('Wipeout! ' + clue())
+              return
+            }
+            if (++step === lines[n].length) {
+              tell('Clean landing! ' + step * 100 + ' pts. Try a new line.')
+              step = 0
+            } else tell('Next • ' + clue())
+          })
+      )
+    </script>
+  </body>
+</html>

@@ -12,7 +12,9 @@ const baseline =
     ? '39ae0c6f336dc0420225f8388f46b894fefc63a3'
     : process.argv.includes('--v06')
     ? 'ccf08b2ebd3dbc8004f143f432e73e34d3f25178'
-    : '05b83a2ac7ae4d2419bf8e4e1d7f63b84283e74c')
+    : process.argv.includes('--v07')
+    ? '05b83a2ac7ae4d2419bf8e4e1d7f63b84283e74c'
+    : '75bf459d4f52707f0ca1dd7e664dd79dda5b66d6')
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -42,6 +44,16 @@ const files = process.argv.includes('--original-three')
       'web/fizz',
       'examples/tidepool',
       'examples/space',
+      'gallery',
+    ].map((folder) => folder + '/index.html')
+  : !process.argv.includes('--v07')
+  ? [
+      'adventures/saturday',
+      'adventures/workshop',
+      'adventures/moonbeam',
+      'adventures/planet',
+      'adventures/maplewood',
+      'web/isles',
       'gallery',
     ].map((folder) => folder + '/index.html')
   : [

@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.8.0 · Art Direction
+
+- [Layout Lab 2.0](https://dills122.github.io/playroom/docs/research/layout-lab/) adds 13 paths, grouped controls, picture layers, protected areas, pins and phone compositions. Compare sizes and export a working page or save a draft.
+- Use the optional `direction.css` and `direction.js` with `composition.css` for measured placement, bounded adjustments and wrapping fallback. Existing v0.7 entry points remain available.
+- Added `atlas` for image maps, `question` for answers with hints, `viewer` for live previews, and keyboard-accessible movable panels.
+- Visit [Starhopper Station](https://dills122.github.io/playroom/adventures/starhopper/), [The Treetop Clubhouse](https://dills122.github.io/playroom/adventures/treetop/), [Professor Pixel’s Desktop](https://dills122.github.io/playroom/adventures/pixel/) and the [12 Time capsule sites](https://dills122.github.io/playroom/gallery/#?collection=Time+capsule). The gallery now has 45 demos.
+- [Six rebuilds and the gallery](https://dills122.github.io/playroom/docs/v0.8/) use 17.3% less custom CSS and 4.6% less custom JavaScript. Including the expanded catalog and shared files once, compressed HTML and code grew by 5,934 bytes.
+- Install with `npm install playroom-theme@0.8.0`. Example artwork stays separate.
+
 ## 0.7.0 · Showtime!
 
 - Added six activity stages, instrument controls, storybooks, playback, results, character hints and feedback. Load `stage.css` and choose glass, metal, rubber or velvet finishes.

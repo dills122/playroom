@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Dino Dig Club · Playroom Time Capsule</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../club.css" />
+    <style>
+      /* Hallmark · Perspective · P5 H4 E5 S5 R4 V5 */
+      body {
+        background: repeating-linear-gradient(9deg, #713f23 0 8px, #7d4421 8px 16px);
+        color: #fff4c4;
+      }
+      main {
+        display: grid;
+        grid-template-columns: 3fr 1fr;
+        background: #673920;
+        border: 6px ridge #e49645;
+      }
+      header {
+        grid-column: 1/-1;
+        background: #f2d482;
+        color: #60310d;
+        padding: 0.6rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-around;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-family: Georgia, serif !important;
+        letter-spacing: -0.05em;
+        transform: skew(-9deg);
+      }
+      aside {
+        background: repeating-linear-gradient(0deg, #ffe7ac 0 30px, #daa85b 30px 31px);
+        color: #482413;
+        padding: 0.65rem;
+      }
+      #board {
+        width: 100%;
+        background: linear-gradient(#9e5c28, #422612);
+        padding: 0;
+      }
+      #board img {
+        width: 100%;
+        aspect-ratio: 1.35;
+        object-fit: cover;
+      }
+      #board .pr-anchor {
+        background: radial-gradient(#c99752, #70411f);
+        border: 4px dashed #ffcf8a;
+        color: white;
+        text-shadow: 0 2px #3d1711;
+        border-radius: 35% 57% 29% 50%;
+        width: 18%;
+        aspect-ratio: 1.7;
+        font-size: 1.6rem;
+      }
+      #board button:disabled {
+        opacity: 0.12;
+      }
+      aside img {
+        width: 90%;
+        border: 6px solid white;
+        box-shadow: 2px 3px #31143255;
+        rotate: 5deg;
+        margin: 1.65rem auto;
+      }
+      #board:not([data-arranged]) .pr-anchor {
+        max-width: 27%;
+        font-size: 1rem;
+      }
+      @media (max-width: 830px) {
+        main {
+          display: block;
+        }
+        aside img {
+          display: none;
+        }
+        #board:not([data-arranged]) > .pr-center {
+          max-width: 19rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <header>
+        <h1>Dino Dig Club</h1>
+        <h2 id="count">0 / 9 rocks</h2>
+      </header>
+      <section id="board" class="pr-composition" aria-label="Dino Dig Club">
+        <div class="pr-center">
+          <img src="../../examples/art/fossil.webp" alt="A dinosaur skeleton in red sandstone" />
+        </div>
+        <button class="pr-anchor pr-button" data-key="k0">✦ 1</button>
+        <button class="pr-anchor pr-button" data-key="k1">✦ 2</button>
+        <button class="pr-anchor pr-button" data-key="k2">✦ 3</button>
+        <button class="pr-anchor pr-button" data-key="k3">✦ 4</button>
+        <button class="pr-anchor pr-button" data-key="k4">✦ 5</button>
+        <button class="pr-anchor pr-button" data-key="k5">✦ 6</button>
+        <button class="pr-anchor pr-button" data-key="k6">✦ 7</button>
+        <button class="pr-anchor pr-button" data-key="k7">✦ 8</button>
+        <button class="pr-anchor pr-button" data-key="k8">✦ 9</button>
+      </section>
+      <aside>
+        <img src="../../examples/art/fossil.webp" alt="" />
+        <h2>Field notes</h2>
+        <p id="msg" role="status">Brush away the rocks to reveal the fossil.</p>
+        <button id="reset" class="pr-button">Bury it</button>
+      </aside>
+    </main>
+    <footer>
+      <a href="../stick/index.html">« Prev</a
+      ><a href="../../gallery/index.html#dig?collection=Time+capsule">Time capsule · 2000</a
+      ><a href="../show/index.html">Next »</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        pads = [...document.querySelectorAll('.pr-anchor')],
+        tell = (text) => ($('msg').textContent = text)
+      const frame = Playroom.direction($('board'), {
+        threshold: 520,
+        budget: 22,
+        wide: { kind: 'perspective', rx: 34, ry: 32, ratio: 135, protect: 0, artSize: 100 },
+        phone: { kind: 'perspective', rx: 34, ry: 30, ratio: 135, protect: 0, artSize: 100 },
+      })
+      let n = 0
+      pads.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            button.disabled = true
+            n++
+            $('count').textContent = n + ' / 9 rocks'
+            tell(
+              n === 9
+                ? 'Excavation complete! Count the three horns on this Triceratops.'
+                : [
+                    'Look for a long tail.',
+                    'Can you see the frill?',
+                    'Look for ribs under the backbone.',
+                  ][i % 3]
+            )
+            pads.find((el) => !el.disabled)?.focus()
+          })
+      )
+      $('reset').onclick = () => {
+        n = 0
+        pads.forEach((el) => (el.disabled = false))
+        $('count').textContent = '0 / 9 rocks'
+        tell('A fresh dig!')
+      }
+    </script>
+  </body>
+</html>
