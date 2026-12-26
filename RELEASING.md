@@ -1,25 +1,42 @@
 # Releasing playroom-theme
 
-Stable GitHub releases run [release.yml](.github/workflows/release.yml). The workflow calls the same checks as a pull request, verifies the tag against the package version, then stages the archive on npm for maintainer approval. The staging job alone receives GitHub’s OIDC permission. It uses the tracked build from the checked commit after a clean rebuild passes. No npm token is needed in GitHub.
+Push a version tag from the current tip of `main` to run [Release Playroom](https://github.com/dills122/playroom/actions/workflows/release.yml). A tag is the approval to publish. Branch pushes, pull requests and the **Run workflow** button cannot publish a package or create a GitHub release.
 
-## One-time npm setup
+| Tag | npm | GitHub |
+| --- | --- | --- |
+| `v0.5.0` | `latest` | Stable release |
+| `v0.5.0-rc.1` | `next` | Prerelease |
 
-npm requires an existing package before it accepts a [trusted publisher](https://docs.npmjs.com/trusted-publishers/). For the first release, a maintainer signs in with 2FA and stages the tested archive from the release commit using npm 11.15 or newer. Review the package and approve it on npm. Once the version is live, create the matching GitHub release. The workflow checks the published archive’s integrity and skips a duplicate upload.
+## Prepare and rehearse
 
-Before the first release through Actions, configure the trusted publisher in the package settings or run the following from a signed-in maintainer account.
+1. Update the version in `package.json` and `package-lock.json` together. For example, use `npm version 0.5.0 --no-git-tag-version`. Update versioned links in the README and workshop, then rebuild the checked-in files.
+2. Add a section to `CHANGELOG.md` headed `## 0.5.0 · Title` with the exact version and user-facing notes. This section becomes the GitHub release description.
+3. Run the [development checks](README.md#work-on-playroom), review `npm pack --dry-run` and land the changes on `main`.
+4. To rehearse, select **Run workflow** on `main` or run `gh workflow run release.yml --ref main`. The workflow checks the branch, package, changelog and registry. It rebuilds, runs the browser suite and installs the tarball in a separate Tailwind project. It downloads the artifact and checks its digest. For a new version, it also runs `npm publish --dry-run`. A rehearsal has read-only repository permissions and cannot activate npm trust.
+
+## Publish
+
+Once the version is ready and the checks are green, substitute the real version in these commands. Only push the intended tag.
 
 ```sh
-npm trust github playroom-theme --repo dills122/playroom --file release.yml --allow-stage-publish
+git switch main
+git pull --ff-only origin main
+git tag -a v0.5.0 -m "Playroom v0.5.0"
+git push origin refs/tags/v0.5.0
 ```
 
-Leave the environment field empty and grant staging only. npm requires a successful first publish through a new trust configuration within two days. Set it up when the first automated release is ready.
+The [workflow](.github/workflows/release.yml) requires the tag to match the package and point at the current `main` commit. It checks the committed build against a fresh build. The npm job uses the exact tested archive and a short-lived GitHub OIDC credential. After the registry serves the matching integrity value, a separate job creates the GitHub release with the same tarball. Leave release creation to the workflow.
 
-## Releasing a stable version
+Check `npm view playroom-theme@0.5.0 version dist.integrity dist.attestations`, run `npm run test:package -- playroom-theme@0.5.0` and verify the [release](https://github.com/dills122/playroom/releases). Use the appropriate channel for prereleases.
 
-1. Update the version in the manifest and lockfile, changelog, workshop and versioned links. Keep demo assets outside the npm file list.
-2. Run the [development checks](README.md#work-on-playroom) and inspect `npm pack --dry-run`. Commit the regenerated home page and distribution files. Push and wait for the checks to pass.
-3. Publish a GitHub release at that commit with a tag such as `v0.4.1`. Drafts and prereleases do not stage packages. The release job fails if the tag disagrees with the manifest or npm already has different bytes under that version.
-4. Follow the [staged publishing instructions](https://docs.npmjs.com/staged-publishing/). Check the name, version, publisher, archive and checksum in **Staged Packages** on npm, then approve with 2FA.
-5. Verify the live version with `npm view playroom-theme version dist.integrity` and test the registry package with `npm run test:package -- playroom-theme@0.4.1`, substituting the version you released. Check the workshop and gallery with `npm run test:pages -- --live`.
+## Trusted publisher and recovery
 
-If approval is pending, review the existing stage before retrying. A published version is immutable. Use a new patch version for corrections.
+The npm package trusts GitHub Actions repository `dills122/playroom`, workflow filename `release.yml`, no environment, with direct publication enabled. Only the npm job has `id-token: write`. Only the GitHub release job has `contents: write`. No long-lived npm token is needed. Protect write access to the repository, release tags and workflow files.
+
+A new [npm trusted publisher](https://docs.npmjs.com/trusted-publishers/) must complete a successful first publication within two days. After that, the trust is bound to this repository. The initial 0.4.0 publication was completed manually before registration. If the configuration expires, remove the expired entry from npm and register the workflow again with a 2FA-enabled maintainer account and npm 11.15 or newer.
+
+```sh
+npm trust github playroom-theme --repo dills122/playroom --file release.yml --allow-publish
+```
+
+If npm published successfully but the GitHub job failed, rerun the failed GitHub job while the artifact is available. For a full rerun on the same main commit, the workflow accepts an existing npm version only when its integrity matches. A changed archive needs a new version. Never move an existing release tag.

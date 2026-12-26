@@ -1,45 +1,164 @@
-name: Stage Playroom on npm
+name: Release Playroom
 on:
-  release:
-    types: [published]
+  push:
+    tags: ['v*']
+  # A manual run checks the current package without creating a tag or publishing.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: npm-${{ github.event.release.tag_name }}
+  group: playroom-release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   verify:
-    if: github.repository == 'dills122/playroom' && !github.event.release.prerelease
+    if: github.repository == 'dills122/playroom' && !github.event.deleted
     uses: ./.github/workflows/checks.yml
 
-  stage:
-    needs: verify
+  prepare:
+    if: github.repository == 'dills122/playroom' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      filename: ${{ steps.package.outputs.filename }}
+      channel: ${{ steps.package.outputs.channel }}
+      publish: ${{ steps.package.outputs.publish }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+      integrity: ${{ steps.package.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require the current main commit
+        run: |
+          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          test "$(git rev-parse HEAD)" = "$main" || { echo 'Release from the tip of main.'; exit 1; }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global --ignore-scripts --no-fund --no-audit npm@11.21.3
+      - name: Check version, release notes and registry integrity
+        id: package
+        run: |
+          tag="$GITHUB_REF_NAME"
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            tag="v$(node -p 'require("./package.json").version')"
+          fi
+          mkdir "$RUNNER_TEMP/release"
+          npm pack --ignore-scripts --json --pack-destination "$RUNNER_TEMP/release" > "$RUNNER_TEMP/pack.json"
+          node scripts/release.mjs "$RUNNER_TEMP/pack.json" "$tag" "$RUNNER_TEMP/release"
+      - name: Install and compile the exact archive in a clean project
+        env:
+          ARCHIVE: ${{ steps.package.outputs.filename }}
+        run: npm run test:package -- "$RUNNER_TEMP/release/$ARCHIVE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        id: upload
+        with:
+          name: playroom-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/release/
+          if-no-files-found: error
+          retention-days: 7
+
+  rehearse:
+    if: github.event_name == 'workflow_dispatch'
+    needs: [verify, prepare]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check the artifact without publish permissions
+        env:
+          ARCHIVE: ${{ needs.prepare.outputs.filename }}
+          SHA256: ${{ needs.prepare.outputs.sha256 }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+          NEW_VERSION: ${{ needs.prepare.outputs.publish }}
+        run: |
+          printf '%s  %s\n' "$SHA256" "$ARCHIVE" | sha256sum --check -
+          test -s notes.md
+          if [[ "$NEW_VERSION" == true ]]; then
+            npm publish "./$ARCHIVE" --dry-run --ignore-scripts --access public --tag "$CHANNEL" --registry=https://registry.npmjs.org/
+          else
+            echo "This exact version is already published. No upload needed."
+          fi
+
+  publish-npm:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [verify, prepare]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          persist-credentials: false
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      - run: npm install --global --ignore-scripts --no-fund --no-audit npm@11.21.3
-      - name: Pack the verified commit and check the registry
-        id: package
+          package-manager-cache: false
+      - name: Publish the tested archive with npm trusted publishing
+        if: needs.prepare.outputs.publish == 'true'
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          ARCHIVE: ${{ needs.prepare.outputs.filename }}
+          SHA256: ${{ needs.prepare.outputs.sha256 }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
         run: |
-          npm pack --ignore-scripts --json > "$RUNNER_TEMP/pack.json"
-          node scripts/release.mjs "$RUNNER_TEMP/pack.json" "$RELEASE_TAG"
-      - name: Stage for maintainer review with npm trusted publishing
-        if: steps.package.outputs.stage == 'true'
+          printf '%s  %s\n' "$SHA256" "$ARCHIVE" | sha256sum --check -
+          main=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" refs/heads/main | cut -f1)
+          test "$GITHUB_SHA" = "$main" || { echo 'main moved during checks.'; exit 1; }
+          npm publish "./$ARCHIVE" --ignore-scripts --access public --tag "$CHANNEL" --registry=https://registry.npmjs.org/
+      - name: Confirm the registry serves the tested version
         env:
-          ARCHIVE: ${{ steps.package.outputs.archive }}
-        run: npm stage publish "./$ARCHIVE" --ignore-scripts --access public --registry=https://registry.npmjs.org/
+          EXPECTED: ${{ needs.prepare.outputs.integrity }}
+        run: |
+          for delay in 0 3 6 12 24; do
+            sleep "$delay"
+            actual=$(npm view "playroom-theme@${GITHUB_REF_NAME#v}" dist.integrity --prefer-online --fetch-retries=0 --registry=https://registry.npmjs.org/) || continue
+            test "$actual" = "$EXPECTED" && exit 0
+          done
+          echo 'Could not confirm the archive on npm.'
+          exit 1
+
+  github-release:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [prepare, publish-npm]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.prepare.outputs.artifact }}
+          merge-multiple: true
+      - name: Attach the same archive and changelog entry to the tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          ARCHIVE: ${{ needs.prepare.outputs.filename }}
+          SHA256: ${{ needs.prepare.outputs.sha256 }}
+          CHANNEL: ${{ needs.prepare.outputs.channel }}
+        run: |
+          printf '%s  %s\n' "$SHA256" "$ARCHIVE" | sha256sum --check -
+          if gh release view "$GITHUB_REF_NAME" --json assets,isDraft > existing.json; then
+            jq -e --arg name "$ARCHIVE" --arg digest "sha256:$SHA256" \
+              '.isDraft == false and any(.assets[]; .name == $name and .digest == $digest)' existing.json
+            exit 0
+          fi
+          flags=(--latest)
+          if [[ "$CHANNEL" == next ]]; then flags=(--prerelease --latest=false); fi
+          gh release create "$GITHUB_REF_NAME" "$ARCHIVE" --verify-tag \
+            --title "Playroom $GITHUB_REF_NAME" --notes-file notes.md "${flags[@]}"
