@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Short Stack · Playroom</title>
+    <meta name="description" content="Resize a pancake recipe and check off ingredients." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Long document · tone: playful · anchor hue: Playroom garden */
+      .pancakes {
+        --pr-cream: #ffe6a9;
+        --pr-gold: #ffcd67;
+        --pr-canvas: #fffbeb;
+      }
+      header {
+        border-bottom: 4px double var(--pr-muted);
+        padding-bottom: 1rem;
+      }
+      .wrap {
+        max-width: 60rem;
+      }
+      #amount {
+        background: var(--pr-paper);
+        border: 2px solid var(--pr-navy);
+        padding: 0.2em 0.6em;
+        border-radius: 0.5em;
+      }
+      .illustration {
+        border-radius: 50% 50% 12px 12px;
+        aspect-ratio: 1.3;
+      }
+      .pr-choice {
+        padding-block: 0.875rem;
+      }
+      .pr-choice b {
+        white-space: nowrap;
+      }
+      @media (min-width: 44rem) {
+        .recipe {
+          grid-template-columns: 1fr 1fr;
+          gap: 6%;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="garden" class="pancakes">
+    <main>
+      <div class="wrap stage">
+        <header class="flex items-center justify-between gap-3 flex-wrap">
+          <h1 class="title">Short Stack</h1>
+          <span class="pr-chip" data-tone="rose">Kitchen math</span>
+        </header>
+        <article class="recipe grid gap-6 mt-6">
+          <div class="flow">
+            <img
+              class="illustration"
+              src="../art/pancakes.webp"
+              alt="A stack of pancakes with blueberries and syrup"
+            />
+            <h2 class="pr-heading">Blueberry pancakes</h2>
+            <p class="lead">
+              Two pancakes per plate. How much milk do you need if two more people join you?
+            </p>
+          </div>
+          <section class="flow">
+            <div class="pr-panel">
+              <label class="pr-heading flex justify-between gap-2 items-center" for="plates">
+                Plates
+                <output id="amount" for="plates">4</output>
+              </label>
+              <input class="pr-range" type="range" id="plates" min="2" max="8" value="4" step="2" />
+              <div class="flex justify-between font-bold">
+                <span>2</span>
+                <span>4</span>
+                <span>6</span>
+                <span>8</span>
+              </div>
+            </div>
+            <h2 class="pr-heading" id="yield">For 8 pancakes</h2>
+            <div id="ingredients" class="grid gap-2">
+              <label class="pr-choice">
+                <input type="checkbox" />
+                Pancake mix
+                <b class="ml-auto"></b>
+              </label>
+              <label class="pr-choice">
+                <input type="checkbox" />
+                Milk
+                <b class="ml-auto"></b>
+              </label>
+              <label class="pr-choice">
+                <input type="checkbox" />
+                Eggs
+                <b class="ml-auto"></b>
+              </label>
+              <label class="pr-choice">
+                <input type="checkbox" />
+                Blueberries
+                <b class="ml-auto"></b>
+              </label>
+            </div>
+            <p role="status" class="font-bold" id="message">Check off each ingredient as you count.</p>
+            <details>
+              <summary class="font-bold py-2">Show the math</summary>
+              <p id="math"></p>
+            </details>
+          </section>
+        </article>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#pancakes">‹ All examples</a>
+        <a href="../space/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A range input drives the quantities and output. Checkboxes keep their state when serving sizes
+          change.
+        </p>
+        <p>
+          Uses the garden palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      function cups(q) {
+        const fractions = ['', '¼', '½', '¾']
+        return (Math.floor(q / 4) || '') + fractions[q % 4] + (q <= 4 ? ' cup' : ' cups')
+      }
+      function scale() {
+        const plates = Number($('plates').value)
+        $('amount').value = plates
+        $('yield').textContent = 'For ' + 2 * plates + ' pancakes'
+        const amounts = [cups(2 * plates), cups(plates), plates / 2, cups(plates / 2)]
+        document.querySelectorAll('#ingredients b').forEach((el, i) => (el.textContent = amounts[i]))
+        $('math').textContent =
+          plates + ' plates × ¼ cup of milk = ' + cups(plates) + '. Each pair of plates needs one egg.'
+      }
+      $('plates').oninput = scale
+      $('ingredients').onchange = () => {
+        const left = document.querySelectorAll('input[type=checkbox]:not(:checked)').length
+        $('message').textContent = left
+          ? left + ' more to count.'
+          : 'All four counted! Try doubling the number of plates.'
+      }
+      scale()
+    </script>
+  </body>
+</html>

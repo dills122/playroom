@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cloud Diary · Playroom</title>
+    <meta name="description" content="Log a week of skies and see your weather chart." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Stat-led · tone: playful · anchor hue: Playroom shelf */
+      .weather {
+        --pr-canvas: #dff2ff;
+        --pr-blue: #166294;
+        --pr-cream: #fef3ca;
+        --pr-button-radius: 14px;
+      }
+      header {
+        padding-bottom: 1.5rem;
+      }
+      header svg {
+        width: min(24vw, 12rem);
+        flex: none;
+      }
+      #chart {
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 1%;
+        padding-block: 1rem;
+        background: repeating-linear-gradient(transparent 0 39px, var(--pr-sky) 39px 40px);
+      }
+      #chart button {
+        display: grid;
+        grid-template-rows: 1.5rem 125px 1.5rem 1.5rem;
+        gap: 0.25rem;
+        align-items: end;
+        text-align: center;
+        justify-items: center;
+        padding-block: 0.5rem;
+        font-weight: bold;
+        border: 2px solid transparent;
+        border-radius: 12px;
+      }
+      #chart button[aria-pressed='true'] {
+        border-color: var(--pr-blue);
+        background: var(--pr-cream);
+      }
+      #chart small {
+        font-size: 0.95rem;
+      }
+      #chart i {
+        display: block;
+        width: 65%;
+        background: var(--pr-sky);
+        border: 2px solid var(--pr-navy);
+        border-radius: 0.75rem 0.75rem 0 0;
+        align-self: end;
+      }
+      #chart i[data-sky='Sunny'] {
+        background: var(--pr-gold);
+      }
+      #chart i[data-sky='Cloudy'] {
+        background: var(--pr-mint);
+      }
+      #chart i[data-sky='Rainy'] {
+        background: var(--pr-blue);
+      }
+      form label {
+        flex: 1 1 10rem;
+      }
+      @media (max-width: 38rem) {
+        #chart {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 4px;
+        }
+        #chart small {
+          font-size: 0.825rem;
+        }
+        .pr-card {
+          padding: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="weather">
+    <main>
+      <div class="wrap stage">
+        <header class="flex justify-between items-center gap-2">
+          <div>
+            <h1 class="title">Cloud Diary</h1>
+            <p class="lead mt-3">Look outside. What kind of sky do you see?</p>
+          </div>
+          <svg
+            viewBox="0 0 220 150"
+            width="220"
+            aria-hidden="true"
+            stroke="var(--pr-navy)"
+            stroke-width="4"
+            stroke-linejoin="round"
+          >
+            <path
+              fill="var(--pr-gold)"
+              d="M96 5L111 29L137 14L137 46L171 46L155 71L177 91L145 99L135 131L112 114L91 141L78 117L48 128L51 95L20 88L45 63L27 40L60 39L66 12L82 28Z"
+            />
+            <circle cx="98" cy="72" r="46" fill="var(--pr-gold)" />
+            <path
+              fill="var(--pr-paper)"
+              d="M56 131C8 131 16 74 55 84C54 27 131 21 144 74C173 53 187 79 184 92C222 96 208 131 182 131Z"
+            />
+            <path d="M86 88v12m43-12v12m-27 4q6 8 12 0" fill="none" stroke-linecap="round" />
+          </svg>
+        </header>
+        <section class="pr-card flow">
+          <div class="flex gap-3 items-center justify-between flex-wrap">
+            <h2 class="pr-heading">This week</h2>
+            <button class="pr-button" data-tone="paper" id="clear">Clear sample</button>
+          </div>
+          <div id="chart" class="grid" role="group" aria-label="Edit day"></div>
+          <p class="byline" id="summary" role="status"></p>
+        </section>
+        <form class="flex flex-wrap gap-4 items-end mt-6 pr-panel">
+          <label class="grid gap-2 font-bold">
+            Day
+            <select id="day" class="pr-input"></select>
+          </label>
+          <label class="grid gap-2 font-bold">
+            Sky
+            <select id="sky" class="pr-input">
+              <option>Sunny</option>
+              <option>Cloudy</option>
+              <option>Rainy</option>
+              <option>Snowy</option>
+            </select>
+          </label>
+          <label class="grid gap-2 font-bold">
+            Temperature (°C)
+            <input class="pr-input" id="temp" type="number" min="-50" max="60" value="19" required />
+          </label>
+          <button class="pr-button">Log day</button>
+        </form>
+        <p id="note" class="mt-4 font-bold">
+          Start with sample readings or clear them to record your own. This diary lasts until you reload.
+        </p>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#weather">‹ All examples</a>
+        <a href="../club/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A small form updates seven labeled columns. The same values appear in text, so color is
+          optional.
+        </p>
+        <p>
+          Uses the shelf palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      const samples = new Set([0, 1, 2, 3, 4])
+      const readings = [
+        ['Sunny', 23],
+        ['Rainy', 12],
+        ['Cloudy', 17],
+        ['Sunny', 21],
+        ['Cloudy', 16],
+        null,
+        null,
+      ]
+      let sample = true
+      const columns = days.map((day, i) => {
+        $('day').add(new Option(day, i))
+        const button = document.createElement('button')
+        $('chart').append(button)
+        return button
+      })
+      function select(i) {
+        $('day').value = i
+        const [sky, temp] = readings[i] || ['Sunny', '']
+        $('sky').value = sky
+        $('temp').value = temp
+        columns.forEach((button, j) => button.setAttribute('aria-pressed', j === i))
+      }
+      function draw() {
+        const values = readings.filter(Boolean).map((pair) => pair[1])
+        const base = Math.min(...values, 0)
+        const high = Math.max(...values, base + 1)
+        columns.forEach((button, i) => {
+          const [sky, t] = readings[i] || ['—', null]
+          const bar = document.createElement('i')
+          bar.dataset.sky = sky
+          bar.style.height = t === null ? '0px' : 14 + (105 * (t - base)) / (high - base) + 'px'
+          bar.style.visibility = t === null ? 'hidden' : 'visible'
+          const label = document.createElement('small')
+          label.textContent = sky
+          const day = document.createElement('strong')
+          day.textContent = days[i]
+          button.replaceChildren(document.createTextNode(t === null ? '—' : t + '°'), bar, label, day)
+          if (t === null) button.setAttribute('aria-label', days[i] + ' empty')
+          else button.removeAttribute('aria-label')
+        })
+        $('summary').textContent = values.length
+          ? values.length +
+            ' of 7 days · High ' +
+            Math.max(...values) +
+            '°C · Low ' +
+            Math.min(...values) +
+            '°C'
+          : 'No readings yet. Choose a day below.'
+        $('clear').textContent = sample ? 'Clear sample' : 'Remove day'
+        $('clear').disabled = !sample && !readings[$('day').value]
+      }
+      $('day').onchange = () => {
+        select(+$('day').value)
+        draw()
+      }
+      columns.forEach(
+        (button, i) =>
+          (button.onclick = () => {
+            select(i)
+            draw()
+          })
+      )
+      $('clear').onclick = () => {
+        if (sample) {
+          for (const i of samples) readings[i] = null
+          samples.clear()
+          sample = false
+          $('note').textContent = 'Your entries last until you reload.'
+        } else readings[$('day').value] = null
+        select(+$('day').value)
+        draw()
+      }
+      document.querySelector('form').onsubmit = (e) => {
+        e.preventDefault()
+        const index = +$('day').value
+        samples.delete(index)
+        sample = samples.size > 0
+        readings[index] = [$('sky').value, Number($('temp').value)]
+        $('note').textContent =
+          days[index] +
+          ' saved for this visit.' +
+          (sample ? ' Clear sample to remove only the remaining sample entries.' : '')
+        draw()
+      }
+      select(5)
+      draw()
+    </script>
+  </body>
+</html>

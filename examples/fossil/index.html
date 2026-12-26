@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Dig Site 7 · Playroom</title>
+    <meta name="description" content="Brush the dust off a dinosaur fossil and identify it." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Narrative workflow · tone: playful · anchor hue: Playroom shelf */
+      .fossil {
+        --pr-canvas: #f4e3c1;
+        --pr-navy: #502b1b;
+        --pr-blue: #88512e;
+        --pr-edge: #c79962;
+        --pr-cream: #fff3dc;
+        --sand: #d69a56;
+        --grit: #90572e;
+        --pr-button-radius: 12px;
+      }
+      .wrap {
+        max-width: 60rem;
+      }
+      header {
+        border-left: 10px solid var(--pr-navy);
+        padding-left: 1rem;
+      }
+      .pit {
+        position: relative;
+        border: 0.625rem solid var(--pr-navy);
+        border-radius: 1rem;
+        overflow: hidden;
+        box-shadow: 0 6px var(--pr-edge);
+      }
+      #sand {
+        position: absolute;
+        inset: 0;
+        grid-template-rows: repeat(4, 1fr);
+      }
+      #sand button {
+        background-color: var(--sand);
+        background-image: radial-gradient(ellipse, var(--grit) 1px, transparent 2px),
+          radial-gradient(ellipse at 35% 30%, var(--pr-gold), transparent);
+        background-size: 19px 25px, 100% 100%;
+        box-shadow: inset 3px 3px #fff2, inset -3px -3px #0002;
+        border: 1px dashed var(--pr-muted);
+        border-radius: 5px;
+        color: var(--pr-navy);
+        font: bold 1.25rem var(--pr-display);
+      }
+      #sand button:nth-child(3n) {
+        background-position: 7px 10px;
+      }
+      #sand button:disabled {
+        visibility: hidden;
+      }
+      #sand button:focus-visible {
+        outline-offset: -6px;
+      }
+      @media (min-width: 46rem) {
+        .excavation {
+          grid-template-columns: 1.4fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="fossil">
+    <main>
+      <div class="wrap stage">
+        <header>
+          <h1 class="title">Dig Site 7</h1>
+          <p class="lead mt-2">Tap the sandy squares to uncover a mystery skeleton.</p>
+        </header>
+        <div class="excavation grid gap-6 mt-6 items-center">
+          <div class="pit" role="group" aria-label="Dig squares">
+            <img src="../art/fossil.webp" alt="Partly buried skeleton" class="w-full" />
+            <div class="grid grid-cols-4" id="sand"></div>
+          </div>
+          <section class="flow pr-panel">
+            <span class="pr-chip" data-tone="mint">Museum lab</span>
+            <h2 class="pr-heading">What’s buried here?</h2>
+            <progress class="pr-progress" aria-label="Tiles uncovered" max="16" value="0"></progress>
+            <p id="dug" role="status">16 squares left to brush.</p>
+            <button class="pr-button" id="sweep">Brush a square</button>
+            <fieldset class="grid gap-2">
+              <legend class="font-bold mb-2">Look for horns above the eyes.</legend>
+              <label class="pr-choice">
+                <input type="radio" name="species" value="Stegosaurus" />
+                Stegosaurus
+              </label>
+              <label class="pr-choice">
+                <input type="radio" name="species" value="Triceratops" />
+                Triceratops
+              </label>
+              <label class="pr-choice">
+                <input type="radio" name="species" value="Tyrannosaurus" />
+                Tyrannosaurus
+              </label>
+            </fieldset>
+            <p id="answer" role="status" class="font-bold"></p>
+            <button class="pr-button" data-tone="paper" id="reset">Bury again</button>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#fossil">‹ All examples</a>
+        <a href="../post/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          Each tile is a keyboard-accessible button above one image. A progress element tracks the dig.
+        </p>
+        <p>
+          Uses the shelf palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const tiles = Array.from({ length: 16 }, (_, i) => {
+        const tile = document.createElement('button')
+        tile.textContent = i + 1
+        tile.setAttribute('aria-label', 'Brush square ' + (i + 1))
+        tile.onclick = () => brush(tile)
+        $('sand').append(tile)
+        return tile
+      })
+      function update() {
+        const left = tiles.filter((b) => !b.disabled)
+        document.querySelector('progress').value = 16 - left.length
+        $('dug').textContent = left.length
+          ? left.length + (left.length === 1 ? ' square' : ' squares') + ' left to brush.'
+          : 'All clear! Look at the skull.'
+        $('sweep').disabled = !left.length
+        document.querySelector('.pit img').alt = left.length
+          ? 'Partly buried skeleton'
+          : 'A four-legged skeleton with a broad frill and three horns on its head'
+      }
+      function brush(tile) {
+        const focused = document.activeElement === tile
+        tile.disabled = true
+        update()
+        if (focused || $('sweep').disabled)
+          (tiles.find((b) => !b.disabled) || document.querySelector('input')).focus()
+      }
+      $('sweep').onclick = () => brush(tiles.find((b) => !b.disabled))
+      document.querySelector('fieldset').onchange = (e) => {
+        $('answer').textContent =
+          e.target.value === 'Triceratops'
+            ? 'Yes! Two brow horns and a nose horn make three.'
+            : 'Look again. Which name starts with “tri”, meaning three?'
+      }
+      $('reset').onclick = () => {
+        tiles.forEach((tile, i) => (tile.disabled = [0, 4, 9].includes(i)))
+        document.querySelectorAll('input').forEach((input) => (input.checked = false))
+        $('answer').textContent = ''
+        update()
+      }
+      $('reset').click()
+    </script>
+  </body>
+</html>

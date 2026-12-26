@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper Parade · Playroom</title>
+    <meta name="description" content="Build a Saturday schedule at the craft fair." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Index first · tone: playful · anchor hue: Playroom arcade */
+      .club {
+        --pr-blue: #693b8d;
+        --pr-gold: #ffcc6d;
+        --pr-cream: #ffe2ea;
+        --pr-canvas: #fffae7;
+        --pr-navy: #401f60;
+      }
+      .poster {
+        background: var(--pr-blue);
+        color: var(--pr-paper);
+        border-bottom: 8px dashed var(--pr-gold);
+      }
+      .poster .wrap {
+        justify-content: space-between;
+        padding-block: 1.75rem;
+      }
+      .poster img {
+        width: 31%;
+        aspect-ratio: 1.65;
+        transform: rotate(3deg);
+        border: 6px solid var(--pr-paper);
+        box-shadow: 0 6px var(--pr-navy);
+      }
+      .poster p {
+        font-weight: bold;
+      }
+      li {
+        border-bottom: 2px dotted var(--pr-muted);
+        padding-bottom: 0.75rem;
+      }
+      li strong {
+        display: inline-block;
+        min-width: 4.5rem;
+      }
+      .pr-choice {
+        min-height: 4rem;
+      }
+      @media (min-width: 48rem) {
+        .planner {
+          grid-template-columns: 1.5fr 1fr;
+          gap: 6%;
+        }
+      }
+      @media (max-width: 38rem) {
+        .poster .wrap {
+          flex-direction: column-reverse;
+        }
+        .poster img {
+          width: 74%;
+          aspect-ratio: 2.5;
+          transform: rotate(-2deg);
+        }
+      }
+      @media print {
+        form,
+        .poster img,
+        progress {
+          display: none;
+        }
+        .planner {
+          display: block;
+        }
+        .poster,
+        .pr-display {
+          background: var(--pr-paper);
+          color: var(--pr-navy);
+          text-shadow: none;
+          -webkit-text-stroke: 0;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade" class="club">
+    <main>
+      <div class="poster">
+        <div class="wrap flex gap-5 items-center">
+          <div class="flow">
+            <h1 class="pr-display">Paper Parade</h1>
+            <p class="lead">Saturday at the craft hall</p>
+          </div>
+          <img
+            src="../art/crafts.webp"
+            alt="Origami birds with a jar of paintbrushes"
+            class="illustration"
+          />
+        </div>
+      </div>
+      <div class="wrap stage grid gap-6 planner items-start">
+        <form class="grid gap-5">
+          <h2 class="pr-heading">Pick one craft per hour</h2>
+          <fieldset class="grid sm:grid-cols-2 gap-3">
+            <legend class="pr-label mb-2">10 am</legend>
+            <label class="pr-choice">
+              <input type="radio" name="slot0" value="Fold a paper bird" />
+              Fold a paper bird
+            </label>
+            <label class="pr-choice">
+              <input type="radio" name="slot0" value="Make a puppet" />
+              Make a puppet
+            </label>
+          </fieldset>
+          <fieldset class="grid sm:grid-cols-2 gap-3">
+            <legend class="pr-label mb-2">11 am</legend>
+            <label class="pr-choice">
+              <input type="radio" name="slot1" value="Print a leaf" />
+              Print a leaf
+            </label>
+            <label class="pr-choice">
+              <input type="radio" name="slot1" value="Paint a postcard" />
+              Paint a postcard
+            </label>
+          </fieldset>
+          <fieldset class="grid sm:grid-cols-2 gap-3">
+            <legend class="pr-label mb-2">1 pm</legend>
+            <label class="pr-choice">
+              <input type="radio" name="slot2" value="Bind a tiny book" />
+              Bind a tiny book
+            </label>
+            <label class="pr-choice">
+              <input type="radio" name="slot2" value="Build a kite" />
+              Build a kite
+            </label>
+          </fieldset>
+        </form>
+        <aside class="pr-panel flow">
+          <h2 class="pr-heading">My Saturday</h2>
+          <ol class="grid gap-3" aria-live="polite"></ol>
+          <progress class="pr-progress" max="3" value="0" aria-label="Crafts picked"></progress>
+          <div class="flex flex-wrap gap-4 no-print">
+            <button class="pr-button" disabled id="print">Print plan</button>
+            <button class="pr-button" data-tone="paper" id="reset">Reset</button>
+          </div>
+          <p class="byline no-print">A pretend fair for planning practice. No sign-up needed.</p>
+        </aside>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#club">‹ All examples</a>
+        <a href="../tidepool/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          Each time slot is a radio group. A linked itinerary summarizes choices without submitting a
+          form.
+        </p>
+        <p>
+          Uses the arcade palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const form = document.querySelector('form')
+      const slots = [...form.querySelectorAll('fieldset')]
+      function build() {
+        const data = new FormData(form)
+        const list = document.querySelector('ol')
+        const count = form.querySelectorAll(':checked').length
+        list.replaceChildren()
+        slots.forEach((slot, i) => {
+          const item = document.createElement('li')
+          const time = document.createElement('strong')
+          time.textContent = slot.querySelector('legend').textContent
+          item.append(time, data.get('slot' + i) || 'Choose a craft')
+          list.append(item)
+        })
+        document.querySelector('progress').value = count
+        document.getElementById('print').disabled = count < slots.length
+        document.getElementById('reset').disabled = count === 0
+      }
+      form.onchange = build
+      document.getElementById('print').onclick = () => window.print()
+      document.getElementById('reset').onclick = () => {
+        form.reset()
+        build()
+      }
+      build()
+    </script>
+  </body>
+</html>

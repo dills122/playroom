@@ -6,10 +6,15 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 ## Take a look
 
-Clone the private repository or download its ZIP and extract it. Open either file in your browser. The fonts and styles are included, so both work offline.
+Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. All three starting points work offline.
 
+- **[The activity shelf](examples/index.html)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
 - **[Theme workshop](showcase/index.html)** lets you change colors, corners and depth, try the controls, then copy component markup or export a palette.
 - **[Story Spinner](example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
+
+| [Tidepool Detectives](examples/tidepool/index.html) | [Patchwork Studio](examples/quilt/index.html) | [Lantern Lake](examples/camp/index.html) |
+| --- | --- | --- |
+| ![Field guide](examples/previews/tidepool.webp) | ![Quilt editor](examples/previews/quilt.webp) | ![Packing checklist](examples/previews/camp.webp) |
 
 ## Work on Playroom
 
@@ -23,7 +28,9 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Edit the files in [src](src/) and commit the rebuilt `dist/playroom.css` alongside source changes. CI checks for drift, tests the theme helper and package contents, then opens the demos in Chromium. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished.
+Edit the files in [src](src/) and commit the rebuilt `dist/playroom.css` alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+
+The activity shelf, its artwork and these tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. New components on main are unreleased.
 
 ## Start in plain HTML
 
@@ -107,6 +114,9 @@ Color names are stable roles across palettes. For example, `--pr-blue` is teal i
 | `pr-chip` | Static tag. Use gold by default or set `data-tone` to `mint`, `sky` or `rose`. |
 | `pr-button` | Primary gold pill, or `data-tone="paper"` or `data-tone="blue"`. Use a button for an action and an anchor for navigation. |
 | `pr-input` | Labeled text field, textarea or native select. |
+| `pr-choice` | A wrapping label with a direct checkbox or radio child. Use a fieldset and legend for a group. |
+| `pr-range` | Native slider. Pair it with a label and an output for the current value. |
+| `pr-progress` | Native progress element for known amounts of work. Include a label, `value`, `max` and a visible summary. |
 
 Keep layout in Tailwind. Try `flex flex-wrap items-center gap-3` on a toolbar and `grid gap-5 sm:grid-cols-2 lg:grid-cols-3` on a collection. Give raised controls space for the shadow and keyboard ring. Keep the display face for short text, place supporting copy on a quiet surface, and use one strong action per group.
 

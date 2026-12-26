@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Little Plot · Playroom</title>
+    <meta name="description" content="Plant a tiny garden one square at a time." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Split studio · tone: playful · anchor hue: Playroom garden */
+      .garden {
+        --dirt: #744628;
+        --ridge: #a16b40;
+        --board: #d99253;
+        --pr-gold: #ffdd8a;
+      }
+      #plot {
+        background: var(--board);
+        border: 5px solid var(--pr-brown);
+        padding: 2%;
+        gap: 3px;
+        border-radius: 18px;
+        box-shadow: 0 6px var(--pr-brown), inset 0 3px var(--pr-cream);
+      }
+      #plot button {
+        aspect-ratio: 1;
+        background: radial-gradient(ellipse at 55% 55%, var(--ridge), var(--dirt));
+        border: 2px solid var(--pr-brown);
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        color: var(--pr-cream);
+        font-size: clamp(1.3rem, 5vw, 2rem);
+      }
+      #plot button:focus-visible {
+        outline-offset: -6px;
+        outline-color: var(--pr-gold);
+      }
+      #plot svg {
+        width: 90%;
+      }
+      .illustration {
+        aspect-ratio: 1.65;
+      }
+      @media (min-width: 48rem) {
+        .garden-layout {
+          grid-template-columns: 2fr 3fr;
+          gap: 5%;
+        }
+      }
+      @media (max-width: 47.99rem) {
+        .wrap {
+          max-width: 34rem;
+        }
+        .illustration {
+          aspect-ratio: 2.5;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="garden" class="garden">
+    <main>
+      <div class="wrap grid garden-layout gap-6 stage">
+        <section class="flow">
+          <img
+            class="illustration"
+            src="../art/garden.webp"
+            alt="A robin perched on a watering can beside a vegetable bed"
+          />
+          <h1 class="title">Little Plot</h1>
+          <p class="lead">
+            Plan a garden in twelve squares. Choose a seed packet, then plant as many squares as you like.
+          </p>
+          <div class="flex gap-3 flex-wrap" role="group" aria-label="Seed packets" id="seeds">
+            <button class="pr-button" data-tone="paper" aria-pressed="true">Carrot</button>
+            <button class="pr-button" data-tone="paper" aria-pressed="false">Tomato</button>
+            <button class="pr-button" data-tone="paper" aria-pressed="false">Lettuce</button>
+            <button class="pr-button" data-tone="paper" aria-pressed="false">Erase</button>
+          </div>
+        </section>
+        <section class="grid gap-5 content-center">
+          <div id="plot" role="group" aria-label="Planting beds" class="grid grid-cols-4"></div>
+          <div class="pr-card flow">
+            <h2 class="pr-heading">Plant count</h2>
+            <div id="count" role="status" class="flex gap-3 flex-wrap font-bold"></div>
+            <progress class="pr-progress" aria-label="Squares planted" max="12"></progress>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#garden">‹ All examples</a>
+        <a href="../cinema/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A tool palette uses pressed buttons. The raised beds use native Grid and a count derived from
+          the planting plan.
+        </p>
+        <p>
+          Uses the garden palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const drawings = [
+        '<path fill="#ff8c34" d="M20 27 Q38 22 44 35 L16 60Z"/><path d="M33 28Q17 3 34 15Q48 -2 43 17Q65 15 41 32Z" fill="#8ccc45"/>',
+        '<circle cx="32" cy="35" r="22" fill="#ff6044"/><path d="M34 16L47 10L41 21L49 27L33 24L21 29L23 20L16 14L29 16L32 5Z" fill="#8ccc45"/>',
+        '<path d="M31 57Q7 56 9 38Q-3 20 17 19Q28 -4 42 14Q63 10 57 35Q64 52 31 57Z" fill="#84bd4c"/><path d="M31 57Q12 22 32 22Q52 22 31 57Z" fill="#c5ef69"/>',
+      ]
+      const names = ['Carrot', 'Tomato', 'Lettuce', 'Empty']
+      let tool = 0
+      const cells = [0, 0, 3, 3, 1, 3, 3, 2, 1, 3, 2, 2]
+      const seeds = document.querySelectorAll('#seeds button')
+      seeds.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            tool = i
+            seeds.forEach((button, j) => button.setAttribute('aria-pressed', i === j))
+          })
+      )
+      const buttons = cells.map((_, i) => {
+        const button = document.createElement('button')
+        button.onclick = () => {
+          cells[i] = tool
+          render()
+        }
+        document.getElementById('plot').append(button)
+        return button
+      })
+      function render() {
+        buttons.forEach((button, i) => {
+          const plant = cells[i]
+          button.innerHTML =
+            plant === 3
+              ? '+'
+              : '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#442c18" stroke-width="2.4" stroke-linejoin="round">' +
+                drawings[plant] +
+                '</svg>'
+          button.setAttribute('aria-label', 'Square ' + (i + 1) + ', ' + names[plant])
+        })
+        const counts = names.map((_, i) => cells.filter((n) => n === i).length)
+        document.getElementById('count').textContent = names
+          .map((n, i) => n + ' · ' + counts[i])
+          .join('　')
+        document.querySelector('progress').value = cells.length - counts[3]
+      }
+      render()
+    </script>
+  </body>
+</html>

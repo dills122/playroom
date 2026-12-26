@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tidepool Detectives · Playroom</title>
+    <meta name="description" content="Find four ocean neighbors and record what you notice." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Split studio · tone: playful · anchor hue: Playroom shelf */
+      .tidepool {
+        --pr-canvas: #e3f5fd;
+      }
+      .pr-display {
+        font-size: clamp(2.1rem, 5.4vw, 4.5rem);
+      }
+      .pr-progress {
+        --pr-blue: var(--pr-gold);
+        --pr-paper: var(--pr-navy);
+        border-color: var(--pr-paper);
+      }
+      #portrait {
+        aspect-ratio: 1.12;
+        box-shadow: 0 5px var(--pr-navy);
+      }
+      #animals button {
+        position: relative;
+        border-radius: var(--pr-radius);
+      }
+      #animals button[aria-pressed='true'] {
+        outline: 4px solid var(--pr-blue);
+        outline-offset: 2px;
+      }
+      #animals button:focus-visible {
+        outline: 3px dashed var(--pr-focus);
+        outline-offset: 5px;
+      }
+      #animals button.seen::after {
+        content: '✓';
+        position: absolute;
+        right: 3px;
+        top: 3px;
+        background: var(--pr-gold);
+        font-weight: bold;
+        border-radius: 50%;
+        width: 1.6rem;
+      }
+      article {
+        border-left: 0.75rem solid var(--pr-blue);
+        padding: clamp(1rem, 3vw, 2.25rem);
+      }
+      @media (min-width: 48rem) {
+        .research {
+          grid-template-columns: 1.05fr 1fr;
+          gap: 4%;
+        }
+      }
+      @media (max-width: 47.99rem) {
+        .research {
+          max-width: 32rem;
+        }
+        #portrait {
+          aspect-ratio: 1.25;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="tidepool">
+    <main>
+      <header class="pr-banner">
+        <div class="wrap flex items-center justify-between gap-3 flex-wrap py-5">
+          <h1 class="pr-display">Tidepool Detectives</h1>
+          <div class="grid gap-2">
+            <span id="total" class="font-bold" role="status">0 of 4 spotted</span>
+            <progress class="pr-progress" aria-label="Animals spotted" max="4" value="0"></progress>
+          </div>
+        </div>
+      </header>
+      <div class="wrap stage grid items-center gap-6 research">
+        <div class="grid gap-4">
+          <img
+            id="portrait"
+            class="illustration"
+            src="../art/star.webp"
+            alt="Orange sea star on a rock among blue mussels"
+          />
+          <div class="grid grid-cols-4 gap-3" id="animals" role="group" aria-label="Explore animals">
+            <button aria-pressed="true" aria-label="Sea star">
+              <img class="illustration" src="../art/star.webp" alt="" />
+            </button>
+            <button aria-pressed="false" aria-label="Rock crab">
+              <img class="illustration" src="../art/crab.webp" alt="" />
+            </button>
+            <button aria-pressed="false" aria-label="Anemone">
+              <img class="illustration" src="../art/anemone.webp" alt="" />
+            </button>
+            <button aria-pressed="false" aria-label="Hermit crab">
+              <img class="illustration" src="../art/hermit.webp" alt="" />
+            </button>
+          </div>
+        </div>
+        <article class="pr-card flow">
+          <p class="pr-label text-pr-muted">My field notebook</p>
+          <h2 class="title" id="animal" aria-live="polite">Sea star</h2>
+          <p class="lead" id="clue"></p>
+          <label class="grid gap-2 font-bold" for="notes">What did you notice?</label>
+          <textarea class="pr-input w-full" id="notes" rows="3" placeholder="I can see…"></textarea>
+          <div class="flex gap-3 flex-wrap items-center">
+            <button class="pr-button" id="spot">Mark spotted</button>
+            <button class="pr-button" data-tone="paper" id="next">Next animal</button>
+          </div>
+          <p class="byline">Your notes stay until you close or reload this page.</p>
+        </article>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#tidepool">‹ All examples</a>
+        <a href="../quilt/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A field guide pairs image buttons with one changing article. The native progress bar counts
+          unique sightings.
+        </p>
+        <p>
+          Uses the shelf palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const animals = [
+        [
+          'Sea star',
+          'Orange sea star on a rock among blue mussels',
+          'Count the arms on this sea star. Where do the pale bumps form little lines?',
+        ],
+        [
+          'Rock crab',
+          'Red crab with two claws and a speckled shell',
+          'Look at the two claws. What color are their tips? Compare those tips with the crab’s eyes.',
+        ],
+        [
+          'Sea anemone',
+          'Soft green tentacles in a ring around a round center',
+          'Trace a circle with your finger around the tentacles. Which colors do you see near the tips?',
+        ],
+        [
+          'Hermit crab',
+          'A little crab looking out of a spiral shell on sand',
+          'Follow the spiral of the shell. Can you find two eyes peeking out from underneath?',
+        ],
+      ]
+      const $ = (id) => document.getElementById(id)
+      const picks = [...document.querySelectorAll('#animals button')]
+      const seen = new Set()
+      const notes = new Map()
+      let current = 0
+      function show(i) {
+        current = i
+        const [name, alt, hint] = animals[i]
+        $('animal').textContent = name
+        $('clue').textContent = hint
+        $('portrait').src = picks[i].firstElementChild.src
+        $('portrait').alt = alt
+        $('notes').value = notes.get(i) || ''
+        $('spot').disabled = seen.has(i)
+        $('spot').textContent = seen.has(i) ? 'Spotted ✓' : 'Mark spotted'
+        picks.forEach((button, j) => button.setAttribute('aria-pressed', j === i))
+      }
+      picks.forEach((button, i) => (button.onclick = () => show(i)))
+      $('notes').oninput = (event) => notes.set(current, event.target.value)
+      $('next').onclick = () => show((current + 1) % animals.length)
+      $('spot').onclick = () => {
+        seen.add(current)
+        picks[current].classList.add('seen')
+        document.querySelector('progress').value = seen.size
+        $('total').textContent = seen.size === 4 ? 'All four spotted!' : seen.size + ' of 4 spotted'
+        show(current)
+        $('next').focus()
+      }
+      show(0)
+    </script>
+  </body>
+</html>

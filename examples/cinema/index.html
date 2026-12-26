@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Saturday Matinee · Playroom</title>
+    <meta name="description" content="Pick seats for a family screening and preview a ticket." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Map diagram · tone: playful · anchor hue: Playroom arcade */
+      .cinema {
+        --pr-navy: #301839;
+        --pr-blue: #7b1e42;
+        --pr-gold: #ffdb70;
+        --pr-canvas: #24152f;
+        --seat: #a74564;
+        --taken: #51415d;
+        --text: #fff9e6;
+        --pr-cream: #ffebcb;
+      }
+      main {
+        color: var(--text);
+        background: radial-gradient(ellipse at 30% 3%, var(--pr-blue), transparent 65%);
+      }
+      header {
+        border-bottom: 4px dotted var(--pr-gold);
+        padding-bottom: 1.5rem;
+      }
+      .poster {
+        width: clamp(4rem, 10vw, 8rem);
+        border: 3px solid var(--pr-gold);
+        border-radius: 50%;
+        transform: rotate(-9deg);
+      }
+      .pr-display {
+        font-size: clamp(2.125rem, 6.25vw, 5rem);
+      }
+      .screen {
+        text-align: center;
+        border-top: 8px solid var(--pr-cream);
+        border-radius: 50%;
+        padding: 1rem;
+      }
+      #seats {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr)) 0.4fr repeat(3, minmax(0, 1fr));
+        gap: clamp(0.25rem, 1.1vw, 1rem);
+      }
+      #seats button:nth-child(6n + 4) {
+        grid-column: 5;
+      }
+      #seats button {
+        height: clamp(2.85rem, 6vw, 4rem);
+        background: var(--seat);
+        border-radius: 45% 45% 18% 18%;
+        border: 2px solid var(--pr-rose);
+        box-shadow: inset 0 -7px var(--shadow, #0003);
+        font-weight: bold;
+      }
+      #seats button:disabled {
+        background: var(--taken);
+        border-color: var(--taken);
+      }
+      #seats button[aria-pressed='true'] {
+        background: var(--pr-gold);
+        border-color: var(--pr-gold);
+        color: var(--pr-navy);
+      }
+      #seats button:focus-visible {
+        outline-color: var(--text);
+      }
+      .legend span::before {
+        content: '';
+        display: inline-block;
+        background: var(--seat);
+        height: 0.8em;
+        width: 0.8em;
+        border-radius: 30%;
+        margin-right: 0.35em;
+      }
+      .legend span:nth-child(2)::before {
+        background: var(--pr-gold);
+      }
+      .legend span:nth-child(3)::before {
+        background: var(--taken);
+      }
+      .stub {
+        border-top: 3px dashed var(--pr-muted);
+        padding-top: 1rem;
+        font-weight: bold;
+      }
+      @media (min-width: 48rem) {
+        .auditorium {
+          grid-template-columns: 1.55fr 1fr;
+          gap: 6%;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade" class="cinema">
+    <main>
+      <div class="wrap stage">
+        <header class="flex gap-5 items-center flex-wrap">
+          <img src="../art/popcorn.webp" alt="" class="poster" />
+          <div>
+            <p class="pr-label">The Popcorn Palace</p>
+            <h1 class="pr-display">Saturday Matinee</h1>
+          </div>
+        </header>
+        <div class="auditorium grid gap-6 items-center mt-6">
+          <section class="flow">
+            <div class="screen pr-label">Screen</div>
+            <div id="seats" role="group" aria-label="Choose your seats"></div>
+            <div class="flex flex-wrap gap-4 justify-center legend font-bold">
+              <span>Available</span>
+              <span>Your pick</span>
+              <span>Taken</span>
+            </div>
+          </section>
+          <aside class="pr-panel flow">
+            <h2 class="pr-heading">Moon for Two</h2>
+            <p class="font-bold">Saturday · 2 pm · Screen 1</p>
+            <p>
+              A little rabbit sets out to bring home a piece of the Moon. Pick a seat for everyone coming
+              along.
+            </p>
+            <div class="stub flow" aria-live="polite">
+              <p id="picked">No seats selected</p>
+              <p id="price" class="pr-heading">$0</p>
+            </div>
+            <button id="preview" class="pr-button w-full" disabled>Preview tickets</button>
+            <p class="byline">Practice booking · $5 per seat</p>
+          </aside>
+        </div>
+      </div>
+      <dialog class="pr-card dialog flow text-center" aria-labelledby="tickets">
+        <h2 id="tickets" class="pr-heading">Moon for Two</h2>
+        <p>Saturday at 2 pm · Screen 1</p>
+        <div id="slips" class="flex flex-wrap justify-center gap-3"></div>
+        <p>Sample tickets only. No seats have been booked.</p>
+        <form method="dialog"><button class="pr-button">Change seats</button></form>
+      </dialog>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#cinema">‹ All examples</a>
+        <a href="../fossil/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A labeled group holds the seat choices. Native disabled states mark taken seats. The ticket is a
+          local preview.
+        </p>
+        <p>
+          Uses the arcade palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const seats = []
+      for (const row of 'ABCD') {
+        for (let n = 1; n <= 6; n++) {
+          const seat = document.createElement('button')
+          seat.textContent = row + n
+          seat.disabled = ['A2', 'A3', 'C5', 'C6', 'D1'].includes(seat.textContent)
+          seat.setAttribute('aria-pressed', false)
+          seat.onclick = () => {
+            seat.setAttribute('aria-pressed', seat.getAttribute('aria-pressed') !== 'true')
+            const chosen = selection()
+            $('picked').textContent = chosen.length ? 'Seats · ' + chosen.join(', ') : 'No seats selected'
+            $('price').textContent = '$' + chosen.length * 5
+            $('preview').disabled = !chosen.length
+          }
+          seats.push(seat)
+          $('seats').append(seat)
+        }
+      }
+      function selection() {
+        return seats.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)
+      }
+      $('preview').onclick = () => {
+        $('slips').replaceChildren(
+          ...selection().map((name) => {
+            const ticket = document.createElement('span')
+            ticket.className = 'pr-chip'
+            ticket.textContent = 'Seat ' + name
+            return ticket
+          })
+        )
+        document.querySelector('dialog').showModal()
+      }
+    </script>
+  </body>
+</html>

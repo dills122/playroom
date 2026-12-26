@@ -59,7 +59,7 @@ for (const key of colors) {
     key +
     '" id="color-' +
     key +
-    '"><div class="flex flex-wrap items-center gap-1 justify-between"><button type="button" class="copyName" aria-label="Copy variable for ' +
+    '"><div class="flex flex-wrap items-center gap-1 justify-between"><button type="button" class="copyName" aria-label="Copy variable --pr-' +
     key +
     '">--pr-' +
     key +
@@ -79,6 +79,22 @@ $('reset').onclick = () => setPreset(body.dataset.playroom)
 setPreset('shelf')
 
 const patterns = [
+  [
+    'Native choices',
+    '<div class="grid gap-2"><label class="pr-choice"><input type="checkbox" checked>Pack a flashlight</label><label class="pr-choice"><input type="checkbox">Pack a sketchbook</label></div>',
+  ],
+  [
+    'Range input',
+    '<label class="font-bold">Number of plates<input class="pr-range" type="range" min="2" max="8" step="2" value="4"></label>',
+  ],
+  [
+    'Progress',
+    '<label class="grid gap-2 font-bold">3 of 4 spotted<progress class="pr-progress" max="4" value="3"></progress></label>',
+  ],
+  [
+    'Radio group',
+    '<fieldset class="grid gap-2"><legend class="font-bold mb-2">Craft session</legend><label class="pr-choice"><input type="radio" name="craft" checked value="fold">Fold a paper bird</label><label class="pr-choice"><input type="radio" name="craft" value="print">Print a leaf</label></fieldset>',
+  ],
   [
     'Buttons',
     '<div class="flex items-center flex-wrap gap-3">\n  <button type="button" class="pr-button">Start</button>\n  <button type="button" class="pr-button" data-tone="blue">Save</button>\n  <button type="button" class="pr-button" data-tone="paper">Back</button>\n  <button type="button" class="pr-button" disabled>Locked</button>\n</div>',
@@ -110,9 +126,9 @@ for (const [title, html] of patterns) {
   item.innerHTML =
     '<div class="flex flex-wrap justify-between gap-3 items-center"><h3>' +
     title +
-    '</h3><button type="button" class="snippet" aria-label="Copy ' +
+    '</h3><button type="button" class="snippet" aria-label="Copy HTML for ' +
     title +
-    ' HTML">Copy HTML</button></div>' +
+    '">Copy HTML</button></div>' +
     html
   item.querySelector('.snippet').onclick = () => copy(html)
   $('patternsGrid').append(item)

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Patchwork Studio · Playroom</title>
+    <meta name="description" content="Stitch a pixel quilt and save the finished pattern." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Workbench · tone: playful · anchor hue: Playroom arcade */
+      .quilt {
+        --berry: #bf315f;
+        --violet: #654692;
+        --aqua: #38b6ac;
+        --sun: #ffe382;
+        --blush: #ffa7b6;
+        --ivory: #fffbea;
+        --pr-button-radius: 14px;
+        background-image: radial-gradient(var(--pr-edge) 1px, transparent 1px);
+        background-size: 18px 18px;
+      }
+      .wrap {
+        max-width: 58rem;
+      }
+      #quilt {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        padding: 2%;
+        background: var(--pr-navy);
+        border-radius: var(--pr-radius);
+        box-shadow: 0 6px var(--pr-edge);
+      }
+      #quilt button,
+      #colors button {
+        background: var(--fabric);
+      }
+      #quilt button {
+        aspect-ratio: 1;
+        outline-offset: -5px;
+        border: 1px dashed color-mix(in srgb, var(--pr-navy) 35%, transparent);
+      }
+      #quilt button:focus-visible {
+        outline: 3px solid var(--pr-navy);
+        box-shadow: inset 0 0 0 6px var(--pr-paper);
+      }
+      #colors button {
+        height: 3.25rem;
+        border-radius: 12px;
+        border: 2px solid var(--pr-navy);
+        box-shadow: inset 0 4px #fff5, 0 3px var(--pr-navy);
+      }
+      #colors button[aria-pressed='true']::after {
+        content: '✓';
+        padding: 0.1em 0.4em;
+        background: var(--pr-paper);
+        border-radius: 50%;
+        font-weight: 700;
+      }
+      @media (min-width: 48rem) {
+        .bench {
+          grid-template-columns: 21rem minmax(0, 1fr);
+        }
+      }
+      @media (max-width: 47.99rem) {
+        .wrap {
+          max-width: 32rem;
+        }
+        #colors {
+          grid-template-columns: repeat(6, minmax(0, 1fr));
+          gap: 0.375rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade" class="quilt">
+    <main>
+      <div class="wrap stage">
+        <h1 class="title">Patchwork Studio</h1>
+        <p class="lead mt-3">Pick a fabric, then tap a square to stitch it into the quilt.</p>
+        <div class="grid gap-6 mt-6 bench items-start">
+          <section class="pr-panel flow">
+            <h2 class="pr-heading">Fabric basket</h2>
+            <div class="grid grid-cols-3 gap-3" id="colors" role="group" aria-label="Fabric colors"></div>
+            <label class="pr-choice w-full">
+              <input type="checkbox" id="mirror" />
+              Mirror left to right
+            </label>
+            <div class="flex gap-3 flex-wrap">
+              <button class="pr-button" data-tone="paper" id="undo" disabled>Undo</button>
+              <button class="pr-button" data-tone="paper" id="blank">Clear</button>
+            </div>
+            <button class="pr-button w-full" id="save">Save quilt as PNG</button>
+            <p role="status" class="byline" id="update">A heart to get you started.</p>
+          </section>
+          <div
+            id="quilt"
+            class="grid"
+            role="group"
+            aria-label="Eight by eight quilt. Use arrow keys to move and Space to paint."
+          ></div>
+        </div>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#quilt">‹ All examples</a>
+        <a href="../pancakes/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A grid of native buttons shares one paint color. The export uses the actual color tokens from
+          the canvas.
+        </p>
+        <p>
+          Uses the arcade palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const colors = ['berry', 'violet', 'aqua', 'sun', 'blush', 'ivory']
+      let paint = 0
+      const historyStack = []
+      let quilt = [
+        '22222222',
+        '25055052',
+        '20000002',
+        '20000002',
+        '25000052',
+        '25500552',
+        '25555552',
+        '22222222',
+      ]
+        .join('')
+        .split('')
+        .map(Number)
+      const fill = (el, i) => el.style.setProperty('--fabric', 'var(--' + colors[i] + ')')
+      const swatches = colors.map((name, i) => {
+        const button = document.createElement('button')
+        button.setAttribute('aria-label', name)
+        button.setAttribute('aria-pressed', i === paint)
+        button.title = name
+        fill(button, i)
+        button.onclick = () => {
+          paint = i
+          swatches.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
+          $('update').textContent = 'Selected fabric · ' + name
+        }
+        $('colors').append(button)
+        return button
+      })
+      function render() {
+        squares.forEach((button, i) => {
+          fill(button, quilt[i])
+          button.setAttribute(
+            'aria-label',
+            'Row ' + (1 + Math.floor(i / 8)) + ', column ' + ((i % 8) + 1) + ', ' + colors[quilt[i]]
+          )
+        })
+        $('undo').disabled = !historyStack.length
+      }
+      const squares = quilt.map((_, i) => {
+        const button = document.createElement('button')
+        button.onclick = () => {
+          historyStack.push(quilt.slice())
+          quilt[i] = paint
+          if ($('mirror').checked) quilt[i + 7 - 2 * (i % 8)] = paint
+          render()
+          $('update').textContent = 'Stitched in ' + colors[paint] + '.'
+        }
+        // Make the quilt a single Tab stop. Arrow keys move between patches.
+        button.tabIndex = i === 0 ? 0 : -1
+        button.onfocus = () => {
+          for (const cell of squares) cell.tabIndex = cell === button ? 0 : -1
+        }
+        button.onkeydown = (event) => {
+          const next = {
+            ArrowLeft: i % 8 ? i - 1 : i,
+            ArrowRight: i % 8 < 7 ? i + 1 : i,
+            ArrowUp: i - 8,
+            ArrowDown: i + 8,
+          }[event.key]
+          if (next !== undefined) {
+            event.preventDefault()
+            squares[next]?.focus()
+          }
+        }
+        $('quilt').append(button)
+        return button
+      })
+      $('blank').onclick = () => {
+        historyStack.push(quilt)
+        quilt = Array(64).fill(5)
+        render()
+        $('update').textContent = 'Ready for a new pattern.'
+      }
+      $('undo').onclick = () => {
+        quilt = historyStack.pop()
+        render()
+        $('update').textContent = 'Undid your last change.'
+      }
+      $('save').onclick = () => {
+        const canvas = document.createElement('canvas')
+        canvas.width = canvas.height = 800
+        const ctx = canvas.getContext('2d')
+        ctx.setLineDash([6, 5])
+        ctx.strokeStyle = 'rgba(26,14,50,.4)'
+        squares.forEach((square, i) => {
+          ctx.fillStyle = getComputedStyle(square).backgroundColor
+          const x = (i % 8) * 100,
+            y = Math.floor(i / 8) * 100
+          ctx.fillRect(x, y, 100, 100)
+          ctx.strokeRect(x + 3, y + 3, 94, 94)
+        })
+        const link = document.createElement('a')
+        link.href = canvas.toDataURL()
+        link.download = 'my-quilt.png'
+        link.click()
+      }
+      render()
+    </script>
+  </body>
+</html>

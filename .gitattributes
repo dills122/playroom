@@ -4,3 +4,5 @@
 *.webp binary
 *.jpg binary
 dist/playroom.css linguist-generated=true
+
+examples/previews/*.webp linguist-generated=true

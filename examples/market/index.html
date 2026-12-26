@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pocket Money · Playroom</title>
+    <meta name="description" content="Count coins to buy a toy with exact change." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Split studio · tone: playful · anchor hue: Playroom arcade */
+      .market {
+        --pr-canvas: #fff2d1;
+        --pr-gold: #ffda61;
+        --pr-blue: #703567;
+        --silver: #ebe4df;
+        --rim: #928990;
+        --copper: #f09867;
+        --pr-navy: #532444;
+      }
+      .wrap {
+        max-width: 59rem;
+      }
+      h1.pr-heading {
+        font-size: clamp(2.75rem, 6.5vw, 5rem);
+        margin-bottom: 1.5rem;
+      }
+      .window {
+        position: relative;
+      }
+      .window img {
+        border-radius: var(--pr-radius) 0 0 var(--pr-radius);
+        border: 3px solid var(--pr-brown);
+        aspect-ratio: 0.88;
+        object-fit: cover;
+      }
+      .price {
+        position: absolute;
+        left: 5%;
+        bottom: 6%;
+        background: var(--pr-gold);
+        padding: 0.75rem 1rem;
+        border: 3px solid var(--pr-brown);
+        border-radius: 0.8rem;
+        box-shadow: 0 4px var(--pr-brown);
+        transform: rotate(-6deg);
+      }
+      #cost {
+        font: 700 2rem var(--pr-display);
+      }
+      .coins {
+        padding-block: 0.75rem;
+      }
+      .coins button {
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 3px double var(--pr-brown);
+        background: linear-gradient(135deg, var(--pr-paper), var(--silver) 60%, var(--rim));
+        box-shadow: inset 0 0 0 3px var(--rim), 0 4px var(--pr-brown);
+        font: 700 clamp(1rem, 2.6vw, 1.6rem) var(--pr-display);
+        color: var(--pr-brown);
+        width: 21%;
+        min-width: 2.75rem;
+      }
+      .coins button:first-child {
+        --silver: var(--copper);
+        --rim: #b66949;
+      }
+      .coins button:last-child {
+        width: 26%;
+      }
+      .coins button:active {
+        box-shadow: inset 0 0 0 3px var(--rim);
+      }
+      .receipt {
+        border-block: 2px dashed var(--pr-muted);
+        padding: 0.875rem;
+      }
+      #hint {
+        min-height: 1.6em;
+      }
+      @media (min-width: 46rem) {
+        .store {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pr-panel {
+          padding: 1.75rem;
+        }
+      }
+      @media (max-width: 45.99rem) {
+        .window img {
+          aspect-ratio: 1.65;
+          border-radius: var(--pr-radius) var(--pr-radius) 0 0;
+        }
+        .price h2 {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade" class="market">
+    <main>
+      <div class="wrap stage">
+        <h1 class="pr-heading text-center">Pocket Money</h1>
+        <div class="store grid items-center">
+          <div class="window">
+            <img src="../art/toys.webp" class="w-full" alt="Toy shop with a striped awning" />
+            <div class="price">
+              <p class="pr-label">In the window</p>
+              <h2 class="pr-heading" id="toy"></h2>
+              <span id="cost"></span>
+            </div>
+          </div>
+          <section class="pr-panel flow">
+            <h2 class="pr-heading">Pay in coins</h2>
+            <p>Tap coins to match the price on the tag.</p>
+            <div class="coins flex items-center justify-between gap-2">
+              <button value="1" aria-label="Add 1¢">1¢</button>
+              <button value="5" aria-label="Add 5¢">5¢</button>
+              <button value="10" aria-label="Add 10¢">10¢</button>
+              <button value="25" aria-label="Add 25¢">25¢</button>
+            </div>
+            <div class="receipt paper grid gap-2">
+              <h3 class="pr-label">On the counter</h3>
+              <p id="tally">No coins yet</p>
+              <p class="pr-heading" id="total">0¢</p>
+            </div>
+            <p id="hint" role="status" class="font-bold"></p>
+            <div class="flex gap-4 flex-wrap">
+              <button class="pr-button" id="buy">Pay</button>
+              <button class="pr-button" data-tone="paper" id="undo">Undo coin</button>
+              <button class="pr-button" data-tone="paper" id="reset">Clear</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#market">‹ All examples</a>
+        <a href="../weather/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A row of buttons adds cents as integers. The receipt and feedback are derived from the same
+          total.
+        </p>
+        <p>
+          Uses the arcade palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const items = [
+        ['Toy boat', 35],
+        ['Wooden plane', 62],
+        ['Teddy bear', 90],
+        ['Bouncy ball', 18],
+      ]
+      let product = 0,
+        paid = false
+      const coins = []
+      const buttons = [...document.querySelectorAll('.coins button')]
+      const sum = () => coins.reduce((a, b) => a + b, 0)
+      function update() {
+        const [toy, cost] = items[product]
+        $('toy').textContent = toy
+        $('cost').textContent = cost + '¢'
+        $('total').textContent = sum() + '¢'
+        $('tally').textContent =
+          buttons
+            .map((b) => [b.value, coins.filter((n) => n === Number(b.value)).length])
+            .filter(([, count]) => count)
+            .map(([n, count]) => count + ' × ' + n + '¢')
+            .join(' + ') || 'No coins yet'
+        $('undo').disabled = $('reset').disabled = paid || !coins.length
+        buttons.forEach((b) => (b.disabled = paid || sum() >= cost))
+        $('buy').textContent = paid ? 'Next toy' : 'Pay'
+        $('hint').textContent = paid
+          ? 'Exact change! The ' + toy.toLowerCase() + ' is yours.'
+          : sum() > cost
+          ? 'Too much. Undo a coin to try again.'
+          : 'Find a combination worth ' + cost + '¢.'
+      }
+      buttons.forEach(
+        (b) =>
+          (b.onclick = () => {
+            coins.push(Number(b.value))
+            update()
+          })
+      )
+      $('undo').onclick = () => {
+        coins.pop()
+        update()
+      }
+      $('reset').onclick = () => {
+        coins.length = 0
+        update()
+      }
+      $('buy').onclick = () => {
+        if (paid) {
+          product = (product + 1) % items.length
+          paid = false
+          coins.length = 0
+          update()
+          return
+        }
+        const due = items[product][1] - sum()
+        if (due > 0) $('hint').textContent = 'Add ' + due + '¢ more.'
+        if (due === 0) {
+          paid = true
+          update()
+        }
+      }
+      update()
+    </script>
+  </body>
+</html>

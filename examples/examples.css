@@ -1,0 +1,138 @@
+/* Hallmark · macrostructure: Catalogue · tone: playful · anchor hue: Playroom Shelf */
+/* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 */
+/* A lighter rim keeps title edges distinct on solid dark backgrounds. */
+:is(.camp, .train, .club) .pr-display {
+  -webkit-text-stroke-color: color-mix(in srgb, var(--pr-gold) 85%, var(--pr-brown));
+}
+html,
+body {
+  overflow-x: clip;
+}
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+}
+h1,
+h2,
+h3,
+p {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+main > *,
+.wrap > *,
+.grid > *,
+.flex > * {
+  min-width: 0;
+}
+[hidden] {
+  display: none !important;
+}
+button:not(:disabled),
+summary {
+  cursor: pointer;
+}
+a:not(.pr-button) {
+  text-underline-offset: 0.22em;
+}
+:where(.wrap) {
+  width: min(92%, 68rem);
+  margin-inline: auto;
+}
+.stage {
+  padding-block: clamp(1.5rem, 4vw, 3.25rem);
+}
+.title {
+  font: 700 clamp(2.5rem, 6vw, 5.25rem) / 1 var(--pr-display);
+  letter-spacing: -0.035em;
+  color: var(--pr-navy);
+}
+.lead {
+  font-size: clamp(1.0625rem, 1.5vw, 1.25rem);
+  line-height: 1.45;
+  max-width: 52ch;
+}
+.byline {
+  font-weight: bold;
+  color: var(--pr-muted);
+}
+.paper {
+  background: var(--pr-paper);
+}
+.illustration {
+  width: 100%;
+  object-fit: cover;
+  border: 3px solid var(--pr-navy);
+  border-radius: var(--pr-radius);
+}
+.flow > * + * {
+  margin-block-start: 1rem;
+}
+.guide {
+  margin-top: 1.5rem;
+  background: var(--pr-paper);
+  color: var(--pr-muted);
+  padding-block: 1.25rem;
+  border-top: 2px dashed var(--pr-edge);
+  font-weight: 700;
+}
+.guide a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--pr-blue);
+  text-decoration: underline;
+}
+.guide summary {
+  padding-block: 0.625rem;
+  width: fit-content;
+}
+.guide p {
+  max-width: 70ch;
+  font-weight: 400;
+}
+.guide p a {
+  font-weight: 700;
+}
+.pr-button {
+  white-space: nowrap;
+}
+button:not(.pr-button):not(:disabled):hover {
+  filter: brightness(1.05);
+}
+.dialog {
+  width: min(92%, 40rem);
+  margin: auto;
+  max-height: 90dvh;
+  color: var(--pr-ink);
+}
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--pr-navy) 75%, transparent);
+}
+@media (max-width: 30rem) {
+  .pr-button {
+    font-size: 1rem;
+    padding-inline: 0.875rem;
+  }
+  :is(.pr-panel, .pr-card) {
+    padding: 1rem;
+  }
+  .guide {
+    font-size: 0.95rem;
+  }
+}
+@media print {
+  .guide,
+  .no-print {
+    display: none !important;
+  }
+}

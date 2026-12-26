@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Word Express · Playroom</title>
+    <meta name="description" content="Arrange word tiles to send a sentence down the track." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Narrative workflow · tone: playful · anchor hue: Playroom shelf */
+      .train {
+        --pr-canvas: #e5f2fa;
+        --pr-button-radius: 10px;
+        --pr-gold: #ffce56;
+        --pr-blue: #953420;
+        --pr-cream: #fff5cf;
+        --pr-edge: #daac6f;
+      }
+      .wrap {
+        max-width: 58rem;
+      }
+      .station {
+        background: var(--pr-navy);
+        color: var(--pr-paper);
+        border-radius: var(--pr-radius) var(--pr-radius) 0 0;
+        padding-right: 1rem;
+      }
+      .station img {
+        width: 32%;
+        border-radius: var(--pr-radius) 0 0 0;
+        aspect-ratio: 1.25;
+      }
+      .pr-display {
+        font-size: clamp(2.5rem, 5.3vw, 4.2rem);
+      }
+      .pr-panel {
+        padding: clamp(1rem, 3vw, 2rem);
+      }
+      #track {
+        min-height: 4rem;
+        align-items: center;
+      }
+      #track:empty::after {
+        content: 'Your sentence goes here';
+        color: var(--pr-muted);
+        font-weight: bold;
+      }
+      .rails {
+        height: 1.25rem;
+        background: repeating-linear-gradient(
+          90deg,
+          transparent 0 10px,
+          var(--pr-muted) 10px 20px,
+          transparent 20px 30px
+        );
+        border-block: 4px solid var(--pr-navy);
+      }
+      #status {
+        min-height: 1.5rem;
+      }
+      @media (max-width: 42rem) {
+        .station {
+          display: grid;
+          padding: 0;
+          gap: 0;
+        }
+        .station img {
+          width: 100%;
+          aspect-ratio: 2.8;
+          border-radius: var(--pr-radius) var(--pr-radius) 0 0;
+        }
+        .station header {
+          padding: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="train">
+    <main>
+      <div class="wrap stage">
+        <div class="station flex gap-5 items-center">
+          <img
+            src="../art/train.webp"
+            class="illustration"
+            alt="A red steam engine crossing the countryside"
+          />
+          <header class="flow">
+            <h1 class="pr-display">Word Express</h1>
+            <p class="lead">Tap the words in order. Tap a word on the track to send it back.</p>
+          </header>
+        </div>
+        <div class="pr-panel flow">
+          <div class="flex gap-2 items-center justify-between flex-wrap">
+            <h2 class="pr-heading">Build the sentence</h2>
+            <span class="pr-chip" id="level"></span>
+          </div>
+          <div id="track" class="flex flex-wrap gap-3" role="group" aria-label="Sentence"></div>
+          <div class="rails"></div>
+          <div class="flex flex-wrap gap-3 py-4" id="yard" role="group" aria-label="Words to use"></div>
+          <div class="flex flex-wrap items-center gap-4">
+            <button id="check" class="pr-button">Check sentence</button>
+            <button id="undo" class="pr-button" data-tone="paper">Undo</button>
+            <button class="pr-button" id="next" data-tone="blue" hidden>Next stop</button>
+          </div>
+          <p role="status" id="status" class="font-bold"></p>
+        </div>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#train">‹ All examples</a>
+        <a href="../market/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          Native buttons support touch and keyboard editing without dragging. A live region announces the
+          result.
+        </p>
+        <p>
+          Uses the shelf palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const lines = [
+        'The train crosses the bridge.',
+        'A rabbit watches the moon.',
+        'My red balloon floats away.',
+        'That orange fox carries mail.',
+      ]
+      let current = 0
+      function move(button, destination) {
+        destination.append(button)
+        $('undo').disabled = !$('track').children.length
+        $('check').disabled = !!$('yard').children.length
+        $('next').hidden = true
+        $('status').textContent = $('yard').children.length
+          ? 'Use all the words before checking.'
+          : 'Ready to check!'
+      }
+      function start() {
+        $('track').replaceChildren()
+        $('yard').replaceChildren()
+        $('level').textContent = 'Stop ' + (current + 1) + ' of ' + lines.length
+        const words = lines[current].split(' ')
+        for (const i of [2, 4, 1, 3, 0]) {
+          const button = document.createElement('button')
+          button.className = 'pr-button'
+          button.textContent = words[i]
+          button.onclick = () => {
+            move(button, button.parentElement === $('yard') ? $('track') : $('yard'))
+            button.focus()
+          }
+          move(button, $('yard'))
+        }
+      }
+      $('check').onclick = () => {
+        const line = [...$('track').children].map((b) => b.textContent).join(' ')
+        const ok = line === lines[current]
+        $('status').textContent = ok
+          ? 'All aboard! ' + line
+          : 'Try again. Start with “' + lines[current].split(' ')[0] + '” and put the period last.'
+        $('next').hidden = !ok
+        $('next').textContent = current === lines.length - 1 ? 'Ride again' : 'Next stop'
+      }
+      $('undo').onclick = () => move($('track').lastElementChild, $('yard'))
+      $('next').onclick = () => {
+        current = (current + 1) % lines.length
+        start()
+        $('yard').firstElementChild.focus()
+      }
+      start()
+    </script>
+  </body>
+</html>

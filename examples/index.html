@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The activity shelf · Playroom</title>
+    <meta
+      name="description"
+      content="Explore fifteen hands-on Playroom websites for curious families, from a tide pool field notebook to a full-color quilt designer."
+    />
+    <link rel="stylesheet" href="../dist/playroom.css" />
+    <link rel="stylesheet" href="examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Catalogue · tone: playful · anchor hue: Playroom Shelf */
+      nav {
+        padding-block: 1rem;
+        border-bottom: 1px solid color-mix(in srgb, var(--pr-sky) 50%, transparent);
+      }
+      nav a {
+        font-weight: bold;
+        text-decoration: underline;
+        padding: 0.5rem 0;
+      }
+      nav span {
+        font: 700 1.65rem/1 var(--pr-display);
+        color: var(--pr-gold);
+      }
+      header :focus-visible {
+        outline-color: var(--pr-paper) !important;
+      }
+      header .intro {
+        padding-block: 2.25rem;
+      }
+      .intro p {
+        max-width: 44ch;
+        margin-top: 1rem;
+      }
+      .intro img {
+        width: clamp(9rem, 21vw, 14rem);
+        border: 4px solid var(--pr-paper);
+        border-radius: 30% 44% 35% 48%;
+        box-shadow: 0 6px var(--pr-navy), 0 9px var(--pr-gold);
+        transform: rotate(5deg);
+        margin: 0 2rem 0.25rem 0;
+      }
+      #filters {
+        padding: 2rem 0 1.75rem;
+      }
+      #filters .pr-button {
+        font-size: 1rem;
+        min-height: 2.7rem;
+      }
+      #catalog {
+        padding-bottom: 3rem;
+      }
+      .activity {
+        border-radius: var(--pr-radius);
+        padding: 0.625rem;
+        background: var(--pr-paper);
+        display: flex;
+        flex-direction: column;
+        border: var(--pr-stroke) solid var(--pr-edge);
+        box-shadow: 0 5px var(--pr-edge);
+        scroll-margin-top: 1.5rem;
+      }
+      .activity img {
+        width: 100%;
+        aspect-ratio: 1.56;
+        object-fit: cover;
+        object-position: top;
+        border: 1px solid var(--pr-edge);
+        border-radius: calc(var(--pr-radius) - 7px);
+      }
+      .activity h2 {
+        font: 700 clamp(1.45rem, 2.25vw, 1.85rem) / 1.15 var(--pr-display);
+        color: var(--pr-navy);
+        letter-spacing: -0.02em;
+      }
+      .activity h2::after {
+        content: ' ›';
+        color: var(--pr-blue);
+      }
+      .activity:hover {
+        border-color: var(--pr-blue);
+        box-shadow: 0 5px var(--pr-blue);
+      }
+      .activity:hover h2 {
+        color: var(--pr-blue);
+        text-decoration: underline;
+      }
+      .activity div {
+        padding: 1rem 0.625rem 0.625rem;
+      }
+      .activity p {
+        margin-top: 0.5rem;
+        font-size: 1.0625rem;
+      }
+      #total {
+        font-size: 1.125rem;
+      }
+      footer {
+        background: var(--pr-cream);
+        padding: 1.5rem 0;
+      }
+      footer a {
+        text-decoration: underline;
+        font-weight: 700;
+        color: var(--pr-blue);
+      }
+      @media (max-width: 46rem) {
+        .intro img {
+          width: 6rem;
+          margin: 0;
+        }
+        .pr-display {
+          font-size: clamp(2.25rem, 7vw, 3rem);
+        }
+        header .intro {
+          padding-block: 1.5rem;
+        }
+      }
+      @media (max-width: 34rem) {
+        .intro img {
+          display: none;
+        }
+        .intro p {
+          font-size: 1.05rem;
+        }
+        #filters .pr-button {
+          padding-inline: 0.5rem;
+        }
+        nav span {
+          font-size: 1.35rem;
+        }
+        #filters {
+          gap: 1rem;
+        }
+        #filters [role='group'] {
+          gap: 0.4rem;
+        }
+        nav a {
+          font-size: 0.95rem;
+        }
+      }
+      @media (max-width: 23rem) {
+        #filters [role='group'] {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          width: 100%;
+          gap: 0.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" id="top">
+    <header class="pr-banner">
+      <nav class="wrap flex flex-wrap items-center justify-between gap-2">
+        <span>★ Playroom</span>
+        <a href="../showcase/index.html">Theme workshop ›</a>
+      </nav>
+      <div class="wrap intro flex gap-3 justify-between items-center">
+        <div>
+          <h1 class="pr-display">The activity shelf</h1>
+          <p class="lead">
+            Explore 15 hands-on websites made with Playroom. Try an activity, then look under the hood at
+            the bottom of each page.
+          </p>
+        </div>
+        <img src="art/computer.webp" alt="" />
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="flex flex-wrap items-center justify-between gap-4" id="filters">
+        <div class="flex flex-wrap gap-3 items-center" role="group" aria-label="Filter by activity">
+          <button class="pr-button" aria-pressed="true">All</button>
+          <button class="pr-button" aria-pressed="false">Explore</button>
+          <button class="pr-button" aria-pressed="false">Make</button>
+          <button class="pr-button" aria-pressed="false">Read</button>
+          <button class="pr-button" aria-pressed="false">Family</button>
+        </div>
+        <p role="status" id="total" class="byline">15 activities</p>
+      </div>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" id="catalog">
+        <a class="activity" href="tidepool/index.html" id="tidepool" data-kind="Explore">
+          <img src="previews/tidepool.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Tidepool Detectives</h2>
+            <p>Find four ocean neighbors and record what you notice.</p>
+          </div>
+        </a>
+        <a class="activity" href="quilt/index.html" id="quilt" data-kind="Make">
+          <img src="previews/quilt.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Patchwork Studio</h2>
+            <p>Stitch a pixel quilt and save the finished pattern.</p>
+          </div>
+        </a>
+        <a class="activity" href="pancakes/index.html" id="pancakes" data-kind="Family">
+          <img src="previews/pancakes.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Short Stack</h2>
+            <p>Resize a pancake recipe and check off ingredients.</p>
+          </div>
+        </a>
+        <a class="activity" href="space/index.html" id="space" data-kind="Explore">
+          <img src="previews/space.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Orbit Room</h2>
+            <p>Compare the planets on a pocket solar map.</p>
+          </div>
+        </a>
+        <a class="activity" href="library/index.html" id="library" data-kind="Read">
+          <img src="previews/library.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Lantern Library</h2>
+            <p>Pick a short story and follow it to the last page.</p>
+          </div>
+        </a>
+        <a class="activity" href="garden/index.html" id="garden" data-kind="Make">
+          <img src="previews/garden.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Little Plot</h2>
+            <p>Plant a tiny garden one square at a time.</p>
+          </div>
+        </a>
+        <a class="activity" href="cinema/index.html" id="cinema" data-kind="Family">
+          <img loading="lazy" src="previews/cinema.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Saturday Matinee</h2>
+            <p>Pick seats for a family screening and preview a ticket.</p>
+          </div>
+        </a>
+        <a class="activity" href="fossil/index.html" id="fossil" data-kind="Explore">
+          <img loading="lazy" src="previews/fossil.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Dig Site 7</h2>
+            <p>Brush the dust off a dinosaur fossil and identify it.</p>
+          </div>
+        </a>
+        <a class="activity" href="post/index.html" id="post" data-kind="Make">
+          <img loading="lazy" src="previews/post.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Postcard Club</h2>
+            <p>Write an illustrated postcard and print it.</p>
+          </div>
+        </a>
+        <a class="activity" href="clock/index.html" id="clock" data-kind="Explore">
+          <img loading="lazy" src="previews/clock.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Tick Tock</h2>
+            <p>Set the hands of a clock to match a daily routine.</p>
+          </div>
+        </a>
+        <a class="activity" href="camp/index.html" id="camp" data-kind="Family">
+          <img loading="lazy" src="previews/camp.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Lantern Lake</h2>
+            <p>Pack for a campout and add your own essentials.</p>
+          </div>
+        </a>
+        <a class="activity" href="train/index.html" id="train" data-kind="Read">
+          <img loading="lazy" src="previews/train.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Word Express</h2>
+            <p>Arrange word tiles to send a sentence down the track.</p>
+          </div>
+        </a>
+        <a class="activity" href="market/index.html" id="market" data-kind="Explore">
+          <img loading="lazy" src="previews/market.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Pocket Money</h2>
+            <p>Count coins to buy a toy with exact change.</p>
+          </div>
+        </a>
+        <a class="activity" href="weather/index.html" id="weather" data-kind="Family">
+          <img loading="lazy" src="previews/weather.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Cloud Diary</h2>
+            <p>Log a week of skies and see your weather chart.</p>
+          </div>
+        </a>
+        <a class="activity" href="club/index.html" id="club" data-kind="Family">
+          <img loading="lazy" src="previews/club.webp" alt="" width="708" height="483" />
+          <div>
+            <h2>Paper Parade</h2>
+            <p>Build a Saturday schedule at the craft fair.</p>
+          </div>
+        </a>
+      </div>
+    </main>
+    <footer>
+      <div class="wrap flex flex-wrap justify-between gap-3">
+        <a href="../example.html">Try Story Spinner</a>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+    <script>
+      const buttons = document.querySelectorAll('#filters button')
+      const examples = [...document.querySelectorAll('.activity')]
+      buttons.forEach(
+        (button) =>
+          (button.onclick = () => {
+            const group = button.textContent.trim()
+            buttons.forEach((b) => b.setAttribute('aria-pressed', b === button))
+            for (const link of examples) link.hidden = group !== 'All' && link.dataset.kind !== group
+            document.getElementById('total').textContent =
+              examples.filter((link) => !link.hidden).length + ' activities'
+          })
+      )
+    </script>
+  </body>
+</html>

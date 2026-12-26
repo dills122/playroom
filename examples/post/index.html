@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Postcard Club · Playroom</title>
+    <meta name="description" content="Write an illustrated postcard and print it." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Letter · tone: playful · anchor hue: Playroom garden */
+      .post {
+        --pr-canvas: #d9eee6;
+        --pr-gold: #ffd578;
+        --stripe: #b7382d;
+        --pr-button-radius: 12px;
+      }
+      .postcard {
+        padding: 1rem;
+        background: var(--pr-paper);
+        border: 10px solid;
+        border-image: repeating-linear-gradient(
+            135deg,
+            var(--stripe) 0 14px,
+            var(--pr-paper) 14px 28px,
+            var(--pr-blue) 28px 42px,
+            var(--pr-paper) 42px 56px
+          )
+          10;
+        box-shadow: 0 6px 0 var(--pr-edge);
+      }
+      #front {
+        aspect-ratio: 2;
+        object-fit: cover;
+      }
+      .letter {
+        padding: 0.5rem;
+        background: repeating-linear-gradient(transparent 0 2rem, var(--pr-edge) 2rem calc(2rem + 1px));
+        font-size: 1.25rem;
+        line-height: 2rem;
+      }
+      .stamp {
+        float: right;
+        border: 3px dotted var(--pr-blue);
+        color: var(--pr-blue);
+        text-align: center;
+        width: 3rem;
+        font-size: 2rem;
+        line-height: 3rem;
+        transform: rotate(7deg);
+      }
+      #copy {
+        white-space: pre-line;
+        min-height: 4rem;
+      }
+      [aria-pressed] img {
+        border-radius: 0.5rem;
+        aspect-ratio: 1;
+        object-fit: cover;
+      }
+      [aria-pressed='true'] {
+        outline: 3px solid var(--pr-blue);
+        border-radius: 0.5rem;
+        outline-offset: 1px;
+      }
+      [aria-pressed]:focus-visible {
+        outline: 3px dashed var(--pr-focus);
+        outline-offset: 3px;
+      }
+      @media (min-width: 48rem) {
+        .desk {
+          grid-template-columns: 2fr 3fr;
+          gap: 6%;
+        }
+      }
+      @media print {
+        .post {
+          background: var(--pr-paper);
+        }
+        .postcard {
+          box-shadow: none;
+          break-inside: avoid;
+        }
+        .letter {
+          font-size: 1rem;
+          line-height: 1.35;
+        }
+        .stage {
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="garden" class="post">
+    <main>
+      <div class="wrap stage">
+        <header class="flex gap-4 flex-wrap justify-between items-center no-print">
+          <h1 class="title">Postcard Club</h1>
+          <button class="pr-button" id="print">Print postcard</button>
+        </header>
+        <div class="desk grid gap-6 mt-6 items-start">
+          <section class="grid gap-4 no-print">
+            <h2 class="pr-heading">Choose a picture</h2>
+            <div class="grid grid-cols-4 gap-2" role="group" aria-label="Choose a scene">
+              <button aria-pressed="true"><img src="../art/tug.webp" alt="Harbor" /></button>
+              <button aria-pressed="false"><img src="../art/rabbit.webp" alt="Moonlit hill" /></button>
+              <button aria-pressed="false"><img src="../art/balloon.webp" alt="Balloon ride" /></button>
+              <button aria-pressed="false"><img src="../art/fox.webp" alt="Woodland" /></button>
+            </div>
+            <label class="grid gap-2 font-bold">
+              To
+              <input id="to" class="pr-input" maxlength="32" placeholder="Grandma" />
+            </label>
+            <label class="grid gap-2 font-bold">
+              Your message
+              <textarea
+                class="pr-input"
+                rows="4"
+                id="message"
+                maxlength="160"
+                placeholder="Today I saw a tiny tugboat…"
+              ></textarea>
+            </label>
+            <label class="grid gap-2 font-bold">
+              From
+              <input id="from" class="pr-input" maxlength="32" placeholder="Sam" />
+            </label>
+            <p class="byline">Print a keepsake or save it as a PDF. Nothing is sent.</p>
+          </section>
+          <article class="postcard">
+            <img class="w-full" id="front" src="../art/tug.webp" alt="Harbor" />
+            <div class="letter flow">
+              <span class="stamp">★</span>
+              <p>
+                Dear
+                <b id="friend">Grandma</b>
+                ,
+              </p>
+              <p id="copy"></p>
+              <p>
+                Love,
+                <b id="signature"></b>
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#post">‹ All examples</a>
+        <a href="../clock/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          Form fields update a real text preview. Print styles remove editing controls and navigation.
+        </p>
+        <p>
+          Uses the garden palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      const scenes = document.querySelectorAll('button[aria-pressed]')
+      scenes.forEach(
+        (button) =>
+          (button.onclick = () => {
+            const picture = button.firstElementChild
+            $('front').src = picture.src
+            $('front').alt = picture.alt
+            scenes.forEach((b) => b.setAttribute('aria-pressed', b === button))
+          })
+      )
+      for (const [field, preview] of [
+        ['to', 'friend'],
+        ['message', 'copy'],
+        ['from', 'signature'],
+      ]) {
+        const input = $(field)
+        input.oninput = () => ($(preview).textContent = input.value.trim() || input.placeholder)
+        input.oninput()
+      }
+      $('print').onclick = () => window.print()
+    </script>
+  </body>
+</html>

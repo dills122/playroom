@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lantern Lake · Playroom</title>
+    <meta name="description" content="Pack for a campout and add your own essentials." />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../examples.css" />
+    <style>
+      /* Hallmark · macrostructure: Photographic · tone: playful · anchor hue: Playroom garden */
+      .camp {
+        --pr-navy: #123944;
+        --pr-gold: #ffcf62;
+        --pr-canvas: #f6f8ec;
+        --pr-button-radius: 14px;
+      }
+      .trip {
+        max-width: 82rem;
+        margin: auto;
+      }
+      header {
+        background: var(--pr-navy);
+        color: var(--pr-paper);
+      }
+      header img {
+        aspect-ratio: 1.24;
+        object-fit: cover;
+        object-position: center 62%;
+      }
+      header div {
+        padding: clamp(1.5rem, 4vw, 3rem);
+      }
+      section {
+        width: min(92%, 34rem);
+        margin-inline: auto;
+      }
+      #list label {
+        overflow-wrap: anywhere;
+      }
+      #list label:has(:checked) {
+        text-decoration: line-through;
+      }
+      #list .remove {
+        font-weight: bold;
+        color: var(--pr-blue);
+        text-decoration: underline;
+        padding: 0.4rem;
+        min-width: 3rem;
+      }
+      @media (min-width: 50rem) {
+        .trip {
+          grid-template-columns: 1fr 1fr;
+          gap: 4%;
+        }
+        header img {
+          aspect-ratio: 1.08;
+        }
+      }
+      @media (max-width: 49.99rem) {
+        header img {
+          aspect-ratio: 2.1;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="garden" class="camp">
+    <main>
+      <div class="trip grid">
+        <header>
+          <img
+            class="w-full"
+            src="../art/tent.webp"
+            alt="A lantern glowing at the entrance of a lakeside tent"
+          />
+          <div class="flow">
+            <h1 class="pr-display">Lantern Lake</h1>
+            <p class="lead">A weekend by the water. What will you put in your pack?</p>
+          </div>
+        </header>
+        <section class="stage flow">
+          <div class="flex flex-wrap justify-between gap-3 items-center">
+            <h2 class="pr-heading">Packing list</h2>
+            <span id="count" class="pr-chip" role="status"></span>
+          </div>
+          <progress class="pr-progress" aria-label="Items packed"></progress>
+          <div class="grid gap-2" id="list"></div>
+          <form class="grid gap-2">
+            <label class="font-bold" for="item">Anything else?</label>
+            <div class="flex gap-3">
+              <input
+                id="item"
+                class="pr-input flex-1"
+                maxlength="45"
+                placeholder="My sketchbook"
+                required
+              />
+              <button class="pr-button">Add item</button>
+            </div>
+            <p role="status" id="status"></p>
+          </form>
+          <button type="button" class="pr-button" data-tone="paper" id="unpack">Uncheck all</button>
+        </section>
+      </div>
+    </main>
+    <footer class="guide">
+      <div class="wrap flex flex-wrap justify-between items-center gap-3">
+        <a href="../index.html#camp">‹ All examples</a>
+        <a href="../train/index.html">Next activity ›</a>
+      </div>
+      <details class="wrap">
+        <summary>How this example works</summary>
+        <p>
+          A form adds native checkboxes. One progress bar counts the current list, including custom items.
+        </p>
+        <p>
+          Uses the garden palette.
+          <a href="../../showcase/index.html">Open the theme workshop</a>
+        </p>
+      </details>
+    </footer>
+    <script>
+      'use strict'
+      const $ = (id) => document.getElementById(id)
+      function update() {
+        const total = $('list').querySelectorAll('input').length
+        const packed = $('list').querySelectorAll(':checked').length
+        const progress = document.querySelector('progress')
+        progress.max = total
+        progress.value = packed
+        $('count').textContent = total === packed ? 'All packed!' : packed + ' of ' + total + ' packed'
+        $('unpack').disabled = !packed
+      }
+      function add(name, custom = false) {
+        const row = document.createElement('div')
+        row.className = 'flex gap-2'
+        const label = document.createElement('label')
+        label.className = 'pr-choice flex-1'
+        const input = document.createElement('input')
+        input.type = 'checkbox'
+        label.append(input, name)
+        row.append(label)
+        if (custom) {
+          const remove = document.createElement('button')
+          remove.className = 'remove'
+          remove.textContent = 'Remove'
+          remove.setAttribute('aria-label', 'Remove ' + name)
+          remove.onclick = () => {
+            row.remove()
+            update()
+            $('item').focus()
+            $('status').textContent = 'Removed ' + name + '.'
+          }
+          row.append(remove)
+        }
+        $('list').append(row)
+        update()
+      }
+      for (const item of [
+        'Tent and poles',
+        'Sleeping bag',
+        'Water bottle',
+        'Warm sweater',
+        'Flashlight',
+        'A book for the ride',
+      ])
+        add(item)
+      $('list').onchange = update
+      document.querySelector('form').onsubmit = (e) => {
+        e.preventDefault()
+        const name = $('item').value.trim()
+        if (!name) {
+          $('status').textContent = 'Type an item to add.'
+          return
+        }
+        add(name, true)
+        $('item').value = ''
+        $('item').focus()
+        $('status').textContent = 'Added ' + name + '.'
+      }
+      $('unpack').onclick = () => {
+        document.querySelectorAll('#list input').forEach((input) => (input.checked = false))
+        update()
+        $('status').textContent = 'Ready to pack again.'
+      }
+    </script>
+  </body>
+</html>
