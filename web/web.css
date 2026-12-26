@@ -1,6 +1,7 @@
 /* Hallmark · macrostructure: Web ring · tone: playful · anchor hue: Playroom Shelf */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 */
-.era {
+/* Older entries supply their own compact sizing. */
+.era:where(:not([data-density])) {
   --pr-body: Verdana, Tahoma, Arial, sans-serif;
   --pr-radius: 8px;
   --pr-depth: 3px;
@@ -8,31 +9,33 @@
   --pr-stroke: 2px;
   --width: 800px;
   font: 14px/1.45 var(--pr-body);
+}
+.era {
   min-height: 100vh;
   padding: 16px 10px;
 }
-.era main {
+.era main:where(:not(.pr-container)) {
   width: min(100%, var(--width));
   margin: auto;
 }
-.era .pr-button {
+.era:where(:not([data-density])) .pr-button {
   font: 700 14px/1.15 var(--pr-body);
   padding: 6px 12px;
   min-height: 34px;
   min-width: 34px;
   white-space: normal;
 }
-.era .pr-input {
+.era:where(:not([data-density])) .pr-input {
   font: 14px/1.4 var(--pr-body);
   padding: 5px 7px;
   min-height: 34px;
   max-width: 100%;
 }
-.era .pr-panel,
-.era .pr-card {
+.era:where(:not([data-density])) .pr-panel,
+.era:where(:not([data-density])) .pr-card {
   padding: 12px;
 }
-.era .pr-heading {
+.era:where(:not([data-density])) .pr-heading {
   font-size: clamp(1.3rem, 3vw, 1.7rem);
 }
 .era h1,

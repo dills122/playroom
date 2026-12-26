@@ -13,19 +13,31 @@ test('switching palettes clears only managed overrides', () => {
       removeProperty: (k) => values.delete(k),
     },
   }
-  theme.apply(root, 'garden', { gold: '#fca', depth: '0px' })
+  theme.apply(root, 'garden', { gold: '#fca', depth: '0px', primary: '#abcdef' })
   assert.equal(values.get('--pr-gold'), '#fca')
+  assert.equal(values.get('--pr-primary'), '#abcdef')
   assert.throws(() => theme.apply(root, 'shelf', { radius: '-1px' }), TypeError)
   assert.throws(() => theme.apply(root, 'shelf', { ink: 'url(x)' }), TypeError)
+  assert.throws(() => theme.apply(root, 'shelf', { secondary: '0px' }), TypeError)
   assert.throws(() => theme.apply(root, 'a"]'), TypeError)
   assert.equal(root.dataset.playroom, 'garden')
   theme.apply(root, 'arcade')
   assert.deepEqual([...values], [['--custom', 'abc']])
 })
 
+test('theme settings are independent, round-trip to markup and reject partial invalid changes', () => {
+  const root = { dataset: { playroom: 'custom', depth: 'flat', unrelated: 'ignore' } }
+  assert.equal(theme.configure(root, { shape: 'soft', density: 'comfortable' }), root)
+  assert.throws(() => theme.configure(root, { shape: 'square', depth: 'glossy' }), TypeError)
+  assert.throws(() => theme.configure(root, { constructor: 'pixel' }), TypeError)
+  assert.throws(() => theme.attributes({ dataset: {} }), TypeError)
+  assert.equal(theme.attributes(root), 'data-playroom="custom" data-shape="soft" data-depth="flat"')
+  assert.equal(root.dataset.unrelated, 'ignore')
+})
+
 test('all editable properties have a scoped default', () => {
   const css = readFileSync('src/tokens.css', 'utf8').split('}')[0]
-  for (const key of [...theme.colors, ...theme.dimensions]) {
+  for (const key of [...theme.colors, ...theme.roles, ...theme.dimensions]) {
     assert.ok(css.includes('--pr-' + key + ':'), key)
   }
 })
@@ -37,12 +49,13 @@ test('archive contains all entry points, fonts and notices', () => {
   const fonts = [...readFileSync('dist/playroom.css', 'utf8').matchAll(/fonts\/[\w-]+\.woff2/g)].map(
     (match) => match[0]
   )
-  assert.equal(fonts.length, 3)
+  assert.equal(fonts.length, 4)
   for (const file of [
     ...entries,
     ...fonts,
     'fonts/fredoka-OFL.txt',
     'fonts/nunito-OFL.txt',
+    'fonts/pixelify-sans-OFL.txt',
     'dist/Tailwind-LICENSE.txt',
     'showcase/index.html',
     'example.html',

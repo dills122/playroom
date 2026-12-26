@@ -28,7 +28,7 @@ async function verifyLayout(page, slug) {
             box.width > 0 &&
             (box.left < -1 ||
               box.right > innerWidth + 1 ||
-              (el.matches('button,select,.pr-heading,.pr-display,.pr-choice,.title') &&
+              (el.matches('button,select,nav a,.pr-heading,.pr-display,.pr-choice,.title') &&
                 el.scrollWidth > el.clientWidth + 2))
           )
         })

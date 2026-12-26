@@ -11,115 +11,46 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
     <style>
-      /* Hallmark · macrostructure: Arcade directory · tone: kids web 2003 · anchor hue: Playroom shelf */
       .rush {
-        --pr-canvas: #082450;
-        --pr-navy: #072c65;
-        --pr-blue: #1248a0;
-        --pr-gold: #ffdf27;
-        --pr-brown: #341f16;
-        --pr-focus: #bc0842;
-        --pr-radius: 5px;
-        --pr-button-radius: 6px;
+        --pr-container-width: 846px;
+        --pr-sidebar-width: 11rem;
+        --pr-border: #16448b;
         background: repeating-linear-gradient(135deg, #10366a 0 8px, #0e315f 8px 16px);
-        --width: 846px;
       }
       main {
-        background: #c7e8ff;
         border: 4px solid #031c42;
         box-shadow: 0 0 0 2px #659fdb, 0 12px 30px #0008;
       }
-      .banner {
-        min-height: 124px;
+      header {
         background: repeating-conic-gradient(
           from 2deg at 20% 65%,
           #2470c8 0deg 7deg,
           #155cb2 7deg 14deg
         );
-        color: white;
-        padding: 8px 18px;
-        border-bottom: 4px solid var(--pr-navy);
-      }
-      .mascot {
-        width: 114px;
-        border: 4px solid white;
-        border-radius: 50%;
-        transform: rotate(-8deg);
-        box-shadow: 0 4px var(--pr-navy);
       }
       h1 {
         font: italic 1000 clamp(36px, 7.6vw, 72px) / 1 var(--pr-display);
-        letter-spacing: -0.05em;
-        transform: rotate(-3deg);
         -webkit-text-stroke: 6px #071f50;
         paint-order: stroke fill;
         text-shadow: 0 5px #041645;
       }
-      h1 span {
-        color: var(--pr-gold);
-      }
-      .banner p {
-        font-size: 11px;
-        font-weight: 900;
-        letter-spacing: 2px;
-        margin-top: 9px;
-      }
-      .surprise {
-        margin-left: auto;
-        transform: rotate(5deg);
-      }
-      nav.line {
-        gap: 0;
+      nav {
         background: linear-gradient(#ffec67, #ffad09 52%, #ff8804);
         border-bottom: 3px solid #9e4106;
       }
-      .era nav a {
-        flex: 1;
-        text-align: center;
-        white-space: nowrap;
-        padding: 9px 5px;
-        color: #341503;
-        text-decoration: none !important;
-        font-weight: bold;
+      nav a {
         border-right: 2px solid #9e4106;
         border-left: 1px solid #fff8;
       }
-      .era nav [aria-current],
+      nav [aria-current],
       nav a:hover {
         background: #fff58c;
-      }
-      .ticker {
-        background: #082856;
-        color: #f5fbff;
-        font-size: 12px;
-        padding: 6px 12px;
-      }
-      .ticker b {
-        color: #ffdc32;
-      }
-      .portal {
-        display: grid;
-        grid-template-columns: 176px minmax(0, 1fr);
-        gap: 10px;
-        padding: 10px;
-      }
-      .box,
-      .game-card {
-        border: 2px solid #16448b;
-        background: #fff;
-        border-radius: 6px;
-        overflow: hidden;
       }
       .block-title,
       .band {
         background: linear-gradient(#286dd2, #093780);
         border-bottom: 2px solid #102859;
         color: white;
-      }
-      .band {
-        font: 700 20px/1 var(--pr-display);
-        padding: 8px;
-        border-radius: 5px;
       }
       .links a,
       .rankings button,
@@ -138,143 +69,36 @@
       .links a:hover,
       .rankings button:hover,
       .record:hover {
-        background: #fff4a1;
+        background: var(--pr-cream);
       }
       .rankings img {
         width: 34px;
-        border: 1px solid #142d61;
+        border: 1px solid var(--pr-navy);
       }
       .rankings button {
         font-size: 12px;
         padding: 6px;
       }
-      .tip {
-        color: #342111;
-        font-size: 12px;
-        background: #fffcc8;
-        padding: 10px;
-      }
-      .tip img {
-        width: 49px;
-        border-radius: 50%;
-        float: right;
-        margin-left: 4px;
-      }
       .pick {
-        display: grid;
         grid-template-columns: 46% 1fr;
-        color: white;
         background: radial-gradient(ellipse at 40%, #6135ac, #160f3c);
         border: 3px solid #190854;
-        border-radius: 9px;
-        overflow: hidden;
-        align-items: center;
-      }
-      .pick > img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      .pick > div {
-        padding: 14px;
       }
       .pick h2 {
         font: 700 clamp(29px, 5vw, 46px) / 0.92 var(--pr-display);
-        color: #ffdf3a;
         text-shadow: 2px 3px #9b3b07;
       }
-      .pick .pr-button {
-        font: 700 18px var(--pr-display);
-      }
-      .games {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-      .game-card {
-        text-align: left;
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: 6px;
-      }
-      .game-card:hover {
-        background: #fff598;
-      }
-      .game-card b {
-        color: #103779;
-        text-decoration: underline;
-        line-height: 1.2;
-      }
-      .game-card small {
-        color: #414864;
-        font-size: 12px;
-      }
-      .game-card img {
-        width: 100%;
-        aspect-ratio: 1.75;
-        object-fit: cover;
-        border-radius: 3px;
-      }
-      .bottom {
-        text-align: center;
-        font-size: 11px;
-        font-weight: bold;
-        background: var(--pr-navy);
-        color: white;
-        padding: 8px;
-      }
-      .record {
-        background: white;
-      }
-      .record img {
-        width: 45px;
-      }
-      .record strong {
-        margin-left: auto;
-      }
-      .save {
-        font: 700 13px var(--pr-body);
-        color: #fff079;
-        text-decoration: underline;
-        min-height: 28px;
-      }
-      .playroom {
-        padding: 14px;
-        text-align: center;
-      }
       #board {
-        background: var(--pr-navy);
         border: 4px ridge #7195cc;
-        color: white;
-        min-height: 220px;
-        display: grid;
-        place-items: center;
-        padding: 12px;
       }
       #board > img {
         width: 200px;
         max-height: 200px;
         border: 3px solid white;
       }
-      #board .tiles {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 5px;
-        width: min(100%, 340px);
-      }
-      .tiles button {
-        aspect-ratio: 1;
-        border: 2px solid #86b8ef;
-        background: #125baf;
-        border-radius: 7px;
-        color: #fff;
-        font: bold 24px var(--pr-display);
-        overflow: hidden;
-      }
       .tiles button.lit {
-        background: #ffdf3a;
-        color: #241f37;
+        background: var(--pr-primary);
+        color: var(--pr-on-primary);
         box-shadow: inset 0 0 0 3px #ff9c20;
       }
       .tiles img {
@@ -303,47 +127,7 @@
         background: white;
         outline: 2px solid black;
       }
-      #score {
-        font-weight: bold;
-        min-height: 22px;
-      }
-      @media (max-width: 690px) {
-        .portal {
-          grid-template-columns: 1fr;
-        }
-        .content {
-          grid-row: 1;
-        }
-        .rail .links,
-        .rankings {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .mascot {
-          width: 74px;
-        }
-        .banner {
-          min-height: auto;
-          padding: 10px;
-        }
-        .banner p {
-          letter-spacing: 0;
-          font-size: 10px;
-        }
-        .surprise {
-          display: none !important;
-        }
-        .game-card img {
-          aspect-ratio: 1.35;
-        }
-      }
       @media (max-width: 490px) {
-        .games {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
-        .mascot {
-          width: 54px;
-        }
         h1 {
           font-size: clamp(30px, 9vw, 44px);
         }
@@ -353,102 +137,126 @@
         .pick h2 {
           font-size: 25px;
         }
-        .pick > div {
-          padding: 10px;
-        }
-        .pick p {
-          font-size: 12px;
-        }
-        nav a {
-          font-size: 12px;
-        }
-        .portal {
-          padding: 6px;
-        }
-        .banner p {
-          font-size: 9px;
-        }
         .stamp {
           font-size: 10px !important;
         }
       }
     </style>
   </head>
-  <body data-playroom="shelf" class="era rush">
-    <main>
-      <header class="banner line">
-        <img class="mascot" src="../art/game6.webp" alt="" />
+  <body
+    data-playroom="electric"
+    data-density="compact"
+    data-shape="soft"
+    data-typography="classic-web"
+    data-surface="glossy"
+    class="era rush"
+  >
+    <main class="pr-container bg-pr-sky">
+      <header
+        class="pr-cluster flex-nowrap px-4 py-2 max-[690px]:p-2.5 text-white border-b-4 border-pr-navy"
+      >
+        <img
+          class="w-28 max-[690px]:w-18 max-[490px]:w-14 rounded-full border-4 border-white -rotate-8 shadow-pr"
+          src="../art/game6.webp"
+          alt=""
+        />
         <div>
-          <h1>Recess<span>Rush!</span></h1>
-          <p>100% FREE GAMES &nbsp; // &nbsp; NO DOWNLOADS</p>
+          <h1 class="tracking-tighter -rotate-3">Recess<span class="text-pr-primary">Rush!</span></h1>
+          <p
+            class="text-[11px] font-black tracking-widest mt-2 max-[690px]:tracking-normal max-[690px]:text-[9px]"
+          >
+            100% FREE GAMES &nbsp; // &nbsp; NO DOWNLOADS
+          </p>
         </div>
-        <a class="pr-button surprise" href="#random">I’m bored!</a>
+        <a class="pr-button ml-auto rotate-5 max-[690px]:hidden" href="#random">I’m bored!</a>
       </header>
-      <nav class="line">
+      <nav
+        class="pr-cluster max-[360px]:grid grid-cols-2 gap-0 text-center text-pr-on-primary font-bold max-[490px]:text-xs *:flex-auto *:whitespace-nowrap *:px-1 *:py-2 *:no-underline!"
+      >
         <a href="#home">Home</a><a href="#all">All games</a><a href="#favorites">★ My faves</a
         ><a href="#scores">High scores</a>
       </nav>
-      <div class="ticker">
-        <b>WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just pulled into the garage!
+      <div class="bg-pr-navy text-white text-xs py-1.5 px-3">
+        <b class="text-pr-primary">WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just pulled
+        into the garage!
       </div>
-      <div class="portal">
-        <aside class="rail stack">
-          <div class="box">
-            <h2 class="block-title">Game finder</h2>
-            <div class="links">
-              <a href="#action">» Action</a><a href="#brain">» Brain teasers</a
-              ><a href="#sports">» Racing</a><a href="#all">» A to Z</a>
-            </div>
-          </div>
-          <div class="box">
-            <h2 class="block-title">The hot list</h2>
-            <div class="rankings"></div>
-          </div>
-          <div class="box tip">
-            <img src="../art/game8.webp" alt="" /><strong>Score tip!</strong>
-            <p>Replay a game to beat your own record. Scores stay on this computer.</p>
-          </div>
-        </aside>
-        <div class="content stack">
-          <section data-page="home" class="stack">
-            <div class="pick">
-              <img src="../art/game0.webp" alt="Alien pilot hurtling through an asteroid belt" />
-              <div class="stack">
+      <div class="pr-sidebar p-pr-gap max-[490px]:p-1.5" data-side="start">
+        <div class="pr-stack">
+          <section data-page="home" class="pr-stack">
+            <div
+              class="pick grid text-white items-center rounded-lg overflow-hidden max-[490px]:text-xs"
+            >
+              <img
+                class="w-full h-full object-cover"
+                src="../art/game0.webp"
+                alt="Alien pilot hurtling through an asteroid belt"
+              />
+              <div class="pr-stack items-start p-3.5 max-[490px]:p-pr-gap">
                 <span class="stamp">Game of the week!</span>
-                <h2>Saucer<br />Scramble</h2>
+                <h2 class="text-pr-primary">Saucer<br />Scramble</h2>
                 <p>Eight landings. One slippery little alien. Can you catch it?</p>
-                <button data-game="0" class="pr-button">PLAY NOW ▶</button>
+                <button data-game="0" class="pr-button font-pr-display text-lg">PLAY NOW ▶</button>
               </div>
             </div>
-            <h2 class="band">Fresh from the arcade</h2>
-            <div id="fresh" class="games"></div>
+            <h2 class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold">
+              Fresh from the arcade
+            </h2>
+            <div id="fresh" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
           </section>
-          <section data-page="catalog" class="stack" hidden>
-            <h2 class="band" id="category"></h2>
-            <div id="collection" class="games"></div>
+          <section data-page="catalog" class="pr-stack" hidden>
+            <h2
+              class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold"
+              id="category"
+            ></h2>
+            <div id="collection" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
             <p id="empty" class="pr-card" hidden>Open a game and hit “Add to faves” to keep it here.</p>
           </section>
           <section data-page="scores" hidden>
-            <h2 class="band">My high scores</h2>
+            <h2 class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold">
+              My high scores
+            </h2>
             <div id="records"></div>
           </section>
-          <section data-page="play" hidden class="box">
-            <h2 class="block-title line bar">
-              <span id="game"></span><button class="save" id="favorite"></button>
+          <section data-page="play" hidden class="pr-card p-0 overflow-hidden shadow-none">
+            <h2 class="block-title pr-cluster justify-between">
+              <span id="game"></span
+              ><button
+                class="font-pr-body font-bold text-sm text-pr-primary underline min-h-7"
+                id="favorite"
+              ></button>
             </h2>
-            <div class="playroom stack">
+            <div class="pr-stack p-3.5 text-center">
               <p id="rules"></p>
-              <div id="board"></div>
-              <p id="score" role="status"></p>
-              <div class="line justify-center">
+              <div id="board" class="grid place-items-center p-3 min-h-56 bg-pr-navy text-white"></div>
+              <p id="score" class="font-bold min-h-6" role="status"></p>
+              <div class="pr-cluster justify-center">
                 <button class="pr-button" id="start">Start game</button
                 ><a href="#home" class="pr-button" data-tone="paper">Game list</a>
               </div>
             </div>
           </section>
         </div>
+        <aside class="pr-stack">
+          <div class="pr-card p-0 overflow-hidden shadow-none">
+            <h2 class="block-title">Game finder</h2>
+            <div class="links max-[690px]:grid grid-cols-2">
+              <a href="#action">» Action</a><a href="#brain">» Brain teasers</a
+              ><a href="#sports">» Racing</a><a href="#all">» A to Z</a>
+            </div>
+          </div>
+          <div class="pr-card p-0 overflow-hidden shadow-none">
+            <h2 class="block-title">The hot list</h2>
+            <div class="rankings max-[690px]:grid grid-cols-2"></div>
+          </div>
+          <div class="pr-card p-pr-gap shadow-none text-xs bg-pr-cream">
+            <img class="w-12 rounded-full float-right ml-1" src="../art/game8.webp" alt="" /><strong
+              >Score tip!</strong
+            >
+            <p>Replay a game to beat your own record. Scores stay on this computer.</p>
+          </div>
+        </aside>
       </div>
-      <div class="bottom">
+      <div class="text-center text-[11px] font-bold bg-pr-navy text-white p-2">
         RECESS RUSH! &nbsp; • &nbsp; Best played after homework &nbsp; • &nbsp; 2003
       </div>
     </main>
@@ -483,16 +291,17 @@
         frame,
         waiting
       const mainList = games.map((_, i) => i)
-      const image = (i) => '<img src="../art/game' + i + '.webp" alt="">'
+      const image = (i, classes = '') =>
+        '<img class="' + classes + '" src="../art/game' + i + '.webp" alt="">'
       function card(i) {
         return (
           '<button data-game="' +
           i +
-          '" class="game-card">' +
-          image(i) +
-          '<b>' +
+          '" class="game-card pr-card pr-stack text-left p-1.5 gap-1 overflow-hidden shadow-none hover:bg-pr-cream">' +
+          image(i, 'w-full aspect-7/4 max-[690px]:aspect-4/3 object-cover rounded-sm') +
+          '<b class="text-pr-navy underline leading-tight">' +
           games[i][0] +
-          '</b><small>' +
+          '</b><small class="text-pr-text-muted text-xs">' +
           cats[games[i][1]] +
           ' • Play ▶</small></button>'
         )
@@ -545,12 +354,12 @@
           $('records').innerHTML = mainList
             .map(
               (i) =>
-                '<button class="record" data-game="' +
+                '<button class="record bg-pr-surface" data-game="' +
                 i +
                 '">' +
-                image(i) +
+                image(i, 'w-11') +
                 games[i][0] +
-                '<strong>' +
+                '<strong class="ml-auto">' +
                 (profile.best[i] ?? '—') +
                 '</strong></button>'
             )
@@ -585,10 +394,12 @@
       }
       function tiles(n, action) {
         const grid = document.createElement('div')
-        grid.className = 'tiles'
+        grid.className = 'tiles pr-collection grid-cols-4 gap-1 w-full max-w-[340px]'
         $('board').replaceChildren(grid)
         return Array.from({ length: n }, (_, i) => {
           const button = document.createElement('button')
+          button.className =
+            'aspect-square border-2 border-pr-edge bg-pr-secondary text-white text-2xl font-bold font-pr-display rounded-pr overflow-hidden'
           button.setAttribute('aria-label', 'Square ' + (i + 1))
           button.onclick = () => action(i, button)
           grid.append(button)

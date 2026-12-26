@@ -1,4 +1,32 @@
-/* The demo uses Playroom for surfaces and Tailwind for all layout primitives. */
+/* The controls stay readable while the preview changes density. */
+.palette-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.5rem), 1fr));
+  gap: .75rem;
+}
+.palette-grid .pr-button {
+  font-size: 1rem;
+  padding-inline: .35rem;
+}
+#preview {
+  margin-block: auto;
+}
+#axes, #recipe {
+  font-size: 1rem;
+}
+#axes select {
+  font-size: .95rem;
+  padding-inline: .45rem;
+}
+#axes label:last-child {
+  grid-column: 1/-1;
+}
+@media (max-width: 400px) {
+  .palette-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workshop .palette-grid .pr-button { font-size: .875rem; padding-inline: .2rem; }
+  #axes { grid-template-columns: 1fr; }
+}
+
 .wrap {
   width: min(1104px, 91%);
   margin-inline: auto;
@@ -90,6 +118,9 @@ section {
 #patternsGrid .justify-between > h3 {
   font: 700 1.35rem var(--pr-display);
   color: var(--pr-navy);
+}
+#patternsGrid .pr-input {
+  width: 100%;
 }
 .swatch {
   border: 2px solid var(--pr-edge);

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Playroom · Tailwind theme workshop</title>
-  <meta name="description" content="Explore three tactile themes, color tokens and reusable components inspired by illustrated CD-ROM games.">
+  <meta name="description" content="Explore six Playroom palettes, independent theme settings and responsive layout recipes for Tailwind CSS 4.">
   <link rel="stylesheet" href="../dist/playroom.css">
   <link rel="stylesheet" href="styles.css">
   <script src="../theme.js" defer></script>
@@ -19,7 +19,7 @@
 <div class="wrap">
 <nav aria-label="On this page" class="flex flex-wrap justify-between items-center gap-3 py-4">
 <span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
-<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#patterns">Components</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
+<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#layouts">Layouts</a><a href="#patterns">Components</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
 </nav>
 <div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
 <div class="py-7">
@@ -74,44 +74,59 @@
 <main class="wrap pb-12">
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<h2 class="pr-heading">Theme workshop</h2>
-<div class="flex flex-wrap gap-3 my-4" role="group" aria-label="Choose a preset">
-<button type="button" class="pr-button" data-preset="shelf" aria-pressed="true">Shelf</button>
-<button type="button" class="pr-button" data-preset="arcade" aria-pressed="false">Arcade</button>
-<button type="button" class="pr-button" data-preset="garden" aria-pressed="false">Garden</button>
-</div>
-<div class="grid gap-2">
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.2</span></div>
+<div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
+<div id="axes" class="grid grid-cols-2 gap-3"></div>
+<details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
+<div class="grid gap-2 mt-3">
 <label for="corners" class="flex items-center justify-between font-bold">Corner radius <output for="corners" id="cornerValue"></output></label>
 <input class="pr-range" id="corners" type="range" min="0" max="32" step="1">
 <label for="lift" class="flex items-center justify-between font-bold">Button depth <output for="lift" id="liftValue"></output></label>
 <input class="pr-range" id="lift" type="range" min="0" max="8" step="1">
 </div>
-<div class="flex flex-wrap gap-3 mt-5">
-<button type="button" class="pr-button" id="export">Copy theme CSS</button>
+</details>
+<div class="pr-cluster mt-5">
+<button type="button" class="pr-button" id="export">Copy CSS</button>
+<button type="button" class="pr-button" id="markup" data-tone="blue">Copy HTML</button>
 <button type="button" class="pr-button" data-tone="paper" id="reset">Reset</button></div>
 </div>
-<div class="pr-card flex flex-col justify-between gap-3" id="demo">
+<div class="pr-card pr-stack justify-between" id="demo">
 <div class="flex justify-between gap-3 items-center"><span class="pr-chip" data-tone="mint">Live preview</span><button type="button" class="snippet" data-copy="preview">Copy HTML</button></div>
 <div id="preview">
 <h2 class="pr-heading">Star collector</h2>
 <p class="mt-2">Fill the row to earn a sticker.</p>
 <div aria-hidden="true" class="flex items-center gap-2 my-5" id="stars"></div>
-<div class="flex flex-wrap gap-3">
+<div class="pr-cluster">
 <button type="button" class="pr-button" id="more">Add a star</button>
 <button type="button" class="pr-button" data-tone="blue" id="restart">Start over</button>
 </div>
 <p class="mt-4 font-bold" role="status" id="count"></p>
 </div></div>
 </section>
+<section id="layouts" class="my-8">
+<h2 class="pr-heading">Layout recipes</h2>
+<p class="my-2">Choose a pattern, then resize the window to see how it fits. Copy the HTML into a Playroom scope.</p>
+<div class="pr-panel pr-stack mt-4">
+  <div class="pr-cluster justify-between">
+    <label class="pr-cluster font-bold">Pattern <select id="recipe" class="pr-input"></select></label>
+    <button class="pr-button" id="copyLayout">Copy layout</button>
+  </div>
+  <div id="layoutPreview"></div>
+  <code id="classes"></code>
+</div></section>
 <section id="patterns">
 <h2 class="pr-heading">Component shelf</h2>
-<p class="my-2">Copy a pattern into any element with a Playroom theme. The layout classes are standard Tailwind.</p>
-<div class="grid gap-5 md:grid-cols-2 mt-5" id="patternsGrid"></div>
+<p class="my-2">Copy a component into any Playroom scope. Tailwind utilities can adjust its layout.</p>
+<div class="grid grid-cols-1 gap-5 md:grid-cols-2 mt-5" id="patternsGrid"></div>
 </section>
 <section class="mt-10" id="tokens">
 <h2 class="pr-heading">Color tokens</h2>
 <p class="my-2">Select a color to change it. Use the name to copy its CSS variable. Check contrast after customizing.</p>
-<div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4 mt-4" id="swatches"></div>
+<h3 class="pr-heading mt-5">Palette</h3>
+<div class="pr-collection mt-4" id="swatches"></div>
+<h3 class="pr-heading mt-5">Semantic colors</h3>
+<p>Roles follow the palette until you edit them. Reset clears custom colors and settings.</p>
+<div class="pr-collection mt-4" id="roles"></div>
 </section>
 <section class="mt-10 pr-panel" id="setup">
 <h2 class="pr-heading">Use Playroom</h2>
@@ -120,7 +135,7 @@
 <p>Import the theme after Tailwind in your CSS entry point.</p>
 <pre class="sample">@import "tailwindcss";
 @import "playroom-theme";</pre>
-<p>Choose a theme on the page or scope it to a panel. The workshop’s CSS can be pasted after your imports.</p>
+<p>Copy the HTML for the selected palette and settings. To preserve custom colors, corners or lift, copy the CSS as well and paste it after your imports.</p>
 <pre class="sample" id="themeCode"></pre>
 <p>For plain HTML, keep <code>dist/</code> beside <code>fonts/</code> and link <code>dist/playroom.css</code>. When using the bare Tailwind CLI, copy <code>fonts/</code> beside your build directory so the relative URLs resolve. The compiled stylesheet includes the utilities used here.</p>
 </section>

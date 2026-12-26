@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Playroom v0.2 · Three sites, before and after</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <style>
+      body {
+        --pr-container-width: min(94%, 76rem);
+      }
+      header {
+        padding-block: 1.25rem 2rem;
+      }
+      nav {
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+      }
+      h1.pr-display {
+        font-size: clamp(2.5rem, 6vw, 5rem);
+      }
+      header p {
+        margin-top: 1.25rem;
+        font-size: 1.15rem;
+        max-width: 64ch;
+      }
+      main {
+        padding-block: 2rem;
+      }
+      .numbers,
+      figcaption {
+        font-weight: 700;
+      }
+      .numbers {
+        color: var(--pr-text-muted);
+        gap: 0.75rem 1.5rem;
+      }
+      .pair {
+        display: grid;
+        gap: var(--pr-gap);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      figure {
+        display: grid;
+        align-content: start;
+        justify-items: center;
+        gap: 0.5rem;
+        background: var(--pr-sky);
+        border-radius: 0.75rem;
+        padding: 0.65rem;
+      }
+      figure:last-child {
+        background: var(--pr-mint);
+      }
+      figure img {
+        border-radius: 0.4rem;
+      }
+      figure a {
+        max-width: 100%;
+      }
+      article {
+        scroll-margin-block-start: 1rem;
+      }
+      article p,
+      section p {
+        max-width: 88ch;
+      }
+      a:not(.pr-button) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      @media (max-width: 42rem) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+        .pr-card,
+        .pr-panel {
+          padding: 0.875rem;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="pr-container">
+        <nav class="pr-cluster justify-between">
+          <span class="pr-chip">Playroom v0.2</span
+          ><a href="../../showcase/index.html">Open the workshop ↗</a>
+        </nav>
+        <h1 class="pr-display">Three sites, before &amp; after</h1>
+        <p>
+          The rebuilds use <strong>56.2% less custom CSS</strong>. Across the three sites, 361
+          declarations became 132 and 8,897 minified bytes became 3,900. The shared stylesheet grew by
+          2,721 bytes gzipped.
+        </p>
+      </div>
+    </header>
+    <main class="pr-container pr-stack gap-6">
+      <div class="pr-panel pr-cluster justify-between">
+        <div>
+          <strong>Compare the same viewport</strong>
+          <p>Open either screenshot at full size to inspect the details.</p>
+        </div>
+        <div class="pr-cluster" role="group" aria-label="Screenshot width">
+          <button class="pr-button" data-size="1180" aria-pressed="true">Desktop · 1180px</button>
+          <button class="pr-button" data-size="375" aria-pressed="false">Phone · 375px</button>
+        </div>
+      </div>
+      <article class="pr-card pr-stack" id="rush">
+        <div class="pr-cluster justify-between">
+          <h2 class="pr-heading">Recess Rush</h2>
+          <a class="pr-button" href="../../web/rush/index.html">Try Recess Rush ↗</a>
+        </div>
+        <div class="pr-cluster numbers">
+          <span class="pr-chip" data-tone="mint">58.6% less custom CSS</span>
+          <span>206 → 68 declarations</span>
+          <span>4,930 → 2,039 bytes</span>
+        </div>
+        <p>
+          Electric supplies the arcade colors. Compact spacing, glossy buttons and a leading sidebar
+          replace the old portal grid. The sunburst logo and game boards stay local.
+        </p>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="rush-before-1180.webp"
+              ><img
+                src="rush-before-1180.webp"
+                alt="Full Recess Rush screenshot before the rebuild"
+                data-photo="rush-before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Playroom v0.2</figcaption>
+            <a href="rush-after-1180.webp"
+              ><img
+                src="rush-after-1180.webp"
+                alt="Full Recess Rush screenshot after the rebuild"
+                data-photo="rush-after"
+            /></a>
+          </figure>
+        </div>
+      </article>
+      <article class="pr-card pr-stack" id="isles">
+        <div class="pr-cluster justify-between">
+          <h2 class="pr-heading">Sprout Isles</h2>
+          <a class="pr-button" href="../../web/isles/index.html">Try Sprout Isles ↗</a>
+        </div>
+        <div class="pr-cluster numbers">
+          <span class="pr-chip" data-tone="mint">56.4% less custom CSS</span>
+          <span>121 → 45 declarations</span>
+          <span>2,843 → 1,239 bytes</span>
+        </div>
+        <p>
+          The same sidebar now holds a pet and passport. On phones it follows the island. The four
+          destinations still use coordinates tied to the painting.
+        </p>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="isles-before-1180.webp"
+              ><img
+                src="isles-before-1180.webp"
+                alt="Full Sprout Isles screenshot before the rebuild"
+                data-photo="isles-before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Playroom v0.2</figcaption>
+            <a href="isles-after-1180.webp"
+              ><img
+                src="isles-after-1180.webp"
+                alt="Full Sprout Isles screenshot after the rebuild"
+                data-photo="isles-after"
+            /></a>
+          </figure>
+        </div>
+      </article>
+      <article class="pr-card pr-stack" id="quilt">
+        <div class="pr-cluster justify-between">
+          <h2 class="pr-heading">Patchwork Studio</h2>
+          <a class="pr-button" href="../../examples/quilt/index.html">Try Patchwork Studio ↗</a>
+        </div>
+        <div class="pr-cluster numbers">
+          <span class="pr-chip" data-tone="mint">44.7% less custom CSS</span>
+          <span>34 → 19 declarations</span>
+          <span>1,124 → 622 bytes</span>
+        </div>
+        <p>
+          The workspace wraps the fabric basket above the quilt when space runs out. A collection with
+          eight columns holds the patches. Fabric colors, stitches and keyboard focus stay local.
+        </p>
+        <div class="pair">
+          <figure>
+            <figcaption>Before</figcaption>
+            <a href="quilt-before-1180.webp"
+              ><img
+                src="quilt-before-1180.webp"
+                alt="Full Patchwork Studio screenshot before the rebuild"
+                data-photo="quilt-before"
+            /></a>
+          </figure>
+          <figure>
+            <figcaption>Playroom v0.2</figcaption>
+            <a href="quilt-after-1180.webp"
+              ><img
+                src="quilt-after-1180.webp"
+                alt="Full Patchwork Studio screenshot after the rebuild"
+                data-photo="quilt-after"
+            /></a>
+          </figure>
+        </div>
+      </article>
+      <section class="pr-panel pr-stack">
+        <h2 class="pr-heading">What changed in the download?</h2>
+        <p>
+          The three HTML files together shrank from 14,121 to 13,478 bytes gzipped, including markup,
+          utility classes, scripts and page styles. The prebuilt Playroom stylesheet grew from 5,496 to
+          8,217 bytes gzipped. It now includes more Tailwind utilities for the demos, alongside the new
+          foundations.
+        </p>
+        <p>
+          Count each shared stylesheet once, including the two gallery stylesheets, and the total grew
+          from <strong>22,011 to 24,158 bytes gzipped</strong>. Images, fonts and separate scripts are
+          outside this comparison. None of these pages uses the optional pixel font.
+        </p>
+        <p>
+          The main win is less work per site. For a smaller build, import Playroom into your own Tailwind
+          project so it generates utilities from your templates.
+        </p>
+        <details>
+          <summary class="font-bold">How to reproduce the measurement</summary>
+          <p>
+            In a clone with the original pages at <code>a4400fe</code>, run <code>npm ci</code>,
+            <code>npm run build</code> and <code>npm run measure:css</code>. Lightning CSS counts
+            declarations in page styles and literal style attributes, then minifies them. Runtime style
+            updates, such as moving the arcade’s timing needle, are excluded in both versions.
+            Screenshots use Chromium with reduced motion.
+          </p>
+        </details>
+      </section>
+    </main>
+    <script>
+      const buttons = document.querySelectorAll('[data-size]')
+      function show(width) {
+        for (const button of buttons)
+          button.setAttribute('aria-pressed', String(button.dataset.size === width))
+        for (const image of document.querySelectorAll('[data-photo]')) {
+          const path = image.dataset.photo + '-' + width + '.webp'
+          image.src = image.parentElement.href = path
+        }
+      }
+      for (const button of buttons) button.onclick = () => show(button.dataset.size)
+      if (matchMedia('(max-width: 42rem)').matches) show('375')
+    </script>
+  </body>
+</html>

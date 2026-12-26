@@ -11,67 +11,41 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
     <style>
-      /* Hallmark · macrostructure: Illustrated map · tone: kids web 2002 · anchor hue: Playroom garden */
       .isles {
-        --width: 898px;
-        --pr-canvas: #53c5ed;
-        --pr-blue: #006163;
-        --pr-gold: #ffe75c;
-        --pr-cream: #fff9c1;
+        --pr-container-width: 898px;
+        --pr-sidebar-width: 12.25rem;
+        --pr-content-min: 26rem;
+        --pr-primary: #ffe75c;
+        --pr-surface-raised: #fff9c1;
         --pr-brown: #532f13;
-        --pr-button-radius: 22px;
-        --pr-radius: 19px;
+        --pr-border: #5f9136;
         background: radial-gradient(ellipse at 5% 0%, #fff9 0, transparent 45%),
           repeating-radial-gradient(ellipse at 10% 20%, #54d6e9 0 14px, #58ddeb 15px 27px);
       }
       main {
         border: 4px solid #074b67;
-        background: #fdffcd;
-        border-radius: 25px;
         box-shadow: 0 6px #074b67;
-        overflow: hidden;
       }
       header {
         background: radial-gradient(ellipse at top, #c0ff53, #70c138 57%, #27722d 100%);
         border-bottom: 4px solid #325b1b;
-        padding: 14px 22px;
       }
       h1.pr-display {
         font-size: clamp(2.6rem, 7.6vw, 4.8rem);
         -webkit-text-stroke: 5px #285225;
-        transform: rotate(-2deg);
       }
       .wallet {
-        font: 700 19px var(--pr-display);
-        background: #fff6c4;
-        color: #5e3209;
-        border: 3px solid var(--pr-brown);
-        padding: 6px 14px;
-        border-radius: 25px;
         box-shadow: inset 0 -4px #fbcc68;
       }
-      .game-shell {
-        display: grid;
-        grid-template-columns: 196px minmax(0, 1fr);
-        gap: 10px;
-        padding: 12px;
-      }
       .map {
-        position: relative;
-        overflow: hidden;
         border: 3px solid #12688f;
-        border-radius: 16px;
-      }
-      .map > img {
-        width: 100%;
       }
       .map .pr-button {
         position: absolute;
         transform: translate(-50%, -50%);
         font: 700 clamp(0.75rem, 2vw, 1.05rem) var(--pr-display);
-        padding: 4px 10px;
+        padding: 4px 2%;
         white-space: nowrap;
-        min-height: 28px;
       }
       [data-place='0'] {
         top: 39%;
@@ -89,30 +63,10 @@
         top: 80%;
         left: 76%;
       }
-      aside {
-        background: white;
-        border: 2px solid #5f9136;
-        border-radius: 15px;
-        padding: 10px;
-        text-align: center;
-      }
       .block-title {
         color: #20460c;
         background: #d1f283;
         border-radius: 12px;
-      }
-      #pet {
-        width: 114px;
-        margin: auto;
-      }
-      .name {
-        font: 700 20px var(--pr-display);
-        margin: 0 !important;
-      }
-      aside label {
-        display: block;
-        text-align: left;
-        font: bold 12px Verdana;
       }
       .pr-progress {
         margin-top: 5px;
@@ -123,22 +77,7 @@
         --pr-blue: #398d22;
       }
       #notice {
-        margin-top: 12px;
-        border: 2px solid #d59840;
-        background: white;
-        border-radius: 16px;
-        padding: 8px;
-        font-weight: bold;
-      }
-      #notice img {
-        width: 54px;
-      }
-      #news {
-        flex: 1;
-      }
-      #stamps {
-        justify-content: center;
-        gap: 4px;
+        border-color: #d59840;
       }
       #stamps b {
         border: 2px dashed #779966;
@@ -152,102 +91,23 @@
         color: #7d3400;
         background: #ffdd4d;
       }
-      #progress {
-        font-size: 12px;
-      }
-      .foot {
-        background: #164f44;
-        color: white;
-        font: bold 12px Verdana;
-        padding: 6px 14px;
-      }
-      .foot button {
-        padding: 6px;
-        text-decoration: underline;
-      }
-      #things button {
-        margin: 3px;
-      }
-      #things img {
-        width: 65px;
-        border-radius: 50%;
-      }
-      #things .critters {
-        display: flex;
-        gap: 6px;
-        justify-content: center;
-      }
-      #things .critters button {
-        display: grid;
-        justify-items: center;
-        font-weight: bold;
-        background: white;
-        padding: 7px;
-        border-radius: 10px;
-        border: 2px solid #507240;
-      }
-      #feedback {
-        font-weight: bold;
-      }
-      @media (max-width: 680px) {
-        .game-shell {
-          grid-template-columns: 1fr;
-        }
-        .island {
-          grid-row: 1;
-        }
-        aside {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          align-items: center;
-          gap: 8px;
-        }
-        aside .block-title {
-          grid-column: 1/-1;
-        }
-        aside div.grid {
-          grid-column: 1/-1;
-          grid-template-columns: 1fr 1fr;
-        }
-        header {
-          padding: 12px;
-        }
-        .wallet {
-          font-size: 14px;
-        }
-        .game-shell {
-          padding: 6px;
-        }
-        .map .pr-button {
-          padding: 4px 6px;
-        }
-      }
     </style>
   </head>
-  <body data-playroom="garden" class="era isles">
-    <main>
-      <header class="line bar">
-        <h1 class="pr-display">Sprout Isles</h1>
-        <div class="wallet">★ <span id="money"></span> shells</div>
+  <body data-playroom="garden" data-density="compact" data-typography="classic-web" class="era isles">
+    <main class="pr-container bg-pr-surface-raised rounded-3xl overflow-hidden">
+      <header class="pr-cluster justify-between px-5 py-3 max-[680px]:px-3">
+        <h1 class="pr-display -rotate-2">Sprout Isles</h1>
+        <div
+          class="wallet pr-chip text-xl max-[680px]:text-sm rounded-full border-3 border-pr-brown bg-pr-surface-raised text-pr-brown"
+        >
+          ★ <span id="money"></span> shells
+        </div>
       </header>
-      <div class="game-shell">
-        <aside class="stack">
-          <h2 class="block-title">My little sprout</h2>
-          <img id="pet" alt="" data-sticker="0" />
-          <p class="name" id="name"></p>
-          <label>Full tummy <progress class="pr-progress" id="full" max="5"></progress></label>
-          <label>Happiness <progress class="pr-progress" id="happy" max="5"></progress></label>
-          <div class="grid gap-2">
-            <button class="pr-button" id="petting">Give a hug</button
-            ><button class="pr-button" id="adopt" data-tone="paper">Pet parlor</button>
-          </div>
-          <h2 class="block-title">Island passport</h2>
-          <div class="line" id="stamps"></div>
-          <p id="progress"></p>
-        </aside>
-        <div class="island">
-          <div class="map">
+      <div class="pr-sidebar items-stretch p-pr-pad max-[680px]:p-1.5" data-side="start">
+        <div class="pr-stack">
+          <div class="map relative overflow-hidden rounded-pr">
             <img
+              class="w-full"
               src="../art/island.webp"
               alt="An island with a treehouse, cupcake café, waterfall and trading tent"
             />
@@ -256,24 +116,45 @@
             ><button class="pr-button" data-place="2">Shell Falls</button
             ><button class="pr-button" data-place="3">Star Market</button>
           </div>
-          <div id="notice" class="line">
-            <img data-sticker="2" alt="" />
-            <p role="status" id="news">
+          <div id="notice" class="pr-card pr-cluster p-2 font-bold shadow-none">
+            <img class="w-14" data-sticker="2" alt="" />
+            <p role="status" class="flex-1" id="news">
               Welcome, explorer! Pick a place on the island. Visit all four to get a golden passport.
             </p>
           </div>
         </div>
+        <aside
+          class="pr-card pr-stack shadow-none p-pr-gap text-center max-[680px]:grid grid-cols-2 max-[680px]:items-center"
+        >
+          <h2 class="block-title col-span-full">My little sprout</h2>
+          <img id="pet" class="w-28 mx-auto" alt="" data-sticker="0" />
+          <p class="font-pr-display font-bold text-xl" id="name"></p>
+          <label class="text-left text-xs font-bold"
+            >Full tummy <progress class="pr-progress" id="full" max="5"></progress
+          ></label>
+          <label class="text-left text-xs font-bold"
+            >Happiness <progress class="pr-progress" id="happy" max="5"></progress
+          ></label>
+          <div class="pr-collection col-span-full gap-2 max-[680px]:grid-cols-2">
+            <button class="pr-button" id="petting">Give a hug</button
+            ><button class="pr-button" id="adopt" data-tone="paper">Pet parlor</button>
+          </div>
+          <h2 class="block-title col-span-full">Island passport</h2>
+          <div class="pr-cluster justify-center gap-1 col-span-full" id="stamps"></div>
+          <p id="progress" class="col-span-full text-xs"></p>
+        </aside>
       </div>
-      <div class="foot line bar">
-        <span>Sprout Isles Pet Club • Summer 2002</span><button id="help">How to play</button>
+      <div class="pr-cluster justify-between bg-pr-navy text-white text-xs font-bold py-1.5 px-3.5">
+        <span>Sprout Isles Pet Club • Summer 2002</span
+        ><button id="help" class="p-1.5 underline">How to play</button>
       </div>
-      <dialog id="place" class="pr-panel stack" aria-labelledby="title">
-        <div class="line bar">
+      <dialog id="place" class="pr-panel pr-stack" aria-labelledby="title">
+        <div class="pr-cluster justify-between">
           <h2 class="pr-heading" id="title"></h2>
           <form method="dialog"><button class="pr-button" data-tone="paper">Close</button></form>
         </div>
-        <div id="things" class="stack"></div>
-        <p id="feedback" role="status"></p>
+        <div id="things" class="pr-stack"></div>
+        <p id="feedback" class="font-bold" role="status"></p>
       </dialog>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
@@ -401,7 +282,7 @@
         } else if (i === 4) {
           line('Choose your island friend. Your passport and treasures travel with you.')
           const group = document.createElement('div')
-          group.className = 'critters'
+          group.className = 'critters pr-collection grid-cols-3 gap-1.5'
           $('things').append(group)
           pets.forEach((name, n) => {
             const b = action(
@@ -416,8 +297,9 @@
             const img = new Image()
             img.alt = ''
             img.src = stickers[n]
+            img.className = 'w-16 rounded-full'
             b.prepend(img)
-            b.className = ''
+            b.className = 'pr-card grid justify-items-center font-bold p-1.5 rounded-xl'
           })
         } else
           line(

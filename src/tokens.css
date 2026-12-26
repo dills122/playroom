@@ -22,6 +22,39 @@
     --pr-depth: 4px;
     --pr-display: "Playroom Fredoka", ui-rounded, system-ui, sans-serif;
     --pr-body: "Playroom Nunito", ui-rounded, system-ui, sans-serif;
+
+    /* Semantic colors resolve at each palette boundary. */
+    --pr-primary: var(--pr-gold);
+    --pr-on-primary: var(--pr-brown);
+    --pr-secondary: var(--pr-blue);
+    --pr-on-secondary: var(--pr-paper);
+    --pr-accent: var(--pr-mint);
+    --pr-surface: var(--pr-paper);
+    --pr-surface-raised: var(--pr-cream);
+    --pr-surface-inset: var(--pr-paper);
+    --pr-border: var(--pr-edge);
+    --pr-text: var(--pr-ink);
+    --pr-text-muted: var(--pr-muted);
+    --pr-success: #14603f;
+    --pr-warning: #884100;
+    --pr-danger: #ac1935;
+
+    /* Default treatment: comfortable, pill, plastic, playful, raised. */
+    --pr-gap: 1rem;
+    --pr-cluster-gap: .75rem;
+    --pr-pad: 1.25rem;
+    --pr-control-size: 2.75rem;
+    --pr-control-pad: .5em 1.1em;
+    --pr-input-pad: .5rem .75rem;
+    --pr-type-size: 1rem;
+    --pr-button-size: 1.125rem;
+    --pr-button-font: var(--pr-display);
+    --pr-heading-size: clamp(1.75rem, 3.2vw, 2.625rem);
+    --pr-finish: linear-gradient(transparent, transparent);
+    --pr-bevel: inset 0 3px 0 #fffa, inset 0 -2px 0 #fff5;
+    --pr-card-rim: inset 0 0 transparent;
+    --pr-light: 34%;
+    --pr-shade: 45%;
   }
 
   :where([data-playroom="arcade"]) {
@@ -56,5 +89,118 @@
     --pr-mint: #caf5cd;
     --pr-rose: #ffdbcb;
     --pr-focus: #972051;
+  }
+
+  :where([data-playroom="bubblegum"]) {
+    --pr-canvas: #fff1f8;
+    --pr-paper: #fffbfe;
+    --pr-cream: #ffddee;
+    --pr-edge: #db95bf;
+    --pr-ink: #48203f;
+    --pr-muted: #7b405b;
+    --pr-navy: #59235f;
+    --pr-blue: #a51c66;
+    --pr-gold: #ffd569;
+    --pr-brown: #532038;
+    --pr-sky: #dbecff;
+    --pr-mint: #abf0eb;
+    --pr-rose: #ffbdde;
+    --pr-focus: #9e1647;
+  }
+
+  :where([data-playroom="electric"]) {
+    --pr-canvas: #e5f3ff;
+    --pr-paper: #ffffff;
+    --pr-cream: #fff2bf;
+    --pr-edge: #8bb4db;
+    --pr-ink: #112448;
+    --pr-muted: #40577c;
+    --pr-navy: #072c65;
+    --pr-blue: #1248a0;
+    --pr-gold: #ffdf27;
+    --pr-brown: #341f16;
+    --pr-sky: #c5eaff;
+    --pr-mint: #b5f0bc;
+    --pr-rose: #ffd1d9;
+    --pr-focus: #bc0842;
+  }
+
+  :where([data-playroom="cosmic"]) {
+    --pr-canvas: #f2edff;
+    --pr-paper: #fefbff;
+    --pr-cream: #e6ddff;
+    --pr-edge: #b5a4e2;
+    --pr-ink: #30204c;
+    --pr-muted: #644580;
+    --pr-navy: #241445;
+    --pr-blue: #462787;
+    --pr-gold: #77f4e8;
+    --pr-brown: #231446;
+    --pr-sky: #d8e6ff;
+    --pr-mint: #bcf6cd;
+    --pr-rose: #ffc6ed;
+    --pr-focus: #a12353;
+  }
+
+  /* Each axis lives on the scope, so a nested theme also resets all five. */
+  :where([data-playroom][data-density="compact"]) {
+    --pr-gap: .625rem;
+    --pr-cluster-gap: .5rem;
+    --pr-pad: .75rem;
+    --pr-control-size: 2.125rem;
+    --pr-control-pad: .375rem .75rem;
+    --pr-input-pad: .3125rem .5rem;
+    --pr-type-size: .875rem;
+    --pr-button-size: .875rem;
+    --pr-heading-size: clamp(1.3rem, 3vw, 1.7rem);
+  }
+  :where([data-playroom][data-density="spacious"]) {
+    --pr-gap: 1.5rem;
+    --pr-cluster-gap: 1rem;
+    --pr-pad: 1.75rem;
+    --pr-control-size: 3.25rem;
+    --pr-control-pad: .65em 1.35em;
+    --pr-input-pad: .75rem 1rem;
+    --pr-type-size: 1.125rem;
+    --pr-button-size: 1.25rem;
+  }
+  @media (pointer: coarse) {
+    :where([data-playroom][data-density="compact"]) {
+      --pr-control-size: 2.75rem;
+    }
+  }
+  :where([data-playroom][data-shape="square"]) { --pr-radius: 0px; --pr-button-radius: 0px; }
+  :where([data-playroom][data-shape="soft"]) { --pr-radius: 6px; --pr-button-radius: 6px; }
+  :where([data-playroom][data-shape="rounded"]) { --pr-radius: 18px; --pr-button-radius: 14px; }
+
+  :where([data-playroom][data-typography="classic-web"]) {
+    --pr-body: Verdana, Tahoma, Arial, sans-serif;
+    --pr-button-font: var(--pr-body);
+  }
+  :where([data-playroom][data-typography="pixel"]) {
+    --pr-display: "Playroom Pixelify", ui-monospace, monospace;
+  }
+  :where([data-playroom][data-depth="flat"]) { --pr-depth: 0px; }
+  :where([data-playroom][data-depth="chunky"]) { --pr-depth: 7px; }
+
+  :where([data-playroom][data-surface="paper"]) {
+    --pr-light: 0%;
+    --pr-shade: 0%;
+    --pr-bevel: inset 0 0 transparent;
+  }
+  :where([data-playroom][data-surface="glossy"]) {
+    --pr-card-rim: var(--pr-bevel);
+    --pr-finish: linear-gradient(#fff7, #fff1 47%, #0001 48%, transparent 72%);
+    --pr-bevel: inset 0 2px #fffd, inset 0 -3px #0002;
+  }
+  :where([data-playroom][data-surface="beveled"]) {
+    --pr-card-rim: var(--pr-bevel);
+    --pr-bevel: inset 3px 3px #fffc, inset -3px -3px #0003;
+    --pr-finish: linear-gradient(135deg, #fff3, #0001);
+  }
+  :where([data-playroom][data-surface="metallic"]) {
+    --pr-card-rim: var(--pr-bevel);
+    --pr-finish: linear-gradient(108deg, #38557330, #fff6 31%, #31496633 48%, #fff7 70%, #27334929);
+    --pr-bevel: inset 0 2px #fffd, inset 0 -2px #26354c55;
   }
 }

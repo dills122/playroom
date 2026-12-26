@@ -1,23 +1,23 @@
 @layer components {
   :where([data-playroom]) {
     background-color: var(--pr-canvas);
-    color: var(--pr-ink);
-    font: 400 1rem/1.5 var(--pr-body);
+    color: var(--pr-text);
+    font: 400 var(--pr-type-size)/1.5 var(--pr-body);
   }
 
   .pr-banner {
-    color: var(--pr-paper);
+    color: var(--pr-on-secondary);
     background: radial-gradient(ellipse at 68% 80%,
-      color-mix(in srgb, var(--pr-blue), var(--pr-sky) 14%),
-      var(--pr-blue) 44%, var(--pr-navy));
+      color-mix(in srgb, var(--pr-secondary), var(--pr-sky) 14%),
+      var(--pr-secondary) 44%, var(--pr-navy));
     border-bottom: calc(var(--pr-stroke) * 2) solid var(--pr-navy);
-    box-shadow: 0 var(--pr-depth) var(--pr-gold);
+    box-shadow: 0 var(--pr-depth) var(--pr-primary);
   }
 
   .pr-display {
     font: 700 clamp(3rem, 6.4vw, 5.5rem)/1 var(--pr-display);
     letter-spacing: -.025em;
-    color: var(--pr-gold);
+    color: var(--pr-primary);
     -webkit-text-stroke: .034em var(--pr-brown);
     paint-order: stroke fill;
     text-shadow: 0 .05em color-mix(in srgb, var(--pr-brown), #f66c17 40%),
@@ -25,7 +25,7 @@
   }
 
   .pr-heading {
-    font: 700 clamp(1.75rem, 3.2vw, 2.625rem)/1.1 var(--pr-display);
+    font: 700 var(--pr-heading-size)/1.1 var(--pr-display);
     letter-spacing: -.02em;
     color: var(--pr-navy);
   }
@@ -37,18 +37,18 @@
   }
 
   .pr-card, .pr-panel {
-    padding: 1.25rem;
-    color: var(--pr-ink);
-    background: var(--pr-paper);
-    border: var(--pr-stroke) solid var(--pr-edge);
+    padding: var(--pr-pad);
+    color: var(--pr-text);
+    background: var(--pr-finish), var(--pr-surface);
+    border: var(--pr-stroke) solid var(--pr-border);
     border-radius: var(--pr-radius);
-    box-shadow: 0 var(--pr-depth) color-mix(in srgb, var(--pr-edge) 60%, var(--pr-canvas));
+    box-shadow: var(--pr-card-rim, inset 0 0 transparent), 0 var(--pr-depth) color-mix(in srgb, var(--pr-border) 60%, var(--pr-canvas));
   }
 
   .pr-panel {
     border-color: var(--pr-brown);
-    background: linear-gradient(color-mix(in srgb, var(--pr-cream), white 40%), var(--pr-cream));
-    box-shadow: inset 0 3px 0 #fffc, inset 0 -3px 0 #0001,
+    background: var(--pr-finish), linear-gradient(color-mix(in srgb, var(--pr-surface-raised), white var(--pr-light)), var(--pr-surface-raised));
+    box-shadow: var(--pr-bevel),
                 0 var(--pr-depth) var(--pr-brown);
   }
 
@@ -58,45 +58,45 @@
     border-radius: calc(var(--pr-radius) * .45);
     color: var(--pr-navy);
     font: 700 .9375rem/1.15 var(--pr-display);
-    background: var(--pr-gold);
+    background: var(--pr-primary);
   }
   .pr-chip[data-tone="mint"] { background: var(--pr-mint); }
   .pr-chip[data-tone="rose"] { background: var(--pr-rose); }
   .pr-chip[data-tone="sky"]  { background: var(--pr-sky); }
 
   .pr-input {
-    border: var(--pr-stroke) solid var(--pr-muted);
+    border: var(--pr-stroke) solid var(--pr-text-muted);
     border-radius: calc(var(--pr-radius) * .65);
-    background: var(--pr-paper);
-    color: var(--pr-ink);
+    background: var(--pr-surface-inset);
+    color: var(--pr-text);
     box-shadow: inset 0 3px 0 #0001;
-    min-height: 2.75rem;
+    min-height: var(--pr-control-size);
     min-width: 0;
-    padding: .5rem .75rem;
-    font: 700 1rem/1.25 var(--pr-body);
+    padding: var(--pr-input-pad);
+    font: 700 max(1rem, var(--pr-type-size))/1.25 var(--pr-body);
   }
-  .pr-input::placeholder { color: var(--pr-muted); }
+  .pr-input::placeholder { color: var(--pr-text-muted); }
 
   .pr-button {
-    --_face: var(--pr-gold);
+    --_face: var(--pr-primary);
     --_rim: var(--pr-brown);
-    --_shade: color-mix(in srgb, var(--_face), #ff8400 45%);
+    --_shade: color-mix(in srgb, var(--_face), #ff8400 var(--pr-shade));
     --_raise: var(--pr-depth);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: .45em;
-    min-height: 2.75rem;
-    min-width: 2.75rem;
-    padding: .5em 1.1em;
-    background: linear-gradient(color-mix(in srgb, var(--_face), white 34%),
+    min-height: var(--pr-control-size);
+    min-width: var(--pr-control-size);
+    padding: var(--pr-control-pad);
+    background: var(--pr-finish), linear-gradient(color-mix(in srgb, var(--_face), white var(--pr-light)),
                                 var(--_face) 46%, var(--_shade));
-    color: var(--pr-brown);
+    color: var(--pr-on-primary);
     border: var(--pr-stroke) solid var(--_rim);
     border-radius: var(--pr-button-radius);
-    box-shadow: inset 0 3px 0 #fffa, inset 0 -2px 0 #fff5,
+    box-shadow: var(--pr-bevel),
                 0 var(--_raise) var(--_rim);
-    font: 700 1.125rem/1.15 var(--pr-display);
+    font: 700 var(--pr-button-size)/1.15 var(--pr-button-font);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -104,16 +104,16 @@
     transition: translate 100ms, box-shadow 100ms, filter 100ms;
   }
   .pr-button[data-tone="paper"] {
-    --_face: var(--pr-cream);
-    --_shade: color-mix(in srgb, var(--_face), var(--pr-edge) 40%);
+    --_face: var(--pr-surface-raised);
+    --_shade: color-mix(in srgb, var(--_face), var(--pr-border) var(--pr-shade));
     color: var(--pr-navy);
   }
-  .pr-button[data-tone="blue"], .pr-button[aria-pressed="true"] {
-    --_face: var(--pr-blue);
+  .pr-button:is([data-tone="blue"], [data-tone="secondary"], [aria-pressed="true"]) {
+    --_face: var(--pr-secondary);
     --_rim: var(--pr-navy);
-    --_shade: color-mix(in srgb, var(--_face), var(--_rim) 30%);
-    background: linear-gradient(color-mix(in srgb, var(--_face), var(--pr-sky) 15%), var(--_face) 45%, var(--_shade));
-    color: var(--pr-paper);
+    --_shade: color-mix(in srgb, var(--_face), var(--_rim) min(30%, var(--pr-shade)));
+    background: var(--pr-finish), linear-gradient(color-mix(in srgb, var(--_face), var(--pr-sky) min(15%, var(--pr-light))), var(--_face) 45%, var(--_shade));
+    color: var(--pr-on-secondary);
   }
   .pr-button[aria-pressed="true"] {
     --_raise: 0px;
@@ -159,38 +159,38 @@
   .pr-choice {
     display: inline-flex;
     align-items: center;
-    gap: .75rem;
-    min-height: 2.75rem;
-    padding: .5rem .875rem;
-    color: var(--pr-ink);
-    background: var(--pr-paper);
-    border: var(--pr-stroke) solid var(--pr-edge);
+    gap: min(.75rem, var(--pr-cluster-gap));
+    min-height: var(--pr-control-size);
+    padding: var(--pr-input-pad);
+    color: var(--pr-text);
+    background: var(--pr-surface);
+    border: var(--pr-stroke) solid var(--pr-border);
     border-radius: calc(var(--pr-radius) * .7);
     cursor: pointer;
-    font: 700 1rem/1.35 var(--pr-body);
+    font: 700 var(--pr-type-size)/1.35 var(--pr-body);
   }
   .pr-choice > input:is([type="checkbox"], [type="radio"]) {
     flex: none;
     width: 1.25rem;
     height: 1.25rem;
-    accent-color: var(--pr-blue);
+    accent-color: var(--pr-secondary);
     cursor: inherit;
   }
   .pr-choice:has(> input:checked) {
-    background: var(--pr-mint);
-    border-color: var(--pr-blue);
+    background: var(--pr-accent);
+    border-color: var(--pr-secondary);
   }
   .pr-choice:has(> input:disabled) {
     cursor: not-allowed;
     opacity: .66;
   }
   @media (hover: hover) {
-    .pr-choice:hover:not(:has(> input:disabled)) { border-color: var(--pr-blue); }
+    .pr-choice:hover:not(:has(> input:disabled)) { border-color: var(--pr-secondary); }
   }
 
   .pr-range {
     width: 100%;
-    min-height: 2.75rem;
+    min-height: var(--pr-control-size);
     accent-color: var(--pr-blue);
     cursor: pointer;
   }

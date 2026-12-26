@@ -1,0 +1,44 @@
+/* Layout only. Utilities can override the defaults at any breakpoint. */
+@layer components {
+  .pr-container {
+    width: min(100%, var(--pr-container-width, 68rem));
+    margin-inline: auto;
+  }
+
+  .pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace {
+    display: flex;
+    gap: var(--pr-gap);
+  }
+  .pr-stack { flex-direction: column; }
+  .pr-cluster {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--pr-cluster-gap);
+  }
+
+  /* Main content precedes the rail. A leading rail moves below it when space runs out. */
+  .pr-sidebar, .pr-workspace {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .pr-sidebar[data-side="start"] { flex-direction: row-reverse; }
+  .pr-sidebar > :first-child, .pr-workspace > :last-child {
+    flex: 999 1 var(--pr-content-min, 27rem);
+  }
+  .pr-sidebar > :last-child { flex: 1 1 var(--pr-sidebar-width, 12rem); }
+  .pr-workspace > :first-child { flex: 1 1 var(--pr-tool-width, 21rem); }
+
+  /* Auto-fit for variable collections, or set an exact count with grid-cols-*. */
+  .pr-collection {
+    display: grid;
+    gap: var(--pr-gap);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--pr-item-min, 12rem)), 1fr));
+  }
+  :where(.pr-container, .pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection) > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  :is(.pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection):is([hidden], dialog:not([open])) {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./components.css";
+@import "./layouts.css";
 
 /* Inline keeps the variable lookup on the element using the utility. */
 @theme inline {
@@ -18,9 +19,26 @@
   --color-pr-mint: var(--pr-mint);
   --color-pr-rose: var(--pr-rose);
   --color-pr-focus: var(--pr-focus);
+  --color-pr-primary: var(--pr-primary);
+  --color-pr-on-primary: var(--pr-on-primary);
+  --color-pr-secondary: var(--pr-secondary);
+  --color-pr-on-secondary: var(--pr-on-secondary);
+  --color-pr-accent: var(--pr-accent);
+  --color-pr-surface: var(--pr-surface);
+  --color-pr-surface-raised: var(--pr-surface-raised);
+  --color-pr-surface-inset: var(--pr-surface-inset);
+  --color-pr-border: var(--pr-border);
+  --color-pr-text: var(--pr-text);
+  --color-pr-text-muted: var(--pr-text-muted);
+  --color-pr-success: var(--pr-success);
+  --color-pr-warning: var(--pr-warning);
+  --color-pr-danger: var(--pr-danger);
+  --spacing-pr-gap: var(--pr-gap);
+  --spacing-pr-pad: var(--pr-pad);
+  --spacing-pr-control: var(--pr-control-size);
   --font-pr-display: var(--pr-display);
   --font-pr-body: var(--pr-body);
   --radius-pr: var(--pr-radius);
   --radius-pr-button: var(--pr-button-radius);
-  --shadow-pr: 0 var(--pr-depth) var(--pr-edge);
+  --shadow-pr: 0 var(--pr-depth) var(--pr-border);
 }

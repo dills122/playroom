@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "A CSS theme and tactile controls for Tailwind CSS 4.",
   "style": "./src/index.css",
@@ -10,7 +10,8 @@
     "./fonts.css": "./src/fonts.css",
     "./components.css": "./src/components.css",
     "./playroom.css": "./dist/playroom.css",
-    "./theme.js": "./theme.js"
+    "./theme.js": "./theme.js",
+    "./layouts.css": "./src/layouts.css"
   },
   "files": [
     "src",
@@ -23,7 +24,8 @@
   "scripts": {
     "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify",
     "test": "node --test test/*.test.cjs",
-    "test:browser": "node test/browser.mjs"
+    "test:browser": "node test/browser.mjs",
+    "measure:css": "node scripts/measure-css.cjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
@@ -31,6 +33,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",
     "axe-core": "4.14.0",
+    "lightningcss": "1.32.0",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3"
   },
