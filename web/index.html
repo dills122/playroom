@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ClickZip! Kids Web Ring • Playroom</title>
+    <meta
+      name="description"
+      content="Seven original websites from a make-believe childhood web, 2000 to 2006."
+    />
+    <link rel="stylesheet" href="../dist/playroom.css" />
+    <link rel="stylesheet" href="web.css" />
+    <style>
+      /* Hallmark · macrostructure: Kids directory · tone: kids web directory · anchor hue: Playroom shelf */
+      .index {
+        --pr-canvas: #c4dbf7;
+        --pr-blue: #104da2;
+        --pr-navy: #12356d;
+        --pr-gold: #ffdf42;
+        --pr-brown: #422514;
+        --pr-ink: #112448;
+        --pr-radius: 4px;
+        --pr-button-radius: 5px;
+        --width: 862px;
+        background: repeating-linear-gradient(45deg, #bedbf7 0 10px, #c8e1fc 10px 20px);
+      }
+      main {
+        background: #fff;
+        border: 2px solid #214e93;
+        box-shadow: 0 0 0 3px #fff, 5px 8px #5085b8;
+      }
+      .top,
+      footer {
+        font-weight: bold;
+        font-size: 12px;
+        color: white;
+        background: #123a80;
+        padding: 6px 12px;
+      }
+      header {
+        padding: 15px 20px;
+        justify-content: space-between;
+      }
+      .logo {
+        text-align: center;
+      }
+      .logo strong {
+        font: bold 11px Verdana;
+        letter-spacing: 2px;
+        color: #193d7c;
+      }
+      h1 {
+        font: 700 clamp(48px, 7vw, 74px) / 1 var(--pr-display);
+        letter-spacing: -0.07em;
+        transform: skew(-7deg) rotate(-4deg);
+        padding-bottom: 4px;
+        color: #ffda21;
+        paint-order: stroke fill;
+        -webkit-text-stroke: 4px #102956;
+        text-shadow: 0 5px #182f61;
+      }
+      h1 span {
+        display: inline-block;
+        transform: rotate(-6deg);
+      }
+      h1 span:nth-child(2n) {
+        color: #ff5b31;
+        transform: translateY(-3px) rotate(9deg);
+      }
+      h1 span:nth-child(3n) {
+        color: #39c6ff;
+      }
+      h1 span:nth-child(4n) {
+        color: #80ea2e;
+      }
+      h1 span:nth-child(5n) {
+        color: #ff65a3;
+      }
+      #find {
+        background: #eef6fe;
+        border: 1px solid #afc8ea;
+        padding: 9px;
+        width: 45%;
+        font-weight: bold;
+      }
+      #find label {
+        display: block;
+        margin-bottom: 4px;
+        color: #113c76;
+      }
+      #q {
+        width: 60%;
+        border: 2px inset #6b81a7;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      nav.line {
+        gap: 0;
+        background: linear-gradient(#297ed2, #114385);
+        border-top: 2px solid #245792;
+      }
+      .era nav a,
+      nav button {
+        font: bold 14px Verdana, sans-serif;
+        flex: 1;
+        white-space: nowrap;
+        text-align: center;
+        text-decoration: none;
+        color: white;
+        padding: 10px 6px;
+        border-right: 1px solid #88bffa;
+      }
+      nav button {
+        background: linear-gradient(#fff183, #ffaf12);
+        color: #4a2600;
+      }
+      nav a:hover {
+        background: #092e58;
+      }
+      .news {
+        padding: 7px 14px;
+        border-bottom: 1px solid #d1a95b;
+        background: #fff6bc;
+        font-size: 13px;
+      }
+      .news b {
+        color: #ac2807;
+      }
+      .content {
+        grid-template-columns: 1fr 210px;
+        gap: 12px;
+        padding: 12px;
+      }
+      .splash {
+        display: grid;
+        grid-template-columns: 42% 1fr;
+        border-radius: 9px;
+        border: 3px solid #211250;
+        background: radial-gradient(ellipse at right, #7133ac, #19094a 75%);
+        color: white;
+        align-items: center;
+        overflow: hidden;
+        text-align: center;
+        text-decoration: none !important;
+      }
+      .ship {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        aspect-ratio: 1.25;
+      }
+      .splash div {
+        padding: 12px 6px;
+      }
+      .splash h2 {
+        font: 700 clamp(1.8rem, 4.3vw, 3.1rem) / 1 var(--pr-display);
+        transform: rotate(-4deg);
+        color: #ffdd2a;
+        letter-spacing: -0.04em;
+        text-shadow: 0 4px #a53805;
+        margin-block: 9px;
+      }
+      .splash .pr-button {
+        margin-top: 12px;
+        font: 700 19px/1 var(--pr-display);
+        border-radius: 17px;
+      }
+      .block-title {
+        background: linear-gradient(#2a75c9, #16448e);
+        color: white;
+      }
+      .directory,
+      .side {
+        border: 2px solid #255aa4;
+        border-radius: 7px;
+        overflow: hidden;
+      }
+      .side {
+        display: block;
+      }
+      .padding {
+        padding: 11px;
+      }
+      #count {
+        font: bold 12px Verdana;
+      }
+      .sites {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .era .sites .entry {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+        padding: 10px;
+        border-bottom: 1px dotted #7395c6;
+        color: #163eac;
+        font-size: 14px;
+        text-decoration: none;
+      }
+      .entry:hover {
+        background: #fff9cd;
+      }
+      .entry img {
+        width: 52px;
+        flex: none;
+        border: 1px solid #8faed0;
+        border-radius: 4px;
+      }
+      .entry b {
+        text-decoration: underline;
+      }
+      .entry p {
+        font: 13px/1.35 Arial, sans-serif;
+        margin-top: 3px;
+        color: #253349;
+      }
+      .entry small {
+        font: bold 11px Verdana;
+        color: #834518;
+      }
+      .empty {
+        padding: 1rem;
+      }
+      .poll {
+        background: #f0f9ff;
+      }
+      .poll label {
+        display: block;
+        cursor: pointer;
+      }
+      input[type='radio'] {
+        accent-color: #0d4e94;
+      }
+      #answer a,
+      .padding a {
+        font-weight: bold;
+        color: #113d9c;
+        display: block;
+      }
+      .era aside .ad {
+        background: repeating-conic-gradient(from 10deg, #ffe943 0deg 15deg, #ffa838 15deg 30deg);
+        text-align: center;
+        padding: 10px;
+        color: #62204c;
+        font: 700 20px var(--pr-display);
+        border-color: #b94e13;
+        text-decoration: none;
+      }
+      .ad img {
+        width: 100px;
+        border: 3px solid #62204c;
+        border-radius: 50%;
+        margin: 6px auto;
+      }
+      .ad span {
+        display: block;
+        font-size: 25px;
+        transform: rotate(-6deg);
+      }
+      .ad b {
+        background: #fff8d9;
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+      footer a {
+        padding: 6px 0;
+      }
+      @media (max-width: 735px) {
+        .content {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          align-items: start;
+        }
+        aside.stack > * + * {
+          margin: 0;
+        }
+        .poll {
+          grid-row: span 2;
+        }
+        .logo {
+          margin: auto;
+        }
+        #find {
+          width: 100%;
+        }
+        header {
+          padding: 10px;
+        }
+        .splash h2 {
+          font-size: clamp(24px, 6vw, 42px);
+        }
+        nav.line > * {
+          font-size: 12px;
+          padding-inline: 3px;
+          min-width: 30%;
+          border-bottom: 1px solid #7cbfff;
+        }
+        .top {
+          font-size: 11px;
+        }
+      }
+      @media (max-width: 520px) {
+        .content {
+          padding: 6px;
+        }
+        .sites {
+          grid-template-columns: 1fr;
+        }
+        .splash .pr-button {
+          font-size: 14px;
+          padding-inline: 8px;
+        }
+        .splash p {
+          font-size: 12px;
+        }
+        .top {
+          justify-content: center;
+        }
+        .era aside .ad {
+          font-size: 16px;
+        }
+        aside {
+          font-size: 13px;
+        }
+        .ad img {
+          width: 75%;
+        }
+        .ad span {
+          font-size: 20px;
+        }
+        .news {
+          font-size: 12px;
+        }
+        .entry img {
+          width: 48px;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="era index">
+    <main>
+      <div class="top line bar">
+        <b>★ Playroom presents</b><span>Kids’ web ring &nbsp; | &nbsp; 2000 – 2006</span>
+      </div>
+      <header class="line">
+        <div class="logo">
+          <h1 aria-label="ClickZip!">
+            <span aria-hidden="true">C</span><span aria-hidden="true">l</span
+            ><span aria-hidden="true">i</span><span aria-hidden="true">c</span
+            ><span aria-hidden="true">k</span><span aria-hidden="true">Z</span
+            ><span aria-hidden="true">i</span><span aria-hidden="true">p</span
+            ><span aria-hidden="true">!</span>
+          </h1>
+          <strong>THE AFTER-SCHOOL INTERNET</strong>
+        </div>
+        <form id="find">
+          <label for="q">Search the kids’ directory</label>
+          <div class="line">
+            <input
+              type="search"
+              class="pr-input flex-1"
+              placeholder="games, pets, comics…"
+              id="q"
+            /><button class="pr-button">GO!</button>
+          </div>
+        </form>
+      </header>
+      <nav class="line">
+        <a href="rush/index.html">Games</a><a href="zap/index.html">Cartoons</a
+        ><a href="isles/index.html">Pets</a><a href="buddy/index.html">Icons</a
+        ><a href="vault/index.html">Cards</a><button id="random">Surprise me!</button>
+      </nav>
+      <div class="news">
+        <b>HEY, SURFER!</b> &nbsp; Pick a site. Use the tiny web ring at the bottom to jump to the next
+        one.
+      </div>
+      <div class="grid content">
+        <div class="stack">
+          <a class="splash" href="rush/index.html">
+            <img class="ship" src="art/game0.webp" alt="A green saucer pilot dodging asteroids" />
+            <div>
+              <span class="stamp">Editor’s pick</span>
+              <h2>Recess Rush!</h2>
+              <p>Time for one more game?</p>
+              <span class="pr-button">Play free games »</span>
+            </div>
+          </a>
+          <section class="directory">
+            <h2 class="line bar block-title">
+              The cool sites list <span id="count" role="status">7 sites</span>
+            </h2>
+            <div class="sites">
+              <a class="entry" href="kit/index.html" data-words="homepage pixels space blog"
+                ><img data-sticker="8" alt="" />
+                <div>
+                  <b>Kit’s Cosmic Corner</b> <small>2000</small>
+                  <p>A homemade page from outer space. Sign the guestbook!</p>
+                </div></a
+              ><a class="entry" href="zap/index.html" data-words="comics tv cartoons shows"
+                ><img src="art/tv0.webp" alt="" />
+                <div>
+                  <b>ZapTV</b> <small>2001</small>
+                  <p>Three comic shorts and a vote for the Saturday lineup.</p>
+                </div></a
+              ><a class="entry" href="isles/index.html" data-words="pets virtual pet adoption island"
+                ><img data-sticker="0" alt="" />
+                <div>
+                  <b>Sprout Isles</b> <small>2002</small>
+                  <p>Adopt a little friend and earn shells on a tropical island.</p>
+                </div></a
+              ><a class="entry" href="rush/index.html" data-words="arcade games racing puzzle"
+                ><img src="art/game6.webp" alt="" />
+                <div>
+                  <b>Recess Rush</b> <small>2003</small>
+                  <p>Six games, a hot list and your very own high scores.</p>
+                </div></a
+              ><a class="entry" href="fizz/index.html" data-words="soda wallpaper promotion download"
+                ><img data-sticker="3" alt="" />
+                <div>
+                  <b>FizzFrenzy</b> <small>2004</small>
+                  <p>Flip soda caps and unlock desktop wallpaper.</p>
+                </div></a
+              ><a class="entry" href="buddy/index.html" data-words="icons chat graphics avatars maker"
+                ><img data-sticker="6" alt="" />
+                <div>
+                  <b>BuddyBits</b> <small>2005</small>
+                  <p>Make a buddy icon and pick an away message.</p>
+                </div></a
+              ><a class="entry" href="vault/index.html" data-words="cards games battle"
+                ><img src="art/beast2.webp" alt="" />
+                <div>
+                  <b>Volt Vault</b> <small>2006</small>
+                  <p>Collect beast cards, fill a binder and take on the house.</p>
+                </div></a
+              >
+            </div>
+            <div class="empty" hidden id="nothing">No matches. Try “games” or “pets”.</div>
+          </section>
+        </div>
+        <aside class="stack">
+          <section class="side poll">
+            <h2 class="block-title">The quick quiz</h2>
+            <div class="padding stack">
+              <p><b>What kind of web surfer are you?</b></p>
+              <form id="quiz" class="stack">
+                <fieldset class="stack">
+                  <legend>Pick a backpack buddy.</legend>
+                  <label><input type="radio" name="pick" value="0" required /> A joystick</label
+                  ><label><input type="radio" name="pick" value="1" required /> A tiny monster</label
+                  ><label><input type="radio" name="pick" value="2" required /> A glitter pen</label
+                  ><label><input type="radio" name="pick" value="3" required /> A TV remote</label>
+                </fieldset>
+                <button class="pr-button" data-tone="blue">Tell me!</button>
+              </form>
+              <div class="stack" id="answer" hidden aria-live="polite">
+                <p id="kind"></p>
+                <a id="go"></a><button class="plain" id="retry">Try again</button>
+              </div>
+            </div>
+          </section>
+          <a class="side ad" href="isles/index.html">
+            <span>FREE PET!</span><img data-sticker="1" alt="A cheerful orange kitten" /><b
+              >Take me home »</b
+            ></a
+          >
+          <section class="side">
+            <h2 class="block-title">Link of the day</h2>
+            <div class="padding"><a id="today"></a></div>
+          </section>
+        </aside>
+      </div>
+      <footer class="line bar">
+        <span>Seven original Playroom sites • Works offline</span
+        ><a href="../examples/index.html">Activity shelf</a
+        ><a href="../showcase/index.html">Theme workshop</a>
+      </footer>
+    </main>
+
+    <script src="web.js"></script>
+    <script src="art/stickers.js"></script>
+    <script>
+      'use strict'
+      const sites = all('.entry')
+      const q = $('q')
+      function find() {
+        const term = q.value.trim().toLowerCase()
+        const matches = sites.filter((a) => {
+          a.hidden = !(a.innerText + ' ' + a.textContent + ' ' + a.dataset.words)
+            .toLowerCase()
+            .includes(term)
+          return !a.hidden
+        })
+        $('count').textContent = matches.length + (matches.length === 1 ? ' site' : ' sites')
+        $('nothing').hidden = matches.length !== 0
+      }
+      q.oninput = find
+      $('find').onsubmit = (e) => {
+        e.preventDefault()
+        find()
+        document.querySelector('.directory').scrollIntoView()
+      }
+      $('random').onclick = () => {
+        location.href = choose(sites).href
+      }
+      function recommend(a, i) {
+        a.href = sites[i].href
+        a.textContent = sites[i].querySelector('b').textContent + ' »'
+      }
+      recommend($('today'), new Date().getDay())
+      $('quiz').onsubmit = (e) => {
+        e.preventDefault()
+        const i = Number(new FormData($('quiz')).get('pick'))
+        $('kind').textContent = [
+          'Arcade ace! Chase a high score.',
+          'Creature keeper! Find your first pet.',
+          'Pixel artist! Make an icon.',
+          'Cartoon critic! Pick the next rerun.',
+        ][i]
+        recommend($('go'), [3, 2, 5, 1][i])
+        $('answer').hidden = false
+        $('quiz').hidden = true
+        $('go').focus()
+      }
+      $('retry').onclick = () => {
+        $('answer').hidden = true
+        $('quiz').hidden = false
+        $('quiz').reset()
+        $('quiz').querySelector('input').focus()
+      }
+      find()
+    </script>
+  </body>
+</html>

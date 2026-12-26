@@ -49,5 +49,5 @@ test('archive contains all entry points, fonts and notices', () => {
   ]) {
     assert.ok(paths.has(file), file)
   }
-  assert.ok(![...paths].some((path) => /^(examples|test|\.github|node_modules)\//.test(path)))
+  assert.ok(![...paths].some((path) => /^(examples|web|test|\.github|node_modules)\//.test(path)))
 })

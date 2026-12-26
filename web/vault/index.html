@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Volt Vault • 2006</title>
+    <meta
+      name="description"
+      content="Open a pack of elemental beast cards, organize your binder and battle a rival."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../web.css" />
+    <style>
+      /* Hallmark · macrostructure: Trading card club · tone: kids web 2006 · anchor hue: Playroom shelf */
+      .vault {
+        --width: 870px;
+        --pr-canvas: #11151f;
+        --pr-ink: #eef4f5;
+        --pr-gold: #e5ff23;
+        --pr-navy: #161622;
+        --pr-brown: #112103;
+        --pr-blue: #0d4493;
+        --pr-button-radius: 2px;
+        background: repeating-linear-gradient(135deg, #0b0d12 0 4px, #181c25 4px 6px);
+        font-family: Arial, sans-serif;
+      }
+      main {
+        border: 3px solid #536069;
+        background: #222831;
+        box-shadow: 0 0 12px black;
+      }
+      header {
+        background: linear-gradient(115deg, #0b0b0c 20%, #273442 48%, transparent 90%),
+          url(../art/beast2.webp) right 30%/58% auto no-repeat;
+        min-height: 154px;
+        padding: 24px 18px;
+        border-bottom: 4px solid var(--pr-gold);
+      }
+      h1,
+      h2,
+      h3 {
+        font: italic 800 clamp(36px, 7.3vw, 82px) / 1 Impact, 'Arial Black', Arial, sans-serif;
+        letter-spacing: -0.025em;
+        color: white;
+        transform: skew(-3deg);
+        text-shadow: 2px 4px black;
+      }
+      h1 span {
+        color: var(--pr-gold);
+      }
+      header p {
+        font-size: 12px;
+        font-weight: bold;
+        letter-spacing: 3px;
+        margin: 8px 0;
+      }
+      nav.line {
+        gap: 0;
+        background: linear-gradient(#70777e, #282e35 60%, #181c21);
+      }
+      .era nav a {
+        padding: 9px 16px;
+        color: white;
+        text-decoration: none;
+        flex: 1;
+        text-align: center;
+        white-space: nowrap;
+        text-transform: uppercase;
+        font-weight: 900;
+        border-right: 2px solid #12171b;
+      }
+      .era nav a[aria-current],
+      nav a:hover {
+        background: var(--pr-gold);
+        color: #181a1d;
+      }
+      .stats,
+      .copyright {
+        background: #08090e;
+        color: var(--pr-gold);
+        font: 700 13px monospace;
+        padding: 9px 14px;
+      }
+      .vault-body {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 208px;
+        gap: 14px;
+        padding: 14px;
+      }
+      section,
+      aside {
+        border: 1px solid #697383;
+        background: #141921;
+      }
+      section:not([data-page='lobby']),
+      aside,
+      .bulletin {
+        padding: 14px;
+      }
+      .featured {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 22px;
+        background: repeating-linear-gradient(120deg, #134777, #134777 12px, #133e6a 12px, #133e6a 24px);
+        border-bottom: 4px solid #88d3ff;
+        min-height: 300px;
+      }
+      .pitch {
+        width: 46%;
+        position: relative;
+        z-index: 1;
+      }
+      h2 {
+        font-size: clamp(30px, 4vw, 48px);
+        color: var(--pr-gold);
+      }
+      h3 {
+        font-size: 21px;
+        color: #d9f554;
+        letter-spacing: 0;
+      }
+      .bulletin p {
+        margin-block: 8px;
+      }
+      main a:not(.pr-button) {
+        color: #b0f2ff;
+        font-weight: bold;
+      }
+      .fan {
+        width: 54%;
+        height: 220px;
+        position: relative;
+      }
+      .fan img {
+        border: 7px ridge #eeaf3b;
+        width: 65%;
+        aspect-ratio: 0.77;
+        object-fit: cover;
+        position: absolute;
+        top: 0;
+        box-shadow: 0 5px 10px #000b;
+        left: 19%;
+      }
+      .fan img:first-child {
+        left: 0;
+        transform: rotate(-16deg);
+      }
+      .fan img:nth-child(2) {
+        left: 36%;
+        transform: rotate(16deg);
+      }
+      .vault .pr-input {
+        color: #151825;
+        border-color: #9faabb;
+      }
+      .cards {
+        display: grid;
+        gap: 10px;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .beast {
+        background: linear-gradient(125deg, #fbe38b, #aa702c 40%, #efbd54 75%, #ffe9aa);
+        border: 3px solid #2b1b04;
+        color: #191006;
+        display: block;
+        width: 100%;
+        padding: 5px;
+        text-align: center;
+        line-height: 1.15;
+        border-radius: 5px;
+        font-weight: 900;
+      }
+      .beast img {
+        width: 100%;
+        margin: 4px 0;
+        border: 2px solid #3e2911;
+      }
+      .beast small {
+        font-size: 12px;
+      }
+      .locked {
+        background: repeating-linear-gradient(45deg, #283440 0 6px, #1e2933 6px 12px);
+        color: #ddeaff;
+        border: 3px ridge grey;
+        display: grid;
+        place-items: center;
+        min-height: 104px;
+        text-align: center;
+        font-weight: bold;
+      }
+      #battle {
+        justify-content: center;
+        font-weight: bold;
+        font-style: italic;
+        color: var(--pr-gold);
+      }
+      #battle > * {
+        width: min(42%, 162px);
+        font-style: normal;
+      }
+      #result {
+        font-size: 18px;
+        font-weight: bold;
+        color: var(--pr-gold);
+      }
+      aside .pr-button {
+        padding: 6px;
+        font-size: 12px;
+      }
+      @media (max-width: 670px) {
+        .vault-body {
+          grid-template-columns: 1fr;
+          padding: 8px;
+        }
+        .era nav a {
+          padding: 8px 3px;
+          font-size: 12px;
+        }
+        .stats {
+          font-size: 11px;
+          gap: 4px;
+        }
+        header {
+          min-height: 0;
+        }
+        header p {
+          letter-spacing: 1px;
+        }
+        .featured {
+          padding: 12px;
+        }
+        .fan {
+          height: 150px;
+        }
+        .fan img {
+          border-width: 4px;
+        }
+        #featured {
+          max-width: 180px;
+        }
+        .cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .beast {
+          font-size: 12px;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 10px;
+          align-items: center;
+        }
+        aside h3 {
+          grid-column: 1/-1;
+        }
+        aside .line {
+          grid-column: 1/-1;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="era vault">
+    <main>
+      <header>
+        <h1>VOLT<span>VAULT</span></h1>
+        <p>ELEMENTAL BEASTS &nbsp; / &nbsp; SERIES 01</p>
+      </header>
+      <nav class="line">
+        <a href="#lobby">HQ</a><a href="#packs">Get cards</a><a href="#binder">My binder</a
+        ><a href="#arena">Battle</a>
+      </nav>
+      <div class="stats line bar">
+        <span id="collection"></span><span id="wins"></span><span id="packsLeft"></span>
+      </div>
+      <div class="vault-body">
+        <section data-page="lobby">
+          <div class="featured">
+            <div class="pitch stack">
+              <span class="stamp">Issue 01 • May 2006</span>
+              <h2>THE FIRST<br />WAVE</h2>
+              <p>Three clans. Nine beasts. One little problem. Your opponent already has them all.</p>
+              <a class="pr-button" href="#packs">Open packs</a>
+            </div>
+            <div class="fan">
+              <img src="../art/beast0.webp" alt="Fire hawk" /><img
+                src="../art/beast7.webp"
+                alt="Leaf mantis"
+              /><img src="../art/beast5.webp" alt="Sea serpent" />
+            </div>
+          </div>
+          <div class="bulletin">
+            <h3>RIVAL REPORT</h3>
+            <p>
+              <b>From the arena</b> — A flame beats a leaf, a leaf beats a wave, and a wave beats a
+              flame. When elements match, the bigger number wins.
+            </p>
+            <a href="#arena">Challenge the house ›</a>
+          </div>
+        </section>
+        <section data-page="packs" class="stack" hidden>
+          <h2>PACK DEPOT</h2>
+          <p id="packInfo"></p>
+          <div id="pack" class="cards"></div>
+          <div class="line">
+            <button id="openPack" class="pr-button">Open pack</button
+            ><a href="#binder" class="pr-button" data-tone="paper">My binder</a>
+          </div>
+        </section>
+        <section data-page="binder" class="stack" hidden>
+          <h2>MY BINDER</h2>
+          <label
+            >Filter
+            <select class="pr-input" id="type">
+              <option>All</option>
+              <option>Flame</option>
+              <option>Wave</option>
+              <option>Leaf</option>
+            </select></label
+          >
+          <div id="cards" class="cards"></div>
+        </section>
+        <section data-page="arena" class="stack" hidden>
+          <h2>ARENA</h2>
+          <p>
+            Pick a card to face the house. Flame beats Leaf, Leaf beats Wave, Wave beats Flame. Same
+            clan? Higher power wins.
+          </p>
+          <div id="battle" class="line"></div>
+          <label class="line"
+            >Your card
+            <select id="mine" class="pr-input"></select
+          ></label>
+          <div class="line">
+            <button class="pr-button" id="duel">Battle!</button
+            ><button id="again" class="pr-button" data-tone="paper" hidden>Next rival</button
+            ><a href="#packs">Pack depot</a>
+          </div>
+          <p id="result" role="status"></p>
+        </section>
+        <aside class="stack">
+          <h3>BEAST FILE</h3>
+          <div id="featured"></div>
+          <p id="bio"></p>
+          <div class="line bar">
+            <button class="pr-button" id="previous">« Prev</button
+            ><button class="pr-button" id="next">Next »</button>
+          </div>
+        </aside>
+      </div>
+      <div class="copyright">VV // PLAY ONLINE &nbsp; • &nbsp; CARDS SAVED ON THIS COMPUTER</div>
+    </main>
+    <footer class="ring" aria-label="Playroom web ring">
+      <strong>★ CLICKZIP! &nbsp; 2006</strong> <a href="../buddy/index.html">« Prev</a
+      ><a href="../index.html">All sites</a><a href="../kit/index.html">Next »</a>
+    </footer>
+    <script src="../web.js"></script>
+    <script>
+      'use strict'
+      const names = [
+        'Sunclaw',
+        'Boulderhorn',
+        'Pyrofang',
+        'Skymanta',
+        'Pincher',
+        'Tiderush',
+        'Mossback',
+        'Slice',
+        'Jade Crown',
+      ]
+      const files = [
+        'Flies so close to the sun that its feathers glow at night.',
+        'Sleeps inside a volcano. Hates alarm clocks.',
+        'Each stripe is a trail of fire.',
+        'Glides between storm clouds on silver fins.',
+        'Uses a sunken anchor as a training weight.',
+        'Makes whirlpools with a single flick of its tail.',
+        'An entire grove grows on its shell.',
+        'Cuts falling leaves into perfect stars.',
+        'Its antlers bloom every spring.',
+      ]
+      const clans = ['Flame', 'Wave', 'Leaf']
+      const clan = (i) => Math.floor(i / 3)
+      const power = (i) => 50 + 10 * (i % 3)
+      const [game, save] = remember('vault', { owned: [0, 3, 6], wins: 0, rounds: 0, packs: 1 })
+      let spotlight = 2,
+        rival = 0,
+        played = false
+      function card(i) {
+        return (
+          '<div class="beast">' +
+          names[i] +
+          '<img src="../art/beast' +
+          i +
+          '.webp" alt=""><small>' +
+          clans[clan(i)] +
+          ' • ' +
+          power(i) +
+          '</small></div>'
+        )
+      }
+      function profile(i) {
+        spotlight = (i + 9) % 9
+        $('featured').innerHTML = card(spotlight)
+        $('bio').textContent = files[spotlight]
+      }
+      function binder() {
+        const type = $('type').selectedIndex - 1
+        $('cards').innerHTML = names
+          .map((n, i) =>
+            type !== -1 && clan(i) !== type
+              ? ''
+              : game.owned.includes(i)
+              ? card(i)
+              : '<div class="locked">#0' + (i + 1) + '<br>Missing</div>'
+          )
+          .join('')
+      }
+      function stats() {
+        $('collection').textContent = game.owned.length + '/9 beasts'
+        $('wins').textContent = game.wins + ' wins'
+        $('packsLeft').textContent = game.packs + (game.packs === 1 ? ' pack' : ' packs')
+        $('openPack').disabled = !game.packs
+        $('packInfo').textContent =
+          game.owned.length === 9
+            ? 'Binder complete! All nine beasts are yours.'
+            : game.packs
+            ? 'Each pack contains two new cards.'
+            : 'Battle a rival to earn another pack. Win or lose, you get a pack!'
+        binder()
+        save()
+      }
+      $('openPack').onclick = () => {
+        const newCards = []
+        for (let n = 0; n < 2; n++) {
+          const pick = choose(names.map((_, i) => i).filter((i) => !game.owned.includes(i)))
+          newCards.push(pick)
+          game.owned.push(pick)
+        }
+        game.packs--
+        $('pack').innerHTML = newCards.map(card).join('')
+        stats()
+        profile(newCards[0])
+      }
+      function prepare() {
+        played = false
+        rival = choose([0, 1, 2, 3, 4, 5, 6, 7, 8])
+        $('mine').replaceChildren(
+          ...game.owned.map((i) => new Option(names[i] + ' · ' + clans[clan(i)], i))
+        )
+        $('mine').disabled = false
+        $('duel').hidden = false
+        $('again').hidden = true
+        $('result').textContent = ''
+        compare()
+      }
+      function compare() {
+        $('battle').innerHTML = card(+$('mine').value) + ' VS ' + card(rival)
+      }
+      $('mine').onchange = compare
+      $('duel').onclick = () => {
+        if (played) return
+        played = true
+        const i = +$('mine').value
+        const edge = (clan(i) - clan(rival) + 3) % 3
+        const result = edge === 0 ? Math.sign(power(i) - power(rival)) : edge === 1 ? 1 : -1
+        game.rounds++
+        if (result > 0) game.wins++
+        const reward = game.owned.length + game.packs * 2 < 9
+        if (reward) game.packs++
+        $('result').textContent =
+          (result > 0 ? 'You win!' : result === 0 ? 'Draw!' : 'House wins.') +
+          (reward ? ' New pack at the depot!' : '')
+        $('mine').disabled = true
+        $('duel').hidden = true
+        $('again').hidden = false
+        stats()
+      }
+      $('again').onclick = prepare
+      $('previous').onclick = () => profile(spotlight - 1)
+      $('next').onclick = () => profile(spotlight + 1)
+      $('type').onchange = binder
+      stats()
+      profile(2)
+      navigate((page) => {
+        if (page === 'arena') prepare()
+      })
+    </script>
+  </body>
+</html>

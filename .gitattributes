@@ -6,3 +6,4 @@
 dist/playroom.css linguist-generated=true
 
 examples/previews/*.webp linguist-generated=true
+web/art/stickers.js linguist-generated=true

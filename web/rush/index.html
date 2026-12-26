@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Recess Rush • 2003</title>
+    <meta
+      name="description"
+      content="Six free games, a personal high-score board and a favorites folder."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../web.css" />
+    <style>
+      /* Hallmark · macrostructure: Arcade directory · tone: kids web 2003 · anchor hue: Playroom shelf */
+      .rush {
+        --pr-canvas: #082450;
+        --pr-navy: #072c65;
+        --pr-blue: #1248a0;
+        --pr-gold: #ffdf27;
+        --pr-brown: #341f16;
+        --pr-focus: #bc0842;
+        --pr-radius: 5px;
+        --pr-button-radius: 6px;
+        background: repeating-linear-gradient(135deg, #10366a 0 8px, #0e315f 8px 16px);
+        --width: 846px;
+      }
+      main {
+        background: #c7e8ff;
+        border: 4px solid #031c42;
+        box-shadow: 0 0 0 2px #659fdb, 0 12px 30px #0008;
+      }
+      .banner {
+        min-height: 124px;
+        background: repeating-conic-gradient(
+          from 2deg at 20% 65%,
+          #2470c8 0deg 7deg,
+          #155cb2 7deg 14deg
+        );
+        color: white;
+        padding: 8px 18px;
+        border-bottom: 4px solid var(--pr-navy);
+      }
+      .mascot {
+        width: 114px;
+        border: 4px solid white;
+        border-radius: 50%;
+        transform: rotate(-8deg);
+        box-shadow: 0 4px var(--pr-navy);
+      }
+      h1 {
+        font: italic 1000 clamp(36px, 7.6vw, 72px) / 1 var(--pr-display);
+        letter-spacing: -0.05em;
+        transform: rotate(-3deg);
+        -webkit-text-stroke: 6px #071f50;
+        paint-order: stroke fill;
+        text-shadow: 0 5px #041645;
+      }
+      h1 span {
+        color: var(--pr-gold);
+      }
+      .banner p {
+        font-size: 11px;
+        font-weight: 900;
+        letter-spacing: 2px;
+        margin-top: 9px;
+      }
+      .surprise {
+        margin-left: auto;
+        transform: rotate(5deg);
+      }
+      nav.line {
+        gap: 0;
+        background: linear-gradient(#ffec67, #ffad09 52%, #ff8804);
+        border-bottom: 3px solid #9e4106;
+      }
+      .era nav a {
+        flex: 1;
+        text-align: center;
+        white-space: nowrap;
+        padding: 9px 5px;
+        color: #341503;
+        text-decoration: none !important;
+        font-weight: bold;
+        border-right: 2px solid #9e4106;
+        border-left: 1px solid #fff8;
+      }
+      .era nav [aria-current],
+      nav a:hover {
+        background: #fff58c;
+      }
+      .ticker {
+        background: #082856;
+        color: #f5fbff;
+        font-size: 12px;
+        padding: 6px 12px;
+      }
+      .ticker b {
+        color: #ffdc32;
+      }
+      .portal {
+        display: grid;
+        grid-template-columns: 176px minmax(0, 1fr);
+        gap: 10px;
+        padding: 10px;
+      }
+      .box,
+      .game-card {
+        border: 2px solid #16448b;
+        background: #fff;
+        border-radius: 6px;
+        overflow: hidden;
+      }
+      .block-title,
+      .band {
+        background: linear-gradient(#286dd2, #093780);
+        border-bottom: 2px solid #102859;
+        color: white;
+      }
+      .band {
+        font: 700 20px/1 var(--pr-display);
+        padding: 8px;
+        border-radius: 5px;
+      }
+      .links a,
+      .rankings button,
+      .record {
+        display: flex;
+        gap: 6px;
+        width: 100%;
+        text-align: left;
+        align-items: center;
+        border-bottom: 1px solid #b2cce9;
+        color: #113e8a;
+        padding: 8px;
+        font-weight: bold;
+        font-size: 13px;
+      }
+      .links a:hover,
+      .rankings button:hover,
+      .record:hover {
+        background: #fff4a1;
+      }
+      .rankings img {
+        width: 34px;
+        border: 1px solid #142d61;
+      }
+      .rankings button {
+        font-size: 12px;
+        padding: 6px;
+      }
+      .tip {
+        color: #342111;
+        font-size: 12px;
+        background: #fffcc8;
+        padding: 10px;
+      }
+      .tip img {
+        width: 49px;
+        border-radius: 50%;
+        float: right;
+        margin-left: 4px;
+      }
+      .pick {
+        display: grid;
+        grid-template-columns: 46% 1fr;
+        color: white;
+        background: radial-gradient(ellipse at 40%, #6135ac, #160f3c);
+        border: 3px solid #190854;
+        border-radius: 9px;
+        overflow: hidden;
+        align-items: center;
+      }
+      .pick > img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .pick > div {
+        padding: 14px;
+      }
+      .pick h2 {
+        font: 700 clamp(29px, 5vw, 46px) / 0.92 var(--pr-display);
+        color: #ffdf3a;
+        text-shadow: 2px 3px #9b3b07;
+      }
+      .pick .pr-button {
+        font: 700 18px var(--pr-display);
+      }
+      .games {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .game-card {
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 6px;
+      }
+      .game-card:hover {
+        background: #fff598;
+      }
+      .game-card b {
+        color: #103779;
+        text-decoration: underline;
+        line-height: 1.2;
+      }
+      .game-card small {
+        color: #414864;
+        font-size: 12px;
+      }
+      .game-card img {
+        width: 100%;
+        aspect-ratio: 1.75;
+        object-fit: cover;
+        border-radius: 3px;
+      }
+      .bottom {
+        text-align: center;
+        font-size: 11px;
+        font-weight: bold;
+        background: var(--pr-navy);
+        color: white;
+        padding: 8px;
+      }
+      .record {
+        background: white;
+      }
+      .record img {
+        width: 45px;
+      }
+      .record strong {
+        margin-left: auto;
+      }
+      .save {
+        font: 700 13px var(--pr-body);
+        color: #fff079;
+        text-decoration: underline;
+        min-height: 28px;
+      }
+      .playroom {
+        padding: 14px;
+        text-align: center;
+      }
+      #board {
+        background: var(--pr-navy);
+        border: 4px ridge #7195cc;
+        color: white;
+        min-height: 220px;
+        display: grid;
+        place-items: center;
+        padding: 12px;
+      }
+      #board > img {
+        width: 200px;
+        max-height: 200px;
+        border: 3px solid white;
+      }
+      #board .tiles {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 5px;
+        width: min(100%, 340px);
+      }
+      .tiles button {
+        aspect-ratio: 1;
+        border: 2px solid #86b8ef;
+        background: #125baf;
+        border-radius: 7px;
+        color: #fff;
+        font: bold 24px var(--pr-display);
+        overflow: hidden;
+      }
+      .tiles button.lit {
+        background: #ffdf3a;
+        color: #241f37;
+        box-shadow: inset 0 0 0 3px #ff9c20;
+      }
+      .tiles img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .meter {
+        position: relative;
+        height: 52px;
+        width: 100%;
+        background: #a73333;
+        border: 2px solid white;
+      }
+      .meter .zone {
+        position: absolute;
+        background: #82e92c;
+        width: 20%;
+        inset-block: 0;
+      }
+      .meter .needle {
+        position: absolute;
+        top: -5px;
+        bottom: -5px;
+        width: 5px;
+        background: white;
+        outline: 2px solid black;
+      }
+      #score {
+        font-weight: bold;
+        min-height: 22px;
+      }
+      @media (max-width: 690px) {
+        .portal {
+          grid-template-columns: 1fr;
+        }
+        .content {
+          grid-row: 1;
+        }
+        .rail .links,
+        .rankings {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .mascot {
+          width: 74px;
+        }
+        .banner {
+          min-height: auto;
+          padding: 10px;
+        }
+        .banner p {
+          letter-spacing: 0;
+          font-size: 10px;
+        }
+        .surprise {
+          display: none !important;
+        }
+        .game-card img {
+          aspect-ratio: 1.35;
+        }
+      }
+      @media (max-width: 490px) {
+        .games {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .mascot {
+          width: 54px;
+        }
+        h1 {
+          font-size: clamp(30px, 9vw, 44px);
+        }
+        .pick {
+          grid-template-columns: 40% 1fr;
+        }
+        .pick h2 {
+          font-size: 25px;
+        }
+        .pick > div {
+          padding: 10px;
+        }
+        .pick p {
+          font-size: 12px;
+        }
+        nav a {
+          font-size: 12px;
+        }
+        .portal {
+          padding: 6px;
+        }
+        .banner p {
+          font-size: 9px;
+        }
+        .stamp {
+          font-size: 10px !important;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="era rush">
+    <main>
+      <header class="banner line">
+        <img class="mascot" src="../art/game6.webp" alt="" />
+        <div>
+          <h1>Recess<span>Rush!</span></h1>
+          <p>100% FREE GAMES &nbsp; // &nbsp; NO DOWNLOADS</p>
+        </div>
+        <a class="pr-button surprise" href="#random">I’m bored!</a>
+      </header>
+      <nav class="line">
+        <a href="#home">Home</a><a href="#all">All games</a><a href="#favorites">★ My faves</a
+        ><a href="#scores">High scores</a>
+      </nav>
+      <div class="ticker">
+        <b>WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just pulled into the garage!
+      </div>
+      <div class="portal">
+        <aside class="rail stack">
+          <div class="box">
+            <h2 class="block-title">Game finder</h2>
+            <div class="links">
+              <a href="#action">» Action</a><a href="#brain">» Brain teasers</a
+              ><a href="#sports">» Racing</a><a href="#all">» A to Z</a>
+            </div>
+          </div>
+          <div class="box">
+            <h2 class="block-title">The hot list</h2>
+            <div class="rankings"></div>
+          </div>
+          <div class="box tip">
+            <img src="../art/game8.webp" alt="" /><strong>Score tip!</strong>
+            <p>Replay a game to beat your own record. Scores stay on this computer.</p>
+          </div>
+        </aside>
+        <div class="content stack">
+          <section data-page="home" class="stack">
+            <div class="pick">
+              <img src="../art/game0.webp" alt="Alien pilot hurtling through an asteroid belt" />
+              <div class="stack">
+                <span class="stamp">Game of the week!</span>
+                <h2>Saucer<br />Scramble</h2>
+                <p>Eight landings. One slippery little alien. Can you catch it?</p>
+                <button data-game="0" class="pr-button">PLAY NOW ▶</button>
+              </div>
+            </div>
+            <h2 class="band">Fresh from the arcade</h2>
+            <div id="fresh" class="games"></div>
+          </section>
+          <section data-page="catalog" class="stack" hidden>
+            <h2 class="band" id="category"></h2>
+            <div id="collection" class="games"></div>
+            <p id="empty" class="pr-card" hidden>Open a game and hit “Add to faves” to keep it here.</p>
+          </section>
+          <section data-page="scores" hidden>
+            <h2 class="band">My high scores</h2>
+            <div id="records"></div>
+          </section>
+          <section data-page="play" hidden class="box">
+            <h2 class="block-title line bar">
+              <span id="game"></span><button class="save" id="favorite"></button>
+            </h2>
+            <div class="playroom stack">
+              <p id="rules"></p>
+              <div id="board"></div>
+              <p id="score" role="status"></p>
+              <div class="line justify-center">
+                <button class="pr-button" id="start">Start game</button
+                ><a href="#home" class="pr-button" data-tone="paper">Game list</a>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <div class="bottom">
+        RECESS RUSH! &nbsp; • &nbsp; Best played after homework &nbsp; • &nbsp; 2003
+      </div>
+    </main>
+    <footer class="ring" aria-label="Playroom web ring">
+      <strong>★ CLICKZIP! &nbsp; 2003</strong> <a href="../isles/index.html">« Prev</a
+      ><a href="../index.html">All sites</a><a href="../fizz/index.html">Next »</a>
+    </footer>
+    <script src="../web.js"></script>
+    <script>
+      'use strict'
+      const games = [
+        ['Saucer Scramble', 'action', 'Tap the saucer eight times. A quicker catch earns more points.'],
+        ['Rocket Recall', 'brain', 'Watch four lights. Replay the sequence in order.'],
+        ['Cheese Please', 'brain', 'Uncover all six pairs. Every extra turn costs a few points.'],
+        [
+          'Bubble Blackout',
+          'brain',
+          'Turn all the yellow bubbles blue. Each press flips its neighbors too.',
+        ],
+        ['Hot Rod Hop', 'sports', 'Hit SHIFT as the needle crosses green. Three gear changes per race.'],
+        ['Ninja Numbers', 'action', 'Tap the numbers from 1 to 16. Go for your best time!'],
+      ]
+      const [profile, save] = remember('rush', { favorites: [], best: {} })
+      const cats = {
+        all: 'Games A to Z',
+        brain: 'Brain teasers',
+        sports: 'Racing',
+        action: 'Action',
+        favorites: 'My favorites',
+      }
+      let selected = 0,
+        frame,
+        waiting
+      const mainList = games.map((_, i) => i)
+      const image = (i) => '<img src="../art/game' + i + '.webp" alt="">'
+      function card(i) {
+        return (
+          '<button data-game="' +
+          i +
+          '" class="game-card">' +
+          image(i) +
+          '<b>' +
+          games[i][0] +
+          '</b><small>' +
+          cats[games[i][1]] +
+          ' • Play ▶</small></button>'
+        )
+      }
+      $('fresh').innerHTML = [1, 2, 3, 4, 5, 0].map(card).join('')
+      document.querySelector('.rankings').innerHTML = [4, 0, 2, 1, 5, 3]
+        .map((i) => '<button data-game="' + i + '">' + image(i) + games[i][0] + '</button>')
+        .join('')
+      function stop() {
+        cancelAnimationFrame(frame)
+        clearTimeout(waiting)
+      }
+      function display(page) {
+        all('[data-page]').forEach((el) => (el.hidden = el.dataset.page !== page))
+      }
+      function favorite() {
+        const on = profile.favorites.includes(selected)
+        $('favorite').textContent = on ? '★ Remove from faves' : '☆ Add to faves'
+      }
+      function route() {
+        stop()
+        const hash = location.hash.slice(1)
+        if (hash === 'random') {
+          location.replace('#game' + choose(mainList))
+          return
+        }
+        if (/^game[0-5]$/.test(hash)) {
+          selected = Number(hash.slice(-1))
+          display('play')
+          $('game').textContent = games[selected][0]
+          $('rules').textContent = games[selected][2]
+          $('board').innerHTML = image(selected)
+          $('start').textContent = 'Start game'
+          $('start').hidden = false
+          $('score').textContent = 'My best: ' + (profile.best[selected] || 0)
+          favorite()
+        } else if (Object.hasOwn(cats, hash)) {
+          display('catalog')
+          $('category').textContent = cats[hash]
+          const ids =
+            hash === 'all'
+              ? [...mainList].sort((a, b) => games[a][0].localeCompare(games[b][0]))
+              : hash === 'favorites'
+              ? profile.favorites
+              : mainList.filter((i) => games[i][1] === hash)
+          $('collection').innerHTML = ids.map(card).join('')
+          $('empty').hidden = ids.length > 0
+        } else if (hash === 'scores') {
+          display('scores')
+          $('records').innerHTML = mainList
+            .map(
+              (i) =>
+                '<button class="record" data-game="' +
+                i +
+                '">' +
+                image(i) +
+                games[i][0] +
+                '<strong>' +
+                (profile.best[i] ?? '—') +
+                '</strong></button>'
+            )
+            .join('')
+        } else display('home')
+        window.scrollTo(0, 0)
+      }
+      document.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-game]')
+        if (button) location.hash = 'game' + button.dataset.game
+      })
+      $('favorite').onclick = () => {
+        const list = profile.favorites
+        if (list.includes(selected)) list.splice(list.indexOf(selected), 1)
+        else list.push(selected)
+        favorite()
+        save()
+      }
+      window.addEventListener('hashchange', route)
+      route()
+      const statusLine = (message) => ($('score').textContent = message)
+      function finish(points) {
+        stop()
+        points = Math.max(0, Math.round(points))
+        profile.best[selected] = Math.max(profile.best[selected] || 0, points)
+        save()
+        $('board').innerHTML = image(8)
+        statusLine('Score: ' + points + ' • Your best: ' + profile.best[selected])
+        $('start').hidden = false
+        $('start').textContent = 'Play again'
+        $('start').focus({ preventScroll: true })
+      }
+      function tiles(n, action) {
+        const grid = document.createElement('div')
+        grid.className = 'tiles'
+        $('board').replaceChildren(grid)
+        return Array.from({ length: n }, (_, i) => {
+          const button = document.createElement('button')
+          button.setAttribute('aria-label', 'Square ' + (i + 1))
+          button.onclick = () => action(i, button)
+          grid.append(button)
+          return button
+        })
+      }
+      function catchIt() {
+        let target = 0,
+          hits = 0
+        const start = performance.now()
+        const grid = tiles(12, (i) => {
+          if (i !== target) return
+          if (++hits === 8) {
+            finish(1000 - (performance.now() - start) / 80)
+            return
+          }
+          move()
+        })
+        function move() {
+          grid[target].replaceChildren()
+          grid[target].setAttribute('aria-label', 'Empty')
+          target = (target + 1 + Math.floor(Math.random() * 11)) % 12
+          grid[target].innerHTML = image(0)
+          grid[target].setAttribute('aria-label', 'Catch saucer')
+          statusLine(hits + ' of 8 caught')
+        }
+        move()
+      }
+      function recall() {
+        const order = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4))
+        let pos = 0,
+          errors = 0
+        const grid = tiles(4, (i) => {
+          if (i === order[pos]) {
+            pos++
+            if (pos === 4) return finish(400 - errors * 40)
+            statusLine(pos + ' correct. Keep going!')
+          } else {
+            errors++
+            pos = 0
+            show(0)
+          }
+        })
+        grid.forEach((b, i) => {
+          b.textContent = i + 1
+          b.setAttribute('aria-label', 'Pad ' + (i + 1))
+        })
+        function show(n) {
+          grid.forEach((b, i) => {
+            b.disabled = n < 4
+            b.classList.toggle('lit', i === order[n])
+          })
+          if (n === 4) {
+            statusLine('Your turn!')
+            return
+          }
+          statusLine('Flash ' + (n + 1) + ' of 4 • Pad ' + (order[n] + 1))
+          waiting = setTimeout(() => {
+            grid[order[n]].classList.remove('lit')
+            waiting = setTimeout(() => show(n + 1), 210)
+          }, 720)
+        }
+        show(0)
+      }
+      function shuffled(values) {
+        for (let j = values.length - 1; j > 0; j--) {
+          const k = Math.floor(Math.random() * (j + 1))
+          ;[values[j], values[k]] = [values[k], values[j]]
+        }
+        return values
+      }
+      function pairs() {
+        let first = -1,
+          matched = 0,
+          moves = 0,
+          locked = false
+        const deck = shuffled([0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5])
+        const grid = tiles(12, (i, b) => {
+          if (locked || first === i) return
+          b.innerHTML = image(deck[i])
+          b.setAttribute('aria-label', games[deck[i]][0])
+          if (first < 0) {
+            first = i
+            return
+          }
+          moves++
+          if (deck[first] === deck[i]) {
+            grid[first].disabled = b.disabled = true
+            matched++
+            first = -1
+            if (matched === 6) return finish(600 - (moves - 6) * 10)
+          } else {
+            locked = true
+            waiting = setTimeout(() => {
+              for (const n of [first, i]) {
+                grid[n].textContent = '?'
+                grid[n].setAttribute('aria-label', 'Card ' + (n + 1))
+              }
+              locked = false
+              first = -1
+            }, 740)
+          }
+          statusLine(matched + ' pairs • ' + moves + ' turns')
+        })
+        grid.forEach((b, i) => {
+          b.textContent = '?'
+          b.setAttribute('aria-label', 'Card ' + (i + 1))
+        })
+        statusLine('Find six pairs.')
+      }
+      function bubbles() {
+        let moves = 0
+        const grid = tiles(16, (i) => {
+          flip(i)
+          moves++
+          statusLine(moves + ' moves')
+          if (!grid.some((b) => b.classList.contains('lit'))) finish(700 - 10 * moves)
+        })
+        function flip(i) {
+          for (const n of [i, i + 4, i - 4, i % 4 ? i - 1 : -1, i % 4 < 3 ? i + 1 : -1]) {
+            if (!grid[n]) continue
+            const active = grid[n].classList.toggle('lit')
+            grid[n].textContent = active ? '●' : '○'
+            grid[n].setAttribute('aria-pressed', active)
+          }
+        }
+        grid.forEach((b) => {
+          b.textContent = '○'
+          b.setAttribute('aria-pressed', false)
+        })
+        ;[1, 6, 11, 12].forEach(flip)
+        statusLine('Can you solve it in four moves?')
+      }
+      function shift() {
+        let gear = 0,
+          score = 0,
+          position = 0
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+        $('board').innerHTML =
+          '<div class="meter"><div class="zone"></div><div class="needle"></div></div><button class="pr-button" id="shift">SHIFT</button>'
+        const needle = document.querySelector('.needle')
+        const zone = document.querySelector('.zone')
+        const goals = [55, 30, 70]
+        function update(time) {
+          position = 50 + 48 * Math.sin(time / (reduced ? 1100 : 540 - gear * 80))
+          needle.style.left = position + '%'
+          zone.style.left = goals[gear] + '%'
+          $('shift').textContent =
+            position >= goals[gear] && position <= goals[gear] + 20 ? 'SHIFT NOW!' : 'SHIFT'
+          frame = requestAnimationFrame(update)
+        }
+        $('shift').onclick = () => {
+          const hit = position >= goals[gear] && position <= goals[gear] + 20
+          if (hit) score += 200
+          gear++
+          if (gear === 3) return finish(score)
+          statusLine((hit ? 'Good shift! ' : 'Missed! ') + 'Gear ' + (gear + 1) + ' of 3')
+        }
+        statusLine('Gear 1 of 3')
+        $('shift').focus({ preventScroll: true })
+        update(performance.now())
+      }
+      function numbers() {
+        let next = 1
+        const start = performance.now()
+        const order = shuffled(Array.from({ length: 16 }, (_, i) => i + 1))
+        const grid = tiles(16, (i, b) => {
+          if (order[i] !== next) return
+          b.disabled = true
+          b.classList.add('lit')
+          if (++next === 17) return finish(1500 - (performance.now() - start) / 80)
+          statusLine('Find ' + next)
+        })
+        grid.forEach((b, i) => {
+          b.textContent = order[i]
+          b.removeAttribute('aria-label')
+        })
+        statusLine('Find 1')
+      }
+      $('start').onclick = () => {
+        $('start').hidden = true
+        ;[catchIt, recall, pairs, bubbles, shift, numbers][selected]()
+      }
+    </script>
+  </body>
+</html>

@@ -6,8 +6,9 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 ## Take a look
 
-Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. All three starting points work offline.
+Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. All four starting points work offline.
 
+- **[ClickZip!](web/index.html)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](web/README.md).
 - **[The activity shelf](examples/index.html)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
 - **[Theme workshop](showcase/index.html)** lets you change colors, corners and depth, try the controls, then copy component markup or export a palette.
 - **[Story Spinner](example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
@@ -30,7 +31,7 @@ npm run test:browser
 
 Edit the files in [src](src/) and commit the rebuilt `dist/playroom.css` alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
-The activity shelf, its artwork and these tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. New components on main are unreleased.
+The activity shelf, web ring, their artwork and the tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. New components on main are unreleased.
 
 ## Start in plain HTML
 

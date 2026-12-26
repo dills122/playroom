@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>BuddyBits • 2005</title>
+    <meta
+      name="description"
+      content="Make a sparkling chat icon, save a buddy pic and copy an away message."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../web.css" />
+    <style>
+      /* Hallmark · macrostructure: Icon studio · tone: kids web 2005 · anchor hue: Playroom arcade */
+      .buddy {
+        --width: 705px;
+        --pr-navy: #56246a;
+        --pr-blue: #ad1266;
+        --pr-gold: #fbf193;
+        --pr-cream: #fdd8f4;
+        --pr-muted: #752f72;
+        --pr-edge: #e284c4;
+        --pr-brown: #4e1947;
+        --pr-button-radius: 18px;
+        --pr-ink: #4a204d;
+        background-color: #ffabe4;
+        background-image: linear-gradient(90deg, #fff5 50%, transparent 50%),
+          linear-gradient(#fff5 50%, transparent 50%);
+        background-size: 28px 28px;
+      }
+      main {
+        background: white;
+        padding: 6px;
+        border: 3px solid #6a124e;
+        box-shadow: 5px 6px #9e347a;
+      }
+      header {
+        background: repeating-linear-gradient(170deg, #76eff4 0 20px, #56e6ec 20px 40px);
+        color: #521557;
+        padding: 18px;
+        text-align: center;
+      }
+      h1 {
+        font: 700 clamp(44px, 11vw, 88px) / 0.9 var(--pr-display);
+        color: #fe2294;
+        -webkit-text-stroke: 8px white;
+        paint-order: stroke fill;
+        filter: drop-shadow(2px 4px #610f73);
+        letter-spacing: -0.06em;
+        transform: rotate(-4deg);
+      }
+      h1 span {
+        color: #a546f3;
+      }
+      h1 sup {
+        font-size: 0.5em;
+        color: #ffe747;
+      }
+      header p {
+        margin-top: 14px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        font-size: 12px;
+      }
+      nav.line {
+        justify-content: center;
+        background: #8b105d;
+        gap: 0;
+      }
+      .era nav a {
+        font: bold 14px Tahoma, Verdana, sans-serif;
+        text-align: center;
+        color: white;
+        text-decoration: none;
+        padding: 9px 14px;
+      }
+      .era nav a[aria-current] {
+        color: #541351;
+        background: linear-gradient(#fff8fa, #ff99d7);
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 218px 1fr;
+        gap: 12px;
+        padding: 12px;
+      }
+      aside {
+        text-align: center;
+        background: #fff3fd;
+        border: 2px dashed #da65b7;
+        padding: 10px;
+      }
+      h2 {
+        font: 700 21px/1.1 var(--pr-display);
+        color: #921162;
+        background: #ffdbf6;
+        padding: 5px 10px;
+      }
+      #design {
+        width: 158px;
+        margin-inline: auto;
+      }
+      #signature {
+        font-weight: bold;
+      }
+      .tip {
+        font-size: 12px;
+        background: #e6fdff;
+        border: 1px solid #3eabc1;
+        padding: 10px;
+      }
+      .pals {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 6px;
+      }
+      .pals button,
+      #colors button {
+        border: 2px solid #ce88bf;
+        border-radius: 6px;
+        padding: 3px;
+        min-height: 35px;
+      }
+      .pals button[aria-pressed='true'],
+      #colors button[aria-pressed='true'] {
+        border-color: #55174c;
+        box-shadow: 0 0 0 2px #ed1980;
+      }
+      #colors button {
+        width: 38px;
+      }
+      #colors button[aria-pressed='true']::after {
+        content: '✓';
+        font-weight: bold;
+        background: white;
+        padding: 1px 3px;
+      }
+      #badges button {
+        display: block;
+        max-width: 100%;
+        border: 3px dotted #b92777;
+        animation: blink 1.6s steps(2) infinite;
+      }
+      #badges canvas {
+        width: 245px;
+        max-width: 100%;
+      }
+      @keyframes blink {
+        50% {
+          border-color: #1fa8be;
+        }
+      }
+      .status {
+        background: #fae1f5;
+        padding: 6px 12px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: bold;
+      }
+      @media (max-width: 600px) {
+        .columns {
+          grid-template-columns: 1fr;
+          padding: 8px;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 95px 1fr;
+          gap: 6px;
+          align-items: center;
+        }
+        aside h2,
+        .tip {
+          display: none;
+        }
+        #design {
+          width: 95px;
+          grid-row: 1 / 3;
+        }
+        aside.stack > * {
+          margin: 0;
+        }
+        .era nav a {
+          font-size: 12px;
+          padding: 10px 6px;
+        }
+        .pals {
+          gap: 4px;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="arcade" class="era buddy">
+    <main>
+      <header>
+        <h1>buddy<span>bits</span><sup>★</sup></h1>
+        <p>icons • blinkies • away messages</p>
+      </header>
+      <nav class="line">
+        <a href="#maker">Icon maker</a><a href="#blinkies">Blinkies</a><a href="#away">Away messages</a>
+      </nav>
+      <div class="columns">
+        <aside class="stack">
+          <h2>my buddy pic</h2>
+          <canvas id="design" width="240" height="240" aria-label="Buddy icon preview"></canvas>
+          <p id="signature"></p>
+          <button class="pr-button" id="saveIcon">Save PNG ↓</button>
+          <div class="tip">
+            <b>what’s a buddy pic?</b><br />It’s the little picture next to your screen name. Try
+            matching yours with a friend!
+          </div>
+        </aside>
+        <div class="paper">
+          <section data-page="maker" class="stack">
+            <h2>1. pick a pal</h2>
+            <div class="pals" role="group" aria-label="Characters">
+              <button aria-label="Pogo"><img alt="" data-sticker="0" /></button
+              ><button aria-label="Marmalade"><img alt="" data-sticker="1" /></button
+              ><button aria-label="Binky"><img alt="" data-sticker="2" /></button
+              ><button aria-label="Berry"><img alt="" data-sticker="3" /></button
+              ><button aria-label="Lime"><img alt="" data-sticker="4" /></button
+              ><button aria-label="Tangerine"><img alt="" data-sticker="5" /></button
+              ><button aria-label="Heart"><img alt="" data-sticker="6" /></button
+              ><button aria-label="DJ star"><img alt="" data-sticker="7" /></button
+              ><button aria-label="Alien"><img alt="" data-sticker="8" /></button>
+            </div>
+            <h2>2. choose a frame</h2>
+            <div class="line" id="colors">
+              <button aria-label="Bubblegum" title="Bubblegum"></button
+              ><button aria-label="Aqua" title="Aqua"></button
+              ><button aria-label="Lilac" title="Lilac"></button
+              ><button aria-label="Lemon" title="Lemon"></button
+              ><button aria-label="Lime" title="Lime"></button>
+            </div>
+            <h2>3. add a mood</h2>
+            <div class="line">
+              <select id="mood" class="pr-input" aria-label="Mood">
+                <option>BRB!</option>
+                <option>AFK</option>
+                <option>LOL</option>
+                <option>ROCK ON</option>
+                <option>ZZZ...</option>
+                <option>BFF</option>
+                <option>NO TEXT</option></select
+              ><label class="pr-choice"><input id="glitter" type="checkbox" checked /> Sparkles</label
+              ><button id="random" class="plain">Surprise me!</button>
+            </div>
+          </section>
+          <section data-page="blinkies" hidden class="stack">
+            <h2>blinkie box</h2>
+            <p>Choose a strip for your page. Click it to save a colorful little badge.</p>
+            <div id="badges" class="stack"></div>
+            <p class="tip">The lights blink here. Your downloaded PNG is a still image.</p>
+          </section>
+          <section data-page="away" hidden class="stack">
+            <h2>away messages</h2>
+            <p>Click a mood to load an away message.</p>
+            <div class="line" id="moods">
+              <button class="pr-button">Sleepy</button><button class="pr-button">Busy</button
+              ><button class="pr-button">Goofy</button>
+            </div>
+            <label class="grid gap-2"
+              >Edit your message<textarea
+                rows="4"
+                class="pr-input"
+                id="text"
+                maxlength="180"
+              ></textarea></label
+            ><button id="copy" class="pr-button">Copy message</button>
+            <p role="status" id="copied"></p>
+          </section>
+        </div>
+      </div>
+      <footer class="status">● ONLINE &nbsp; &nbsp; BuddyBits Club 2005 &nbsp; &nbsp; &lt;3</footer>
+    </main>
+    <footer class="ring" aria-label="Playroom web ring">
+      <strong>★ CLICKZIP! &nbsp; 2005</strong> <a href="../fizz/index.html">« Prev</a
+      ><a href="../index.html">All sites</a><a href="../vault/index.html">Next »</a>
+    </footer>
+    <script src="../web.js"></script>
+    <script src="../art/stickers.js"></script>
+    <script>
+      'use strict'
+      const colors = ['#ff65b9', '#37dae3', '#c893ff', '#ffdf36', '#8bdd73']
+      const [pic, save] = remember('buddy', { icon: 7, color: 0, glitter: true, mood: 'BRB!' })
+      const canvas = $('design'),
+        ctx = canvas.getContext('2d')
+      const icons = all('.pals img')
+      $('mood').value = pic.mood
+      $('glitter').checked = pic.glitter
+      function draw() {
+        save()
+        const color = colors[pic.color]
+        ctx.fillStyle = '#4c1049'
+        ctx.fillRect(0, 0, 240, 240)
+        ctx.fillStyle = color
+        ctx.fillRect(5, 5, 230, 230)
+        ctx.fillStyle = 'white'
+        ctx.fillRect(18, 18, 204, 204)
+        const icon = icons[pic.icon]
+        if (!icon.complete) {
+          icon.onload = draw
+          return
+        }
+        ctx.drawImage(icon, 30, 22, 180, 180)
+        if (pic.glitter) {
+          for (const [x, y] of [
+            [16, 30],
+            [216, 52],
+            [24, 159],
+            [205, 178],
+            [130, 17],
+          ]) {
+            ctx.fillStyle = '#4c1049'
+            ctx.font = 'bold 36px sans-serif'
+            ctx.fillText('✦', x - 12, y + 10)
+            ctx.fillStyle = '#fff387'
+            ctx.font = 'bold 25px sans-serif'
+            ctx.fillText('✦', x - 7, y + 6)
+          }
+        }
+        if (pic.mood !== 'NO TEXT') {
+          ctx.textAlign = 'center'
+          ctx.font = '1000 38px Verdana, sans-serif'
+          ctx.lineWidth = 8
+          ctx.strokeStyle = '#49143a'
+          ctx.strokeText(pic.mood, 120, 217)
+          ctx.fillStyle = 'white'
+          ctx.fillText(pic.mood, 120, 217)
+          ctx.textAlign = 'start'
+        }
+        $('signature').textContent = icon.parentElement.getAttribute('aria-label') + ' • ' + pic.mood
+        all('.pals button').forEach((b, i) => b.setAttribute('aria-pressed', i === pic.icon))
+        all('#colors button').forEach((b, i) => b.setAttribute('aria-pressed', i === pic.color))
+      }
+      icons.forEach(
+        (img, i) =>
+          (img.parentElement.onclick = () => {
+            pic.icon = i
+            draw()
+          })
+      )
+      all('#colors button').forEach((b, i) => {
+        b.style.backgroundColor = colors[i]
+        b.onclick = () => {
+          pic.color = i
+          draw()
+        }
+      })
+      $('mood').onchange = () => {
+        pic.mood = $('mood').value
+        draw()
+      }
+      $('glitter').onchange = () => {
+        pic.glitter = $('glitter').checked
+        draw()
+      }
+      $('random').onclick = () => {
+        pic.icon = (pic.icon + 1 + Math.floor(8 * Math.random())) % 9
+        pic.color = (pic.color + 1) % 5
+        draw()
+      }
+      $('saveIcon').onclick = () => downloadCanvas(canvas, 'buddy-icon')
+      ;[
+        '★ FUTURE ASTRONAUT ★',
+        '~* 100% CAT PERSON *~',
+        '<3 MY BEST FRIEND <3',
+        'BRB • THE PHONE RANG',
+      ].forEach((text, i) => {
+        const button = document.createElement('button')
+        button.setAttribute('aria-label', 'Download ' + text)
+        const c = document.createElement('canvas')
+        c.width = 440
+        c.height = 62
+        const context = c.getContext('2d')
+        context.fillStyle = '#2b1637'
+        context.fillRect(0, 0, 440, 62)
+        context.fillStyle = colors[i]
+        context.textAlign = 'center'
+        context.font = '900 26px monospace'
+        context.fillText(text, 220, 40)
+        for (let x = 4; x < 436; x += 16) {
+          context.fillRect(x, 4, 8, 5)
+          context.fillRect(x, 53, 8, 5)
+        }
+        button.append(c)
+        button.onclick = () => downloadCanvas(c, 'blinkie')
+        $('badges').append(button)
+      })
+      all('#moods button').forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            $('text').value = [
+              'zZz... saving my best ideas for tomorrow!',
+              'AFK! My mom needs the phone. Back after dinner.',
+              'I went to look for myself. If I get back before I return, tell me to wait.',
+            ][i]
+            $('copied').textContent = ''
+          })
+      )
+      $('moods').firstElementChild.click()
+      $('copy').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($('text').value)
+          $('copied').textContent = 'Copied!'
+        } catch {
+          $('text').select()
+          $('copied').textContent = 'Message selected. Press Ctrl+C or Cmd+C to copy.'
+        }
+      }
+      draw()
+      navigate()
+    </script>
+  </body>
+</html>

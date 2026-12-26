@@ -1,3 +1,4 @@
+import { kidsWeb } from './web.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { existsSync } from 'node:fs'
@@ -234,5 +235,6 @@ export async function activities(page, open) {
     await run()
     console.log('Checked ' + slug)
   }
+  await kidsWeb(page, open, audit)
   assert.deepEqual(issues, [], JSON.stringify(issues))
 }

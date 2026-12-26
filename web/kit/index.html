@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Kit’s Cosmic Corner • 2000</title>
+    <meta
+      name="description"
+      content="Kit’s homepage, a guestbook, web awards and pixel pets for your own page."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../web.css" />
+    <style>
+      /* Hallmark · macrostructure: Personal homepage · tone: kids web 2000 · anchor hue: Playroom shelf */
+      .kit {
+        --width: 720px;
+        --pr-gold: #fbfc87;
+        --pr-canvas: #070022;
+        --pr-ink: #fff;
+        --pr-focus: #c51f71;
+        --pr-muted: #3d1d66;
+        --pr-paper: #fff;
+        --pr-brown: #301152;
+        font: 16px/1.4 'Comic Sans MS', 'Chalkboard SE', Verdana, sans-serif;
+        background-color: #070022;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='142' height='117'%3E%3Cpath fill='%23bba3ff' d='M28 22l2 5 5 2-5 2-2 6-2-6-5-2 5-2z M100 86l2 3 3 2-3 2-2 4-2-4-3-2 3-2z'/%3E%3Cpath stroke='%23fff' stroke-width='2' d='M66 76h2 M137 54h2 M85 16h1 M30 99h1 M2 5h1 M6 68h1'/%3E%3C/svg%3E");
+      }
+      header,
+      .end {
+        text-align: center;
+      }
+      header {
+        margin-bottom: 18px;
+        color: #acf5ff;
+        font-weight: bold;
+      }
+      .stars {
+        font-size: 22px;
+        color: #fffc6b;
+        letter-spacing: 6px;
+      }
+      h1 {
+        font: italic bold clamp(34px, 7vw, 67px) / 1.1 'Times New Roman', serif;
+        color: #faacf8;
+        text-shadow: 3px 3px #9958dd, 5px 5px #53287d;
+        letter-spacing: -0.03em;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 165px minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+      }
+      aside,
+      .posts {
+        border: 5px ridge #b983ff;
+        padding: 14px;
+        background: #230442;
+      }
+      aside {
+        text-align: center;
+        background: #100340;
+        padding: 8px;
+      }
+      h2 {
+        color: #fffc64;
+        font-weight: bold;
+        font-size: 1.3em;
+        text-align: center;
+      }
+      aside h2 {
+        font-size: 16px;
+      }
+      .kit main a {
+        color: #38ffff;
+        font-weight: bold;
+      }
+      nav a {
+        display: block;
+        background: #420584;
+        border: 3px outset #b684ff;
+        padding: 5px;
+        font-size: 14px;
+      }
+      nav a[aria-current] {
+        background: #790672;
+        border-style: inset;
+        color: white;
+      }
+      .kit main a:hover {
+        color: #ff9bec;
+      }
+      hr {
+        border: 2px inset #cf9bff;
+      }
+      #counter {
+        display: inline-block;
+        background: black;
+        color: #67fe62;
+        border: 3px inset silver;
+        font: 700 20px monospace;
+        letter-spacing: 0.12em;
+        padding: 2px;
+      }
+      .tiny,
+      .end {
+        font: 12px/1.6 Verdana, sans-serif;
+      }
+      .end {
+        margin-top: 20px;
+        color: #a4f5ff;
+      }
+      .badge {
+        width: 100px;
+        line-height: 1.05;
+        color: navy;
+        background: linear-gradient(90deg, cyan, #fff);
+        border: 3px outset white;
+        font: bold 11px Verdana;
+        margin: auto;
+      }
+      .badge b {
+        font-size: 9px;
+      }
+      .secret {
+        font-size: 25px;
+        color: yellow;
+      }
+      .alien {
+        float: right;
+        width: 33%;
+        margin-left: 10px;
+        border: 4px groove #d093fd;
+        border-radius: 50%;
+      }
+      h3,
+      .posts b {
+        font-weight: bold;
+        color: #ffa9e9;
+      }
+      em {
+        background: #de0051;
+        color: white;
+        padding: 1px 4px;
+        font: bold 12px Verdana;
+      }
+      .construction {
+        background: #ffeb4c;
+        color: black;
+        font: bold 13px Verdana;
+        text-align: center;
+        padding: 6px;
+        border-block: 6px solid;
+        border-image: repeating-linear-gradient(-45deg, #fee721 0 7px, black 7px 14px) 6;
+      }
+      .award {
+        width: 80%;
+        text-align: center;
+        margin: auto;
+        background: linear-gradient(135deg, #885817, #fff27d, #c37a1a);
+        color: #31124b;
+        font: bold 25px Georgia;
+        padding: 12px;
+        border: 6px double #fff48b;
+      }
+      #pixels button {
+        background: #4c258a;
+        color: cyan;
+        padding: 12px;
+        border: 3px outset #ceadff;
+      }
+      #pixels button[aria-pressed='true'] {
+        border-color: yellow;
+        border-style: inset;
+      }
+      canvas {
+        image-rendering: pixelated;
+        width: 64px;
+      }
+      #sign label {
+        display: grid;
+        gap: 4px;
+      }
+      #sign select {
+        color: #32143a;
+      }
+      #notes p {
+        padding: 8px 0;
+        border-top: 1px dashed #db9aff;
+      }
+      @media (max-width: 590px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        aside {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: 6px;
+        }
+        aside h2,
+        aside hr,
+        .badge {
+          display: none;
+        }
+        aside .tiny {
+          font-size: 10px;
+        }
+        aside #counter {
+          font-size: 13px;
+        }
+        nav {
+          display: flex;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        aside.stack nav a {
+          margin: 0;
+          font-size: 12px;
+        }
+        aside.stack > * {
+          margin: 0;
+        }
+        .posts {
+          padding: 10px;
+        }
+        .kit {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf" class="era kit">
+    <main>
+      <header>
+        <div class="stars" aria-hidden="true">✦ &nbsp;⋆&nbsp; ✧ &nbsp; ⋆ &nbsp;✦</div>
+        <h1>Kit’s Cosmic Corner</h1>
+        <p>~*~ My very own spot in cyberspace ~*~</p>
+      </header>
+      <div class="layout">
+        <aside class="stack">
+          <h2>☆ Site Menu ☆</h2>
+          <nav class="stack">
+            <a href="#home">My homepage</a><a href="#adopt">Adopt a pixel</a
+            ><a href="#awards">My awards</a><a href="#guestbook">Guestbook</a
+            ><a href="#links">Cool links</a>
+          </nav>
+          <hr />
+          <p class="tiny">YOU ARE VISITOR<br /><span id="counter"></span><br />on this computer</p>
+          <div class="badge">HTML<br /><b>HAND CODED</b></div>
+          <button class="secret" id="secret" aria-label="☆彡 A mysterious shooting star">☆彡</button>
+        </aside>
+        <div class="posts">
+          <section class="stack" data-page="home">
+            <h2>Welcome, earthling!!!</h2>
+            <img class="alien" data-sticker="8" alt="A waving blue alien" />
+            <p>
+              Hi, I’m Kit! I built this page on the computer in the den. My big brother says it needs
+              less purple. I think it needs more stars.
+            </p>
+            <p>
+              <strong>Stuff I like</strong> &nbsp; Space, drawing tiny animals, cheese toast and staying
+              up to see meteor showers.
+            </p>
+            <hr />
+            <h3>★ Updates ★</h3>
+            <p>
+              <b>11/18/00</b> <em>NEW!</em> I figured out how to draw wings! There’s a new critter at the
+              <a href="#adopt">pixel adoption center</a>.
+            </p>
+            <p>
+              <b>10/31/00</b> The moon webring sent me my first <a href="#awards">award</a>! Also, try
+              clicking the shooting star in the menu. shhh.
+            </p>
+            <div class="construction">⚠ More stuff under construction ⚠</div>
+            <p>Before you go, <a href="#guestbook">sign my guestbook</a>!</p>
+          </section>
+          <section class="stack" data-page="adopt" hidden>
+            <h2>Pixel adoption center</h2>
+            <p>Click a critter for its adoption papers. Save the picture for your desktop!</p>
+            <div class="line" id="pixels"></div>
+            <p id="papers" role="status"></p>
+            <button class="pr-button" id="download">Save critter</button>
+          </section>
+          <section class="stack" data-page="awards" hidden>
+            <h2>My award shelf</h2>
+            <div class="award">☾<br />Moon Club<br /><small>Stellar Site of 2000</small></div>
+            <div id="secretAward" class="award" hidden>
+              ✦<br />Star Finder<br /><small>You found the secret page!</small>
+            </div>
+            <p id="hint">There’s room for one more. Look for a shooting star.</p>
+          </section>
+          <section data-page="guestbook" hidden class="stack">
+            <h2>Sign my guestbook</h2>
+            <p>Local guestbook. Your entry only appears in this browser.</p>
+            <form id="sign" class="stack">
+              <label
+                >Nickname
+                <select class="pr-input" id="handle">
+                  <option>MoonKid</option>
+                  <option>JellyBean</option>
+                  <option>AstroCat</option>
+                </select></label
+              >
+              <label
+                >Leave a note<select class="pr-input" id="message">
+                  <option>Love the tiny critters!</option>
+                  <option>More purple, please.</option>
+                  <option>I found the hidden star!</option>
+                  <option>Greetings from the moon!</option>
+                </select></label
+              >
+              <button class="pr-button">Sign it!</button>
+            </form>
+            <div id="notes" aria-live="polite"></div>
+          </section>
+          <section class="stack" data-page="links" hidden>
+            <h2>My bookmarks</h2>
+            <p><a href="../rush/index.html">Recess Rush</a> • Don’t play past your bedtime.</p>
+            <p><a href="../buddy/index.html">BuddyBits</a> • I made a star icon for my away message.</p>
+            <p><a href="../isles/index.html">Sprout Isles</a> • Visit the waterfall first!</p>
+            <p><a href="../index.html">All my web ring pals</a></p>
+          </section>
+        </div>
+      </div>
+      <p class="end">
+        Made with a mouse and a LOT of grape soda.<br />Best viewed at 800 × 600 • Last updated November
+        18, 2000
+      </p>
+    </main>
+    <footer class="ring" aria-label="Playroom web ring">
+      <strong>★ CLICKZIP! &nbsp; 2000</strong> <a href="../vault/index.html">« Prev</a
+      ><a href="../index.html">All sites</a><a href="../zap/index.html">Next »</a>
+    </footer>
+    <script src="../web.js"></script>
+    <script src="../art/stickers.js"></script>
+    <script>
+      'use strict'
+      const [kit, save] = remember('kit', { visits: 0, star: false, notes: [] })
+      $('counter').textContent = String(++kit.visits).padStart(6, '0')
+      save()
+      function reveal() {
+        $('secretAward').hidden = !kit.star
+        $('hint').hidden = kit.star
+      }
+      $('secret').onclick = () => {
+        kit.star = true
+        save()
+        reveal()
+        location.hash = 'awards'
+      }
+      function notes() {
+        $('notes').replaceChildren()
+        for (const note of kit.notes) {
+          const p = document.createElement('p')
+          p.textContent = note
+          $('notes').append(p)
+        }
+      }
+      $('sign').onsubmit = (e) => {
+        e.preventDefault()
+        kit.notes.unshift($('handle').value + ' says: ' + $('message').value)
+        kit.notes = kit.notes.slice(0, 10)
+        save()
+        notes()
+      }
+      const patterns = [
+        [
+          'Nova',
+          'Eats stardust. Hates Tuesdays.',
+          '#abfcff',
+          [
+            '01000010',
+            '01111110',
+            '11111111',
+            '10111101',
+            '11100111',
+            '01111110',
+            '01000010',
+            '11000011',
+          ],
+        ],
+        [
+          'Puff',
+          'A marshmallow with wings. Loves clouds.',
+          '#ffacf7',
+          [
+            '00000000',
+            '01000010',
+            '11111111',
+            '11111111',
+            '01011010',
+            '01111110',
+            '00111100',
+            '00000000',
+          ],
+        ],
+        [
+          'Orbit',
+          'Sleeps upside down in a sock drawer.',
+          '#ffea4d',
+          [
+            '00011000',
+            '00111100',
+            '01111110',
+            '11011011',
+            '11111111',
+            '01111110',
+            '00100100',
+            '01100110',
+          ],
+        ],
+      ]
+      let picked
+      patterns.forEach(([name, story, color, rows], i) => {
+        const button = document.createElement('button')
+        const c = document.createElement('canvas')
+        c.width = c.height = 80
+        const ctx = c.getContext('2d')
+        ctx.fillStyle = color
+        rows.forEach((row, y) =>
+          [...row].forEach((s, x) => {
+            if (s === '1') ctx.fillRect(8 + x * 8, 8 + y * 8, 8, 8)
+          })
+        )
+        button.append(c, name)
+        $('pixels').append(button)
+        button.onclick = () => {
+          picked = c
+          $('papers').textContent = name + ' • ' + story
+          all('#pixels button').forEach((b) => b.setAttribute('aria-pressed', b === button))
+        }
+      })
+      $('pixels').firstElementChild.click()
+      $('download').onclick = () => downloadCanvas(picked, 'pixel-pet')
+      notes()
+      reveal()
+      navigate()
+    </script>
+  </body>
+</html>
