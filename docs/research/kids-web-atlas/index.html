@@ -234,7 +234,7 @@ aside{position:sticky;top:14px;min-width:0}
 .tools h2{font-size:1.46rem}
 .filters{display:grid;gap:.72rem;margin-top:14px}
 .filters label{display:grid;gap:3px;min-width:0;color:var(--shade);font-weight:bold;font-size:.91rem}
-.filters input,.filters select{padding:6px 8px;height:41px;border:2px solid var(--muted);background:var(--sheet);color:var(--ink);border-radius:9px;box-shadow:inset 0 3px var(--shadow);width:100%;font-weight:400;font-size:1rem}
+.filters input,.filters select{padding-block:6px;padding-inline-start:8px;height:41px;border:2px solid var(--muted);background-color:var(--sheet);color:var(--ink);border-radius:9px;box-shadow:inset 0 3px var(--shadow);width:100%;font-weight:400;font-size:1rem}
 .countbar,.bar,.buttons,.foot,.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 .plain{background:none;border:0;padding:5px 0;text-decoration:underline;color:var(--blue);text-underline-offset:3px;font-weight:700}
 .plain:hover{color:var(--ruby)}
@@ -249,7 +249,7 @@ details{margin-top:16px}summary{color:var(--blue);font-weight:700}details p{marg
 main{min-width:0}
 .countbar{padding-bottom:13px}
 .countbar h2{font-size:clamp(1.7rem,2.35vw,2.1rem);color:var(--navy)}
-.countbar select{border:none;border-bottom:2px solid var(--tan);background:none;color:var(--navy);font-weight:bold;padding:6px 2px}
+.countbar select{border:2px solid var(--muted);background-color:var(--sheet);color:var(--navy);font-weight:bold;padding-block:6px;padding-inline-start:8px;border-radius:9px}
 #tally{font-size:.98rem;font-family:var(--body);font-weight:bold;color:var(--muted);white-space:nowrap}
 #challenge{padding:12px 15px;background:var(--mint);border-left:5px solid var(--pine);margin-bottom:15px;border-radius:3px 12px 12px 3px}#help{margin:0 0 18px;color:var(--muted);font-size:.97rem}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px}
@@ -280,11 +280,12 @@ footer{padding:20px 0;background:var(--vanilla);border-top:2px solid var(--line)
 @media (max-width:1210px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:940px){.board{grid-template-columns:minmax(0,1fr)}aside{position:static}.filters{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:6px}.filters label:nth-child(2){grid-column:span 2}.modes{display:flex;flex-wrap:wrap;gap:10px}.modes button{flex:1}#download{width:auto}.tools h2{font-size:1.3rem}details{margin-top:11px}header svg{width:25%}}
 @media (max-height:760px){aside{position:static}} aside:has(details[open]){position:static}
-@media (max-width:680px){.grid{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.filters label:nth-child(2){grid-column:1/-1;grid-row:1}.tools{padding:12px}.filters select,.filters input{padding-inline:4px}.board{padding-top:22px;gap:17px}header .wrap{display:block;position:relative;padding:20px 0}header p:first-child{font-size:.78rem;letter-spacing:.05em}header svg{width:90px;position:absolute;right:0;top:20px}h1{font-size:clamp(2.2rem,7.9vw,3rem);max-width:calc(100% - 91px)}header p:last-child{margin-top:12px}#download{margin-top:7px}.modes button{font-size:.95rem;padding-inline:9px;min-height:42px}.diagram{min-height:110px}.countbar h2{font-size:1.55rem}.countbar label{font-size:.93rem}}
+@media (max-width:680px){.grid{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}.filters label:nth-child(2){grid-column:1/-1;grid-row:1}.tools{padding:12px}.filters select,.filters input{padding-inline-start:4px}.board{padding-top:22px;gap:17px}header .wrap{display:block;position:relative;padding:20px 0}header p:first-child{font-size:.78rem;letter-spacing:.05em}header svg{width:90px;position:absolute;right:0;top:20px}h1{font-size:clamp(2.2rem,7.9vw,3rem);max-width:calc(100% - 91px)}header p:last-child{margin-top:12px}#download{margin-top:7px}.modes button{font-size:.95rem;padding-inline:9px;min-height:42px}.diagram{min-height:110px}.countbar h2{font-size:1.55rem}.countbar label{font-size:.93rem}}
 @media(max-width:460px){.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.modes button:first-child{grid-column:1/-1}.filters{gap:7px}.filters label{font-size:.84rem}header p:first-child{font-size:.73rem}header svg{width:102px;top:27px}.countbar{gap:4px}#help{font-size:.91rem}.star{height:43px}.filters input,.filters select{height:40px}.countbar label{width:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{header svg,aside,.star,#help,.countbar label,footer a{display:none}header{background:none;color:var(--ink);border-bottom:2px solid currentColor;box-shadow:none}header p:first-child,h1{color:var(--ink);text-shadow:none;-webkit-text-stroke:0}h1{font-size:2rem}.board{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}article{break-inside:avoid}.diagram{display:none}}
-</style></head>
+select.pr-input{--pr-navy:var(--navy);--pr-on-primary:var(--shade);--pr-primary:var(--gold);--pr-on-secondary:var(--white);--pr-secondary:var(--blue);--pr-surface-inset:var(--sheet);--pr-text:var(--ink);--pr-radius:14px;--pr-stroke:2px;--pr-depth:4px;--pr-control-size:40px}
+</style><style id="playroom-select">@layer components{select.pr-input{cursor:pointer}select.pr-input option{color:var(--pr-text);background-color:var(--pr-surface-inset);font:inherit}select.pr-input option:disabled{color:var(--pr-text-muted, GrayText)}@media(forced-colors:none){select.pr-input:not([multiple],[size]:not([size="1"],[size="0"])){appearance:none;padding-inline-end:2.5em;text-overflow:ellipsis;white-space:nowrap;background-image:linear-gradient(45deg,transparent 49%,currentColor 50% 75%,transparent 76%),linear-gradient(-45deg,transparent 49%,currentColor 50% 75%,transparent 76%);background-position:right 1.22em center,right .78em center;background-size:.46em .62em;background-repeat:no-repeat;&:dir(rtl){background-position:left .78em center,left 1.22em center}&:hover:enabled{border-color:var(--pr-secondary)}@supports (appearance: base-select) and selector(::picker(select)){&,&::picker(select){appearance:base-select}&::picker-icon{display:none}&:open{border-color:var(--pr-secondary)}&::picker(select){color:var(--pr-text);background:var(--pr-surface-inset);border:var(--pr-stroke) solid var(--pr-navy);border-radius:calc(var(--pr-radius) * .65);box-shadow:0 var(--pr-depth) var(--pr-navy);padding:.25rem;margin-block:.35rem;max-height:min(20rem,45dvh);max-width:96vw;overflow:auto;overscroll-behavior:contain}& option{min-height:var(--pr-control-size);padding:.4em .65em;border-radius:calc(var(--pr-radius) * .45);white-space:normal;overflow-wrap:anywhere}& option:checked{background:var(--pr-primary);color:var(--pr-on-primary)}& option:enabled:is(:hover,:focus){color:var(--pr-on-secondary);background:var(--pr-secondary);outline-offset:-3px}& option:disabled{cursor:not-allowed}}}}}</style></head>
 <body id="top">
 <a href="#results" class="jump">Skip to sites</a>
 <header><div class="wrap">
@@ -313,10 +314,10 @@ footer{padding:20px 0;background:var(--vanilla);border-top:2px solid var(--line)
 <aside aria-label="Guide controls"><div class="tools">
 <div class="bar"><h2>Find a site</h2><button class="plain" id="clear">Reset</button></div>
 <div class="filters">
-<label>Playroom study<select id="tour"><option value="">All studies</option><option value="portal">Game portal</option><option value="worlds">Pet world</option><option value="classroom">Classroom</option><option value="picker">Art studio</option></select></label><label>Search<input id="search" type="search" placeholder="Pets, games…"></label>
-<label>Year<select id="year"><option value="">All years</option></select></label>
-<label>Subject<select id="topic"><option value="">All topics</option></select></label>
-<label>Design pattern<select id="pattern"><option value="">All patterns</option></select></label>
+<label>Playroom study<select class="pr-input" id="tour"><option value="">All studies</option><option value="portal">Game portal</option><option value="worlds">Pet world</option><option value="classroom">Classroom</option><option value="picker">Art studio</option></select></label><label>Search<input id="search" type="search" placeholder="Pets, games…"></label>
+<label>Year<select class="pr-input" id="year"><option value="">All years</option></select></label>
+<label>Subject<select class="pr-input" id="topic"><option value="">All topics</option></select></label>
+<label>Design pattern<select class="pr-input" id="pattern"><option value="">All patterns</option></select></label>
 </div>
 <div class="modes" role="group" aria-label="Selection">
 <button data-mode="all" aria-pressed="true">All 50 sites</button>
@@ -334,7 +335,7 @@ footer{padding:20px 0;background:var(--vanilla);border-top:2px solid var(--line)
 </details></aside>
 <main id="results" tabindex="-1"><div class="countbar">
 <h2><span id="heading">Field notes</span> <span id="tally" role="status" aria-live="polite"></span></h2>
-<label>Sort <select id="sort"><option value="pick">Editor’s picks</option><option value="early">Oldest first</option><option value="late">Newest first</option><option value="name">Site name</option></select></label>
+<label>Sort <select class="pr-input" id="sort"><option value="pick">Editor’s picks</option><option value="early">Oldest first</option><option value="late">Newest first</option><option value="name">Site name</option></select></label>
 </div>
 <p id="help">The sketches illustrate design patterns. <strong>Screenshot</strong> opens the historic image in a new tab. Star your favorites to make a shortlist.</p>
 <p hidden id="challenge"></p><div class="grid" id="grid"></div><noscript>Enable JavaScript to browse the local catalog.</noscript></main>

@@ -83,7 +83,7 @@
     "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs && node scripts/build-home.cjs",
     "test": "node --test test/*.test.cjs",
     "test:package": "node test/package.mjs",
-    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs",
+    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs",
     "test:pages": "node test/pages.mjs",
     "measure:css": "node scripts/measure-css.cjs",
     "measure": "node scripts/measure-css.cjs",

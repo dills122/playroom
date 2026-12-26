@@ -20,6 +20,8 @@ const demos = require('../gallery/catalog.js')
       await page.evaluate(async () => {
         await document.fonts.ready
         await Promise.all([...document.images].map((img) => img.decode()))
+        // Wait for placement and the viewport fit to settle after font and image loads.
+        for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
       })
       const image = await page.screenshot()
       execFileSync(

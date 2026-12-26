@@ -95,6 +95,7 @@
       <a href="../blink/index.html">« Prev</a
       ><a href="../../gallery/index.html#rail?collection=Time+capsule">Time capsule · 1999</a
       ><a href="../stick/index.html">Next »</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script>
@@ -148,6 +149,7 @@
         pads.forEach((b) => (b.disabled = false))
         tell('New ticket • Begin at Mill.')
       }
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

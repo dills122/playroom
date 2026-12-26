@@ -19,6 +19,8 @@ These original sites imagine what a child might have bookmarked between 1999 and
 | 2006 | [Number Vortex](orbit/index.html) | Spiral · `spiral` | Collect number pairs to power the spaceship. |
 | 2004 | [Sidewalk Lab](skate/index.html) | Zigzag · `constellation` | Chain three tricks and test your line at the skatepark. |
 
+**Fit screen** is on by default. Switch it off in the footer for a full-size scrollable page. On very short screens Playroom allows scrolling automatically. You can still turn fitting on explicitly. [Read about the sizing options](../README.md#fit-a-single-activity).
+
 ## What to change first
 
 - Start with Bloop Lagoon. Try a longer creature name, then change the radius or shift the button with a per-link offset. The phone view uses independent positions.

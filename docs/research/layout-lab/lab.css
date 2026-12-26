@@ -638,11 +638,11 @@ aside .field {
   .mast {
     gap: 0.7rem;
   }
-  nav {
+  header nav {
     font-size: 0.88rem;
     gap: 0.55rem;
   }
-  nav a:first-child {
+  header nav a:first-child {
     font-size: 1.15rem;
   }
   #easel {
@@ -752,7 +752,7 @@ aside .field {
 }
 #twins {
   display: grid;
-  grid-template-columns: 1fr 2fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   align-items: start;
   gap: 1rem;
 }
@@ -766,7 +766,7 @@ aside .field {
 }
 @media (max-width: 680px) {
   #twins {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   #publish .pr-input {
     margin: 0;

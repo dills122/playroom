@@ -16,7 +16,7 @@
 }
 #axes select {
   font-size: .95rem;
-  padding-inline: .45rem;
+  padding-inline-start: .55rem;
 }
 #axes label:last-child {
   grid-column: 1/-1;

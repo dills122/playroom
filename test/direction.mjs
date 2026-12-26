@@ -168,6 +168,24 @@ try {
   await q.waitForSelector('#artboard[data-arranged]', { timeout: 3500 })
   await q.setViewportSize({ width: 375, height: 820 })
   await q.waitForSelector('#artboard[data-compact][data-arranged]', { timeout: 3500 })
+  await click('#fitScreen')
+  await p.waitForSelector('#twins [data-pr-fit]')
+  const fitted = await p.inputValue('#source')
+  assert.ok(fitted.includes('PlayroomScreen.fitScreen'))
+  await q.goto('about:blank')
+  await q.setViewportSize({ width: 1024, height: 560 })
+  await q.setContent(fitted)
+  await q.waitForSelector('body[data-pr-fit="on"] #artboard[data-arranged]')
+  assert.ok(
+    await q.evaluate(
+      () =>
+        document.documentElement.scrollHeight <= innerHeight + 1 &&
+        document.querySelector('#artboard').getBoundingClientRect().bottom <=
+          document.querySelector('footer').getBoundingClientRect().top
+    )
+  )
+  await q.click('[data-fit-toggle]')
+  assert.equal(await q.getAttribute('body', 'data-pr-fit'), null)
   await q.close()
   console.log('Lab exports, interactive stages and 21 TV caption states passed')
   for (const demo of require('../gallery/catalog.js').filter(

@@ -20,6 +20,7 @@ main {
 footer {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 0.6rem 1.4rem;
   flex-wrap: wrap;
   width: fit-content;
@@ -128,4 +129,21 @@ button:disabled {
 }
 #board[data-compact] .pr-anchor img {
   max-width: 100%;
+}
+
+/* Keep this row full-size even when the artwork shrinks. */
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+}
+@media (max-width: 32rem) {
+  footer {
+    font-size: 0.9375rem;
+    gap: 0.1rem 0.8rem;
+    padding: 0.2rem 0.4rem;
+  }
+  footer [data-fit-toggle] {
+    min-height: 1.75rem;
+  }
 }

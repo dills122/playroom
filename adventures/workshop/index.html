@@ -273,7 +273,10 @@
         <button class="pr-button" id="print">Print certificate</button>
       </section>
     </main>
-    <footer><a href="../../gallery/index.html#workshop">‹ Playroom gallery</a></footer>
+    <footer>
+      <a href="../../gallery/index.html#workshop">‹ Playroom gallery</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+    </footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/collection.js"></script>
     <script src="../../dist/direction.js"></script>
@@ -400,6 +403,7 @@
         wide: { rx: 40, ry: 30, bend: 3 },
         phone: { dock: true },
       })
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

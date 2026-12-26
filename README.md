@@ -42,6 +42,39 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
+## In the current source · Fit screen and form controls
+
+These changes are available in the source checkout and on GitHub Pages. The published `0.8.0` package predates them.
+
+Try [Number Vortex](https://dills122.github.io/playroom/capsule/orbit/) or [Saturday Morning TV](https://dills122.github.io/playroom/adventures/saturday/). Use **Fit screen** in the footer to switch between one centered screen and natural page flow. In [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/), choose **Compare & export**, select **Fit screen**, then vary both the width and the height. The exported HTML includes the fitting code.
+
+### Fit a single activity
+
+Include the theme, `dist/direction.css` and `dist/direction.js`. Place the activity inside a direct child of the screen container. Keep navigation and the optional toggle in a separate footer. For example, inside the page body use the following markup.
+
+```html
+<main style="max-width: 60rem">
+  <!-- Place the whole illustrated activity here. -->
+</main>
+<footer>
+  <a href="index.html">Clubhouse</a>
+  <button type="button" data-fit-toggle hidden>Fit screen</button>
+</footer>
+<script>
+  const screenFit = Playroom.fitScreen(document.body)
+</script>
+```
+
+The helper measures the finished layout, preserves its proportions and fits it into the available width and dynamic viewport height. The footer stays at reading size. Browser resizing, font loads and changes to the activity’s height trigger a fresh measurement. Printing uses natural size.
+
+- Use `{ canvas: element }` for a direct child other than `main`. Set `--pr-screen-height` on the container to fit a shorter region.
+- The default scale range is 0.65–1.4. Below the lower limit, the page scrolls and visitors can deliberately select **Fit screen** to shrink it further. For a fixed kiosk, use `{ minScale: 0 }`. For long content and forms, use normal page flow.
+- Start with `{ enabled: false }` to make fitting opt-in for visitors. Use `screenFit.set(true)`, `screenFit.set(false)`, `screenFit.refresh()` and `screenFit.destroy()` to control it. The `state` getter and optional `change` callback expose `enabled`, `fits` and `scale`.
+
+### Native dropdowns
+
+Apply `class="pr-input"` to a labeled `select`. The caret has its own padding at the end of the field, including in right-to-left layouts. Use `--pr-input-pad` to adjust field density without overriding that space. Browsers with customizable native selects use the palette for the popup, check mark, highlight and selected row. Other browsers retain their system picker. List boxes and multiple selection keep their native presentation.
+
 ## New in v0.8.0 · Art Direction
 
 **[Open Layout Lab 2.0](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.

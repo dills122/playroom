@@ -94,8 +94,7 @@ footer a {
 #order {
   color: var(--pr-secondary);
   font-weight: 800;
-  padding: 0.3em 0;
-  border-bottom: 1px dashed currentColor;
+  --pr-input-pad: .32rem .65rem;
 }
 #total::before {
   content: '· ';

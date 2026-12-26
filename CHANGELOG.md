@@ -1,5 +1,11 @@
 # Playroom changelog
 
+## Unreleased
+
+- Added optional viewport fitting with a visitor toggle and a minimum readable scale. Try it on the 12 Time capsule sites, six illustrated adventures and Layout Lab exports.
+- Updated single-select carets, keyboard highlighting and native popup menus where supported. Improved narrow gallery filters and small-screen controls.
+- Adjusted desktop dragging for scaled panels and made Professor Pixel’s windows switchable on phones.
+
 ## 0.8.0 · Art Direction
 
 - [Layout Lab 2.0](https://dills122.github.io/playroom/docs/research/layout-lab/) adds 13 paths, grouped controls, picture layers, protected areas, pins and phone compositions. Compare sizes and export a working page or save a draft.

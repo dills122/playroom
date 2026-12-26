@@ -1509,7 +1509,12 @@
             '" alt="">'
         )
         .join('')
+    const fitted = state.fitScreen === true
     const css =
+      (fitted
+        ? LayoutScreen.css +
+          '.drawing-page{padding:.75rem}.drawing-page footer{text-align:center}.drawing-page [data-fit-toggle]{font:700 1rem var(--pr-body);color:var(--pr-text);background:none;border:none;box-shadow:none}'
+        : '') +
       '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}'
     const markup =
       '<nav id="artboard" class="pr-composition drawing-example" aria-label="Explore" data-playroom="' +
@@ -1536,8 +1541,19 @@
           )
         })
         .join('\n') +
-      '</nav>'
-    const js = "Playroom.direction(document.getElementById('artboard')," + json + ')'
+      '</nav>' +
+      (fitted
+        ? '<footer><button type="button" data-fit-toggle hidden>Fit screen</button></footer>'
+        : '')
+    const js =
+      "Playroom.direction(document.getElementById('artboard')," +
+      json +
+      ');' +
+      (fitted
+        ? '\n' +
+          LayoutScreen.js +
+          "PlayroomScreen.fitScreen(document.body,{canvas:document.getElementById('artboard')})"
+        : '')
     const html =
       '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore</title>' +
       ['playroom', 'composition', 'direction']
@@ -1545,7 +1561,7 @@
         .join('\n') +
       '<style>' +
       css +
-      '</style></head><body data-playroom="' +
+      '</style></head><body class="drawing-page" data-playroom="' +
       state.palette +
       '">' +
       markup +
@@ -1563,31 +1579,46 @@
     const { settings, markup, css } = output(true)
     const widths = [375, +$('simulate').value]
     $('atWidth').textContent = widths[1]
+    $('atHeight').textContent = $('simulateHeight').value
+    $('fitScreen').checked = state.fitScreen === true
+    $('heightField').hidden = $('fitHelp').hidden = !$('fitScreen').checked
     const boxes = [...document.querySelectorAll('.sample')]
     const feedback = []
     boxes.forEach((wrap, i) => {
+      const height = i ? +$('simulateHeight').value : 667
       wrap.innerHTML =
         '<style>' +
         css +
-        '</style>' +
+        '</style><div class="drawing-page" data-playroom="' +
+        state.palette +
+        '">' +
         markup.replace('id="artboard"', 'id="test' + i + '"') +
-        '<p></p>'
-      const root = wrap.querySelector('nav'),
+        '</div><p></p>'
+      const host = wrap.querySelector('.drawing-page')
+      const root = host.querySelector('nav'),
         text = wrap.querySelector('p')
       root.onclick = (e) => e.preventDefault()
-      root.style.width = widths[i] + 'px'
-      root.style.maxWidth = 'none'
-      root.style.margin = 0
-      const report = (r) => {
+      host.style.width = widths[i] + 'px'
+      host.style.setProperty('--pr-screen-height', height + 'px')
+      // Apply preview zoom outside the layout itself.
+      const resize = () => {
+        host.style.zoom = Math.min(1, wrap.clientWidth / widths[i])
+      }
+      resize()
+      let fit, status
+      const report = () => {
+        if (!status) return
+        const scale = fit?.scale ?? 1
         feedback[i] =
           widths[i] +
           ' px · ' +
-          (r.reason
-            ? 'List (' + r.reason + ')'
-            : 'Spatial · largest move ' + Math.max(0, ...r.moves).toFixed(1) + ' px')
+          (status.reason
+            ? 'List (' + status.reason + ')'
+            : 'Spatial · largest move ' + Math.max(0, ...status.moves).toFixed(1) + ' px') +
+          (fit?.enabled ? (fit.fits ? ' · ' + Math.round(scale * 100) + '%' : ' · Scroll') : '')
         const links = [...root.querySelectorAll('.pr-anchor')]
         const tight = links
-          .filter((a) => a.offsetWidth < 44 || a.offsetHeight < 44)
+          .filter((a) => Math.min(a.offsetWidth, a.offsetHeight) * scale < 44)
           .map((a) => a.textContent)
         text.textContent =
           (tight.length ? 'Under 44 px: ' + tight.join(', ') : 'All targets at least 44 × 44 px') +
@@ -1595,17 +1626,29 @@
           links.map((a) => a.textContent).join(' → ')
         $('advice').textContent = feedback.join('   /   ')
       }
-      // Apply scale outside the engine so measurements stay in design pixels.
-      const resize = () => {
-        root.style.zoom = Math.min(1, wrap.clientWidth / widths[i])
-      }
-      const control = Playroom.direction(root, { ...settings, change: report })
-      resize()
+      const control = Playroom.direction(root, {
+        ...settings,
+        change(r) {
+          status = r
+          report()
+        },
+      })
+      const screen =
+        state.fitScreen === true
+          ? Playroom.fitScreen(host, {
+              canvas: root,
+              change(r) {
+                fit = r
+                report()
+              },
+            })
+          : null
       const watch = new ResizeObserver(resize)
       watch.observe(wrap)
       previewers.push({
         destroy() {
           watch.disconnect()
+          screen?.destroy()
           control.destroy()
         },
       })
@@ -1627,7 +1670,13 @@
     previewers.forEach((p) => p.destroy())
     previewers = []
   }
-  $('simulate').oninput = livePairs
+  $('simulate').oninput = $('simulateHeight').oninput = livePairs
+  $('fitScreen').onchange = () => {
+    remember()
+    state.fitScreen = $('fitScreen').checked
+    $('format').onchange()
+    livePairs()
+  }
   $('format').onchange = () => {
     $('source').value = output(false)[$('format').value]
   }

@@ -6,6 +6,7 @@
 @import "./components/swatch.css";
 @import "./components/notice.css";
 @import "./components/dialog.css";
+@import "./components/select.css";
 
 @layer components {
   :where([data-playroom]) {
@@ -81,6 +82,7 @@
     box-shadow: inset 0 3px 0 #0001;
     min-height: var(--pr-control-size);
     min-width: 0;
+    max-width: 100%;
     padding: var(--pr-input-pad);
     font: 700 max(1rem, var(--pr-type-size))/1.25 var(--pr-body);
   }

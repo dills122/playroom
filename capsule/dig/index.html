@@ -118,6 +118,7 @@
       <a href="../stick/index.html">« Prev</a
       ><a href="../../gallery/index.html#dig?collection=Time+capsule">Time capsule · 2000</a
       ><a href="../show/index.html">Next »</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script>
@@ -155,6 +156,7 @@
         $('count').textContent = '0 / 9 rocks'
         tell('A fresh dig!')
       }
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

@@ -180,7 +180,10 @@
         </form>
       </dialog>
     </main>
-    <footer><a href="../../gallery/index.html#treetop">‹ Playroom gallery</a></footer>
+    <footer>
+      <a href="../../gallery/index.html#treetop">‹ Playroom gallery</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+    </footer>
     <script src="../../dist/question.js"></script>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/progress.js"></script>
@@ -285,6 +288,7 @@
         },
         phone: { dock: true },
       })
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

@@ -1,4 +1,32 @@
 const { buildSync } = require('esbuild')
+const { readFileSync, writeFileSync } = require('node:fs')
+buildSync({
+  entryPoints: ['src/direction.css'],
+  bundle: true,
+  minify: true,
+  target: 'es2020',
+  outfile: 'dist/direction.css',
+})
+// Lab exports work with the last published CDN version too.
+const screenSource = buildSync({
+  entryPoints: ['src/screen.css', 'src/showtime/screen.mjs'],
+  outdir: 'dist',
+  write: false,
+  bundle: true,
+  format: 'iife',
+  globalName: 'PlayroomScreen',
+  minify: true,
+  target: 'es2020',
+}).outputFiles
+writeFileSync(
+  'docs/research/layout-lab/screen-source.js',
+  '// Generated from screen.css and screen.mjs by scripts/build-extras.cjs\n' +
+    'globalThis.LayoutScreen=' +
+    JSON.stringify(
+      Object.fromEntries(screenSource.map((file) => [file.path.split('.').at(-1), file.text]))
+    ) +
+    ';\n'
+)
 buildSync({
   entryPoints: ['src/materials.css'],
   bundle: true,
@@ -11,7 +39,6 @@ buildSync({
   entryPoints: [
     'src/stage.css',
     'src/composition.css',
-    'src/direction.css',
     'src/collection.js',
     'src/collection.css',
     ...[
@@ -97,3 +124,18 @@ for (const [file, name, expose] of [
       js: 'if(typeof module==="object"&&module.exports)module.exports=api;else ' + expose + ';})();',
     },
   })
+
+// Keep the downloadable Atlas self-contained and its native picker in sync.
+const atlasFile = 'docs/research/kids-web-atlas/index.html'
+const atlas = readFileSync(atlasFile, 'utf8')
+const selectCSS = buildSync({
+  entryPoints: ['src/components/select.css'],
+  minify: true,
+  write: false,
+  target: 'es2020',
+}).outputFiles[0].text.trim()
+const nextAtlas = atlas.replace(
+  /<style id="playroom-select">[\s\S]*?<\/style>/,
+  '<style id="playroom-select">' + selectCSS + '</style>'
+)
+if (nextAtlas !== atlas) writeFileSync(atlasFile, nextAtlas)

@@ -39,7 +39,7 @@ try {
     assert.equal(typeof require('playroom-theme/showtime.js')[name], 'function')
   }
   for (const [entry, names] of Object.entries({
-    direction: ['direction', 'movable', 'drawer'],
+    direction: ['direction', 'movable', 'drawer', 'fitScreen'],
     atlas: ['atlas'],
     viewer: ['viewer'],
     question: ['question'],
@@ -74,6 +74,8 @@ try {
   for (const selector of [
     '.pr-stage',
     '.pr-composition',
+    'data-pr-fit',
+    '::picker(select)',
     '.pr-adventure',
     '.pr-frame',
     '.pr-button',

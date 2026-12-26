@@ -110,6 +110,7 @@
       <a href="../dig/index.html">« Prev</a
       ><a href="../../gallery/index.html#show?collection=Time+capsule">Time capsule · 2001</a
       ><a href="../wind/index.html">Next »</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script>
@@ -193,6 +194,7 @@
         $('caption').textContent = 'Ready for tickets.'
         tell('Choose a new sequence.')
       }
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

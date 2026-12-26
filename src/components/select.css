@@ -1,0 +1,78 @@
+/* Hallmark · form controls · P5 H5 E5 S4 R5 V4 */
+/* A single, native select. Keep list boxes and platform high-contrast controls intact. */
+@layer components {
+  select.pr-input {
+    cursor: pointer;
+  }
+  select.pr-input option {
+    color: var(--pr-text);
+    background-color: var(--pr-surface-inset);
+    font: inherit;
+  }
+  select.pr-input option:disabled {
+    color: var(--pr-text-muted, GrayText);
+  }
+  @media (forced-colors: none) {
+    select.pr-input:not([multiple], [size]:not([size='1'], [size='0'])) {
+      appearance: none;
+      padding-inline-end: 2.5em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      background-image: linear-gradient(45deg, transparent 49%, currentColor 50% 75%, transparent 76%),
+        linear-gradient(-45deg, transparent 49%, currentColor 50% 75%, transparent 76%);
+      background-position: right 1.22em center, right 0.78em center;
+      background-size: 0.46em 0.62em;
+      background-repeat: no-repeat;
+      &:dir(rtl) {
+        background-position: left 0.78em center, left 1.22em center;
+      }
+      &:hover:enabled {
+        border-color: var(--pr-secondary);
+      }
+      @supports (appearance: base-select) and selector(::picker(select)) {
+        &,
+        &::picker(select) {
+          appearance: base-select;
+        }
+        &::picker-icon {
+          display: none;
+        }
+        &:open {
+          border-color: var(--pr-secondary);
+        }
+        &::picker(select) {
+          color: var(--pr-text);
+          background: var(--pr-surface-inset);
+          border: var(--pr-stroke) solid var(--pr-navy);
+          border-radius: calc(var(--pr-radius) * 0.65);
+          box-shadow: 0 var(--pr-depth) var(--pr-navy);
+          padding: 0.25rem;
+          margin-block: 0.35rem;
+          max-height: min(20rem, 45dvh);
+          max-width: 96vw;
+          overflow: auto;
+          overscroll-behavior: contain;
+        }
+        & option {
+          min-height: var(--pr-control-size);
+          padding: 0.4em 0.65em;
+          border-radius: calc(var(--pr-radius) * 0.45);
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        & option:checked {
+          background: var(--pr-primary);
+          color: var(--pr-on-primary);
+        }
+        & option:enabled:is(:hover, :focus) {
+          color: var(--pr-on-secondary);
+          background: var(--pr-secondary);
+          outline-offset: -3px;
+        }
+        & option:disabled {
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+}

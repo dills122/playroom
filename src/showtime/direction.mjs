@@ -1,3 +1,4 @@
+export { fitScreen } from './screen.mjs'
 import { box, inspect, settle, plot, fitMode, obstacles } from './geometry.mjs'
 
 // Opt in per frame. No editor, timers or graphics are needed in the page.
@@ -243,7 +244,8 @@ export function movable(panel, handle = panel) {
     (e) => {
       if (!e.isPrimary || e.button !== 0) return
       handle.setPointerCapture(e.pointerId)
-      drag = [panel.offsetLeft - e.clientX, panel.offsetTop - e.clientY]
+      const scale = parent.getBoundingClientRect().width / parent.offsetWidth || 1
+      drag = [panel.offsetLeft - e.clientX / scale, panel.offsetTop - e.clientY / scale, scale]
     },
     options
   )
@@ -251,7 +253,7 @@ export function movable(panel, handle = panel) {
     'pointermove',
     (e) => {
       if (drag && handle.hasPointerCapture(e.pointerId))
-        place(e.clientX + drag[0], e.clientY + drag[1])
+        place(e.clientX / drag[2] + drag[0], e.clientY / drag[2] + drag[1])
     },
     options
   )

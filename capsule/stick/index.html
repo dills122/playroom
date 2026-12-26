@@ -134,6 +134,7 @@
       <a href="../rail/index.html">« Prev</a
       ><a href="../../gallery/index.html#stick?collection=Time+capsule">Time capsule · 2003</a
       ><a href="../dig/index.html">Next »</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script>
@@ -189,6 +190,7 @@
         current = $('post').querySelector('.decal:last-child')
         tell('Last stamp removed.')
       }
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

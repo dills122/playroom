@@ -40,6 +40,8 @@
         padding-bottom: 0.8rem;
       }
       header h1.pr-marquee {
+        -webkit-text-stroke: 0;
+        text-shadow: 0 0.08em var(--pr-ink), 0.04em 0 var(--pr-ink), -0.04em 0 var(--pr-ink);
         font-size: clamp(1.8rem, 4vw, 2.95rem);
         margin: 0;
       }
@@ -199,8 +201,15 @@
           touch-action: auto;
           cursor: default;
         }
+        [data-pr-fit] #desk[data-front='paint'] #mail,
+        [data-pr-fit] #desk[data-front='mail'] #paint {
+          display: none;
+        }
+        [data-pr-fit] #buddy {
+          margin-block: 0;
+        }
         #buddy svg {
-          width: 25%;
+          width: 20%;
         }
         .content {
           padding: 0.6rem 0.25rem;
@@ -218,7 +227,7 @@
           ><button class="pr-button" id="tidy">Tidy up</button>
         </nav>
       </header>
-      <div id="desk">
+      <div id="desk" data-front="paint">
         <aside id="buddy">
           <svg viewBox="0 0 166 155" aria-hidden="true">
             <g stroke="#301955" stroke-width="5" stroke-linejoin="round">
@@ -278,7 +287,10 @@ Sending you a pocket full of sunshine!</textarea
       </div>
       <p id="memory" hidden>Progress stays in this window.</p>
     </main>
-    <footer><a href="../../gallery/index.html#pixel">‹ Playroom gallery</a></footer>
+    <footer>
+      <a href="../../gallery/index.html#pixel">‹ Playroom gallery</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+    </footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
     <script src="../../dist/direction.js"></script>
@@ -392,25 +404,31 @@ Sending you a pocket full of sunshine!</textarea
         const panel = $(id),
           [bar, hide] = panel.querySelectorAll('.bar button'),
           launcher = document.querySelector('[data-win=' + id + ']')
-        const front = () => (panel.style.zIndex = ++z)
+        const front = () => {
+          $('desk').dataset.front = id
+          panel.style.zIndex = ++z
+        }
         panel.onpointerdown = panel.onfocusin = front
         launcher.onclick = () => {
           panel.hidden = false
-          bar.focus()
           front()
+          bar.focus()
           panel.scrollIntoView({ block: 'nearest' })
         }
         hide.onclick = () => {
           panel.hidden = true
+          $('desk').dataset.front = id === 'paint' ? 'mail' : 'paint'
           launcher.focus()
         }
         return Playroom.movable(panel, bar)
       })
       $('tidy').onclick = () => {
         windows.forEach((w) => w.reset())
+        $('desk').dataset.front = 'paint'
         $('paint').hidden = $('mail').hidden = false
       }
       draw()
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

@@ -257,7 +257,10 @@
         <div id="inside" data-body></div>
       </dialog>
     </main>
-    <footer><a href="../../gallery/index.html#moonbeam">‹ Playroom gallery</a></footer>
+    <footer>
+      <a href="../../gallery/index.html#moonbeam">‹ Playroom gallery</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+    </footer>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/progress.js"></script>
     <script src="../../dist/collection.js"></script>
@@ -390,6 +393,7 @@
         wide: { cy: 55, ay: 55, ry: 53, start: 180, span: 180 },
         phone: { dock: true },
       })
+      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

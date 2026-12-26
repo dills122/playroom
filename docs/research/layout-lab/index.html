@@ -10,6 +10,7 @@
     <script defer src="../../../dist/direction.js"></script>
     <link rel="stylesheet" href="lab.css" />
     <script defer src="geometry.js"></script>
+    <script defer src="screen-source.js"></script>
     <script defer src="lab.js"></script>
   </head>
   <body data-playroom="shelf">
@@ -339,6 +340,17 @@
         <h2 id="outputTitle">Check your layout</h2>
         <p>
           Both previews use the Playroom runtime. Adjust the second width to check the transition.
+        </p>
+        <div class="row">
+          <label class="pr-choice"><input type="checkbox" id="fitScreen" />Fit screen</label>
+          <label id="heightField" hidden
+            >Height <output id="atHeight">600</output> px
+            <input id="simulateHeight" type="range" min="320" max="1080" value="600" />
+          </label>
+        </div>
+        <p id="fitHelp" hidden>
+          Scale the whole layout without stretching it. The phone preview is 667 px high. If the
+          layout would shrink below 65%, visitors can scroll instead.
         </p>
         <div id="twins">
           <div>

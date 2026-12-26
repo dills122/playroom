@@ -189,6 +189,9 @@
       flex: 1;
     }
   }
+  @media (max-width: 24rem) {
+    .pr-filter-bar[data-layout='stack'] { grid-template-columns: minmax(0, 1fr); }
+  }
   .pr-collectible[data-variant='listing'] {
     text-align: start;
     padding: 0;

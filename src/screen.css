@@ -1,0 +1,72 @@
+/* Hallmark · Fit screen · P5 H5 E5 S4 R5 V4 */
+@media screen {
+  [data-pr-fit] {
+    box-sizing: border-box;
+    height: 100vh;
+    height: var(--pr-screen-height, 100dvh);
+    min-height: 0;
+    display: grid;
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    row-gap: var(--pr-screen-gap, 0.75rem);
+    align-items: center;
+    overflow: clip;
+  }
+  [data-pr-fit] > [data-pr-canvas] {
+    grid-area: 1 / 1;
+    width: 100%;
+    min-width: 0;
+    margin: 0 auto;
+    scale: var(--pr-screen-scale, 1);
+    transform-origin: center;
+  }
+  [data-pr-fit] > footer {
+    grid-area: 2 / 1;
+    margin: 0 auto;
+  }
+  [data-pr-fit]:not(:has(> footer)) {
+    row-gap: 0;
+  }
+  /* Very short screens and high zoom get the full, scrollable page back. */
+  [data-pr-fit='flow'] {
+    grid-template-rows: max-content auto;
+    align-content: start;
+    overflow: visible;
+  }
+  [data-pr-fit='flow'] > [data-pr-canvas] {
+    scale: none;
+  }
+}
+[data-fit-toggle] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font: inherit;
+  padding-inline: 0.35em;
+  min-height: 2rem;
+  cursor: pointer;
+}
+[data-fit-toggle][hidden] {
+  display: none;
+}
+[data-fit-toggle]::before {
+  content: '';
+  display: inline-grid;
+  place-items: center;
+  width: 1em;
+  height: 1em;
+  border: 2px solid;
+  border-radius: 0.2em;
+  line-height: 0.8;
+}
+[data-fit-toggle][aria-pressed='true']::before {
+  content: '✓';
+}
+[data-fit-toggle]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+@media print {
+  [data-fit-toggle] {
+    display: none;
+  }
+}

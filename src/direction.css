@@ -1,3 +1,4 @@
+@import "./screen.css";
 /* Hallmark · Art direction · pre-emit critique P5 H4 E5 S5 R4 V5 */
 @layer components {
   .pr-adventure {
@@ -19,6 +20,11 @@
     font-size: clamp(2rem, 5vw, 4.1rem);
   }
   .pr-adventure footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem .9rem;
+    flex-wrap: wrap;
     margin: 1.25rem auto 0.75rem;
   }
   .pr-adventure footer a {

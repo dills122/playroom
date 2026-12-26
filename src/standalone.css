@@ -15,3 +15,6 @@
 @source "../adventures/lab/index.html";
 @source "../adventures/planet/index.html";
 @source "../gallery/index.html";
+
+/* Words in inline scripts and styles, not utility classes used by the examples. */
+@source not inline("filter transform transition");
