@@ -2,6 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { execFileSync } = require('node:child_process')
 const { readFileSync } = require('node:fs')
+const { gzipSync } = require('node:zlib')
 const theme = require('../theme.js')
 
 test('switching palettes clears only managed overrides', () => {
@@ -42,6 +43,29 @@ test('all editable properties have a scoped default', () => {
   }
 })
 
+test('the complete standalone theme fits in 11 KiB gzipped', () => {
+  const bytes = gzipSync(readFileSync('dist/playroom.css')).length
+  assert.ok(bytes <= 11 * 1024, bytes + ' gzip bytes')
+})
+
+test('the eight v0.3 modules are exported individually and in the full theme', () => {
+  const exports = require('../package.json').exports
+  const bundle = readFileSync('dist/playroom.css', 'utf8')
+  for (const name of [
+    'window',
+    'section-title',
+    'nav',
+    'tile',
+    'list-item',
+    'swatch',
+    'notice',
+    'dialog',
+  ]) {
+    assert.equal(exports['./' + name + '.css'], './src/components/' + name + '.css')
+    assert.ok(bundle.includes('.pr-' + name), name)
+  }
+})
+
 test('archive contains all entry points, fonts and notices', () => {
   const [pkg] = JSON.parse(execFileSync('npm', ['pack', '--dry-run', '--json']))
   const paths = new Set(pkg.files.map((file) => file.path))
@@ -58,6 +82,7 @@ test('archive contains all entry points, fonts and notices', () => {
     'fonts/pixelify-sans-OFL.txt',
     'dist/Tailwind-LICENSE.txt',
     'showcase/index.html',
+    'showcase/components.js',
     'example.html',
   ]) {
     assert.ok(paths.has(file), file)

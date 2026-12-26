@@ -31,12 +31,8 @@
   min-height: 34px;
   max-width: 100%;
 }
-.era:where(:not([data-density])) .pr-panel,
 .era:where(:not([data-density])) .pr-card {
   padding: 12px;
-}
-.era:where(:not([data-density])) .pr-heading {
-  font-size: clamp(1.3rem, 3vw, 1.7rem);
 }
 .era h1,
 .era h2,
@@ -44,7 +40,7 @@
 .era p {
   overflow-wrap: anywhere;
 }
-.era a:not(.pr-button) {
+.era a:where(:not(.pr-button, .pr-tile, .pr-nav > a, .pr-list-item)) {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -58,7 +54,7 @@ summary {
 .era [hidden] {
   display: none !important;
 }
-.era :focus-visible {
+.era :focus-visible:where(:not(.pr-nav > *, .pr-list-item)) {
   outline: 3px solid var(--pr-focus);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px white;
@@ -94,16 +90,6 @@ summary {
 .ring strong {
   color: #99334f;
 }
-.era dialog {
-  margin: auto;
-  width: min(94vw, 470px);
-  max-height: 92dvh;
-  color: var(--pr-ink);
-  overflow: auto;
-}
-.era dialog::backdrop {
-  background: #080820bf;
-}
 .era .stack > * + * {
   margin-top: 10px;
 }
@@ -132,14 +118,6 @@ summary {
   font-weight: bold;
   text-decoration: underline;
 }
-.era .block-title {
-  font: 700 18px/1.05 var(--pr-display);
-  padding: 7px 10px;
-}
-.era .spot {
-  object-fit: cover;
-  aspect-ratio: 1;
-}
 .era :is(button, a) > img {
   pointer-events: none;
 }
@@ -159,7 +137,7 @@ summary {
   }
 }
 @media (forced-colors: active) {
-  .era :focus-visible {
+  .era :focus-visible:where(:not(.pr-nav > *, .pr-list-item)) {
     outline: 3px solid Highlight;
   }
   .era h1,

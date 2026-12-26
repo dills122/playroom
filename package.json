@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "A CSS theme and tactile controls for Tailwind CSS 4.",
   "style": "./src/index.css",
@@ -11,7 +11,15 @@
     "./components.css": "./src/components.css",
     "./playroom.css": "./dist/playroom.css",
     "./theme.js": "./theme.js",
-    "./layouts.css": "./src/layouts.css"
+    "./layouts.css": "./src/layouts.css",
+    "./window.css": "./src/components/window.css",
+    "./section-title.css": "./src/components/section-title.css",
+    "./nav.css": "./src/components/nav.css",
+    "./tile.css": "./src/components/tile.css",
+    "./list-item.css": "./src/components/list-item.css",
+    "./swatch.css": "./src/components/swatch.css",
+    "./notice.css": "./src/components/notice.css",
+    "./dialog.css": "./src/components/dialog.css"
   },
   "files": [
     "src",

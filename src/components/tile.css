@@ -1,0 +1,71 @@
+@layer components {
+  .pr-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: calc(var(--pr-cluster-gap) / 2);
+    padding: calc(var(--pr-pad) / 2);
+    color: var(--pr-text);
+    background: var(--pr-surface);
+    border: var(--pr-stroke) solid var(--pr-border);
+    border-radius: var(--pr-radius);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-align: start;
+    text-decoration: none;
+  }
+  .pr-tile > :is(img, svg) {
+    width: 100%;
+    aspect-ratio: 7 / 4;
+    object-fit: cover;
+    border-radius: calc(var(--pr-radius) * 0.5);
+  }
+  .pr-tile > :is(strong, b) {
+    line-height: 1.2;
+  }
+  .pr-tile > small {
+    color: var(--pr-text-muted);
+    font-size: 0.875em;
+  }
+  .pr-tile[data-layout='horizontal'] {
+    flex-direction: row;
+    align-items: center;
+  }
+  .pr-tile[data-layout='horizontal'] > :is(img, svg) {
+    width: 32%;
+    flex: none;
+    aspect-ratio: 1;
+  }
+  .pr-tile[data-layout='icon'] {
+    align-items: center;
+    text-align: center;
+    font-weight: 700;
+  }
+  .pr-tile[data-layout='icon'] > :is(img, svg) {
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+  :is(button, a[href]).pr-tile {
+    cursor: pointer;
+  }
+  .pr-tile:is(a[href], button:enabled):hover {
+    background: var(--pr-surface-raised);
+  }
+  .pr-tile:is([aria-pressed='true'], [aria-selected='true']) {
+    border-color: var(--pr-secondary);
+    box-shadow: inset 0 0 0 var(--pr-stroke) var(--pr-secondary);
+  }
+  .pr-tile:focus-visible {
+    outline: 3px solid var(--pr-focus);
+    outline-offset: 2px;
+  }
+  .pr-tile:is(:disabled, [aria-disabled='true']) {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .pr-tile:is([aria-pressed='true'], [aria-selected='true']) {
+      border: 4px double Highlight;
+    }
+  }
+}

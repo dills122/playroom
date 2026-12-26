@@ -1,0 +1,32 @@
+@layer components {
+  dialog.pr-dialog {
+    width: min(94vw, var(--pr-dialog-width, 32rem));
+    max-height: 90dvh;
+    margin: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--pr-text);
+    background: var(--pr-surface);
+    border: var(--pr-stroke) solid var(--pr-navy);
+    border-radius: var(--pr-radius);
+    padding: var(--pr-pad);
+    box-shadow: var(--pr-card-rim), 0 var(--pr-depth) var(--pr-navy);
+  }
+  dialog.pr-dialog:not([open]) {
+    display: none;
+  }
+  dialog.pr-dialog::backdrop {
+    background: color-mix(in srgb, var(--pr-navy) 75%, transparent);
+  }
+  .pr-dialog-header,
+  .pr-dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pr-cluster-gap);
+  }
+  .pr-dialog-actions {
+    justify-content: flex-end;
+  }
+}

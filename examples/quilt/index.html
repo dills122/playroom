@@ -19,9 +19,8 @@
         background-image: radial-gradient(var(--pr-edge) 1px, transparent 1px);
         background-size: 18px 18px;
       }
-      #quilt button,
-      #colors button {
-        background: var(--fabric);
+      #quilt button {
+        background: var(--pr-swatch);
       }
       #quilt button {
         outline-offset: -5px;
@@ -30,13 +29,6 @@
       #quilt button:focus-visible {
         outline: 3px solid var(--pr-navy);
         box-shadow: inset 0 0 0 6px var(--pr-paper);
-      }
-      #colors button[aria-pressed='true']::after {
-        content: '✓';
-        padding: 0.1em 0.4em;
-        background: var(--pr-surface);
-        color: var(--pr-navy);
-        border-radius: 50%;
       }
     </style>
   </head>
@@ -63,7 +55,9 @@
               <button class="pr-button" data-tone="paper" id="blank">Clear</button>
             </div>
             <button class="pr-button w-full" id="save">Save quilt as PNG</button>
-            <p role="status" class="byline" id="update">A heart to get you started.</p>
+            <p role="status" class="pr-notice text-sm font-bold" id="update">
+              A heart to get you started.
+            </p>
           </section>
           <div
             id="quilt"
@@ -112,12 +106,12 @@
         .join('')
         .split('')
         .map(Number)
-      const fill = (el, i) => el.style.setProperty('--fabric', 'var(--' + colors[i] + ')')
+      const fill = (el, i) => el.style.setProperty('--pr-swatch', 'var(--' + colors[i] + ')')
       const swatches = colors.map((name, i) => {
         const button = document.createElement('button')
         button.setAttribute('aria-label', name)
         button.setAttribute('aria-pressed', i === paint)
-        button.className = 'pr-button h-13 min-w-0 p-0 border-pr-navy'
+        button.className = 'pr-swatch h-13 min-w-0 border-pr-navy'
         button.title = name
         fill(button, i)
         button.onclick = () => {

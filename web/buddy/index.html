@@ -11,34 +11,26 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
     <style>
-      /* Hallmark · macrostructure: Icon studio · tone: kids web 2005 · anchor hue: Playroom arcade */
       .buddy {
-        --width: 705px;
-        --pr-navy: #56246a;
-        --pr-blue: #ad1266;
-        --pr-gold: #fbf193;
-        --pr-cream: #fdd8f4;
-        --pr-muted: #752f72;
-        --pr-edge: #e284c4;
-        --pr-brown: #4e1947;
-        --pr-button-radius: 18px;
-        --pr-ink: #4a204d;
+        --pr-container-width: 705px;
+        --pr-tool-width: 13.625rem;
+        --pr-content-min: 20rem;
+        --pr-primary: #fbf193;
+        --pr-surface-raised: #fdd8f4;
+        --pr-border: #ce88bf;
+        --pr-title-bg: #ffdbf6;
+        --pr-title-ink: #921162;
+        --pr-nav-active: linear-gradient(#fff8fa, #ff99d7);
         background-color: #ffabe4;
         background-image: linear-gradient(90deg, #fff5 50%, transparent 50%),
           linear-gradient(#fff5 50%, transparent 50%);
         background-size: 28px 28px;
       }
       main {
-        background: white;
-        padding: 6px;
-        border: 3px solid #6a124e;
         box-shadow: 5px 6px #9e347a;
       }
       header {
         background: repeating-linear-gradient(170deg, #76eff4 0 20px, #56e6ec 20px 40px);
-        color: #521557;
-        padding: 18px;
-        text-align: center;
       }
       h1 {
         font: 700 clamp(44px, 11vw, 88px) / 0.9 var(--pr-display);
@@ -47,7 +39,6 @@
         paint-order: stroke fill;
         filter: drop-shadow(2px 4px #610f73);
         letter-spacing: -0.06em;
-        transform: rotate(-4deg);
       }
       h1 span {
         color: #a546f3;
@@ -56,183 +47,89 @@
         font-size: 0.5em;
         color: #ffe747;
       }
-      header p {
-        margin-top: 14px;
-        font-weight: bold;
-        letter-spacing: 2px;
-        font-size: 12px;
-      }
-      nav.line {
-        justify-content: center;
-        background: #8b105d;
-        gap: 0;
-      }
-      .era nav a {
-        font: bold 14px Tahoma, Verdana, sans-serif;
-        text-align: center;
-        color: white;
-        text-decoration: none;
-        padding: 9px 14px;
-      }
-      .era nav a[aria-current] {
-        color: #541351;
-        background: linear-gradient(#fff8fa, #ff99d7);
-      }
-      .columns {
-        display: grid;
-        grid-template-columns: 218px 1fr;
-        gap: 12px;
-        padding: 12px;
-      }
-      aside {
-        text-align: center;
-        background: #fff3fd;
-        border: 2px dashed #da65b7;
-        padding: 10px;
-      }
-      h2 {
-        font: 700 21px/1.1 var(--pr-display);
-        color: #921162;
-        background: #ffdbf6;
-        padding: 5px 10px;
-      }
-      #design {
-        width: 158px;
-        margin-inline: auto;
-      }
-      #signature {
-        font-weight: bold;
-      }
-      .tip {
-        font-size: 12px;
-        background: #e6fdff;
-        border: 1px solid #3eabc1;
-        padding: 10px;
-      }
-      .pals {
-        display: grid;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 6px;
-      }
-      .pals button,
-      #colors button {
-        border: 2px solid #ce88bf;
-        border-radius: 6px;
-        padding: 3px;
-        min-height: 35px;
-      }
-      .pals button[aria-pressed='true'],
-      #colors button[aria-pressed='true'] {
-        border-color: #55174c;
-        box-shadow: 0 0 0 2px #ed1980;
-      }
-      #colors button {
-        width: 38px;
-      }
-      #colors button[aria-pressed='true']::after {
-        content: '✓';
-        font-weight: bold;
-        background: white;
-        padding: 1px 3px;
-      }
       #badges button {
-        display: block;
-        max-width: 100%;
         border: 3px dotted #b92777;
         animation: blink 1.6s steps(2) infinite;
-      }
-      #badges canvas {
-        width: 245px;
-        max-width: 100%;
       }
       @keyframes blink {
         50% {
           border-color: #1fa8be;
         }
       }
-      .status {
-        background: #fae1f5;
-        padding: 6px 12px;
-        text-align: center;
-        font-size: 12px;
-        font-weight: bold;
-      }
-      @media (max-width: 600px) {
-        .columns {
-          grid-template-columns: 1fr;
-          padding: 8px;
-        }
-        aside {
-          display: grid;
-          grid-template-columns: 95px 1fr;
-          gap: 6px;
-          align-items: center;
-        }
-        aside h2,
-        .tip {
-          display: none;
-        }
-        #design {
-          width: 95px;
-          grid-row: 1 / 3;
-        }
-        aside.stack > * {
-          margin: 0;
-        }
-        .era nav a {
-          font-size: 12px;
-          padding: 10px 6px;
-        }
-        .pals {
-          gap: 4px;
-        }
-      }
     </style>
   </head>
-  <body data-playroom="arcade" class="era buddy">
-    <main>
-      <header>
-        <h1>buddy<span>bits</span><sup>★</sup></h1>
-        <p>icons • blinkies • away messages</p>
+  <body
+    data-playroom="bubblegum"
+    data-typography="classic-web"
+    data-density="compact"
+    data-shape="soft"
+    class="era buddy"
+  >
+    <main class="pr-container p-1.5 border-3 border-pr-navy bg-pr-surface">
+      <header class="p-4 text-pr-navy text-center">
+        <h1 class="-rotate-4">buddy<span>bits</span><sup>★</sup></h1>
+        <p class="mt-3.5 font-bold tracking-widest text-xs">icons • blinkies • away messages</p>
       </header>
-      <nav class="line">
+      <nav class="pr-nav justify-center *:grow-0 max-[600px]:text-xs max-[600px]:*:px-1.5">
         <a href="#maker">Icon maker</a><a href="#blinkies">Blinkies</a><a href="#away">Away messages</a>
       </nav>
-      <div class="columns">
-        <aside class="stack">
-          <h2>my buddy pic</h2>
-          <canvas id="design" width="240" height="240" aria-label="Buddy icon preview"></canvas>
-          <p id="signature"></p>
-          <button class="pr-button" id="saveIcon">Save PNG ↓</button>
-          <div class="tip">
+      <div class="pr-workspace items-stretch p-pr-pad max-[600px]:p-2">
+        <aside
+          class="pr-window border-dashed pr-stack items-center p-pr-gap text-center max-[600px]:grid grid-cols-[95px_1fr] max-[600px]:gap-1.5"
+        >
+          <h2 class="pr-section-title w-full max-[600px]:hidden">my buddy pic</h2>
+          <canvas
+            id="design"
+            class="w-40 max-[600px]:w-full row-span-2"
+            width="240"
+            height="240"
+            aria-label="Buddy icon preview"
+          ></canvas>
+          <p id="signature" class="font-bold"></p>
+          <button class="pr-button w-full rounded-full" id="saveIcon">Save PNG ↓</button>
+          <div class="pr-notice bg-pr-sky text-xs border max-[600px]:hidden">
             <b>what’s a buddy pic?</b><br />It’s the little picture next to your screen name. Try
             matching yours with a friend!
           </div>
         </aside>
-        <div class="paper">
-          <section data-page="maker" class="stack">
-            <h2>1. pick a pal</h2>
-            <div class="pals" role="group" aria-label="Characters">
-              <button aria-label="Pogo"><img alt="" data-sticker="0" /></button
-              ><button aria-label="Marmalade"><img alt="" data-sticker="1" /></button
-              ><button aria-label="Binky"><img alt="" data-sticker="2" /></button
-              ><button aria-label="Berry"><img alt="" data-sticker="3" /></button
-              ><button aria-label="Lime"><img alt="" data-sticker="4" /></button
-              ><button aria-label="Tangerine"><img alt="" data-sticker="5" /></button
-              ><button aria-label="Heart"><img alt="" data-sticker="6" /></button
-              ><button aria-label="DJ star"><img alt="" data-sticker="7" /></button
-              ><button aria-label="Alien"><img alt="" data-sticker="8" /></button>
+        <div>
+          <section data-page="maker" class="pr-stack">
+            <h2 class="pr-section-title text-xl">1. pick a pal</h2>
+            <div
+              class="pals pr-collection grid-cols-5 gap-1.5 max-[600px]:gap-1"
+              role="group"
+              aria-label="Characters"
+            >
+              <button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Pogo">
+                <img alt="" data-sticker="0" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Marmalade">
+                <img alt="" data-sticker="1" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Binky">
+                <img alt="" data-sticker="2" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Berry">
+                <img alt="" data-sticker="3" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Lime">
+                <img alt="" data-sticker="4" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Tangerine">
+                <img alt="" data-sticker="5" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Heart">
+                <img alt="" data-sticker="6" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="DJ star">
+                <img alt="" data-sticker="7" /></button
+              ><button class="pr-swatch min-w-0 p-1 shadow-none" aria-label="Alien">
+                <img alt="" data-sticker="8" />
+              </button>
             </div>
-            <h2>2. choose a frame</h2>
-            <div class="line" id="colors">
-              <button aria-label="Bubblegum" title="Bubblegum"></button
-              ><button aria-label="Aqua" title="Aqua"></button
-              ><button aria-label="Lilac" title="Lilac"></button
-              ><button aria-label="Lemon" title="Lemon"></button
-              ><button aria-label="Lime" title="Lime"></button>
+            <h2 class="pr-section-title text-xl">2. choose a frame</h2>
+            <div class="pr-cluster" role="group" aria-label="Frame colors" id="colors">
+              <button class="pr-swatch size-10" aria-label="Bubblegum" title="Bubblegum"></button
+              ><button class="pr-swatch size-10" aria-label="Aqua" title="Aqua"></button
+              ><button class="pr-swatch size-10" aria-label="Lilac" title="Lilac"></button
+              ><button class="pr-swatch size-10" aria-label="Lemon" title="Lemon"></button
+              ><button class="pr-swatch size-10" aria-label="Lime" title="Lime"></button>
             </div>
-            <h2>3. add a mood</h2>
-            <div class="line">
+            <h2 class="pr-section-title text-xl">3. add a mood</h2>
+            <div class="pr-cluster">
               <select id="mood" class="pr-input" aria-label="Mood">
                 <option>BRB!</option>
                 <option>AFK</option>
@@ -245,16 +142,18 @@
               ><button id="random" class="plain">Surprise me!</button>
             </div>
           </section>
-          <section data-page="blinkies" hidden class="stack">
-            <h2>blinkie box</h2>
+          <section data-page="blinkies" hidden class="pr-stack">
+            <h2 class="pr-section-title text-xl">blinkie box</h2>
             <p>Choose a strip for your page. Click it to save a colorful little badge.</p>
-            <div id="badges" class="stack"></div>
-            <p class="tip">The lights blink here. Your downloaded PNG is a still image.</p>
+            <div id="badges" class="pr-stack items-start *:max-w-full"></div>
+            <p class="pr-notice text-xs bg-pr-sky border">
+              The lights blink here. Your downloaded PNG is a still image.
+            </p>
           </section>
-          <section data-page="away" hidden class="stack">
-            <h2>away messages</h2>
+          <section data-page="away" hidden class="pr-stack">
+            <h2 class="pr-section-title text-xl">away messages</h2>
             <p>Click a mood to load an away message.</p>
-            <div class="line" id="moods">
+            <div class="pr-cluster" id="moods">
               <button class="pr-button">Sleepy</button><button class="pr-button">Busy</button
               ><button class="pr-button">Goofy</button>
             </div>
@@ -266,11 +165,13 @@
                 maxlength="180"
               ></textarea></label
             ><button id="copy" class="pr-button">Copy message</button>
-            <p role="status" id="copied"></p>
+            <p role="status" class="pr-notice" id="copied"></p>
           </section>
         </div>
       </div>
-      <footer class="status">● ONLINE &nbsp; &nbsp; BuddyBits Club 2005 &nbsp; &nbsp; &lt;3</footer>
+      <footer class="text-center p-1.5 bg-pr-surface-raised font-bold text-xs">
+        ● ONLINE &nbsp; &nbsp; BuddyBits Club 2005 &nbsp; &nbsp; &lt;3
+      </footer>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2005</strong> <a href="../fizz/index.html">« Prev</a
@@ -340,7 +241,7 @@
           })
       )
       all('#colors button').forEach((b, i) => {
-        b.style.backgroundColor = colors[i]
+        b.style.setProperty('--pr-swatch', colors[i])
         b.onclick = () => {
           pic.color = i
           draw()
@@ -369,6 +270,7 @@
         const button = document.createElement('button')
         button.setAttribute('aria-label', 'Download ' + text)
         const c = document.createElement('canvas')
+        c.className = 'w-60 max-w-full'
         c.width = 440
         c.height = 62
         const context = c.getContext('2d')

@@ -1,0 +1,28 @@
+@layer components {
+  .pr-notice {
+    --_tone: var(--pr-secondary);
+    border: var(--pr-stroke) solid var(--_tone);
+    background: color-mix(in srgb, var(--_tone) 7%, var(--pr-surface));
+    color: var(--pr-text);
+    border-radius: var(--pr-radius);
+    padding: var(--pr-gap);
+    overflow-wrap: anywhere;
+  }
+  .pr-notice[data-tone='hint'] {
+    --_tone: var(--pr-border);
+    background: var(--pr-surface-raised);
+  }
+  .pr-notice[data-tone='success'] {
+    --_tone: var(--pr-success);
+  }
+  .pr-notice[data-tone='warning'] {
+    --_tone: var(--pr-warning);
+  }
+  .pr-notice[data-tone='danger'] {
+    --_tone: var(--pr-danger);
+  }
+  .pr-notice:empty {
+    padding: 0;
+    border: 0;
+  }
+}

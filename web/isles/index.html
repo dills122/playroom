@@ -63,33 +63,11 @@
         top: 80%;
         left: 76%;
       }
-      .block-title {
-        color: #20460c;
-        background: #d1f283;
-        border-radius: 12px;
-      }
-      .pr-progress {
-        margin-top: 5px;
-        height: 14px;
+      #full {
         --pr-blue: #d44359;
       }
       #happy {
         --pr-blue: #398d22;
-      }
-      #notice {
-        border-color: #d59840;
-      }
-      #stamps b {
-        border: 2px dashed #779966;
-        color: #436537;
-        border-radius: 50%;
-        width: 30px;
-        line-height: 26px;
-      }
-      #stamps .done {
-        border-style: solid;
-        color: #7d3400;
-        background: #ffdd4d;
       }
     </style>
   </head>
@@ -116,7 +94,7 @@
             ><button class="pr-button" data-place="2">Shell Falls</button
             ><button class="pr-button" data-place="3">Star Market</button>
           </div>
-          <div id="notice" class="pr-card pr-cluster p-2 font-bold shadow-none">
+          <div id="notice" class="pr-notice pr-cluster p-2 font-bold bg-pr-surface" data-tone="hint">
             <img class="w-14" data-sticker="2" alt="" />
             <p role="status" class="flex-1" id="news">
               Welcome, explorer! Pick a place on the island. Visit all four to get a golden passport.
@@ -124,22 +102,22 @@
           </div>
         </div>
         <aside
-          class="pr-card pr-stack shadow-none p-pr-gap text-center max-[680px]:grid grid-cols-2 max-[680px]:items-center"
+          class="pr-window pr-stack p-pr-gap text-center max-[680px]:grid grid-cols-2 max-[680px]:items-center"
         >
-          <h2 class="block-title col-span-full">My little sprout</h2>
+          <h2 class="pr-section-title col-span-full" data-tone="accent">My little sprout</h2>
           <img id="pet" class="w-28 mx-auto" alt="" data-sticker="0" />
           <p class="font-pr-display font-bold text-xl" id="name"></p>
           <label class="text-left text-xs font-bold"
-            >Full tummy <progress class="pr-progress" id="full" max="5"></progress
+            >Full tummy <progress class="pr-progress mt-1 h-3.5" id="full" max="5"></progress
           ></label>
           <label class="text-left text-xs font-bold"
-            >Happiness <progress class="pr-progress" id="happy" max="5"></progress
+            >Happiness <progress class="pr-progress mt-1 h-3.5" id="happy" max="5"></progress
           ></label>
           <div class="pr-collection col-span-full gap-2 max-[680px]:grid-cols-2">
             <button class="pr-button" id="petting">Give a hug</button
             ><button class="pr-button" id="adopt" data-tone="paper">Pet parlor</button>
           </div>
-          <h2 class="block-title col-span-full">Island passport</h2>
+          <h2 class="pr-section-title col-span-full" data-tone="accent">Island passport</h2>
           <div class="pr-cluster justify-center gap-1 col-span-full" id="stamps"></div>
           <p id="progress" class="col-span-full text-xs"></p>
         </aside>
@@ -148,13 +126,17 @@
         <span>Sprout Isles Pet Club • Summer 2002</span
         ><button id="help" class="p-1.5 underline">How to play</button>
       </div>
-      <dialog id="place" class="pr-panel pr-stack" aria-labelledby="title">
-        <div class="pr-cluster justify-between">
+      <dialog
+        id="place"
+        class="pr-dialog pr-stack bg-pr-surface-raised max-w-md"
+        aria-labelledby="title"
+      >
+        <div class="pr-dialog-header">
           <h2 class="pr-heading" id="title"></h2>
           <form method="dialog"><button class="pr-button" data-tone="paper">Close</button></form>
         </div>
         <div id="things" class="pr-stack"></div>
-        <p id="feedback" class="font-bold" role="status"></p>
+        <p id="feedback" class="pr-notice font-bold" role="status"></p>
       </dialog>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
@@ -196,8 +178,10 @@
             (name, i) =>
               '<b title="' +
               name +
-              '" class="' +
-              (player.visited.includes(i) ? 'done' : '') +
+              '" class="grid place-items-center rounded-full border-2 size-8 ' +
+              (player.visited.includes(i)
+                ? 'bg-pr-primary text-pr-on-primary'
+                : 'border-dashed text-pr-text-muted border-pr-border') +
               '">' +
               (player.visited.includes(i) ? '★' : i + 1) +
               '</b>'
@@ -299,7 +283,8 @@
             img.src = stickers[n]
             img.className = 'w-16 rounded-full'
             b.prepend(img)
-            b.className = 'pr-card grid justify-items-center font-bold p-1.5 rounded-xl'
+            b.className = 'pr-tile rounded-xl max-[380px]:text-xs max-[380px]:px-0.5'
+            b.dataset.layout = 'icon'
           })
         } else
           line(

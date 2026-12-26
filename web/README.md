@@ -20,7 +20,7 @@ The busy TV portal and arcade draw on [Animation World Network’s July 2004 cov
 
 ## What this tested in Playroom
 
-**Small controls and crowded pages.** The arcade and directory both need room for a large picture, short links and a sidebar. Each site sets a desktop width between 705 and 898 pixels. On phones the sidebar moves below the main feature. Recess Rush and Sprout Isles now combine Playroom’s compact density, classic web type and responsive sidebar. [Compare both rebuilds](../docs/rebuilds/index.html). The other sites keep the earlier overrides in [web.css](web.css).
+**Small controls and crowded pages.** The arcade and directory both need room for a large picture, short links and a sidebar. Each site sets a desktop width between 705 and 898 pixels. On phones the sidebar moves below the main feature. Recess Rush and Sprout Isles use Playroom’s compact density, classic web type and responsive sidebar. BuddyBits, ZapTV and the ClickZip directory join them in the [v0.3 comparison](../docs/v0.3/index.html). The other sites keep the earlier overrides in [web.css](web.css).
 
 **Different brands under a shared theme.** Each page starts with a scoped Playroom palette. Compare the same `pr-button` with a pill-shaped rim in Sprout Isles and a nearly square rim in Volt Vault. Each site owns its logo, background, imagery and layout. The game board, comic viewer and trading cards remain specific to their sites.
 

@@ -43,20 +43,20 @@
 .skip:focus {
   top: 1rem;
 }
-nav {
+header nav {
   border-bottom: 1px solid #ffffff52;
   color: white;
 }
-nav a {
+header nav a {
   text-underline-offset: 5px;
 }
-nav a:focus-visible {
+header nav a:focus-visible {
   outline-color: white;
 }
-nav a:hover {
+header nav a:hover {
   text-decoration: underline;
 }
-nav .pr-label {
+header nav .pr-label {
   color: var(--pr-cream);
 }
 .mac {
@@ -203,7 +203,7 @@ section {
   .intro .py-7 {
     padding-bottom: 4px;
   }
-  nav > div {
+  header nav > div {
     gap: 8px 16px;
     font-size: 15px;
   }
@@ -218,7 +218,7 @@ section {
   .wrap {
     width: 92%;
   }
-  nav > div {
+  header nav > div {
     font-size: 14px;
     gap: 6px 12px;
   }
@@ -229,4 +229,20 @@ section {
     font-size: 1rem;
     padding-inline: 0.8rem;
   }
+}
+
+#componentMenu .pr-button {
+  font-size: 1rem;
+  padding-inline: .4rem;
+  overflow-wrap: anywhere;
+}
+#moduleName { font-size: .9rem; }
+#componentPreview .pr-tile { max-width: 17rem; margin-inline: auto; }
+#componentPreview .pr-tile[data-layout="horizontal"] { max-width: none; }
+#componentPreview .pr-tile[data-layout="icon"] { max-width: 12rem; }
+#componentPreview .pr-tile svg { aspect-ratio: auto; }
+#componentCode { max-height: 16rem; }
+@media (max-width: 380px) {
+  #componentMenu .pr-button { font-size: .875rem; padding-inline: .2rem; }
+  #sampler, #sampler > .pr-card { padding: .875rem; }
 }

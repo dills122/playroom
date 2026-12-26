@@ -1,3 +1,12 @@
+@import "./components/window.css";
+@import "./components/section-title.css";
+@import "./components/nav.css";
+@import "./components/tile.css";
+@import "./components/list-item.css";
+@import "./components/swatch.css";
+@import "./components/notice.css";
+@import "./components/dialog.css";
+
 @layer components {
   :where([data-playroom]) {
     background-color: var(--pr-canvas);

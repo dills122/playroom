@@ -1,0 +1,53 @@
+@layer components {
+  .pr-swatch {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: var(--pr-swatch, var(--pr-surface));
+    border: var(--pr-stroke) solid var(--pr-border);
+    border-radius: min(var(--pr-button-radius), 0.75rem);
+    min-height: var(--pr-control-size);
+    min-width: var(--pr-control-size);
+    box-shadow: inset 0 2px #fff5, 0 var(--pr-depth) var(--pr-border);
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .pr-swatch > img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+  }
+  .pr-swatch[aria-pressed='true'] {
+    border-color: var(--pr-navy);
+    box-shadow: inset 0 0 0 2px var(--pr-navy);
+  }
+  .pr-swatch[aria-pressed='true']::after {
+    content: '✓';
+    position: absolute;
+    padding: 0.1em 0.35em;
+    background: var(--pr-surface);
+    color: var(--pr-navy);
+    font: bold 1rem/1.25 system-ui, sans-serif;
+    border-radius: 50%;
+  }
+  .pr-swatch:has(> img)::after {
+    right: 0;
+    bottom: 0;
+  }
+  .pr-swatch:focus-visible {
+    outline: 3px solid var(--pr-focus);
+    outline-offset: 2px;
+  }
+  .pr-swatch:hover:enabled {
+    border-color: var(--pr-secondary);
+  }
+  .pr-swatch:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    .pr-swatch[aria-pressed='true'] {
+      border: 4px double Highlight;
+    }
+  }
+}

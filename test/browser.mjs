@@ -1,5 +1,6 @@
 import { activities } from './activities.mjs'
 import { foundations } from './foundations.mjs'
+import { components } from './components.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
@@ -22,6 +23,7 @@ try {
   await page.click('#more')
   assert.match(await page.textContent('#count'), /3 of 5/)
   await foundations(page)
+  await components(page)
   await open('example.html')
   await page.fill('textarea', 'One afternoon')
   await page.selectOption('#palette', 'arcade')

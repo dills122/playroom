@@ -4,11 +4,13 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 ![Playroom workshop with the Shelf palette, adjustable controls and a live preview](docs/workshop.png)
 
-## New in v0.2.0
+## New in v0.3.0
 
-Mix six palettes with independent controls for density, shape, material, typography and depth. Fourteen semantic colors connect the palette to real uses like actions, text and surfaces. A nested theme starts fresh.
+Eight components for kids’ portals, creative tools and other playful sites. Try them in the [interactive workshop](showcase/index.html#components), copy the examples, or [import just the CSS you need](#use-individual-components). The six palettes and five independent settings from v0.2 still work unchanged.
 
-[Compare the three rebuilds on desktop and phone](docs/rebuilds/index.html) after extracting the repository. Recess Rush, Sprout Isles and Patchwork Studio together went from **361 to 132 page-specific declarations** and **8,897 to 3,900 minified CSS bytes**. The standalone stylesheet grew from 5,496 to 8,217 bytes gzipped, including the utilities needed by the examples. See [how to measure this](#measure-the-rebuilds).
+![Playroom component workshop showing a classic window and camp mailbox](docs/components.png)
+
+[Compare all six rebuilds on desktop and phone](docs/v0.3/index.html) after extracting the repository. Page styles went from **546 to 174 declarations** and **13,995 to 6,025 minified bytes**. Including shared CSS and all six HTML files adds 504 bytes gzipped across the set. [Reproduce the measurements](#measure-the-rebuilds).
 
 ## Take a look
 
@@ -37,7 +39,7 @@ npm run test:browser
 
 Edit the files in [src](src/) and commit the rebuilt `dist/playroom.css` alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
-The activity shelf, web ring, their artwork and the tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. The last commit before the rebuilds is `a4400fe`.
+The activity shelf, web ring, their artwork and the tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
 
 ## Start in plain HTML
 
@@ -170,6 +172,49 @@ See [the portal](web/rush/index.html), [the island](web/isles/index.html) and [t
 
 ## Component guide
 
+### New in v0.3
+
+All eight components are CSS classes on ordinary elements. Use them inside a scope with `data-playroom`. The [workshop](showcase/index.html#components) includes interactive variants, source and copy buttons.
+
+| Class | Markup and options | In use |
+| --- | --- | --- |
+| `pr-window` | Pair `pr-window-title` with `pr-window-body` or an unpadded list. Choose `data-variant="classic"` (default), `inset`, `floating` or `frameless`. | [ClickZip!](web/index.html) |
+| `pr-section-title` | Use on a heading of the appropriate level. Choose `data-tone="secondary"` (default), `accent` or `primary`. | [Sprout Isles](web/isles/index.html) |
+| `pr-nav` | A wrapping row of direct links and buttons. Set `aria-current="page"` on the current link or `aria-pressed` on toggle buttons. The host owns routing. | [Recess Rush](web/rush/index.html) |
+| `pr-tile` | An image or SVG followed by content. Use `data-layout="vertical"` (default), `horizontal` or `icon`. Wrap horizontal copy in one child. Choose an anchor, a button or a static container. | [ZapTV](web/zap/index.html) |
+| `pr-list-item` | A compact row with an optional direct image, label and trailing content. Use an anchor or button inside a list item for interactive rows. | [Recess Rush](web/rush/index.html#scores) |
+| `pr-swatch` | A named toggle button with a color or gradient in `--pr-swatch`, or an image child. Set `aria-pressed` when the selection changes. A check mark leaves the sample visible. | [Patchwork Studio](examples/quilt/index.html), [BuddyBits](web/buddy/index.html) |
+| `pr-notice` | `data-tone` accepts `info` (default), `hint`, `success`, `warning` or `danger`. Use text to convey the message. Add `role="status"` when updates should be announced. | [Sprout Isles](web/isles/index.html) |
+| `pr-dialog` | A native `<dialog>` with a unique accessible name, optional `pr-dialog-header` and `pr-dialog-actions`. Open with `showModal()` and include a close button in a `method="dialog"` form. | [Pet parlor](web/isles/index.html) |
+
+```html
+<section class="pr-window" data-variant="floating">
+  <h2 class="pr-window-title">Club news <span class="pr-chip">Today</span></h2>
+  <div class="pr-window-body pr-stack">
+    <h3 class="pr-section-title" data-tone="accent">Meet at the lake</h3>
+    <p class="pr-notice" data-tone="hint">Pack a pencil and a notebook.</p>
+  </div>
+</section>
+```
+
+Color overrides for titles use `--pr-title-bg` and `--pr-title-ink`. Use `--pr-nav-active` and `--pr-nav-ink` for active navigation colors. Use `--pr-dialog-width` for a custom dialog width. Set overrides on the component, keep focus visible and check text contrast.
+
+### Use individual components
+
+The standard `@import "playroom-theme"` includes all eight. In a Tailwind 4 project that only needs selected styles, start with Tailwind and the scoped tokens. Import local fonts if wanted and pick files by removing the `pr-` prefix from the class name.
+
+```css
+@import "tailwindcss";
+@import "playroom-theme/tokens.css";
+@import "playroom-theme/fonts.css";
+@import "playroom-theme/window.css";
+@import "playroom-theme/list-item.css";
+```
+
+Selective imports supply only those components. The full theme supplies page defaults, base controls and Playroom-specific Tailwind utilities. Add `playroom-theme/layouts.css` for the six layout primitives. The CSS needs no JavaScript runtime. Dialog triggers, selection logic and changes to ARIA state belong to the page.
+
+### Basic components
+
 | Class | Usage |
 | --- | --- |
 | `pr-banner` | Full-bleed gradient header with bottom stripe. Add padding using utilities. |
@@ -207,18 +252,23 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-Run `npm run build` and `npm run measure:css` in a clone with history. The script compares your working files to `a4400fe` by default. Pass another revision with `npm run measure:css -- <revision>`. The ZIP contains the [offline comparison](docs/rebuilds/index.html) and screenshots. Git history is required only to recompute the baseline.
+In a clone with history, run `npm run build` and `npm run measure:css`. The script compares the current files with `1322af9` by default. Run `npm run measure:css -- --original-three` to isolate the sites already using v0.2. Pass a different revision with `npm run measure:css -- a4400fe --original-three`.
 
 | Site | Declarations | Minified bytes | Reduction in bytes |
 | --- | ---: | ---: | ---: |
-| Recess Rush | 206 → 68 | 4,930 → 2,039 | 58.6% |
-| Sprout Isles | 121 → 45 | 2,843 → 1,239 | 56.4% |
-| Patchwork Studio | 34 → 19 | 1,124 → 622 | 44.7% |
-| **All three** | **361 → 132** | **8,897 → 3,900** | **56.2%** |
+| [Recess Rush](web/rush/index.html) | 68 → 27 | 2,039 → 1,093 | 46.4% |
+| [Sprout Isles](web/isles/index.html) | 45 → 31 | 1,239 → 952 | 23.2% |
+| [Patchwork Studio](examples/quilt/index.html) | 19 → 14 | 622 → 456 | 26.7% |
+| [BuddyBits](web/buddy/index.html) | 103 → 26 | 2,537 → 882 | 65.2% |
+| [ZapTV](web/zap/index.html) | 131 → 37 | 3,138 → 1,218 | 61.2% |
+| [ClickZip!](web/index.html) | 180 → 39 | 4,420 → 1,424 | 67.8% |
+| **All six** | **546 → 174** | **13,995 → 6,025** | **56.9%** |
 
-Lightning CSS counts declarations in page style blocks and literal style attributes, then minifies the styles. Runtime updates such as placing a meter needle are excluded in both versions. The three HTML files, including utility classes and scripts, shrank from 14,121 to 13,478 bytes gzipped. Counting those files plus one copy of each shared stylesheet (`dist/playroom.css`, `web/web.css`, `examples/examples.css`) increases the total from 22,011 to 24,158 bytes gzipped. Images, fonts and separate scripts are outside this comparison.
+The original three went from **132 to 72 declarations** in this pass and from **3,900 to 2,501 minified bytes**. That is 35.9% less custom CSS on top of the [v0.2 changes](docs/rebuilds/index.html). The other three adopted both the v0.2 layout primitives and v0.3 components together. Native Tailwind utilities also contributed to these savings. The [v0.3 comparison](docs/v0.3/index.html) shows where the remaining site-specific styles go.
 
-The biggest savings came from sharing sidebar layouts and density settings. The map coordinates, arcade visuals and quilt stitches remain with the pages that use them. For your own app, build from the source entry so Tailwind scans just your templates.
+Lightning CSS counts declarations in style blocks and literal style attributes, then minifies the result. Runtime style changes are excluded for both versions. With Node 22, the six HTML files including utilities, embedded scripts and page styles went from 27,052 to 25,583 bytes gzipped. The compiled standalone theme grew from 8,217 to 10,312 bytes gzipped. The unit suite checks its 11 KiB gzip budget.
+
+Counting those HTML files plus one copy each of `dist/playroom.css`, `web/web.css` and `examples/examples.css` brings the total from **37,732 to 38,236 bytes gzipped**. Images, fonts and separate scripts are outside this comparison. The prebuilt CSS includes utility classes for the whole demo collection. Build from source to generate just the utilities your app uses.
 
 ## Files and attribution
 

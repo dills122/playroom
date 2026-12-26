@@ -11,285 +11,170 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
     <style>
-      /* Hallmark · macrostructure: TV schedule · tone: kids web 2001 · anchor hue: Playroom arcade */
       .zap {
-        --width: 810px;
+        --pr-container-width: 810px;
+        --pr-sidebar-width: 14.125rem;
+        --pr-content-min: 24rem;
         --pr-navy: #291252;
-        --pr-gold: #ffef39;
+        --pr-primary: #ffef39;
         --pr-brown: #1f0f32;
-        --pr-button-radius: 20px;
-        --pr-blue: #5c21a6;
-        --pr-cream: #ffefcb;
+        --pr-secondary: #5c21a6;
+        --pr-surface-raised: #ffefcb;
+        --pr-border: var(--pr-navy);
+        --pr-nav-active: transparent;
+        --pr-nav-ink: var(--pr-primary);
         background: repeating-linear-gradient(165deg, #5b1fa6 0 22px, #6527ae 22px 40px);
       }
       main {
         background: #fc9118;
         box-shadow: 0 7px #1c113d;
-        border: 4px solid #1c113d;
-        border-radius: 15px;
-        overflow: hidden;
       }
       header {
         background: radial-gradient(#fbc520 2px, #ffd929 2px);
         background-size: 9px 9px;
-        padding: 8px 6%;
-        justify-content: space-between;
       }
       h1 {
         letter-spacing: -0.07em;
         font: 1000 clamp(3.4rem, 11vw, 6.6rem) / 1 var(--pr-display);
-        color: white;
         -webkit-text-stroke: 0.11em #100820;
         paint-order: stroke fill;
         text-shadow: 0 8px #100820;
         transform: skew(-12deg) rotate(-6deg);
-        padding-bottom: 14px;
       }
       h1 span {
         color: #ff4d38;
       }
-      .faces {
-        display: flex;
-      }
       .faces button {
-        width: clamp(56px, 10vw, 92px);
-        border: 4px solid #1c113d;
+        width: clamp(46px, 10vw, 92px);
         transform: rotate(-7deg);
         border-radius: 30%;
-        overflow: hidden;
-        box-shadow: 0 5px #1c113d;
       }
       .faces button:nth-child(2) {
         transform: rotate(8deg);
-        margin-inline: 8px;
       }
-      nav.line {
-        background: #291252;
-        gap: 0;
-        justify-content: space-around;
-      }
-      .era nav a {
-        color: white;
-        font: 700 clamp(17px, 3vw, 23px) var(--pr-display);
-        padding: 8px 4px;
-        text-decoration: none;
-      }
-      .era nav a[aria-current],
-      nav a:hover {
-        color: #ffef39;
-      }
-      .studio {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 226px;
-        gap: 14px;
-        padding: 16px;
+      nav {
+        font: 700 clamp(17px, 3vw, 23px) / 1.15 var(--pr-display);
       }
       .tv {
-        display: grid;
-        grid-template-columns: 1fr 72px;
-        align-items: center;
         background: linear-gradient(160deg, #7c759d, #413961);
-        border: 4px solid #1e103e;
         box-shadow: 0 6px #271536, inset 0 5px #b4aac7;
         border-radius: 15%/10%;
-        padding: 18px 14px 16px 18px;
       }
       #still {
-        width: 100%;
         aspect-ratio: 1.15;
-        object-fit: cover;
         border: 6px solid #180b23;
         border-radius: 14% / 21%;
       }
-      .controls {
-        display: grid;
-        gap: 10px;
-        justify-items: center;
-        color: white;
-        font: bold 12px Verdana;
-      }
       .grille {
         background: repeating-linear-gradient(#1e1233 0 4px, transparent 4px 9px);
-        width: 65%;
-        height: 44px;
-      }
-      .captions,
-      .paper,
-      aside {
-        background: white;
-        border: 3px solid #291252;
-        border-radius: 15px;
-        padding: 14px;
-        box-shadow: 0 4px #291252;
-      }
-      .captions {
-        margin-top: 15px;
-      }
-      #line {
-        font-weight: 700;
-        min-height: 3em;
       }
       aside {
         background: #52e7d8;
-        text-align: center;
-      }
-      aside h2 {
-        font: 700 24px/1.1 var(--pr-display);
-        transform: rotate(-4deg);
-      }
-      #sup,
-      #lineup button,
-      .promo {
-        display: block;
-        border: 3px solid #160d2b;
-        color: #23103e;
-        background: #ffef39;
-        font: bold 17px var(--pr-display);
-        border-radius: 12px;
-        padding-bottom: 4px;
-        overflow: hidden;
-        width: 100%;
-        margin-top: 10px;
-      }
-      #lineup img {
-        width: 100%;
-        aspect-ratio: 2.05;
-        object-fit: cover;
-        margin-bottom: 4px;
       }
       .promo {
         background: #b81843;
-        color: white;
-        padding: 8px;
-        font-size: 18px;
-      }
-      .row {
-        display: flex;
-        gap: 10px;
-        align-items: center;
-        font-weight: bold;
-        text-align: left;
-        border-bottom: 2px dashed #8f77ab;
-        width: 100%;
-        padding: 10px 0;
-      }
-      .row img {
-        width: 26%;
-        border-radius: 12px;
-        border: 2px solid #1c113d;
-      }
-      .static {
-        font: bold 11px/1.5 Verdana;
-        background: #19112f;
-        color: white;
-        text-align: center;
-        padding: 9px;
-      }
-      @media (max-width: 675px) {
-        .studio {
-          grid-template-columns: 1fr;
-          padding: 9px;
-        }
-        #lineup {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 4px;
-        }
-        #lineup button {
-          font-size: 13px;
-          align-self: start;
-        }
-        #lineup img {
-          aspect-ratio: 1;
-        }
-        header {
-          justify-content: center;
-        }
-        .tv {
-          grid-template-columns: 1fr 56px;
-          padding: 8px;
-        }
-        .controls .pr-button {
-          font-size: 12px;
-          min-height: 28px;
-          padding: 4px 8px;
-        }
-        .grille {
-          height: 20px;
-        }
-        .faces button {
-          width: 46px;
-        }
-        .faces {
-          margin-bottom: 6px;
-        }
       }
     </style>
   </head>
-  <body data-playroom="arcade" class="era zap">
-    <main>
-      <header class="line">
-        <h1>ZAP<span>TV</span></h1>
-        <div class="faces">
+  <body data-playroom="arcade" data-density="compact" data-typography="classic-web" class="era zap">
+    <main class="pr-container border-4 border-pr-navy rounded-2xl overflow-hidden">
+      <header class="pr-cluster justify-between py-2 px-[6%] max-[675px]:justify-center">
+        <h1 class="text-white pb-3.5">ZAP<span>TV</span></h1>
+        <div
+          class="faces flex gap-2 *:overflow-hidden *:shadow-pr *:border-4 *:border-pr-navy max-[675px]:mb-1.5"
+        >
           <button data-toon="0"><img src="../art/tv0.webp" alt="Pete" /></button
           ><button data-toon="1"><img src="../art/tv3.webp" alt="Kip" /></button
           ><button data-toon="2"><img src="../art/tv6.webp" alt="Rivet" /></button>
         </div>
       </header>
-      <nav class="line">
+      <nav class="pr-nav bg-pr-navy *:border-0 *:py-2 *:px-1">
         <a href="#shows">Toons</a><a href="#guide">TV guide</a><a href="#cast">The gang</a
         ><a href="#vote">Vote!</a>
       </nav>
-      <div class="studio">
-        <section data-page="shows">
-          <div class="tv">
-            <img id="still" src="../art/tv0.webp" alt="Pete the pigeon delivering a parcel" />
-            <div class="controls">
-              <b>CH.<span id="channel"></span></b
-              ><button aria-label="Channel 01" class="pr-button" data-toon="0">01</button
-              ><button aria-label="Channel 02" class="pr-button" data-toon="1">02</button
-              ><button aria-label="Channel 03" class="pr-button" data-toon="2">03</button>
-              <div class="grille"></div>
+      <div class="pr-sidebar gap-3.5 p-4 max-[675px]:p-2">
+        <div>
+          <section data-page="shows">
+            <div
+              class="tv grid grid-cols-[1fr_72px] max-[675px]:grid-cols-[1fr_56px] items-center border-4 border-pr-navy p-4 max-[675px]:p-2"
+            >
+              <img
+                id="still"
+                class="w-full object-cover"
+                src="../art/tv0.webp"
+                alt="Pete the pigeon delivering a parcel"
+              />
+              <div
+                class="controls grid justify-items-center text-white text-xs gap-pr-gap font-bold max-[675px]:*:text-xs max-[675px]:[&_button]:px-2"
+              >
+                <b>CH.<span id="channel"></span></b
+                ><button aria-label="Channel 01" class="pr-button" data-toon="0">01</button
+                ><button aria-label="Channel 02" class="pr-button" data-toon="1">02</button
+                ><button aria-label="Channel 03" class="pr-button" data-toon="2">03</button>
+                <div class="grille w-2/3 h-11 max-[675px]:h-5"></div>
+              </div>
             </div>
-          </div>
-          <div class="captions stack">
-            <h2 class="pr-heading" id="episode"></h2>
-            <p id="line" aria-live="polite"></p>
-            <div class="line bar">
-              <button id="prev" class="pr-button" data-tone="paper">◀ Back</button><b id="frame"></b
-              ><button class="pr-button" id="next">Next ▶</button>
+            <div class="pr-window pr-stack p-3.5 mt-4 border-3" data-variant="floating">
+              <h2 class="pr-heading" id="episode"></h2>
+              <p id="line" class="font-bold min-h-10" aria-live="polite"></p>
+              <div class="pr-cluster justify-between">
+                <button id="prev" class="pr-button" data-tone="paper">◀ Back</button><b id="frame"></b
+                ><button class="pr-button" id="next">Next ▶</button>
+              </div>
             </div>
-          </div>
-        </section>
-        <section data-page="guide" class="paper stack" hidden>
-          <h2 class="pr-heading">What’s on?</h2>
-          <p>Pick a time to read that comic.</p>
-          <label class="line"
-            >TV guide<select id="day" class="pr-input">
-              <option>Saturday</option>
-              <option>Sunday</option>
-            </select></label
+          </section>
+          <section
+            data-page="guide"
+            class="pr-window pr-stack p-3.5 border-3"
+            data-variant="floating"
+            hidden
           >
-          <div id="schedule"></div>
-        </section>
-        <section data-page="cast" class="paper stack" hidden>
-          <h2 class="pr-heading">Meet the gang</h2>
-          <div id="bios" class="stack"></div>
-        </section>
-        <section data-page="vote" class="paper stack" hidden>
-          <h2 class="pr-heading">Saturday showdown</h2>
-          <p>Choose the cartoon that gets an extra slot in your Saturday TV guide.</p>
-          <div id="choices"></div>
-          <p id="result" role="status"></p>
-          <a class="pr-button" href="#guide">See TV guide</a>
-        </section>
-        <aside class="stack">
-          <h2>Web premieres!</h2>
-          <div id="lineup"></div>
-          <a class="promo" href="#vote">WHO GETS THE RERUN? <strong>Vote here!</strong></a>
+            <h2 class="pr-heading">What’s on?</h2>
+            <p>Pick a time to read that comic.</p>
+            <label class="pr-cluster"
+              >TV guide<select id="day" class="pr-input">
+                <option>Saturday</option>
+                <option>Sunday</option>
+              </select></label
+            >
+            <div id="schedule"></div>
+          </section>
+          <section
+            data-page="cast"
+            class="pr-window pr-stack p-3.5 border-3"
+            data-variant="floating"
+            hidden
+          >
+            <h2 class="pr-heading">Meet the gang</h2>
+            <div id="bios" class="pr-stack"></div>
+          </section>
+          <section
+            data-page="vote"
+            class="pr-window pr-stack p-3.5 border-3"
+            data-variant="floating"
+            hidden
+          >
+            <h2 class="pr-heading">Saturday showdown</h2>
+            <p>Choose the cartoon that gets an extra slot in your Saturday TV guide.</p>
+            <div id="choices"></div>
+            <p id="result" class="pr-notice" role="status"></p>
+            <a class="pr-button" href="#guide">See TV guide</a>
+          </section>
+        </div>
+        <aside class="pr-window pr-stack p-3.5 border-3 text-center" data-variant="floating">
+          <h2 class="pr-heading text-2xl -rotate-4">Web premieres!</h2>
+          <div
+            id="lineup"
+            class="pr-collection grid-cols-1 max-[675px]:grid-cols-3 max-[675px]:gap-1 items-start"
+          ></div>
+          <a
+            class="promo pr-tile text-center font-pr-display font-bold text-lg text-white leading-tight hover:bg-pr-danger"
+            href="#vote"
+            >WHO GETS THE RERUN? <strong>Vote here!</strong></a
+          >
         </aside>
       </div>
-      <p class="static">
+      <p class="text-center font-bold text-[11px] p-2 bg-pr-navy text-white">
         ★ ZAPTV &nbsp; • &nbsp; WE INTERRUPT THIS WEBSITE FOR MORE CARTOONS &nbsp; • &nbsp; 2001 ★
       </p>
     </main>
@@ -343,11 +228,11 @@
       }
       function row(i, copy, key = 'toon') {
         return (
-          '<button class="row" data-' +
+          '<button class="pr-list-item text-pr-text border-dashed border-b-2 px-0 py-pr-gap" data-' +
           key +
           '="' +
           i +
-          '"><img src="../art/tv' +
+          '"><img class="w-1/4 rounded-xl border-2 border-pr-navy" src="../art/tv' +
           i * 3 +
           '.webp" alt="">' +
           copy +
@@ -378,9 +263,9 @@
       $('lineup').innerHTML = shows
         .map(
           (s, i) =>
-            '<button data-toon="' +
+            '<button class="pr-tile text-center font-pr-display font-bold text-lg leading-tight bg-pr-primary p-0 pb-1 max-[675px]:text-sm" data-toon="' +
             i +
-            '"><img src="../art/tv' +
+            '"><img class="rounded-none aspect-2/1 max-[675px]:aspect-square" src="../art/tv' +
             i * 3 +
             '.webp" alt="">' +
             s[0] +

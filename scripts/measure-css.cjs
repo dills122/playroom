@@ -4,8 +4,18 @@ const { readFileSync } = require('node:fs')
 const { gzipSync } = require('node:zlib')
 const { transform } = require('lightningcss')
 
-const baseline = process.argv[2] || 'a4400fe1bb56bc6a1140424f9d1faf083600242c'
-const files = ['web/rush/index.html', 'web/isles/index.html', 'examples/quilt/index.html']
+const baseline =
+  process.argv.slice(2).find((arg) => !arg.startsWith('--')) ||
+  '1322af9cb6a048c76570cd4be03741266c6b6709'
+const allFiles = [
+  'web/rush/index.html',
+  'web/isles/index.html',
+  'examples/quilt/index.html',
+  'web/buddy/index.html',
+  'web/zap/index.html',
+  'web/index.html',
+]
+const files = process.argv.includes('--original-three') ? allFiles.slice(0, 3) : allFiles
 const read = (path, rev) =>
   rev
     ? execFileSync('git', ['show', rev + ':' + path], { encoding: 'utf8' })
@@ -46,8 +56,16 @@ function snapshot(rev) {
     const contents = read(path, rev)
     shared[path] = { bytes: Buffer.byteLength(contents), gzip: gzipSync(contents).length }
   }
-  return { metrics, totals, shared }
+  const gzipHtmlAndStyles =
+    totals.gzipHtml + Object.values(shared).reduce((sum, item) => sum + item.gzip, 0)
+  return { metrics, totals, shared, gzipHtmlAndStyles }
 }
 const before = snapshot(baseline),
   after = snapshot()
-console.log(JSON.stringify({ baseline, before, after }, null, 2))
+const savings = Object.fromEntries(
+  ['declarations', 'css'].map((key) => {
+    const saved = before.totals[key] - after.totals[key]
+    return [key, { saved, percent: +((saved * 100) / before.totals[key]).toFixed(1) }]
+  })
+)
+console.log(JSON.stringify({ baseline, before, after, savings }, null, 2))

@@ -50,7 +50,7 @@ The clock and pancake exercise use `pr-range` with a visible label and an output
 
 ### Keep layouts flexible
 
-In v0.2, [Patchwork Studio](quilt/index.html) uses a `pr-workspace` for tools and canvas, then a `pr-collection` with eight columns for the quilt. [Compare it with the original](../docs/rebuilds/index.html#quilt). Grid also handles the planet lineup and garden. Flexbox handles toolbars whose contents can wrap. A narrow weather diary changes to four columns so all seven readings and their labels remain visible. The quilt uses a single Tab stop with arrow keys to avoid 64 separate Tab presses.
+In v0.2, [Patchwork Studio](quilt/index.html) uses a `pr-workspace` for tools and canvas, then a `pr-collection` with eight columns for the quilt. In v0.3, the fabric basket shares its `pr-swatch` control with BuddyBits. [Compare the rebuild](../docs/v0.3/index.html#quilt). Grid also handles the planet lineup and garden. Flexbox handles toolbars whose contents can wrap. A narrow weather diary changes to four columns so all seven readings and their labels remain visible. The quilt uses a single Tab stop with arrow keys to avoid 64 separate Tab presses.
 
 ### Test a real change of state
 

@@ -37,47 +37,7 @@
       nav {
         background: linear-gradient(#ffec67, #ffad09 52%, #ff8804);
         border-bottom: 3px solid #9e4106;
-      }
-      nav a {
-        border-right: 2px solid #9e4106;
-        border-left: 1px solid #fff8;
-      }
-      nav [aria-current],
-      nav a:hover {
-        background: #fff58c;
-      }
-      .block-title,
-      .band {
-        background: linear-gradient(#286dd2, #093780);
-        border-bottom: 2px solid #102859;
-        color: white;
-      }
-      .links a,
-      .rankings button,
-      .record {
-        display: flex;
-        gap: 6px;
-        width: 100%;
-        text-align: left;
-        align-items: center;
-        border-bottom: 1px solid #b2cce9;
-        color: #113e8a;
-        padding: 8px;
-        font-weight: bold;
-        font-size: 13px;
-      }
-      .links a:hover,
-      .rankings button:hover,
-      .record:hover {
-        background: var(--pr-cream);
-      }
-      .rankings img {
-        width: 34px;
-        border: 1px solid var(--pr-navy);
-      }
-      .rankings button {
-        font-size: 12px;
-        padding: 6px;
+        --pr-nav-active: #fff58c;
       }
       .pick {
         grid-template-columns: 46% 1fr;
@@ -91,41 +51,10 @@
       #board {
         border: 4px ridge #7195cc;
       }
-      #board > img {
-        width: 200px;
-        max-height: 200px;
-        border: 3px solid white;
-      }
       .tiles button.lit {
         background: var(--pr-primary);
         color: var(--pr-on-primary);
         box-shadow: inset 0 0 0 3px #ff9c20;
-      }
-      .tiles img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      .meter {
-        position: relative;
-        height: 52px;
-        width: 100%;
-        background: #a73333;
-        border: 2px solid white;
-      }
-      .meter .zone {
-        position: absolute;
-        background: #82e92c;
-        width: 20%;
-        inset-block: 0;
-      }
-      .meter .needle {
-        position: absolute;
-        top: -5px;
-        bottom: -5px;
-        width: 5px;
-        background: white;
-        outline: 2px solid black;
       }
       @media (max-width: 490px) {
         h1 {
@@ -171,7 +100,7 @@
         <a class="pr-button ml-auto rotate-5 max-[690px]:hidden" href="#random">I’m bored!</a>
       </header>
       <nav
-        class="pr-cluster max-[360px]:grid grid-cols-2 gap-0 text-center text-pr-on-primary font-bold max-[490px]:text-xs *:flex-auto *:whitespace-nowrap *:px-1 *:py-2 *:no-underline!"
+        class="pr-nav text-pr-on-primary max-[360px]:grid grid-cols-2 max-[490px]:text-xs *:px-1 *:border-r-pr-brown"
       >
         <a href="#home">Home</a><a href="#all">All games</a><a href="#favorites">★ My faves</a
         ><a href="#scores">High scores</a>
@@ -198,34 +127,29 @@
                 <button data-game="0" class="pr-button font-pr-display text-lg">PLAY NOW ▶</button>
               </div>
             </div>
-            <h2 class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold">
-              Fresh from the arcade
-            </h2>
+            <h2 class="pr-section-title text-xl">Fresh from the arcade</h2>
             <div id="fresh" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
           </section>
           <section data-page="catalog" class="pr-stack" hidden>
-            <h2
-              class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold"
-              id="category"
-            ></h2>
+            <h2 class="pr-section-title text-xl" id="category"></h2>
             <div id="collection" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
-            <p id="empty" class="pr-card" hidden>Open a game and hit “Add to faves” to keep it here.</p>
+            <p id="empty" class="pr-notice" hidden>
+              Open a game and hit “Add to faves” to keep it here.
+            </p>
           </section>
           <section data-page="scores" hidden>
-            <h2 class="band rounded-pr p-2 font-pr-display text-xl leading-none font-bold">
-              My high scores
-            </h2>
+            <h2 class="pr-section-title text-xl">My high scores</h2>
             <div id="records"></div>
           </section>
-          <section data-page="play" hidden class="pr-card p-0 overflow-hidden shadow-none">
-            <h2 class="block-title pr-cluster justify-between">
+          <section data-page="play" hidden class="pr-window">
+            <h2 class="pr-window-title">
               <span id="game"></span
               ><button
                 class="font-pr-body font-bold text-sm text-pr-primary underline min-h-7"
                 id="favorite"
               ></button>
             </h2>
-            <div class="pr-stack p-3.5 text-center">
+            <div class="pr-window-body pr-stack text-center">
               <p id="rules"></p>
               <div id="board" class="grid place-items-center p-3 min-h-56 bg-pr-navy text-white"></div>
               <p id="score" class="font-bold min-h-6" role="status"></p>
@@ -237,18 +161,20 @@
           </section>
         </div>
         <aside class="pr-stack">
-          <div class="pr-card p-0 overflow-hidden shadow-none">
-            <h2 class="block-title">Game finder</h2>
-            <div class="links max-[690px]:grid grid-cols-2">
-              <a href="#action">» Action</a><a href="#brain">» Brain teasers</a
-              ><a href="#sports">» Racing</a><a href="#all">» A to Z</a>
+          <div class="pr-window">
+            <h2 class="pr-window-title">Game finder</h2>
+            <div class="max-[690px]:grid grid-cols-2">
+              <a class="pr-list-item underline text-sm" href="#action">» Action</a
+              ><a class="pr-list-item underline text-sm" href="#brain">» Brain teasers</a
+              ><a class="pr-list-item underline text-sm" href="#sports">» Racing</a
+              ><a class="pr-list-item underline text-sm" href="#all">» A to Z</a>
             </div>
           </div>
-          <div class="pr-card p-0 overflow-hidden shadow-none">
-            <h2 class="block-title">The hot list</h2>
+          <div class="pr-window">
+            <h2 class="pr-window-title">The hot list</h2>
             <div class="rankings max-[690px]:grid grid-cols-2"></div>
           </div>
-          <div class="pr-card p-pr-gap shadow-none text-xs bg-pr-cream">
+          <div class="pr-notice text-xs" data-tone="hint">
             <img class="w-12 rounded-full float-right ml-1" src="../art/game8.webp" alt="" /><strong
               >Score tip!</strong
             >
@@ -297,18 +223,26 @@
         return (
           '<button data-game="' +
           i +
-          '" class="game-card pr-card pr-stack text-left p-1.5 gap-1 overflow-hidden shadow-none hover:bg-pr-cream">' +
-          image(i, 'w-full aspect-7/4 max-[690px]:aspect-4/3 object-cover rounded-sm') +
-          '<b class="text-pr-navy underline leading-tight">' +
+          '" class="pr-tile">' +
+          image(i, 'max-[690px]:aspect-4/3') +
+          '<b class="underline">' +
           games[i][0] +
-          '</b><small class="text-pr-text-muted text-xs">' +
+          '</b><small>' +
           cats[games[i][1]] +
           ' • Play ▶</small></button>'
         )
       }
       $('fresh').innerHTML = [1, 2, 3, 4, 5, 0].map(card).join('')
       document.querySelector('.rankings').innerHTML = [4, 0, 2, 1, 5, 3]
-        .map((i) => '<button data-game="' + i + '">' + image(i) + games[i][0] + '</button>')
+        .map(
+          (i) =>
+            '<button class="pr-list-item text-xs p-1.5" data-game="' +
+            i +
+            '">' +
+            image(i, 'border border-pr-navy') +
+            games[i][0] +
+            '</button>'
+        )
         .join('')
       function stop() {
         cancelAnimationFrame(frame)
@@ -324,6 +258,10 @@
       function route() {
         stop()
         const hash = location.hash.slice(1)
+        for (const link of all('nav a')) {
+          if (link.hash === '#' + (hash || 'home')) link.setAttribute('aria-current', 'page')
+          else link.removeAttribute('aria-current')
+        }
         if (hash === 'random') {
           location.replace('#game' + choose(mainList))
           return
@@ -333,7 +271,7 @@
           display('play')
           $('game').textContent = games[selected][0]
           $('rules').textContent = games[selected][2]
-          $('board').innerHTML = image(selected)
+          $('board').innerHTML = image(selected, 'w-50 max-h-50 border-3 border-white')
           $('start').textContent = 'Start game'
           $('start').hidden = false
           $('score').textContent = 'My best: ' + (profile.best[selected] || 0)
@@ -354,7 +292,7 @@
           $('records').innerHTML = mainList
             .map(
               (i) =>
-                '<button class="record bg-pr-surface" data-game="' +
+                '<button class="pr-list-item bg-pr-surface" data-game="' +
                 i +
                 '">' +
                 image(i, 'w-11') +
@@ -386,7 +324,7 @@
         points = Math.max(0, Math.round(points))
         profile.best[selected] = Math.max(profile.best[selected] || 0, points)
         save()
-        $('board').innerHTML = image(8)
+        $('board').innerHTML = image(8, 'w-50 max-h-50 border-3 border-white')
         statusLine('Score: ' + points + ' • Your best: ' + profile.best[selected])
         $('start').hidden = false
         $('start').textContent = 'Play again'
@@ -394,7 +332,8 @@
       }
       function tiles(n, action) {
         const grid = document.createElement('div')
-        grid.className = 'tiles pr-collection grid-cols-4 gap-1 w-full max-w-[340px]'
+        grid.className =
+          'tiles pr-collection [&_img]:size-full [&_img]:object-cover grid-cols-4 gap-1 w-full max-w-[340px]'
         $('board').replaceChildren(grid)
         return Array.from({ length: n }, (_, i) => {
           const button = document.createElement('button')
@@ -539,7 +478,7 @@
           position = 0
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
         $('board').innerHTML =
-          '<div class="meter"><div class="zone"></div><div class="needle"></div></div><button class="pr-button" id="shift">SHIFT</button>'
+          '<div class="relative w-full h-13 bg-pr-danger border-2 border-white"><div class="zone absolute inset-y-0 w-1/5 bg-lime-400"></div><div class="needle absolute -inset-y-1 w-1 bg-white outline-2 outline-black"></div></div><button class="pr-button" id="shift">SHIFT</button>'
         const needle = document.querySelector('.needle')
         const zone = document.querySelector('.zone')
         const goals = [55, 30, 70]

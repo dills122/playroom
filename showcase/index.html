@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script src="../theme.js" defer></script>
   <script src="main.js" defer></script>
+  <script src="components.js" defer></script>
 </head>
 <body data-playroom="shelf">
 <a class="skip" href="#controls">Skip to theme controls</a>
@@ -19,7 +20,7 @@
 <div class="wrap">
 <nav aria-label="On this page" class="flex flex-wrap justify-between items-center gap-3 py-4">
 <span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
-<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#layouts">Layouts</a><a href="#patterns">Components</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
+<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#components">Components</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
 </nav>
 <div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
 <div class="py-7">
@@ -74,7 +75,7 @@
 <main class="wrap pb-12">
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.2</span></div>
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.3</span></div>
 <div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
 <div id="axes" class="grid grid-cols-2 gap-3"></div>
 <details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
@@ -103,6 +104,28 @@
 <p class="mt-4 font-bold" role="status" id="count"></p>
 </div></div>
 </section>
+<section id="components" class="pr-stack my-8">
+  <div class="pr-cluster justify-between">
+    <h2 class="pr-heading">New in v0.3</h2>
+    <a class="snippet" href="#controls">Change the theme ↑</a>
+  </div>
+  <div class="pr-panel pr-workspace" id="sampler">
+    <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
+    <div class="pr-card pr-stack">
+      <div class="pr-cluster justify-between">
+        <h3 class="pr-label" id="componentName"></h3>
+        <label id="variantField" class="pr-cluster">Style <select class="pr-input" id="componentVariant"></select></label>
+      </div>
+      <div id="componentPreview"></div>
+      <p id="componentTip"></p>
+      <div class="pr-cluster justify-between">
+        <code id="moduleName"></code>
+        <button type="button" id="copyComponent" class="pr-button">Copy example</button>
+      </div>
+      <details><summary class="font-bold">View code</summary><pre class="sample" id="componentCode"></pre></details>
+    </div>
+  </div>
+</section>
 <section id="layouts" class="my-8">
 <h2 class="pr-heading">Layout recipes</h2>
 <p class="my-2">Choose a pattern, then resize the window to see how it fits. Copy the HTML into a Playroom scope.</p>
@@ -115,7 +138,7 @@
   <code id="classes"></code>
 </div></section>
 <section id="patterns">
-<h2 class="pr-heading">Component shelf</h2>
+<h2 class="pr-heading">The basics</h2>
 <p class="my-2">Copy a component into any Playroom scope. Tailwind utilities can adjust its layout.</p>
 <div class="grid grid-cols-1 gap-5 md:grid-cols-2 mt-5" id="patternsGrid"></div>
 </section>
