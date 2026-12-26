@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Playroom · A playful design system for Tailwind CSS 4</title>
-  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 16 component examples, copy the CSS, or explore 27 working demo sites.">
+  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 17 component examples, copy the CSS, or explore 27 working demo sites.">
   <meta name="theme-color" content="#185398">
   <link rel="icon" type="image/svg+xml" href="star.svg">
   <link rel="canonical" href="https://dills122.github.io/playroom/">
@@ -17,9 +17,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../dist/playroom.css">
   <link rel="stylesheet" href="../dist/scene.css">
+  <link rel="stylesheet" href="../dist/path.css">
   <link rel="stylesheet" href="../dist/reactions.css">
   <link rel="stylesheet" href="styles.css">
   <script src="../dist/playroom.js" defer></script>
+  <script src="../dist/progress.js" defer></script>
   <script src="../theme.js" defer></script>
   <script src="main.js" defer></script>
   <script src="components.js" defer></script>
@@ -92,7 +94,7 @@
 <main class="wrap pb-12">
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.4</span></div>
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.5</span></div>
 <div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
 <div id="axes" class="grid grid-cols-2 gap-3"></div>
 <details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
@@ -123,10 +125,10 @@
 </section>
 <section id="components" class="pr-stack my-8">
   <div class="pr-cluster justify-between">
-    <h2 class="pr-heading">Scenes, reactions &amp; components</h2>
+    <h2 class="pr-heading">Activity paths, scenes &amp; components</h2>
     <a class="snippet" href="#controls">Change the theme ↑</a>
   </div>
-  <p>Start with the theme. For v0.4 examples add the stylesheet shown below, then <code>dist/playroom.js</code> for examples that call Playroom.</p>
+  <p>Start with the theme and add the stylesheet shown below. Activity paths use <code>dist/progress.js</code>. Other interactive examples use <code>dist/playroom.js</code>. <a class="snippet" href="../docs/v0.5/index.html">Compare the six v0.5 rebuilds ›</a></p>
   <div class="pr-panel pr-workspace" id="sampler">
     <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
     <div class="pr-card pr-stack">
@@ -184,10 +186,11 @@
 </section>
 </main>
 <footer class="wrap workshop-footer">
-  <strong>★ Playroom v0.4</strong>
+  <strong>★ Playroom v0.5</strong>
   <a href="../gallery/index.html">Demo gallery</a>
   <a href="https://dills122.github.io/playroom/docs/research/kids-web-atlas/">Kids’ Web Atlas</a>
   <a href="https://dills122.github.io/playroom/docs/research/cd-rom-shelf/">The CD-ROM Shelf</a>
+  <a href="https://github.com/dills122/playroom#print-and-png-recipes">Print and PNG recipes ↗</a>
   <a href="https://github.com/dills122/playroom#readme">Documentation ↗</a>
 </footer>
 <div id="notice" role="status"></div>

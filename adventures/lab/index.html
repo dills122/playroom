@@ -9,28 +9,12 @@
       content="Make a prediction and test objects in water or near a magnet. Fill your lab notebook."
     />
     <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/path.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
     <style>
       /* Hallmark · macrostructure: Demonstration bench · tone: playful · theme: Playroom garden */
       /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
-      body {
-        min-height: 100vh;
-        padding: clamp(0.5rem, 2.5vw, 2rem) 0.55rem 1rem;
-      }
-      footer {
-        margin: 1.2rem auto 0;
-        text-align: center;
-        font-weight: 700;
-        font-size: 0.93rem;
-      }
-      footer a {
-        display: inline-block;
-        padding: 0.5rem;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
       body {
         --pr-primary: #ffe34d;
         --pr-brown: #4c2416;
@@ -42,16 +26,6 @@
           radial-gradient(ellipse at center, #14757c, #062b45 85%);
         background-size: 30px 30px, 30px 30px, cover;
       }
-      main {
-        max-width: 62rem;
-        margin: auto;
-      }
-      header {
-        color: white;
-        text-align: center;
-        position: relative;
-        margin-bottom: 1.3rem;
-      }
       header p {
         font: 700 clamp(1.05rem, 3vw, 1.5rem) / 1 var(--pr-display);
         color: #94f5ec;
@@ -61,12 +35,6 @@
         font-size: clamp(2.55rem, 8vw, 5.35rem);
         rotate: -2deg;
         text-shadow: 0 0.055em #e5661c, 0 0.1em #142238;
-      }
-      #bench {
-        display: grid;
-        grid-template-columns: 0.78fr 1.3fr;
-        align-items: center;
-        gap: 1rem;
       }
       #professor {
         --pr-portrait: 76%;
@@ -94,11 +62,6 @@
         box-shadow: inset 0 4px white, inset 0 -6px #88aeab, 0 6px #04213d;
         border-radius: 2rem;
         padding: clamp(0.8rem, 2vw, 1.35rem);
-      }
-      #experiments button {
-        flex: 1;
-        padding: 0.5rem;
-        font-size: 1.05rem;
       }
       #apparatus {
         border: 5px solid var(--pr-navy);
@@ -146,34 +109,7 @@
         font: 700 clamp(1.3rem, 2.7vw, 1.7rem) / 1.1 var(--pr-display);
         text-align: center;
       }
-      #choices button {
-        flex: 1;
-        padding-inline: 0.5em;
-      }
-      #journal {
-        margin: 1.35rem auto 0;
-        background: #fffbdb;
-        border: 3px solid #122338;
-        box-shadow: 0 4px #d9933a;
-        padding: 0.85rem 1rem;
-        border-radius: 0.55rem;
-      }
-      #journal summary {
-        cursor: pointer;
-        font: 700 1.15rem var(--pr-display);
-      }
-      #journal li {
-        padding: 0.34rem;
-        border-bottom: 1px solid #8ebaca;
-      }
-      footer {
-        color: #c6f7f1;
-      }
       @media (max-width: 42rem) {
-        #bench {
-          grid-template-columns: 1fr;
-          gap: 0.55rem;
-        }
         #professor {
           flex-direction: row;
           --pr-portrait: 24%;
@@ -192,19 +128,16 @@
         #console {
           gap: 0.75rem;
         }
-        #journal {
-          justify-content: center;
-        }
       }
     </style>
   </head>
-  <body data-playroom="garden">
-    <main>
-      <header>
+  <body class="min-h-screen px-2 pt-4 pb-4" data-playroom="garden">
+    <main class="mx-auto max-w-5xl">
+      <header class="text-white text-center relative mb-5">
         <p>Professor Puddle’s</p>
         <h1 class="pr-display">Discovery Lab</h1>
       </header>
-      <div id="bench">
+      <div id="bench" class="grid grid-cols-[.78fr_1.3fr] items-center gap-4 max-[672px]:grid-cols-1">
         <div class="pr-character" id="professor">
           <img src="puddle.webp" alt="Professor Puddle, a newt wearing big blue goggles" />
           <p class="pr-speech" role="status" id="speech">
@@ -212,7 +145,7 @@
           </p>
         </div>
         <section id="console" class="pr-stack" aria-label="Experiment bench">
-          <div id="experiments" class="pr-cluster" role="group" aria-label="Experiment">
+          <div id="experiments" class="pr-cluster *:flex-1 *:p-2" role="group" aria-label="Experiment">
             <button class="pr-button" data-tone="paper">Sink or float?</button
             ><button class="pr-button" data-tone="paper">Magnet test</button>
           </div>
@@ -274,27 +207,37 @@
             </svg>
           </div>
           <h2 id="prompt"></h2>
-          <div id="choices" class="pr-cluster"></div>
+          <div id="choices" class="pr-cluster *:flex-1 *:px-2"></div>
         </section>
       </div>
-      <section class="pr-cluster justify-between" id="journal">
+      <section class="pr-card pr-cluster justify-center sm:justify-between p-4 mt-5" id="journal">
         <details>
-          <summary>My lab notebook</summary>
-          <ul id="notes"></ul>
+          <summary class="font-pr-display text-lg cursor-pointer">My lab notebook</summary>
+          <ul id="notes" class="*:p-1 *:border-b"></ul>
         </details>
-        <div class="pr-meter" id="marks"></div>
+        <div
+          class="pr-path grid grid-cols-3 min-[420px]:flex justify-center"
+          data-variant="dots"
+          role="group"
+          aria-label="Choose a test"
+          id="marks"
+        ></div>
         <span class="pr-counter" id="total"></span>
         <button class="underline font-bold" id="clear" hidden>Try again</button>
       </section>
     </main>
-    <footer aria-label="More Playroom adventures">
+    <footer
+      class="text-white mt-5 text-center text-sm font-bold *:inline-block *:p-2 *:underline"
+      aria-label="More Playroom adventures"
+    >
       <a href="../maplewood/index.html">Maplewood Elementary</a> ★
       <a href="../planet/index.html">Pocket Planet</a> ★ <a href="../../web/index.html">ClickZip!</a>
     </footer>
     <script src="../../dist/playroom.js"></script>
-    <script src="../../web/web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script>
       'use strict'
+      const $ = (id) => document.getElementById(id)
 
       const samples = ['Pine block', 'Steel nut', 'Glass marble']
       const results = [
@@ -312,28 +255,34 @@
       const marks = samples.map((x) => 'Tank · ' + x).concat(samples.map((x) => 'Magnet · ' + x))
       let mode = 0,
         index = 0
-      const tested = []
       const select = Playroom.picker($('experiments'), 0, (i) => start(i))
-      function notebook() {
-        Playroom.stamps($('marks'), marks, tested)
-        $('total').textContent = tested.length + ' / 6 tests'
-        $('clear').hidden = tested.length !== 6
-        $('notes').replaceChildren()
-        if (!tested.length) $('notes').textContent = 'Your first result will go here.'
-        for (const id of tested) {
-          const row = document.createElement('li')
-          row.textContent = marks[id] + ' — ' + results[Math.floor(id / 3)][id % 3][0]
-          $('notes').append(row)
-        }
+      const tests = Playroom.path($('marks'), {
+        labels: marks,
+        total: $('total'),
+        unit: 'tests',
+        onSelect: openTest,
+      })
+      function openTest(id) {
+        start(Math.floor(id / 3), id % 3)
+      }
+      function record(id, answer) {
+        if (!tests.complete(id)) return
+        const row = document.createElement('li')
+        row.textContent = marks[id] + ' — ' + answer
+        $('notes').append(row)
+        $('clear').hidden = tests.next !== -1
       }
       function start(i, next = 0) {
         mode = i
         select(mode)
+        tests.select(i * 3 + next)
         index = next
         const stage = $('apparatus')
         stage.dataset.mode = mode
         delete stage.dataset.result
-        all('#object > g').forEach((node, n) => (node.style.display = n === index ? '' : 'none'))
+        document
+          .querySelectorAll('#object > g')
+          .forEach((node, n) => (node.style.display = n === index ? '' : 'none'))
         $('speech').textContent = mode
           ? 'Will it stick to the magnet? Make a prediction, then check your notebook.'
           : 'Hello, lab partner! What will happen when I drop this into the tank? Pick your prediction.'
@@ -343,46 +292,42 @@
         Playroom.buttons($('choices'), labels, (n) => {
           const [answer, why] = results[mode][index]
           const id = mode * 3 + index
-          if (!tested.includes(id)) tested.push(id)
+          record(id, answer)
           stage.dataset.result = answer.toLowerCase()
-          notebook()
+
           $('speech').textContent =
             (answer === labels[n] ? 'You called it! ' : 'Surprise! ') +
             why +
-            (tested.length === 6 ? ' Notebook complete!' : '')
+            (tests.next === -1 ? ' Notebook complete!' : '')
           Playroom.react(document.querySelector('#professor img'), 'wiggle')
           Playroom.react($('marks').children[id], 'stamp')
           $('choices').replaceChildren()
-          const nextId = [1, 2, 3, 4, 5, 6].map((n) => (n + id) % 6).find((n) => !tested.includes(n))
-          Playroom.buttons(
-            $('choices'),
-            [
-              nextId == null
-                ? 'See all results'
-                : Math.floor(nextId / 3) !== mode
-                ? 'Switch experiment'
-                : 'Next object',
-            ],
-            () => {
-              if (nextId == null) {
-                document.querySelector('details').open = true
-                $('clear').focus()
-              } else {
-                start(Math.floor(nextId / 3), nextId % 3)
-                $('choices').firstChild.focus()
-              }
+          const nextId = tests.next
+          const label =
+            nextId < 0
+              ? 'See all results'
+              : Math.floor(nextId / 3) !== mode
+              ? 'Switch experiment'
+              : 'Next object'
+          Playroom.buttons($('choices'), [label], () => {
+            if (nextId < 0) {
+              document.querySelector('details').open = true
+              $('clear').focus()
+            } else {
+              openTest(nextId)
+              $('choices').firstChild.focus()
             }
-          )[0].focus({ preventScroll: true })
+          })[0].focus({ preventScroll: true })
         })
       }
       $('clear').onclick = () => {
-        tested.length = 0
+        tests.reset()
+        $('clear').hidden = true
+        $('notes').replaceChildren()
         document.querySelector('details').open = false
-        notebook()
         start(0)
         $('choices').firstChild.focus()
       }
-      notebook()
       start(0)
     </script>
   </body>

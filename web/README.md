@@ -24,9 +24,13 @@ The busy TV portal and arcade draw on [Animation World Network’s July 2004 cov
 
 **Different brands under a shared theme.** Each page starts with a scoped Playroom palette. Compare the same `pr-button` with a pill-shaped rim in Sprout Isles and a nearly square rim in Volt Vault. Each site owns its logo, background, imagery and layout. The game board, comic viewer and trading cards remain specific to their sites.
 
-**A reason to return.** A rerun vote changes the TV guide. New shells buy a treat or a treasure. Battles unlock packs with missing cards. [web.js](web.js) keeps those choices in local browser storage where available. No accounts or server are involved. The guestbook uses preset nicknames and messages. A browser can limit local storage for disk files, so keep the extracted folder in one place if you want to revisit a save.
+**A reason to return.** A rerun vote changes the TV guide. New shells buy a treat or a treasure. Battles unlock packs with missing cards. The [original helpers](web.js) and [v0.5 save slots](../src/progress.js) keep those choices in local browser storage where available. No accounts or server are involved. The guestbook uses preset nicknames and messages. A browser can limit local storage for disk files, so keep the extracted folder in one place if you want to revisit a save.
 
 **Files you can take away.** The sticker sheet in [art/stickers.js](art/stickers.js) embeds nine WebP images so a canvas can export PNGs from a local page without fetching an image across origins. The art was generated with OpenAI image generation. The directory and all seven sites are excluded from the npm package.
+
+## Returning visitors in v0.5
+
+Recess Rush, BuddyBits and Volt Vault use the optional progress module. Try a link into a game, reload a buddy icon or return to a binder. Each reads the same save key as v0.4. Keep [shared.js](shared.js) for the collection’s small utility functions. Earlier examples also load [web.js](web.js). [Compare all six rebuilds](../docs/v0.5/index.html).
 
 ## Scenes and reactions in v0.4
 

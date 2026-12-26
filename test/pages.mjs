@@ -69,7 +69,7 @@ try {
   }
   await open('')
   await page.waitForSelector('#campScene[data-ready]')
-  assert.equal(await page.locator('#componentMenu button').count(), 16)
+  assert.equal(await page.locator('#componentMenu button').count(), 17)
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
     'https://dills122.github.io/playroom/'
@@ -101,6 +101,7 @@ try {
     'showcase/',
     'examples/',
     'docs/v0.4/',
+    'docs/v0.5/',
     'docs/research/kids-web-atlas/',
     'docs/research/cd-rom-shelf/',
     ...demos.map((d) => d.path),

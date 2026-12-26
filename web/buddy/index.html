@@ -34,12 +34,12 @@
         background: repeating-linear-gradient(170deg, #76eff4 0 20px, #56e6ec 20px 40px);
       }
       h1 {
-        font: 700 clamp(44px, 11vw, 88px) / 0.9 var(--pr-display);
+        font-size: clamp(44px, 11vw, 88px);
+        text-shadow: none;
         color: #fe2294;
         -webkit-text-stroke: 8px white;
-        paint-order: stroke fill;
+
         filter: drop-shadow(2px 4px #610f73);
-        letter-spacing: -0.06em;
       }
     </style>
   </head>
@@ -52,7 +52,7 @@
   >
     <main class="pr-container p-1.5 border-3 border-pr-navy bg-pr-surface">
       <header class="p-4 text-pr-navy text-center">
-        <h1 class="-rotate-4">
+        <h1 class="pr-display tracking-tighter -rotate-4">
           buddy<span class="text-[#a546f3]">bits</span><sup class="text-[.5em] text-[#ffe747]">★</sup>
         </h1>
         <p class="mt-3.5 font-bold tracking-widest text-xs">icons • blinkies • away messages</p>
@@ -60,11 +60,12 @@
       <nav class="pr-nav justify-center *:grow-0 max-[600px]:text-xs max-[600px]:*:px-1.5">
         <a href="#maker">Icon maker</a><a href="#blinkies">Blinkies</a><a href="#away">Away messages</a>
       </nav>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
       <div class="pr-workspace items-stretch p-pr-pad max-[600px]:p-2">
         <aside
           class="pr-window border-dashed pr-stack items-center p-pr-gap text-center max-[600px]:grid grid-cols-[95px_1fr] max-[600px]:gap-1.5"
         >
-          <h2 class="pr-section-title w-full max-[600px]:hidden">my buddy pic</h2>
+          <h2 id="welcome" class="pr-section-title w-full max-[600px]:hidden">my buddy pic</h2>
           <canvas
             id="design"
             class="w-40 max-[600px]:w-full row-span-2"
@@ -80,7 +81,7 @@
           </div>
         </aside>
         <div>
-          <section data-page="maker" class="pr-stack">
+          <section id="maker" data-page="maker" class="pr-stack">
             <h2 class="pr-section-title text-xl">1. pick a pal</h2>
             <div
               id="pals"
@@ -130,23 +131,47 @@
               ><button id="random" class="plain">Surprise me!</button>
             </div>
           </section>
-          <section data-page="blinkies" hidden class="pr-stack">
+          <section id="blinkies" data-page="blinkies" class="pr-stack">
             <h2 class="pr-section-title text-xl">blinkie box</h2>
             <p>Choose a strip for your page. Click it to save a colorful little badge.</p>
             <div
               id="badges"
               class="pr-stack items-start *:max-w-full *:border-3 *:border-dotted *:border-pr-danger"
-            ></div>
+            >
+              <button data-attention aria-label="Download ★ FUTURE ASTRONAUT ★">
+                <canvas width="440" height="62" class="w-60 max-w-full"
+                  >★ FUTURE ASTRONAUT ★</canvas
+                ></button
+              ><button data-attention aria-label="Download ~* 100% CAT PERSON *~">
+                <canvas width="440" height="62" class="w-60 max-w-full"
+                  >~* 100% CAT PERSON *~</canvas
+                ></button
+              ><button data-attention aria-label="Download &lt;3 MY BEST FRIEND &lt;3">
+                <canvas width="440" height="62" class="w-60 max-w-full"
+                  >&lt;3 MY BEST FRIEND &lt;3</canvas
+                ></button
+              ><button data-attention aria-label="Download BRB • THE PHONE RANG">
+                <canvas width="440" height="62" class="w-60 max-w-full">BRB • THE PHONE RANG</canvas>
+              </button>
+            </div>
             <p class="pr-notice text-xs bg-pr-sky border">
               The lights blink here. Your downloaded PNG is a still image.
             </p>
           </section>
-          <section data-page="away" hidden class="pr-stack">
+          <section id="away" data-page="away" class="pr-stack">
             <h2 class="pr-section-title text-xl">away messages</h2>
             <p>Click a mood to load an away message.</p>
             <div class="pr-cluster" id="moods">
-              <button class="pr-button">Sleepy</button><button class="pr-button">Busy</button
-              ><button class="pr-button">Goofy</button>
+              <button class="pr-button" data-message="zZz... saving my best ideas for tomorrow!">
+                Sleepy</button
+              ><button class="pr-button" data-message="AFK! My mom needs the phone. Back after dinner.">
+                Busy</button
+              ><button
+                class="pr-button"
+                data-message="I went to look for myself. If I get back before I return, tell me to wait."
+              >
+                Goofy
+              </button>
             </div>
             <label class="grid gap-2"
               >Edit your message<textarea
@@ -168,20 +193,35 @@
       <strong>★ CLICKZIP! &nbsp; 2005</strong> <a href="../fizz/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../vault/index.html">Next »</a>
     </footer>
-    <script src="../web.js"></script>
+    <script src="../shared.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../art/stickers.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
       const colors = ['#ff65b9', '#37dae3', '#c893ff', '#ffdf36', '#8bdd73']
-      const [pic, save] = remember('buddy', { icon: 7, color: 0, glitter: true, mood: 'BRB!' })
+      const {
+        data: pic,
+        save,
+        restored,
+      } = Playroom.saveSlot(
+        'playroom.web.buddy',
+        { icon: 7, color: 0, glitter: true, mood: 'BRB!' },
+        {
+          notice: $('saving'),
+          validate: (p) =>
+            Playroom.indices([p.icon], 9) &&
+            Playroom.indices([p.color], 5) &&
+            [...$('mood').options].some((o) => o.value === p.mood),
+        }
+      )
+      if (restored) $('welcome').textContent = 'welcome back!'
       const canvas = $('design'),
         ctx = canvas.getContext('2d')
       const icons = all('.pals img')
       $('mood').value = pic.mood
       $('glitter').checked = pic.glitter
       function draw() {
-        save()
         const color = colors[pic.color]
         ctx.fillStyle = '#4c1049'
         ctx.fillRect(0, 0, 240, 240)
@@ -191,7 +231,7 @@
         ctx.fillRect(18, 18, 204, 204)
         const icon = icons[pic.icon]
         if (!icon.complete) {
-          icon.onload = draw
+          icon.onload = () => draw()
           return
         }
         ctx.drawImage(icon, 30, 22, 180, 180)
@@ -223,64 +263,47 @@
         }
         $('signature').textContent = icon.parentElement.getAttribute('aria-label') + ' • ' + pic.mood
       }
+      function update() {
+        save()
+        draw()
+      }
       function bind(group, key) {
         return Playroom.picker($(group), pic[key], (i) => {
           pic[key] = i
-          draw()
+          update()
         })
       }
       const setIcon = bind('pals', 'icon')
       const setColor = bind('colors', 'color')
       all('#colors button').forEach((b, i) => b.style.setProperty('--pr-swatch', colors[i]))
-      $('mood').onchange = () => {
+      $('mood').onchange = $('glitter').onchange = () => {
         pic.mood = $('mood').value
-        draw()
-      }
-      $('glitter').onchange = () => {
         pic.glitter = $('glitter').checked
-        draw()
+        update()
       }
       $('random').onclick = () => {
         setIcon((pic.icon = (pic.icon + 1 + Math.floor(8 * Math.random())) % 9))
         setColor((pic.color = (pic.color + 1) % 5))
         Playroom.react(canvas, 'wiggle')
-        draw()
+        update()
       }
       $('saveIcon').onclick = () => downloadCanvas(canvas, 'buddy-icon')
-      ;[
-        '★ FUTURE ASTRONAUT ★',
-        '~* 100% CAT PERSON *~',
-        '<3 MY BEST FRIEND <3',
-        'BRB • THE PHONE RANG',
-      ].forEach((text, i) => {
-        const button = document.createElement('button')
-        button.dataset.attention = ''
-        button.setAttribute('aria-label', 'Download ' + text)
-        const c = document.createElement('canvas')
-        c.className = 'w-60 max-w-full'
-        c.width = 440
-        c.height = 62
+      all('#badges canvas').forEach((c, i) => {
         const context = c.getContext('2d')
         context.fillStyle = '#2b1637'
         context.fillRect(0, 0, 440, 62)
         context.fillStyle = colors[i]
         context.textAlign = 'center'
         context.font = '900 26px monospace'
-        context.fillText(text, 220, 40)
+        context.fillText(c.textContent, 220, 40)
         for (let x = 4; x < 436; x += 16) {
           context.fillRect(x, 4, 8, 5)
           context.fillRect(x, 53, 8, 5)
         }
-        button.append(c)
-        button.onclick = () => downloadCanvas(c, 'blinkie')
-        $('badges').append(button)
+        c.parentElement.onclick = () => downloadCanvas(c, 'blinkie')
       })
-      Playroom.picker($('moods'), 0, (i) => {
-        $('text').value = [
-          'zZz... saving my best ideas for tomorrow!',
-          'AFK! My mom needs the phone. Back after dinner.',
-          'I went to look for myself. If I get back before I return, tell me to wait.',
-        ][i]
+      Playroom.picker($('moods'), 0, (_, button) => {
+        $('text').value = button.dataset.message
         $('copied').textContent = ''
       })
       $('moods').firstElementChild.click()
@@ -294,7 +317,7 @@
         }
       }
       draw()
-      navigate()
+      Playroom.pages(document.querySelector('main'))
     </script>
   </body>
 </html>

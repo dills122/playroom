@@ -8,7 +8,7 @@
 
 | Example | Base palette | What to try |
 | --- | --- | --- |
-| [Tidepool Detectives](tidepool/index.html) | Shelf | One notebook entry per animal, a set of sightings and `pr-progress`. |
+| [Tidepool Detectives](tidepool/index.html) | Shelf | The v0.5 picture path, a visit-only notebook and progress for unique sightings. |
 | [Patchwork Studio](quilt/index.html) | Arcade | Arrow-key navigation, mirror painting, undo and a real PNG export. |
 | [Short Stack](pancakes/index.html) | Garden | Fractional quantities, a labeled `pr-range` and independent checkboxes. |
 | [Orbit Room](space/index.html) | Shelf | One selection synchronized across a diagram and text controls. |

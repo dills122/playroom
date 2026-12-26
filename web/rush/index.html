@@ -31,9 +31,8 @@
         );
       }
       h1 {
-        font: italic 1000 clamp(36px, 7.6vw, 72px) / 1 var(--pr-display);
+        font-size: clamp(36px, 7.6vw, 72px);
         -webkit-text-stroke: 6px #071f50;
-        paint-order: stroke fill;
         text-shadow: 0 5px #041645;
       }
       nav {
@@ -41,9 +40,7 @@
         border-bottom: 3px solid #9e4106;
         --pr-nav-active: #fff58c;
       }
-      #board {
-        border: 4px ridge #7195cc;
-      }
+
       .tiles button.lit {
         background: var(--pr-primary);
         color: var(--pr-on-primary);
@@ -77,7 +74,9 @@
           alt=""
         />
         <div>
-          <h1 class="tracking-tighter -rotate-3">Recess<span class="text-pr-primary">Rush!</span></h1>
+          <h1 class="pr-display text-white tracking-tighter -rotate-3">
+            Recess<span class="text-pr-primary">Rush!</span>
+          </h1>
           <p
             class="text-[11px] font-black tracking-widest mt-2 max-[690px]:tracking-normal max-[690px]:text-[9px]"
           >
@@ -94,13 +93,14 @@
         <a href="#home">Home</a><a href="#all">All games</a><a href="#favorites">★ My faves</a
         ><a href="#scores">High scores</a>
       </nav>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
       <div class="bg-pr-navy text-white text-xs py-1.5 px-3">
         <b class="text-pr-primary">WHAT’S NEW</b> &nbsp; 10.03.03 &nbsp; • &nbsp; Hot Rod Hop just pulled
         into the garage!
       </div>
       <div class="pr-sidebar p-pr-gap max-[490px]:p-1.5" data-side="start">
         <div class="pr-stack">
-          <section data-page="home" class="pr-stack">
+          <section id="home" data-page="home" class="pr-stack">
             <div class="pr-spotlight max-[490px]:text-xs">
               <img
                 class="w-full h-full object-cover"
@@ -111,24 +111,25 @@
                 <span class="stamp">Game of the week!</span>
                 <h2 class="pr-spotlight-title">Saucer<br />Scramble</h2>
                 <p>Eight landings. One slippery little alien. Can you catch it?</p>
-                <button data-game="0" class="pr-button font-pr-display text-lg">PLAY NOW ▶</button>
+                <a href="#game0" class="pr-button font-pr-display text-lg">PLAY NOW ▶</a>
               </div>
             </div>
             <h2 class="pr-section-title text-xl">Fresh from the arcade</h2>
             <div id="fresh" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
           </section>
-          <section data-page="catalog" class="pr-stack" hidden>
+          <section id="all" data-page="catalog" class="pr-stack">
+            <span id="favorites" hidden></span>
             <h2 class="pr-section-title text-xl" id="category"></h2>
             <div id="collection" class="pr-collection grid-cols-2 min-[491px]:grid-cols-3 gap-2"></div>
             <p id="empty" class="pr-notice" hidden>
               Open a game and hit “Add to faves” to keep it here.
             </p>
           </section>
-          <section data-page="scores" hidden>
+          <section id="scores" data-page="scores">
             <h2 class="pr-section-title text-xl">My high scores</h2>
             <div id="records" class="*:bg-pr-surface"></div>
           </section>
-          <section data-page="play" hidden class="pr-window">
+          <section id="play" data-page="play" class="pr-window">
             <h2 class="pr-window-title">
               <span id="game"></span
               ><button
@@ -145,7 +146,10 @@
                 </div>
                 <button class="pr-button" id="shift">SHIFT</button></template
               >
-              <div id="board" class="grid place-items-center p-3 min-h-56 bg-pr-navy text-white"></div>
+              <div
+                id="board"
+                class="border-4 border-pr-sky grid place-items-center p-3 min-h-56 bg-pr-navy text-white"
+              ></div>
               <p id="score" class="pr-counter mx-auto" role="status"></p>
               <div class="pr-cluster justify-center">
                 <button class="pr-button" id="start">Start game</button
@@ -166,13 +170,59 @@
           </div>
           <div class="pr-window">
             <h2 class="pr-window-title">The hot list</h2>
-            <div class="rankings *:p-1.5 *:text-xs max-[690px]:grid grid-cols-2"></div>
+            <div class="rankings *:p-1.5 *:text-xs max-[690px]:grid grid-cols-2">
+              <a
+                class="pr-list-item"
+                href="#game4"
+                data-game="4"
+                data-kind="sports"
+                data-rules="Hit SHIFT as the needle crosses green. Three gear changes per race."
+                ><img src="../art/game4.webp" alt="" class="border border-pr-navy" />Hot Rod Hop</a
+              ><a
+                class="pr-list-item"
+                href="#game0"
+                data-game="0"
+                data-kind="action"
+                data-rules="Tap the saucer eight times. A quicker catch earns more points."
+                ><img src="../art/game0.webp" alt="" class="border border-pr-navy" />Saucer Scramble</a
+              ><a
+                class="pr-list-item"
+                href="#game2"
+                data-game="2"
+                data-kind="brain"
+                data-rules="Uncover all six pairs. Every extra turn costs a few points."
+                ><img src="../art/game2.webp" alt="" class="border border-pr-navy" />Cheese Please</a
+              ><a
+                class="pr-list-item"
+                href="#game1"
+                data-game="1"
+                data-kind="brain"
+                data-rules="Watch four lights. Replay the sequence in order."
+                ><img src="../art/game1.webp" alt="" class="border border-pr-navy" />Rocket Recall</a
+              ><a
+                class="pr-list-item"
+                href="#game5"
+                data-game="5"
+                data-kind="action"
+                data-rules="Tap the numbers from 1 to 16. Go for your best time!"
+                ><img src="../art/game5.webp" alt="" class="border border-pr-navy" />Ninja Numbers</a
+              ><a
+                class="pr-list-item"
+                href="#game3"
+                data-game="3"
+                data-kind="brain"
+                data-rules="Turn all the yellow bubbles blue. Each press flips its neighbors too."
+                ><img src="../art/game3.webp" alt="" class="border border-pr-navy" />Bubble Blackout</a
+              >
+            </div>
           </div>
           <div class="pr-notice text-xs" data-tone="hint">
             <img class="w-12 rounded-full float-right ml-1" src="../art/game8.webp" alt="" /><strong
               >Score tip!</strong
             >
-            <p>Replay a game to beat your own record. Scores stay on this computer.</p>
+            <p>
+              Replay a game to beat your own record. Your best scores appear on the High scores page.
+            </p>
           </div>
         </aside>
       </div>
@@ -184,23 +234,21 @@
       <strong>★ CLICKZIP! &nbsp; 2003</strong> <a href="../isles/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../fizz/index.html">Next »</a>
     </footer>
-    <script src="../web.js"></script>
+    <script src="../shared.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
-      const games = [
-        ['Saucer Scramble', 'action', 'Tap the saucer eight times. A quicker catch earns more points.'],
-        ['Rocket Recall', 'brain', 'Watch four lights. Replay the sequence in order.'],
-        ['Cheese Please', 'brain', 'Uncover all six pairs. Every extra turn costs a few points.'],
-        [
-          'Bubble Blackout',
-          'brain',
-          'Turn all the yellow bubbles blue. Each press flips its neighbors too.',
-        ],
-        ['Hot Rod Hop', 'sports', 'Hit SHIFT as the needle crosses green. Three gear changes per race.'],
-        ['Ninja Numbers', 'action', 'Tap the numbers from 1 to 16. Go for your best time!'],
-      ]
-      const [profile, save] = remember('rush', { favorites: [], best: {} })
+      const games = all('.rankings a').sort((a, b) => a.dataset.game - b.dataset.game)
+      const { data: profile, save } = Playroom.saveSlot(
+        'playroom.web.rush',
+        { favorites: [], best: {} },
+        {
+          notice: $('saving'),
+          validate: (p) =>
+            Playroom.indices(p.favorites, 6) && Object.values(p.best).every(Number.isFinite),
+        }
+      )
       const cats = {
         all: 'Games A to Z',
         brain: 'Brain teasers',
@@ -212,37 +260,15 @@
         frame,
         waiting
       const mainList = games.map((_, i) => i)
-      const image = (i, classes = '') =>
-        '<img class="' + classes + '" src="../art/game' + i + '.webp" alt="">'
+      const image = (i, classes = '') => `<img src="../art/game${i}.webp" alt="" class="${classes}">`
+      const title = (i) => games[i].textContent.trim()
       function card(i) {
-        return (
-          '<button data-game="' +
-          i +
-          '" class="pr-tile">' +
-          image(i, 'max-[690px]:aspect-4/3') +
-          '<b class="underline">' +
-          games[i][0] +
-          '</b><small>' +
-          cats[games[i][1]] +
-          ' • Play ▶</small></button>'
-        )
+        return `<a class="pr-tile" href="#game${i}" data-game="${i}">${image(
+          i,
+          'max-[690px]:aspect-4/3'
+        )}<b class="underline">${title(i)}</b><small>${cats[games[i].dataset.kind]} • Play ▶</small></a>`
       }
       $('fresh').innerHTML = [1, 2, 3, 4, 5, 0].map(card).join('')
-      function list(ids, scores = false) {
-        return ids
-          .map(
-            (i) =>
-              '<button class="pr-list-item" data-game="' +
-              i +
-              '">' +
-              image(i, scores ? 'w-11' : 'border border-pr-navy') +
-              games[i][0] +
-              (scores ? '<strong class="ml-auto">' + (profile.best[i] ?? '—') + '</strong>' : '') +
-              '</button>'
-          )
-          .join('')
-      }
-      document.querySelector('.rankings').innerHTML = list([4, 0, 2, 1, 5, 3])
       function stop() {
         cancelAnimationFrame(frame)
         clearTimeout(waiting)
@@ -259,8 +285,8 @@
         }
         if (page === 'play') {
           selected = Number(hash.slice(-1))
-          $('game').textContent = games[selected][0]
-          $('rules').textContent = games[selected][2]
+          $('game').textContent = title(selected)
+          $('rules').textContent = games[selected].dataset.rules
           $('board').innerHTML = image(selected, 'w-50 max-h-50 border-3 border-white')
           $('start').textContent = 'Start game'
           $('start').hidden = false
@@ -270,19 +296,25 @@
           $('category').textContent = cats[hash]
           const ids =
             hash === 'all'
-              ? [...mainList].sort((a, b) => games[a][0].localeCompare(games[b][0]))
+              ? [...mainList].sort((a, b) => title(a).localeCompare(title(b)))
               : hash === 'favorites'
               ? profile.favorites
-              : mainList.filter((i) => games[i][1] === hash)
+              : mainList.filter((i) => games[i].dataset.kind === hash)
           $('collection').innerHTML = ids.map(card).join('')
           $('empty').hidden = ids.length > 0
         } else if (page === 'scores') {
-          $('records').innerHTML = list(mainList, true)
+          $('records').replaceChildren(
+            ...games.map((item, i) => {
+              const row = item.cloneNode(true)
+              const points = document.createElement('strong')
+              points.className = 'ml-auto'
+              points.textContent = profile.best[i] ?? '—'
+              row.append(points)
+              return row
+            })
+          )
         }
       }
-      Playroom.on(document, 'game', (id) => {
-        location.hash = 'game' + id
-      })
       $('favorite').onclick = () => {
         const list = profile.favorites
         if (list.includes(selected)) list.splice(list.indexOf(selected), 1)
@@ -290,15 +322,17 @@
         favorite()
         save()
       }
-      navigate(route, (hash) =>
-        /^game[0-5]$/.test(hash)
-          ? 'play'
-          : Object.hasOwn(cats, hash)
-          ? 'catalog'
-          : hash === 'scores'
-          ? 'scores'
-          : 'home'
-      )
+      Playroom.pages(document.querySelector('main'), {
+        change: route,
+        resolve: (hash) =>
+          /^game[0-5]$/.test(hash)
+            ? 'play'
+            : Object.hasOwn(cats, hash)
+            ? 'catalog'
+            : hash === 'scores'
+            ? 'scores'
+            : 'home',
+      })
       const statusLine = (message) => ($('score').textContent = message)
       function finish(points) {
         stop()
@@ -399,7 +433,7 @@
         const grid = tiles(12, (i, b) => {
           if (locked || first === i) return
           b.innerHTML = image(deck[i])
-          b.setAttribute('aria-label', games[deck[i]][0])
+          b.setAttribute('aria-label', title(deck[i]))
           if (first < 0) {
             first = i
             return

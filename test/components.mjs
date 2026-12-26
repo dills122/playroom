@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 export async function components(page) {
   const keys = [
     'scene',
+    'path',
     'character',
     'reactions',
     'meter',
@@ -64,6 +65,21 @@ export async function components(page) {
     }
   }
   await page.setViewportSize(size)
+  await choose('path')
+  await page.selectOption('#componentVariant', 'ordered')
+  const stops = page.locator('#trail button')
+  await page.click('#trailReset')
+  assert.ok(await stops.nth(1).isDisabled())
+  await page.keyboard.press('Space')
+  assert.ok(await stops.nth(1).isEnabled())
+  await stops.first().click()
+  assert.equal(await page.textContent('#trailTotal'), '1 / 3')
+  await choose('scene')
+  await choose('path')
+  await page.selectOption('#componentVariant', 'ordered')
+  assert.equal(await page.textContent('#trailTotal'), '1 / 3')
+  await page.click('#trailReset')
+  assert.equal(await page.textContent('#trailTotal'), '0 / 3')
   await choose('swatch')
   const mint = '#paints button[aria-label="Mint"]'
   const before = await style(mint, 'backgroundColor')
@@ -107,5 +123,5 @@ export async function components(page) {
   await choose('scene')
   await page.waitForSelector('#campScene[data-ready]')
   if (process.env.CAPTURE) await page.locator('#components').screenshot({ path: 'docs/components.png' })
-  console.log('Sixteen workshop examples, keyboard controls, reaction preferences and dialogs passed')
+  console.log('Seventeen workshop examples, keyboard controls, reaction preferences and dialogs passed')
 }

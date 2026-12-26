@@ -36,6 +36,64 @@
         Playroom.scene(document.getElementById('campScene'))
       },
     },
+    path: {
+      title: 'Activity path',
+      variants: ['explore', 'ordered'],
+      tip: 'Visit each stop to stamp your trail. Choose Ordered to unlock stops in sequence. Load progress.js to keep your stamps on this device.',
+      render: (variant) => `<section class="pr-window">
+  <h4 class="pr-window-title">Trail passport <span id="trailTotal"></span></h4>
+  <div class="pr-window-body pr-stack">
+    <div class="pr-path" role="group" aria-label="Trail stops" id="trail" data-mode="${variant}">
+      <button type="button">Dock</button>
+      <button type="button">Woods</button>
+      <button type="button">Camp</button>
+    </div>
+    <p role="status" class="font-bold" id="trailTip"></p>
+    <p role="status" class="pr-notice" id="trailSave" hidden></p>
+    <button type="button" class="pr-button" data-tone="paper" id="trailReset">Start over</button>
+  </div>
+</section>`,
+      bind: function passport() {
+        const get = (id) => document.getElementById(id)
+        const root = get('trail')
+        const ordered = root.dataset.mode === 'ordered'
+        const slot = Playroom.saveSlot(
+          'my-trail.' + root.dataset.mode,
+          { stops: [] },
+          {
+            notice: get('trailSave'),
+            validate: (data) => Playroom.indices(data.stops, 3),
+          }
+        )
+        const trip = Playroom.path(root, {
+          done: slot.data.stops,
+          total: get('trailTotal'),
+          ordered,
+          onSelect(i) {
+            if (trip.complete(i)) slot.save()
+            trip.select(trip.next)
+            update()
+          },
+        })
+        function update() {
+          get('trailTip').textContent =
+            trip.done.length === 3
+              ? 'All three stamps! Welcome to camp.'
+              : trip.done.length
+              ? 'Next stop · ' + root.children[trip.current].textContent
+              : ordered
+              ? 'Start at the dock.'
+              : 'Pick a stop to begin.'
+        }
+        get('trailReset').onclick = () => {
+          slot.reset()
+          trip.reset()
+          update()
+          root.firstElementChild.focus()
+        }
+        update()
+      },
+    },
     character: {
       title: 'Guide',
       module: 'scene',

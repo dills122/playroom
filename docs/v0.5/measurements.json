@@ -1,0 +1,200 @@
+{
+  "baseline": "39ae0c6f336dc0420225f8388f46b894fefc63a3",
+  "before": {
+    "metrics": {
+      "adventures/maplewood/index.html": {
+        "declarations": 60,
+        "css": 1449,
+        "js": 2133,
+        "html": 9520,
+        "gzipHtml": 3416
+      },
+      "adventures/lab/index.html": {
+        "declarations": 98,
+        "css": 2990,
+        "js": 2490,
+        "html": 13735,
+        "gzipHtml": 4480
+      },
+      "examples/tidepool/index.html": {
+        "declarations": 27,
+        "css": 851,
+        "js": 1539,
+        "html": 7071,
+        "gzipHtml": 2542
+      },
+      "web/rush/index.html": {
+        "declarations": 20,
+        "css": 828,
+        "js": 6767,
+        "html": 19384,
+        "gzipHtml": 6173
+      },
+      "web/buddy/index.html": {
+        "declarations": 20,
+        "css": 697,
+        "js": 2862,
+        "html": 12477,
+        "gzipHtml": 4048
+      },
+      "web/vault/index.html": {
+        "declarations": 142,
+        "css": 3508,
+        "js": 2855,
+        "html": 14822,
+        "gzipHtml": 4848
+      }
+    },
+    "totals": {
+      "declarations": 367,
+      "css": 10323,
+      "js": 18646,
+      "html": 77009,
+      "gzipHtml": 25507
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 52188,
+        "gzip": 10831
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "dist/playroom.js": {
+        "bytes": 1872,
+        "gzip": 873,
+        "js": 1872
+      },
+      "web/web.js": {
+        "bytes": 1810,
+        "gzip": 875,
+        "js": 1155
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      }
+    },
+    "minifiedJSWithShared": 21673,
+    "gzipHtmlAndCode": 42442
+  },
+  "after": {
+    "metrics": {
+      "adventures/maplewood/index.html": {
+        "declarations": 41,
+        "css": 1016,
+        "js": 1810,
+        "html": 10653,
+        "gzipHtml": 3630
+      },
+      "adventures/lab/index.html": {
+        "declarations": 59,
+        "css": 2093,
+        "js": 2399,
+        "html": 12752,
+        "gzipHtml": 4366
+      },
+      "examples/tidepool/index.html": {
+        "declarations": 13,
+        "css": 465,
+        "js": 811,
+        "html": 6479,
+        "gzipHtml": 2337
+      },
+      "web/rush/index.html": {
+        "declarations": 18,
+        "css": 741,
+        "js": 6328,
+        "html": 21070,
+        "gzipHtml": 6362
+      },
+      "web/buddy/index.html": {
+        "declarations": 19,
+        "css": 644,
+        "js": 2717,
+        "html": 13674,
+        "gzipHtml": 4205
+      },
+      "web/vault/index.html": {
+        "declarations": 111,
+        "css": 2836,
+        "js": 2749,
+        "html": 15379,
+        "gzipHtml": 5178
+      }
+    },
+    "totals": {
+      "declarations": 261,
+      "css": 7795,
+      "js": 16814,
+      "html": 80007,
+      "gzipHtml": 26078
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 53516,
+        "gzip": 11019
+      },
+      "dist/path.css": {
+        "bytes": 1864,
+        "gzip": 733
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "dist/playroom.js": {
+        "bytes": 1902,
+        "gzip": 888,
+        "js": 1902
+      },
+      "dist/progress.js": {
+        "bytes": 4001,
+        "gzip": 1839,
+        "js": 4001
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "web/shared.js": {
+        "bytes": 465,
+        "gzip": 310,
+        "js": 291
+      }
+    },
+    "minifiedJSWithShared": 23008,
+    "gzipHtmlAndCode": 45223
+  },
+  "savings": {
+    "declarations": {
+      "saved": 106,
+      "percent": 28.9
+    },
+    "css": {
+      "saved": 2528,
+      "percent": 24.5
+    },
+    "js": {
+      "saved": 1832,
+      "percent": 9.8
+    }
+  }
+}

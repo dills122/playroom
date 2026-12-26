@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.4.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.5.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 27 demos and the two field guides run directly from disk.
@@ -42,9 +42,17 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
-## New in v0.4.0 · Scenes & Reactions
+## New in v0.5.0 · Pick up where you left off
 
-Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [16 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
+Give visitors a first step, a record of what they finished and a way back in. Follow a trail in the [workshop](https://dills122.github.io/playroom/#components), [try all three activity paths](https://dills122.github.io/playroom/gallery/#?component=path) or [compare the six rebuilds](https://dills122.github.io/playroom/docs/v0.5/). Use the new modules independently. Existing imports still work.
+
+- [Activity paths and saved progress](#activity-paths-and-saved-progress) use native buttons and an optional local save slot.
+- [Linked views](#linked-views) pair a navigation bar with bookmarkable sections.
+- [Print and PNG recipes](#print-and-png-recipes) let visitors take home something they made.
+
+## Scenes and reactions in v0.4.0
+
+Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [17 workshop examples](https://dills122.github.io/playroom/#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
 
 | [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | [Professor Puddle’s Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) |
 | --- | --- | --- |
@@ -54,6 +62,109 @@ Turn a picture into a map, give a guide a voice and show what someone has collec
 [Compare the six rebuilt sites on desktop and phone](https://dills122.github.io/playroom/docs/v0.4/). Each uses less custom CSS and JavaScript. Across the six pages, minified CSS fell **26.3%** and minified JS fell **9.6%**. The shared code brings the combined download up **2,648 bytes gzipped**. [Reproduce the comparison](#measure-the-rebuilds).
 
 ![Workshop with an illustrated map, accessible signposts and a copyable example](https://dills122.github.io/playroom/docs/components.png)
+
+## Activity paths and saved progress
+
+Use the theme with `@import "playroom-theme/path.css";` after the base imports. In plain HTML, link `dist/path.css` after `dist/playroom.css`. This example loads the optional browser helper from jsDelivr. For an offline page, substitute `dist/progress.js`. A CommonJS consumer can use `const { path, saveSlot, pages, indices } = require("playroom-theme/progress.js")`.
+
+```html
+<section data-playroom="garden" class="pr-window">
+  <h2 class="pr-window-title">Trail passport <span id="total" role="status"></span></h2>
+  <div class="pr-window-body pr-stack">
+    <div class="pr-path" role="group" aria-label="Trail stops" id="trail">
+      <button type="button">Dock</button>
+      <button type="button">Woods</button>
+      <button type="button">Camp</button>
+    </div>
+    <p class="pr-notice" role="status" hidden id="warning"></p>
+    <button class="pr-button" type="button" id="reset">Start over</button>
+  </div>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.5.0/dist/progress.js"></script>
+<script>
+  const get = id => document.getElementById(id)
+  const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
+    notice: get("warning"),
+    validate: data => Playroom.indices(data.stops, 3)
+  })
+  const trail = Playroom.path(get("trail"), {
+    total: get("total"),
+    done: slot.data.stops,
+    ordered: true,
+    onSelect(i) {
+      if (trail.complete(i)) slot.save()
+      if (trail.next >= 0) trail.select(trail.next)
+    }
+  })
+  get("reset").onclick = () => {
+    slot.reset()
+    trail.reset()
+    get("trail").firstElementChild.focus()
+  }
+</script>
+```
+
+### Use the controls separately
+
+- **Style only.** Place `pr-path` on a group of buttons. Use `aria-current="step"`, `data-earned` and native `disabled` for the current, completed and unavailable stops. Provide accessible names and include completion in the text alternative. Set `data-variant="dots"` for numbered checks or `data-variant="pictures"` for thumbnail buttons. Give a picture button a name even when the image is decorative.
+- **Mount a path.** `Playroom.path(root, options)` uses the existing buttons. Supply a nonempty `labels` array to replace them with newly created buttons. The optional `done` array holds distinct zero-based indices in completion order. Keep stop order stable across visits. Supply `total` and `unit` for a counter or `progress` for a native progress element. By default all stops are open. With `ordered: true` only completed stops and the first unfinished stop are available.
+- **Choose the rules.** Clicks update `current` and call `onSelect(index)`. `select(index)` changes the current stop silently. `complete(index)` defaults to the current stop and returns true only for newly credited work. `next` finds the next available unfinished stop, wrapping around, or returns −1. `reset()` empties the same array and redraws the path. `destroy()` detaches the click listener. See [Maplewood](https://dills122.github.io/playroom/adventures/maplewood/) for credit after a correct answer and [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) for progress without persistence.
+- **Store a small record.** `Playroom.saveSlot(key, initial, options)` takes a JSON object and an exact, site-specific key. `data` starts with a fresh copy of the defaults, including missing fields from older saves. Unknown top-level fields are discarded. Use `validate(record)` for nested structure, version and value checks. `Playroom.indices(array, size)` checks distinct integer positions within a list. Change `data` and call `save()` explicitly. `reset()` restores defaults and removes just this key. Both methods report success as a boolean. `restored` indicates whether a save loaded at startup.
+- **Be honest about storage.** `status` is `empty`, `saved`, `invalid` or `memory`. A malformed save falls back to defaults without overwriting the stored record on read. A storage failure leaves the activity usable in memory. Supply a `notice` element for a visible message. Storage defaults to localStorage. Pass `storage: sessionStorage` for a tab or leave out the helper entirely for a single visit. Avoid storing personal details or free-form notes on shared devices.
+
+## Linked views
+
+Make ordinary links to visible, named sections first. Load `dist/progress.js` once. When the helper runs it shows the current view and keeps `aria-current` on the matching link in `.pr-nav`. With JavaScript disabled all sections remain readable.
+
+```html
+<main data-playroom="arcade" id="club">
+  <nav class="pr-nav" aria-label="Club">
+    <a href="#news">News</a>
+    <a href="#binder">My binder</a>
+  </nav>
+  <section id="news" data-page="news"><h2>News</h2></section>
+  <section id="binder" data-page="binder"><h2>My binder</h2></section>
+</main>
+<script>
+  const disconnect = Playroom.pages(document.getElementById("club"))
+</script>
+```
+
+A missing or unknown view falls back to the first section. Fragment changes, including Back and Forward, move focus to the new heading or section. Give each section a heading. The URL belongs to the browser, so use one view controller per set of fragments. Pass `{ resolve(hash), change(name, hash, panel) }` as optional callbacks. `resolve` maps the fragment without its leading hash to a page name. `change` runs initially and after navigation. Call `disconnect()` to remove the listener and restore the original visibility and link states. [Recess Rush](https://dills122.github.io/playroom/web/rush/#game2) maps six game links to one play area.
+
+## Print and PNG recipes
+
+**Print a finished page.** Keep the printable content together in a direct child of the body. [Postcard Club](https://dills122.github.io/playroom/examples/post/) and [Paper Parade](https://dills122.github.io/playroom/examples/club/) open the browser print dialog, where visitors can choose a printer or save a PDF.
+
+```html
+<article id="keepsake" data-playroom="shelf" class="pr-card">
+  <h1 class="pr-heading">Lantern Lake trail pass</h1>
+  <p>Dock · Woods · Camp</p>
+</article>
+<button type="button" class="pr-button" id="printPass">Print my pass</button>
+<style>
+  @media print {
+    body > :not(#keepsake) { display: none }
+    #keepsake { box-shadow: none; break-inside: avoid }
+  }
+</style>
+<script>
+  document.getElementById("printPass").onclick = () => window.print()
+</script>
+```
+
+**Download a canvas.** Use your own same-origin artwork. Set intrinsic canvas dimensions for the output size and CSS dimensions for the preview. Call this from a button after the image has loaded and the drawing is complete, as in [BuddyBits](https://dills122.github.io/playroom/web/buddy/) and [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/).
+
+```js
+function downloadPNG(canvas, filename) {
+  const link = document.createElement("a")
+  link.download = filename + ".png"
+  link.href = canvas.toDataURL("image/png")
+  link.click()
+}
+document.getElementById("saveIcon").onclick = () =>
+  downloadPNG(document.getElementById("design"), "buddy-icon")
+```
 
 ## Take a look
 
@@ -351,21 +462,21 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](https://github.com/dills122/playroom/blob/main/docs/v0.4/measurements.json), the [v0.4 comparison](https://dills122.github.io/playroom/docs/v0.4/) and the earlier [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports.
+Run `npm run build` and `npm run measure` on Node 22 with history through `39ae0c6` (v0.4.0). The [interactive comparison](https://dills122.github.io/playroom/docs/v0.5/) has desktop and phone captures for all six sites. The [raw measurements](https://github.com/dills122/playroom/blob/main/docs/v0.5/measurements.json) include shared code. Use `--v04` or `--original-three` after `npm run measure --` to select an earlier cohort. The archived [v0.4](https://dills122.github.io/playroom/docs/v0.4/), [v0.3](https://dills122.github.io/playroom/docs/v0.3/) and [v0.2](https://dills122.github.io/playroom/docs/rebuilds/) reports retain their original results.
 
 | Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
 | --- | ---: | ---: | ---: |
-| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 27 → 20 | 1,093 → 828 | 7,502 → 6,767 |
-| [Sprout Isles](https://dills122.github.io/playroom/web/isles/) | 31 → 24 | 952 → 622 | 3,707 → 3,432 |
-| [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/) | 14 → 9 | 456 → 220 | 2,153 → 1,814 |
-| [BuddyBits](https://dills122.github.io/playroom/web/buddy/) | 26 → 20 | 882 → 697 | 2,934 → 2,862 |
-| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 37 → 30 | 1,218 → 1,011 | 2,983 → 2,617 |
-| [ClickZip!](https://dills122.github.io/playroom/web/) | 39 → 31 | 1,424 → 1,060 | 1,131 → 959 |
-| **All six** | **174 → 134** | **6,025 → 4,438** | **20,410 → 18,451** |
+| [Maplewood Elementary](https://dills122.github.io/playroom/adventures/maplewood/) | 60 → 41 | 1,449 → 1,016 | 2,133 → 1,810 |
+| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 98 → 59 | 2,990 → 2,093 | 2,490 → 2,399 |
+| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | 27 → 13 | 851 → 465 | 1,539 → 811 |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 20 → 18 | 828 → 741 | 6,767 → 6,328 |
+| [BuddyBits](https://dills122.github.io/playroom/web/buddy/) | 20 → 19 | 697 → 644 | 2,862 → 2,717 |
+| [Volt Vault](https://dills122.github.io/playroom/web/vault/) | 142 → 111 | 3,508 → 2,836 | 2,855 → 2,749 |
+| **All six** | **367 → 261** | **10,323 → 7,795** | **18,646 → 16,814** |
 
-Lightning CSS counts declarations in page styles and literal style attributes, including coordinates. Both revisions exclude runtime style updates. esbuild minifies each inline script targeting ES2020. Tailwind utilities and moving markup or copy out of scripts also contribute to these savings. With all linked JS counted once, minified JavaScript went from **21,517 to 21,478 bytes**.
+Lightning CSS counts declarations in style blocks and literal style attributes. esbuild minifies inline scripts targeting ES2020. Tailwind utilities, native controls and moving content into HTML contribute to the savings. Including linked scripts once, minified JS grew from 21,673 to 23,008 bytes.
 
-On Node 22, the actual six HTML files shrank from 25,583 to 24,769 bytes gzipped. Counting the HTML plus one copy of every linked stylesheet and script gives **39,056 → 41,704 bytes gzipped**. The core grew from 10,312 to 10,831 bytes, including utilities for the demo collection, within an 11 KiB limit. Optional scenes, motion and the helper add 1,514, 501 and 873 bytes respectively. The comparison excludes fonts, artwork (including the unchanged sticker atlas), screenshots and the three new pages.
+The compressed HTML plus one copy of each linked stylesheet and script grew from **42,442 to 45,223 bytes**. The optional path CSS costs 733 compressed bytes and the progress helper costs 1,839. The core remains under 11 KiB gzipped. These figures exclude fonts, artwork, screenshots and the unchanged sticker atlas.
 
 ## Files and attribution
 

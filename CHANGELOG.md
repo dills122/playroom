@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.5.0 · Pick up where you left off
+
+- Added optional `path.css` and `progress.js`. Build an activity path with text, numbered or picture buttons. Let visitors explore freely or unlock stops in order.
+- Added local save slots with validation, per-activity reset and an in-memory fallback. Four returning demos keep their existing save keys.
+- Added linked views with deep links, history navigation and heading focus. See the [workshop](https://dills122.github.io/playroom/#components) and [print and PNG recipes](https://github.com/dills122/playroom#print-and-png-recipes).
+- [Rebuilt six demos](https://dills122.github.io/playroom/docs/v0.5/). Minified page-specific CSS dropped 24.5% and JavaScript dropped 9.8%. Including shared code, the combined compressed download grew by 2,781 bytes.
+- Existing theme imports continue to work. Install with `npm install playroom-theme@0.5.0`.
+
 ## 0.4.0 · Scenes and reactions
 
 - Added optional scene and reaction styles and a small JavaScript helper for interactive scenes and reduced-motion support.

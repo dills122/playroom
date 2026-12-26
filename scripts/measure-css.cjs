@@ -6,7 +6,9 @@ const { transform } = require('lightningcss')
 
 const baseline =
   process.argv.slice(2).find((arg) => !arg.startsWith('--')) ||
-  '30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596'
+  (process.argv.includes('--original-three') || process.argv.includes('--v04')
+    ? '30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596'
+    : '39ae0c6f336dc0420225f8388f46b894fefc63a3')
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -15,7 +17,18 @@ const allFiles = [
   'web/zap/index.html',
   'web/index.html',
 ]
-const files = process.argv.includes('--original-three') ? allFiles.slice(0, 3) : allFiles
+const files = process.argv.includes('--original-three')
+  ? allFiles.slice(0, 3)
+  : process.argv.includes('--v04')
+  ? allFiles
+  : [
+      'adventures/maplewood/index.html',
+      'adventures/lab/index.html',
+      'examples/tidepool/index.html',
+      'web/rush/index.html',
+      'web/buddy/index.html',
+      'web/vault/index.html',
+    ]
 const read = (path, rev) =>
   rev
     ? execFileSync('git', ['show', rev + ':' + path], { encoding: 'utf8' })

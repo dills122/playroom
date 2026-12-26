@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Playroom v0.5 · Six rebuilds</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <style>
+      body {
+        --pr-container-width: min(94%, 76rem);
+        --pr-gap: 1.25rem;
+      }
+      header {
+        padding: 1rem 0 1.75rem;
+      }
+      header .pr-display {
+        font-size: clamp(2.6rem, 6vw, 4.5rem);
+      }
+      .deck {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 1rem;
+      }
+      .deck svg {
+        width: 9rem;
+      }
+      .deck p {
+        margin-top: 1rem;
+        font-size: 1.2rem;
+        max-width: 62ch;
+      }
+      .kicker {
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      a:not(.pr-button) {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      main {
+        padding: 1.75rem 0 3rem;
+      }
+      .pr-nav {
+        border-radius: var(--pr-radius);
+        overflow: hidden;
+      }
+      .pr-nav button {
+        flex: 1 1 10rem;
+      }
+      .pr-nav button[aria-pressed='true'] {
+        box-shadow: inset 0 0 0 3px var(--pr-brown);
+        border-radius: var(--pr-radius);
+      }
+      .summary {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 0.7rem 1rem;
+      }
+      .summary p {
+        max-width: 74ch;
+        grid-column: 1/-1;
+      }
+      .figures {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+      }
+      .figures figure {
+        padding: 0.65rem;
+        background: var(--pr-sky);
+        border-radius: 1rem;
+        text-align: center;
+      }
+      .figures figure + figure {
+        background: var(--pr-mint);
+      }
+      figcaption {
+        font-weight: 700;
+        padding-bottom: 0.65rem;
+      }
+      figure img {
+        border-radius: 0.6rem;
+        margin: auto;
+      }
+      .counts {
+        font-weight: 700;
+        color: var(--pr-text-muted);
+      }
+      #table {
+        font-variant-numeric: tabular-nums;
+      }
+      .stats {
+        width: 100%;
+        text-align: right;
+      }
+      .stats th,
+      .stats td {
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--pr-border);
+      }
+      .stats tbody th,
+      .stats th:first-child {
+        text-align: left;
+      }
+      .stats tfoot {
+        font-weight: 700;
+        background: var(--pr-surface-raised);
+      }
+      .stats a {
+        color: var(--pr-secondary);
+      }
+      #viewer {
+        scroll-margin: 1rem;
+      }
+      details {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 45rem) {
+        .deck svg {
+          display: none;
+        }
+        .deck,
+        .summary,
+        .figures {
+          grid-template-columns: 1fr;
+        }
+        .summary .pr-button {
+          justify-self: start;
+        }
+        .pr-nav button {
+          flex: 1 1 50%;
+          padding: 0.6rem 0.2rem;
+        }
+        .stats :is(td, th) {
+          padding: 0.45rem 0.15rem;
+        }
+        #table {
+          font-size: 0.875rem;
+        }
+        .pr-card,
+        .pr-panel {
+          padding: 0.8rem;
+        }
+      }
+      @media (max-width: 32rem) {
+        #table {
+          font-size: 0.79rem;
+        }
+        .stats {
+          table-layout: fixed;
+        }
+        .stats th,
+        .stats td {
+          overflow-wrap: anywhere;
+        }
+        .stats tr > :nth-child(2) {
+          display: none;
+        }
+      }
+      #adventures .pr-tile > img {
+        aspect-ratio: auto;
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="pr-container">
+        <div class="pr-cluster justify-between kicker">
+          <span class="pr-chip">Playroom v0.5</span
+          ><a href="../../showcase/index.html#components">Try the components ↗</a>
+        </div>
+        <div class="deck">
+          <div>
+            <h1 class="pr-display">Pick up where you left off</h1>
+            <p>
+              Six sites now use <strong>24.5% less custom CSS</strong> and
+              <strong>9.8% less custom JavaScript</strong>. Try an activity path, return to a saved
+              creation or follow a bookmark to a game.
+            </p>
+          </div>
+          <svg
+            role="img"
+            aria-label="A smiling desktop computer with a floppy disk and a corded mouse"
+            viewBox="0 0 440 312"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="cream" x2=".25" y2="1">
+                <stop stop-color="#fffdeb" />
+                <stop offset=".68" stop-color="var(--pr-cream)" />
+                <stop offset="1" stop-color="#de9c59" />
+              </linearGradient>
+              <linearGradient id="tube" x2=".1" y2="1">
+                <stop stop-color="var(--pr-navy)" />
+                <stop offset="1" stop-color="var(--pr-blue)" />
+              </linearGradient>
+              <path id="shine" d="M0 -16 Q2 -2 11 0 Q2 1 0 16 Q-2 1 -11 0Q-2 -2 0 -16" fill="#fffcd6" />
+            </defs>
+            <ellipse cx="223" cy="279" rx="188" ry="20" fill="#051535" opacity=".38" />
+            <path
+              d="M245 258C295 218 393 270 402 199S328 168 345 238"
+              stroke="#221b33"
+              stroke-width="9"
+              fill="none"
+            />
+            <path
+              d="M245 258C295 218 393 270 402 199S328 168 345 238"
+              stroke="#e3bd8f"
+              stroke-width="3"
+              fill="none"
+            />
+            <use href="#shine" x="67" y="142" />
+            <use href="#shine" x="373" y="91" />
+            <use href="#shine" x="306" y="27" />
+            <use href="#star" width="57" height="57" transform="translate(40 35) rotate(-14 29 29)" />
+            <use href="#star" width="36" height="36" transform="translate(378 117) rotate(12 18 18)" />
+            <g stroke="#34213a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(-5 217 155)">
+                <path d="M141 211V245Q145 256 164 256H277Q296 255 295 239V206Z" fill="#e69d5d" />
+                <rect x="129" y="39" width="199" height="188" rx="27" fill="#de9456" />
+                <path d="M301 74H322M301 86H322M301 98H322" stroke="#884327" stroke-width="4" />
+                <rect x="102" y="35" width="202" height="196" rx="26" fill="url(#cream)" />
+                <path d="M112 108V66Q110 44 138 44H270" stroke="#fff" fill="none" stroke-width="6" />
+                <rect x="119" y="55" width="167" height="121" rx="22" fill="#b1754d" stroke-width="4" />
+                <rect
+                  x="125"
+                  y="64"
+                  width="155"
+                  height="106"
+                  rx="20"
+                  fill="url(#tube)"
+                  stroke-width="4"
+                />
+                <path
+                  d="M137 92Q135 76 153 76H172"
+                  stroke="#fff"
+                  opacity=".45"
+                  stroke-width="7"
+                  fill="none"
+                />
+                <g stroke="none">
+                  <ellipse cx="175" cy="111" rx="7" ry="12" fill="#fffcec" />
+                  <ellipse cx="229" cy="111" rx="7" ry="12" fill="#fffcec" />
+                  <ellipse cx="161" cy="132" rx="12" ry="6" fill="#ff9a93" />
+                  <ellipse cx="243" cy="132" rx="12" ry="6" fill="#ff9a93" />
+                </g>
+                <path d="M187 130Q201 151 217 130" stroke="#fffcec" stroke-width="6" fill="none" />
+                <circle cx="134" cy="202" r="9" fill="#7fdb86" stroke-width="4" />
+                <rect x="192" y="198" width="86" height="7" rx="3" fill="#6a3742" stroke-width="3" />
+              </g>
+              <path d="M115 238L258 232L298 261V274L135 282L100 264V254Z" fill="#c77f4b" />
+              <path d="M116 231L261 228L298 260L135 268L94 253Z" fill="url(#cream)" />
+              <path
+                d="M124 239L254 236M118 246L265 242M141 255L274 249"
+                stroke="#9d6d4d"
+                stroke-width="5"
+                stroke-dasharray="9 6"
+              />
+              <path d="M156 257L225 254" stroke="#fff7da" stroke-width="6" />
+              <g transform="rotate(12 353 259)">
+                <rect x="327" y="231" width="55" height="50" rx="23" fill="#e9a966" />
+                <rect x="325" y="225" width="54" height="49" rx="22" fill="url(#cream)" />
+                <path d="M329 245H376M352 226V244" stroke-width="3" />
+              </g>
+              <g transform="rotate(-13 77 239)">
+                <path d="M34 191H104L116 204V276H34Z" fill="#fa7b60" />
+                <path d="M52 192H96V221H52Z" fill="#fff2b3" stroke-width="3" />
+                <path d="M85 198V214" stroke-width="7" />
+                <path d="M49 275V239H100V275" fill="var(--pr-sky)" stroke-width="3" />
+                <path d="M57 249H89M57 258H82" stroke-width="3" />
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </header>
+    <main class="pr-container pr-stack">
+      <article id="viewer" class="pr-stack">
+        <div class="pr-nav" role="group" id="sitePicker" aria-label="Choose a site"></div>
+        <div class="summary" aria-live="polite">
+          <div class="pr-cluster">
+            <h2 class="pr-heading" id="name"></h2>
+            <span id="saving" class="pr-chip" data-tone="mint"></span>
+          </div>
+          <a id="open" class="pr-button">Visit rebuilt site ↗</a>
+          <p id="notes"></p>
+        </div>
+        <div class="pr-cluster justify-between">
+          <p class="counts" id="counts"></p>
+          <div class="pr-cluster" role="group" aria-label="Screenshot width">
+            <button class="pr-button" data-size="1180">Desktop</button>
+            <button class="pr-button" data-size="375">Phone</button>
+          </div>
+        </div>
+        <div class="figures">
+          <figure>
+            <figcaption>v0.4 · Before</figcaption>
+            <a><img id="before" /></a>
+          </figure>
+          <figure>
+            <figcaption>v0.5 · After</figcaption>
+            <a><img id="after" /></a>
+          </figure>
+        </div>
+        <p>
+          Open an image at full size to see the details. The desktop captures are 1180px wide and the
+          phone captures are 375px wide. Maplewood, BuddyBits and Volt Vault start with identical saved progress in both captures.
+        </p>
+      </article>
+      <section class="pr-window" id="table">
+        <h2 class="pr-window-title">Page code · v0.4 to v0.5</h2>
+        <table class="stats" aria-label="Page styles and scripts before and after the rebuild">
+          <thead>
+            <tr>
+              <th>Website</th>
+              <th>Declarations</th>
+              <th>CSS bytes</th>
+              <th>JS bytes</th>
+            </tr>
+          </thead>
+          <tbody id="metrics"></tbody>
+          <tfoot>
+            <tr>
+              <th>Total</th>
+              <td>367 → 261</td>
+              <td>10,323 → 7,795</td>
+              <td>18,646 → 16,814</td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
+      <section class="pr-panel pr-stack">
+        <h2 class="pr-heading">What moved into Playroom?</h2>
+        <p>
+          Three activities use one path for the next stop, the count and the marks. Four sites share a
+          save helper and three share navigation. Story text, questions and character details now live
+          closer to their markup.
+        </p>
+        <p>
+          Across these six pages, minified CSS fell by 2,528 bytes and page JavaScript by 1,832 bytes.
+          Including shared scripts once, JavaScript went from 21,673 to 23,008 minified bytes.
+        </p>
+        <div class="pr-notice">
+          <strong>With shared code included, the compressed download grew by 2,781 bytes.</strong> The
+          six HTML pages and one copy of each stylesheet and script went from 42,442 to 45,223 bytes. The
+          optional path stylesheet is 733 compressed bytes and progress.js adds 1,839.
+        </div>
+        <details>
+          <summary class="font-bold">Repeat the experiment</summary>
+          <p>
+            Use Node 22 in a v0.5 checkout with history through <code>39ae0c6</code>. Run
+            <code>npm ci</code>, <code>npm run build</code> and <code>npm run measure</code>. The
+            <a href="measurements.json">complete measurements</a> also work in the ZIP.
+          </p>
+          <p>
+            Lightning CSS counts declarations in style blocks and literal style attributes, including map
+            coordinates. Runtime styles are excluded. esbuild minifies inline scripts with the same
+            settings on both revisions. Tailwind utilities, static markup and content moved to HTML also
+            contribute to the page savings. For the combined cost we gzip each actual HTML file and count
+            every linked stylesheet and script once, excluding the unchanged sticker image atlas. Fonts,
+            artwork and the other demos are outside the six-page comparison. The core stylesheet contains
+            utilities for the entire collection.
+          </p>
+        </details>
+        <a href="../v0.4/index.html">See the v0.4 rebuilds →</a>
+      </section>
+      <a class="pr-button" href="../../gallery/index.html">Browse all 27 demos ›</a>
+    </main>
+    <script>
+      const data = [
+        {
+          name: 'Maplewood Elementary',
+          key: 'maplewood',
+          path: 'adventures/maplewood/index.html',
+          note: 'Use the stamped school report to jump to a room. Finish two rooms, reload and take the suggested next stop. A new school day clears just this report.',
+          was: 1449,
+          now: 1016,
+          priorJS: 2133,
+          js: 1810,
+          old: 60,
+          declarations: 41,
+        },
+        {
+          name: 'Discovery Lab',
+          key: 'lab',
+          path: 'adventures/lab/index.html',
+          note: 'Try the experiments in any order. The six numbered stops share one counter and a next untried test. The notebook starts fresh when you reload.',
+          was: 2990,
+          now: 2093,
+          priorJS: 2490,
+          js: 2399,
+          old: 98,
+          declarations: 59,
+        },
+        {
+          name: 'Tidepool Detectives',
+          key: 'tidepool',
+          path: 'examples/tidepool/index.html',
+          note: 'Each animal portrait is a stop. Mark one spotted and the next button skips over earlier sightings. Notes stay in this visit.',
+          was: 851,
+          now: 465,
+          priorJS: 1539,
+          js: 811,
+          old: 27,
+          declarations: 13,
+        },
+        {
+          name: 'Recess Rush',
+          key: 'rush',
+          path: 'web/rush/index.html',
+          note: 'Bookmark a game, open it from My faves and use Back. The URL, panel, scores and keyboard focus stay in sync.',
+          was: 828,
+          now: 741,
+          priorJS: 6767,
+          js: 6328,
+          old: 20,
+          declarations: 18,
+        },
+        {
+          name: 'BuddyBits',
+          key: 'buddy',
+          path: 'web/buddy/index.html',
+          note: 'Choose a pal and a frame, then come back. Your icon reappears beside the tools. Away messages stay out of storage.',
+          was: 697,
+          now: 644,
+          priorJS: 2862,
+          js: 2717,
+          old: 20,
+          declarations: 19,
+        },
+        {
+          name: 'Volt Vault',
+          key: 'vault',
+          path: 'web/vault/index.html',
+          note: 'Pick any beast in the file, open a pack and visit your binder. Your collection survives a reload. Changing views never grants a card.',
+          was: 3508,
+          now: 2836,
+          priorJS: 2855,
+          js: 2749,
+          old: 142,
+          declarations: 111,
+        },
+      ]
+      const get = (id) => document.getElementById(id)
+      const fmt = (n) => n.toLocaleString('en-US')
+      const change = (old, now, type) =>
+        old === now
+          ? 'Same ' + type
+          : Math.abs((1 - now / old) * 100).toFixed(1) + '% ' + (now > old ? 'more ' : 'less ') + type
+      let width = matchMedia('(max-width: 45rem)').matches ? '375' : '1180'
+      let current
+      function screenshots() {
+        for (const b of document.querySelectorAll('[data-size]'))
+          b.setAttribute('aria-pressed', String(b.dataset.size === width))
+        for (const stage of ['before', 'after']) {
+          const image = get(stage)
+          image.alt = current.name + ' ' + stage + ' the rebuild at ' + width + 'px'
+          image.src = image.parentElement.href = current.key + '-' + stage + '-' + width + '.webp'
+        }
+      }
+      function select(item) {
+        current = item
+        for (const b of get('sitePicker').children)
+          b.setAttribute('aria-pressed', String(b.dataset.key === item.key))
+        get('name').textContent = item.name
+        get('saving').textContent =
+          change(item.was, item.now, 'CSS') + ' · ' + change(item.priorJS, item.js, 'JS')
+        get('counts').textContent =
+          item.old +
+          ' → ' +
+          item.declarations +
+          ' declarations • ' +
+          fmt(item.was) +
+          ' → ' +
+          fmt(item.now) +
+          ' CSS bytes • ' +
+          fmt(item.priorJS) +
+          ' → ' +
+          fmt(item.js) +
+          ' JS bytes'
+        get('notes').textContent = item.note
+        get('open').href = '../../' + item.path
+        screenshots()
+      }
+      for (const b of document.querySelectorAll('[data-size]'))
+        b.onclick = () => {
+          width = b.dataset.size
+          screenshots()
+        }
+      for (const item of data) {
+        const b = document.createElement('button')
+        b.textContent = item.name
+        b.dataset.key = item.key
+        b.onclick = () => select(item)
+        get('sitePicker').append(b)
+        const row = get('metrics').insertRow()
+        row.innerHTML =
+          '<th scope="row"><a href="#viewer">' +
+          item.name +
+          '</a></th><td>' +
+          item.old +
+          ' → ' +
+          item.declarations +
+          '</td><td>' +
+          fmt(item.was) +
+          ' → ' +
+          fmt(item.now) +
+          '</td><td>' +
+          fmt(item.priorJS) +
+          ' → ' +
+          fmt(item.js) +
+          '</td>'
+        row.querySelector('a').onclick = () => select(item)
+      }
+      select(data.find((d) => d.key === location.hash.slice(1)) || data[0])
+    </script>
+  </body>
+</html>

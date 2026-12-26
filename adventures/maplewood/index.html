@@ -9,28 +9,12 @@
       content="Solve four school-day challenges to earn a Maplewood star for every room."
     />
     <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/path.css" />
     <link rel="stylesheet" href="../../dist/scene.css" />
     <link rel="stylesheet" href="../../dist/reactions.css" />
     <style>
       /* Hallmark · macrostructure: Schoolhouse cutaway · tone: playful · theme: Playroom shelf */
       /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
-      body {
-        min-height: 100vh;
-        padding: clamp(0.5rem, 2.5vw, 2rem) 0.55rem 1rem;
-      }
-      footer {
-        margin: 1.2rem auto 0;
-        text-align: center;
-        font-weight: 700;
-        font-size: 0.93rem;
-      }
-      footer a {
-        display: inline-block;
-        padding: 0.5rem;
-        text-decoration: underline;
-        text-underline-offset: 3px;
-      }
-
       body {
         --pr-primary: #ffdf58;
         --pr-border: #b57232;
@@ -72,16 +56,6 @@
         border-radius: 0.8rem;
         box-shadow: 0 0 0 3px #67361b;
       }
-      #report {
-        padding: 1.1rem 1.25rem 1.25rem;
-        gap: 0.5rem;
-      }
-      #note {
-        flex: 1 0 12rem;
-      }
-      #again {
-        color: #902014;
-      }
       @media (max-width: 42rem) {
         h1 span {
           display: block;
@@ -97,19 +71,10 @@
           flex-basis: 7rem;
           padding-inline: 0.3em;
         }
-        #report {
-          padding-inline: 0.7rem;
-          justify-content: center;
-          text-align: center;
-        }
-        #note {
-          flex-basis: 100%;
-          order: -1;
-        }
       }
     </style>
   </head>
-  <body data-playroom="shelf">
+  <body class="min-h-screen px-2 pt-4 pb-4" data-playroom="shelf">
     <main>
       <header class="pr-cluster justify-center">
         <svg aria-hidden="true" viewBox="0 0 100 104">
@@ -175,113 +140,147 @@
           Playground
         </button>
       </div>
-      <div class="pr-cluster" id="report">
-        <span class="pr-counter" id="total"></span>
-        <div class="pr-meter" id="stars"></div>
-        <p role="status" id="note" class="font-bold"></p>
-        <button class="underline font-bold" id="again" hidden>New school day</button>
+      <div id="report" class="p-4 pr-stack">
+        <div class="pr-cluster justify-center sm:justify-between">
+          <b class="pr-counter" id="total"></b>
+          <p role="status" id="note" class="font-bold"></p>
+          <button class="pr-button" id="resume">Start</button>
+          <button class="underline font-bold" id="again" hidden>New school day</button>
+        </div>
+        <div class="pr-path justify-center" id="stars" role="group" aria-label="School report"></div>
+        <p role="status" class="pr-notice" id="saving" hidden></p>
       </div>
       <dialog id="room" class="pr-dialog pr-stack" aria-labelledby="location">
         <div class="pr-dialog-header">
           <h2 class="pr-heading" id="location"></h2>
           <form method="dialog"><button class="pr-button" data-tone="paper">Back</button></form>
         </div>
-        <p class="font-bold text-xl" id="task"></p>
+        <template
+          data-hint="Try counting by fours. Start with 4, then 8…"
+          data-why="Three groups of four make twelve."
+          ><p class="font-bold text-xl">
+            Three desks each have four pencils. How many pencils are there altogether?
+          </p>
+          <button class="pr-button">7 pencils</button
+          ><button class="pr-button" data-correct>12 pencils</button
+          ><button class="pr-button">16 pencils</button></template
+        >
+        <template
+          data-hint="Start with the color of a lemon and add a little apple red."
+          data-why="Red and yellow make orange."
+          ><p class="font-bold text-xl">
+            Our pumpkin needs orange paint! Which two colors should we mix?
+          </p>
+          <button class="pr-button" data-correct>Red and yellow</button
+          ><button class="pr-button">Blue and yellow</button
+          ><button class="pr-button">Red and blue</button></template
+        >
+        <template
+          data-hint="Try saying “chair” and “bear” aloud. Which word rhymes?"
+          data-why="Chair, bear and hair all rhyme!"
+          ><p class="font-bold text-xl">
+            The last word of this poem has gone missing. “On my chair sits a bear, on my head grows my …”
+          </p>
+          <button class="pr-button">hat</button><button class="pr-button">ear</button
+          ><button class="pr-button" data-correct>hair</button></template
+        >
+        <template data-hint="Two hops, then one sound." data-why="Clap! Now you can lead the next round."
+          ><p class="font-bold text-xl">
+            Finish the jump rope pattern. Hop, hop, clap, hop, hop, clap, hop, hop…
+          </p>
+          <button class="pr-button">Hop</button><button class="pr-button" data-correct>Clap</button
+          ><button class="pr-button">Spin</button></template
+        >
         <div id="answers" class="pr-stack"></div>
         <p id="response" role="status" class="pr-notice"></p>
       </dialog>
     </main>
-    <footer aria-label="More Playroom adventures">
+    <footer
+      class="mt-5 text-center text-sm font-bold *:inline-block *:p-2 *:underline"
+      aria-label="More Playroom adventures"
+    >
       <a href="../lab/index.html">Discovery Lab</a> ★ <a href="../planet/index.html">Pocket Planet</a> ★
       <a href="../../web/index.html">ClickZip!</a>
     </footer>
     <script src="../../dist/playroom.js"></script>
-    <script src="../../web/web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script>
       'use strict'
+      const $ = (id) => document.getElementById(id)
 
-      const lessons = [
-        [
-          'Three desks each have four pencils. How many pencils are there altogether?',
-          ['7 pencils', '12 pencils', '16 pencils'],
-          1,
-          'Try counting by fours. Start with 4, then 8…',
-          'Three groups of four make twelve.',
-        ],
-        [
-          'Our pumpkin needs orange paint! Which two colors should we mix?',
-          ['Red and yellow', 'Blue and yellow', 'Red and blue'],
-          0,
-          'Start with the color of a lemon and add a little apple red.',
-          'Red and yellow make orange.',
-        ],
-        [
-          'The last word of this poem has gone missing. “On my chair sits a bear, on my head grows my …”',
-          ['hat', 'ear', 'hair'],
-          2,
-          'Try saying “chair” and “bear” aloud. Which word rhymes?',
-          'Chair, bear and hair all rhyme!',
-        ],
-        [
-          'Finish the jump rope pattern. Hop, hop, clap, hop, hop, clap, hop, hop…',
-          ['Hop', 'Clap', 'Spin'],
-          1,
-          'Two hops, then one sound.',
-          'Clap! Now you can lead the next round.',
-        ],
-      ]
-      const rooms = all('[data-room]')
-      const names = rooms.map((b) => b.textContent)
-      const [day, save] = remember('maplewood', { stars: [] })
+      const rooms = [...document.querySelectorAll('[data-room]')]
+      const names = rooms.map((b) => b.textContent.trim())
+      const day = Playroom.saveSlot(
+        'playroom.web.maplewood',
+        { stars: [] },
+        {
+          notice: $('saving'),
+          validate: ({ stars }) => Playroom.indices(stars, 4),
+        }
+      )
+      if (day.data.stars.length) $('school').before($('report'))
+      const path = Playroom.path($('stars'), {
+        labels: names,
+        done: day.data.stars,
+        total: $('total'),
+        unit: 'stars',
+        onSelect: visit,
+      })
       function report() {
-        const count = day.stars.length
-        $('total').textContent = count + ' / 4 stars'
-        Playroom.stamps($('stars'), names, day.stars)
-        rooms.forEach((b, i) => {
-          const done = day.stars.includes(i)
-          b.toggleAttribute('data-earned', done)
-          b.textContent = names[i] + (done ? ' ★' : '')
-        })
+        const next = path.done.length === names.length ? -1 : path.current
+        rooms.forEach((b, i) => b.toggleAttribute('data-earned', path.done.includes(i)))
         $('note').textContent =
-          count === 4
+          next < 0
             ? 'You’re a Maplewood All-Star!'
-            : count
-            ? 'Next stop, ' + names.find((_, i) => !day.stars.includes(i)) + '?'
+            : path.done.length
+            ? 'Your school day so far'
             : 'The school bell just rang. Come on in!'
-        $('again').hidden = count !== 4
+        $('again').hidden = next >= 0
+        $('resume').hidden = next < 0
+        if (next >= 0) {
+          $('resume').textContent = 'Visit the ' + names[next].toLowerCase()
+          $('resume').onclick = () => visit(next)
+        }
       }
       Playroom.scene($('school'))
-      Playroom.on($('school'), 'room', (key) => {
-        const i = +key
-        const [question, choices, correct, hint, why] = lessons[i]
+      Playroom.on($('school'), 'room', (key) => visit(+key))
+      function visit(i) {
+        path.select(i)
+        const lesson = $('room').querySelectorAll('template')[i]
         $('location').textContent = names[i]
-        $('task').textContent = question
-        $('response').textContent = ''
-        $('answers').replaceChildren()
-        Playroom.buttons($('answers'), choices, (answer) => {
-          const success = answer === correct
-          if (success && !day.stars.includes(i)) {
-            day.stars.push(i)
-            save()
-            report()
-          }
-          $('response').textContent = success ? '★ ' + why + ' Star earned!' : hint
-          $('response').dataset.tone = success ? 'success' : 'hint'
-          Playroom.react($('response'), success ? 'stamp' : 'shake')
-          if (success) {
-            $('answers').replaceChildren()
-            Playroom.buttons(
-              $('answers'),
-              [day.stars.length === 4 ? 'See my stars' : 'Visit another room'],
-              () => $('room').close()
-            )[0].focus()
-          }
-        })
+        const answers = $('answers'),
+          response = $('response')
+        response.textContent = ''
+        answers.replaceChildren(lesson.content.cloneNode(true))
+        answers.onclick = (event) => {
+          const answer = event.target.closest('button')
+          if (!answer) return
+          const success = answer.hasAttribute('data-correct')
+          response.textContent = success
+            ? '★ ' + lesson.dataset.why + ' Star earned!'
+            : lesson.dataset.hint
+          response.dataset.tone = success ? 'success' : 'hint'
+          Playroom.react(response, success ? 'stamp' : 'shake')
+          if (!success) return
+          if (path.complete(i)) day.save()
+          path.select(path.next)
+          report()
+          answers.replaceChildren()
+          answers.onclick = null
+          Playroom.buttons(
+            answers,
+            [path.done.length === 4 ? 'See my stars' : 'Visit another room'],
+            () => $('room').close()
+          )[0].focus()
+        }
         $('room').showModal()
-      })
+        $('room').onclose = () => {
+          if (document.activeElement === document.body) rooms[i].focus()
+        }
+      }
       $('again').onclick = () => {
-        day.stars = []
-        save()
+        path.reset()
+        day.reset()
         report()
         rooms[0].focus()
       }

@@ -1,6 +1,7 @@
 import { activities } from './activities.mjs'
 import { foundations } from './foundations.mjs'
 import { components } from './components.mjs'
+import { progress } from './progress.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
 
@@ -33,6 +34,7 @@ try {
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'arcade')
   assert.notEqual(await page.locator('article h2').first().innerText(), 'A sleepy pirate')
   await activities(page, open)
+  await progress(browser)
   assert.deepEqual(errors, [])
   console.log('Workshop and Story Spinner passed')
 } finally {

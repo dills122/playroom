@@ -7,6 +7,7 @@
     <meta name="description" content="Find four ocean neighbors and record what you notice." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../examples.css" />
+    <link rel="stylesheet" href="../../dist/path.css" />
     <style>
       /* Hallmark · macrostructure: Split studio · tone: playful · anchor hue: Playroom shelf */
       .tidepool {
@@ -23,28 +24,6 @@
       #portrait {
         aspect-ratio: 1.12;
         box-shadow: 0 5px var(--pr-navy);
-      }
-      #animals button {
-        position: relative;
-        border-radius: var(--pr-radius);
-      }
-      #animals button[aria-pressed='true'] {
-        outline: 4px solid var(--pr-blue);
-        outline-offset: 2px;
-      }
-      #animals button:focus-visible {
-        outline: 3px dashed var(--pr-focus);
-        outline-offset: 5px;
-      }
-      #animals button.seen::after {
-        content: '✓';
-        position: absolute;
-        right: 3px;
-        top: 3px;
-        background: var(--pr-gold);
-        font-weight: bold;
-        border-radius: 50%;
-        width: 1.6rem;
       }
       article {
         border-left: 0.75rem solid var(--pr-blue);
@@ -85,17 +64,39 @@
             src="../art/star.webp"
             alt="Orange sea star on a rock among blue mussels"
           />
-          <div class="grid grid-cols-4 gap-3" id="animals" role="group" aria-label="Explore animals">
-            <button aria-pressed="true" aria-label="Sea star">
+          <div
+            class="pr-path"
+            data-variant="pictures"
+            id="animals"
+            role="group"
+            aria-label="Explore animals"
+          >
+            <button
+              aria-label="Sea star"
+              data-alt="Orange sea star on a rock among blue mussels"
+              data-clue="Count the arms on this sea star. Where do the pale bumps form little lines?"
+            >
               <img class="illustration" src="../art/star.webp" alt="" />
             </button>
-            <button aria-pressed="false" aria-label="Rock crab">
+            <button
+              aria-label="Rock crab"
+              data-alt="Red crab with two claws and a speckled shell"
+              data-clue="Look at the two claws. What color are their tips? Compare those tips with the crab’s eyes."
+            >
               <img class="illustration" src="../art/crab.webp" alt="" />
             </button>
-            <button aria-pressed="false" aria-label="Anemone">
+            <button
+              aria-label="Sea anemone"
+              data-alt="Soft green tentacles in a ring around a round center"
+              data-clue="Trace a circle with your finger around the tentacles. Which colors do you see near the tips?"
+            >
               <img class="illustration" src="../art/anemone.webp" alt="" />
             </button>
-            <button aria-pressed="false" aria-label="Hermit crab">
+            <button
+              aria-label="Hermit crab"
+              data-alt="A little crab looking out of a spiral shell on sand"
+              data-clue="Follow the spiral of the shell. Can you find two eyes peeking out from underneath?"
+            >
               <img class="illustration" src="../art/hermit.webp" alt="" />
             </button>
           </div>
@@ -123,7 +124,7 @@
         <summary>How this example works</summary>
         <p>
           A field guide pairs image buttons with one changing article. The native progress bar counts
-          unique sightings.
+          unique sightings. The activity path skips animals you have already spotted.
         </p>
         <p>
           Uses the shelf palette.
@@ -131,56 +132,33 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/progress.js"></script>
     <script>
       'use strict'
-      const animals = [
-        [
-          'Sea star',
-          'Orange sea star on a rock among blue mussels',
-          'Count the arms on this sea star. Where do the pale bumps form little lines?',
-        ],
-        [
-          'Rock crab',
-          'Red crab with two claws and a speckled shell',
-          'Look at the two claws. What color are their tips? Compare those tips with the crab’s eyes.',
-        ],
-        [
-          'Sea anemone',
-          'Soft green tentacles in a ring around a round center',
-          'Trace a circle with your finger around the tentacles. Which colors do you see near the tips?',
-        ],
-        [
-          'Hermit crab',
-          'A little crab looking out of a spiral shell on sand',
-          'Follow the spiral of the shell. Can you find two eyes peeking out from underneath?',
-        ],
-      ]
       const $ = (id) => document.getElementById(id)
-      const picks = [...document.querySelectorAll('#animals button')]
-      const seen = new Set()
-      const notes = new Map()
-      let current = 0
+      const notes = []
+      const path = Playroom.path($('animals'), {
+        progress: document.querySelector('progress'),
+        onSelect: show,
+      })
       function show(i) {
-        current = i
-        const [name, alt, hint] = animals[i]
-        $('animal').textContent = name
-        $('clue').textContent = hint
-        $('portrait').src = picks[i].firstElementChild.src
-        $('portrait').alt = alt
-        $('notes').value = notes.get(i) || ''
-        $('spot').disabled = seen.has(i)
-        $('spot').textContent = seen.has(i) ? 'Spotted ✓' : 'Mark spotted'
-        picks.forEach((button, j) => button.setAttribute('aria-pressed', j === i))
+        path.select(i)
+        const pick = $('animals').children[i]
+        $('animal').textContent = pick.title
+        $('clue').textContent = pick.dataset.clue
+        $('portrait').src = pick.firstElementChild.src
+        $('portrait').alt = pick.dataset.alt
+        $('notes').value = notes[i] || ''
+        $('spot').disabled = path.done.includes(i)
+        $('spot').textContent = $('spot').disabled ? 'Spotted ✓' : 'Mark spotted'
       }
-      picks.forEach((button, i) => (button.onclick = () => show(i)))
-      $('notes').oninput = (event) => notes.set(current, event.target.value)
-      $('next').onclick = () => show((current + 1) % animals.length)
+      $('notes').oninput = (e) => (notes[path.current] = e.target.value)
+      $('next').onclick = () => show(path.next < 0 ? (path.current + 1) % 4 : path.next)
       $('spot').onclick = () => {
-        seen.add(current)
-        picks[current].classList.add('seen')
-        document.querySelector('progress').value = seen.size
-        $('total').textContent = seen.size === 4 ? 'All four spotted!' : seen.size + ' of 4 spotted'
-        show(current)
+        path.complete()
+        $('total').textContent =
+          path.done.length === 4 ? 'All four spotted!' : path.done.length + ' of 4 spotted'
+        show(path.current)
         $('next').focus()
       }
       show(0)

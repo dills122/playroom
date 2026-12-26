@@ -30,6 +30,7 @@ try {
   assert.equal(require('playroom-theme/theme.js').presets.length, 6)
   assert.equal(typeof require('playroom-theme/playroom.js').scene, 'function')
 
+  assert.equal(typeof require('playroom-theme/progress.js').pages, 'function')
   writeFileSync(
     join(dir, 'index.html'),
     '<button data-playroom="garden" class="pr-button bg-pr-primary">Try it</button>'
@@ -41,12 +42,13 @@ try {
     @import "playroom-theme";
     @import "playroom-theme/scene.css";
     @import "playroom-theme/reactions.css";
+    @import "playroom-theme/path.css";
     @source "./index.html";
   `
   )
   npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
-  for (const selector of ['.pr-button', '.bg-pr-primary', '.pr-scene', 'pr-bounce']) {
+  for (const selector of ['.pr-button', '.bg-pr-primary', '.pr-scene', '.pr-path', 'pr-bounce']) {
     assert.ok(css.includes(selector), selector)
   }
   // The plain CLI leaves relative URLs intact. Follow the documented copy step.

@@ -13,7 +13,10 @@
     <style>
       /* Hallmark · macrostructure: Trading card club · tone: kids web 2006 · anchor hue: Playroom shelf */
       .vault {
-        --width: 870px;
+        --pr-container-width: 870px;
+        --pr-sidebar-width: 13rem;
+        --pr-nav-active: var(--pr-gold);
+        --pr-nav-ink: #181a1d;
         --pr-canvas: #11151f;
         --pr-ink: #eef4f5;
         --pr-gold: #e5ff23;
@@ -22,7 +25,6 @@
         --pr-blue: #0d4493;
         --pr-button-radius: 2px;
         background: repeating-linear-gradient(135deg, #0b0d12 0 4px, #181c25 4px 6px);
-        font-family: Arial, sans-serif;
       }
       main {
         border: 3px solid #536069;
@@ -54,25 +56,8 @@
         letter-spacing: 3px;
         margin: 8px 0;
       }
-      nav.line {
-        gap: 0;
+      nav.pr-nav {
         background: linear-gradient(#70777e, #282e35 60%, #181c21);
-      }
-      .era nav a {
-        padding: 9px 16px;
-        color: white;
-        text-decoration: none;
-        flex: 1;
-        text-align: center;
-        white-space: nowrap;
-        text-transform: uppercase;
-        font-weight: 900;
-        border-right: 2px solid #12171b;
-      }
-      .era nav a[aria-current],
-      nav a:hover {
-        background: var(--pr-gold);
-        color: #181a1d;
       }
       .stats,
       .copyright {
@@ -80,12 +65,6 @@
         color: var(--pr-gold);
         font: 700 13px monospace;
         padding: 9px 14px;
-      }
-      .vault-body {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) 208px;
-        gap: 14px;
-        padding: 14px;
       }
       section,
       aside {
@@ -98,9 +77,6 @@
         padding: 14px;
       }
       .featured {
-        display: flex;
-        align-items: center;
-        gap: 10px;
         padding: 22px;
         background: repeating-linear-gradient(120deg, #134777, #134777 12px, #133e6a 12px, #133e6a 24px);
         border-bottom: 4px solid #88d3ff;
@@ -123,7 +99,7 @@
       .bulletin p {
         margin-block: 8px;
       }
-      main a:not(.pr-button) {
+      .bulletin a {
         color: #b0f2ff;
         font-weight: bold;
       }
@@ -153,11 +129,6 @@
       .vault .pr-input {
         color: #151825;
         border-color: #9faabb;
-      }
-      .cards {
-        display: grid;
-        gap: 10px;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
       .beast {
         background: linear-gradient(125deg, #fbe38b, #aa702c 40%, #efbd54 75%, #ffe9aa);
@@ -209,14 +180,6 @@
         font-size: 12px;
       }
       @media (max-width: 670px) {
-        .vault-body {
-          grid-template-columns: 1fr;
-          padding: 8px;
-        }
-        .era nav a {
-          padding: 8px 3px;
-          font-size: 12px;
-        }
         .stats {
           font-size: 11px;
           gap: 4px;
@@ -239,48 +202,43 @@
         #featured {
           max-width: 180px;
         }
-        .cards {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-        }
         .beast {
           font-size: 12px;
-        }
-        aside {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 10px;
-          align-items: center;
-        }
-        aside h3 {
-          grid-column: 1/-1;
-        }
-        aside .line {
-          grid-column: 1/-1;
         }
       }
     </style>
   </head>
-  <body data-playroom="shelf" class="era vault">
-    <main>
+  <body
+    data-playroom="shelf"
+    data-density="compact"
+    data-typography="classic-web"
+    data-shape="square"
+    class="era vault"
+  >
+    <main class="pr-container">
       <header>
         <h1>VOLT<span>VAULT</span></h1>
         <p>ELEMENTAL BEASTS &nbsp; / &nbsp; SERIES 01</p>
       </header>
-      <nav class="line">
+      <nav class="pr-nav uppercase text-white max-[670px]:text-xs max-[670px]:*:px-1">
         <a href="#lobby">HQ</a><a href="#packs">Get cards</a><a href="#binder">My binder</a
         ><a href="#arena">Battle</a>
       </nav>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
       <div class="stats line bar">
         <span id="collection"></span><span id="wins"></span><span id="packsLeft"></span>
       </div>
-      <div class="vault-body">
-        <section data-page="lobby">
-          <div class="featured">
+      <div class="pr-sidebar p-3.5 max-[670px]:p-2 items-stretch">
+        <section id="lobby" data-page="lobby">
+          <div class="featured flex items-center gap-2.5">
             <div class="pitch stack">
               <span class="stamp">Issue 01 • May 2006</span>
               <h2>THE FIRST<br />WAVE</h2>
               <p>Three clans. Nine beasts. One little problem. Your opponent already has them all.</p>
               <a class="pr-button" href="#packs">Open packs</a>
+              <a id="resume" class="block font-bold underline text-white" href="#binder"
+                >My cards ›</a
+              >
             </div>
             <div class="fan">
               <img src="../art/beast0.webp" alt="Fire hawk" /><img
@@ -298,16 +256,21 @@
             <a href="#arena">Challenge the house ›</a>
           </div>
         </section>
-        <section data-page="packs" class="stack" hidden>
+        <section id="packs" data-page="packs" class="stack">
           <h2>PACK DEPOT</h2>
-          <p id="packInfo"></p>
-          <div id="pack" class="cards"></div>
+          <p
+            id="packInfo"
+            data-complete="Binder complete! All nine beasts are yours."
+            data-ready="Each pack contains two new cards."
+            data-empty="Battle a rival to earn another pack. Win or lose, you get a pack!"
+          ></p>
+          <div id="pack" class="pr-collection grid-cols-3 max-[670px]:grid-cols-2 gap-2.5"></div>
           <div class="line">
             <button id="openPack" class="pr-button">Open pack</button
             ><a href="#binder" class="pr-button" data-tone="paper">My binder</a>
           </div>
         </section>
-        <section data-page="binder" class="stack" hidden>
+        <section id="binder" data-page="binder" class="stack">
           <h2>MY BINDER</h2>
           <label
             >Filter
@@ -318,9 +281,9 @@
               <option>Leaf</option>
             </select></label
           >
-          <div id="cards" class="cards"></div>
+          <div id="cards" class="pr-collection grid-cols-3 max-[670px]:grid-cols-2 gap-2.5"></div>
         </section>
-        <section data-page="arena" class="stack" hidden>
+        <section id="arena" data-page="arena" class="stack">
           <h2>ARENA</h2>
           <p>
             Pick a card to face the house. Flame beats Leaf, Leaf beats Wave, Wave beats Flame. Same
@@ -338,71 +301,76 @@
           </div>
           <p id="result" role="status"></p>
         </section>
-        <aside class="stack">
-          <h3>BEAST FILE</h3>
+        <aside class="stack max-[670px]:grid grid-cols-2 gap-2.5 max-[670px]:items-center">
+          <h3 class="col-span-full"><label for="file">BEAST FILE</label></h3>
+          <select class="pr-input w-full col-span-full" id="file">
+            <option data-bio="Flies so close to the sun that its feathers glow at night.">
+              Sunclaw
+            </option>
+            <option data-bio="Sleeps inside a volcano. Hates alarm clocks.">Boulderhorn</option>
+            <option data-bio="Each stripe is a trail of fire.">Pyrofang</option>
+            <option data-bio="Glides between storm clouds on silver fins.">Skymanta</option>
+            <option data-bio="Uses a sunken anchor as a training weight.">Pincher</option>
+            <option data-bio="Makes whirlpools with a single flick of its tail.">Tiderush</option>
+            <option data-bio="An entire grove grows on its shell.">Mossback</option>
+            <option data-bio="Cuts falling leaves into perfect stars.">Slice</option>
+            <option data-bio="Its antlers bloom every spring.">Jade Crown</option>
+          </select>
           <div id="featured"></div>
           <p id="bio"></p>
-          <div class="line bar">
+          <div class="line bar col-span-full">
             <button class="pr-button" id="previous">« Prev</button
             ><button class="pr-button" id="next">Next »</button>
           </div>
         </aside>
       </div>
-      <div class="copyright">VV // PLAY ONLINE &nbsp; • &nbsp; CARDS SAVED ON THIS COMPUTER</div>
+      <div class="copyright">VV // PLAY ONLINE &nbsp; • &nbsp; MY ELEMENTAL BEAST COLLECTION</div>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2006</strong> <a href="../buddy/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../kit/index.html">Next »</a>
     </footer>
-    <script src="../web.js"></script>
+    <script src="../shared.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script>
       'use strict'
-      const names = [
-        'Sunclaw',
-        'Boulderhorn',
-        'Pyrofang',
-        'Skymanta',
-        'Pincher',
-        'Tiderush',
-        'Mossback',
-        'Slice',
-        'Jade Crown',
-      ]
-      const files = [
-        'Flies so close to the sun that its feathers glow at night.',
-        'Sleeps inside a volcano. Hates alarm clocks.',
-        'Each stripe is a trail of fire.',
-        'Glides between storm clouds on silver fins.',
-        'Uses a sunken anchor as a training weight.',
-        'Makes whirlpools with a single flick of its tail.',
-        'An entire grove grows on its shell.',
-        'Cuts falling leaves into perfect stars.',
-        'Its antlers bloom every spring.',
-      ]
+      const file = $('file')
+      const names = [...file.options].map((o) => o.text)
+      file.onchange = () => profile(file.selectedIndex)
       const clans = ['Flame', 'Wave', 'Leaf']
       const clan = (i) => Math.floor(i / 3)
       const power = (i) => 50 + 10 * (i % 3)
-      const [game, save] = remember('vault', { owned: [0, 3, 6], wins: 0, rounds: 0, packs: 1 })
+      const {
+        data: game,
+        save,
+        restored,
+      } = Playroom.saveSlot(
+        'playroom.web.vault',
+        { owned: [0, 3, 6], wins: 0, rounds: 0, packs: 1 },
+        {
+          notice: $('saving'),
+          validate: (g) =>
+            Playroom.indices(g.owned, 9) &&
+            g.owned.length >= 3 &&
+            g.owned.length % 2 === 1 &&
+            g.wins <= g.rounds &&
+            [g.wins, g.rounds, g.packs].every((n) => Number.isSafeInteger(n) && n >= 0) &&
+            g.owned.length + 2 * g.packs <= 9,
+        }
+      )
+      if (restored) $('resume').textContent = 'My binder ›'
       let spotlight = 2,
-        rival = 0,
-        played = false
+        rival = 0
       function card(i) {
-        return (
-          '<div class="beast">' +
-          names[i] +
-          '<img src="../art/beast' +
-          i +
-          '.webp" alt=""><small>' +
-          clans[clan(i)] +
-          ' • ' +
-          power(i) +
-          '</small></div>'
-        )
+        return `<div class="beast">${names[i]}<img src="../art/beast${i}.webp" alt=""><small>${
+          clans[clan(i)]
+        } • ${power(i)}</small></div>`
       }
       function profile(i) {
         spotlight = (i + 9) % 9
         $('featured').innerHTML = card(spotlight)
-        $('bio').textContent = files[spotlight]
+        file.selectedIndex = spotlight
+        $('bio').textContent = file.options[spotlight].dataset.bio
       }
       function binder() {
         const type = $('type').selectedIndex - 1
@@ -416,21 +384,19 @@
           )
           .join('')
       }
-      function stats() {
+      function stats(changed = true) {
         $('collection').textContent = game.owned.length + '/9 beasts'
         $('wins').textContent = game.wins + ' wins'
         $('packsLeft').textContent = game.packs + (game.packs === 1 ? ' pack' : ' packs')
         $('openPack').disabled = !game.packs
-        $('packInfo').textContent =
-          game.owned.length === 9
-            ? 'Binder complete! All nine beasts are yours.'
-            : game.packs
-            ? 'Each pack contains two new cards.'
-            : 'Battle a rival to earn another pack. Win or lose, you get a pack!'
+        const info = $('packInfo')
+        info.textContent =
+          info.dataset[game.owned.length === 9 ? 'complete' : game.packs ? 'ready' : 'empty']
         binder()
-        save()
+        if (changed) save()
       }
       $('openPack').onclick = () => {
+        if (!game.packs) return
         const newCards = []
         for (let n = 0; n < 2; n++) {
           const pick = choose(names.map((_, i) => i).filter((i) => !game.owned.includes(i)))
@@ -443,7 +409,6 @@
         profile(newCards[0])
       }
       function prepare() {
-        played = false
         rival = choose([0, 1, 2, 3, 4, 5, 6, 7, 8])
         $('mine').replaceChildren(
           ...game.owned.map((i) => new Option(names[i] + ' · ' + clans[clan(i)], i))
@@ -459,8 +424,7 @@
       }
       $('mine').onchange = compare
       $('duel').onclick = () => {
-        if (played) return
-        played = true
+        if ($('duel').hidden) return
         const i = +$('mine').value
         const edge = (clan(i) - clan(rival) + 3) % 3
         const result = edge === 0 ? Math.sign(power(i) - power(rival)) : edge === 1 ? 1 : -1
@@ -480,10 +444,12 @@
       $('previous').onclick = () => profile(spotlight - 1)
       $('next').onclick = () => profile(spotlight + 1)
       $('type').onchange = binder
-      stats()
+      stats(false)
       profile(2)
-      navigate((page) => {
-        if (page === 'arena') prepare()
+      Playroom.pages(document.querySelector('main'), {
+        change(page) {
+          if (page === 'arena') prepare()
+        },
       })
     </script>
   </body>

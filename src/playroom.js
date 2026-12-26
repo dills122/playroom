@@ -94,5 +94,5 @@
   }
   const api = { scene, react, on, picker, buttons, grid, stamps }
   if (typeof module === 'object' && module.exports) module.exports = api
-  else root.Playroom = api
+  else root.Playroom = Object.assign(root.Playroom || {}, api)
 })(globalThis)
