@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "A CSS theme and tactile controls for Tailwind CSS 4.",
   "style": "./src/index.css",
@@ -19,7 +19,10 @@
     "./list-item.css": "./src/components/list-item.css",
     "./swatch.css": "./src/components/swatch.css",
     "./notice.css": "./src/components/notice.css",
-    "./dialog.css": "./src/components/dialog.css"
+    "./dialog.css": "./src/components/dialog.css",
+    "./scene.css": "./dist/scene.css",
+    "./reactions.css": "./dist/reactions.css",
+    "./playroom.js": "./dist/playroom.js"
   },
   "files": [
     "src",
@@ -27,13 +30,18 @@
     "fonts",
     "example.html",
     "theme.js",
-    "showcase"
+    "showcase",
+    "gallery/index.html",
+    "gallery/gallery.css",
+    "gallery/gallery.js"
   ],
   "scripts": {
-    "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify",
+    "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs",
     "test": "node --test test/*.test.cjs",
     "test:browser": "node test/browser.mjs",
-    "measure:css": "node scripts/measure-css.cjs"
+    "measure:css": "node scripts/measure-css.cjs",
+    "measure": "node scripts/measure-css.cjs",
+    "gallery:previews": "node scripts/gallery-previews.cjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
@@ -41,6 +49,7 @@
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",
     "axe-core": "4.14.0",
+    "esbuild": "0.27.7",
     "lightningcss": "1.32.0",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3"

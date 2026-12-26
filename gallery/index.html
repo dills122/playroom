@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demo Gallery · Playroom</title>
+    <meta
+      name="description"
+      content="Browse playable Playroom examples, save favorites and preview each site at phone and desktop sizes."
+    />
+    <link rel="stylesheet" href="../dist/playroom.css" />
+    <link rel="stylesheet" href="../dist/reactions.css" />
+    <link rel="stylesheet" href="gallery.css" />
+    <script src="../dist/playroom.js" defer></script>
+    <script src="catalog.js" defer></script>
+    <script src="gallery.js" defer></script>
+  </head>
+  <body data-playroom="shelf">
+    <a class="skip" href="#browse">Skip to examples</a>
+    <header class="pr-banner">
+      <div class="pr-container">
+        <nav aria-label="Playroom" class="pr-cluster justify-between">
+          <a href="../showcase/index.html" class="brand">★ Playroom</a>
+          <a href="../showcase/index.html#components">Component workshop ›</a>
+        </nav>
+        <div class="cover">
+          <div>
+            <h1 class="pr-display">Demo Gallery</h1>
+            <p>
+              Explore <strong>27 working websites</strong> built with Playroom. Try them at two screen
+              sizes and star your favorites.
+            </p>
+          </div>
+          <svg viewBox="0 0 352 210" aria-hidden="true">
+            <defs>
+              <linearGradient id="folder" x2=".15" y2="1">
+                <stop stop-color="#fff4ad" />
+                <stop offset=".4" stop-color="#ffde58" />
+                <stop offset="1" stop-color="#ffae28" />
+              </linearGradient>
+              <path id="star" d="M0 -18 Q4 -4 16 0 Q4 4 0 18 Q-4 4 -16 0 Q-4 -4 0 -18Z" fill="#fff6ab" />
+            </defs>
+            <ellipse cx="183" cy="192" rx="126" ry="12" fill="#062051" opacity=".52" />
+            <g stroke="#382345" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+              <g transform="rotate(-6 172 112)">
+                <path
+                  fill="#f59a2b"
+                  d="M69 168 53 47Q52 36 63 36H122L140 54H270Q282 54 281 67L271 173Z"
+                />
+                <g transform="rotate(-15 123 86)">
+                  <rect x="74" y="33" width="107" height="108" rx="10" fill="#ff8388" />
+                  <circle cx="121" cy="75" r="23" fill="#fff3c2" />
+                  <path d="m115 63 18 12-18 12Z" fill="#ff717c" stroke-width="3" />
+                </g>
+                <rect x="141" y="14" width="103" height="122" rx="11" fill="#c4f6d7" />
+                <path d="M155 35h32m-32 15h70m-70 15h46" stroke="#317a65" stroke-width="8" />
+                <g transform="rotate(13 250 83)">
+                  <rect x="206" y="34" width="89" height="108" rx="9" fill="#fff6d9" />
+                  <rect x="216" y="44" width="69" height="63" rx="5" fill="#70cdff" stroke-width="3" />
+                  <circle cx="260" cy="60" r="10" fill="#ffe864" stroke-width="2" />
+                  <path d="m217 82 20-19 18 19 11-8 19 10v22h-68Z" fill="#95d762" stroke-width="3" />
+                </g>
+                <path
+                  fill="url(#folder)"
+                  d="M72 169 56 95Q55 83 67 83H146L163 99H284Q299 99 296 111L277 177Q274 189 260 189H91Q77 189 72 169Z"
+                />
+                <path d="M72 107 69 94H140M177 109H281" stroke="#fff4c2" />
+                <path d="M91 177H256Q266 177 268 166" stroke="#e58b2b" />
+                <g fill="#392543" stroke="none">
+                  <ellipse cx="145" cy="132" rx="6.5" ry="10" />
+                  <ellipse cx="207" cy="132" rx="6.5" ry="10" />
+                  <g fill="#ff8d6c">
+                    <ellipse cx="125" cy="145" rx="13" ry="7" />
+                    <ellipse cx="227" cy="145" rx="13" ry="7" />
+                  </g>
+                </g>
+                <path d="M159 143Q176 149 193 143Q190 163 176 163T159 143Z" fill="#ab3047" />
+                <path d="M169 155h13" stroke="#ff9497" />
+              </g>
+            </g>
+            <use href="#star" x="34" y="109" />
+            <use href="#star" x="307" y="31" />
+            <use href="#star" x="315" y="160" />
+          </svg>
+        </div>
+      </div>
+    </header>
+    <main id="browse" class="pr-container">
+      <section id="starter" class="pr-stack pr-panel">
+        <h2 class="pr-heading">Find the examples</h2>
+        <p>
+          Story Spinner comes with the theme. The full gallery, artwork and 26 other demos live in the
+          private Playroom repository. Download and extract the repository, then open
+          <code>gallery/index.html</code> with JavaScript enabled.
+        </p>
+        <div class="pr-cluster">
+          <a href="../example.html" class="pr-button">Open Story Spinner</a>
+          <a class="pr-button" data-tone="paper" href="https://github.com/dills122/playroom"
+            >Private repository ↗</a
+          >
+        </div>
+      </section>
+      <div id="catalog" hidden>
+        <aside>
+          <form id="filters" class="pr-panel pr-stack" role="search">
+            <div class="pr-cluster justify-between">
+              <h2>Find a demo</h2>
+              <button type="reset" class="under">Reset</button>
+            </div>
+            <label
+              >Search<input
+                id="search"
+                class="pr-input"
+                type="search"
+                placeholder="Pets, maps…"
+                autocomplete="off"
+            /></label>
+            <label
+              >Collection<select id="collection" class="pr-input">
+                <option value="">All sites</option>
+                <option value="Adventure">Adventures</option>
+                <option value="Web ring">Web ring</option>
+                <option value="Activity">Activities</option>
+                <option value="Starter">Starter</option>
+              </select></label
+            >
+            <label
+              >Activity<select class="pr-input" id="topic">
+                <option value="">All activities</option>
+              </select></label
+            >
+            <label
+              >Palette<select class="pr-input" id="palette">
+                <option value="">All palettes</option>
+              </select></label
+            >
+            <label
+              >Component<select class="pr-input" id="component">
+                <option value="">All components</option>
+              </select></label
+            >
+            <div id="modes" class="pr-stack" role="group" aria-label="Show demos">
+              <button type="button" class="pr-button">All demos</button>
+              <button type="button" class="pr-button" id="saved">★ Saved (0)</button>
+            </div>
+            <button type="button" id="surprise" class="under">Surprise me!</button>
+          </form>
+          <p id="storage" role="status" hidden>Stars last for this visit. Storage is unavailable.</p>
+        </aside>
+        <section aria-labelledby="shelf">
+          <div class="toolbar pr-cluster justify-between">
+            <h2 id="shelf">All examples <span id="total" role="status"></span></h2>
+            <label
+              >Sort
+              <select id="order">
+                <option value="featured">Featured</option>
+                <option value="name">A to Z</option>
+                <option value="palette">Palette</option>
+              </select></label
+            >
+          </div>
+          <div id="cards" class="pr-collection"></div>
+          <p id="empty" class="pr-notice" hidden>
+            <span></span> <button class="under">Show all demos</button>
+          </p>
+        </section>
+      </div>
+    </main>
+    <footer class="pr-container pr-cluster" id="more" hidden>
+      <strong>More to explore</strong><a href="../examples/index.html">Activity shelf</a
+      ><a href="../docs/v0.4/index.html">Six rebuilds</a>
+      <a href="../docs/research/kids-web-atlas/index.html">Kids’ Web Atlas</a
+      ><a href="../docs/research/cd-rom-shelf/index.html">CD-ROM Shelf</a>
+    </footer>
+    <dialog class="pr-dialog" id="viewer" aria-labelledby="title">
+      <div class="pr-dialog-header">
+        <h2 id="title" class="pr-heading"></h2>
+        <button class="pr-button" id="close" data-tone="paper" autofocus>Close</button>
+      </div>
+      <p id="hint"></p>
+      <div class="pr-cluster justify-between tools">
+        <div class="pr-cluster" id="widths" role="group" aria-label="Preview size">
+          <button class="pr-button">Desktop</button><button class="pr-button">Phone</button>
+        </div>
+        <a id="launch" class="pr-button">Open site ›</a>
+      </div>
+      <div id="stage"><iframe title="Live demo" id="demo"></iframe></div>
+      <div class="pr-cluster justify-between controls">
+        <button id="prev" class="pr-button" data-tone="paper">‹ Prev</button>
+        <span id="position" role="status"></span>
+        <button id="next" class="pr-button" data-tone="paper">Next ›</button>
+      </div>
+    </dialog>
+  </body>
+</html>

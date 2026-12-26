@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Professor Puddle’s Discovery Lab</title>
+    <meta
+      name="description"
+      content="Make a prediction and test objects in water or near a magnet. Fill your lab notebook."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/scene.css" />
+    <link rel="stylesheet" href="../../dist/reactions.css" />
+    <style>
+      /* Hallmark · macrostructure: Demonstration bench · tone: playful · theme: Playroom garden */
+      /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
+      body {
+        min-height: 100vh;
+        padding: clamp(0.5rem, 2.5vw, 2rem) 0.55rem 1rem;
+      }
+      footer {
+        margin: 1.2rem auto 0;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.93rem;
+      }
+      footer a {
+        display: inline-block;
+        padding: 0.5rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      body {
+        --pr-primary: #ffe34d;
+        --pr-brown: #4c2416;
+        --pr-navy: #142f49;
+        --pr-secondary: #075661;
+        --pr-surface-raised: #fdf1ba;
+        background: linear-gradient(90deg, #f7ffdf25 1px, transparent 1px),
+          linear-gradient(#f7ffdf25 1px, transparent 1px),
+          radial-gradient(ellipse at center, #14757c, #062b45 85%);
+        background-size: 30px 30px, 30px 30px, cover;
+      }
+      main {
+        max-width: 62rem;
+        margin: auto;
+      }
+      header {
+        color: white;
+        text-align: center;
+        position: relative;
+        margin-bottom: 1.3rem;
+      }
+      header p {
+        font: 700 clamp(1.05rem, 3vw, 1.5rem) / 1 var(--pr-display);
+        color: #94f5ec;
+        letter-spacing: 0.02em;
+      }
+      h1.pr-display {
+        font-size: clamp(2.55rem, 8vw, 5.35rem);
+        rotate: -2deg;
+        text-shadow: 0 0.055em #e5661c, 0 0.1em #142238;
+      }
+      #bench {
+        display: grid;
+        grid-template-columns: 0.78fr 1.3fr;
+        align-items: center;
+        gap: 1rem;
+      }
+      #professor {
+        --pr-portrait: 76%;
+        flex-direction: column-reverse;
+        padding-inline: 0.8rem;
+      }
+      #professor img {
+        filter: drop-shadow(0 7px #03132c57);
+        margin-top: 0.7rem;
+      }
+      #professor .pr-speech {
+        font-size: clamp(1rem, 1.7vw, 1.18rem);
+        line-height: 1.4;
+        background: #fffced;
+        box-shadow: 0 0.3em #072542;
+      }
+      #professor .pr-speech:before {
+        left: 55%;
+        top: 100%;
+        transform: translate(-50%, -45%) rotate(225deg);
+      }
+      #console {
+        background: #b3e2c8;
+        border: 4px solid #091e35;
+        box-shadow: inset 0 4px white, inset 0 -6px #88aeab, 0 6px #04213d;
+        border-radius: 2rem;
+        padding: clamp(0.8rem, 2vw, 1.35rem);
+      }
+      #experiments button {
+        flex: 1;
+        padding: 0.5rem;
+        font-size: 1.05rem;
+      }
+      #apparatus {
+        border: 5px solid var(--pr-navy);
+        background: linear-gradient(#cefffd, #fff7c4);
+        overflow: hidden;
+        border-radius: 1rem;
+        position: relative;
+      }
+      #apparatus svg {
+        display: block;
+        width: 100%;
+        max-height: 230px;
+      }
+      #object {
+        transform: translate(220px, 47px);
+      }
+      #water {
+        fill: url(#sea);
+      }
+      #magnet,
+      [data-mode='1'] #bath {
+        display: none;
+      }
+      [data-mode='1'] #magnet {
+        display: block;
+      }
+      [data-mode='1'] #object {
+        transform: translate(116px, 112px);
+      }
+      #apparatus[data-result='float'] #object {
+        transform: translate(220px, 95px);
+      }
+      #apparatus[data-result='sink'] #object {
+        transform: translate(220px, 169px);
+      }
+      #apparatus[data-result='stick'] #object {
+        transform: translate(218px, 112px);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #apparatus[data-result] #object {
+          transition: transform 0.65s ease-in-out;
+        }
+      }
+      #prompt {
+        font: 700 clamp(1.3rem, 2.7vw, 1.7rem) / 1.1 var(--pr-display);
+        text-align: center;
+      }
+      #choices button {
+        flex: 1;
+        padding-inline: 0.5em;
+      }
+      #journal {
+        margin: 1.35rem auto 0;
+        background: #fffbdb;
+        border: 3px solid #122338;
+        box-shadow: 0 4px #d9933a;
+        padding: 0.85rem 1rem;
+        border-radius: 0.55rem;
+      }
+      #journal summary {
+        cursor: pointer;
+        font: 700 1.15rem var(--pr-display);
+      }
+      #journal li {
+        padding: 0.34rem;
+        border-bottom: 1px solid #8ebaca;
+      }
+      footer {
+        color: #c6f7f1;
+      }
+      @media (max-width: 42rem) {
+        #bench {
+          grid-template-columns: 1fr;
+          gap: 0.55rem;
+        }
+        #professor {
+          flex-direction: row;
+          --pr-portrait: 24%;
+          padding: 0;
+          gap: 0.7rem;
+        }
+        #professor .pr-speech {
+          font-size: 0.96rem;
+          padding: 0.75rem;
+        }
+        #professor .pr-speech:before {
+          top: 50%;
+          left: 0;
+          transform: translate(-55%, -50%) rotate(-45deg);
+        }
+        #console {
+          gap: 0.75rem;
+        }
+        #journal {
+          justify-content: center;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="garden">
+    <main>
+      <header>
+        <p>Professor Puddle’s</p>
+        <h1 class="pr-display">Discovery Lab</h1>
+      </header>
+      <div id="bench">
+        <div class="pr-character" id="professor">
+          <img src="puddle.webp" alt="Professor Puddle, a newt wearing big blue goggles" />
+          <p class="pr-speech" role="status" id="speech">
+            Hello, lab partner! What will happen when I drop this into the tank? Pick your prediction.
+          </p>
+        </div>
+        <section id="console" class="pr-stack" aria-label="Experiment bench">
+          <div id="experiments" class="pr-cluster" role="group" aria-label="Experiment">
+            <button class="pr-button" data-tone="paper">Sink or float?</button
+            ><button class="pr-button" data-tone="paper">Magnet test</button>
+          </div>
+          <div id="apparatus">
+            <svg viewBox="0 0 440 212" aria-hidden="true">
+              <defs>
+                <linearGradient id="sea" x1="0" x2="0" y1="0" y2="1">
+                  <stop stop-color="#66f6ef" />
+                  <stop offset="1" stop-color="#2da3e8" />
+                </linearGradient>
+              </defs>
+              <g id="bath">
+                <path
+                  id="water"
+                  stroke="#116f91"
+                  stroke-width="4"
+                  d="M-10 94q32 -11 64 0t64 0t64 0t64 0t64 0t64 0t74 0V230H-10Z"
+                />
+                <path
+                  d="M38 20v172m-6-150h23m-23 24h14m-14 24h23m-23 24h14m-14 24h23m-23 24h14"
+                  stroke="#124565"
+                  stroke-width="4"
+                />
+                <g stroke="#fff" stroke-width="3" fill="#fff4">
+                  <circle cx="360" cy="142" r="11" />
+                  <circle cx="337" cy="166" r="6" />
+                  <circle cx="110" cy="128" r="8" />
+                  <circle cx="128" cy="156" r="4" />
+                </g>
+              </g>
+              <g id="magnet" fill="none">
+                <path d="M258 66h63a46 46 0 0 1 0 92h-63" stroke="#3e1d28" stroke-width="51" />
+                <path d="M258 66h63a46 46 0 0 1 0 92h-63" stroke="#df3434" stroke-width="41" />
+                <path d="M254 66h40m-40 92h40" stroke="#97a4bd" stroke-width="41" />
+                <path d="M260 54h28m-28 92h28" stroke="white" stroke-width="6" />
+              </g>
+              <g id="object" fill="none" stroke-width="4" stroke="#4b2916" stroke-linejoin="round">
+                <g id="block">
+                  <path d="M-37 -19 13 -30 38 -12 38 20 -14 32 -37 13Z" fill="#d17a31" />
+                  <path d="M-37 -19 13 -30 38 -12 -14 0Z" fill="#ffdf84" />
+                  <path d="M-14 0 38 -12 38 20 -14 32Z" fill="#edaa50" />
+                  <path d="M-6 12q11 -9 32 -12M1 19l23 -5" stroke="#995322" stroke-width="3" />
+                </g>
+                <g id="nut">
+                  <path
+                    fill="#8b9ba4"
+                    stroke="#26344e"
+                    fill-rule="evenodd"
+                    d="M-19 -31H19L37 0 19 31H-19L-37 0Z M-13 0a13 13 0 1 0 26 0a13 13 0 1 0 -26 0Z"
+                  />
+                  <path d="M-28 -1 -15 -23H14" stroke="#f6ffff" />
+                </g>
+                <g id="marble">
+                  <circle r="31" fill="#5686ed" stroke="#162067" />
+                  <path d="M-28 2Q0 -32 23 7T-27 8" fill="#eb68b3" stroke="none" />
+                  <circle cx="-11" cy="-14" r="7" fill="white" stroke="none" />
+                </g>
+              </g>
+            </svg>
+          </div>
+          <h2 id="prompt"></h2>
+          <div id="choices" class="pr-cluster"></div>
+        </section>
+      </div>
+      <section class="pr-cluster justify-between" id="journal">
+        <details>
+          <summary>My lab notebook</summary>
+          <ul id="notes"></ul>
+        </details>
+        <div class="pr-meter" id="marks"></div>
+        <span class="pr-counter" id="total"></span>
+        <button class="underline font-bold" id="clear" hidden>Try again</button>
+      </section>
+    </main>
+    <footer aria-label="More Playroom adventures">
+      <a href="../maplewood/index.html">Maplewood Elementary</a> ★
+      <a href="../planet/index.html">Pocket Planet</a> ★ <a href="../../web/index.html">ClickZip!</a>
+    </footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../web/web.js"></script>
+    <script>
+      'use strict'
+
+      const samples = ['Pine block', 'Steel nut', 'Glass marble']
+      const results = [
+        [
+          ['Float', 'Pine is less dense than water. It bobs on top!'],
+          ['Sink', 'The steel is denser than water, so down it goes.'],
+          ['Sink', 'All that glass is packed into a tiny space. It’s denser than water.'],
+        ],
+        [
+          ['Stay put', 'A magnet won’t pull on this wood.'],
+          ['Stick', 'The iron in this steel nut makes it stick to our magnet!'],
+          ['Stay put', 'The magnet doesn’t attract this glass marble.'],
+        ],
+      ]
+      const marks = samples.map((x) => 'Tank · ' + x).concat(samples.map((x) => 'Magnet · ' + x))
+      let mode = 0,
+        index = 0
+      const tested = []
+      const select = Playroom.picker($('experiments'), 0, (i) => start(i))
+      function notebook() {
+        Playroom.stamps($('marks'), marks, tested)
+        $('total').textContent = tested.length + ' / 6 tests'
+        $('clear').hidden = tested.length !== 6
+        $('notes').replaceChildren()
+        if (!tested.length) $('notes').textContent = 'Your first result will go here.'
+        for (const id of tested) {
+          const row = document.createElement('li')
+          row.textContent = marks[id] + ' — ' + results[Math.floor(id / 3)][id % 3][0]
+          $('notes').append(row)
+        }
+      }
+      function start(i, next = 0) {
+        mode = i
+        select(mode)
+        index = next
+        const stage = $('apparatus')
+        stage.dataset.mode = mode
+        delete stage.dataset.result
+        all('#object > g').forEach((node, n) => (node.style.display = n === index ? '' : 'none'))
+        $('speech').textContent = mode
+          ? 'Will it stick to the magnet? Make a prediction, then check your notebook.'
+          : 'Hello, lab partner! What will happen when I drop this into the tank? Pick your prediction.'
+        $('prompt').textContent = samples[index] + ' · Test ' + (index + 1) + ' of 3'
+        $('choices').replaceChildren()
+        const labels = mode ? ['Stick', 'Stay put'] : ['Sink', 'Float']
+        Playroom.buttons($('choices'), labels, (n) => {
+          const [answer, why] = results[mode][index]
+          const id = mode * 3 + index
+          if (!tested.includes(id)) tested.push(id)
+          stage.dataset.result = answer.toLowerCase()
+          notebook()
+          $('speech').textContent =
+            (answer === labels[n] ? 'You called it! ' : 'Surprise! ') +
+            why +
+            (tested.length === 6 ? ' Notebook complete!' : '')
+          Playroom.react(document.querySelector('#professor img'), 'wiggle')
+          Playroom.react($('marks').children[id], 'stamp')
+          $('choices').replaceChildren()
+          const nextId = [1, 2, 3, 4, 5, 6].map((n) => (n + id) % 6).find((n) => !tested.includes(n))
+          Playroom.buttons(
+            $('choices'),
+            [
+              nextId == null
+                ? 'See all results'
+                : Math.floor(nextId / 3) !== mode
+                ? 'Switch experiment'
+                : 'Next object',
+            ],
+            () => {
+              if (nextId == null) {
+                document.querySelector('details').open = true
+                $('clear').focus()
+              } else {
+                start(Math.floor(nextId / 3), nextId % 3)
+                $('choices').firstChild.focus()
+              }
+            }
+          )[0].focus({ preventScroll: true })
+        })
+      }
+      $('clear').onclick = () => {
+        tested.length = 0
+        document.querySelector('details').open = false
+        notebook()
+        start(0)
+        $('choices').firstChild.focus()
+      }
+      notebook()
+      start(0)
+    </script>
+  </body>
+</html>

@@ -1,3 +1,5 @@
+import { gallery } from './gallery.mjs'
+import { adventures } from './adventures.mjs'
 import { kidsWeb } from './web.mjs'
 import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
@@ -214,6 +216,7 @@ export async function activities(page, open) {
   }
   await open('showcase/index.html')
   await audit('workshop')
+  await gallery(page, open, audit)
   await open('example.html')
   await audit('Story Spinner')
   await open('examples/index.html')
@@ -235,6 +238,7 @@ export async function activities(page, open) {
     await run()
     console.log('Checked ' + slug)
   }
+  await adventures(page, open, audit)
   await kidsWeb(page, open, audit)
   assert.deepEqual(issues, [], JSON.stringify(issues))
 }

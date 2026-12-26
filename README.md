@@ -2,19 +2,30 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-![Playroom workshop with the Shelf palette, adjustable controls and a live preview](docs/workshop.png)
+**[Browse all 27 demos](gallery/index.html)** · [Theme workshop](showcase/index.html) · [Component sampler](showcase/index.html#components) · [Rebuild comparison](docs/v0.4/index.html)
 
-## New in v0.3.0
+[![Playroom Demo Gallery with search, example previews and saved stars](docs/gallery.png)](gallery/index.html)
 
-Eight components for kids’ portals, creative tools and other playful sites. Try them in the [interactive workshop](showcase/index.html#components), copy the examples, or [import just the CSS you need](#use-individual-components). The six palettes and five independent settings from v0.2 still work unchanged.
+## New in v0.4.0 · Scenes & Reactions
 
-![Playroom component workshop showing a classic window and camp mailbox](docs/components.png)
+Turn a picture into a map, give a guide a voice and show what someone has collected. Try the [16 workshop examples](showcase/index.html#components) or jump to [the scene and motion guide](#scenes-and-reactions). The new styles and JavaScript are optional.
 
-[Compare all six rebuilds on desktop and phone](docs/v0.3/index.html) after extracting the repository. Page styles went from **546 to 174 declarations** and **13,995 to 6,025 minified bytes**. Including shared CSS and all six HTML files adds 504 bytes gzipped across the set. [Reproduce the measurements](#measure-the-rebuilds).
+| [Maplewood Elementary](adventures/maplewood/index.html) | [Professor Puddle’s Discovery Lab](adventures/lab/index.html) | [Pocket Planet](adventures/planet/index.html) |
+| --- | --- | --- |
+| ![School cutaway and four signposts](docs/v0.4/maplewood.webp) | ![A newt and the water tank](docs/v0.4/lab.webp) | ![Wishflower Isle and the charm bag](docs/v0.4/planet.webp) |
+| Visit four rooms and solve puzzles. | Test three objects in water and near a magnet. | Solve symbol patterns to wake the wish flower. |
+
+[Compare the six rebuilt sites on desktop and phone](docs/v0.4/index.html). Each uses less custom CSS and JavaScript. Across the six pages, minified CSS fell **26.3%** and minified JS fell **9.6%**. The shared code brings the combined download up **2,648 bytes gzipped**. [Reproduce the comparison](#measure-the-rebuilds).
+
+![Workshop with an illustrated map, accessible signposts and a copyable example](docs/components.png)
 
 ## Take a look
 
-Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. All four starting points work offline.
+Clone the private repository or download its ZIP and extract it. Open the HTML files in your browser. The examples work offline.
+
+Start in the [Demo Gallery](gallery/index.html). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](gallery/index.html#?component=scene) opens a filtered collection.
+
+![Playroom workshop with a gallery shortcut and a live preview](docs/workshop.png)
 
 - **[ClickZip!](web/index.html)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](web/README.md).
 - **[The activity shelf](examples/index.html)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](examples/README.md).
@@ -41,13 +52,15 @@ npx playwright install chromium
 npm run test:browser
 ```
 
-Edit the files in [src](src/) and commit the rebuilt `dist/playroom.css` alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+Edit the files in [src](src/) and commit the rebuilt `dist/` files alongside source changes. The [CI workflow](.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
-The activity shelf, web ring, their artwork and the tests stay in the repository. The package includes the CSS sources, standalone build, fonts, theme helper, Story Spinner and workshop. To try the actual distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
+The gallery catalog, thumbnails, adventures, activity shelf, web ring, artwork and tests stay in the repository. The package includes the CSS sources, standalone build, fonts, helpers, Story Spinner and workshop. Its gallery link points to the starter and instructions for getting the full examples. To try the distribution locally, run `npm pack` and install the resulting tarball in a separate app. The package is private and unpublished. The initial v0.1.0 baseline is commit `267f4c9`. The v0.2.0 baseline is `1322af9`.
+
+When adding a demo, update [gallery/catalog.js](gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
 
 ## Start in plain HTML
 
-Keep `dist/` and `fonts/` together. Link `dist/playroom.css` and put `data-playroom="shelf"` on the body or a section. This offline build includes Tailwind Preflight (a global reset), all Playroom components and the utilities used in the examples plus a starter set in `src/standalone.css`. For different utility classes or an existing Tailwind project, use the source entry below.
+Keep `dist/` and `fonts/` together. Link `dist/playroom.css` and put `data-playroom="shelf"` on the body or a section. This offline build includes Tailwind Preflight (a global reset), core Playroom components and the utilities used in the examples plus a starter set in `src/standalone.css`. For different utility classes or an existing Tailwind project, use the source entry below.
 
 ```html
 <link rel="stylesheet" href="dist/playroom.css">
@@ -176,6 +189,52 @@ See [the portal](web/rush/index.html), [the island](web/isles/index.html) and [t
 
 ## Component guide
 
+### Scenes and reactions
+
+For Tailwind 4, add either or both optional styles after Playroom. Use `require("playroom-theme/playroom.js")` for the helper in CommonJS. The browser build exposes `Playroom`. It is independent of `PlayroomTheme`, which still handles palette settings and export.
+
+```css
+@import "tailwindcss";
+@import "playroom-theme";
+@import "playroom-theme/scene.css";
+@import "playroom-theme/reactions.css";
+```
+
+For a plain HTML page, use a direct image child and ordinary links or buttons. The same controls form a list below the illustration in containers narrower than 28rem, without JavaScript or if the image fails. Keep each label short, set its center in percentages and test for overlap at the smallest mapped width. Only mark the scene ready after the artwork loads.
+
+```html
+<link rel="stylesheet" href="dist/playroom.css">
+<link rel="stylesheet" href="dist/scene.css">
+<link rel="stylesheet" href="dist/reactions.css">
+<nav data-playroom="shelf" id="map" class="pr-scene" aria-label="School">
+  <img src="school.webp" alt="Classrooms above the library">
+  <a class="pr-button pr-hotspot pr-signpost" data-attention
+     style="--pr-x:30%;--pr-y:80%" href="library.html">Library</a>
+</nav>
+<script src="dist/playroom.js"></script>
+<script>Playroom.scene(document.getElementById('map'))</script>
+```
+
+| Pattern | Recipe |
+| --- | --- |
+| Guide | Pair `pr-character` with a portrait and `pr-speech`. Choose `data-side="left"`, `right` or `top` on the wrapper and `data-kind="thought"` on the bubble for a thought. Size a portrait with `--pr-portrait`. Add `pr-notice` and `data-tone="guide"` for a framed version. |
+| Collecting | Use `pr-counter` for a total and a `pr-meter` row of `pr-stamp` marks. Mark collected items with `data-earned` and a text equivalent. Add `pr-meter` to a native `pr-progress` and set `--pr-segments` to match its maximum for a segmented bar. |
+| Feedback | Add `pr-reward` to a `pr-notice` with a short success message. Announce changes using a persistent `role="status"` region. |
+| Illustrated navigation | Combine `pr-button pr-signpost` with a short label. Use `pr-spotlight` on a two-child feature and `pr-spotlight-title` on its heading. Set `--pr-art-width` or `--pr-spotlight-color` to change its proportions or background. |
+| Board | Use `pr-board` around direct button children, set each `--pr-swatch`, and choose columns with Tailwind Grid. Provide a name for each cell. |
+
+Set `data-reaction` to `bounce`, `wiggle`, `pop`, `shake`, `float`, `sparkle` or `stamp` for a single CSS animation. Use `data-attention` for a pop on hover or keyboard focus. Customize `--pr-duration`, `--pr-ease` and `--pr-lift`. All reactions respect reduced motion. Keep the result visible in text.
+
+| Optional Playroom method | Behavior |
+| --- | --- |
+| `scene(root)` | Watches the direct image child, toggles `data-ready` and returns a cleanup function. |
+| `react(element, name)` | Replays a reaction, including repeated plays of the same one. |
+| `buttons(root, labels, activate, classes)` | Appends native buttons and returns the array. The callback receives the zero-based index and button. Classes default to `pr-button`. |
+| `picker(root, initial, change)` | Synchronizes `aria-pressed` for a fixed group of buttons. Pass an index or null. The callback receives the index and button. The returned function updates selection silently. |
+| `grid(root, columns)` | Creates one Tab stop and arrow navigation for a fixed group of enabled buttons. Mount once after creating the buttons. |
+| `on(root, key, activate)` | Delegates clicks to descendants carrying `data-{key}`. Calls the handler with the string value and element. Returns an unsubscribe function. |
+| `stamps(root, labels, earned)` | Replaces the stamp row. Pass an array of earned indices. The application owns storage and the meaning of progress. |
+
 ### New in v0.3
 
 All eight components are CSS classes on ordinary elements. Use them inside a scope with `data-playroom`. The [workshop](showcase/index.html#components) includes interactive variants, source and copy buttons.
@@ -256,23 +315,21 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-In a clone with history, run `npm run build` and `npm run measure:css`. The script compares the current files with `1322af9` by default. Run `npm run measure:css -- --original-three` to isolate the sites already using v0.2. Pass a different revision with `npm run measure:css -- a4400fe --original-three`.
+In a clone with history through `30b0ec3` (v0.3), run `npm run build` and `npm run measure`. Use `npm run measure -- --original-three` for the first three sites or `npm run measure -- 1322af9` for a v0.2 baseline. The older `measure:css` command is an alias. See [all measurements](docs/v0.4/measurements.json), the [v0.4 comparison](docs/v0.4/index.html) and the earlier [v0.3](docs/v0.3/index.html) and [v0.2](docs/rebuilds/index.html) reports.
 
-| Site | Declarations | Minified bytes | Reduction in bytes |
+| Site | CSS declarations | Minified CSS bytes | Minified JS bytes |
 | --- | ---: | ---: | ---: |
-| [Recess Rush](web/rush/index.html) | 68 → 27 | 2,039 → 1,093 | 46.4% |
-| [Sprout Isles](web/isles/index.html) | 45 → 31 | 1,239 → 952 | 23.2% |
-| [Patchwork Studio](examples/quilt/index.html) | 19 → 14 | 622 → 456 | 26.7% |
-| [BuddyBits](web/buddy/index.html) | 103 → 26 | 2,537 → 882 | 65.2% |
-| [ZapTV](web/zap/index.html) | 131 → 37 | 3,138 → 1,218 | 61.2% |
-| [ClickZip!](web/index.html) | 180 → 39 | 4,420 → 1,424 | 67.8% |
-| **All six** | **546 → 174** | **13,995 → 6,025** | **56.9%** |
+| [Recess Rush](web/rush/index.html) | 27 → 20 | 1,093 → 828 | 7,502 → 6,767 |
+| [Sprout Isles](web/isles/index.html) | 31 → 24 | 952 → 622 | 3,707 → 3,432 |
+| [Patchwork Studio](examples/quilt/index.html) | 14 → 9 | 456 → 220 | 2,153 → 1,814 |
+| [BuddyBits](web/buddy/index.html) | 26 → 20 | 882 → 697 | 2,934 → 2,862 |
+| [ZapTV](web/zap/index.html) | 37 → 30 | 1,218 → 1,011 | 2,983 → 2,617 |
+| [ClickZip!](web/index.html) | 39 → 31 | 1,424 → 1,060 | 1,131 → 959 |
+| **All six** | **174 → 134** | **6,025 → 4,438** | **20,410 → 18,451** |
 
-The original three went from **132 to 72 declarations** in this pass and from **3,900 to 2,501 minified bytes**. That is 35.9% less custom CSS on top of the [v0.2 changes](docs/rebuilds/index.html). The other three adopted both the v0.2 layout primitives and v0.3 components together. Native Tailwind utilities also contributed to these savings. The [v0.3 comparison](docs/v0.3/index.html) shows where the remaining site-specific styles go.
+Lightning CSS counts declarations in page styles and literal style attributes, including coordinates. Both revisions exclude runtime style updates. esbuild minifies each inline script targeting ES2020. Tailwind utilities and moving markup or copy out of scripts also contribute to these savings. With all linked JS counted once, minified JavaScript went from **21,517 to 21,478 bytes**.
 
-Lightning CSS counts declarations in style blocks and literal style attributes, then minifies the result. Runtime style changes are excluded for both versions. With Node 22, the six HTML files including utilities, embedded scripts and page styles went from 27,052 to 25,583 bytes gzipped. The compiled standalone theme grew from 8,217 to 10,312 bytes gzipped. The unit suite checks its 11 KiB gzip budget.
-
-Counting those HTML files plus one copy each of `dist/playroom.css`, `web/web.css` and `examples/examples.css` brings the total from **37,732 to 38,236 bytes gzipped**. Images, fonts and separate scripts are outside this comparison. The prebuilt CSS includes utility classes for the whole demo collection. Build from source to generate just the utilities your app uses.
+On Node 22, the actual six HTML files shrank from 25,583 to 24,769 bytes gzipped. Counting the HTML plus one copy of every linked stylesheet and script gives **39,056 → 41,704 bytes gzipped**. The core grew from 10,312 to 10,831 bytes, including utilities for the demo collection, within an 11 KiB limit. Optional scenes, motion and the helper add 1,514, 501 and 873 bytes respectively. The comparison excludes fonts, artwork (including the unchanged sticker atlas), screenshots and the three new pages.
 
 ## Files and attribution
 

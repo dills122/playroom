@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maplewood Elementary</title>
+    <meta
+      name="description"
+      content="Solve four school-day challenges to earn a Maplewood star for every room."
+    />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/scene.css" />
+    <link rel="stylesheet" href="../../dist/reactions.css" />
+    <style>
+      /* Hallmark · macrostructure: Schoolhouse cutaway · tone: playful · theme: Playroom shelf */
+      /* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V5 */
+      body {
+        min-height: 100vh;
+        padding: clamp(0.5rem, 2.5vw, 2rem) 0.55rem 1rem;
+      }
+      footer {
+        margin: 1.2rem auto 0;
+        text-align: center;
+        font-weight: 700;
+        font-size: 0.93rem;
+      }
+      footer a {
+        display: inline-block;
+        padding: 0.5rem;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      body {
+        --pr-primary: #ffdf58;
+        --pr-border: #b57232;
+        --pr-navy: #193359;
+        --pr-brown: #532016;
+        --pr-secondary: #a4281e;
+        background: repeating-linear-gradient(0deg, transparent 0 27px, #387cad25 27px 29px), #fff4cf;
+      }
+      main {
+        margin: auto;
+        max-width: 65rem;
+        border: 5px solid #512411;
+        border-radius: 1.4rem;
+        background: #fff8dd;
+        box-shadow: inset 0 0 0 4px #edab41, 0 7px #a45323, 0 12px 12px #70300b38;
+      }
+      header {
+        border-radius: 1rem 1rem 0 0;
+        color: #fff5d2;
+        background: radial-gradient(ellipse at center top, #d34824, #971c19 85%);
+        border-bottom: 5px solid #f2a933;
+        padding: 0.65rem;
+      }
+      header svg {
+        width: clamp(3.3rem, 8vw, 6.1rem);
+        rotate: -10deg;
+        filter: drop-shadow(0 4px #631417);
+      }
+      h1 {
+        font: 700 clamp(2rem, 5.4vw, 4rem) / 0.97 var(--pr-display);
+        letter-spacing: -0.03em;
+        text-shadow: 0 3px #681110, 0 5px #56140b;
+      }
+      h1 span {
+        color: #ffdc60;
+      }
+      #school {
+        margin: 0 0.75rem;
+        border-radius: 0.8rem;
+        box-shadow: 0 0 0 3px #67361b;
+      }
+      #report {
+        padding: 1.1rem 1.25rem 1.25rem;
+        gap: 0.5rem;
+      }
+      #note {
+        flex: 1 0 12rem;
+      }
+      #again {
+        color: #902014;
+      }
+      @media (max-width: 42rem) {
+        h1 span {
+          display: block;
+        }
+        #school {
+          box-shadow: none;
+          gap: 0.65rem;
+        }
+        #school img {
+          border: 2px solid #67361b;
+        }
+        #school button {
+          flex-basis: 7rem;
+          padding-inline: 0.3em;
+        }
+        #report {
+          padding-inline: 0.7rem;
+          justify-content: center;
+          text-align: center;
+        }
+        #note {
+          flex-basis: 100%;
+          order: -1;
+        }
+      }
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <header class="pr-cluster justify-center">
+        <svg aria-hidden="true" viewBox="0 0 100 104">
+          <path
+            fill="#fbba22"
+            stroke="#ffefab"
+            stroke-width="5"
+            stroke-linejoin="round"
+            d="M8 9Q48 -1 92 9V55Q90 80 50 100Q8 80 8 55Z"
+          />
+          <path
+            fill="#bc321a"
+            stroke="#812112"
+            stroke-width="3"
+            stroke-linejoin="round"
+            d="M50 14 59 31 68 25 64 48 77 37 80 46 88 46 69 63 71 70 52 67 52 85 48 85 48 67 28 70 30 63 12 46 21 46 24 37 37 48 32 25 42 31Z"
+          />
+        </svg>
+        <h1>Maplewood <span>Elementary</span></h1>
+      </header>
+      <p class="text-center py-3 px-2 font-bold">
+        Pick a place to visit. Solve a puzzle in each one to earn all four stars!
+      </p>
+      <div id="school" class="pr-scene">
+        <img
+          src="school.webp"
+          alt="Maplewood in autumn. Upstairs are two classrooms. Downstairs the library opens onto the playground."
+        />
+        <button
+          class="pr-button pr-hotspot pr-signpost"
+          style="--pr-x: 19%; --pr-y: 51%"
+          data-room="0"
+          data-attention
+          aria-haspopup="dialog"
+        >
+          Classroom
+        </button>
+        <button
+          class="pr-button pr-hotspot pr-signpost"
+          style="--pr-x: 49%; --pr-y: 51%"
+          data-room="1"
+          data-attention
+          aria-haspopup="dialog"
+        >
+          Art room
+        </button>
+        <button
+          class="pr-button pr-hotspot pr-signpost"
+          style="--pr-x: 30%; --pr-y: 80%"
+          data-room="2"
+          data-attention
+          aria-haspopup="dialog"
+        >
+          Library
+        </button>
+        <button
+          class="pr-button pr-hotspot pr-signpost"
+          style="--pr-x: 84%; --pr-y: 67%"
+          data-room="3"
+          data-attention
+          aria-haspopup="dialog"
+        >
+          Playground
+        </button>
+      </div>
+      <div class="pr-cluster" id="report">
+        <span class="pr-counter" id="total"></span>
+        <div class="pr-meter" id="stars"></div>
+        <p role="status" id="note" class="font-bold"></p>
+        <button class="underline font-bold" id="again" hidden>New school day</button>
+      </div>
+      <dialog id="room" class="pr-dialog pr-stack" aria-labelledby="location">
+        <div class="pr-dialog-header">
+          <h2 class="pr-heading" id="location"></h2>
+          <form method="dialog"><button class="pr-button" data-tone="paper">Back</button></form>
+        </div>
+        <p class="font-bold text-xl" id="task"></p>
+        <div id="answers" class="pr-stack"></div>
+        <p id="response" role="status" class="pr-notice"></p>
+      </dialog>
+    </main>
+    <footer aria-label="More Playroom adventures">
+      <a href="../lab/index.html">Discovery Lab</a> ★ <a href="../planet/index.html">Pocket Planet</a> ★
+      <a href="../../web/index.html">ClickZip!</a>
+    </footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../web/web.js"></script>
+    <script>
+      'use strict'
+
+      const lessons = [
+        [
+          'Three desks each have four pencils. How many pencils are there altogether?',
+          ['7 pencils', '12 pencils', '16 pencils'],
+          1,
+          'Try counting by fours. Start with 4, then 8…',
+          'Three groups of four make twelve.',
+        ],
+        [
+          'Our pumpkin needs orange paint! Which two colors should we mix?',
+          ['Red and yellow', 'Blue and yellow', 'Red and blue'],
+          0,
+          'Start with the color of a lemon and add a little apple red.',
+          'Red and yellow make orange.',
+        ],
+        [
+          'The last word of this poem has gone missing. “On my chair sits a bear, on my head grows my …”',
+          ['hat', 'ear', 'hair'],
+          2,
+          'Try saying “chair” and “bear” aloud. Which word rhymes?',
+          'Chair, bear and hair all rhyme!',
+        ],
+        [
+          'Finish the jump rope pattern. Hop, hop, clap, hop, hop, clap, hop, hop…',
+          ['Hop', 'Clap', 'Spin'],
+          1,
+          'Two hops, then one sound.',
+          'Clap! Now you can lead the next round.',
+        ],
+      ]
+      const rooms = all('[data-room]')
+      const names = rooms.map((b) => b.textContent)
+      const [day, save] = remember('maplewood', { stars: [] })
+      function report() {
+        const count = day.stars.length
+        $('total').textContent = count + ' / 4 stars'
+        Playroom.stamps($('stars'), names, day.stars)
+        rooms.forEach((b, i) => {
+          const done = day.stars.includes(i)
+          b.toggleAttribute('data-earned', done)
+          b.textContent = names[i] + (done ? ' ★' : '')
+        })
+        $('note').textContent =
+          count === 4
+            ? 'You’re a Maplewood All-Star!'
+            : count
+            ? 'Next stop, ' + names.find((_, i) => !day.stars.includes(i)) + '?'
+            : 'The school bell just rang. Come on in!'
+        $('again').hidden = count !== 4
+      }
+      Playroom.scene($('school'))
+      Playroom.on($('school'), 'room', (key) => {
+        const i = +key
+        const [question, choices, correct, hint, why] = lessons[i]
+        $('location').textContent = names[i]
+        $('task').textContent = question
+        $('response').textContent = ''
+        $('answers').replaceChildren()
+        Playroom.buttons($('answers'), choices, (answer) => {
+          const success = answer === correct
+          if (success && !day.stars.includes(i)) {
+            day.stars.push(i)
+            save()
+            report()
+          }
+          $('response').textContent = success ? '★ ' + why + ' Star earned!' : hint
+          $('response').dataset.tone = success ? 'success' : 'hint'
+          Playroom.react($('response'), success ? 'stamp' : 'shake')
+          if (success) {
+            $('answers').replaceChildren()
+            Playroom.buttons(
+              $('answers'),
+              [day.stars.length === 4 ? 'See my stars' : 'Visit another room'],
+              () => $('room').close()
+            )[0].focus()
+          }
+        })
+        $('room').showModal()
+      })
+      $('again').onclick = () => {
+        day.stars = []
+        save()
+        report()
+        rooms[0].focus()
+      }
+      report()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,178 @@
+{
+  "baseline": "30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596",
+  "before": {
+    "metrics": {
+      "web/rush/index.html": {
+        "declarations": 27,
+        "css": 1093,
+        "js": 7502,
+        "html": 20213,
+        "gzipHtml": 6385
+      },
+      "web/isles/index.html": {
+        "declarations": 31,
+        "css": 952,
+        "js": 3707,
+        "html": 11843,
+        "gzipHtml": 4059
+      },
+      "examples/quilt/index.html": {
+        "declarations": 14,
+        "css": 456,
+        "js": 2153,
+        "html": 7076,
+        "gzipHtml": 2585
+      },
+      "web/buddy/index.html": {
+        "declarations": 26,
+        "css": 882,
+        "js": 2934,
+        "html": 12673,
+        "gzipHtml": 4064
+      },
+      "web/zap/index.html": {
+        "declarations": 37,
+        "css": 1218,
+        "js": 2983,
+        "html": 11782,
+        "gzipHtml": 4119
+      },
+      "web/index.html": {
+        "declarations": 39,
+        "css": 1424,
+        "js": 1131,
+        "html": 14472,
+        "gzipHtml": 4371
+      }
+    },
+    "totals": {
+      "declarations": 174,
+      "css": 6025,
+      "js": 20410,
+      "html": 78059,
+      "gzipHtml": 25583
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 49891,
+        "gzip": 10312
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "web/web.js": {
+        "bytes": 1658,
+        "gzip": 820,
+        "js": 1107
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      }
+    },
+    "minifiedJSWithShared": 21517,
+    "gzipHtmlAndCode": 39056
+  },
+  "after": {
+    "metrics": {
+      "web/rush/index.html": {
+        "declarations": 20,
+        "css": 828,
+        "js": 6767,
+        "html": 19384,
+        "gzipHtml": 6173
+      },
+      "web/isles/index.html": {
+        "declarations": 24,
+        "css": 622,
+        "js": 3432,
+        "html": 11480,
+        "gzipHtml": 3874
+      },
+      "examples/quilt/index.html": {
+        "declarations": 9,
+        "css": 220,
+        "js": 1814,
+        "html": 6135,
+        "gzipHtml": 2281
+      },
+      "web/buddy/index.html": {
+        "declarations": 20,
+        "css": 697,
+        "js": 2862,
+        "html": 12477,
+        "gzipHtml": 4048
+      },
+      "web/zap/index.html": {
+        "declarations": 30,
+        "css": 1011,
+        "js": 2617,
+        "html": 11977,
+        "gzipHtml": 4152
+      },
+      "web/index.html": {
+        "declarations": 31,
+        "css": 1060,
+        "js": 959,
+        "html": 14902,
+        "gzipHtml": 4241
+      }
+    },
+    "totals": {
+      "declarations": 134,
+      "css": 4438,
+      "js": 18451,
+      "html": 76355,
+      "gzipHtml": 24769
+    },
+    "shared": {
+      "dist/playroom.css": {
+        "bytes": 52188,
+        "gzip": 10831
+      },
+      "web/web.css": {
+        "bytes": 3227,
+        "gzip": 1264
+      },
+      "dist/scene.css": {
+        "bytes": 4264,
+        "gzip": 1514
+      },
+      "dist/reactions.css": {
+        "bytes": 1207,
+        "gzip": 501
+      },
+      "web/web.js": {
+        "bytes": 1810,
+        "gzip": 875,
+        "js": 1155
+      },
+      "dist/playroom.js": {
+        "bytes": 1872,
+        "gzip": 873,
+        "js": 1872
+      },
+      "examples/examples.css": {
+        "bytes": 2444,
+        "gzip": 1077
+      }
+    },
+    "minifiedJSWithShared": 21478,
+    "gzipHtmlAndCode": 41704
+  },
+  "savings": {
+    "declarations": {
+      "saved": 40,
+      "percent": 23
+    },
+    "css": {
+      "saved": 1587,
+      "percent": 26.3
+    },
+    "js": {
+      "saved": 1959,
+      "percent": 9.6
+    }
+  }
+}

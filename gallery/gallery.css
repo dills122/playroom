@@ -1,0 +1,428 @@
+/* Hallmark · macrostructure: Visual directory · tone: playful · theme: Playroom Shelf */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R4 V4 */
+body {
+  --pr-container-width: min(94%, 80rem);
+  --pr-button-radius: 0.75rem;
+  --pr-primary: #ffdf69;
+  --pr-border: #daa75d;
+  --pr-secondary: #164f8f;
+  --pr-gap: 1rem;
+}
+.skip {
+  position: absolute;
+  top: -8em;
+  left: 1em;
+  background: var(--pr-paper);
+  padding: 0.5rem;
+}
+.skip:focus {
+  top: 1rem;
+}
+button,
+select {
+  cursor: pointer;
+}
+.pr-banner nav {
+  padding: 0.72rem 0;
+  font-weight: 800;
+  border-bottom: 1px solid #ffffff38;
+}
+.brand {
+  font: 700 1.4rem var(--pr-display);
+  color: #ffdf72;
+}
+.pr-banner a:hover,
+.under,
+footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.pr-banner :focus-visible {
+  outline-color: var(--pr-paper);
+}
+.cover {
+  display: grid;
+  grid-template-columns: 1fr min(30%, 21rem);
+  gap: 1rem;
+  align-items: center;
+  padding: 0.65rem 0 1.15rem;
+}
+.cover p {
+  max-width: 53ch;
+  margin-top: 1.15rem;
+  font-size: clamp(1rem, 1.6vw, 1.22rem);
+  font-weight: 600;
+}
+.cover h1 {
+  font-size: clamp(3rem, 6vw, 5rem);
+}
+.cover svg {
+  width: 100%;
+}
+main {
+  padding: 2rem 0;
+}
+#catalog {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+[hidden] {
+  display: none !important;
+}
+#filters {
+  --pr-pad: 0.95rem;
+  --pr-control-pad: 0.35rem 0.55rem;
+  --pr-input-pad: 0.38rem 0.45rem;
+  --pr-gap: 0.8rem;
+  color: var(--pr-brown);
+}
+#filters label {
+  font-size: 0.89rem;
+  font-weight: 800;
+}
+#filters :is(input, select) {
+  display: block;
+  margin-top: 0.2rem;
+  width: 100%;
+  font-size: 1rem;
+  min-height: 2.45rem;
+  border-radius: 0.55rem;
+}
+#filters h2 {
+  font: 700 1.4rem var(--pr-display);
+  color: var(--pr-navy);
+}
+.under,
+footer a {
+  font-weight: 800;
+  color: var(--pr-secondary);
+}
+#modes {
+  margin-block: 0.35rem;
+}
+#surprise {
+  align-self: center;
+}
+#storage {
+  padding: 0.8rem;
+}
+.toolbar {
+  margin-bottom: 1rem;
+  color: var(--pr-navy);
+}
+.toolbar h2 {
+  font: 700 clamp(1.7rem, 3vw, 2rem) / 1.1 var(--pr-display);
+}
+#total {
+  font: 800 1rem var(--pr-body);
+  color: var(--pr-text-muted);
+  white-space: nowrap;
+}
+#order {
+  color: var(--pr-secondary);
+  font-weight: 800;
+  padding: 0.3em 0;
+  border-bottom: 1px dashed currentColor;
+}
+#cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.45rem 1.1rem;
+}
+.entry {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--pr-radius);
+  border: 2px solid var(--pr-border);
+  background: var(--pr-paper);
+  box-shadow: 0 4px var(--pr-edge);
+}
+.shot {
+  border-radius: 1rem 1rem 0 0;
+  position: relative;
+  background: var(--pr-cream);
+  border-bottom: 2px solid var(--pr-border);
+  padding: 0.58rem;
+}
+.entry[data-set='Adventure'] .shot {
+  background: #c4efda;
+}
+.entry[data-key='planet'] .shot,
+.entry[data-set='Starter'] .shot {
+  background: #e2d3fa;
+}
+.entry[data-set='Web ring'] .shot {
+  background: #c6e8ff;
+}
+.entry[data-key='maplewood'] .shot {
+  background: #ffe8b0;
+}
+.shot .preview {
+  display: block;
+  width: 100%;
+  border-radius: 0.55rem;
+}
+.shot img {
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  border-radius: inherit;
+  outline: 1px solid #1d234455;
+}
+.star {
+  position: absolute;
+  right: 0.35rem;
+  top: 0.35rem;
+  display: grid;
+  place-items: center;
+  font: 700 1.7rem/1 var(--pr-display);
+  width: 2.65rem;
+  height: 2.65rem;
+  color: var(--pr-navy);
+  background: var(--pr-paper);
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  box-shadow: 0 2px var(--pr-navy);
+}
+.star[aria-pressed='true'] {
+  background: var(--pr-primary);
+}
+.star:hover {
+  background: var(--pr-cream);
+}
+.star:focus-visible {
+  outline-color: var(--pr-focus);
+  box-shadow: 0 0 0 6px white;
+}
+.copy {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem;
+  gap: 0.36rem;
+}
+.meta {
+  color: var(--pr-secondary);
+  font-weight: 800;
+  font-size: 0.84rem;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.25rem;
+  flex-wrap: wrap;
+}
+.meta span:last-child {
+  color: var(--pr-text-muted);
+}
+.copy h3 {
+  font: 700 clamp(1.4rem, 1.85vw, 1.64rem) / 1.08 var(--pr-display);
+  color: var(--pr-navy);
+}
+.copy h3 a:hover {
+  text-decoration: underline;
+}
+.copy p {
+  line-height: 1.37;
+  font-weight: 600;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+.actions .pr-button {
+  flex: 1;
+  font-size: 1.07rem;
+  padding-inline: 0.4rem;
+  min-height: 2.6rem;
+}
+.actions .under {
+  font-size: 0.95rem;
+  padding: 0.4rem 0.1rem;
+}
+footer {
+  border-top: 2px solid var(--pr-border);
+  padding: 1.25rem 0 2rem;
+}
+#viewer {
+  --pr-dialog-width: 72rem;
+  --pr-pad: 1rem;
+  max-height: 96dvh;
+  --pr-control-size: 2.4rem;
+}
+#viewer[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+body:has(#viewer[open]) {
+  overflow: hidden;
+}
+#viewer .pr-button {
+  font-size: 1rem;
+  padding: 0.4em 0.8em;
+}
+#title {
+  font-size: clamp(1.25rem, 2.3vw, 1.8rem);
+  flex: 1;
+  min-width: 0;
+}
+#hint {
+  font-weight: 700;
+  font-size: 0.97rem;
+}
+#stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 0.8rem;
+  background: repeating-linear-gradient(135deg, #243f65 0 12px, #1b3456 12px 24px);
+  height: 62dvh;
+  min-height: 12rem;
+}
+#demo {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform-origin: top left;
+  background: var(--pr-canvas);
+  border: 0;
+  max-width: none;
+}
+.controls {
+  font-weight: 800;
+  margin-top: 0.2rem;
+}
+@media (max-width: 72rem) {
+  #cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #catalog {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+@media (max-width: 52rem) {
+  #catalog {
+    display: block;
+  }
+  #filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  #filters > label:last-of-type,
+  #filters > div:first-child,
+  #modes {
+    grid-column: 1/-1;
+  }
+  #surprise {
+    grid-column: 1/-1;
+  }
+  #modes {
+    flex-direction: row;
+  }
+  #modes button {
+    flex: 1;
+  }
+  .cover {
+    grid-template-columns: 1fr 25%;
+  }
+  .cover p {
+    font-size: 1rem;
+  }
+  .copy {
+    padding: 0.85rem;
+  }
+}
+@media (max-width: 39rem) {
+  #cards {
+    grid-template-columns: 1fr;
+  }
+  .cover {
+    position: relative;
+    display: block;
+    padding: 1.2rem 0;
+  }
+  .cover h1 {
+    font-size: clamp(2rem, 8vw, 3rem);
+  }
+  .cover svg {
+    width: 25%;
+    position: absolute;
+    top: 0.55rem;
+    right: 0;
+  }
+  .cover p {
+    margin-top: 1.6rem;
+  }
+  .brand {
+    font-size: 1.14rem;
+  }
+  .pr-banner nav {
+    font-size: 0.85rem;
+    gap: 0.35rem;
+  }
+  #filters {
+    --pr-pad: 0.75rem;
+  }
+  #filters input::placeholder {
+    font-size: 0.8rem;
+  }
+  main {
+    padding-top: 1.25rem;
+  }
+  .toolbar {
+    gap: 0.4rem;
+  }
+  .toolbar h2 {
+    font-size: 1.4rem;
+  }
+  #total {
+    display: block;
+    font-size: 0.9rem;
+  }
+  #viewer {
+    --pr-pad: 0.6rem;
+  }
+  #viewer .pr-cluster {
+    gap: 0.3rem;
+  }
+  #viewer .pr-button {
+    padding-inline: 0.45em;
+    font-size: 0.9rem;
+  }
+  #viewer .tools {
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  #hint {
+    font-size: 0.84rem;
+  }
+}
+@media (max-height: 38rem) {
+  aside {
+    position: static;
+  }
+  #viewer[open] {
+    display: block;
+  }
+  #viewer > * + * {
+    margin-top: 0.5rem;
+  }
+}
+@media (min-width: 52.01rem) and (min-height: 48rem) {
+  aside {
+    position: sticky;
+    top: 0.9rem;
+  }
+}
+@media (forced-colors: active) {
+  .star {
+    border-color: ButtonText;
+  }
+}

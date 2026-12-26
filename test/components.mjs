@@ -1,7 +1,24 @@
 import assert from 'node:assert/strict'
 
 export async function components(page) {
-  const keys = ['window', 'section-title', 'nav', 'tile', 'list-item', 'swatch', 'notice', 'dialog']
+  const keys = [
+    'scene',
+    'character',
+    'reactions',
+    'meter',
+    'reward',
+    'board',
+    'signpost',
+    'spotlight',
+    'window',
+    'section-title',
+    'nav',
+    'tile',
+    'list-item',
+    'swatch',
+    'notice',
+    'dialog',
+  ]
   const choose = (key) => page.click('[data-component="' + key + '"]')
   const style = (selector, key) =>
     page
@@ -20,9 +37,17 @@ export async function components(page) {
         .evaluateAll((items) => items.map((i) => i.value))
       for (const variant of variants.length ? variants : ['']) {
         if (variant) await page.selectOption('#componentVariant', variant)
-        const selector = '#componentPreview .pr-' + key
-        assert.equal(await page.textContent('#moduleName'), 'playroom-theme/' + key + '.css')
-        assert.ok((await page.textContent('#componentCode')).includes('pr-' + key))
+        const selector =
+          key === 'reactions' ? '#componentPreview [data-reaction]' : '#componentPreview .pr-' + key
+        const module = ['character', 'meter', 'reward', 'board', 'spotlight', 'signpost'].includes(key)
+          ? 'scene'
+          : key
+        assert.equal(await page.textContent('#moduleName'), 'playroom-theme/' + module + '.css')
+        assert.ok(
+          (await page.textContent('#componentCode')).includes(
+            key === 'reactions' ? 'data-reaction' : 'pr-' + key
+          )
+        )
         assert.ok(await page.locator(selector).count())
         assert.ok(
           await page.evaluate(() => document.body.scrollWidth <= innerWidth),
@@ -58,7 +83,29 @@ export async function components(page) {
   await page.click('#getPass')
   await page.click('#campPass button')
   assert.ok(await page.isHidden('#campPass'))
-  await choose('window')
+  await choose('board')
+  await page.focus('#patches button')
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Space')
+  assert.equal(await page.textContent('#patches [aria-pressed=true]'), '6')
+  await choose('meter')
+  for (let i = 0; i < 3; i++) await page.click('#walk')
+  assert.equal(await page.locator('#trailMarks [data-earned]').count(), 4)
+  assert.equal(await page.getAttribute('#trailMeter', 'value'), '4')
+  await choose('reactions')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  for (const name of ['bounce', 'wiggle', 'pop', 'shake', 'float', 'sparkle', 'stamp']) {
+    await page.selectOption('#componentVariant', name)
+    await page.click('#replay')
+    assert.equal(await style('#badge', 'animationName'), 'pr-' + name)
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.click('#replay')
+  assert.equal(await style('#badge', 'animationName'), 'none')
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await choose('scene')
+  await page.waitForSelector('#campScene[data-ready]')
   if (process.env.CAPTURE) await page.locator('#components').screenshot({ path: 'docs/components.png' })
-  console.log('Eight components, variants, swatch selection and native dialogs passed')
+  console.log('Sixteen workshop examples, keyboard controls, reaction preferences and dialogs passed')
 }

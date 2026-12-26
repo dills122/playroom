@@ -1,4 +1,4 @@
-// These examples run in the workshop. Only the dialog and swatch need event handlers.
+// Each bind function is also copied as part of the standalone example.
 ;(() => {
   const hillside = `<svg viewBox="0 0 240 122" aria-hidden="true">
     <rect width="240" height="122" fill="#82d7f1"/>
@@ -22,6 +22,127 @@
     document.getElementById('getPass').onclick = () => document.getElementById('campPass').showModal()
   }
   const entries = {
+    scene: {
+      title: 'Scene',
+      tip: 'Load playroom.js and call Playroom.scene after the image and links exist. At widths below 28rem the links sit below the picture. Replace the embedded illustration with your own file.',
+      render: () => `<nav id="campScene" class="pr-scene" aria-label="Camp map">
+  <img alt="A tent in a meadow under a smiling sun" src="data:image/svg+xml,${encodeURIComponent(
+    hillside.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+  )}">
+  <a class="pr-button pr-hotspot pr-signpost" href="#layouts" style="--pr-x:30%;--pr-y:68%">Layouts</a>
+  <a class="pr-button pr-hotspot pr-signpost" href="#tokens" style="--pr-x:76%;--pr-y:70%">Colors</a>
+</nav>`,
+      bind: function mountMap() {
+        Playroom.scene(document.getElementById('campScene'))
+      },
+    },
+    character: {
+      title: 'Guide',
+      module: 'scene',
+      variants: ['left', 'right', 'top', 'thought'],
+      tip: 'Put the portrait first. Change data-side to point the bubble at the guide. Use an empty alt when the text already names the character.',
+      render: (side) => `<div class="pr-character pr-notice" data-tone="guide" data-side="${
+        side === 'thought' ? 'left' : side
+      }">
+  <svg aria-hidden="true" width="54" viewBox="0 0 90 90">
+    <circle cx="45" cy="45" r="40" fill="#ffdc56" stroke="#6b3827" stroke-width="5"/>
+    <path d="M30 31v6m30-6v6M26 54q19 20 38 0" stroke="#512e1e" stroke-linecap="round" stroke-width="6" fill="none"/>
+  </svg>
+  <p class="pr-speech" data-kind="${side === 'thought' ? 'thought' : 'speech'}">${
+        side === 'thought' ? 'I wonder where the trail goes…' : 'Meet me by the tent!'
+      }</p>
+</div>`,
+    },
+    reactions: {
+      title: 'Reactions',
+      variants: ['bounce', 'wiggle', 'pop', 'shake', 'float', 'sparkle', 'stamp'],
+      tip: 'Choose a reaction, then press Replay. CSS plays it once. Replay uses playroom.js. Reduced motion keeps the message still.',
+      render: (name) => `<div class="pr-cluster">
+  <span class="pr-chip" data-reaction="${name}" id="badge">★ First trail complete!</span>
+  <button type="button" id="replay" class="pr-button">Replay</button>
+</div>`,
+      bind: function replay() {
+        const badge = document.getElementById('badge')
+        document.getElementById('replay').onclick = () => Playroom.react(badge, badge.dataset.reaction)
+      },
+    },
+    meter: {
+      title: 'Stamps',
+      module: 'scene',
+      tip: 'Keep a visible count next to the stamp book. This example uses playroom.js to update the marks and the native progress bar together.',
+      render: () => `<div class="pr-stack">
+ <div class="pr-cluster">
+   <div class="pr-meter" id="trailMarks"></div>
+   <output class="pr-counter" id="trailCount"></output>
+ </div>
+ <progress class="pr-progress pr-meter" aria-label="Trails walked" id="trailMeter" max="4" value="1" style="--pr-segments:4"></progress>
+ <button type="button" class="pr-button" id="walk">Walk a trail</button>
+</div>`,
+      bind: function walk() {
+        const marks = document.getElementById('trailMarks')
+        const meter = document.getElementById('trailMeter')
+        const button = document.getElementById('walk')
+        const names = ['Lake', 'Cabin', 'Meadow', 'Ridge']
+        function update() {
+          Playroom.stamps(marks, names, names.map((_, i) => i).slice(0, meter.value))
+          document.getElementById('trailCount').textContent = meter.value + ' of 4'
+          button.textContent = meter.value === 4 ? 'Start over' : 'Walk a trail'
+        }
+        button.onclick = () => {
+          meter.value = (meter.value + 1) % 5
+          update()
+        }
+        update()
+      },
+    },
+    reward: {
+      title: 'Reward',
+      module: 'scene',
+      tip: 'Pair the success color with a text explanation. For live updates, change the message inside the status region.',
+      render: () =>
+        `<p role="status" class="pr-notice pr-reward">★ You earned the Trail Scout patch!</p>`,
+    },
+    signpost: {
+      title: 'Signposts',
+      module: 'scene',
+      tip: 'Use ordinary links to connect destinations. The filled marker and check mark indicate a visited stop.',
+      render: () => `<nav class="pr-cluster" aria-label="Workshop trail">
+  <a class="pr-button pr-signpost" data-earned href="#controls">Workshop ✓</a>
+  <a class="pr-button pr-signpost" href="#layouts">Layouts</a>
+  <a class="pr-button pr-signpost" href="#setup">Setup</a>
+</nav>`,
+    },
+    spotlight: {
+      title: 'Spotlight',
+      module: 'scene',
+      tip: 'Use --pr-art-width to change the split. Give the illustrated link a short heading.',
+      render: () => `<a class="pr-spotlight" href="#layouts">
+ ${hillside}
+ <div class="p-2"><h4 class="pr-spotlight-title">Base camp</h4><b>See layouts →</b></div>
+</a>`,
+    },
+    board: {
+      title: 'Button grid',
+      module: 'scene',
+      tip: 'Try the arrow keys, then Space to paint. Playroom.grid adds one Tab stop for a fixed grid of enabled native buttons. Load playroom.js for this example.',
+      render: () =>
+        `<div class="pr-board grid grid-cols-4" id="patches" role="group" aria-label="Use arrows to move and Space to paint"></div>`,
+      bind: function board() {
+        const patches = document.getElementById('patches')
+        Playroom.buttons(
+          patches,
+          Array.from({ length: 8 }, (_, i) => i + 1),
+          (_, cell) => {
+            const pressed = cell.getAttribute('aria-pressed') !== 'true'
+            cell.setAttribute('aria-pressed', pressed)
+            cell.style.setProperty('--pr-swatch', pressed ? 'var(--pr-mint)' : 'var(--pr-surface)')
+          },
+          'min-h-pr-control'
+        ).forEach((b) => b.setAttribute('aria-pressed', 'false'))
+        Playroom.grid(patches, 4)
+      },
+    },
+
     window: {
       title: 'Window',
       variants: ['classic', 'inset', 'floating', 'frameless'],
@@ -116,8 +237,9 @@
     for (const b of $('componentMenu').children)
       b.setAttribute('aria-pressed', String(b.dataset.component === key))
     $('componentName').textContent = entry.title
+    $('demoLink').href = '../gallery/index.html#?component=' + key
     $('componentTip').textContent = entry.tip
-    $('moduleName').textContent = 'playroom-theme/' + key + '.css'
+    $('moduleName').textContent = 'playroom-theme/' + (entry.module || key) + '.css'
     $('variantField').hidden = !entry.variants
     picker.replaceChildren()
     for (const value of entry.variants || []) picker.add(new Option(label(value), value))
@@ -140,5 +262,5 @@
     $('componentMenu').append(button)
   }
   $('copyComponent').onclick = () => copy($('componentCode').textContent)
-  choose('window')
+  choose('scene')
 })()

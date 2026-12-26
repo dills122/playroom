@@ -10,6 +10,7 @@
     />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
+    <link rel="stylesheet" href="../../dist/reactions.css" />
     <style>
       .buddy {
         --pr-container-width: 705px;
@@ -40,22 +41,6 @@
         filter: drop-shadow(2px 4px #610f73);
         letter-spacing: -0.06em;
       }
-      h1 span {
-        color: #a546f3;
-      }
-      h1 sup {
-        font-size: 0.5em;
-        color: #ffe747;
-      }
-      #badges button {
-        border: 3px dotted #b92777;
-        animation: blink 1.6s steps(2) infinite;
-      }
-      @keyframes blink {
-        50% {
-          border-color: #1fa8be;
-        }
-      }
     </style>
   </head>
   <body
@@ -67,7 +52,9 @@
   >
     <main class="pr-container p-1.5 border-3 border-pr-navy bg-pr-surface">
       <header class="p-4 text-pr-navy text-center">
-        <h1 class="-rotate-4">buddy<span>bits</span><sup>★</sup></h1>
+        <h1 class="-rotate-4">
+          buddy<span class="text-[#a546f3]">bits</span><sup class="text-[.5em] text-[#ffe747]">★</sup>
+        </h1>
         <p class="mt-3.5 font-bold tracking-widest text-xs">icons • blinkies • away messages</p>
       </header>
       <nav class="pr-nav justify-center *:grow-0 max-[600px]:text-xs max-[600px]:*:px-1.5">
@@ -96,6 +83,7 @@
           <section data-page="maker" class="pr-stack">
             <h2 class="pr-section-title text-xl">1. pick a pal</h2>
             <div
+              id="pals"
               class="pals pr-collection grid-cols-5 gap-1.5 max-[600px]:gap-1"
               role="group"
               aria-label="Characters"
@@ -145,7 +133,10 @@
           <section data-page="blinkies" hidden class="pr-stack">
             <h2 class="pr-section-title text-xl">blinkie box</h2>
             <p>Choose a strip for your page. Click it to save a colorful little badge.</p>
-            <div id="badges" class="pr-stack items-start *:max-w-full"></div>
+            <div
+              id="badges"
+              class="pr-stack items-start *:max-w-full *:border-3 *:border-dotted *:border-pr-danger"
+            ></div>
             <p class="pr-notice text-xs bg-pr-sky border">
               The lights blink here. Your downloaded PNG is a still image.
             </p>
@@ -179,6 +170,7 @@
     </footer>
     <script src="../web.js"></script>
     <script src="../art/stickers.js"></script>
+    <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
       const colors = ['#ff65b9', '#37dae3', '#c893ff', '#ffdf36', '#8bdd73']
@@ -230,23 +222,16 @@
           ctx.textAlign = 'start'
         }
         $('signature').textContent = icon.parentElement.getAttribute('aria-label') + ' • ' + pic.mood
-        all('.pals button').forEach((b, i) => b.setAttribute('aria-pressed', i === pic.icon))
-        all('#colors button').forEach((b, i) => b.setAttribute('aria-pressed', i === pic.color))
       }
-      icons.forEach(
-        (img, i) =>
-          (img.parentElement.onclick = () => {
-            pic.icon = i
-            draw()
-          })
-      )
-      all('#colors button').forEach((b, i) => {
-        b.style.setProperty('--pr-swatch', colors[i])
-        b.onclick = () => {
-          pic.color = i
+      function bind(group, key) {
+        return Playroom.picker($(group), pic[key], (i) => {
+          pic[key] = i
           draw()
-        }
-      })
+        })
+      }
+      const setIcon = bind('pals', 'icon')
+      const setColor = bind('colors', 'color')
+      all('#colors button').forEach((b, i) => b.style.setProperty('--pr-swatch', colors[i]))
       $('mood').onchange = () => {
         pic.mood = $('mood').value
         draw()
@@ -256,8 +241,9 @@
         draw()
       }
       $('random').onclick = () => {
-        pic.icon = (pic.icon + 1 + Math.floor(8 * Math.random())) % 9
-        pic.color = (pic.color + 1) % 5
+        setIcon((pic.icon = (pic.icon + 1 + Math.floor(8 * Math.random())) % 9))
+        setColor((pic.color = (pic.color + 1) % 5))
+        Playroom.react(canvas, 'wiggle')
         draw()
       }
       $('saveIcon').onclick = () => downloadCanvas(canvas, 'buddy-icon')
@@ -268,6 +254,7 @@
         'BRB • THE PHONE RANG',
       ].forEach((text, i) => {
         const button = document.createElement('button')
+        button.dataset.attention = ''
         button.setAttribute('aria-label', 'Download ' + text)
         const c = document.createElement('canvas')
         c.className = 'w-60 max-w-full'
@@ -288,17 +275,14 @@
         button.onclick = () => downloadCanvas(c, 'blinkie')
         $('badges').append(button)
       })
-      all('#moods button').forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            $('text').value = [
-              'zZz... saving my best ideas for tomorrow!',
-              'AFK! My mom needs the phone. Back after dinner.',
-              'I went to look for myself. If I get back before I return, tell me to wait.',
-            ][i]
-            $('copied').textContent = ''
-          })
-      )
+      Playroom.picker($('moods'), 0, (i) => {
+        $('text').value = [
+          'zZz... saving my best ideas for tomorrow!',
+          'AFK! My mom needs the phone. Back after dinner.',
+          'I went to look for myself. If I get back before I return, tell me to wait.',
+        ][i]
+        $('copied').textContent = ''
+      })
       $('moods').firstElementChild.click()
       $('copy').onclick = async () => {
         try {

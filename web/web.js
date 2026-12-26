@@ -23,16 +23,19 @@ function remember(key, initial) {
   }
   return [data, save]
 }
-function navigate(update) {
+function navigate(update, resolve = (hash) => hash) {
   const panels = all('[data-page]')
   function show() {
-    const page = panels.find((p) => p.dataset.page === location.hash.slice(1)) || panels[0]
+    const hash = location.hash.slice(1)
+    const key = resolve(hash)
+    const page = panels.find((p) => p.dataset.page === key) || panels[0]
+    const active = key === page.dataset.page && hash ? hash : page.dataset.page
     for (const node of panels) node.hidden = node !== page
     for (const a of all('a[href^="#"]')) {
-      if (a.hash === '#' + page.dataset.page) a.setAttribute('aria-current', 'page')
+      if (a.hash === '#' + active) a.setAttribute('aria-current', 'page')
       else a.removeAttribute('aria-current')
     }
-    update?.(page.dataset.page)
+    update?.(page.dataset.page, hash)
   }
   window.addEventListener('hashchange', () => {
     show()

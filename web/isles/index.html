@@ -10,6 +10,8 @@
     />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../web.css" />
+    <link rel="stylesheet" href="../../dist/scene.css" />
+    <link rel="stylesheet" href="../../dist/reactions.css" />
     <style>
       .isles {
         --pr-container-width: 898px;
@@ -34,35 +36,6 @@
         font-size: clamp(2.6rem, 7.6vw, 4.8rem);
         -webkit-text-stroke: 5px #285225;
       }
-      .wallet {
-        box-shadow: inset 0 -4px #fbcc68;
-      }
-      .map {
-        border: 3px solid #12688f;
-      }
-      .map .pr-button {
-        position: absolute;
-        transform: translate(-50%, -50%);
-        font: 700 clamp(0.75rem, 2vw, 1.05rem) var(--pr-display);
-        padding: 4px 2%;
-        white-space: nowrap;
-      }
-      [data-place='0'] {
-        top: 39%;
-        left: 27%;
-      }
-      [data-place='1'] {
-        top: 39%;
-        left: 75%;
-      }
-      [data-place='2'] {
-        top: 80%;
-        left: 28%;
-      }
-      [data-place='3'] {
-        top: 80%;
-        left: 76%;
-      }
       #full {
         --pr-blue: #d44359;
       }
@@ -75,28 +48,53 @@
     <main class="pr-container bg-pr-surface-raised rounded-3xl overflow-hidden">
       <header class="pr-cluster justify-between px-5 py-3 max-[680px]:px-3">
         <h1 class="pr-display -rotate-2">Sprout Isles</h1>
-        <div
-          class="wallet pr-chip text-xl max-[680px]:text-sm rounded-full border-3 border-pr-brown bg-pr-surface-raised text-pr-brown"
-        >
-          ★ <span id="money"></span> shells
-        </div>
+        <div class="pr-counter text-xl max-[680px]:text-sm">★ <span id="money"></span> shells</div>
       </header>
       <div class="pr-sidebar items-stretch p-pr-pad max-[680px]:p-1.5" data-side="start">
         <div class="pr-stack">
-          <div class="map relative overflow-hidden rounded-pr">
+          <div class="pr-scene rounded-pr">
             <img
-              class="w-full"
+              class="w-full border-3 border-pr-secondary"
               src="../art/island.webp"
               alt="An island with a treehouse, cupcake café, waterfall and trading tent"
             />
-            <button class="pr-button" data-place="0">Treehouse</button
-            ><button class="pr-button" data-place="1">Cupcake Café</button
-            ><button class="pr-button" data-place="2">Shell Falls</button
-            ><button class="pr-button" data-place="3">Star Market</button>
+            <button
+              class="pr-button pr-hotspot pr-signpost"
+              style="--pr-x: 27%; --pr-y: 39%"
+              data-attention
+              aria-haspopup="dialog"
+              data-place="0"
+            >
+              Treehouse</button
+            ><button
+              class="pr-button pr-hotspot pr-signpost"
+              style="--pr-x: 75%; --pr-y: 39%"
+              data-attention
+              aria-haspopup="dialog"
+              data-place="1"
+            >
+              Cupcake Café</button
+            ><button
+              class="pr-button pr-hotspot pr-signpost"
+              style="--pr-x: 28%; --pr-y: 80%"
+              data-attention
+              aria-haspopup="dialog"
+              data-place="2"
+            >
+              Shell Falls</button
+            ><button
+              class="pr-button pr-hotspot pr-signpost"
+              style="--pr-x: 76%; --pr-y: 80%"
+              data-attention
+              aria-haspopup="dialog"
+              data-place="3"
+            >
+              Star Market
+            </button>
           </div>
-          <div id="notice" class="pr-notice pr-cluster p-2 font-bold bg-pr-surface" data-tone="hint">
+          <div id="notice" class="pr-notice pr-character p-2 font-bold bg-pr-surface" data-tone="hint">
             <img class="w-14" data-sticker="2" alt="" />
-            <p role="status" class="flex-1" id="news">
+            <p role="status" class="pr-speech border-pr-border p-2" id="news">
               Welcome, explorer! Pick a place on the island. Visit all four to get a golden passport.
             </p>
           </div>
@@ -118,7 +116,7 @@
             ><button class="pr-button" id="adopt" data-tone="paper">Pet parlor</button>
           </div>
           <h2 class="pr-section-title col-span-full" data-tone="accent">Island passport</h2>
-          <div class="pr-cluster justify-center gap-1 col-span-full" id="stamps"></div>
+          <div class="pr-meter justify-center col-span-full" id="stamps"></div>
           <p id="progress" class="col-span-full text-xs"></p>
         </aside>
       </div>
@@ -145,6 +143,7 @@
     </footer>
     <script src="../web.js"></script>
     <script src="../art/stickers.js"></script>
+    <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
       const [player, save] = remember('sprouts', {
@@ -156,14 +155,7 @@
         treasures: [],
       })
       const pets = ['Pogo', 'Marmalade', 'Binky']
-      const names = [
-        'Treehouse',
-        'Cupcake Café',
-        'Shell Falls',
-        'Star Market',
-        'Pet parlor',
-        'How to play',
-      ]
+      const names = [...all('[data-place]').map((b) => b.textContent), 'Pet parlor', 'How to play']
       const prizes = ['Moon pearl', 'Rainbow marble', 'Sun stone']
       function paint() {
         $('money').textContent = player.coins
@@ -172,21 +164,7 @@
         $('name').textContent = pets[player.pet]
         $('full').value = player.full
         $('happy').value = player.happy
-        $('stamps').innerHTML = names
-          .slice(0, 4)
-          .map(
-            (name, i) =>
-              '<b title="' +
-              name +
-              '" class="grid place-items-center rounded-full border-2 size-8 ' +
-              (player.visited.includes(i)
-                ? 'bg-pr-primary text-pr-on-primary'
-                : 'border-dashed text-pr-text-muted border-pr-border') +
-              '">' +
-              (player.visited.includes(i) ? '★' : i + 1) +
-              '</b>'
-          )
-          .join('')
+        Playroom.stamps($('stamps'), names.slice(0, 4), player.visited)
         $('progress').textContent =
           player.visited.length === 4
             ? 'Golden passport!'
@@ -208,14 +186,7 @@
           $('things').append(p)
           return p
         }
-        function action(label, fn, parent = $('things')) {
-          const b = document.createElement('button')
-          b.textContent = label
-          b.className = 'pr-button'
-          b.onclick = fn
-          parent.append(b)
-          return b
-        }
+        const action = (label, fn, parent = $('things')) => Playroom.buttons(parent, [label], fn)[0]
         if (i === 0) {
           line('Your treasure shelf')
           line(
@@ -296,10 +267,13 @@
       $('help').onclick = () => visit(5)
       $('adopt').onclick = () => visit(4)
       $('petting').onclick = () => {
+        Playroom.react($('pet'), 'bounce')
         player.happy = Math.min(5, player.happy + 1)
         say(pets[player.pet] + ' gives you a giant hug back!')
       }
-      all('[data-place]').forEach((b) => (b.onclick = () => visit(+b.dataset.place)))
+      const map = document.querySelector('.pr-scene')
+      Playroom.scene(map)
+      Playroom.on(map, 'place', (id) => visit(+id))
       paint()
     </script>
   </body>

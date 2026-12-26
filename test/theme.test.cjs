@@ -43,7 +43,7 @@ test('all editable properties have a scoped default', () => {
   }
 })
 
-test('the complete standalone theme fits in 11 KiB gzipped', () => {
+test('the standalone core theme fits in 11 KiB gzipped', () => {
   const bytes = gzipSync(readFileSync('dist/playroom.css')).length
   assert.ok(bytes <= 11 * 1024, bytes + ' gzip bytes')
 })
@@ -83,9 +83,45 @@ test('archive contains all entry points, fonts and notices', () => {
     'dist/Tailwind-LICENSE.txt',
     'showcase/index.html',
     'showcase/components.js',
+    'gallery/index.html',
+    'gallery/gallery.css',
+    'gallery/gallery.js',
     'example.html',
   ]) {
     assert.ok(paths.has(file), file)
   }
-  assert.ok(![...paths].some((path) => /^(examples|web|test|\.github|node_modules)\//.test(path)))
+  assert.ok(
+    ![...paths].some((path) =>
+      /^(gallery\/previews|adventures|examples|web|test|\.github|node_modules)\//.test(path)
+    )
+  )
+  assert.ok(!paths.has('gallery/catalog.js'))
+})
+
+test('v0.4 extras stay optional and the packaged helper works without a DOM on import', () => {
+  const pkg = require('../package.json')
+  const core = readFileSync('dist/playroom.css', 'utf8')
+  for (const [name, selector, limit] of [
+    ['scene.css', '.pr-hotspot', 1800],
+    ['reactions.css', 'pr-bounce', 650],
+    ['playroom.js', 'Playroom', 1100],
+  ]) {
+    const file = './dist/' + name
+    assert.equal(pkg.exports['./' + name], file)
+    const content = readFileSync(file, 'utf8')
+    assert.ok(content.includes(selector))
+    if (name.endsWith('.css')) assert.ok(!core.includes(selector))
+    assert.ok(gzipSync(content).length <= limit, name)
+  }
+  const api = require('../dist/playroom.js')
+  assert.deepEqual(Object.keys(api).sort(), [
+    'buttons',
+    'grid',
+    'on',
+    'picker',
+    'react',
+    'scene',
+    'stamps',
+  ])
+  assert.deepEqual(Object.keys(api), Object.keys(require('../src/playroom.js')))
 })

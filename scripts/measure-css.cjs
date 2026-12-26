@@ -1,4 +1,4 @@
-// Compare authored styles independently from the cost of the shared distribution.
+// Compare site-specific styles and scripts separately from the shared distribution.
 const { execFileSync } = require('node:child_process')
 const { readFileSync } = require('node:fs')
 const { gzipSync } = require('node:zlib')
@@ -6,7 +6,7 @@ const { transform } = require('lightningcss')
 
 const baseline =
   process.argv.slice(2).find((arg) => !arg.startsWith('--')) ||
-  '1322af9cb6a048c76570cd4be03741266c6b6709'
+  '30b0ec3ccfc7aff1bd9123cbca0d36f2cec0d596'
 const allFiles = [
   'web/rush/index.html',
   'web/isles/index.html',
@@ -21,8 +21,27 @@ const read = (path, rev) =>
     ? execFileSync('git', ['show', rev + ':' + path], { encoding: 'utf8' })
     : readFileSync(path, 'utf8')
 
-function measure(path, rev) {
+const { dirname, join } = require('node:path').posix
+const minJS = (code) =>
+  Buffer.byteLength(
+    require('esbuild').transformSync(code, {
+      minify: true,
+      target: 'es2020',
+      legalComments: 'none',
+      charset: 'utf8',
+    }).code
+  )
+
+function measure(path, rev, resources) {
   const html = read(path, rev)
+  for (const [, url] of html.matchAll(/<(?:link|script)\b[^>]*?(?:href|src)="([^"]+\.(?:css|js))"/gi)) {
+    const file = join(dirname(path), url)
+    // Unchanged base64 illustration atlas, accounted for as media.
+    if (file !== 'web/art/stickers.js') resources.add(file)
+  }
+  const scripts = [...html.matchAll(/<script\b(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(
+    (m) => m[1]
+  )
   const sheets = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])
   const inline = [...html.matchAll(/\sstyle=(['"])(.*?)\1/gi)].map((m) => '.inline{' + m[2] + '}')
   let declarations = 0
@@ -39,12 +58,14 @@ function measure(path, rev) {
   return {
     declarations,
     css: code.length,
+    js: scripts.reduce((total, code) => total + minJS(code), 0),
     html: Buffer.byteLength(html),
     gzipHtml: gzipSync(html).length,
   }
 }
 function snapshot(rev) {
-  const metrics = Object.fromEntries(files.map((file) => [file, measure(file, rev)]))
+  const resources = new Set()
+  const metrics = Object.fromEntries(files.map((file) => [file, measure(file, rev, resources)]))
   const totals = Object.fromEntries(
     Object.keys(metrics[files[0]]).map((key) => [
       key,
@@ -52,18 +73,24 @@ function snapshot(rev) {
     ])
   )
   const shared = {}
-  for (const path of ['dist/playroom.css', 'examples/examples.css', 'web/web.css']) {
+  for (const path of resources) {
     const contents = read(path, rev)
-    shared[path] = { bytes: Buffer.byteLength(contents), gzip: gzipSync(contents).length }
+    shared[path] = {
+      bytes: Buffer.byteLength(contents),
+      gzip: gzipSync(contents).length,
+      ...(path.endsWith('.js') && { js: minJS(contents) }),
+    }
   }
-  const gzipHtmlAndStyles =
+  const gzipHtmlAndCode =
     totals.gzipHtml + Object.values(shared).reduce((sum, item) => sum + item.gzip, 0)
-  return { metrics, totals, shared, gzipHtmlAndStyles }
+  const minifiedJSWithShared =
+    totals.js + Object.values(shared).reduce((sum, item) => sum + (item.js ?? 0), 0)
+  return { metrics, totals, shared, minifiedJSWithShared, gzipHtmlAndCode }
 }
 const before = snapshot(baseline),
   after = snapshot()
 const savings = Object.fromEntries(
-  ['declarations', 'css'].map((key) => {
+  ['declarations', 'css', 'js'].map((key) => {
     const saved = before.totals[key] - after.totals[key]
     return [key, { saved, percent: +((saved * 100) / before.totals[key]).toFixed(1) }]
   })

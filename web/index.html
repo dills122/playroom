@@ -10,6 +10,8 @@
     />
     <link rel="stylesheet" href="../dist/playroom.css" />
     <link rel="stylesheet" href="web.css" />
+    <link rel="stylesheet" href="../dist/scene.css" />
+    <link rel="stylesheet" href="../dist/reactions.css" />
     <style>
       .index {
         --pr-container-width: 862px;
@@ -52,19 +54,6 @@
       nav {
         background: linear-gradient(#2265ad, #114385);
       }
-      nav #random {
-        background: linear-gradient(#fff183, #ffaf12);
-        color: var(--pr-on-primary);
-      }
-      .splash {
-        grid-template-columns: 42% 1fr;
-        background: radial-gradient(ellipse at right, #7133ac, #19094a 75%);
-        border: 3px solid #211250;
-      }
-      .splash h2 {
-        font: 700 clamp(1.8rem, 4.3vw, 3.1rem) / 1 var(--pr-display);
-        text-shadow: 0 4px #a53805;
-      }
       .entry p {
         font: 13px/1.35 Arial, sans-serif;
         margin-top: 3px;
@@ -78,11 +67,6 @@
         background: repeating-conic-gradient(from 10deg, #ffe943 0deg 15deg, #ffa838 15deg 30deg);
         color: #62204c;
         border-color: #b94e13;
-      }
-      @media (max-width: 735px) {
-        .splash h2 {
-          font-size: clamp(24px, 6vw, 42px);
-        }
       }
     </style>
   </head>
@@ -125,7 +109,14 @@
       <nav class="pr-nav *:px-1.5 max-[735px]:grid grid-cols-3 max-[735px]:text-xs max-[735px]:*:px-0.5">
         <a href="rush/index.html">Games</a><a href="zap/index.html">Cartoons</a
         ><a href="isles/index.html">Pets</a><a href="buddy/index.html">Icons</a
-        ><a href="vault/index.html">Cards</a><button id="random">Surprise me!</button>
+        ><a href="vault/index.html">Cards</a
+        ><button
+          id="random"
+          data-attention
+          class="pr-button rounded-none border-none shadow-none text-pr-on-primary"
+        >
+          Surprise me!
+        </button>
       </nav>
       <div class="pr-notice rounded-none border-0 text-sm max-[520px]:text-xs py-2" data-tone="hint">
         <b class="text-pr-danger">HEY, SURFER!</b> &nbsp; Pick a site. Use the tiny web ring at the
@@ -133,10 +124,7 @@
       </div>
       <div class="pr-sidebar p-pr-pad max-[520px]:p-1.5">
         <div class="pr-stack">
-          <a
-            class="splash grid rounded-lg overflow-hidden items-center text-center text-white no-underline! max-[520px]:text-xs"
-            href="rush/index.html"
-          >
+          <a class="pr-spotlight text-center no-underline! max-[520px]:text-xs" href="rush/index.html">
             <img
               class="w-full h-full object-cover aspect-5/4"
               src="art/game0.webp"
@@ -144,7 +132,7 @@
             />
             <div class="py-3 px-1.5">
               <span class="stamp">Editor’s pick</span>
-              <h2 class="-rotate-4 text-pr-primary tracking-tight my-2">Recess Rush!</h2>
+              <h2 class="pr-spotlight-title -rotate-4 tracking-tight my-2">Recess Rush!</h2>
               <p>Time for one more game?</p>
               <span
                 class="pr-button mt-3 font-pr-display text-lg leading-none rounded-full max-[520px]:text-sm max-[520px]:px-2"
@@ -155,7 +143,7 @@
           <section class="directory pr-window">
             <h2 class="pr-window-title">
               The cool sites list
-              <span id="count" class="font-pr-body text-xs" role="status">7 sites</span>
+              <span id="count" class="pr-counter text-xs" role="status">7 sites</span>
             </h2>
             <div class="pr-collection gap-0 grid-cols-2 max-[520px]:grid-cols-1">
               <a
@@ -237,29 +225,62 @@
                 <fieldset class="pr-stack">
                   <legend>Pick a backpack buddy.</legend>
                   <label class="cursor-pointer"
-                    ><input class="accent-pr-secondary" type="radio" name="pick" value="0" required /> A
-                    joystick</label
+                    ><input
+                      class="accent-pr-secondary"
+                      type="radio"
+                      name="pick"
+                      value="0"
+                      data-site="3"
+                      data-result="Arcade ace! Chase a high score."
+                      required
+                    />
+                    A joystick</label
                   ><label class="cursor-pointer"
-                    ><input class="accent-pr-secondary" type="radio" name="pick" value="1" required /> A
-                    tiny monster</label
+                    ><input
+                      class="accent-pr-secondary"
+                      type="radio"
+                      name="pick"
+                      value="1"
+                      data-site="2"
+                      data-result="Creature keeper! Find your first pet."
+                      required
+                    />
+                    A tiny monster</label
                   ><label class="cursor-pointer"
-                    ><input class="accent-pr-secondary" type="radio" name="pick" value="2" required /> A
-                    glitter pen</label
+                    ><input
+                      class="accent-pr-secondary"
+                      type="radio"
+                      name="pick"
+                      value="2"
+                      data-site="5"
+                      data-result="Pixel artist! Make an icon."
+                      required
+                    />
+                    A glitter pen</label
                   ><label class="cursor-pointer"
-                    ><input class="accent-pr-secondary" type="radio" name="pick" value="3" required /> A
-                    TV remote</label
+                    ><input
+                      class="accent-pr-secondary"
+                      type="radio"
+                      name="pick"
+                      value="3"
+                      data-site="1"
+                      data-result="Cartoon critic! Pick the next rerun."
+                      required
+                    />
+                    A TV remote</label
                   >
                 </fieldset>
                 <button class="pr-button" data-tone="blue">Tell me!</button>
               </form>
               <div class="pr-stack" id="answer" hidden aria-live="polite">
-                <p id="kind"></p>
+                <p class="pr-notice pr-reward" id="kind"></p>
                 <a class="block font-bold text-pr-secondary" id="go"></a
                 ><button class="plain" id="retry">Try again</button>
               </div>
             </div>
           </section>
           <a
+            data-attention
             class="ad pr-tile text-center items-center p-pr-gap font-pr-display font-bold text-xl max-[520px]:text-base"
             href="isles/index.html"
           >
@@ -289,20 +310,20 @@
 
     <script src="web.js"></script>
     <script src="art/stickers.js"></script>
+    <script src="../dist/playroom.js"></script>
     <script>
       'use strict'
       const sites = all('.entry')
       const q = $('q')
       function find() {
         const term = q.value.trim().toLowerCase()
-        const matches = sites.filter((a) => {
-          a.hidden = !(a.innerText + ' ' + a.textContent + ' ' + a.dataset.words)
-            .toLowerCase()
-            .includes(term)
-          return !a.hidden
-        })
-        $('count').textContent = matches.length + (matches.length === 1 ? ' site' : ' sites')
-        $('nothing').hidden = matches.length !== 0
+        let count = 0
+        for (const a of sites) {
+          a.hidden = !(a.textContent + ' ' + a.dataset.words).toLowerCase().includes(term)
+          if (!a.hidden) count++
+        }
+        $('count').textContent = count + (count === 1 ? ' site' : ' sites')
+        $('nothing').hidden = !!count
       }
       q.oninput = find
       $('find').onsubmit = (e) => {
@@ -320,14 +341,9 @@
       recommend($('today'), new Date().getDay())
       $('quiz').onsubmit = (e) => {
         e.preventDefault()
-        const i = Number(new FormData($('quiz')).get('pick'))
-        $('kind').textContent = [
-          'Arcade ace! Chase a high score.',
-          'Creature keeper! Find your first pet.',
-          'Pixel artist! Make an icon.',
-          'Cartoon critic! Pick the next rerun.',
-        ][i]
-        recommend($('go'), [3, 2, 5, 1][i])
+        const pick = $('quiz').querySelector(':checked').dataset
+        $('kind').textContent = pick.result
+        recommend($('go'), pick.site)
         $('answer').hidden = false
         $('quiz').hidden = true
         $('go').focus()

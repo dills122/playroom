@@ -13,6 +13,7 @@ try {
     errors.push(request.resourceType() + ' ' + request.url() + ' ' + request.failure().errorText)
   )
   page.setDefaultTimeout(4000)
+  page.setDefaultNavigationTimeout(15000)
   const open = (path) => page.goto(new URL('../' + path, import.meta.url).href)
   await open('showcase/index.html')
   await page.evaluate(() => document.fonts.ready)

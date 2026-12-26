@@ -1,0 +1,96 @@
+/* Set data-reaction for one play, or data-attention for hover and keyboard focus. */
+@layer components {
+  :where([data-playroom]) {
+    --pr-duration: 460ms;
+    --pr-ease: cubic-bezier(0.25, 0.7, 0.32, 1);
+    --pr-lift: 0.65rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-attention]:is(:hover, :focus-visible) {
+      animation: pr-pop var(--pr-duration) var(--pr-ease);
+    }
+    [data-reaction='bounce'] {
+      --_reaction: pr-bounce;
+    }
+    [data-reaction='wiggle'] {
+      --_reaction: pr-wiggle;
+    }
+    [data-reaction='pop'] {
+      --_reaction: pr-pop;
+    }
+    [data-reaction='shake'] {
+      --_reaction: pr-shake;
+    }
+    [data-reaction='float'] {
+      --_reaction: pr-float;
+    }
+    [data-reaction='sparkle'] {
+      --_reaction: pr-sparkle;
+    }
+    [data-reaction='stamp'] {
+      --_reaction: pr-stamp;
+    }
+    [data-reaction] {
+      animation: var(--_reaction, none) var(--pr-duration) var(--pr-ease);
+    }
+    @keyframes pr-bounce {
+      33% {
+        translate: 0 calc(-1 * var(--pr-lift));
+      }
+      66% {
+        translate: 0 0;
+      }
+      83% {
+        translate: 0 calc(-0.35 * var(--pr-lift));
+      }
+    }
+    @keyframes pr-wiggle {
+      25%,
+      75% {
+        rotate: -5deg;
+      }
+      50% {
+        rotate: 5deg;
+      }
+    }
+    @keyframes pr-pop {
+      40% {
+        scale: 1.09;
+      }
+      65% {
+        scale: 0.98;
+      }
+    }
+    @keyframes pr-shake {
+      20%,
+      60% {
+        translate: -0.28rem 0;
+      }
+      40%,
+      80% {
+        translate: 0.28rem 0;
+      }
+    }
+    @keyframes pr-float {
+      50% {
+        translate: 0 calc(-1 * var(--pr-lift));
+      }
+    }
+    @keyframes pr-sparkle {
+      35% {
+        filter: brightness(1.15) drop-shadow(0 0 0.6rem var(--pr-primary));
+        scale: 1.05;
+      }
+    }
+    @keyframes pr-stamp {
+      0% {
+        scale: 1.4;
+        rotate: -12deg;
+      }
+      55% {
+        scale: 0.91;
+        rotate: 3deg;
+      }
+    }
+  }
+}

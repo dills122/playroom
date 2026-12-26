@@ -28,6 +28,10 @@ The busy TV portal and arcade draw on [Animation World Network’s July 2004 cov
 
 **Files you can take away.** The sticker sheet in [art/stickers.js](art/stickers.js) embeds nine WebP images so a canvas can export PNGs from a local page without fetching an image across origins. The art was generated with OpenAI image generation. The directory and all seven sites are excluded from the npm package.
 
+## Scenes and reactions in v0.4
+
+[Compare the five updated web ring pages and Patchwork Studio](../docs/v0.4/index.html). The map, character guide, comic captions and spotlight use `dist/scene.css`. Reactions and DOM helpers are optional for library consumers. Keep the linked files in `dist/` and the local `web.js` beside this collection to run the examples.
+
 ## Run the checks
 
 Use the [repository setup](../README.md#work-on-playroom). The [web ring test](../test/web.mjs) walks every **Next** link, plays the arcade, checks PNG headers and dimensions, and reloads pages to verify progress. The shared browser checks inspect images, local links, layouts at five widths and common accessibility issues on each homepage.

@@ -246,3 +246,6 @@ section {
   #componentMenu .pr-button { font-size: .875rem; padding-inline: .2rem; }
   #sampler, #sampler > .pr-card { padding: .875rem; }
 }
+
+.gallery-link { margin-top: 1.15rem; }
+.gallery-link:focus-visible { outline-color: var(--pr-paper); }

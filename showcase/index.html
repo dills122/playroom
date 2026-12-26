@@ -6,7 +6,10 @@
   <title>Playroom · Tailwind theme workshop</title>
   <meta name="description" content="Explore six Playroom palettes, independent theme settings and responsive layout recipes for Tailwind CSS 4.">
   <link rel="stylesheet" href="../dist/playroom.css">
+  <link rel="stylesheet" href="../dist/scene.css">
+  <link rel="stylesheet" href="../dist/reactions.css">
   <link rel="stylesheet" href="styles.css">
+  <script src="../dist/playroom.js" defer></script>
   <script src="../theme.js" defer></script>
   <script src="main.js" defer></script>
   <script src="components.js" defer></script>
@@ -18,15 +21,16 @@
 </defs></svg>
 <header class="pr-banner">
 <div class="wrap">
-<nav aria-label="On this page" class="flex flex-wrap justify-between items-center gap-3 py-4">
+<nav aria-label="Playroom" class="flex flex-wrap justify-between items-center gap-3 py-4">
 <span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
-<div class="flex gap-5 flex-wrap font-bold"><a href="#controls">Workshop</a><a href="#components">Components</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
+<div class="flex gap-5 flex-wrap font-bold"><a href="../gallery/index.html">Demo gallery</a><a href="#controls">Workshop</a><a href="#components">Components</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a></div>
 </nav>
 <div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
 <div class="py-7">
 <h1 class="pr-display">Playroom</h1>
 <p class="lead">A little theme kit for big, friendly interfaces.</p>
 <p class="tag">Painted colors, chunky type and buttons that feel like toys. Mix your own version and take the CSS with you.</p>
+<a class="pr-button gallery-link" href="../gallery/index.html">Browse all 27 demos ›</a>
 </div>
 <svg class="mac" role="img" aria-label="A smiling desktop computer with a floppy disk and a corded mouse" viewBox="0 0 440 312" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -75,7 +79,7 @@
 <main class="wrap pb-12">
 <section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
 <div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.3</span></div>
+<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.4</span></div>
 <div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
 <div id="axes" class="grid grid-cols-2 gap-3"></div>
 <details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
@@ -106,9 +110,10 @@
 </section>
 <section id="components" class="pr-stack my-8">
   <div class="pr-cluster justify-between">
-    <h2 class="pr-heading">New in v0.3</h2>
+    <h2 class="pr-heading">Scenes, reactions &amp; components</h2>
     <a class="snippet" href="#controls">Change the theme ↑</a>
   </div>
+  <p>Start with the theme. For v0.4 examples add the stylesheet shown below, then <code>dist/playroom.js</code> for examples that call Playroom.</p>
   <div class="pr-panel pr-workspace" id="sampler">
     <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
     <div class="pr-card pr-stack">
@@ -118,6 +123,7 @@
       </div>
       <div id="componentPreview"></div>
       <p id="componentTip"></p>
+      <a class="snippet" id="demoLink" href="../gallery/index.html">See this component in action ›</a>
       <div class="pr-cluster justify-between">
         <code id="moduleName"></code>
         <button type="button" id="copyComponent" class="pr-button">Copy example</button>

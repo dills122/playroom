@@ -11,3 +11,4 @@
 @source "../examples/**/*.html";
 @source "../web/**/*.html";
 @source inline("gap-pr-gap p-pr-pad min-h-pr-control");
+@source "../adventures/**/*.html";
