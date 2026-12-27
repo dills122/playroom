@@ -114,46 +114,6 @@ $('reset').onclick = () => {
 }
 setPreset(body.dataset.playroom)
 
-const recipes = {
-  'Game portal': `<div class="pr-container pr-sidebar" data-side="start">
-  <article class="pr-card pr-stack">
-    <h3 class="pr-heading">Game of the week</h3>
-    <p>Find the missing pieces of a treasure map.</p>
-    <div class="pr-cluster">
-      <span class="pr-chip">Puzzle</span>
-      <span class="pr-chip" data-tone="mint">1 player</span>
-    </div>
-  </article>
-  <aside class="pr-card pr-stack">
-    <strong>Top scores</strong>
-    <ol><li>1. Jules · 640</li><li>2. Robin · 580</li><li>3. Kit · 510</li></ol>
-  </aside>
-</div>`,
-  'Art studio': `<div class="pr-workspace">
-  <fieldset class="pr-card pr-stack">
-    <legend class="pr-chip">Tools</legend>
-    <label class="pr-choice"><input type="checkbox" checked>Show grid</label>
-    <label class="pr-choice"><input type="checkbox">Mirror strokes</label>
-  </fieldset>
-  <div class="pr-card pr-cluster justify-center min-h-40 bg-pr-sky">
-    <span class="pr-chip">Your canvas</span>
-  </div>
-</div>`,
-  'Field guide': `<div class="pr-collection">
-  <article class="pr-card"><h3 class="pr-heading">Pond</h3><p>Frogs &amp; newts</p></article>
-  <article class="pr-card"><h3 class="pr-heading">Meadow</h3><p>Butterflies &amp; bees</p></article>
-  <article class="pr-card"><h3 class="pr-heading">Woods</h3><p>Foxes &amp; badgers</p></article>
-</div>`,
-}
-for (const name of Object.keys(recipes)) $('recipe').add(new Option(name, name))
-$('recipe').onchange = () => {
-  const html = recipes[$('recipe').value]
-  $('layoutPreview').innerHTML = html
-  const classes = html.match(/pr-(?:container|sidebar|workspace|collection|stack|cluster)\b/g)
-  $('classes').textContent = [...new Set(classes)].join(' · ')
-}
-$('copyLayout').onclick = () => copy(recipes[$('recipe').value])
-$('recipe').onchange()
 for (const [title, html] of patterns) {
   const item = document.createElement('div')
   item.className = 'pr-card pr-stack gap-4'

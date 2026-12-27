@@ -103,27 +103,46 @@ export async function foundations(page) {
     /data-density|data-depth|data-shape|data-typography|data-surface/
   )
   assert.match(await page.textContent('#count'), /3 of 5/)
-  for (const name of ['Game portal', 'Art studio', 'Field guide']) {
-    await page.selectOption('#recipe', { label: name })
-    // Constrain only the parent. The viewport remains desktop-sized.
-    const measure = (width) =>
-      page.locator('#layoutPreview').evaluate((el, w) => {
-        el.style.width = w + 'px'
-        const [first, second] = [...el.firstElementChild.children].map((child) =>
-          child.getBoundingClientRect()
-        )
+  await page.click('#inspectLayout')
+  assert.equal(await page.isVisible('#layoutCode'), true)
+  for (const [key, labels] of [
+    ['sidebar', ['Trail map', 'Stops']],
+    ['workspace', ['Stops', 'Trail map']],
+    ['collection', ['Pond', 'Woods', 'Camp']],
+  ]) {
+    await page.click('[data-layout-example="' + key + '"]')
+    assert.equal(await page.getAttribute('[data-layout-example][aria-pressed=true]', 'data-layout-example'), key)
+    assert.equal(await page.locator('#layoutGuide').evaluate((a) => a.hash), '#' + key)
+    assert.ok((await page.textContent('#layoutCode')).includes('class="pr-' + key + '"'))
+
+    // Check both miniatures and the unmodified starter outside the preview styles.
+    const results = await page.evaluate(() => {
+      function measure(element) {
+        const items = [...element.firstElementChild.children]
+        const rects = items.map((item) => item.getBoundingClientRect())
         return {
-          sideBySide: first.top === second.top,
-          leading: second.left < first.left,
-          overflow: el.scrollWidth > w,
+          labels: items.map((item) => item.querySelector('strong').textContent),
+          rows: new Set(rects.map((rect) => rect.top)).size,
+          inOrder: rects.every((r, i) => !i || r.top >= rects[i - 1].bottom || r.left >= rects[i - 1].right),
+          overflow: element.scrollWidth > element.clientWidth,
         }
-      }, width)
-    assert.deepEqual(
-      await measure(960),
-      { sideBySide: true, leading: name === 'Game portal', overflow: false },
-      name
-    )
-    assert.deepEqual(await measure(272), { sideBySide: false, leading: false, overflow: false }, name)
+      }
+      const starter = document.createElement('div')
+      starter.innerHTML = document.getElementById('layoutCode').textContent
+      document.body.append(starter)
+      const results = [measure(document.getElementById('layoutPreview')), measure(document.getElementById('phonePreview'))]
+      for (const width of [960, 272]) {
+        starter.style.width = width + 'px'
+        results.push(measure(starter))
+      }
+      starter.remove()
+      return results
+    })
+    const wide = { labels, rows: 1, inOrder: true, overflow: false }
+    const phone = { ...wide, rows: labels.length }
+    assert.deepEqual(results, [wide, phone, wide, phone], key)
   }
+  await page.click('#inspectLayout')
+  assert.equal(await page.isVisible('#layoutCode'), false)
   console.log('Scoped palettes, five theme settings, export, reset and constrained layouts passed')
 }

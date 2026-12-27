@@ -38,6 +38,7 @@
   <script src="recipes.js" defer></script>
   <script src="main.js" defer></script>
   <script src="components.js" defer></script>
+  <script src="layouts.js" defer></script>
 </head>
 <body data-playroom="shelf">
 <a class="skip" href="#controls">Skip to theme controls</a>
@@ -167,17 +168,45 @@
     </div>
   </div>
 </section>
-<section id="layouts" class="my-8">
-<h2 class="pr-heading">Layout recipes</h2>
-<p class="my-2">Choose a pattern, then resize the window to see how it fits. Copy the HTML into a Playroom scope.</p>
-<div class="pr-panel pr-stack mt-4">
-  <div class="pr-cluster justify-between">
-    <label class="pr-cluster font-bold">Pattern <select id="recipe" class="pr-input"></select></label>
-    <button class="pr-button" id="copyLayout">Copy layout</button>
+<section id="layouts" aria-labelledby="layoutTitle" class="my-8">
+  <h2 class="pr-heading" id="layoutTitle">How layouts adapt</h2>
+  <p class="my-2">What should visitors see first? When columns no longer fit, Playroom stacks them in the order you write them.</p>
+  <div class="layout-options" role="group" aria-label="Trail guide layout">
+    <button type="button" class="pr-button" data-layout-example="sidebar" aria-pressed="true">
+      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="3"/><rect x="22" y="1" width="9" height="20" rx="3"/></svg>
+      Map first
+    </button>
+    <button type="button" class="pr-button" data-layout-example="workspace" aria-pressed="false">
+      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="9" height="20" rx="3"/><rect x="13" y="1" width="18" height="20" rx="3"/></svg>
+      Stops first
+    </button>
+    <button type="button" class="pr-button" data-layout-example="collection" aria-pressed="false">
+      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="8" height="20" rx="2"/><rect x="12" y="1" width="8" height="20" rx="2"/><rect x="23" y="1" width="8" height="20" rx="2"/></svg>
+      Equal cards
+    </button>
   </div>
-  <div id="layoutPreview"></div>
-  <code id="classes"></code>
-</div></section>
+  <p id="layoutNote" role="status"></p>
+  <div class="layout-compare">
+    <figure>
+      <figcaption>Wide page</figcaption>
+      <div id="layoutPreview"></div>
+    </figure>
+    <figure>
+      <figcaption>Phone</figcaption>
+      <div id="phonePreview"></div>
+    </figure>
+  </div>
+  <div class="layout-actions">
+    <button type="button" class="pr-button" id="copyLayout">Copy HTML</button>
+    <button type="button" class="snippet" id="inspectLayout" aria-expanded="false" aria-controls="layoutSource">View HTML</button>
+    <a class="snippet" href="../docs/components/index.html#sidebar" id="layoutGuide">Sidebar guide ›</a>
+  </div>
+  <div id="layoutSource" hidden>
+    <p>Paste this inside an element with <code>data-playroom</code>. The comments show where to add your own artwork.</p>
+    <pre class="sample min-h-40 resize" tabindex="0" aria-label="Layout HTML"><code id="layoutCode"></code></pre>
+  </div>
+  <p class="art-link">Want to place buttons along a path or around a picture? <a class="snippet" href="../docs/research/layout-lab/index.html">Open Layout Lab ›</a></p>
+</section>
 <section id="patterns">
 <h2 class="pr-heading">The basics</h2>
 <p class="my-2">Copy a component into any Playroom scope. Tailwind utilities can adjust its layout.</p>

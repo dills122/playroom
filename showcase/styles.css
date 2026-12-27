@@ -11,7 +11,7 @@
 #preview {
   margin-block: auto;
 }
-#axes, #recipe {
+#axes {
   font-size: 1rem;
 }
 #axes select {
@@ -282,4 +282,84 @@ section {
   .intro-links { gap: .6rem 1rem; }
   .intro-links .gallery-link { font-size: 1rem; padding-inline: .8em; }
   .workshop-footer strong { width: 100%; }
+}
+
+/* Miniature pages use the library's own wrapping and auto-fit rules. */
+.layout-options, .layout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+  margin-block: 1rem;
+}
+.layout-options svg { width: 1.6em; fill: currentColor; }
+.layout-actions { gap: .75rem 1.25rem; }
+.layout-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+  gap: 1rem;
+  margin-block: .8rem 1.25rem;
+}
+.layout-compare figure {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: center;
+  padding: .65rem 1rem 1.15rem;
+  border-radius: var(--pr-radius);
+  border: 2px solid color-mix(in srgb, var(--pr-blue) 30%, var(--pr-paper));
+  background: radial-gradient(color-mix(in srgb, var(--pr-blue) 15%, transparent) 1px, transparent 1.5px) 0 0 / 13px 13px,
+              color-mix(in srgb, var(--pr-sky) 45%, var(--pr-paper));
+}
+.layout-compare figcaption {
+  margin-bottom: .65rem;
+  font: 600 1.2rem/1.3 var(--pr-display);
+  color: var(--pr-navy);
+}
+#layoutPreview, #phonePreview {
+  width: 100%;
+  --pr-content-min: 10em;
+  --pr-sidebar-width: 8em;
+  --pr-tool-width: 10.5em;
+  --pr-item-min: 7em;
+  --pr-gap: .65em;
+  --pr-pad: .65em;
+  font-size: clamp(.75rem, 3.55vw, 1.125rem);
+  line-height: 1.4;
+}
+#phonePreview { max-width: 13em; font-size: .92rem; }
+.layout-compare :is(.pr-sidebar, .pr-workspace) { align-items: stretch; }
+.layout-compare .pr-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.layout-compare strong { font-size: 1.2em; }
+.layout-compare svg {
+  width: 100%;
+  max-width: 19.45em;
+  align-self: center;
+  margin-block: .3em;
+  border-radius: calc(var(--pr-radius) / 2);
+}
+.layout-compare .pr-collection svg { height: 5em; }
+#phonePreview .pr-collection { --pr-pad: .45em; line-height: 1.2; }
+#phonePreview .pr-collection svg { height: 2.3em; margin-block: 0 .15em; }
+#layoutSource pre { max-height: 22rem; max-width: 100%; }
+@media (max-width: 800px) {
+  .layout-compare { grid-template-columns: minmax(0, 1fr); }
+  .layout-compare figure { padding-inline: .5rem; }
+}
+@media (max-width: 560px) {
+  .layout-options { gap: .3rem; }
+  .layout-options .pr-button {
+    flex: 1;
+    flex-direction: column;
+    font-size: .9rem;
+    gap: .25rem;
+    padding: .55rem .1rem;
+  }
+  .layout-actions { gap: .6rem; }
+  .layout-actions .pr-button, .layout-actions .snippet { font-size: .9rem; }
+  .layout-actions .pr-button { padding-inline: .65rem; }
 }
