@@ -80,6 +80,59 @@ test('catalog combines search, multi-value filters, sorting and favorites withou
   )
   list.destroy()
 })
+test('catalog search folds accents and apostrophes on both sides without stemming words', () => {
+  const games = [{ name: 'Otter’s Café' }, { name: "Fox's Forest" }, { name: 'Otter' }]
+  const list = catalog(games)
+  assert.deepEqual(list.update({ query: " cafe  OTTER'S " }), [games[0]])
+  assert.deepEqual(list.update({ query: 'otters cafe\u0301' }), [games[0]])
+  assert.deepEqual(list.update({ query: 'Fóx’s' }), [games[1]])
+  assert.deepEqual(list.update({ query: 'forests' }), [])
+})
+
+test('checkbox filters use only checked values and preserve the URL and initial state', () => {
+  const games = [{ devices: ['phone', 'desktop'] }, { devices: ['desktop'] }]
+  const params = new URLSearchParams('page=2')
+  const box = Object.assign(new EventTarget(), { type: 'checkbox', value: 'phone', checked: false })
+  const connect = () => catalog(games, { filters: { devices: box }, params })
+  const list = connect()
+  assert.deepEqual(list.update(), games)
+  box.checked = true
+  box.dispatchEvent(new Event('change'))
+  assert.deepEqual(list.visible, [games[0]])
+  assert.equal(params.get('devices'), 'phone')
+  list.destroy()
+  box.checked = false
+  const restored = connect()
+  assert.equal(box.checked, true)
+  assert.deepEqual(restored.update(), [games[0]])
+  assert.deepEqual(restored.reset(), games)
+  assert.equal(box.checked, false)
+  assert.equal(box.value, 'phone')
+  assert.equal(params.toString(), 'page=2')
+  restored.destroy()
+})
+
+test('a checkbox that starts checked can stay unchecked across a reload', () => {
+  const games = [{ phone: 'yes' }, { phone: 'no' }]
+  const params = new URLSearchParams()
+  const box = Object.assign(new EventTarget(), { type: 'checkbox', value: 'yes', checked: true })
+  const connect = () => catalog(games, { filters: { phone: box }, params })
+  const list = connect()
+  box.checked = false
+  box.dispatchEvent(new Event('change'))
+  assert.deepEqual(list.visible, games)
+  assert.equal(params.get('phone'), '')
+  list.destroy()
+  box.checked = true
+  const restored = connect()
+  assert.equal(box.checked, false)
+  assert.deepEqual(restored.update(), games)
+  assert.deepEqual(restored.reset(), [games[0]])
+  assert.equal(box.checked, true)
+  assert.equal(params.has('phone'), false)
+  restored.destroy()
+})
+
 test('collection assets stay optional and below 5 KiB gzipped including the ten bundled finishes', () => {
   const files = ['collection.css', 'collection.js', 'materials.css']
   let total = 0

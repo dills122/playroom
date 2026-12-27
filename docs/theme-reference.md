@@ -187,7 +187,7 @@ All eight components are CSS classes on ordinary elements. Use them inside a sco
 
 | Class | Markup and options | In use |
 | --- | --- | --- |
-| `pr-window` | Pair `pr-window-title` with `pr-window-body` or an unpadded list. Choose `data-variant="classic"` (default), `inset`, `floating` or `frameless`. | [ClickZip!](https://dills122.github.io/playroom/web/) |
+| `pr-window` | Pair `pr-window-title` with `pr-window-body` or an unpadded list. Choose `data-variant="classic"` (default), `inset`, `floating` or `frameless`. Set `--pr-window-edge: 3px solid navy` on a window to change its border independently of its buttons. Frameless windows ignore the override. | [ClickZip!](https://dills122.github.io/playroom/web/) |
 | `pr-section-title` | Use on a heading of the appropriate level. Choose `data-tone="secondary"` (default), `accent` or `primary`. | [Sprout Isles](https://dills122.github.io/playroom/web/isles/) |
 | `pr-nav` | A wrapping row of direct links and buttons. Set `aria-current="page"` on the current link or `aria-pressed` on toggle buttons. The host owns routing. | [Recess Rush](https://dills122.github.io/playroom/web/rush/) |
 | `pr-tile` | An image or SVG followed by content. Use `data-layout="vertical"` (default), `horizontal` or `icon`. Wrap horizontal copy in one child. Choose an anchor, a button or a static container. | [ZapTV](https://dills122.github.io/playroom/web/zap/) |

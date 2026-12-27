@@ -108,6 +108,15 @@
       only = () => false,
     } = {}
   ) {
+    // Curly or straight apostrophes, accents and capitals all match.
+    const plain = (text) =>
+      String(text).normalize('NFD').replace(/[\u0300-\u036f'‘’]/g, '').toLowerCase()
+    const isBox = (field) => field.type === 'checkbox'
+    const read = (field) => (isBox(field) && !field.checked ? '' : field.value)
+    const write = (field, value) => {
+      if (isBox(field)) field.checked = value === field.value
+      else field.value = value
+    }
     const fields = { ...filters }
     if (search) fields.search = search
     if (sort) fields.order = sort
@@ -115,10 +124,13 @@
     const events = []
     let visible = []
     for (const [name, field] of Object.entries(fields)) {
-      defaults.set(field, field.value)
+      defaults.set(field, read(field))
       const initial = params?.get(name)
-      if (initial && (!field.options || [...field.options].some((o) => o.value === initial)))
-        field.value = initial
+      // An explicit empty URL value turns off a checked-by-default filter.
+      if (isBox(field)) {
+        if (initial === '' || initial === field.value) write(field, initial)
+      } else if (initial && (!field.options || [...field.options].some((o) => o.value === initial)))
+        write(field, initial)
       const event = field === search ? 'input' : 'change'
       const apply = () => update()
       field.addEventListener(event, apply)
@@ -130,15 +142,16 @@
       order = sort?.value,
       onlySaved = only(),
     } = {}) {
-      const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
+      const terms = plain(query).trim().split(/\s+/).filter(Boolean)
       const matches = {
-        ...Object.fromEntries(Object.entries(filters).map(([k, f]) => [k, f.value])),
+        ...Object.fromEntries(Object.entries(filters).map(([k, f]) => [k, read(f)])),
         ...where,
       }
       for (const [name, field] of Object.entries(fields)) {
         if (params) {
-          if (field.value === defaults.get(field)) params.delete(name)
-          else params.set(name, field.value)
+          const value = read(field)
+          if (value === defaults.get(field)) params.delete(name)
+          else params.set(name, value)
         }
       }
       visible = items.filter((item) => {
@@ -147,7 +160,7 @@
           if (value !== '' && value != null && ![item[key]].flat().includes(value)) return false
         }
         if (!terms.length) return true
-        const text = Object.values(item).flat().join(' ').toLowerCase()
+        const text = plain(Object.values(item).flat().join(' '))
         return terms.every((t) => text.includes(t))
       })
       if (order && order !== 'featured') {
@@ -177,7 +190,7 @@
       return visible
     }
     function reset() {
-      for (const [field, value] of defaults) field.value = value
+      for (const [field, value] of defaults) write(field, value)
       return update()
     }
     return {

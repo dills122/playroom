@@ -127,7 +127,22 @@ await (async function run() {
     await p.fill('#markup', '<a class="pr-tile pr-ribbon pr-missing pr-spotlight-title">')
     assert.equal(await p.innerText('#foundCSS'), '@import "playroom-theme";\n@import "playroom-theme/collection.css";\n@import "playroom-theme/scene.css";')
     assert.match(await p.innerText('#found'), /pr-missing/)
+    assert.match(
+      await p.innerText('#found'),
+      /Matched pr-tile, pr-ribbon \(collection\.css\), pr-spotlight-title \(scene\.css\)\./
+    )
     await p.click('#finder summary')
+    for (const [query, title] of [
+      ['Heading', 'Card and heading'],
+      ['button', 'Button'],
+      ['pr-window', 'Window'],
+    ]) {
+      await p.fill('#find', query)
+      assert.equal(await p.locator('#catalog a').first().innerText(), title)
+      await p.press('#find', 'Enter')
+      await p.waitForFunction((name) => document.querySelector('#title').textContent === name, title)
+      assert.equal(await p.locator('#catalog a').count(), count)
+    }
     for(const [q,id] of [['game card','tile'],['metadata','tile'],['game portal','spotlight'],['pr-spotlight-title','spotlight']]){
       await p.fill('#find',q)
       assert.ok(await p.locator('#catalog a[href^="#'+id+'"]').count(),q)

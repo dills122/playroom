@@ -27,6 +27,7 @@ test('class suggestions, theme variables and real subpaths stay synchronized', (
   }
   assert.ok(catalog.tokens.includes('--pr-primary'))
   assert.ok(catalog.overrides['--pr-nav-active'].includes('playroom.css'))
+  assert.ok(catalog.overrides['--pr-window-edge']?.includes('playroom.css'))
   assert.equal(catalog.classes['pr-badge'].style, 'collection.css')
   assert.equal(catalog.classes['pr-spotlight-title'].guide, 'spotlight')
   assert.equal(catalog.classes['pr-hit'], undefined)

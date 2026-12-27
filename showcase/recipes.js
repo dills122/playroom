@@ -306,11 +306,12 @@ const workshopRecipes = (() => {
       files: ['collection.js'],
       title: 'Catalog',
       module: 'collection',
-      tip: 'Type a name or filter by habitat. Try a search with no matches. Load collection.js and call update once after mounting.',
+      tip: 'Choose Lake, then check Mammals to find the otter. A checked filter matches its value. Uncheck it to see all animals in that habitat.',
       render: () => `<div class="pr-stack">
   <div class="pr-filter-bar">
     <label>Search<input type="search" class="pr-input" id="findCritter"></label>
     <label>Habitat<select class="pr-input" id="habitat"><option value="">All</option><option>Lake</option><option>Woods</option></select></label>
+    <label class="pr-choice"><input type="checkbox" id="mammals" value="mammal">Mammals</label>
   </div>
   <template id="critter"><li class="pr-list-item"><b data-field="name"></b> <small data-field="home"></small></li></template>
   <ul class="pr-catalog" id="critters"></ul>
@@ -321,13 +322,13 @@ const workshopRecipes = (() => {
         const get = (id) => document.getElementById(id)
         Playroom.catalog(
           [
-            { name: 'Otter', home: 'Lake' },
-            { name: 'Fox', home: 'Woods' },
-            { name: 'Frog', home: 'Lake' },
+            { name: 'Otter', home: 'Lake', kind: 'mammal' },
+            { name: 'Fox', home: 'Woods', kind: 'mammal' },
+            { name: 'Frog', home: 'Lake', kind: 'amphibian' },
           ],
           {
             search: get('findCritter'),
-            filters: { home: get('habitat') },
+            filters: { home: get('habitat'), kind: get('mammals') },
             template: get('critter'),
             list: get('critters'),
             total: get('found'),
@@ -557,7 +558,7 @@ const workshopRecipes = (() => {
     window: {
       title: 'Window',
       variants: ['classic', 'inset', 'floating', 'frameless'],
-      tip: 'Put tools or a count in the title bar. Omit the padded body when a list should run to the edge.',
+      tip: 'Set --pr-window-edge to a full border such as 3px solid navy. The buttons inside keep their own borders. Frameless windows stay borderless.',
       render: (type) => `<section class="pr-window" data-variant="${type}">
   <h4 class="pr-window-title">Camp mailbox <span class="pr-chip">2 new</span></h4>
   <div class="pr-window-body">

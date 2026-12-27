@@ -158,9 +158,9 @@ const library = (() => {
     [
       collections,
       'catalog',
-      'search filter collection',
+      'search filter collection checkbox',
       'Offer search and filtering when the whole set is too large to scan.',
-      'Combine a search with a habitat filter. Clear both and confirm the whole set returns.',
+      'Choose Lake and check Mammals. You should see only Otter. Uncheck Mammals to bring back Frog.',
     ],
     [
       collections,
@@ -242,7 +242,7 @@ const library = (() => {
     [
       pages,
       'window',
-      'panel desktop chrome',
+      'panel desktop chrome --pr-window-edge',
       'Group a short task in a framed window. Use Dialog if the task should take over focus.',
       'Compare frameless and inset treatments. Verify the heading still identifies the content.',
     ],
