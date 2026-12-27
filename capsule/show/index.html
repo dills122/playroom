@@ -25,9 +25,6 @@
         max-width: 55rem;
       }
       h1 {
-        font-family: Georgia, serif !important;
-        font-weight: bold;
-        font-size: clamp(1.95rem, 5vw, 4rem) !important;
         --pr-marquee-bg: #6a0f16;
         --pr-marquee-edge: #ecad44;
         rotate: -1deg;
@@ -48,15 +45,17 @@
         color: #fff6be;
         background: #4c1224;
       }
-      #board:not([data-arranged]) {
-        border-radius: 0;
-      }
     </style>
   </head>
   <body data-playroom="arcade">
-    <main class="pr-adaptive" style="--pr-side-rows: 3; --pr-stage-share: 78%">
-      <h1 class="pr-marquee-light">Pocket Picture Palace</h1>
-      <section id="board" class="pr-composition" aria-label="Pocket Picture Palace">
+    <main class="pr-adaptive" style="--pr-side-rows: 3; --pr-stage-share: 67%">
+      <h1 class="pr-marquee-light letterpress">Pocket Picture Palace</h1>
+      <section
+        id="board"
+        data-layout="arc"
+        class="pr-composition"
+        aria-label="Pocket Picture Palace"
+      >
         <div class="pr-center">
           <figure id="screen" class="pr-picture-card">
             <img src="../../examples/art/popcorn.webp" alt="A happy popcorn box" id="still" />
@@ -88,22 +87,23 @@
     <script>
       const $ = (id) => document.getElementById(id)
       Playroom.direction($('board'), {
+        fit: { minTarget: 32 },
         partial: true,
+        threshold: 540,
         budget: 22,
         wide: {
-          kind: 'arc',
+          spacing: 'labels',
           start: 180,
           span: 180,
-          cx: 50,
           cy: 66,
           rx: 39,
           ry: 53,
           ratio: 174,
-          artSize: 52,
-          ay: 64,
+          artSize: 48,
+          ay: 62,
         },
         phone: {
-          kind: 'arc',
+          spacing: 'labels',
           start: 180,
           span: 180,
           rx: 36,
@@ -113,6 +113,14 @@
           ay: 71,
           ratio: 73,
         },
+        variants: [
+          {
+            name: 'Matinee',
+            maxHeight: 512,
+            minWidth: 640,
+            layout: { artSize: 45, ratio: 149, ay: 63, rx: 38, ry: 50, cy: 66 },
+          },
+        ],
       })
       const lines = [
         'The phone rang twice.',
@@ -130,7 +138,6 @@
         reset: $('clear'),
         message: $('msg'),
       })
-      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

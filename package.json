@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -74,7 +74,15 @@
     "./world.js": "./dist/world.js",
     "./world.css": "./dist/world.css",
     "./motion.css": "./dist/motion.css",
-    "./viewer.js": "./dist/viewer.js"
+    "./viewer.js": "./dist/viewer.js",
+    "./art": "./src/showtime/art.mjs",
+    "./art.css": "./dist/art.css",
+    "./art.js": "./dist/art.js",
+    "./studio": "./src/showtime/studio.mjs",
+    "./studio.css": "./dist/studio.css",
+    "./studio.js": "./dist/studio.js",
+    "./scene.schema.json": "./src/scene.schema.json",
+    "./theme.schema.json": "./src/theme.schema.json"
   },
   "files": [
     "src",
@@ -84,30 +92,36 @@
     "theme.js",
     "LICENSE",
     "ASSETS.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "theme.d.ts"
   ],
   "scripts": {
     "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs && node scripts/build-docs.cjs && node scripts/build-home.cjs",
     "test": "node --test test/*.test.cjs",
     "test:package": "node test/package.mjs",
-    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference",
+    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference && node test/spatial.mjs && node test/lab4.cjs && node test/smart-fit.mjs && node test/art.mjs && node test/studio.mjs && node test/visual.mjs && node test/tour.mjs",
     "test:reference": "node test/reference.mjs",
     "test:pages": "node test/pages.mjs",
     "measure:css": "node scripts/measure-css.cjs",
     "measure": "node scripts/measure-css.cjs",
+    "compare": "node scripts/compare-layouts.cjs",
     "gallery:previews": "node scripts/gallery-previews.cjs",
-    "test:lab": "node test/layout-lab.cjs"
+    "test:lab": "node test/layout-lab.cjs",
+    "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
+    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {
     "@tailwindcss/cli": "4.3.3",
+    "ajv": "8.18.0",
     "axe-core": "4.14.0",
     "esbuild": "0.27.7",
     "lightningcss": "1.32.0",
     "playwright": "1.65.2",
-    "tailwindcss": "4.3.3"
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3"
   },
   "publishConfig": {
     "access": "public",

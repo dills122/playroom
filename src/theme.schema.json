@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Playroom Theme Studio · revision 1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "playroom.theme"
+    },
+    "revision": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "preset": {
+      "enum": [
+        "shelf",
+        "arcade",
+        "garden",
+        "bubblegum",
+        "electric",
+        "cosmic"
+      ]
+    },
+    "axes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "density": {
+          "enum": [
+            "comfortable",
+            "compact",
+            "spacious"
+          ]
+        },
+        "shape": {
+          "enum": [
+            "pill",
+            "square",
+            "soft",
+            "rounded"
+          ]
+        },
+        "surface": {
+          "enum": [
+            "plastic",
+            "paper",
+            "glossy",
+            "beveled",
+            "metallic"
+          ]
+        },
+        "typography": {
+          "enum": [
+            "playful",
+            "classic-web",
+            "pixel"
+          ]
+        },
+        "depth": {
+          "enum": [
+            "raised",
+            "flat",
+            "chunky"
+          ]
+        }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "navy": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "blue": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "gold": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "brown": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "cream": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "canvas": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "paper": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "ink": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "edge": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "mint": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "rose": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "sky": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "focus": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "on-primary": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "secondary": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "on-secondary": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "surface-raised": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "surface-inset": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "text-muted": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "radius": {
+          "type": "string",
+          "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem)$"
+        },
+        "depth": {
+          "type": "string",
+          "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem)$"
+        },
+        "stroke": {
+          "type": "string",
+          "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem)$"
+        },
+        "button-radius": {
+          "type": "string",
+          "pattern": "^[0-9]+([.][0-9]+)?(px|em|rem)$"
+        }
+      },
+      "required": [
+        "navy",
+        "blue",
+        "gold",
+        "brown",
+        "cream",
+        "canvas",
+        "paper",
+        "ink",
+        "muted",
+        "edge",
+        "mint",
+        "rose",
+        "sky",
+        "focus",
+        "primary",
+        "on-primary",
+        "secondary",
+        "on-secondary",
+        "accent",
+        "surface",
+        "surface-raised",
+        "surface-inset",
+        "border",
+        "text",
+        "text-muted",
+        "success",
+        "warning",
+        "danger",
+        "radius",
+        "depth",
+        "stroke",
+        "button-radius"
+      ]
+    },
+    "edited": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "navy",
+          "blue",
+          "gold",
+          "brown",
+          "cream",
+          "canvas",
+          "paper",
+          "ink",
+          "muted",
+          "edge",
+          "mint",
+          "rose",
+          "sky",
+          "focus",
+          "primary",
+          "on-primary",
+          "secondary",
+          "on-secondary",
+          "accent",
+          "surface",
+          "surface-raised",
+          "surface-inset",
+          "border",
+          "text",
+          "text-muted",
+          "success",
+          "warning",
+          "danger",
+          "radius",
+          "depth",
+          "stroke",
+          "button-radius"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "options": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "type": "string",
+          "pattern": "^[0-9]+%$"
+        },
+        "shade": {
+          "type": "string",
+          "pattern": "^[0-9]+%$"
+        },
+        "highlight": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "shadow": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "type-size": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "button-size": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "heading-size": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "gap": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "pad": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "control-size": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        },
+        "cluster-gap": {
+          "type": "string",
+          "pattern": "^[0-9]+px$"
+        }
+      }
+    },
+    "font": {
+      "type": "string",
+      "maxLength": 2800000,
+      "pattern": "^(data:font/woff2;base64,[A-Za-z0-9+/]+=*)?$"
+    }
+  },
+  "required": [
+    "format",
+    "revision",
+    "name",
+    "preset",
+    "axes",
+    "tokens",
+    "options",
+    "font"
+  ]
+}

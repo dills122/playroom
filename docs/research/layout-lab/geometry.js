@@ -22,6 +22,7 @@ var api = (() => {
   // src/showtime/geometry.mjs
   var geometry_exports = {};
   __export(geometry_exports, {
+    attach: () => attach,
     box: () => box,
     clamp: () => clamp,
     fitMode: () => fitMode,
@@ -36,7 +37,21 @@ var api = (() => {
     const a = angle * Math.PI / 180, c = Math.abs(Math.cos(a)), s = Math.abs(Math.sin(a));
     return { id, x, y, w: (w * c + h * s) / 2, h: (w * s + h * c) / 2, locked };
   }
+  function polygonHit(zone, b, gap) {
+    const w = b.w + gap, h = b.h + gap;
+    if (Math.abs(zone.x - b.x) >= zone.w + w || Math.abs(zone.y - b.y) >= zone.h + h) return false;
+    let inside = false, a = zone.points[zone.points.length - 1];
+    for (const p of zone.points) {
+      const dx = p.x - a.x, dy = p.y - a.y;
+      if (a.y > b.y !== p.y > b.y && b.x < a.x + (b.y - a.y) * dx / dy) inside = !inside;
+      if (Math.max(a.x, p.x) > b.x - w && Math.min(a.x, p.x) < b.x + w && Math.max(a.y, p.y) > b.y - h && Math.min(a.y, p.y) < b.y + h && Math.abs((b.x - a.x) * dy - (b.y - a.y) * dx) < w * Math.abs(dy) + h * Math.abs(dx))
+        return true;
+      a = p;
+    }
+    return inside;
+  }
   function hit(a, b, gap) {
+    if (a.points || b.points) return a.points ? polygonHit(a, b, gap) : polygonHit(b, a, gap);
     if (a.oval || b.oval) {
       const [o, r] = a.oval ? [a, b] : [b, a];
       const dx = Math.max(0, Math.abs(r.x - o.x) - r.w - gap) / o.w;
@@ -51,7 +66,7 @@ var api = (() => {
   function inspect(boxes, w, h, gap = 8) {
     const conflicts = [];
     boxes.forEach((a, i) => {
-      if (outside(a, w, h, gap)) conflicts.push([a.id, "edge"]);
+      if (!a.points && outside(a, w, h, gap)) conflicts.push([a.id, "edge"]);
       for (const b of boxes.slice(0, i))
         if (!(a.zone && b.zone) && hit(a, b, gap)) conflicts.push([a.id, b.id]);
     });
@@ -63,17 +78,40 @@ var api = (() => {
     for (const b of boxes) if (!b.locked && !invalid.has(b.id)) fixed.push(b);
     const pending = boxes.filter((b) => !b.locked && invalid.has(b.id));
     for (const b of pending) {
+      let consider = function(x, y) {
+        const candidate = { ...b, x, y };
+        const d = distance(candidate, b);
+        if (d > budget || d >= cost || outside(candidate, w, h, gap)) return;
+        if (fixed.some((o) => hit(candidate, o, gap))) return;
+        best = candidate;
+        cost = d;
+      };
       const left = b.w + gap + 0.25, right = w - left, top = b.h + gap + 0.25, bottom = h - top;
       if (left > right || top > bottom) {
         fixed.push(b);
         continue;
       }
-      const xs = [clamp(b.x, left, right)], ys = [clamp(b.y, top, bottom)];
+      const xs = [clamp(b.x, left, right)], ys = [clamp(b.y, top, bottom)], candidates = [];
       for (const other of fixed) {
         const dx = b.w + other.w + gap + 0.25, dy = b.h + other.h + gap + 0.25;
         if (Math.abs(b.x - other.x) > dx + budget || Math.abs(b.y - other.y) > dy + budget) continue;
         xs.push(other.x - dx, other.x + dx);
         ys.push(other.y - dy, other.y + dy);
+        if (other.points && polygonHit(other, b, gap)) {
+          let a = other.points[other.points.length - 1];
+          for (const p of other.points) {
+            const nx = a.y - p.y, ny = p.x - a.x, norm = nx * nx + ny * ny;
+            if (norm) {
+              const projection = (b.x - a.x) * nx + (b.y - a.y) * ny;
+              const radius = (b.w + gap + 0.25) * Math.abs(nx) + (b.h + gap + 0.25) * Math.abs(ny);
+              for (const sign of [-1, 1]) {
+                const t = (sign * radius - projection) / norm;
+                candidates.push([b.x + t * nx, b.y + t * ny]);
+              }
+            }
+            a = p;
+          }
+        }
         if (other.oval) {
           const vx = b.x - other.x, vy = b.y - other.y;
           const hx = b.w + gap + 0.25, hy = b.h + gap + 0.25;
@@ -89,15 +127,8 @@ var api = (() => {
         }
       }
       let best = b, cost = Infinity;
-      for (const x of xs)
-        for (const y of ys) {
-          const candidate = { ...b, x, y };
-          const d = distance(candidate, b);
-          if (d > budget || d >= cost || outside(candidate, w, h, gap)) continue;
-          if (fixed.some((o) => hit(candidate, o, gap))) continue;
-          best = candidate;
-          cost = d;
-        }
+      for (const x of xs) for (const y of ys) consider(x, y);
+      for (const [x, y] of candidates) consider(x, y);
       result[boxes.indexOf(b)] = best;
       fixed.push(best);
     }
@@ -111,7 +142,35 @@ var api = (() => {
       return { x: p.x, y: p.y };
     });
   }
-  function trace(s, w, h, path) {
+  function spaceLabels(path, sizes, closed, reverse, offset) {
+    const length = path.getTotalLength();
+    if (!length || sizes.length < 2) return;
+    const gaps = closed ? sizes.length : sizes.length - 1;
+    const direction = reverse ? -1 : 1;
+    const at = (s) => {
+      const t = (reverse ? length : 0) + direction * s + length * offset / 100;
+      return path.getPointAtLength(closed ? (t % length + length) % length : clamp(t, 0, length));
+    };
+    let centers = sizes.map((_, i) => i * length / gaps);
+    const tangent = (s) => {
+      const a = at(s - 1), b = at(s + 1);
+      return Math.atan2(b.y - a.y, b.x - a.x);
+    };
+    for (let pass = 0; pass < 3; pass++) {
+      const radii = centers.map((c, i) => {
+        const a = tangent(c);
+        return (Math.abs(Math.cos(a)) * sizes[i].width + Math.abs(Math.sin(a)) * sizes[i].height) / 2;
+      });
+      const widths = radii.slice(0, gaps).map((r, i) => r + radii[(i + 1) % sizes.length]);
+      const total = widths.reduce((a, b) => a + b, 0);
+      const extra = Math.max(0, length - total) / gaps;
+      const scale = total > length ? length / total : 1;
+      for (let i = 1; i < centers.length; i++)
+        centers[i] = centers[i - 1] + widths[i - 1] * scale + extra;
+    }
+    return { points: centers.map(at), angles: centers.map((c) => tangent(c) * 180 / Math.PI) };
+  }
+  function trace(s, w, h, path, sizes) {
     const pt = ([x, y]) => ({ x: x * w / 100, y: y * h / 100 });
     const xy = (p) => p.x + " " + p.y;
     const n = s.links.length;
@@ -186,7 +245,7 @@ var api = (() => {
         for (let i = 0; i < size; i++) points.push(wing(size === 1 ? 0.5 : i / (size - 1)));
       }
     } else if (s.kind === "free") {
-      points.push(...s.links.map((b) => pt(b.free)));
+      points.push(...s.links.map((b) => pt(b.free || [50, 50])));
     } else {
       const span = s.span * Math.PI / 180;
       const orbit = (t) => skew(rx * Math.cos(start + t * span), ry * Math.sin(start + t * span));
@@ -197,20 +256,66 @@ var api = (() => {
       else for (let i = 0; i < n; i++) points.push(orbit(n === 1 ? 0 : i / (loop ? n : n - 1)));
     }
     path.setAttribute("d", d);
+    if (sizes && s.spacing === "labels" && ["drawn", "trail", "contour", "arc", "orbit", "spiral", "ribbon", "fan"].includes(s.kind)) {
+      const drawn = s.kind === "drawn";
+      const spaced = spaceLabels(
+        path,
+        sizes,
+        s.kind === "orbit" || s.kind === "contour" || drawn && s.closed,
+        drawn && s.reverse,
+        drawn ? s.offset || 0 : 0
+      );
+      if (spaced) {
+        points.splice(0, points.length, ...spaced.points);
+        if (drawn && s.tangent) angles.splice(0, angles.length, ...spaced.angles);
+      }
+    }
     return {
       points,
       angles,
       handles,
       positions: points.map((p, i) => {
         const link = s.links[i];
-        return link.pin ? pt(link.pin) : { x: p.x + link.dx * w / 100, y: p.y + link.dy * h / 100 };
+        return link.pin ? pt(link.pin) : { x: p.x + (link.dx || 0) * w / 100, y: p.y + (link.dy || 0) * h / 100 };
       })
     };
   }
   function fitMode(width, threshold, wasSmall) {
     return width < threshold + (wasSmall ? 24 : 0);
   }
-  function plot(s, w, h, path) {
+  function attach(positions, links, sizes, gap = 8, keys = links.map((_, i) => String(i))) {
+    const diagnostics = [], attached = /* @__PURE__ */ new Set(), visiting = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set(), ids = new Map(keys.map((key, i) => [key, i]));
+    const visit = (i) => {
+      const { pin, relative } = links[i];
+      if (pin || !relative || seen.has(i)) return true;
+      const { to, side, gap: space = gap } = relative;
+      const fail = (code) => {
+        diagnostics.push({ code, key: keys[i], to: String(to) });
+        return false;
+      };
+      if (visiting.has(i)) return fail("cycle");
+      const j = Number.isInteger(to) ? to : ids.get(to);
+      if (j == null || j < 0 || j >= links.length) return fail("missing-target");
+      if (!["left", "right", "above", "below"].includes(side) || !Number.isFinite(space) || space < 0)
+        return fail("invalid-relative");
+      visiting.add(i);
+      if (!visit(j)) return false;
+      visiting.delete(i);
+      seen.add(i);
+      const horizontal = side === "left" || side === "right";
+      const dimension = horizontal ? "width" : "height";
+      const dir = side === "left" || side === "above" ? -1 : 1;
+      const extent = (sizes[i][dimension] + sizes[j][dimension]) / 2;
+      positions[i] = { x: positions[j].x, y: positions[j].y };
+      positions[i][horizontal ? "x" : "y"] += dir * (extent + Math.max(gap, space));
+      attached.add(j);
+      attached.add(i);
+      return true;
+    };
+    for (let i = 0; i < links.length; i++) if (!visit(i)) break;
+    return { attached, diagnostics };
+  }
+  function plot(s, w, h, path, sizes, gap, keys) {
     const points = [], positions = [], angles = [], lines = [];
     let handles = [];
     const groups = s.groups || [];
@@ -220,7 +325,8 @@ var api = (() => {
         { ...s, ...id ? groups[id - 1] : {}, links: ix.map((i) => s.links[i]) },
         w,
         h,
-        path
+        path,
+        sizes && ix.map((i) => sizes[i])
       );
       if (!id) handles = piece.handles;
       if (ix.length) lines.push(path.getAttribute("d"));
@@ -231,14 +337,32 @@ var api = (() => {
       });
     }
     path.setAttribute("d", lines.join(" "));
-    return { points, positions, handles, angles };
+    const relations = sizes ? attach(positions, s.links, sizes, gap, keys) : { attached: /* @__PURE__ */ new Set(), diagnostics: [] };
+    return { points, positions, handles, angles, ...relations };
   }
   function obstacles(zones = [], w, h) {
-    return zones.map(({ x, y, width, height, oval }, i) => ({
-      ...box("zone" + i, w * x / 100, h * y / 100, w * width / 100, h * height / 100, 0, true),
-      oval,
-      zone: true
-    }));
+    return zones.map(({ x, y, width, height, oval, points }, i) => {
+      const id = "zone" + i;
+      if (points != null) {
+        if (!Array.isArray(points) || points.length < 3 || points.length > 256 || !points.every(
+          (p) => Array.isArray(p) && p.length === 2 && p.every((n) => Number.isFinite(n) && n >= 0 && n <= 100)
+        ))
+          return { ...box(id, w / 2, h / 2, w, h, 0, true), zone: true, invalid: true };
+        const corners = points.map(([u, v]) => ({ x: u * w / 100, y: v * h / 100 }));
+        const xs = corners.map((p) => p.x), ys = corners.map((p) => p.y);
+        const l = Math.min(...xs), r = Math.max(...xs), t = Math.min(...ys), b = Math.max(...ys);
+        return {
+          ...box(id, (l + r) / 2, (t + b) / 2, r - l, b - t, 0, true),
+          zone: true,
+          points: corners
+        };
+      }
+      return {
+        ...box(id, w * x / 100, h * y / 100, w * width / 100, h * height / 100, 0, true),
+        oval,
+        zone: true
+      };
+    });
   }
   return __toCommonJS(geometry_exports);
 })();

@@ -1,9 +1,12 @@
-# Twelve Playroom adventures
+# Fifteen Playroom adventures
 
-Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Planet also needs `web/shared.js` and `web/web.js`. Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all nine. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
+Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Planet also needs `web/shared.js` and `web/web.js`. Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all fifteen. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
 
 | Site | What to try | What stays in the example |
 | --- | --- | --- |
+| [Canopy Courier](canopy/index.html) | Read a clue and deliver each of three letters to its owner. | Tree houses, stamped mail, polygon around the owl, rope between signs |
+| [Sonar Station 99](sonar/index.html) | Turn the dial and identify three ocean animals. | Layered reef, station meter, nested answer buttons and field log |
+| [Paper Moon Theater](papermoon/index.html) | Cast the hero and set the scene for a two-act puppet show. | Paper puppets, scalloped curtains, nine-slice footlights and four story branches |
 | [The Wacky Switchboard](switchboard/index.html) | Connect eight callers to the right shops. | Rotary telephone with a wire drawn through the selected numbers |
 | [Deep Sea Explorer](deepsea/index.html) | Dive to three depths and record a creature at each stop. | Cockpit regions, drawn path and moving sea life |
 | [The Clockwork Curiosity Museum](clockwork/index.html) | Answer four exhibit questions to fill your passport. | Painted clock tower, connected exhibits and a saved passport |
@@ -21,4 +24,6 @@ The two maps preserve the same controls when their images fail or there is too l
 
 The [adventure checks](../test/adventures.mjs) cover the two maps and the laboratory. [Showtime checks](../test/showtime.mjs) cover Saturday, Wonder Workshop, Moonbeam and the [layout studio](../designer/index.html). The [v0.5 comparison](../docs/v0.5/index.html) includes both the lab and the school.
 
-[Art direction checks](../test/direction.mjs) exercise the station, clubhouse and desktop, including export, narrow widths and keyboard access. Explore [Layout Lab 3.0](../docs/research/layout-lab/index.html) to adapt these techniques to your own art or try [12 more layouts](../capsule/README.md).
+[Art direction checks](../test/direction.mjs) exercise the station, clubhouse and desktop, including export, narrow widths and keyboard access. Explore [Layout Lab 4.0](../docs/research/layout-lab/index.html) to adapt these techniques to your own art or try [12 more layouts](../capsule/README.md).
+
+The [art toolkit](../docs/art.md) explains the title, dial, scene layers, frames and navigation in the three newest adventures. Run `node test/art.mjs` from the repository root to test them at twelve sizes, exercise the keyboard controls and play every story branch. Add `--webkit` or `--firefox` to try the same checks in those browsers. Their illustrations are original, local SVGs. The npm package contains the helpers only.

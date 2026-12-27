@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Paper Moon Theater · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-playroom="arcade">
+    <main class="pr-pages">
+      <h1 class="pr-arch">Paper Moon Theater</h1>
+      <div class="pr-slice">
+        <div
+          class="pr-composition pr-depth-scene"
+          id="stage"
+          role="group"
+          aria-label="Make a puppet show"
+        >
+          <svg
+            class="pr-plane"
+            aria-hidden="true"
+            viewBox="0 0 1000 500"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <path
+                id="star"
+                d="M0-33 9-9 35-9 16 8 24 33 0 18-22 31-15 7-35-9-9-10Z"
+                fill="#ffe362"
+                stroke="#fffaad"
+                stroke-width="4"
+              />
+              <g id="spruce" stroke-width="4">
+                <path d="M-10-18V18H9V-21" stroke="#412948" fill="#633c48" />
+                <path
+                  d="M0-132-36-78H-21L-50-46H-32L-60-12H60L32-46H50L21-78H36Z"
+                  fill="#247c88"
+                  stroke="#95cdea"
+                />
+                <path d="M0-132-36-78-6-88 7-80 15-91 36-78Z" fill="#fff6df" />
+              </g>
+              <g id="snow">
+                <path
+                  d="M0 412 281 189 469 359 687 122 997 394V500H0Z"
+                  fill="#6aa8cf"
+                  stroke="#d1fff4"
+                  stroke-width="5"
+                />
+                <path
+                  d="M180 270 281 189 370 270 280 230ZM544 281 687 122 815 235 730 202 719 221 674 204Z"
+                  fill="#e2fff8"
+                />
+                <path d="M0 466Q235 282 499 406T1005 405V500H0Z" fill="#aeedff" />
+                <use href="#spruce" x="188" y="392" />
+                <use href="#spruce" x="385" y="404" />
+                <use href="#spruce" x="709" y="423" />
+                <use href="#spruce" x="812" y="396" />
+              </g>
+              <g id="sea">
+                <path
+                  d="M0 345Q135 251 254 331T500 342T713 321T980 320V500H0Z"
+                  fill="#13689b"
+                  stroke="#b0effe"
+                  stroke-width="6"
+                />
+                <path
+                  d="M0 379Q140 456 234 363T488 364T738 355T1000 365V500H0Z"
+                  fill="#3eb5c8"
+                  stroke="#b5fff6"
+                  stroke-width="6"
+                />
+                <path
+                  d="M0 445Q115 390 220 427T500 415T746 418T1000 401V500H0Z"
+                  fill="#347baa"
+                  stroke="#8de1e8"
+                  stroke-width="6"
+                />
+              </g>
+              <g id="moon">
+                <path d="M0-180V-77" fill="none" stroke="#fbdcbd" stroke-width="3" />
+                <path
+                  d="M23-77C-77-109-133 14-50 72Q13 112 79 35C-9 74-62-20 23-77Z"
+                  stroke="#fffac3"
+                  fill="#ffe05a"
+                  stroke-width="6"
+                />
+                <path
+                  d="M-69-16Q-53 5-40-15M-52 25Q-52 43-26 37"
+                  fill="none"
+                  stroke="#552640"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <ellipse cx="-69" cy="14" rx="12" ry="7" fill="#fa9461" />
+              </g>
+              <g id="face">
+                <g fill="#372134">
+                  <circle cx="-28" cy="1" r="6" />
+                  <circle cx="28" cy="1" r="6" />
+                  <path d="M-11 5Q0 0 11 5L0 15Z" />
+                </g>
+                <path
+                  d="M-12 17Q-5 25 0 13Q5 25 12 17"
+                  fill="none"
+                  stroke="#372134"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                />
+                <g fill="#ff9090">
+                  <ellipse cx="-39" cy="14" rx="10" ry="6" />
+                  <ellipse cx="39" cy="14" rx="10" ry="6" />
+                </g>
+              </g>
+              <g id="pip" stroke-linejoin="round">
+                <g fill="#c7c0ef" stroke="#fff5df" stroke-width="5">
+                  <path d="M-18 105Q-104 147-88 89" fill="none" stroke="#eea0ba" stroke-width="9" />
+                  <circle cx="-57" cy="-39" r="39" />
+                  <circle cx="57" cy="-39" r="39" />
+                  <path
+                    d="M-51 31Q-110 66-82 77L-37 63-48 101-12 110 1 78 13 109 44 99 34 63Q99 69 107 23Q94 1 53 31Z"
+                  />
+                </g>
+                <g fill="#ff9896">
+                  <circle cx="-57" cy="-39" r="25" />
+                  <circle cx="57" cy="-39" r="25" />
+                </g>
+                <path
+                  d="M-40 20-70 89 0 71 63 91 35 22Z"
+                  fill="#ca456c"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <path
+                  d="M-66 3Q-58-55 0-53Q60-50 66 3Q49 49 0 40Q-45 47-66 3Z"
+                  fill="#dad2ff"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <use href="#face" />
+                <path d="M-38-43 3-120 38-40Z" fill="#e35778" stroke="#fff5df" stroke-width="5" />
+                <use href="#star" transform="translate(4 -112)scale(.5)" />
+                <path d="M88 50 119-28" stroke="#ffdf61" stroke-width="8" />
+                <use href="#star" transform="translate(120 -28)scale(.64)" />
+              </g>
+              <g id="fern" stroke-linejoin="round">
+                <path
+                  d="M38 97Q164 93 121-45Q111 28 18 43Z"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                  fill="#e56c31"
+                />
+                <path d="M121-45Q109 3 91 7L114 31 117 20 128 31Z" fill="#fff5df" />
+                <path
+                  d="M-16 21-75 36Q-101 55-69 64L-39 55-56 99-19 101-1 68 17 103 49 91 33 51Q95 50 72 23Z"
+                  fill="#da5a2e"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <path
+                  d="M-34 24-44 78 42 76 33 24Z"
+                  fill="#218880"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <path
+                  d="M-87-86-29-56Q0-67 29-56L87-86 74 12Q43 46 0 46Q-50 46-74 12Z"
+                  fill="#ff8b33"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <path d="M-76-68-42-49-65-28ZM76-68 42-49 65-28Z" fill="#a33f3b" />
+                <path d="M-75 8Q-31-5 0 18Q34-7 74 12Q44 47 0 46Q-47 46-75 8Z" fill="#fff9cf" />
+                <use href="#face" />
+                <path
+                  d="M-40-50-33-100-16-87 0-119 17-87 38-101 35-49Z"
+                  fill="#ffce41"
+                  stroke="#fff5df"
+                  stroke-width="5"
+                />
+                <circle r="9" cy="-70" fill="#b2394a" />
+              </g>
+            </defs>
+            <g class="decor">
+              <path
+                d="M322 0V148M687 0V149M429 0V117M587 0V119"
+                stroke="#ffd477"
+                stroke-width="2"
+              />
+              <use href="#star" x="322" y="148" />
+              <use href="#star" x="687" y="149" />
+              <use href="#star" transform="translate(429 117)scale(.5)" />
+              <use href="#star" transform="translate(587 119)scale(.5)" />
+              <use href="#moon" x="510" y="170" />
+            </g>
+            <g class="decor" id="scenery">
+              <use href="#snow" id="alpine" />
+              <use href="#sea" id="coast" />
+              <use href="#pip" id="mouse" x="280" y="276" />
+              <use href="#fern" id="fox" x="720" y="276" />
+              <use href="#star" id="prize" x="614" y="213" />
+            </g>
+          </svg>
+          <img class="pr-plane" src="stage.svg" alt="" />
+          <button class="pr-button pr-sign pr-anchor" data-key="left" type="button">Pip</button>
+          <button class="pr-button pr-sign pr-anchor" data-key="right" type="button">Fern</button>
+        </div>
+      </div>
+      <section class="script pr-cutout" aria-label="Storybook" role="status" aria-atomic="true">
+        <div data-page>
+          <h2>The Moon’s Lost Star</h2>
+          <p>Who will star in tonight’s show? Pick a puppet.</p>
+        </div>
+        <div data-page hidden>
+          <h2>Set the scene</h2>
+          <p>Where should the search begin?</p>
+        </div>
+        <div data-page hidden>
+          <h2>Act I · A little light</h2>
+          <p id="first"></p>
+        </div>
+        <div data-page hidden>
+          <h2>Act II · A wish</h2>
+          <p id="last"></p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="../../gallery/index.html">All adventures</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+      <a href="../canopy/index.html">Canopy Courier ›</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/art.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      Playroom.archedTitle(document.querySelector('h1'), { size: 67, rise: 36 })
+      const board = $('stage')
+      const [left, right] = board.querySelectorAll('button')
+      const layout = (x, y) => ({
+        kind: 'free',
+        ratio: 200,
+        links: {
+          left: { free: [x, y] },
+          right: { free: [100 - x, y] },
+        },
+      })
+      const director = Playroom.direction(board, {
+        wide: layout(28, 85),
+        phone: layout(27, 81),
+        fluid: { from: 320, to: 800 },
+        gap: 2,
+        budget: 10,
+      })
+      let cast = 0,
+        place = 0
+      const book = Playroom.turnPage(document.querySelector('main'), {
+        change(i) {
+          const hero = cast ? 'Fern' : 'Pip'
+          const setting = place ? 'by the sea' : 'in the snow'
+          $('first').textContent =
+            'A flash ' +
+            setting +
+            '! ' +
+            hero +
+            ' found the missing star ' +
+            (place ? 'inside a seashell.' : 'asleep in a pine tree.')
+          $('last').textContent =
+            hero +
+            (cast
+              ? ' lifted the star on a golden crown.'
+              : ' waved a wand and the star flew home.') +
+            ' The moon made a wish.'
+          board.dataset.act = i
+          board.dataset.place = place
+          board.dataset.cast = cast
+          const labels = [
+            ['Pip', 'Fern'],
+            ['Snow', 'Sea'],
+            ['Back', 'Turn page'],
+            ['Back', 'Play again'],
+          ][i]
+          left.textContent = labels[0]
+          right.textContent = labels[1]
+          director.refresh()
+        },
+      })
+      function choose(option) {
+        if (book.index === 0) cast = option
+        if (book.index === 1) place = option
+        if (book.index < 2) book.select(book.index + 1)
+        else book.select((book.index + (option ? 1 : -1)) % 4)
+      }
+      left.onclick = () => choose(0)
+      right.onclick = () => choose(1)
+      Playroom.fitScreen(document.body, { smart: true, minTarget: 44 })
+    </script>
+  </body>
+</html>

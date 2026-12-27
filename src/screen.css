@@ -13,7 +13,7 @@
   }
   [data-pr-fit] > [data-pr-canvas] {
     grid-area: 1 / 1;
-    width: 100%;
+    width: min(100%, var(--pr-fit-width, 100%));
     min-width: 0;
     margin: 0 auto;
     scale: var(--pr-screen-scale, 1);

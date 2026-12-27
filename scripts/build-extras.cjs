@@ -45,6 +45,8 @@ buildSync({
   outbase: 'src',
   entryPoints: [
     'src/stage.css',
+    'src/art.css',
+    'src/studio.css',
     'src/activities.css',
     'src/motion.css',
     'src/composition.css',
@@ -114,6 +116,8 @@ for (const name of [
 
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
+  ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
+  ['art', 'dist/art.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['viewer', 'dist/viewer.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['activities', 'dist/activities.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['world', 'dist/world.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
@@ -167,6 +171,7 @@ for (const font of require('node:fs')
   .readdirSync('fonts')
   .filter((f) => /\.(woff2|txt)$/.test(f)))
   payload['fonts/' + font] = readFileSync('fonts/' + font, 'base64')
+payload['dist/Tailwind-LICENSE.txt'] = readFileSync('dist/Tailwind-LICENSE.txt', 'base64')
 payload['LICENSE'] = readFileSync('LICENSE', 'base64')
 writeFileSync(
   'docs/research/layout-lab/bundle.js',

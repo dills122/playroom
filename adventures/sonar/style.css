@@ -1,0 +1,416 @@
+* {
+  box-sizing: border-box;
+}
+main,
+footer {
+  margin-inline: auto;
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin-block: 0.5rem;
+  color: #fff9bf;
+  font-size: clamp(0.8rem, 2.4vw, 1rem);
+  font-weight: 700;
+}
+footer :is(a, button) {
+  padding-block: 0.45rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 7px #17274b;
+}
+body {
+  text-align: center;
+  color: #eafffb;
+  padding: 0.65rem;
+  --pr-focus: #fff25f;
+  background: radial-gradient(ellipse at 50% 0, #116477 0%, transparent 62%),
+    radial-gradient(circle, #062033 27%, #2c5062 34%, transparent 55%) 0 0/10px 10px, #102d44;
+}
+main {
+  max-width: 67rem;
+  padding: min(1rem, 1.75vw);
+  border: 4px solid #06152b;
+  border-radius: 5rem 5rem 3rem 3rem / 4rem;
+  box-shadow: 0 8px #020d23, inset 0 5px 3px #a2d4e3, inset 0 -8px 3px #062239;
+  background: radial-gradient(circle at center, #b1e6e9 0 1%, transparent 40%),
+    repeating-linear-gradient(0deg, transparent 0 2px, #0107250e 3px 4px),
+    linear-gradient(120deg, #5296b8, #185780 28%, #3988a9 64%, #13355a);
+  container-type: inline-size;
+}
+header {
+  padding-bottom: 0.4rem;
+}
+h1 {
+  font: 700 clamp(1.6rem, 5cqi, 3.6rem) / 1 'Playroom Pixelify', monospace;
+  color: #fff9c7;
+  text-shadow: 0 0.09em #052343, 0.06em 0.06em #052343;
+  letter-spacing: -0.04em;
+}
+h1 span {
+  color: #acfff9;
+}
+h1 b {
+  color: #ffc947;
+  font-weight: 700;
+}
+header p {
+  font: 700 clamp(0.63rem, 1.65cqi, 1rem) / 1.3 var(--pr-body);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: #d9fcff;
+  text-shadow: 0 2px #032849;
+}
+.machine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 51% minmax(0, 1fr);
+  align-items: center;
+  gap: 2%;
+  padding-inline: 1.5%;
+}
+.receiver,
+.log {
+  border: 3px solid #05223f;
+  padding: min(1em, 1.3cqi);
+  color: #ddfbfc;
+  font-weight: 700;
+  background: radial-gradient(
+        circle at 0.56rem 0.56rem,
+        #f1f5c4 1px,
+        #698d9b 2px,
+        #0a2741 4px,
+        transparent 5px
+      )
+      top left / calc(100% - 1.12rem) calc(100% - 1.12rem),
+    linear-gradient(130deg, #0a2747, #194a66);
+  border-radius: 1rem;
+  box-shadow: 0 3px #7fadc3, inset 0 5px 5px #041531;
+}
+h2 {
+  font: 700 clamp(1rem, 2.55cqi, 1.7rem) / 1.2 var(--pr-display);
+  color: #ffe98d;
+}
+.meter {
+  max-width: 11rem;
+  margin: 0.6rem auto;
+  overflow: hidden;
+  border: 5px solid #09203b;
+  border-radius: 55% 55% 12% 12% / 70% 70% 10% 10%;
+  background: radial-gradient(circle at center bottom, #fffce0 31%, #ebb352);
+  box-shadow: inset 0 8px 10px #5c380d74, 0 3px #699ab1;
+}
+#needle {
+  transform-origin: 100px 111px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #needle {
+    transition: rotate 0.28s ease-in-out;
+  }
+}
+.grille {
+  margin: 0.85rem auto 0.25rem;
+  height: 5.2cqi;
+  width: 75%;
+  border-radius: 1rem;
+  background: repeating-linear-gradient(0deg, transparent 0 3px, #42667a 4px 5px, #02142a 6px 10px);
+}
+#channel,
+#count,
+.readout {
+  font: 700 clamp(1rem, 2.1cqi, 1.42rem) / 1.15 'Playroom Pixelify', monospace;
+  color: #93ffd9;
+}
+.log p {
+  max-width: 13em;
+  margin: 0.5rem auto;
+  font-size: clamp(0.9rem, 2cqi, 1.16rem);
+}
+#lights {
+  display: flex;
+  justify-content: center;
+  gap: 8%;
+  margin-block: 0.8rem;
+}
+#lights i {
+  display: grid;
+  place-items: center;
+  width: 4cqi;
+  height: 4cqi;
+  border: 3px solid #041835;
+  background: radial-gradient(ellipse at 35% 17%, #95b4bc, #334950 54%, #1c3042 76%);
+  box-shadow: 0 2px 1px #7cb0c5;
+  border-radius: 50%;
+}
+#lights i.lit {
+  background: radial-gradient(ellipse at 36% 22%, white, #abff91 36%, #19aa78);
+  box-shadow: 0 0 8px #21ff93;
+}
+.lit::before {
+  content: '✓';
+  color: black;
+}
+#reset {
+  padding: 0.25em 0.75em;
+  margin-block: 0.5rem;
+}
+#radio {
+  border-radius: 50%;
+  background: radial-gradient(
+      circle,
+      #072243 0 36%,
+      #105e76 37% 48%,
+      transparent 48.4% 52%,
+      #0b2d54 53% 58%,
+      #05243e 59%,
+      #f7e793 60%,
+      #d48a39 61% 63%,
+      #71391b 64%,
+      #08253a 65%,
+      transparent 66%
+    ),
+    repeating-conic-gradient(#ebfbef 0deg 1deg, #193950 1deg 5deg);
+  box-shadow: inset 0 1.15cqi 1cqi #fff6d2a1, inset 0 -1cqi 1.5cqi #001129, 0 0.7cqi 0 #001d3c,
+    0 1.1cqi 1.1cqi #08172587;
+  outline: 4px solid #052646;
+}
+#radio:not([data-arranged]) {
+  border-radius: 1rem;
+  padding: 0.7rem;
+}
+#radio > .pr-center {
+  aspect-ratio: 1;
+}
+#radio > .pr-center > * {
+  grid-area: 1/1;
+  width: 100%;
+}
+.pr-dial-hand {
+  align-self: center;
+  aspect-ratio: 1;
+  z-index: 1;
+  filter: drop-shadow(0 2px 2px #170f2e);
+}
+.pr-dial-hand::before {
+  content: '';
+  position: absolute;
+  left: 46%;
+  top: 5%;
+  width: 8%;
+  height: 9%;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #ff460c 0 50%, #ffe773 51%);
+}
+#radio button {
+  color: #03274a;
+  border: 3px solid #03203c;
+  font: 700 clamp(1rem, 2.25cqi, 1.36rem) / 1 var(--pr-display);
+  min-height: 48px;
+  background: linear-gradient(#fffef4, #c3f3f5 49%, #70bcdb);
+  box-shadow: inset 0 3px #fff9dd, inset 0 -3px #0f6c91, 0 4px #041830;
+  text-shadow: 0 1px #fff;
+  border-radius: 50%;
+}
+#radio .station {
+  width: clamp(48px, 6.7cqi, 4.4rem);
+  aspect-ratio: 1;
+  font-size: clamp(1.35rem, 3.75cqi, 2.25rem);
+  z-index: 1;
+}
+#radio .station[aria-pressed='true'] {
+  background: linear-gradient(#ffe478, #ffab23 62%, #ff7915);
+  box-shadow: inset 0 3px #ec6111, inset 0 -1px #fff5a7, 0 0 0 4px #ffdb61, 0 0 1em #ffc216;
+}
+.station[data-logged]::after {
+  content: '✓';
+  position: absolute;
+  inset: 0 -0.6rem auto auto;
+  color: #053139;
+  background: #b1ff98;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+#radio .answer {
+  width: clamp(64px, 10cqi, 6.2rem);
+  border-radius: 0.7rem;
+}
+#radio button:focus-visible {
+  outline: 4px solid white;
+  outline-offset: 4px;
+}
+.scope {
+  align-self: center;
+}
+#screen {
+  aspect-ratio: 1.27;
+  border-radius: 50%;
+  width: 100%;
+  overflow: hidden;
+  clip-path: ellipse(42% 46% at center);
+  background: #042e4c;
+}
+#screen img {
+  width: 115%;
+  height: 115%;
+  inset: -7.5%;
+}
+#screen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #0dffc41e 2px 3px),
+    radial-gradient(ellipse 42% 46%, transparent 64%, #0b2d5b47 84%, #031939 95%);
+}
+.readout {
+  border: 3px solid #09223e;
+  margin: 0.85rem auto 0.35rem;
+  background: linear-gradient(#123b4d, #051f33);
+  box-shadow: inset 0 4px 5px #010d20, 0 2px #91bbce;
+  border-radius: 1rem;
+  padding: 0.6rem;
+  width: 94%;
+}
+#message {
+  color: #ffe077;
+}
+@container (max-width: 44rem) {
+  .machine {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 1rem;
+  }
+  #radio {
+    grid-column: 1/-1;
+    grid-row: 1;
+    width: min(97%, 27rem);
+    margin: auto;
+  }
+  .meter,
+  .grille,
+  .log p,
+  #lights {
+    display: none;
+  }
+  .receiver,
+  .log {
+    height: 100%;
+    padding: 0.6rem;
+    background: #092e47;
+  }
+  .readout {
+    font-size: 1rem;
+  }
+  header {
+    padding-block: 0.2rem 0.8rem;
+  }
+  #screen > svg {
+    scale: 0.83;
+  }
+}
+@container (44rem < width < 55rem) {
+  #screen > svg {
+    scale: 0.85;
+  }
+}
+@media (min-width: 38rem) and (max-height: 31rem) {
+  main {
+    display: grid;
+    grid-template-areas: 'brand radio log' 'receiver radio info';
+    grid-template-columns: minmax(0, 1fr) clamp(16.25rem, 71dvh, 40%) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 1rem;
+    border-radius: 2rem;
+  }
+  header {
+    grid-area: brand;
+    padding: 0.2rem;
+  }
+  header p,
+  .grille,
+  .log p {
+    display: none;
+  }
+  h1 {
+    font-size: clamp(1.3rem, 3.3vw, 2rem);
+    line-height: 1;
+  }
+  .machine {
+    display: contents;
+  }
+  .machine #radio {
+    grid-area: radio;
+    width: 100%;
+  }
+  .receiver {
+    grid-area: receiver;
+  }
+  .log {
+    grid-area: log;
+  }
+  .meter {
+    max-width: 6rem;
+    margin: 0.2rem auto;
+  }
+  .receiver,
+  .log {
+    height: auto;
+    padding: 0.5rem;
+  }
+  .readout {
+    grid-area: info;
+    width: 100%;
+    margin: 0;
+    font-size: 1rem;
+    padding: 0.6em;
+  }
+  h2,
+  #count,
+  #channel {
+    font-size: 1rem;
+  }
+  #radio .answer {
+    width: 64px;
+    font-size: 1rem;
+  }
+  #radio .station {
+    width: 48px;
+    font-size: 1.5rem;
+  }
+  #reset {
+    font-size: 1rem;
+    margin: 0;
+  }
+  #screen > svg {
+    scale: 0.79;
+  }
+}
+@media (max-width: 25rem) and (max-height: 38rem) {
+  header p {
+    display: none;
+  }
+  .machine {
+    row-gap: 0.65rem;
+  }
+  .receiver,
+  .log {
+    padding: 0.25rem;
+  }
+  .readout {
+    margin-top: 0.45rem;
+  }
+  footer {
+    gap: 0.45rem;
+  }
+  #reset {
+    margin-block: 0.2rem;
+    font-size: 1rem;
+  }
+}

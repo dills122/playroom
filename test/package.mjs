@@ -1,7 +1,7 @@
 // Exercise the archive from a clean project outside the repository.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -16,7 +16,8 @@ try {
     (requested?.endsWith('.tgz') ? resolve(requested) : requested) ||
     JSON.parse(npm(['pack', '--json', '--pack-destination', dir], process.cwd()))[0].filename
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'playroom-smoke', private: true }))
-  const tools = ['tailwindcss', '@tailwindcss/cli'].map(
+  // The release preparation job tests the archive without installing the repository's dev tools.
+  const tools = ['tailwindcss', '@tailwindcss/cli', 'typescript'].map(
     (pkg) => pkg + '@' + manifest.devDependencies[pkg]
   )
   npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', spec, ...tools])
@@ -28,6 +29,14 @@ try {
   for (const entry of Object.keys(manifest.exports)) {
     require.resolve(entry.replace(/^\./, manifest.name))
   }
+  // Resolve every declaration through the installed public subpaths, outside the source tree.
+  const contracts = readdirSync('test').filter((name) => /^types-.*\.mts$/.test(name))
+  for (const name of contracts) cpSync(join('test', name), join(dir, name))
+  execFileSync(
+    process.execPath,
+    [require.resolve('typescript/bin/tsc'), '--module', 'nodenext', '--noEmit', '--strict', ...contracts],
+    { cwd: dir, stdio: 'inherit' }
+  )
   assert.equal(require('playroom-theme/theme.js').presets.length, 6)
   assert.equal(typeof require('playroom-theme/playroom.js').scene, 'function')
 
@@ -40,6 +49,8 @@ try {
   }
   for (const [entry, names] of Object.entries({
     direction: ['direction', 'movable', 'drawer', 'fitScreen'],
+    art: ['archedTitle', 'thread', 'sceneDial', 'turnPage'],
+    studio: ['splitPane', 'commands', 'tabs', 'toastQueue'],
     atlas: ['atlas'],
     viewer: ['viewer', 'previewCard'],
     activities: ['connect', 'route', 'match'],
@@ -74,6 +85,8 @@ try {
     @import "tailwindcss" source(none);
     @import "playroom-theme";
     @import "playroom-theme/scene.css";
+    @import "playroom-theme/art.css";
+    @import "playroom-theme/studio.css";
     @import "playroom-theme/world.css";
     @import "playroom-theme/motion.css";
     @import "playroom-theme/reactions.css";
@@ -90,6 +103,8 @@ try {
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
   for (const selector of [
     '.pr-world',
+    '.pr-split',
+    '.pr-arch',
     '.pr-orb',
     '.pr-preview-card',
     'pr-twinkle',

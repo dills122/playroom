@@ -156,8 +156,8 @@ ${html}
       view === 'snippet'
         ? `<section data-playroom="${current.palette}">\n${current.html}\n</section>`
         : view === 'css'
-        ? entryCSS
-        : page(tw ? 'dist/' : root)
+          ? entryCSS
+          : page(tw ? 'dist/' : root)
     $('output').parentElement.scrollTop = 0
     $('codeTitle').textContent = tw ? 'Use with Tailwind 4' : 'Use in plain HTML'
   }
@@ -218,7 +218,8 @@ ${html}
     const preview = page('../../dist/', true)
     if (reset || frame.srcdoc !== preview) frame.srcdoc = preview
     $('canvas').dataset.playroom = palette
-    $('editRoute').href = '../research/layout-lab/index.html#orb?' + opts
+    $('editRoute').href =
+      '../research/layout-lab/index.html' + (current.id === 'orb' ? '#orb?' + opts : '')
     $('needed').replaceChildren()
     for (const [title, ext] of [
       ['Styles', '.css'],
@@ -257,13 +258,15 @@ ${html}
       ? 'Playroom ' + kit.version
       : entry.group +
         '  /  ' +
-        (id === 'select'
-          ? 'pr-input'
-          : id === 'reactions'
-          ? 'data-reaction'
-          : ['radio', 'question', 'atlas'].includes(id)
-          ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
-          : 'pr-' + id)
+        (entry.group === 'Art direction'
+          ? 'Playroom.direction'
+          : id === 'select'
+            ? 'pr-input'
+            : id === 'reactions'
+              ? 'data-reaction'
+              : ['radio', 'question', 'atlas'].includes(id)
+                ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
+                : 'pr-' + id)
     $('usage').textContent = setup
       ? 'Build your first form with Playroom. Use the prebuilt styles or compile your own with Tailwind CSS 4.1 and up.'
       : entry.use
@@ -278,7 +281,13 @@ ${html}
     choices($('variant'), entry.variants || [], opts.get('style'))
     choices($('palette'), PlayroomTheme.presets, opts.get('palette'))
     choices($('size'), sizes, opts.get('size'))
-    $('sizes').hidden = $('lab').hidden = id !== 'orb'
+    const placement = entry.group === 'Art direction'
+    $('sizes').hidden = id !== 'orb'
+    $('lab').hidden = id !== 'orb' && !placement
+    $('editRoute').textContent = placement ? 'Open Layout Lab ›' : 'Edit route in Lab ›'
+    $('lab').querySelector('span').textContent = placement
+      ? 'Choose a starter to try these controls on your own artwork.'
+      : 'Move the stops, test widths and export a layout.'
     $('stillField').hidden = id !== 'object'
     $('still').checked = id === 'object' && opts.get('still') === '1'
     view = setup ? 'page' : 'snippet'

@@ -1,5 +1,15 @@
 # Playroom changelog
 
+## 0.11.0 · The illustrated web
+
+- [Explore the release](https://dills122.github.io/playroom/docs/v0.11/) with an interactive sky chart and three new sites. See 21 comparisons for the six rebuilt activities and gallery.
+- Place links around an illustration with fluid phone-to-wide layouts, relative positions, label-aware spacing and polygon protection. Smart fitting measures available space and control sizes before scaling.
+- [Layout Lab 4.0](https://dills122.github.io/playroom/docs/research/layout-lab/) adds linked artboards, symbols, SVG path selection, snapshots, width and height sweeps and a preview of suggested fixes. Download one offline HTML file or an editable ZIP.
+- [Theme Studio](https://dills122.github.io/playroom/docs/theme-studio/) adds seven starting looks, local WOFF2 previews, theme comparisons, CSS export and editable JSON. Send the colors to Layout Lab.
+- Add curved titles, frames, decorative layers, connectors, dials and page turns with the optional art module. The studio module adds controls for building editors.
+- Browse 112 component guides with 198 example states and 51 complete demos. The package includes TypeScript declarations and JSON schemas for scenes and themes.
+- Added strict consumer type checks, module size budgets, visual comparisons and Firefox and WebKit coverage alongside Chromium. [Read the upgrade notes](https://github.com/dills122/playroom/blob/main/docs/v0.11/compatibility.md).
+
 ## 0.10.0 · Component guide
 
 - [Get started](https://dills122.github.io/playroom/docs/components/#get-started) with a plain HTML or Tailwind 4 project. Both downloads include only the required styles and scripts, local fonts and a working page.

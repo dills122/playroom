@@ -10,7 +10,7 @@ export async function gallery(page, open, audit) {
   const count = async (n) => assert.equal(await page.locator('.entry').count(), n)
   await count(3)
   await page.click('#filters [type=reset]')
-  await count(48)
+  await count(demos.length)
   const loadPreviews = () =>
     page.evaluate(async () => {
       await Promise.all(
@@ -29,9 +29,9 @@ export async function gallery(page, open, audit) {
   await loadPreviews()
   assert.equal(await page.inputValue('#collection'), 'Time capsule')
   await page.click('#filters [type=reset]')
-  await count(48)
+  await count(demos.length)
   await audit('Demo gallery')
-  assert.equal(new Set(demos.map((d) => d.path)).size, 48)
+  assert.equal(new Set(demos.map((d) => d.path)).size, demos.length)
   const paths = await page
     .locator('.actions a')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
@@ -44,9 +44,17 @@ export async function gallery(page, open, audit) {
     const html = readFileSync(new URL('../' + demo.path, import.meta.url), 'utf8')
     for (const [key, [, ids]] of Object.entries(components)) {
       const found =
-        key === 'reactions'
-          ? html.includes('dist/reactions.css')
-          : new RegExp('(?<![-\\w])pr-' + key + '(?![\\w-])').test(html)
+        key === 'thread'
+          ? html.includes('Playroom.thread(')
+          : key === 'radio'
+            ? /type=["']radio["']/.test(html)
+            : key === 'select'
+              ? /<select\b/i.test(html) && html.includes('pr-input')
+              : ['atlas', 'question'].includes(key)
+                ? html.includes('dist/' + key + '.js')
+                : key === 'reactions'
+                  ? html.includes('dist/reactions.css')
+                  : new RegExp('(?<![-\\w])pr-' + key + '(?![\\w-])').test(html)
       assert.equal(ids.includes(demo.id), found, demo.name + ' ' + key)
     }
   }
@@ -63,7 +71,7 @@ export async function gallery(page, open, audit) {
   await page.click('.star')
   await count(0)
   await page.click('#empty button')
-  await count(48)
+  await count(demos.length)
   await page.selectOption('#component', 'scene')
   await count(3)
   await page.selectOption('#palette', 'Shelf')
@@ -115,5 +123,9 @@ export async function gallery(page, open, audit) {
   assert.equal(await page.innerText('#title'), demos.at(-1).name)
   await page.keyboard.press('Escape')
   assert.ok(await page.isHidden('#viewer'))
-  console.log('Gallery filters, 48 previews, local stars, live resizing and component links passed')
+  console.log(
+    'Gallery filters, ' +
+      demos.length +
+      ' previews, local stars, live resizing and component links passed'
+  )
 }

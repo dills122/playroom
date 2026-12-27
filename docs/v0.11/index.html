@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Playroom 0.11 · The illustrated web</title>
+    <meta
+      name="description"
+      content="Tour three new illustrated websites. Resize a working constellation, try Layout Lab 4.0 and compare six rebuilt sites on three screen sizes."
+    />
+    <link rel="icon" href="../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="tour.css" />
+    <script defer src="../../dist/art.js"></script>
+    <script defer src="../../dist/direction.js"></script>
+    <script defer src="results.js"></script>
+    <script defer src="tour.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="wrap">
+        <nav aria-label="Playroom tools">
+          <a href="../../index.html">★ Playroom</a>
+          <a href="../research/layout-lab/index.html">Layout Lab 4.0</a>
+          <a href="../theme-studio/index.html">Theme Studio</a>
+          <a href="../components/index.html">Components</a>
+          <a href="../../gallery/index.html">All 51 demos</a>
+        </nav>
+        <h1 class="pr-display">The illustrated web</h1>
+        <p>Playroom 0.11 · Three new worlds to explore, from the treetops to the ocean floor.</p>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="worlds">
+        <a href="../../adventures/canopy/index.html" class="pr-card">
+          <img width="660" height="441" src="../../gallery/previews/canopy.webp" alt="" />
+          <h2>Canopy Courier</h2>
+          <p>Deliver the mail along a rope bridge. Watch the route follow the treehouses.</p>
+          <strong>Deliver a letter ›</strong>
+        </a>
+        <a href="../../adventures/sonar/index.html" class="pr-card">
+          <img width="660" height="441" src="../../gallery/previews/sonar.webp" alt="" />
+          <h2>Sonar Station 99</h2>
+          <p>
+            Turn the dial and identify a creature. A second set of controls lives inside the scope.
+          </p>
+          <strong>Tune in ›</strong>
+        </a>
+        <a href="../../adventures/papermoon/index.html" class="pr-card">
+          <img width="660" height="441" src="../../gallery/previews/papermoon.webp" alt="" />
+          <h2>Paper Moon Theater</h2>
+          <p>Choose a puppet and a setting. Turn the pages behind a frame of footlights.</p>
+          <strong>Raise the curtain ›</strong>
+        </a>
+      </div>
+      <section class="pr-panel" id="tour">
+        <div>
+          <h2 class="pr-heading">Move the stars</h2>
+          <p>
+            Drag the slider to change the sky from a phone layout to a wide one. The links glide
+            between the two positions. The guide stays just below the lab.
+          </p>
+          <label for="width">Sky width <output id="size" for="width"></output></label>
+          <input type="range" class="pr-range" id="width" min="300" max="610" value="560" />
+          <p id="readout"></p>
+          <div class="pr-cluster">
+            <a class="pr-button" href="../research/layout-lab/index.html">Design a scene</a>
+            <a class="pr-button" data-tone="blue" href="../theme-studio/index.html">Mix colors</a>
+          </div>
+        </div>
+        <div id="bed">
+          <nav class="pr-composition" id="sky" aria-label="Studio shortcuts" data-playroom="cosmic">
+            <div class="pr-center">
+              <svg viewBox="0 0 190 186" aria-hidden="true">
+                <defs>
+                  <radialGradient id="moon" cx=".31" cy=".25" r=".8">
+                    <stop stop-color="#fffdd8" />
+                    <stop offset=".78" stop-color="#ffde65" />
+                    <stop offset="1" stop-color="#ffa442" />
+                  </radialGradient>
+                </defs>
+                <g stroke="#482750" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+                  <path fill="#673e96" d="M46 40Q95 -11 157 54L133 95Z" />
+                  <path
+                    fill="url(#moon)"
+                    d="M136 31A80 80 0 1 0 165 134Q93 148 90 93 85 50 136 31Z"
+                  />
+                  <path d="M37 86Q45 70 53 87M63 81Q69 65 77 81M52 103Q66 127 78 98" fill="none" />
+                  <ellipse cx="34" cy="105" rx="10" ry="6" fill="#f79e5d" stroke="none" />
+                  <path
+                    fill="#fdd651"
+                    d="M141 53l11 22 26 5-18 18 3 24-22-11-23 11 5-26-18-17 25-4Z"
+                  />
+                </g>
+              </svg>
+            </div>
+            <a class="pr-anchor pr-button" data-key="lab" href="../research/layout-lab/index.html"
+              >Layout Lab</a
+            >
+            <a class="pr-anchor pr-button" data-key="guide" href="../components/index.html#nested"
+              >Guide</a
+            >
+            <a class="pr-anchor pr-button" data-key="paint" href="../theme-studio/index.html"
+              >Colors</a
+            >
+            <a class="pr-anchor pr-button" data-key="demo" href="../../gallery/index.html">Demos</a>
+          </nav>
+        </div>
+      </section>
+      <section>
+        <h2 class="pr-heading">Try it with your own artwork</h2>
+        <ol>
+          <li>
+            In <a href="../research/layout-lab/index.html">Layout Lab</a>, choose <b>Starters</b>,
+            then <b>Planet club</b> and <b>Use starter</b>. Open <b>Art</b> to add your picture.
+          </li>
+          <li>
+            Choose <b>Show boards</b>. Move a sign on the phone board, then switch to the wide
+            board. In <b>Fit</b>, turn on blending.
+          </li>
+          <li>
+            Open <b>Compare &amp; export</b>. Try the long labels test and look for a suggested fix.
+            Download an offline ZIP to keep the page, fonts and editable project.
+          </li>
+        </ol>
+        <p>
+          Explore the code for <a href="../components/index.html#fluid">fluid layouts</a>,
+          <a href="../components/index.html#relative">linked signs</a>,
+          <a href="../components/index.html#label-spacing">label spacing</a> and
+          <a href="../components/index.html#protected-area">protected artwork</a>.
+        </p>
+        <p>
+          Want a different look? Make a paint set in
+          <a href="../theme-studio/index.html">Theme Studio</a>. Save the theme and import its
+          colors into the Lab.
+        </p>
+      </section>
+      <section id="comparison">
+        <h2 class="pr-heading">Six rebuilds and the gallery</h2>
+        <p>
+          Compare the same site at the same size. The numbers count custom CSS and JavaScript after
+          minification.
+        </p>
+        <div class="pr-cluster picks">
+          <label
+            >Site
+            <select id="site" class="pr-input"></select
+          ></label>
+          <label
+            >Screen
+            <select class="pr-input" id="screen">
+              <option value="844">Landscape · 844 × 390</option>
+              <option value="1180">Desktop · 1180 × 805</option>
+              <option value="375">Phone · 375 × 812</option>
+            </select></label
+          >
+          <a id="try" class="pr-button">Open site ›</a>
+        </div>
+        <div class="pair">
+          <figure>
+            <figcaption>Before · v0.10</figcaption>
+            <img alt="Before the rebuild" id="before" />
+          </figure>
+          <figure>
+            <figcaption>After · v0.11</figcaption>
+            <img alt="After the rebuild" id="after" />
+          </figure>
+        </div>
+        <p id="delta" role="status"></p>
+        <h3>What changed across all seven pages?</h3>
+        <p id="totals"></p>
+        <p id="gzip"></p>
+        <p>
+          The 10 Layout Lab starters also went through a separate landscape test. At 844 × 390, all
+          ten originally scrolled. With smart fitting all ten fit with at least 44 px targets in
+          Chromium, WebKit and Firefox. Try different labels and pictures to see where scrolling
+          becomes necessary.
+        </p>
+        <p>
+          <a href="measurements.json">Measurement data</a> ·
+          <a href="../v0.9/index.html">Previous rebuilds</a> ·
+          <a href="../../index.html">Playroom workshop</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

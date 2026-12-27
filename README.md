@@ -2,7 +2,7 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 48 demos](https://dills122.github.io/playroom/gallery/)** · [Layout Lab 3.0](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 51 demos](https://dills122.github.io/playroom/gallery/)** · [Layout Lab 4.0](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
 [![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
 
@@ -33,18 +33,41 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/playroom.css">
 ```
 
-Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 48 demos and the component guide and all three field guides run directly from disk.
+Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
 
 - [Plain HTML](#start-in-plain-html) uses the prebuilt styles and local fonts.
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
-## New in v0.10.0 · Component guide
+## New in v0.11.0 · The illustrated web
 
-[Search 90 guides](https://dills122.github.io/playroom/docs/components/) by name, class or style. Change an example and copy its link to reopen the same configuration. The preview runs in an isolated page with its own styles and scripts.
+[Move the stars on a working sky chart](https://dills122.github.io/playroom/docs/v0.11/). Drag the width slider from a small phone to a wide window. The buttons leave the moon clear as it moves. The two signs on the left travel as a pair.
+
+| What you want to make | Where to start |
+| --- | --- |
+| A menu around a drawing | [Place links on paths](https://github.com/dills122/playroom/blob/main/docs/spatial-engine.md), blend phone and wide positions, reserve an irregular patch of artwork and attach one label to another. |
+| An illustrated activity | Try [Canopy Courier](https://dills122.github.io/playroom/adventures/canopy/), [Sonar Station 99](https://dills122.github.io/playroom/adventures/sonar/) and [Paper Moon Theater](https://dills122.github.io/playroom/adventures/papermoon/). The [art guide](https://github.com/dills122/playroom/blob/main/docs/art.md) explains curved titles, dials, connectors, page turns, cutouts and depth. |
+| A theme for your own project | Open [Theme Studio](https://dills122.github.io/playroom/docs/theme-studio/), pick one of seven starting looks and pin it for comparison. Change the lettering, surface and colors. Save CSS for the site and JSON for editing. |
+| An editor or a tool panel | Start with the [component examples](https://dills122.github.io/playroom/docs/components/#tabs). Import `playroom-theme/studio.css` and add tabs, a split pane, a command menu or notifications from `playroom-theme/studio`. |
+| An app built with a framework | Try the [React, Vue, Svelte and Astro examples](https://github.com/dills122/playroom/blob/main/docs/frameworks.md). Public JavaScript entry points include TypeScript declarations. |
+
+See [Upgrading from 0.10](https://github.com/dills122/playroom/blob/main/docs/v0.11/compatibility.md) for opt-in behavior, file versions and checks before sharing a scene.
+
+### Try Layout Lab 4.0
+
+1. Open [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/). Under **Starters**, select **Planet club** and choose **Use starter**. Click **Show boards**. Move a sign on **Phone**, then change its name. Wide and phone share its name and action, with separate positions.
+2. Use **Links → Follow a sign** to keep two controls together. Under **Layers**, draw a polygon around the part of the picture you want to protect. Use **Sign symbols** to give several signs the same frame or picture.
+3. Turn on **Fit → Blend phone and wide layouts**. Try **Compare & export → Sweep widths** and test a long label. Inspect any trouble spots before applying a suggested fix.
+4. Save a named snapshot for this browser and **Save draft** for a portable project. **Download HTML** gives you a self-contained page. **Offline ZIP** includes editable scene JSON, Tailwind imports, fonts and licenses. Supplied demo art becomes a placeholder. Your own images travel with your project.
+
+[Read the Lab guide](https://github.com/dills122/playroom/blob/main/docs/lab4.md) for additional artboards, reusable symbols, SVG path selection and diagnostics.
+
+## Interactive component guide
+
+[Search 112 guides](https://dills122.github.io/playroom/docs/components/) by name, class or style. Change an example and copy its link to reopen the same configuration. The preview runs in an isolated page with its own styles and scripts.
 
 | Try a guide | What to explore |
 | --- | --- |
@@ -63,15 +86,6 @@ Read the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md
 ## v0.9.0 · Living Worlds
 
 [The Wacky Switchboard](https://dills122.github.io/playroom/adventures/switchboard/) puts a connected route on a rotary dial. [Professor Periwinkle’s Deep Sea Explorer](https://dills122.github.io/playroom/adventures/deepsea/) places controls around a porthole. [The Clockwork Curiosity Museum](https://dills122.github.io/playroom/adventures/clockwork/) turns a painted clock tower into a tour with a saved passport. Explore all three in the [gallery](https://dills122.github.io/playroom/gallery/#?collection=Adventure). Change the preview to landscape to test a short screen without reloading the activity.
-
-### Try Layout Lab 3.0
-
-1. Open [Studio in Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/). Choose **Studio ✦**, select **Treasure trail** and press **Use starter**. There are ten starting compositions and four sample scenes.
-2. Sketch a route or click **Pen**. For a cubic curve, place the start, two handles and an endpoint, then click **Done**. **Edit points** moves individual points. SVG input samples the first path only, ignoring transforms, scripts and everything else in the file.
-3. Pick a connector and artwork motion. Use **Layers** to box-select, align, space, lock or duplicate signs. Choose a sign in **Links** and give it a URL, message, dialog, toggle, counter, motion switch or a `pr:action` event.
-4. Use **Fit** to give phones a separate composition. **Studio → Responsive layouts** stores copies for named width and height ranges. The first match wins. To revise one, edit a copy on the base canvas and save it with the same name. Enable partial docking to move just the crowded signs below the artwork.
-5. **Compare & export** runs the shipping layout engine. Check ten sizes, sweep widths or heights and try long labels, bigger type, missing art or reduced motion. Select a result to inspect its preview, target sizes and tab order. Stress settings are temporary.
-6. Download the HTML for a versioned CDN example or extract **Offline ZIP** for a local page, scripts, styles, fonts, licenses, Tailwind imports and an editable `playroom.scene.json`. Built-in art becomes a placeholder, and your own uploaded pictures are embedded. Links to external destinations still require a connection. **Open draft** also reads older drafts. Autosave is local to the browser and can run out of space, so save a copy of large projects.
 
 ### Follow a hand-drawn path
 
@@ -141,6 +155,8 @@ The helper measures the finished layout, preserves its proportions and fits it i
 - The default scale range is 0.65–1.4. Below the lower limit, the page scrolls and visitors can deliberately select **Fit screen** to shrink it further. For a fixed kiosk, use `{ minScale: 0 }`. For long content and forms, use normal page flow.
 - Start with `{ enabled: false }` to make fitting opt-in for visitors. Use `screenFit.set(true)`, `screenFit.set(false)`, `screenFit.refresh()` and `screenFit.destroy()` to control it. The `state` getter and optional `change` callback expose `enabled`, `fits` and `scale`.
 
+For a short screen try `Playroom.fitScreen(document.body, { smart: true, minTarget: 44 })`. In contain or adaptive mode the fitter tries narrower widths before scaling. A single composition can change aspect ratio to make better use of the available height. Choose `flexible: false` to keep a fixed frame. The result records the chosen width and any reason for returning to page flow. When using `Playroom.direction`, pass `fit: true` to let it manage the fitter. Use just one fitter per host.
+
 Set `mode` to `contain` (default), `natural` (normal flow), `adaptive` (use `.pr-adaptive` from activities or world CSS on the canvas for a side rail in short landscapes), `pixel` (integer enlargement), `kiosk` (always fit) or `cover` (can crop). Use `focus` to set the transform origin for cover. Set `minTarget` in CSS pixels for a lower bound on fitted controls. Kiosk, cover and a visitor’s forced fit can override that bound.
 
 ### Native dropdowns
@@ -149,9 +165,9 @@ Apply `class="pr-input"` to a labeled `select`. The caret has its own padding at
 
 ## v0.8.0 · Art Direction
 
-**[Open Layout Lab 3.0](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.
+**[Open Layout Lab 4.0](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.
 
-**Compare & export** runs the shipped layout code at phone size and a second width you choose. Review the fit, target sizes and keyboard order, then copy the code or download HTML. The HTML loads Playroom from a versioned CDN. Local images travel in the file and sample artwork becomes a placeholder. Save a separate JSON draft to edit again later. The [original studio](https://dills122.github.io/playroom/designer/) still works for simpler layouts.
+**Compare & export** runs the shipped layout code at phone size and a second width you choose. Review the fit, target sizes and keyboard order, then copy the code or download HTML. The downloaded HTML works offline. The copyable CDN snippet loads the pinned release. Local images travel in the file and sample artwork becomes a placeholder. Save a separate JSON draft to edit again later. The [original studio](https://dills122.github.io/playroom/designer/) still works for simpler layouts.
 
 | [Starhopper Station](https://dills122.github.io/playroom/adventures/starhopper/) | [The Treetop Clubhouse](https://dills122.github.io/playroom/adventures/treetop/) | [Professor Pixel’s Desktop](https://dills122.github.io/playroom/adventures/pixel/) |
 | --- | --- | --- |
@@ -291,9 +307,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -303,7 +319,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -387,7 +403,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -503,12 +519,14 @@ npm ci
 npm run build
 npm test
 npm run test:package
-npx playwright install chromium
+npm run test:types
+npx playwright install chromium firefox webkit
 npm run test:browser
+npm run test:engines
 npm run test:pages
 ```
 
-GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](https://github.com/dills122/playroom/blob/main/showcase/index.html) or [theme source](https://github.com/dills122/playroom/tree/main/src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](https://github.com/dills122/playroom/blob/main/showcase/index.html) or [theme source](https://github.com/dills122/playroom/tree/main/src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. A second job checks key layout, editor and interaction flows in Firefox and WebKit. Chromium also compares fixed scenes with stored visual references. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
 The npm package includes the CSS sources, standalone build, fonts, optional helpers and Story Spinner. The workshop, gallery, research, illustrated demos and tests stay in the repository. Run `npm run test:package` to install the tarball in a temporary project and compile a consumer stylesheet. See the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md) and [release instructions](https://github.com/dills122/playroom/blob/main/RELEASING.md).
 
@@ -773,16 +791,18 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 
 ## Measure the rebuilds
 
-On Node 22 with history through `334398f`, run `npm run build` and `npm run measure`. The [v0.9 comparison](https://dills122.github.io/playroom/docs/v0.9/) covers six Time capsule sites and the gallery. The baseline includes the earlier viewport and dropdown fixes. All seven pages reduced both custom CSS and custom JavaScript.
+[Compare the six Time Capsule sites and gallery](https://dills122.github.io/playroom/docs/v0.11/#comparison) at desktop, portrait phone and short landscape sizes. Run `npm run measure` with baseline commit `a33e698` available locally. Use `npm run compare` to refresh the [measurements](https://dills122.github.io/playroom/docs/v0.11/measurements.json) and tour after building.
 
-| Across those seven pages | Before | After | Change |
+| Across the seven pages | Before | After | Change |
 | --- | ---: | ---: | ---: |
-| CSS declarations | 361 | 239 | −33.8% |
-| Minified custom CSS | 9,942 B | 6,965 B | −29.9% |
-| Minified custom JavaScript | 9,979 B | 6,689 B | −33.0% |
-| Gzip HTML and linked code, shared files counted once | 52,914 B | 58,021 B | +5,107 B |
+| CSS declarations | 256 | 233 | −9.0% |
+| Minified custom CSS | 7,510 B | 6,802 B | −9.4% |
+| Minified custom JavaScript | 7,975 B | 7,777 B | −2.5% |
+| Gzip HTML and linked code, shared files counted once | 61,973 B | 65,260 B | +3,287 B |
 
-The [raw results](https://dills122.github.io/playroom/docs/v0.9/measurements.json) include separate cold loads. CSS includes literal styles, style blocks and gallery.css. JS includes inline scripts and gallery.js. The shared total includes the enlarged catalog. The three new adventures, images, fonts and editor are outside the comparison.
+Camp Firefly saved the most custom JavaScript. Four pages needed some extra JavaScript for their layout settings. The transfer total includes the engine and the expanded gallery catalog. It excludes the three new activities, artwork, fonts and editors. Images show the layout changes separately from the byte counts.
+
+Use `npm run measure -- --v09` for the [v0.9 group](https://dills122.github.io/playroom/docs/v0.9/) and [original totals](https://dills122.github.io/playroom/docs/v0.9/measurements.json).
 
 Use `npm run measure -- --v08` for the prior group against `75bf459`. The [v0.8 comparison](https://dills122.github.io/playroom/docs/v0.8/) covers Saturday Morning TV, Wonder Workshop, Moonbeam, Pocket Planet, Maplewood, Sprout Isles and the gallery. Custom CSS fell from 16,942 to 14,012 bytes and JavaScript from 19,246 to 18,362. Compressed HTML and code grew from 65,998 to 71,932 bytes with shared resources counted once. The 15 new demos are outside the comparison. The gallery includes their catalog entries. [Inspect the raw data](https://dills122.github.io/playroom/docs/v0.8/measurements.json).
 

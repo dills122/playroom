@@ -1,5 +1,63 @@
-export { fitScreen } from './screen.mjs'
-import { box, inspect, settle, plot, fitMode, obstacles } from './geometry.mjs'
+import { fitScreen } from './screen.mjs'
+import { box, inspect, settle, plot, fitMode, obstacles, attach, clamp } from './geometry.mjs'
+export { fitScreen }
+
+const mix = (a, b, t) => a + (b - a) * t
+// Take the short way around the dial when the tangent crosses north.
+const turn = (a, b, t) => a + (((((b - a + 180) % 360) + 360) % 360) - 180) * t
+
+function blend(a, b, t, compact, gap) {
+  const s = { ...(compact ? a : b) }
+  for (const k of ['ratio', 'ax', 'ay', 'artSize', 'protect']) s[k] = mix(a[k], b[k], t)
+  // Match protection shapes by layer index. A polygon's outline can change
+  // continuously as long as the two drawings have corresponding corners.
+  s.zones = s.zones?.map((zone, i) => {
+    const left = a.zones?.[i],
+      right = b.zones?.[i]
+    if (!left || !right) return zone
+    if (left.points || right.points) {
+      if (!left.points || left.points.length !== right.points?.length) return zone
+      return {
+        points: left.points.map((p, j) => p.map((n, k) => mix(n, right.points[j][k], t))),
+      }
+    }
+    return {
+      ...zone,
+      x: mix(left.x, right.x, t),
+      y: mix(left.y, right.y, t),
+      width: mix(left.width, right.width, t),
+      height: mix(left.height, right.height, t),
+    }
+  })
+  s.links = s.links.map((entry, i) => {
+    const first = a.links[i],
+      last = b.links[i]
+    const link = { ...entry, pin: first.pin || last.pin }
+    if (first.tilt != null || last.tilt != null)
+      link.tilt = turn(first.tilt || 0, last.tilt || 0, t)
+    const start = first.relative,
+      end = last.relative
+    link.relative =
+      start && end && start.to === end.to && start.side === end.side
+        ? { ...start, gap: mix(start.gap ?? gap, end.gap ?? gap, t) }
+        : null
+    return link
+  })
+  return s
+}
+
+// Blend the plotted centers rather than the shape parameters. A spiral can
+// open into a fan and a freehand mobile layout can lead into a desktop orbit.
+function interpolate(a, b, t) {
+  return {
+    positions: a.positions.map((p, i) => ({
+      x: mix(p.x, b.positions[i].x, t),
+      y: mix(p.y, b.positions[i].y, t),
+    })),
+    angles: a.angles.map((v, i) => turn(v, b.angles[i], t)),
+    diagnostics: [...a.diagnostics, ...b.diagnostics],
+  }
+}
 
 // Opt in per frame. No editor, timers or graphics are needed in the page.
 export function direction(root, options = {}) {
@@ -11,7 +69,8 @@ export function direction(root, options = {}) {
     signature = '',
     report
   const owned = new Set()
-  const children = () => Array.from(root.children).filter((el) => el.matches('.pr-center,.pr-anchor'))
+  const children = () =>
+    Array.from(root.children).filter((el) => el.matches('.pr-center,.pr-anchor'))
   function prop(el, key, value) {
     owned.add(el)
     const name = '--pr-place-' + key
@@ -52,9 +111,12 @@ export function direction(root, options = {}) {
   })
   root.addEventListener('load', queue, true)
   root.addEventListener('error', queue, true)
+  // fitScreen probes several candidate sizes in one frame.
+  root.addEventListener('pr:measure', refresh)
   document.fonts?.addEventListener('loadingdone', queue)
-  function refresh() {
+  function refresh(event) {
     if (closed) return
+    const probe = event?.type === 'pr:measure' && event.detail?.probe
     cancelAnimationFrame(task)
     task = 0
     const nodes = children()
@@ -72,7 +134,8 @@ export function direction(root, options = {}) {
     const anchors = nodes.filter((el) => el.matches('.pr-anchor') && !el.hidden)
     const center = nodes.find((el) => el.matches('.pr-center') && !el.hidden)
     const keys = anchors.map((el, i) => el.dataset.key || String(i))
-    small = fitMode(root.clientWidth, threshold, small)
+    const width = root.clientWidth
+    let compact = fitMode(width, threshold, small)
     resetDock()
     const { width: vw = innerWidth, height: vh = innerHeight } = options.viewport || {}
     const selected = options.variants?.find(
@@ -82,15 +145,26 @@ export function direction(root, options = {}) {
         vh >= (v.minHeight ?? 0) &&
         vh <= (v.maxHeight ?? Infinity)
     )
+    const diagnostics = []
+    let fluid = null
+    if (!selected && options.fluid) {
+      const { from, to } = options.fluid === true ? { from: 360, to: 840 } : options.fluid
+      if (phone && Number.isFinite(from) && Number.isFinite(to) && from >= 0 && to > from) {
+        fluid = clamp((width - from) / (to - from), 0, 1)
+        if (fluid === 0 || fluid === 1) compact = fluid === 0
+      } else diagnostics.push({ code: phone ? 'invalid-range' : 'missing-phone' })
+    }
+    if (!probe) small = compact
+    const blending = fluid > 0 && fluid < 1
     const config = selected
       ? { ...(selected.inherit === 'phone' ? phone : wide), ...selected.layout }
-      : small && phone
+      : compact && phone
       ? phone
       : wide
     root.toggleAttribute('data-loop', !!config.closed)
     let docked = [],
       locations = []
-    root.toggleAttribute('data-compact', selected ? selected.inherit === 'phone' : small)
+    root.toggleAttribute('data-compact', selected ? selected.inherit === 'phone' : compact)
     if (selected) root.dataset.variant = String(options.variants.indexOf(selected))
     else delete root.dataset.variant
     root.toggleAttribute('data-wrap-early', !!config.wrapEarly)
@@ -107,8 +181,11 @@ export function direction(root, options = {}) {
         moves,
         docked,
         locations,
-        variant: selected?.name || (small ? 'phone' : 'wide'),
+        fluid,
+        diagnostics,
+        variant: selected?.name || (blending ? 'fluid' : compact ? 'phone' : 'wide'),
       }
+      if (probe) return report
       const next = JSON.stringify(report)
       if (next !== signature) {
         signature = next
@@ -119,7 +196,7 @@ export function direction(root, options = {}) {
     }
     if (!anchors.length) return finish('empty')
     if (new Set(keys).size !== keys.length) return finish('duplicate')
-    if (config.dock || (small && !selected && !phone)) return finish('width')
+    if (config.dock || (compact && !selected && !phone)) return finish('width')
     if (
       center &&
       [...center.querySelectorAll('img')].some((img) => !img.complete || !img.naturalWidth)
@@ -127,7 +204,7 @@ export function direction(root, options = {}) {
       return finish('image')
     const cs = getComputedStyle(root)
     const token = (name, def) => parseFloat(cs.getPropertyValue('--pr-' + name)) || def
-    const s = {
+    const defaults = {
       kind: root.dataset.layout || 'orbit',
       ratio: token('ratio', 1.65) * 100,
       ax: 50,
@@ -148,23 +225,36 @@ export function direction(root, options = {}) {
         [71, 90],
         [90, 40],
       ],
-      ...config,
     }
-    const positions = s.links || {}
-    s.links = keys.map((key, i) => {
-      const link = Array.isArray(positions)
-        ? positions[i]
-        : Object.hasOwn(positions, key)
-        ? positions[key]
-        : null
-      return { dx: 0, dy: 0, free: [50, 50], ...link }
-    })
-    if (
-      s.links.some(
-        ({ group = 0 }) => !Number.isInteger(group) || group < 0 || group > (s.groups?.length || 0)
+    function prepare(layout) {
+      const positions = layout.links || {}
+      const links = keys.map((key, i) => {
+        const link = Array.isArray(positions)
+          ? positions[i]
+          : Object.hasOwn(positions, key)
+          ? positions[key]
+          : null
+        if (Array.isArray(link)) return { dx: 0, dy: 0, free: [link[0], link[1]], tilt: link[2] }
+        return { dx: 0, dy: 0, free: [50, 50], ...link }
+      })
+      return { ...defaults, ...layout, links }
+    }
+    const frames = blending ? [prepare(phone), prepare(wide)] : [prepare(config)]
+    for (const frame of frames) {
+      if (
+        frame.links.some(
+          ({ group = 0 }) =>
+            !Number.isInteger(group) || group < 0 || group > (frame.groups?.length || 0)
+        )
       )
-    )
-      return finish('group')
+        return finish('group')
+      const invalid = frame.zones && obstacles(frame.zones, 1, 1).find((z) => z.invalid)
+      if (invalid) {
+        diagnostics.push({ code: 'invalid-polygon', key: invalid.id })
+        return finish('zone')
+      }
+    }
+    const s = blending ? blend(frames[0], frames[1], fluid, compact, gap) : frames[0]
     root.setAttribute('data-directed', '')
     root.setAttribute('data-arranged', '')
     prop(root, 'ratio', s.ratio / 100)
@@ -181,7 +271,18 @@ export function direction(root, options = {}) {
       scale = rect.width / w || 1,
       h = rect.height / scale
     if (!w || !h) return finish('width')
-    const plotted = plot(s, w, h, ruler)
+    const measure = () =>
+      anchors.map((el) => {
+        const bounds = el.getBoundingClientRect()
+        return { width: bounds.width / scale, height: bounds.height / scale }
+      })
+    const sizes = measure()
+    const layouts = frames.map((f) => plot(f, w, h, ruler, sizes, gap, keys))
+    const plotted = blending ? interpolate(layouts[0], layouts[1], fluid) : layouts[0]
+    if (plotted.diagnostics.length) {
+      diagnostics.push(...plotted.diagnostics)
+      return finish('relative')
+    }
     const fixed = obstacles(s.zones, w, h)
     if (center && s.protect) {
       const r = center.getBoundingClientRect()
@@ -199,15 +300,37 @@ export function direction(root, options = {}) {
         zone: true,
       })
     }
-    const boxes = anchors.map((el, i) => {
-      if (plotted.angles[i]) prop(el, 'tilt', plotted.angles[i] + (s.links[i].tilt || 0) + 'deg')
-      const p = plotted.positions[i],
-        b = el.getBoundingClientRect()
-      return box(i, p.x, p.y, b.width / scale, b.height / scale, 0, !!s.links[i].pin)
+    const rotated = plotted.angles.some(Boolean)
+    if (rotated)
+      anchors.forEach((el, i) => {
+        if (plotted.angles[i]) prop(el, 'tilt', plotted.angles[i] + (s.links[i].tilt || 0) + 'deg')
+      })
+    const measured = rotated ? measure() : sizes
+    const constraints =
+      blending || rotated ? attach(plotted.positions, s.links, measured, gap, keys) : plotted
+    const boxes = measured.map((size, i) => {
+      const p = plotted.positions[i]
+      return box(
+        i,
+        p.x,
+        p.y,
+        size.width,
+        size.height,
+        0,
+        !!s.links[i].pin || constraints.attached.has(i)
+      )
     })
     const excluded = new Set(boxes.filter((b, i) => s.links[i].dock).map((b) => b.id))
     const input = () => [...fixed, ...boxes.filter((b) => !excluded.has(b.id))]
     const raw = inspect(input(), w, h, gap)
+    for (const [id, other] of raw) {
+      const name = (k) => (typeof k === 'number' ? keys[k] : k)
+      diagnostics.push({
+        code: other === 'edge' ? 'edge' : 'overlap',
+        key: name(id),
+        to: name(other),
+      })
+    }
     let fit = settle(input(), w, h, gap, budget)
     // Move only a conflicting, unpinned control. Never move DOM nodes or change focus order.
     while (
@@ -232,6 +355,7 @@ export function direction(root, options = {}) {
     if (excluded.size) {
       const ordered = boxes.filter((b) => excluded.has(b.id))
       docked = ordered.map((b) => keys[b.id])
+      for (const key of docked) diagnostics.push({ code: 'docked', key })
       const cols = Math.max(
         1,
         Math.min(ordered.length, Math.floor(w / (Math.max(...ordered.map((b) => b.w)) * 2 + gap)))
@@ -256,6 +380,7 @@ export function direction(root, options = {}) {
     }
     locations = anchors.map((el, i) => {
       const { x, y } = positionsById.get(i)
+      if (positionsById.get(i).move) diagnostics.push({ code: 'moved', key: keys[i] })
       prop(el, 'x', x + 'px')
       prop(el, 'y', y + 'px')
       return { key: keys[i], x, y }
@@ -266,14 +391,16 @@ export function direction(root, options = {}) {
       anchors.map((_, i) => positionsById.get(i).move)
     )
   }
-  refresh()
-  return {
+  const controller = {
+    screen: null,
     refresh,
     get report() {
       return report
     },
     destroy() {
+      if (closed) return
       closed = true
+      controller.screen?.destroy()
       resetDock()
       window.removeEventListener('resize', queue)
       cancelAnimationFrame(task)
@@ -281,6 +408,7 @@ export function direction(root, options = {}) {
       mutations.disconnect()
       root.removeEventListener('load', queue, true)
       root.removeEventListener('error', queue, true)
+      root.removeEventListener('pr:measure', refresh)
       document.fonts?.removeEventListener('loadingdone', queue)
       for (const el of owned) clear(el)
       for (const k of [
@@ -294,6 +422,17 @@ export function direction(root, options = {}) {
       ])
         root.removeAttribute('data-' + k)
     },
+  }
+  try {
+    refresh()
+    if (options.fit) {
+      const { host = document.body, ...settings } = options.fit
+      controller.screen = fitScreen(host, { mode: 'adaptive', smart: true, ...settings })
+    }
+    return controller
+  } catch (error) {
+    controller.destroy()
+    throw error
   }
 }
 
@@ -354,7 +493,9 @@ export function movable(panel, handle = panel) {
   handle.addEventListener(
     'keydown',
     (e) => {
-      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[e.key]
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] }[
+        e.key
+      ]
       if (d) {
         e.preventDefault()
         place(

@@ -20,15 +20,18 @@ for (const [id, entry] of Object.entries(library)) {
 for (const demo of demos) {
   const source = fs.readFileSync(demo.path, 'utf8')
   for (const [id, entry] of Object.entries(index)) {
-    const matches = ['atlas', 'question'].includes(id)
-      ? source.includes('dist/' + id + '.js')
-      : id === 'radio'
-      ? /type=["']radio["']/.test(source)
-      : id === 'select'
-      ? /<select\b/i.test(source) && source.includes('pr-input')
-      : id === 'reactions'
-      ? source.includes('dist/reactions.css')
-      : new RegExp('(?<![-\\w])pr-' + id + '(?![\\w-])').test(source)
+    const matches =
+      id === 'thread'
+        ? source.includes('Playroom.thread(')
+        : ['atlas', 'question'].includes(id)
+          ? source.includes('dist/' + id + '.js')
+          : id === 'radio'
+            ? /type=["']radio["']/.test(source)
+            : id === 'select'
+              ? /<select\b/i.test(source) && source.includes('pr-input')
+              : id === 'reactions'
+                ? source.includes('dist/reactions.css')
+                : new RegExp('(?<![-\\w])pr-' + id + '(?![\\w-])').test(source)
     if (matches) entry.sites.push(demo.id)
   }
 }
@@ -41,6 +44,15 @@ function emit(path, name, value) {
   )
 }
 emit('index-data', 'recipeIndex', index)
+// One source of truth for the demo filters, guide links and per-page examples.
+fs.appendFileSync(
+  'docs/components/index-data.js',
+  `
+const componentsByDemo = Object.fromEntries(Object.entries(recipeIndex)
+  .filter(([,e]) => e.sites.length)
+  .map(([id,e]) => [id,[e.title,e.sites]]))
+`
+)
 emit('files', 'kit', {
   version,
   files: Object.fromEntries([...files].sort().map((f) => [f, fs.readFileSync(f, 'base64')])),

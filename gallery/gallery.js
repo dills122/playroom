@@ -69,9 +69,7 @@
         group: (d.year ? d.year + ' · ' : '') + d.collection,
         component: tags.map(([key]) => key),
         tags: [
-          ...(recipeIndex.select.sites.includes(d.id)
-            ? ['dropdown drop-down select pr-input']
-            : []),
+          ...(recipeIndex.select.sites.includes(d.id) ? ['dropdown drop-down pr-input'] : []),
           ...tags.map(([key, [label]]) => 'pr-' + key + ' ' + label),
         ],
       }

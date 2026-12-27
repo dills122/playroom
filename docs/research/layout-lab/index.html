@@ -3,12 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Layout Lab 3.0 · Playroom research</title>
+    <title>Layout Lab 4.0 · Playroom research</title>
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/composition.css" />
     <link rel="stylesheet" href="../../../dist/direction.css" />
     <script defer src="../../../dist/direction.js"></script>
     <link rel="stylesheet" href="lab.css" />
+    <script defer src="../../../theme.js"></script>
     <script defer src="geometry.js"></script>
     <script defer src="screen-source.js"></script>
     <link rel="stylesheet" href="../../../dist/world.css" />
@@ -17,17 +18,23 @@
     <script defer src="bundle.js"></script>
     <script defer src="../../download.js"></script>
     <script defer src="studio.js"></script>
+    <script defer src="symbols.js"></script>
+    <script defer src="inspection.js"></script>
     <script defer src="lab.js"></script>
   </head>
   <body data-playroom="shelf">
     <header>
       <nav>
-        <a href="../../../index.html">★ Playroom</a><a href="../../components/index.html#orb">Components</a><a href="#study">Field notes ↓</a
+        <a href="../../../index.html">★ Playroom</a>
+        <a href="../../../index.html#controls">Workshop</a>
+        <a href="../../../gallery/index.html">Gallery</a>
+        <a href="../../theme-studio/index.html">Theme Studio</a>
+        <a href="../../components/index.html#orb">Components</a><a href="#study">Field notes ↓</a
         ><a href="../../../designer/index.html">Original studio ↗</a>
       </nav>
       <div class="mast">
-        <h1>Layout Lab 3.0</h1>
-        <p>Draw a route, wire up signs and test a world at any size.</p>
+        <h1>Layout Lab 4.0</h1>
+        <p>Draw a path, arrange the signs and see how your world fits on any screen.</p>
       </div>
     </header>
     <main>
@@ -37,7 +44,7 @@
       <div id="lab">
         <div class="toolbar">
           <div class="row">
-            <button id="starters">Starters</button>
+            <button id="projects">Projects</button><button id="starters">Starters</button>
             <label for="scene">Try a scene</label>
             <select id="scene" class="pr-input">
               <option value="planet">Planet club</option>
@@ -77,9 +84,18 @@
                 ><span id="size"></span>
               </div>
             </div>
-            <div class="row boardtools" id="variants" role="group" aria-label="Edit layout for">
-              <div class="row"><button id="wide">Wide</button><button id="phone">Phone</button></div>
-              <span>Same links, separate positions</span>
+            <div id="variants" role="group" aria-label="Edit artboard">
+              <button id="wide">Wide</button><button id="phone">Phone</button>
+              <div id="namedBoards"></div>
+              <button id="newBoard">+ Artboard</button>
+              <button id="compareBoards" aria-pressed="false" aria-controls="boardShelf">Show boards</button>
+            </div>
+            <div id="boardShelf" hidden role="group" aria-label="Switch between artboards"></div>
+            <div id="linked" hidden>
+              <strong id="fromBoard"></strong>
+              <label><input type="checkbox" id="linkPath" /> Path</label>
+              <label><input type="checkbox" id="linkArt" /> Picture placement</label>
+              <span>Editing a linked property here unlinks its group.</span>
             </div>
             <div id="easel">
               <div id="wrap">
@@ -88,6 +104,7 @@
                     <path id="curve"></path>
                     <path id="tangent"></path>
                     <path id="axis"></path>
+                    <path id="relations"></path>
                   </svg>
                   <div id="art">
                     <svg
@@ -191,7 +208,14 @@
                 <label
                   >Trace an SVG path<input type="file" id="pathFile" accept=".svg,image/svg+xml"
                 /></label>
-                <p>Reads only the first path, without transforms.</p>
+                <p>Use the curves in your illustration. Group and path transforms are included.</p>
+                <div id="svgPicker" hidden>
+                  <label>Path to trace<select class="pr-input" id="svgRoute"></select></label>
+                  <svg aria-hidden="true" viewBox="0 0 100 100" id="routeThumb">
+                    <polyline fill="none" stroke="currentColor" stroke-width="3"></polyline>
+                  </svg>
+                  <button id="importRoute">Use this path</button>
+                </div>
                 <div class="row">
                   <button id="undoPoint">Remove last</button><button id="grow">Expand</button
                   ><button id="shrink">Shrink</button>
@@ -234,10 +258,10 @@
                 <button id="hold">Pause motion</button>
               </details>
               <details>
-                <summary>Responsive layouts</summary>
+                <summary>Responsive artboards</summary>
                 <p>
-                  Capture this canvas at a size range. The first matching layout wins in Compare &amp;
-                  export. Leave a limit blank for any size.
+                  Give a size range its own canvas. The first match wins in Compare &amp; export.
+                  Leave a limit blank for any size. Select an artboard above the drawing to edit it directly.
                 </p>
                 <label
                   >Layout name<input class="pr-input" id="sizeName" maxlength="30" value="Landscape"
@@ -275,7 +299,10 @@
                       value="480"
                   /></label>
                 </div>
-                <button id="captureSize">Save size</button>
+                <div class="row">
+                  <button id="captureSize">Create artboard</button>
+                  <button id="updateSize" hidden>Update range</button>
+                </div>
                 <div id="sizes"></div>
                 <label><input type="checkbox" id="partial" /> Dock crowded signs individually</label>
               </details>
@@ -308,7 +335,8 @@
               </div>
               <h2>Artwork & clear space</h2>
               <p>Place decorative pictures behind signs or protect extra areas from overlap.</p>
-              <div class="row"><button id="rect">+ Box</button><button id="oval">+ Oval</button></div>
+              <div class="row"><button id="rect">+ Box</button><button id="oval">+ Oval</button>
+                <button id="polygon">Draw polygon</button><button id="triangle">+ Triangle</button><button id="finishZone" hidden>Close polygon</button></div>
               <label
                 >Add a picture<input
                   id="layerFile"
@@ -322,6 +350,13 @@
                   ><button id="raise">Raise</button><button id="dropLayer">Remove</button>
                 </div>
                 <div id="zoneFields"></div>
+                <div id="corners" hidden>
+                  <label>Corner<select id="corner" class="pr-input"></select></label>
+                  <div class="limits">
+                    <label>Across %<input id="cornerX" type="number" min="0" max="100" step="0.1" class="pr-input" /></label>
+                    <label>Down %<input id="cornerY" type="number" min="0" max="100" step="0.1" class="pr-input" /></label>
+                  </div>
+                </div>
               </div>
             </section>
             <section id="shape">
@@ -331,6 +366,8 @@
                 <summary>8 experimental paths</summary>
                 <div id="experimental"></div>
               </details>
+              <label><input id="labelSpacing" type="checkbox" /> Space by label size</label>
+              <p id="spacingTip">Leave room for longer names along a path.</p>
               <div id="geometry"></div>
               <label id="equal"
                 ><input id="uniform" type="checkbox" /> Space evenly along the path</label
@@ -368,7 +405,52 @@
                   maxlength="400"
               /></label>
               <small id="urlNote">Use HTTPS or a relative page path.</small>
+              <details id="stamps">
+                <summary>Sign symbols</summary>
+                <p>Share a look across signs. Each one keeps its own label, position and action.</p>
+                <label>Use symbol<select id="symbolPick" class="pr-input"></select></label>
+                <div class="row">
+                  <button id="symbolCreate">+ New symbol</button>
+                  <button id="symbolDetach">Detach</button>
+                </div>
+                <div id="symbolControls" hidden>
+                  <div id="stampPreview"><span id="stampExample" class="pr-button"></span></div>
+                  <p id="symbolUsage" role="status"></p>
+                  <label id="symbolNameField">Name<input id="symbolName" class="pr-input" maxlength="36" /></label>
+                  <div class="limits">
+                    <label>Frame<select id="symbolFrame" class="pr-input">
+                      <option value="pill">Capsule</option><option value="badge">Badge</option>
+                      <option value="leaf">Leaf</option><option value="ticket">Ticket</option>
+                    </select></label>
+                    <label>Picture<select id="symbolIcon" class="pr-input">
+                      <option value="star">Star</option><option value="moon">Moon</option>
+                      <option value="leaf">Leaf</option><option value="bolt">Bolt</option>
+                      <option value="none">None</option>
+                    </select></label>
+                    <label>Fill<input type="color" id="symbolFace" /></label>
+                    <label>Type size<input id="symbolScale" class="pr-input" type="number" min="14" max="28" /></label>
+                  </div>
+                  <label>Use a PNG, JPEG or WebP up to 250 KB
+                    <input type="file" accept="image/png,image/jpeg,image/webp" id="symbolUpload" />
+                  </label>
+                  <div class="row">
+                    <button id="symbolApply">Apply to all</button>
+                    <button id="symbolRemove">Remove symbol</button>
+                  </div>
+                </div>
+              </details>
               <label><input id="pin" type="checkbox" /> Pin to the canvas</label>
+              <div id="relation">
+                <label>Follow a sign<select id="anchorTo" class="pr-input"></select></label>
+                <div id="attachment" class="limits" hidden>
+                  <label>Place<select class="pr-input" id="anchorSide">
+                    <option value="above">Above</option><option value="below">Below</option>
+                    <option value="left">Left</option><option value="right">Right</option>
+                  </select></label>
+                  <label>Gap in px<input type="number" class="pr-input" min="0" max="240" value="12" id="anchorGap" /></label>
+                </div>
+                <p id="anchorHelp">Follow another sign as it moves, or follow the path.</p>
+              </div>
               <div id="individual"></div>
               <div class="row">
                 <button id="restore">Rejoin path</button><button id="earlier">Earlier</button
@@ -407,6 +489,12 @@
                   <option>electric</option>
                 </select></label
               >
+              <label>
+                Import theme colors
+                <input id="themeFile" type="file" accept=".json,application/json" />
+              </label>
+              <p id="colorsNote">Choose a JSON file from <a href="../../theme-studio/index.html">Theme Studio</a>.</p>
+              <button id="removeColors" hidden>Restore palette colors</button>
               <label
                 >Protected shape<select id="boundary" class="pr-input">
                   <option value="box">Rectangle</option>
@@ -435,6 +523,14 @@
                 Give small screens their own path, artwork position and pins. Labels, destinations,
                 picture and reading order stay in sync.
               </p>
+              <div id="blend" hidden>
+                <label><input id="fluid" type="checkbox" /> Blend phone and wide layouts</label>
+                <p>Glide between the two paths as the canvas grows. Preview the result in Compare &amp; export.</p>
+                <div id="blendRange" class="limits" hidden>
+                  <label>From px<input id="fluidFrom" class="pr-input" type="number" min="1" max="8191" value="400" /></label>
+                  <label>To px<input id="fluidTo" class="pr-input" type="number" min="2" max="8192" value="900" /></label>
+                </div>
+              </div>
               <label><input id="wrapEarly" type="checkbox" /> Wrap long signs earlier</label>
               <p>
                 Limit each sign to 42% of this canvas and use less side padding. Letter size stays the
@@ -467,9 +563,8 @@
                 ><button data-width="549">549</button><button data-width="800">800</button>
               </div>
               <p>
-                Try the menu at different widths. Add a phone layout under Fit to use it on narrow
-                screens. Unresolved layouts use a list. Returning from narrow view takes 24 more
-                pixels to prevent flicker.
+                This quick check compares wide and phone paths. To see custom artboards,
+                blended positions and individual docking, use Compare &amp; export.
               </p>
               <p id="destination" role="status">
                 Choose a link to inspect its destination without leaving this draft.
@@ -478,6 +573,18 @@
           </aside>
         </div>
       </div>
+      <dialog id="projectShelf" class="pr-drawer" aria-labelledby="shelfTitle">
+        <form method="dialog"><button>Close</button></form>
+        <h2 id="shelfTitle">My projects</h2>
+        <p>Save a snapshot in this browser. Open a previous version to keep working. Use Save draft for a portable copy.</p>
+        <label>Project name<input id="projectName" class="pr-input" maxlength="48" /></label>
+        <div class="row">
+          <button id="snapshot" class="pr-button">Save snapshot</button>
+          <button id="openAuto">Restore autosave</button>
+        </div>
+        <p role="status" id="projectNote"></p>
+        <div id="versions"></div>
+      </dialog>
       <dialog id="publish" class="pr-drawer" aria-labelledby="outputTitle">
         <form method="dialog"><button id="shut">Close</button></form>
         <h2 id="outputTitle">Check your layout</h2>
@@ -500,9 +607,10 @@
             <option value="cover">Cover (may crop)</option>
           </select></label
         >
+        <label id="smartLabel"><input type="checkbox" id="smartFit" /> Find a better fit</label>
+        <label id="targetLabel">Minimum target in px <input type="number" class="pr-input" id="minTarget" min="24" max="72" value="44" /></label>
         <p id="fitHelp" hidden>
-          Scale the whole layout without stretching it. The phone preview is 667 px high. If the
-          layout would shrink below 65%, visitors can scroll instead.
+          Try a narrower stage before shrinking the signs. Respect the chosen target size and allow scrolling when space runs out. The phone preview is 667 px high.
         </p>
         <div id="twins">
           <div>
@@ -535,17 +643,30 @@
             ><button id="heights">Sweep heights</button>
           </div>
           <p id="findings" role="status"></p>
+          <div id="timeline" hidden>
+            <div id="timelineShot" aria-hidden="true"></div>
+            <label>Scrub through sizes <output id="scrubValue"></output>
+              <input type="range" id="scrub" min="0" max="9" value="0" />
+            </label>
+            <div id="track" aria-hidden="true"></div>
+            <p id="diagnosis" role="status"></p>
+            <div class="row" id="repair" hidden>
+              <button id="testRepair" aria-pressed="false">Preview fix</button>
+              <button id="applyRepair" class="pr-button">Apply fix</button>
+            </div>
+          </div>
           <div id="heat"></div>
         </details>
         <h3>Take it with you</h3>
         <p>
-          HTML uses playroom-theme@0.10.0 from jsDelivr. Your pictures are embedded. Demo art is
-          replaced with a placeholder of the same shape. Replace it and check your destinations before
-          sharing.
+          Download HTML bundles the page, scripts, styles, fonts and licenses into one offline file.
+          Offline ZIP adds an editable scene and separate files. The copyable HTML below loads
+          playroom-theme@0.11.0 from jsDelivr. Your pictures are embedded. Sample art becomes a
+          placeholder. Check destinations before sharing.
         </p>
         <label
           >Code format<select class="pr-input" id="format">
-            <option value="html">Complete HTML</option>
+            <option value="html">Complete HTML · CDN</option>
             <option value="css">CSS</option>
             <option value="js">JavaScript</option>
             <option value="tailwind">Tailwind 4</option>
@@ -556,7 +677,7 @@
         <textarea id="source" aria-label="Layout code" readonly rows="6"></textarea>
         <div class="row">
           <button id="zip">Offline ZIP ↓</button><button id="copy">Copy code</button
-          ><button id="download">Download HTML ↓</button><span role="status" id="confirm"></span>
+          ><button id="download" class="pr-button">Download HTML ↓</button><span role="status" id="confirm"></span>
         </div>
       </dialog>
       <section id="study">

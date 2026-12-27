@@ -163,7 +163,7 @@
 }
 /* The geometry helper owns only these placement properties. It never rewrites authored tokens. */
 .pr-composition[data-directed][data-arranged] {
-  aspect-ratio: var(--pr-place-ratio);
+  aspect-ratio: var(--pr-fit-ratio, var(--pr-place-ratio));
 }
 .pr-composition[data-directed][data-arranged] > :is(.pr-center, .pr-anchor) {
   left: var(--pr-place-x);

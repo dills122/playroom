@@ -1,0 +1,16 @@
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { readFileSync } = require('node:fs')
+const { gzipSync } = require('node:zlib')
+
+// Each file is served separately. Sum independent gzip streams to model a cold load.
+for (const [name, files, limit] of [
+  ['direction', ['direction.js', 'direction.css'], 13 * 1024],
+  ['art', ['art.js', 'art.css'], 4 * 1024],
+  ['studio', ['studio.js', 'studio.css'], 4 * 1024],
+]) {
+  test(name + ' stays within its optional module budget', () => {
+    const bytes = files.reduce((sum, file) => sum + gzipSync(readFileSync('dist/' + file)).length, 0)
+    assert.ok(bytes <= limit, name + ' is ' + bytes + ' gzip bytes, budget ' + limit)
+  })
+}

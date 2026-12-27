@@ -42,6 +42,12 @@ main h1 {
   font: 700 clamp(2.3rem, 6vw, 4.8rem) / 1 var(--pr-display);
   letter-spacing: -0.04em;
 }
+h1.letterpress {
+  font: bold clamp(1.95rem, 5vw, 4.2rem) / 1 Georgia, serif;
+}
+h1.pixel {
+  font-family: 'Playroom Pixelify', monospace;
+}
 main h2 {
   font: 600 clamp(1.35rem, 3vw, 2.2rem) / 1 var(--pr-display);
 }
@@ -91,6 +97,9 @@ button:disabled {
 .pr-composition:not([data-arranged]) {
   gap: 0.75rem;
   padding: 0.75rem;
+}
+.pr-adaptive > #board:not([data-arranged]) {
+  border-radius: 1rem;
 }
 .pr-composition:not([data-arranged]) > .pr-center {
   max-width: 24rem;

@@ -1,3 +1,4 @@
+import demos from '../gallery/catalog.js'
 import assert from 'node:assert/strict'
 
 export async function collections(browser) {
@@ -26,7 +27,7 @@ export async function collections(browser) {
   assert.ok(await page.isVisible('#empty'))
   assert.ok(await page.isVisible('#empty button:focus'))
   await page.click('#empty button')
-  assert.equal(await page.locator('#cards .entry').count(), 48)
+  assert.equal(await page.locator('#cards .entry').count(), demos.length)
   await open('web/fizz/index.html#swag')
   assert.equal(await page.locator('#prizes button:enabled').count(), 2)
   await page.click('[href="#codes"]')

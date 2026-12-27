@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sonar Station 99 · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-playroom="cosmic">
+    <main>
+      <header>
+        <h1>SONAR <span>STATION</span> <b>99</b></h1>
+        <p>Ocean Patrol &nbsp;★&nbsp; Research vessel 04</p>
+      </header>
+      <div class="machine">
+        <section class="receiver" aria-labelledby="tune">
+          <h2 id="tune">1 · Tune in</h2>
+          <div class="meter" aria-hidden="true">
+            <svg viewBox="0 0 200 128">
+              <path
+                d="M8 100a92 92 0 0 1 184 0"
+                stroke="#243540"
+                stroke-width="14"
+                stroke-dasharray="3 5"
+                fill="none"
+              />
+              <path d="M148 36Q177 48 180 98" stroke="#ec492d" stroke-width="8" fill="none" />
+              <path id="needle" d="M97 112L100 23 103 112Z" fill="#d43022" />
+              <circle cx="100" cy="111" r="12" fill="#052f39" />
+              <circle cx="99" cy="109" r="6" fill="#548795" />
+            </svg>
+          </div>
+          <div id="channel">Channel 1</div>
+          <div class="grille" aria-hidden="true"></div>
+        </section>
+        <div id="radio" class="pr-composition" role="group" aria-label="Tune to a signal">
+          <button type="button" class="pr-anchor station" data-station aria-label="Channel 1">
+            1
+          </button>
+          <button type="button" class="pr-anchor station" data-station aria-label="Channel 2">
+            2
+          </button>
+          <button type="button" class="pr-anchor station" data-station aria-label="Channel 3">
+            3
+          </button>
+          <div class="pr-center">
+            <div class="pr-dial-hand" aria-hidden="true"></div>
+            <div
+              class="scope pr-composition pr-nested"
+              role="group"
+              aria-label="Identify the animal"
+            >
+              <div class="pr-center pr-depth-scene" id="screen" aria-hidden="true">
+                <img class="pr-plane" style="--pr-distance: 0.5" src="reef.svg" alt="" />
+                <svg
+                  class="pr-plane"
+                  style="--pr-distance: -0.5"
+                  viewBox="0 0 300 240"
+                  stroke="#06283f"
+                  stroke-width="4"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                >
+                  <defs>
+                    <path id="eye" d="M0 0C-14-20 21-27 12 1Q6 7 0 0Z" fill="white" />
+                    <g id="face">
+                      <use href="#eye" x="-23" />
+                      <use href="#eye" x="9" />
+                      <path d="M-15-7v2M15-7v2" stroke-width="6" />
+                      <path d="M-5 2Q0 9 6 2" fill="none" />
+                    </g>
+                  </defs>
+                  <g id="squid">
+                    <g fill="none" stroke-width="14">
+                      <path
+                        d="M116 134Q87 204 61 155M130 132C89 168 131 196 92 194M151 131Q157 212 127 203M173 132C141 214 226 211 203 177M187 130Q229 185 243 139"
+                      />
+                      <path
+                        stroke="#fd977f"
+                        stroke-width="7"
+                        d="M116 134Q87 204 61 155M130 132C89 168 131 196 92 194M151 131Q157 212 127 203M173 132C141 214 226 211 203 177M187 130Q229 185 243 139"
+                      />
+                    </g>
+                    <path d="M102 83Q62 71 147 16Q244 70 195 81Z" fill="#dd5948" />
+                    <path
+                      d="M95 123Q96 60 148 14Q207 66 202 122C202 161 91 161 95 123Z"
+                      fill="#ff8c62"
+                    />
+                    <path
+                      d="M117 76 145 34M113 87l-1 5"
+                      fill="none"
+                      stroke="#ffe7a1"
+                      stroke-width="9"
+                    />
+                    <use href="#face" x="148" y="118" />
+                  </g>
+                  <g id="ray" style="display: none">
+                    <path
+                      d="M145 101C230 167 215 231 286 185Q234 227 233 202T145 148Z"
+                      fill="#8297d5"
+                    />
+                    <path
+                      d="M97 98Q64 97 21 38Q-4 112 64 133Q144 203 219 139Q289 112 278 39Q207 102 190 92Q155 55 97 98Z"
+                      fill="#b494fa"
+                    />
+                    <path d="M85 130Q150 85 216 130Q156 199 85 130Z" fill="#fff8de" />
+                    <path
+                      d="M80 112 40 79M218 114 266 73"
+                      stroke="#f0dafc"
+                      stroke-width="6"
+                      stroke-dasharray="4 10"
+                    />
+                    <use href="#face" x="147" y="136" />
+                  </g>
+                  <g id="turtle" style="display: none">
+                    <path
+                      d="M76 107Q14 130 57 156L102 137M119 94Q69 25 136 47L177 99M89 124C43 156 94 211 138 149M187 113Q214 177 236 121"
+                      fill="#7bd18a"
+                    />
+                    <path d="M53 119C74 21 185 21 208 120Q139 150 53 119Z" fill="#52913f" />
+                    <path
+                      d="M104 62 117 96 161 95 165 69 135 52 104 62ZM115 96 95 127M163 95 177 129M106 63 82 73"
+                      fill="#c2db55"
+                    />
+                    <path
+                      d="M230 141C304 142 265 46 213 80Q192 95 190 122L70 131Q109 169 194 151Z"
+                      fill="#95ea77"
+                    />
+                    <path d="M140 136Q149 187 99 190Q86 167 103 132" fill="#6ab862" />
+                    <use href="#face" x="232" y="116" />
+                  </g>
+                </svg>
+              </div>
+              <button type="button" class="answer pr-anchor">Ray</button>
+              <button type="button" class="answer pr-anchor">Turtle</button>
+              <button type="button" class="answer pr-anchor">Squid</button>
+            </div>
+          </div>
+        </div>
+        <section class="log">
+          <h2>2 · Identify</h2>
+          <p>Match the signal to the animal.</p>
+          <div id="lights" aria-hidden="true"><i></i><i></i><i></i></div>
+          <strong id="count">0 of 3 logged</strong>
+          <button type="button" class="pr-button" id="reset" hidden>Reset log</button>
+          <div class="grille" aria-hidden="true"></div>
+        </section>
+      </div>
+      <div class="readout" role="status" aria-atomic="true">
+        <span id="info"></span>
+        <span id="message"></span>
+      </div>
+    </main>
+    <footer>
+      <a href="../../gallery/index.html">All adventures</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+      <a href="../papermoon/index.html">Paper Moon Theater ›</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/art.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const board = $('radio')
+      const scope = board.querySelector('.scope')
+      const stations = [...board.querySelectorAll('[data-station]')]
+      const answers = [...scope.querySelectorAll('.answer')]
+      const log = new Set()
+      const fish = [
+        ['squid', 'I shoot water from a funnel to zip away.'],
+        ['turtle', 'I breathe air and carry a shell on my back.'],
+        ['ray', 'My wide fins flap like wings under water.'],
+      ]
+      const outer = (size) => ({
+        kind: 'arc',
+        start: 205,
+        span: 130,
+        rx: 41,
+        ry: size > 80 ? 39 : 41,
+        ratio: 100,
+        protect: 0,
+        artSize: size,
+        boundary: 'oval',
+      })
+      const inner = {
+        kind: 'drawn',
+        nodes: [
+          [16, 81],
+          [50, 89],
+          [84, 81],
+        ],
+        spacing: 'labels',
+        artSize: 98,
+        ay: 46,
+        protect: 0,
+        ratio: 100,
+      }
+      Playroom.direction(scope, { wide: inner, phone: inner, gap: 2, budget: 10 })
+      Playroom.direction(board, {
+        wide: outer(77),
+        phone: outer(83),
+        fluid: { from: 320, to: 560 },
+        gap: 2,
+      })
+      const tuner = Playroom.sceneDial(board, {
+        start: -65,
+        sweep: 130,
+        change(i) {
+          $('channel').textContent = 'Channel ' + (i + 1)
+          $('needle').style.rotate = (i - 1) * 47 + 'deg'
+          $('screen').style.setProperty('--pr-look-x', (1 - i) * 10 + '%')
+          fish.forEach(([id], j) => ($(id).style.display = i === j ? '' : 'none'))
+          $('info').textContent = 'Signal ' + (i + 1) + ' • ' + fish[i][1]
+          $('message').textContent = log.has(i) ? 'Already logged.' : 'Who am I?'
+        },
+      })
+      for (const answer of answers)
+        answer.onclick = () => {
+          const i = tuner.index
+          const correct = fish[i][0] === answer.textContent.toLowerCase()
+          if (!correct) {
+            $('message').textContent = 'Try another animal.'
+            return
+          }
+          log.add(i)
+          $('lights').children[i].className = 'lit'
+          stations[i].dataset.logged = ''
+          $('count').textContent = log.size + ' of 3 logged'
+          $('message').textContent =
+            log.size === 3
+              ? 'Mission complete! All signals logged.'
+              : answer.textContent + ' logged! Try another channel.'
+          $('reset').hidden = log.size < 3
+        }
+      $('reset').onclick = () => {
+        log.clear()
+        for (const station of stations) delete station.dataset.logged
+        for (const light of $('lights').children) light.className = ''
+        $('count').textContent = '0 of 3 logged'
+        $('reset').hidden = true
+        tuner.select(0)
+        $('message').textContent = 'Who am I?'
+        stations[0].focus()
+      }
+      Playroom.fitScreen(document.body, {
+        smart: true,
+        minTarget: 44,
+      })
+    </script>
+  </body>
+</html>

@@ -796,6 +796,7 @@ aside .field {
   display: none;
 }
 #studio details,
+#stamps,
 #checks {
   padding: 0.65rem;
   border: 2px solid var(--pr-border);
@@ -804,10 +805,13 @@ aside .field {
   color: var(--pr-text);
 }
 #studio details > * + *,
+#stamps > * + *,
+#symbolControls > * + *,
 #checks > * + * {
   margin-top: 0.65rem;
 }
 #studio summary,
+#stamps summary,
 #checks summary {
   cursor: pointer;
   font: 700 1.14rem var(--pr-display);
@@ -859,10 +863,319 @@ aside .field {
   max-width: 100%;
 }
 
-#jump {display:none}
-#board:has(.pr-orb) {--pr-route:#ffb23d;--pr-track:#624269}
-#links .sign.pr-orb {width:var(--pr-orb-size);height:var(--pr-orb-size);padding:0}
-@media(max-width:48rem) {
- #jump {display:flex;gap:.5rem;position:sticky;top:0;z-index:15;justify-content:center;padding:.4rem;background:var(--pr-canvas)}
- #tabs, #easel,#visitor {scroll-margin-top:4rem}
+#jump {
+  display: none;
+}
+#board:has(.pr-orb) {
+  --pr-route: #ffb23d;
+  --pr-track: #624269;
+}
+#links .sign.pr-orb {
+  width: var(--pr-orb-size);
+  height: var(--pr-orb-size);
+  padding: 0;
+}
+@media (max-width: 48rem) {
+  #jump {
+    display: flex;
+    gap: 0.5rem;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+    justify-content: center;
+    padding: 0.4rem;
+    background: var(--pr-canvas);
+  }
+  #tabs,
+  #easel,
+  #visitor {
+    scroll-margin-top: 4rem;
+  }
+}
+
+/* Linked artboards and project shelf */
+#variants,
+#linked,
+#namedBoards {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+#variants {
+  padding: 0 0.25rem 0.75rem;
+}
+#variants button {
+  font-size: 0.94rem;
+  min-height: 32px;
+  overflow-wrap: anywhere;
+}
+#namedBoards:empty {
+  display: none;
+}
+#newBoard {
+  border-style: dashed;
+}
+#linked {
+  padding: 0.5rem;
+  border-radius: 0.65rem;
+  color: var(--pr-navy);
+  background: var(--pr-paper);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+#linked label,
+#smartLabel {
+  display: inline-flex;
+  gap: 0.3rem;
+  align-items: center;
+}
+#linked span {
+  font-size: 0.85rem;
+}
+#blend,
+#relation,
+#svgPicker {
+  background: var(--pr-sky);
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  color: var(--pr-navy);
+}
+#blendRange,
+#attachment,
+#anchorHelp,
+#corners > * + * {
+  margin-top: 0.5rem;
+}
+#blend .pr-input,
+#attachment .pr-input,
+#corners .pr-input,
+#limits .pr-input {
+  max-width: 100%;
+}
+#targetLabel .pr-input {
+  width: 5rem;
+}
+#routeThumb {
+  display: block;
+  margin: 0.5rem auto;
+  height: 6rem;
+  width: 100%;
+  border-radius: 0.5rem;
+  background: var(--pr-navy);
+  color: var(--pr-gold);
+}
+#extras svg {
+  width: 100%;
+  height: 100%;
+  top: 50%;
+  left: 50%;
+  fill: #f3779936;
+  stroke: var(--bubble);
+}
+#extras polygon {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2px;
+  stroke-dasharray: 5 3;
+}
+#projectShelf {
+  --pr-dialog-width: 38rem;
+  color: var(--pr-text);
+  background: var(--pr-canvas);
+  border: 4px solid var(--pr-navy);
+  border-radius: 1.25rem;
+  padding: 1.2rem;
+}
+#projectShelf::backdrop {
+  background: #11092cca;
+}
+#projectShelf form {
+  float: right;
+}
+#projectShelf > * + *,
+#versions > * + * {
+  margin-top: 0.85rem;
+}
+#projectShelf label {
+  display: grid;
+  gap: 0.25rem;
+}
+#versions {
+  max-height: 45vh;
+  overflow: auto;
+  padding: 0.35rem;
+}
+#versions button:first-child {
+  flex: 1 1 12rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+#timeline {
+  color: var(--pr-navy);
+  padding: 0.85rem;
+  background: var(--pr-sky);
+  border-radius: 0.85rem;
+}
+#timeline output {
+  font-weight: 800;
+}
+#scrub {
+  display: block;
+  width: 100%;
+  margin: 0.15rem 0;
+}
+#track {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+#track i {
+  background: #417963;
+  flex: 1;
+  height: 0.7rem;
+  border-radius: 0.12rem;
+}
+#track [data-grade='warn'] {
+  background: #b5680d;
+}
+#track [data-grade='bad'] {
+  background: var(--alert);
+}
+#track .transition {
+  border-left: 3px solid var(--pr-navy);
+}
+#track [data-active] {
+  height: 1.3rem;
+  box-shadow: 0 0 0 2px var(--pr-navy);
+}
+#heat [data-active] {
+  outline: 3px solid var(--pr-blue);
+}
+#heat [data-active]:focus-visible {
+  outline-color: var(--pr-focus);
+}
+#diagnosis {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 44rem) {
+  #variants button,
+  #linked {
+    font-size: 0.86rem;
+  }
+  #projectShelf,
+  #timeline {
+    padding: 0.65rem;
+  }
+}
+
+#colorsNote a {
+  color: var(--pr-blue);
+  text-decoration: underline;
+}
+#themeFile {
+  width: 100%;
+}
+
+#boardShelf:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.5rem;
+  padding-block: 0 0.8rem;
+}
+#boardShelf button {
+  overflow-wrap: anywhere;
+  padding: 0.4rem;
+  font-size: 0.9rem;
+}
+#boardShelf svg {
+  width: 100%;
+  height: 4.5rem;
+  margin-bottom: 0.35rem;
+}
+#timelineShot {
+  float: right;
+  width: 24%;
+  margin-left: 1rem;
+}
+#timelineShot svg {
+  width: 100%;
+  height: 8rem;
+}
+#timeline {
+  display: flow-root;
+}
+#timeline label {
+  display: block;
+}
+#timeline label,
+#track {
+  margin-right: calc(24% + 1rem);
+}
+@media (max-width: 540px) {
+  #timelineShot {
+    float: none;
+    width: 100%;
+    margin: 0 0 0.5rem;
+  }
+  #timeline :is(label, #track) {
+    margin-right: 0;
+  }
+  #timelineShot svg {
+    height: 6rem;
+  }
+  .toolbar {
+    gap: 0.45rem;
+  }
+  .toolbar button,
+  .toolbar .pr-button {
+    padding: 0.35rem 0.48rem;
+    font-size: 0.9rem;
+  }
+  .toolbar > .row {
+    gap: 0.4rem;
+  }
+}
+
+#stamps {
+  background: var(--pr-cream);
+}
+#symbolFace {
+  display: block;
+  width: 100%;
+  height: var(--pr-control-size);
+  background: var(--pr-paper);
+  border: 2px solid var(--pr-border);
+  border-radius: 0.55rem;
+  padding: 0.15rem;
+}
+#stampPreview {
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, var(--pool), var(--deep));
+  border-radius: 0.7rem;
+  padding: 0.85rem 0.4rem 1.1rem;
+}
+#stampExample {
+  --pr-control-size: 48px;
+  --pr-control-pad: 9px 21px;
+  line-height: 1.12;
+  border-width: 3px;
+  width: max-content;
+  max-width: min(240px, 100%);
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+#symbolUpload {
+  width: 100%;
+}
+#relations {
+  stroke: var(--ice);
+  stroke-dasharray: 2 6;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+#board[data-custom-colors] #links .sign {
+  --pr-primary: inherit;
+  --pr-on-primary: inherit;
+  --pr-brown: inherit;
 }

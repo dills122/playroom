@@ -19,23 +19,24 @@
         margin-top: 2em;
       }
       h1 {
-        font-family: 'Playroom Pixelify', monospace !important;
         letter-spacing: -0.09em;
         font-style: italic;
         text-shadow: 5px 6px #dc2375;
       }
       #board {
         --pr-dial-edge: #7885b3;
-        background: linear-gradient(170deg, #f6fcff, #8794b6 25%, #e9f4ff 40%, #8ba4c4 63%, #43467a);
+        background: linear-gradient(
+          170deg,
+          #f6fcff,
+          #8794b6 25%,
+          #e9f4ff 40%,
+          #8ba4c4 63%,
+          #43467a
+        );
         border: 9px ridge #a6bfe3;
         border-radius: 20% 20% 14% 14%/35%;
         box-shadow: 0 14px #111335, inset 0 8px white;
         margin: 2rem auto;
-      }
-      @media (max-width: 520px) {
-        #dial #screen {
-          font-size: 1rem;
-        }
       }
       #dial strong {
         padding: 0.2em;
@@ -45,13 +46,7 @@
       #msg {
         color: white;
       }
-      #board:not([data-arranged]) {
-        border-radius: 2rem;
-      }
       @media (max-width: 600px) {
-        #dial {
-          width: 5.7rem;
-        }
         main {
           margin-top: 0.25rem;
         }
@@ -60,7 +55,7 @@
   </head>
   <body data-playroom="arcade">
     <main class="pr-adaptive" style="--pr-side-rows: 4">
-      <h1>BLINK-O-MATIC</h1>
+      <h1 class="pixel">BLINK-O-MATIC</h1>
       <p>Repeat the flashing pattern</p>
       <section id="board" class="pr-composition" aria-label="Blink-O-Matic">
         <div class="pr-center">
@@ -92,10 +87,23 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')]
       Playroom.direction($('board'), {
+        fit: { minTarget: 36 },
+        fluid: { from: 330, to: 460 },
         partial: true,
-        threshold: 440,
         budget: 22,
-        wide: { kind: 'clusters', rx: 39, ry: 38, start: 90, ratio: 224, artSize: 21 },
+        wide: {
+          kind: 'free',
+          ratio: 224,
+          artSize: 21,
+          links: [
+            [24, 68],
+            [10, 33],
+            [31, 33],
+            [69, 33],
+            [90, 33],
+            [76, 68],
+          ],
+        },
         phone: { kind: 'orbit', rx: 35, ry: 35, start: 120, ratio: 100, artSize: 30 },
       })
       pads.forEach((pad, i) =>
@@ -105,7 +113,6 @@
         )
       )
       Playroom.pattern($('board'), { start: $('go'), screen: $('screen'), message: $('msg') })
-      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>

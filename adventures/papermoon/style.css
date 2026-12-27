@@ -1,0 +1,181 @@
+* {
+  box-sizing: border-box;
+}
+main,
+footer {
+  margin-inline: auto;
+}
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin-block: 0.5rem;
+  color: #fff9bf;
+  font-size: clamp(0.8rem, 2.4vw, 1rem);
+  font-weight: 700;
+}
+footer :is(a, button) {
+  padding-block: 0.45rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 7px #17274b;
+}
+body {
+  padding: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  color: #fff3cf;
+  background: radial-gradient(ellipse, #9c3358c9, transparent 70%),
+    radial-gradient(circle, #a7617766 7%, transparent 10%) 0 0 / 2rem 2rem,
+    repeating-linear-gradient(90deg, #5c1339 0 1.2rem, #450d31 1.3rem 2.5rem);
+}
+main {
+  max-width: 65rem;
+  isolation: isolate;
+  container-type: inline-size;
+}
+h1 {
+  width: min(88%, 41rem);
+  margin: -0.2rem auto -3.8cqi;
+  position: relative;
+  z-index: 1;
+  --pr-letter: #fff0b2;
+  --pr-outline-color: #651330;
+  --pr-letter-shadow: #e66f21;
+  --pr-outline-width: 9px;
+  letter-spacing: -0.025em;
+}
+.pr-slice {
+  --pr-slice: 24;
+  --pr-repeat: round;
+  --pr-edge-size: clamp(12px, 2.6cqi, 26px);
+  border-image-source: url(footlights.svg);
+  box-shadow: 0 8px #3f0922, 0 1rem 1rem #2a021a88;
+}
+#stage {
+  --pr-gap: 0.5rem;
+  background: radial-gradient(circle, #fcfadd 1px, transparent 2.5px) 0 0 / 53px 73px,
+    radial-gradient(circle, #dfbaff 1px, transparent 1.7px) 26px 18px / 36px 45px,
+    linear-gradient(172deg, #101949, #42367b 62%, #a8599a);
+}
+#stage:not([data-arranged]) {
+  padding-top: 46%;
+}
+#stage button {
+  position: relative;
+  z-index: 1;
+  font: 700 clamp(1rem, 3cqi, 1.75rem) / 1 var(--pr-display);
+  background: linear-gradient(#fff3bc, #ffdc65 55%, #ea9538);
+  border: 3px solid #562040;
+  color: #5e1630;
+  min-width: min(28cqi, 10rem);
+  min-height: 48px;
+  padding: 0.4em 0.65em;
+  box-shadow: inset 0 3px #fff9bd, inset 0 -4px #e98935, 0 5px #421334;
+}
+#stage[data-arranged] button {
+  position: absolute;
+}
+#stage button:focus-visible {
+  box-shadow: 0 0 0 7px #271040;
+}
+#stage img {
+  object-fit: fill;
+}
+.decor {
+  filter: drop-shadow(6px 6px #24103496);
+}
+#prize,
+#stage[data-act='0'] #alpine,
+#stage[data-act='0'] #coast,
+#stage[data-act='1'] #mouse,
+#stage[data-act='1'] #fox {
+  display: none;
+}
+#stage[data-act='1'] #alpine {
+  clip-path: inset(0 50% 0 0);
+}
+#stage[data-act='1'] #coast {
+  clip-path: inset(0 0 0 50%);
+}
+#stage:is([data-act='2'], [data-act='3']) {
+  &[data-cast='0'] #fox,
+  &[data-cast='1'] #mouse,
+  &[data-place='0'] #coast,
+  &[data-place='1'] #alpine {
+    display: none;
+  }
+  & #prize {
+    display: block;
+  }
+}
+#stage[data-act='2'] #prize {
+  translate: 0 93px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #stage[data-act='3'] #prize {
+    animation: prize 700ms ease-out;
+  }
+  @keyframes prize {
+    from {
+      translate: 0 93px;
+    }
+  }
+}
+.script {
+  --pr-cut: polygon(1% 4%, 88% 0, 90% 3%, 99% 2%, 100% 92%, 93% 98%, 3% 100%, 0 88%);
+  margin: 0.8rem auto 0;
+  padding: 0.75rem 1rem;
+  width: min(96%, 52rem);
+  color: #50203a;
+  background: linear-gradient(96deg, #edb768, #ffe4a8 8%, #ffefbf 64%, #ffe3a5);
+}
+h2 {
+  font: 700 clamp(1.2rem, 3.2cqi, 1.8rem) / 1.15 var(--pr-display);
+  color: #8d2241;
+}
+p {
+  font: 700 clamp(1rem, 2.4cqi, 1.28rem) / 1.35 Georgia, serif;
+}
+@container (max-width: 38rem) {
+  #stage button {
+    font-size: 0.95rem;
+    padding-inline: 0.55em;
+  }
+  h1 {
+    width: 100%;
+  }
+  .script {
+    padding: 1rem 0.85rem;
+  }
+  #stage:not([data-act='1']) #scenery {
+    transform: translate(0, -38px);
+  }
+}
+@media (max-height: 28rem) and (min-width: 35rem) {
+  body {
+    padding: 0.4rem;
+  }
+  main {
+    max-width: min(90vw, 105dvh);
+  }
+  .script {
+    padding: 0.4rem;
+    margin-top: 0.45rem;
+  }
+  .script h2 {
+    font-size: 1rem;
+  }
+  .script p {
+    font-size: 0.94rem;
+  }
+}

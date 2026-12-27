@@ -16,6 +16,7 @@ const baseline =
     ? '05b83a2ac7ae4d2419bf8e4e1d7f63b84283e74c'
     : process.argv.includes('--v08')
     ? '75bf459d4f52707f0ca1dd7e664dd79dda5b66d6'
+    : !process.argv.includes('--v09') ? 'a33e6980ca71e2210b1ce534d018ef9dee11e956'
     : '334398f920b16332e5b70a46d6b7e940b848fe79')
 const allFiles = [
   'web/rush/index.html',

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Canopy Courier · Playroom</title>
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-playroom="garden">
+    <main>
+      <div class="forest">
+        <h1 class="pr-arch">Canopy Courier</h1>
+        <div
+          class="pr-composition"
+          id="oak"
+          role="group"
+          aria-label="Deliver the letter to a neighbor"
+        >
+          <button class="pr-button pr-sign pr-anchor" data-key="bunny">Bunny</button>
+          <button class="pr-button pr-sign pr-anchor" data-key="owl">Owl</button>
+          <button class="pr-button pr-sign pr-anchor" data-key="bee">Bee</button>
+        </div>
+      </div>
+      <section class="letter" aria-label="Mailbag">
+        <div class="postage" aria-hidden="true">
+          <svg
+            viewBox="0 0 100 74"
+            fill="#fff7db"
+            stroke="#743c2a"
+            stroke-width="4"
+            stroke-linejoin="round"
+          >
+            <rect x="4" y="5" width="92" height="64" rx="6" />
+            <path d="M6 67 50 28 94 67M5 9 50 47 95 9" fill="#ffe5a8" />
+            <circle cx="50" cy="41" r="14" fill="#ed432d" />
+            <path d="M50 49C26 33 48 32 50 39 56 29 70 39 50 49Z" stroke="none" fill="#ffde8b" />
+          </svg>
+        </div>
+        <div role="status" aria-atomic="true">
+          <h2 id="progress">Letter 1 of 3</h2>
+          <p id="letter">Who makes honey for my tea?</p>
+          <p id="hint">Pick a neighbor to deliver the letter.</p>
+        </div>
+        <button class="pr-button" id="again" hidden>Again</button>
+      </section>
+    </main>
+    <footer>
+      <a href="../../gallery/index.html">All adventures</a>
+      <button type="button" data-fit-toggle hidden>Fit screen</button>
+      <a href="../sonar/index.html">Sonar Station 99 ›</a>
+    </footer>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/art.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id)
+      Playroom.archedTitle(document.querySelector('h1'), { rise: 38, size: 79 })
+      const tree = $('oak')
+      const scene = (side, center) => ({
+        kind: 'free',
+        ratio: 177.42,
+        links: {
+          bunny: { free: [18, side], tilt: -5 },
+          owl: { free: [50, center], tilt: 2 },
+          bee: { free: [82, side - 1], tilt: 4 },
+        },
+        zones: [
+          {
+            points: [
+              [36, 26],
+              [64, 26],
+              [56, 60],
+              [44, 60],
+            ],
+          },
+        ],
+      })
+      Playroom.direction(tree, {
+        wide: scene(59, 71),
+        phone: scene(69, 79),
+        fluid: { from: 370, to: 780 },
+        gap: 3,
+        budget: 10,
+      })
+      Playroom.thread(tree, { material: 'rope', sag: 19 })
+      const letters = [
+        ['bee', 'Who makes honey for my tea?', 'Look for a pair of antennae.'],
+        ['bunny', 'Who left little paw prints by the carrots?', 'Find two long ears.'],
+        ['owl', 'Who can read me a story after sunset?', 'Look for two big round eyes.'],
+      ]
+      let count = 0
+      const signs = [...tree.querySelectorAll('button')]
+      for (const sign of signs)
+        sign.onclick = () => {
+          if (count === letters.length || sign.hasAttribute('data-stamped')) return
+          if (sign.dataset.key !== letters[count][0]) {
+            $('hint').textContent = 'Try again. ' + letters[count][2]
+            return
+          }
+          sign.dataset.stamped = ''
+          sign.setAttribute('aria-disabled', 'true')
+          count++
+          if (count === letters.length) {
+            $('progress').textContent = '3 of 3 delivered!'
+            $('letter').textContent = 'The whole treetop has mail.'
+            $('hint').textContent = 'Thank you, Canopy Courier!'
+            $('again').hidden = false
+            $('again').focus()
+          } else {
+            $('progress').textContent = 'Letter ' + (count + 1) + ' of 3'
+            $('letter').textContent = letters[count][1]
+            $('hint').textContent = 'Delivered to ' + sign.textContent + '! Who gets this one?'
+            signs.find((s) => !s.hasAttribute('data-stamped')).focus({ preventScroll: true })
+          }
+        }
+      $('again').onclick = () => {
+        count = 0
+        $('again').hidden = true
+        for (const s of signs) {
+          s.removeAttribute('data-stamped')
+          s.removeAttribute('aria-disabled')
+        }
+        $('progress').textContent = 'Letter 1 of 3'
+        $('letter').textContent = letters[0][1]
+        $('hint').textContent = 'Pick a neighbor to deliver the letter.'
+        signs[0].focus()
+      }
+      Playroom.fitScreen(document.body, { smart: true, minTarget: 44 })
+    </script>
+  </body>
+</html>

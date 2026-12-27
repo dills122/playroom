@@ -23,7 +23,24 @@ jobs:
       - run: npm run build
       - run: git diff --exit-code -- dist/ index.html docs/components/files.js docs/components/index-data.js docs/research/layout-lab/geometry.js docs/research/layout-lab/screen-source.js docs/research/layout-lab/bundle.js docs/research/kids-web-atlas/index.html
       - run: npm test
+      - run: npm run test:types
       - run: npm run test:package
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:pages
+
+  browser-engines:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps webkit firefox
+      - run: npm run test:engines

@@ -182,6 +182,8 @@
     return {
       scene,
       version: 1,
+      smart: true,
+      minTarget: 44,
       palette,
       alt,
       image: '',
@@ -226,7 +228,8 @@
     narrow = false,
     viewWidth = 800,
     policy = 'local'
-  let portrait = false,
+  let activeName = null,
+    portrait = false,
     zoom = false,
     peek = false
   let prior = [],
@@ -239,12 +242,13 @@
   // Text and order are shared. Each artboard owns its geometry and pins.
   const current = () => state.links[index]
   const usingPhone = () => !!state.phone && (visit ? narrow : portrait)
-  const layout = () => (usingPhone() ? state.phone : state.wide)
+  const namedBoard = () => !visit && state.variants?.find((v) => v.name === activeName)
+  const layout = () => namedBoard()?.layout || (usingPhone() ? state.phone : state.wide)
   const selectedPosition = () => layout().links[index]
   const target = (k) => (['snap', 'gap', 'budget', 'threshold'].includes(k) ? state : layout())
   const layouts = () =>
     [state.wide, state.phone, ...(state.variants || []).map((v) => v.layout)].filter(Boolean)
-  const snapshot = () => ({ state, portrait, index, tab, knot })
+  const snapshot = () => ({ state, portrait, index, tab, knot, activeName })
   const message = (text = '', error = false) => {
     $('message').textContent = text
     $('message').toggleAttribute('data-error', error)
@@ -265,7 +269,7 @@
   function travel(from, to) {
     if (!from.length) return
     to.push(snapshot())
-    ;({ state, portrait, index, tab, knot } = from.pop())
+    ;({ state, portrait, index, tab, knot, activeName } = from.pop())
     message()
     sync()
   }
@@ -321,6 +325,10 @@
       base = coord(last.plot.points[i])
     if (b.pin) b.pin = [x, y]
     else {
+      if (b.relative) {
+        delete b.relative
+        if (index === i) updateAttachment()
+      }
       b.dx = x - base[0]
       b.dy = y - base[1]
     }
@@ -469,7 +477,7 @@
       const name = b.name || 'Untitled'
       const el = links.children[i]
       el.classList.toggle('pr-orb', !!state.orbSize)
-      if (el.textContent !== name) el.textContent = name
+      symbols.paint(el, b, name)
       el.style.rotate = layout().links[i].tilt + 'deg'
       el.toggleAttribute('data-pinned', !!layout().links[i].pin && !visit)
       if (i === index && !visit) el.setAttribute('aria-current', 'true')
@@ -483,17 +491,36 @@
   }
   function sync() {
     assignIds()
+    inheritBoards()
     showLayers()
     peek = false
     const s = layout(),
       trail = ['trail', 'contour'].includes(s.kind),
       free = s.kind === 'free',
       arc = ['orbit', 'arc', 'spiral', 'fan', 'ribbon'].includes(s.kind)
-    $('variants').hidden = !state.phone || visit
+    $('variants').hidden = visit
+    $('phone').hidden = !state.phone
+    $('blend').hidden = !state.phone
+    $('fluid').checked = !!state.fluid
+    $('blendRange').hidden = !state.fluid
+    $('fluidFrom').value = state.fluid?.from ?? 400
+    $('fluidTo').value = state.fluid?.to ?? 900
+    const canDistribute = [s, ...(s.groups || [])].some(({ kind }) =>
+      ['drawn', 'trail', 'contour', 'arc', 'orbit', 'spiral', 'ribbon', 'fan'].includes(kind)
+    )
+    $('labelSpacing').disabled = !canDistribute
+    $('labelSpacing').checked = canDistribute && s.spacing === 'labels'
+    $('spacingTip').textContent = canDistribute
+      ? 'Leave room for longer names along the path.'
+      : 'Choose a continuous path such as Orbit, Arc or Trail to space by label size.'
+    updateAttachment()
     $('variant').textContent = state.phone ? 'Remove phone layout' : 'Design phone layout'
-    press($('wide'), !portrait)
-    press($('phone'), portrait)
-    board.dataset.playroom = state.palette
+    press($('wide'), !portrait && !namedBoard())
+    press($('phone'), portrait && !namedBoard())
+    PlayroomTheme.apply(board, state.palette, state.colors)
+    board.toggleAttribute('data-custom-colors', !!state.colors)
+    $('removeColors').hidden = !state.colors
+    $('colorsNote').hidden = !!state.colors
     board.style.setProperty('--pr-orb-size', (state.orbSize || 48) + 'px')
     art.hidden = !!state.orbSize && !state.image
     for (const b of $('tabs').children) {
@@ -541,6 +568,7 @@
     historyButtons()
     picture()
     buttons()
+    symbols.update()
     studioSync()
     render()
   }
@@ -565,8 +593,10 @@
   }
   function render() {
     if (visit) narrow = G.fitMode(viewWidth, state.threshold, narrow)
+    inheritBoards()
+    const v = namedBoard()
     const s = layout(),
-      w = visit ? viewWidth : portrait ? 375 : 800,
+      w = visit ? viewWidth : boardWidth(v, portrait),
       h = (w * 100) / s.ratio
     const scale = zoom ? 1 : Math.min(1, room() / w)
     if (scale <= 0) return
@@ -576,8 +606,8 @@
     board.classList.toggle('visit', visit)
     board.classList.toggle('gridOn', $('grid').checked && !visit)
     board.style.transform = 'scale(' + scale + ')'
-    const plot = G.plot(s, w, h, $('curve')),
-      cx = (s.ax * w) / 100,
+    let plot = G.plot(s, w, h, $('curve'))
+    const cx = (s.ax * w) / 100,
       cy = (s.ay * h) / 100
     const aw = (w * s.artSize) / 100,
       ah = aw * (asset && asset.naturalWidth ? asset.naturalHeight / asset.naturalWidth : 295 / 360)
@@ -592,6 +622,22 @@
       el.style.rotate = s.links[i].tilt + (plot.angles[i] || 0) + 'deg'
       el.toggleAttribute('data-chosen', !visit && chosen.has(state.links[i]))
     })
+    if (s.spacing === 'labels' || s.links.some((l) => l.relative)) {
+      const sizes = els.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { width: r.width / scale, height: r.height / scale }
+      })
+      plot = G.plot(
+        s,
+        w,
+        h,
+        $('curve'),
+        sizes,
+        state.gap,
+        state.links.map((b) => b.id)
+      )
+      els.forEach((el, i) => (el.style.rotate = s.links[i].tilt + (plot.angles[i] || 0) + 'deg'))
+    }
     const measures = els.map((el, i) => {
       const r = el.getBoundingClientRect(),
         p = plot.positions[i]
@@ -601,7 +647,7 @@
         y: p.y,
         w: r.width / scale / 2,
         h: r.height / scale / 2,
-        locked: !!s.links[i].pin,
+        locked: !!s.links[i].pin || !!plot.attached?.has(i),
       }
     })
     const zones = G.obstacles(decorate(s), w, h)
@@ -611,7 +657,7 @@
     const repair = G.settle(boxes, w, h, state.gap, state.budget)
     const fixed = repair.boxes.slice(-els.length)
     const marked = new Set(raw.flat())
-    const ready = !!raw.length && !repair.conflicts.length
+    const ready = !!raw.length && !repair.conflicts.length && !plot.diagnostics?.length
     last = { w, h, scale, plot, fixed, raw, repair }
     if (!ready || visit) peek = false
     $('peek').disabled = !ready
@@ -644,6 +690,17 @@
     board.classList.toggle('flow', fallback)
     const showGuides = $('guides').checked && !visit
     $('guidelines').style.display = showGuides ? '' : 'none'
+    $('relations').setAttribute(
+      'd',
+      s.links
+        .map((b, i) => {
+          if (!b.relative || b.pin) return ''
+          const target = positions[state.links.findIndex((j) => j.id === b.relative.to)]
+          const origin = positions[i]
+          return target ? 'M' + origin.x + ' ' + origin.y + ' L' + target.x + ' ' + target.y : ''
+        })
+        .join(' ')
+    )
     $('zone').hidden = !showGuides || !s.protect
     put($('zone'), { x: cx, y: cy })
     dimensions($('zone'), (aw * s.protect) / 100, (ah * s.protect) / 100)
@@ -730,6 +787,11 @@
           : 'Your signs clear the picture, one another and the edges.'
       }
     }
+    if (plot.diagnostics?.length) {
+      $('result').textContent = 'Check sign relationships'
+      $('details').textContent = 'A sign cannot follow itself, a missing sign or a loop of signs.'
+    }
+    drawBoards()
     refreshFields()
   }
   function snap(x, y, i) {
@@ -904,22 +966,34 @@
   }
   $('variant').onclick = () => {
     remember()
+    activeName = null
     state.phone = state.phone ? null : makePhone()
+    if (!state.phone) {
+      delete state.fluid
+      for (const v of state.variants || [])
+        if (v.inherit === 'phone') {
+          v.inherit = 'wide'
+          delete v.linked
+        }
+    }
     portrait = !!state.phone
     tab = 'shape'
     sync()
   }
   $('wide').onclick = () => {
     portrait = false
+    activeName = null
     sync()
   }
   $('phone').onclick = () => {
     portrait = true
+    activeName = null
     sync()
   }
   function changeScene() {
     remember()
     portrait = false
+    activeName = null
     state = fresh($('scene').value)
     tab = 'shape'
     index = knot = 0
@@ -929,6 +1003,7 @@
   $('palette').onchange = (e) => {
     remember()
     state.palette = e.target.value
+    delete state.colors
     sync()
   }
   for (const key of ['snap', 'uniform', 'wrapEarly'])
@@ -955,6 +1030,7 @@
   $('restore').onclick = () => {
     remember()
     Object.assign(selectedPosition(), { dx: 0, dy: 0, pin: null })
+    delete selectedPosition().relative
     sync()
   }
   $('add').onclick = () => {
@@ -966,7 +1042,11 @@
   }
   $('remove').onclick = () => {
     remember()
-    for (const l of [state, ...layouts()]) l.links.splice(index, 1)
+    const removed = current().id
+    for (const l of [state, ...layouts()]) {
+      l.links.splice(index, 1)
+      for (const b of l.links) if (b.relative?.to === removed) delete b.relative
+    }
     index = Math.max(0, index - 1)
     sync()
   }
@@ -995,6 +1075,7 @@
         current()[key] = e.target.value
         urlNote()
         buttons()
+        if (!state.orbSize && !$('symbolControls').hidden) symbols.preview()
         render()
       }
     }
@@ -1039,6 +1120,59 @@
     }
     e.target.value = ''
   }
+  const symbols = signSymbols({
+    scene: () => state,
+    current,
+    remember,
+    sync,
+    message,
+    readImage,
+    verifyImage,
+  })
+  const colorKeys = new Set([...PlayroomTheme.colors, ...PlayroomTheme.roles])
+  const validColors = (values) =>
+    values &&
+    typeof values === 'object' &&
+    Object.keys(values).length > 0 &&
+    Object.entries(values).every(
+      ([key, value]) =>
+        colorKeys.has(key) && typeof value === 'string' && /^#[a-f0-9]{6}$/i.test(value)
+    )
+  $('themeFile').onchange = async (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    try {
+      if (file.size > 3000000) throw Error()
+      const theme = JSON.parse(await file.text())
+      if (
+        theme.format !== 'playroom.theme' ||
+        theme.revision !== 1 ||
+        !PlayroomTheme.presets.includes(theme.preset)
+      )
+        throw Error()
+      const colors = Object.fromEntries(
+        Object.entries(theme.tokens).filter(([k]) => colorKeys.has(k))
+      )
+      if (!validColors(colors)) throw Error()
+      remember()
+      state.colors = colors
+      state.palette = theme.preset
+      sync()
+      message(
+        'Imported ' +
+          Object.keys(colors).length +
+          ' theme colors. Your layout, fonts and spacing are unchanged.'
+      )
+    } catch {
+      message('Choose a Theme Studio JSON file with six-digit hex colors.', true)
+    }
+  }
+  $('removeColors').onclick = () => {
+    remember()
+    delete state.colors
+    sync()
+  }
   function validate(s) {
     const check = (value) => {
       if (!value) throw Error('This is not a valid layout lab draft.')
@@ -1046,11 +1180,24 @@
     const num = (x, lo, hi) => Number.isFinite(x) && x >= lo && x <= hi
     const pair = (p) => Array.isArray(p) && p.length === 2 && p.every((t) => num(t, -250, 250))
     const short = (v, n) => typeof v === 'string' && v.length <= n
+    check(s?.revision === undefined || [1, 2, 3].includes(s.revision))
+    check(s?.colors === undefined || validColors(s.colors))
+    check(s?.smart === undefined || typeof s.smart === 'boolean')
+    check(s?.minTarget === undefined || num(s.minTarget, 24, 72))
+    check(s?.projectName === undefined || short(s.projectName, 48))
+    check(
+      s?.fluid === undefined ||
+        (s.phone &&
+          num(s.fluid?.from, 1, 8191) &&
+          num(s.fluid?.to, 2, 8192) &&
+          s.fluid.from < s.fluid.to)
+    )
     check(s && s.version === 1 && typeof s.scene === 'string' && Object.hasOwn(scenes, s.scene))
     check(Array.from($('palette').options).some((o) => o.value === s.palette))
     check(s.orbSize === undefined || [48, 56, 64, 72].includes(s.orbSize))
     check(short(s.alt, 160) && short(s.image, 2670000) && typeof s.snap === 'boolean')
     check(Array.isArray(s.links) && s.links.length > 0 && s.links.length <= 12)
+    symbols.validate(s, check)
     check(
       s.links.every((b) => b && (!b.id || (typeof b.id === 'string' && /^sign[0-9]+$/.test(b.id))))
     )
@@ -1067,9 +1214,16 @@
     for (const b of s.links)
       check(valid('action', b.action) && (b.text === undefined || short(b.text, 160)))
     check(!s.variants || (Array.isArray(s.variants) && s.variants.length <= 8))
+    check(new Set((s.variants || []).map((v) => v.name)).size === (s.variants || []).length)
     for (const v of s.variants || [])
       check(
-        short(v.name, 30) &&
+        (v.linked === undefined ||
+          (v.linked &&
+            typeof v.linked === 'object' &&
+            ['art', 'path'].every(
+              (k) => v.linked[k] === undefined || typeof v.linked[k] === 'boolean'
+            ))) &&
+          short(v.name, 30) &&
           v.layout &&
           ['phone', 'wide'].includes(v.inherit) &&
           sizeKeys.every((k) => v[k] === undefined || num(v[k], 0, 8192))
@@ -1079,6 +1233,7 @@
       ...(s.phone === null ? [] : [s.phone]),
       ...(s.variants || []).map((v) => v.layout),
     ]) {
+      check(l.spacing === undefined || l.spacing === 'labels')
       if (l.kind === 'drawn' || l.nodes)
         check(
           Array.isArray(l.nodes) &&
@@ -1120,6 +1275,12 @@
         for (const layer of l.layers)
           check(
             layer &&
+              (layer.points === undefined ||
+                (!layer.image &&
+                  Array.isArray(layer.points) &&
+                  layer.points.length >= 3 &&
+                  layer.points.length <= 128 &&
+                  layer.points.every((pt) => pair(pt) && pt.every((p) => num(p, 0, 100))))) &&
               num(layer.x, 0, 100) &&
               num(layer.y, 0, 100) &&
               num(layer.width, 1, 100) &&
@@ -1128,7 +1289,22 @@
           )
       }
       check(Array.isArray(l.links) && l.links.length === s.links.length)
-      for (const b of l.links)
+      for (const [i, b] of l.links.entries()) {
+        const seen = new Set([i])
+        let follower = b
+        while (follower?.relative) {
+          const rel = follower.relative
+          const next = s.links.findIndex((item) => item.id === rel.to)
+          check(
+            typeof rel.to === 'string' &&
+              next >= 0 &&
+              !seen.has(next) &&
+              ['above', 'below', 'left', 'right'].includes(rel.side) &&
+              num(rel.gap, 0, 240)
+          )
+          seen.add(next)
+          follower = l.links[next]
+        }
         check(
           b &&
             (b.group === undefined ||
@@ -1139,6 +1315,7 @@
             pair(b.free) &&
             (b.pin === null || pair(b.pin))
         )
+      }
     }
   }
   $('load').onclick = () => $('file').click()
@@ -1157,12 +1334,14 @@
     const data = JSON.parse(text)
     validate(data)
     if (data.image) await verifyImage(data.image)
+    await symbols.verify(data)
     for (const l of [data.wide, data.phone, ...(data.variants || []).map((v) => v.layout)].filter(
       Boolean
     ))
       for (const item of l.layers || []) if (item.image) await verifyImage(item.image)
     remember()
     portrait = false
+    activeName = null
     state = data
     index = knot = 0
     tab = 'shape'
@@ -1178,7 +1357,7 @@
     }
     const a = document.createElement('a')
     a.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...state, format: 'playroom.scene', revision: 2 }, null, 2)], {
+      new Blob([JSON.stringify({ ...state, format: 'playroom.scene', revision: 3 }, null, 2)], {
         type: 'application/json',
       })
     )
@@ -1389,7 +1568,11 @@
     $('layerTools').hidden = !active()
     $('layerList').replaceChildren(
       ...list().map(
-        (l, i) => new Option(i + 1 + ' · ' + (l.image ? 'Picture' : l.oval ? 'Oval' : 'Box'), i)
+        (l, i) =>
+          new Option(
+            i + 1 + ' · ' + (l.image ? 'Picture' : l.points ? 'Polygon' : l.oval ? 'Oval' : 'Box'),
+            i
+          )
       )
     )
     $('layerList').selectedIndex = layerIndex
@@ -1400,7 +1583,37 @@
       $('dropLayer').disabled = active().locked
     }
     zoneFields()
+    $('corners').hidden = !active()?.points
+    if (active()?.points) {
+      $('zoneFields').hidden = true
+      const pick = $('corner')
+      const index = pick.selectedIndex
+      pick.replaceChildren(...active().points.map((_, i) => new Option(i + 1, i)))
+      pick.selectedIndex = Math.max(0, Math.min(index, pick.length - 1))
+      pick.onchange()
+    }
   }
+  $('triangle').onclick = () =>
+    addLayer({
+      points: [
+        [20, 75],
+        [50, 25],
+        [80, 75],
+      ],
+    })
+  $('corner').onchange = () => {
+    const [x, y] = active().points[$('corner').selectedIndex]
+    $('cornerX').value = x
+    $('cornerY').value = y
+    $('cornerX').disabled = $('cornerY').disabled = !!active().locked
+  }
+  for (const [k, id] of ['cornerX', 'cornerY'].entries())
+    $(id).onchange = () => {
+      if (active().locked || !$(id).checkValidity() || !$(id).value) return $('corner').onchange()
+      remember()
+      active().points[$('corner').selectedIndex][k] = +$(id).value
+      render()
+    }
   function pickMany(fn) {
     const indices = selected()
     if (!indices.length) {
@@ -1492,6 +1705,15 @@
       ...visible
         .filter((l) => l.image || (!visit && $('guides').checked))
         .map((l) => {
+          if (l.points) {
+            const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+            svg.setAttribute('viewBox', '0 0 100 100')
+            svg.setAttribute('preserveAspectRatio', 'none')
+            const outline = document.createElementNS(svg.namespaceURI, 'polygon')
+            outline.setAttribute('points', l.points.join(' '))
+            svg.append(outline)
+            return svg
+          }
           const el = document.createElement(l.image ? 'img' : 'div')
           if (l.image) {
             el.alt = ''
@@ -1534,10 +1756,9 @@
       },
     })
   }
-  function output(local) {
-    const base = local
-      ? '../../../dist/'
-      : 'https://cdn.jsdelivr.net/npm/playroom-theme@0.10.0/dist/'
+  const getProject = () => state
+  function output(local, state = getProject()) {
+    const base = local ? '../../../dist/' : sceneCdn
     const keys = state.links.map((b, i) => b.id || 'item' + i)
     function variant(l) {
       if (!l) return null
@@ -1550,7 +1771,11 @@
     }
     const settings = {
       partial: !!state.partial,
-      variants: (state.variants || []).map((v) => ({ ...v, layout: variant(v.layout) })),
+      fluid: state.fluid,
+      variants: (state.variants || []).map(({ linked, ...v }) => ({
+        ...v,
+        layout: variant(v.layout),
+      })),
       wide: variant(state.wide),
       phone: variant(state.phone),
       budget: state.budget,
@@ -1622,7 +1847,15 @@
         )
         .join('')
 
+    const theme = state.colors
+      ? '.drawing-page[data-playroom],.drawing-example[data-playroom]{' +
+        Object.entries(state.colors)
+          .map(([k, v]) => '--pr-' + k + ':' + v)
+          .join(';') +
+        '}'
+      : ''
     const css =
+      theme +
       rules +
       (state.orbSize
         ? '.drawing-example>.pr-anchor.pr-orb{width:' +
@@ -1662,11 +1895,15 @@
               safe(b.name) +
               '</button>'
             )
+          const symbol = symbols.exported(b, state)
           if (b.action)
             return (
               '<button class="pr-button pr-anchor" data-key="' +
               keys[i] +
-              '">' +
+              '"' +
+              symbol.attrs +
+              '>' +
+              symbol.picture +
               safe(b.name) +
               '</button>'
             )
@@ -1679,7 +1916,10 @@
             keys[i] +
             '" href="' +
             safe(href) +
-            '">' +
+            '"' +
+            symbol.attrs +
+            '>' +
+            symbol.picture +
             safe(b.name) +
             '</a>'
           )
@@ -1721,6 +1961,7 @@
           LayoutScreen.js +
           'PlayroomScreen.fitScreen(document.body,{canvas:stage,mode:' +
           JSON.stringify(state.fitMode || 'contain') +
+          (state.smart ? ',smart:true,minTarget:' + (state.minTarget || 44) : '') +
           '})'
         : '')
     const html =
@@ -1741,7 +1982,7 @@
       'world.js"></script><script>' +
       js +
       '</script></body></html>'
-    const project = JSON.stringify({ ...state, format: 'playroom.scene', revision: 2 }, null, 2)
+    const project = JSON.stringify({ ...state, format: 'playroom.scene', revision: 3 }, null, 2)
     const tailwind = [
       '@import "tailwindcss";',
       '@import "playroom-theme";',
@@ -1757,12 +1998,16 @@
   function livePairs() {
     previewers.forEach((p) => p.destroy())
     previewers = []
-    const { settings, markup, css, commands } = output(true)
+    const scene = inspector.trial || state
+    const { settings, markup, css, commands } = output(true, scene)
     const widths = [375, +$('simulate').value]
     $('atWidth').textContent = widths[1]
     $('atHeight').textContent = $('simulateHeight').value
     $('fitScreen').checked = state.fitScreen === true
-    $('fitHelp').hidden = !$('fitScreen').checked
+    $('fitHelp').hidden = $('smartLabel').hidden = !state.fitScreen
+    $('smartFit').checked = !!state.smart
+    $('minTarget').value = state.minTarget || 44
+    $('targetLabel').hidden = !state.smart || !state.fitScreen
     $('heightField').hidden = false
     const boxes = [...document.querySelectorAll('.sample')]
     const feedback = []
@@ -1810,6 +2055,7 @@
           widths[i] +
           ' px · ' +
           status.variant +
+          (status.variant === 'fluid' ? ' ' + Math.round(100 * status.fluid) + '%' : '') +
           ' · ' +
           (status.docked.length ? status.docked.length + ' docked · ' : '') +
           (status.reason
@@ -1835,10 +2081,10 @@
         },
       })
       const screen =
-        state.fitScreen === true
+        scene.fitScreen === true
           ? Playroom.fitScreen(host, {
               canvas: root,
-              mode: state.fitMode || 'contain',
+              ...fitOptions(scene),
               change(r) {
                 fit = r
                 report()
@@ -1870,11 +2116,15 @@
     livePairs()
   }
   $('publish').onclose = () => {
+    invalidate()
     saveSoon()
     previewers.forEach((p) => p.destroy())
     previewers = []
   }
-  $('simulate').oninput = $('simulateHeight').oninput = livePairs
+  $('simulate').oninput = $('simulateHeight').oninput = () => {
+    invalidate()
+    livePairs()
+  }
   $('fitScreen').onchange = () => {
     remember()
     invalidate()
@@ -1897,7 +2147,15 @@
   }
   $('download').onclick = () => {
     const a = document.createElement('a')
-    a.href = URL.createObjectURL(new Blob([output(false).html], { type: 'text/html' }))
+    try {
+      const html = offlineScene(output(false).html)
+      a.href = URL.createObjectURL(new Blob([html], { type: 'text/html' }))
+    } catch {
+      $('confirm').textContent = 'Could not embed every asset. Reload the Lab and try again.'
+      return
+    }
+    $('confirm').textContent =
+      'Saved an offline page. Use Save draft or Offline ZIP for the editable scene.'
     a.download = state.scene + '.html'
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
@@ -1912,6 +2170,7 @@
     sync,
     render,
     message,
+    protect: (points) => addLayer({ points }),
     select(ids) {
       chosen.clear()
       ids.forEach((i) => chosen.add(state.links[i]))
@@ -1934,6 +2193,7 @@
     remember()
     const [name, scene, kind, material, effect] = starters[$('starter').selectedIndex]
     state = fresh(scene)
+    activeName = null
     portrait = false
     index = knot = 0
     how(state.wide, kind)
@@ -1985,12 +2245,223 @@
     $('action').value = current().action || ''
     $('actionText').value = current().text || ''
     $('fitMode').value = state.fitMode || 'contain'
+    showBoards()
+  }
+  // Named boards share labels, actions and art. Their path and picture placement can
+  // continue to follow a base canvas until the designer edits that group locally.
+  const boardGroups = {
+    path: [
+      'kind',
+      ...layoutKeys,
+      'turn',
+      'bend',
+      'curve',
+      'uniform',
+      'spacing',
+      'nodes',
+      'pen',
+      'closed',
+      'tangent',
+      'reverse',
+      'offset',
+    ],
+    art: ['ax', 'ay', 'artSize', 'protect', 'boundary'],
+  }
+  const inherited = new WeakMap()
+  function inheritBoards() {
+    for (const v of state.variants || []) {
+      const source = state[v.inherit]
+      if (!source || !v.linked) continue
+      if (!inherited.has(v)) inherited.set(v, {})
+      const memo = inherited.get(v)
+      for (const [group, keys] of Object.entries(boardGroups)) {
+        if (!v.linked[group]) {
+          delete memo[group]
+          continue
+        }
+        const values = (l) => JSON.stringify(keys.map((k) => l[k]))
+        if (memo[group] && memo[group] !== values(v.layout)) {
+          v.linked[group] = false
+          delete memo[group]
+          $(group === 'path' ? 'linkPath' : 'linkArt').checked = false
+          continue
+        }
+        const base = values(source)
+        if (memo[group] === base) continue
+        for (const key of keys) {
+          if (source[key] === undefined) delete v.layout[key]
+          else v.layout[key] = structuredClone(source[key])
+        }
+        memo[group] = base
+      }
+    }
+  }
+  for (const [id, key] of [
+    ['linkPath', 'path'],
+    ['linkArt', 'art'],
+  ]) {
+    $(id).onchange = () => {
+      const v = namedBoard()
+      if (!v) return
+      remember()
+      v.linked ||= {}
+      v.linked[key] = $(id).checked
+      sync()
+    }
+  }
+  $('newBoard').onclick = () => {
+    tab = 'studio'
+    sync()
+    const section = $('sizeName').closest('details')
+    section.open = true
+    if (state.variants?.some((v) => v.name === $('sizeName').value)) {
+      let num = 2
+      while (state.variants.some((v) => v.name === 'Artboard ' + num)) num++
+      $('sizeName').value = 'Artboard ' + num
+    }
+    $('sizeName').focus()
+    $('sizeName').select()
+    section.scrollIntoView({ block: 'nearest' })
+  }
+  // Compact diagrams avoid creating live, duplicated links and focus targets.
+  // The sweep uses measured positions. Artboard buttons show the authored path.
+  function diagram({ width, height, dots, artBox }) {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height)
+    svg.setAttribute('aria-hidden', 'true')
+    function draw(name, attributes) {
+      const element = document.createElementNS(svg.namespaceURI, name)
+      for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value)
+      svg.append(element)
+    }
+    draw('rect', { width, height, fill: 'var(--deep)', rx: width * 0.04 })
+    if (artBox && !art.hidden) {
+      const { x, y, w, h } = artBox
+      if (asset) draw('image', { href: asset.src, x, y, width: w, height: h })
+      else {
+        const cx = x + w / 2,
+          cy = y + h / 2
+        draw('circle', { cx, cy, r: w * 0.35, fill: 'var(--ice)' })
+        draw('ellipse', {
+          cx,
+          cy,
+          rx: w * 0.47,
+          ry: w * 0.1,
+          fill: 'none',
+          stroke: 'var(--lemon)',
+          'stroke-width': w * 0.055,
+          transform: 'rotate(-18 ' + cx + ' ' + cy + ')',
+        })
+      }
+    }
+    for (const [i, { x, y, w, h, dock }] of dots.entries())
+      draw('rect', {
+        x,
+        y,
+        width: w,
+        height: h,
+        rx: h / 2,
+        stroke: 'var(--night)',
+        'stroke-width': 2,
+        fill: dock ? 'var(--punch)' : ['var(--lemon)', 'var(--lime)', 'var(--bubble)'][i % 3],
+      })
+    return svg
+  }
+  function boardWidth(v, small) {
+    const base = small ? 375 : 800
+    return v
+      ? G.clamp(base, Math.max(v.minWidth || 0, 120), Math.max(v.maxWidth || 1280, 120))
+      : base
+  }
+  function drawBoards() {
+    const tray = $('boardShelf')
+    const boards = [
+      { name: 'Wide', layout: state.wide, button: $('wide') },
+      ...(state.phone ? [{ name: 'Phone', layout: state.phone, button: $('phone') }] : []),
+      ...(state.variants || []).map((v, i) => ({ ...v, button: $('namedBoards').children[i], v })),
+    ]
+    $('compareBoards').hidden = boards.length < 2
+    tray.hidden =
+      visit || boards.length < 2 || $('compareBoards').getAttribute('aria-pressed') !== 'true'
+    if (tray.hidden) return
+    if (tray.children.length !== boards.length) {
+      tray.replaceChildren()
+      for (const [i] of boards.entries())
+        button(tray, '', '').onclick = () => {
+          const target =
+            i === 0
+              ? $('wide')
+              : state.phone && i === 1
+              ? $('phone')
+              : $('namedBoards').children[i - (state.phone ? 2 : 1)]
+          target.click()
+        }
+    }
+    const sizes = [...links.children].map((el) => ({
+      width: el.offsetWidth,
+      height: el.offsetHeight,
+    }))
+    for (const [i, b] of boards.entries()) {
+      const s = b.layout
+      const width = boardWidth(b.v, s === state.phone || b.inherit === 'phone')
+      const height = (width * 100) / s.ratio
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      const data = G.plot(
+        s,
+        width,
+        height,
+        path,
+        sizes,
+        state.gap,
+        state.links.map((l) => l.id)
+      )
+      const w = (s.artSize * width) / 100
+      const h = w * (asset?.naturalWidth ? asset.naturalHeight / asset.naturalWidth : 295 / 360)
+      const artBox = { x: (s.ax * width) / 100 - w / 2, y: (s.ay * height) / 100 - h / 2, w, h }
+      const dots = data.positions.map((p, j) => ({
+        x: p.x - sizes[j].width / 2,
+        y: p.y - sizes[j].height / 2,
+        w: sizes[j].width,
+        h: sizes[j].height,
+        dock: s.links[j].dock,
+      }))
+      const item = tray.children[i]
+      press(item, s === layout())
+      item.replaceChildren(diagram({ width, height, dots, artBox }), b.name)
+    }
+  }
+  $('compareBoards').onclick = () => {
+    press($('compareBoards'), $('boardShelf').hidden)
+    drawBoards()
+    $('compareBoards').textContent = $('boardShelf').hidden ? 'Show boards' : 'Hide boards'
+  }
+  function switchBoard(v) {
+    activeName = v.name
+    portrait = v.inherit === 'phone'
+    for (const k of sizeKeys) $(k).value = v[k] ?? ''
+    $('sizeName').value = v.name
+    sync()
+    message('Editing ' + v.name + '. Wide and phone keep their own positions.')
+  }
+  function showBoards() {
+    const active = namedBoard()
+    $('linked').hidden = !active
+    $('updateSize').hidden = !active
+    if (active) {
+      $('fromBoard').textContent = 'Link to ' + active.inherit
+      $('linkPath').checked = !!active.linked?.path
+      $('linkArt').checked = !!active.linked?.art
+    }
     $('sizes').replaceChildren()
-    for (const [i, v] of (state.variants || []).entries()) {
-      const row = document.createElement('div')
-      row.className = 'row'
-      const label = document.createElement('span')
-      label.textContent =
+    const holder = $('namedBoards')
+    const list = state.variants || []
+    if (holder.children.length !== list.length) {
+      holder.replaceChildren()
+      for (const [i] of list.entries())
+        button(holder, '', '').onclick = () => switchBoard(state.variants[i])
+    }
+    for (const [i, v] of list.entries()) {
+      const label =
         v.name +
         ' · ' +
         (v.minWidth || 0) +
@@ -2000,28 +2471,53 @@
         (v.minHeight || 0) +
         '–' +
         (v.maxHeight ?? '∞')
-      row.append(label)
-      button(row, 'Edit copy', '').onclick = () => {
+      const item = holder.children[i]
+      item.textContent = v.name
+      item.title = label
+      press(item, active === v)
+      const row = document.createElement('div')
+      row.className = 'row'
+      const edit = button(row, label, '')
+      edit.onclick = () => switchBoard(v)
+      press(edit, active === v)
+      const remove = button(row, 'Remove', '')
+      remove.setAttribute('aria-label', 'Remove ' + v.name)
+      remove.onclick = () => {
         remember()
-        portrait = v.inherit === 'phone'
-        state[portrait ? 'phone' : 'wide'] = structuredClone(v.layout)
-        for (const k of sizeKeys) $(k).value = v[k] ?? ''
-        $('sizeName').value = v.name
-        sync()
-        message('Editing a copy on the base canvas. Save size to update ' + v.name + '.')
-      }
-      button(row, 'Remove', '').onclick = () => {
-        remember()
+        if (active === v) activeName = null
         state.variants.splice(i, 1)
         sync()
+      }
+      if (i > 0) {
+        const up = button(row, '↑ Earlier', '')
+        up.setAttribute('aria-label', 'Move ' + v.name + ' earlier')
+        up.onclick = () => {
+          remember()
+          list.splice(i, 1)
+          list.splice(i - 1, 0, v)
+          sync()
+        }
       }
       $('sizes').append(row)
     }
   }
-  $('captureSize').onclick = () => {
+  function saveBoard(update) {
     const name = $('sizeName').value.trim()
-    if (!name) return message('Give the size a name.', true)
-    const v = { name, layout: structuredClone(layout()), inherit: usingPhone() ? 'phone' : 'wide' }
+    if (!name) return message('Give this artboard a name.', true)
+    const list = state.variants || []
+    const active = namedBoard()
+    if (list.some((v) => v.name === name && (!update || v !== active)))
+      return message(
+        'This name is already in use. Pick a new name or edit the existing artboard.',
+        true
+      )
+    if (!update && list.length >= 8) return message('Use up to eight custom artboards.', true)
+    const v = {
+      name,
+      layout: structuredClone(layout()),
+      inherit: portrait ? 'phone' : 'wide',
+      linked: update ? active.linked : undefined,
+    }
     for (const k of sizeKeys)
       if ($(k).value !== '') {
         if (!$(k).checkValidity()) return message('Check the limits for this size.', true)
@@ -2029,14 +2525,82 @@
       }
     if (v.minWidth > v.maxWidth || v.minHeight > v.maxHeight)
       return message('The maximum must be at least the minimum.', true)
-    const list = state.variants || []
-    const i = list.findIndex((x) => x.name === name)
-    if (i === -1 && list.length >= 8) return message('Use up to eight sizes.', true)
     remember()
-    list[i < 0 ? list.length : i] = v
+    if (update) {
+      list[list.indexOf(active)] = v
+      activeName = name
+    } else list.push(v)
     state.variants = list
     sync()
+    message(
+      update ? 'Updated ' + name + '.' : 'Select ' + name + ' above the canvas to start editing.'
+    )
   }
+  $('captureSize').onclick = () => saveBoard(false)
+  $('updateSize').onclick = () => saveBoard(true)
+  $('labelSpacing').onchange = () => {
+    remember()
+    if ($('labelSpacing').checked) layout().spacing = 'labels'
+    else delete layout().spacing
+    sync()
+  }
+  for (const id of ['fluid', 'fluidFrom', 'fluidTo'])
+    $(id).onchange = () => {
+      const from = +$('fluidFrom').value,
+        to = +$('fluidTo').value
+      if (
+        $('fluid').checked &&
+        (!from || from >= to || to > 8192 || !Number.isInteger(from) || !Number.isInteger(to))
+      ) {
+        message('Choose two increasing widths between 1 and 8192 px.', true)
+        return sync()
+      }
+      remember()
+      if ($('fluid').checked) state.fluid = { from, to }
+      else delete state.fluid
+      sync()
+    }
+  function updateAttachment() {
+    const link = selectedPosition()
+    const rel = link.relative
+    const pick = $('anchorTo')
+    pick.replaceChildren(new Option('Follow the path', ''))
+    for (const b of state.links) if (b !== current()) pick.add(new Option(b.name, b.id))
+    pick.value = rel?.to || ''
+    $('attachment').hidden = !rel
+    $('anchorSide').value = rel?.side || 'above'
+    $('anchorGap').value = rel?.gap ?? 12
+    for (const id of ['anchorTo', 'anchorSide', 'anchorGap'])
+      $(id).disabled = !!link.pin || !!link.locked
+    $('anchorHelp').textContent = link.pin
+      ? 'Unpin this sign to move it relative to another.'
+      : rel
+      ? 'Drag to detach this sign. Follow another sign again to reset its offset.'
+      : 'Follow another sign as it moves, or follow the path.'
+  }
+  for (const id of ['anchorTo', 'anchorSide', 'anchorGap'])
+    $(id).onchange = () => {
+      const to = $('anchorTo').value
+      const gap = +$('anchorGap').value
+      const path = new Set([current().id])
+      let next = to
+      while (next) {
+        if (path.has(next)) {
+          message('These signs would follow each other in a loop. Choose another sign.', true)
+          return updateAttachment()
+        }
+        path.add(next)
+        next = layout().links[state.links.findIndex((b) => b.id === next)]?.relative?.to
+      }
+      if (!$('anchorGap').checkValidity() || !$('anchorGap').value) return updateAttachment()
+      remember()
+      const link = selectedPosition()
+      if (to) {
+        link.relative = { to, side: $('anchorSide').value, gap }
+        link.dx = link.dy = 0
+      } else delete link.relative
+      sync()
+    }
   for (const key of ['material', 'effect', 'partial'])
     $(key).onchange = () => {
       remember()
@@ -2115,6 +2679,7 @@
       })
       sync()
     }
+  projectShelf({ project: getProject, openScene, validate, saveSoon, button })
   const draftKey =
     'playroom.layout-lab.autosave.3' + (location.hash.startsWith('#orb?') ? '.orb' : '')
   let saveTask
@@ -2157,130 +2722,43 @@
     saveSoon()
   }
 
-  function stress(root) {
-    for (const el of root.querySelectorAll('.pr-anchor')) {
-      if ($('verbose').checked) el.textContent += ' • Explore the complete collection'
-      if ($('bigType').checked) el.style.fontSize = '30px'
+  function fitOptions(scene = state) {
+    return {
+      mode: scene.fitMode || 'contain',
+      ...(scene.smart ? { smart: true, minTarget: scene.minTarget || 44 } : {}),
     }
-    if ($('noArt').checked) {
-      const img = document.createElement('img')
-      img.alt = 'Missing picture'
-      root.querySelector('.pr-center').replaceChildren(img)
-    }
-    if ($('still').checked)
-      for (const el of root.querySelectorAll('[data-motion]')) delete el.dataset.motion
   }
-  function invalidate() {
-    $('heat').replaceChildren()
-    $('findings').textContent = ''
-  }
-  for (const name of ['verbose', 'bigType', 'noArt', 'still'])
-    $(name).onchange = () => {
-      invalidate()
-      livePairs()
-    }
-  async function measureSizes(pairs) {
-    invalidate()
-    const { markup, settings } = output(true)
-    const holder = document.createElement('div')
-    holder.style.cssText =
-      'position:fixed;left:-20000px;top:0;visibility:hidden;pointer-events:none;'
-    holder.inert = true
-    holder.innerHTML =
-      '<div class="drawing-page" data-playroom="' + state.palette + '">' + markup + '</div>'
-    $('publish').append(holder)
-    const host = holder.firstElementChild,
-      root = host.querySelector('nav')
-    stress(root)
-    try {
-      await Promise.all(
-        [...root.querySelectorAll('img[src]')].map((el) => el.decode().catch(() => {}))
-      )
-      await document.fonts.ready
-      let warnings = 0,
-        fallbacks = 0
-      for (const [width, height] of pairs) {
-        host.style.width = width + 'px'
-        host.style.setProperty('--pr-screen-height', height + 'px')
-        const director = Playroom.direction(root, { ...settings, viewport: { width, height } })
-        const screen = state.fitScreen
-          ? Playroom.fitScreen(host, { canvas: root, mode: state.fitMode || 'contain' })
-          : null
-        const info = director.report
-        const buttons = [...root.querySelectorAll('.pr-anchor')]
-        const target = Math.floor(
-          Math.min(...buttons.map((el) => Math.min(el.offsetWidth, el.offsetHeight))) *
-            Number(root.style.getPropertyValue('--pr-screen-scale') || 1)
-        )
-        const scroll = host.dataset.prFit === 'flow' || host.offsetHeight > height + 1
-        const cropped =
-          !!screen &&
-          (root.getBoundingClientRect().width > width + 1 ||
-            root.getBoundingClientRect().height > height + 1) &&
-          !scroll
-        const fault = info.reason || cropped || target < 24
-        const warn = scroll || target < 44 || info.docked.length
-        if (fault) fallbacks++
-        else if (warn) warnings++
-        const entry = button(
-          $('heat'),
-          width +
-            ' × ' +
-            height +
-            ' · ' +
-            info.variant +
-            ' · ' +
-            (info.reason
-              ? 'List (' + info.reason + ')'
-              : cropped
-              ? 'Cropped'
-              : info.docked.length
-              ? info.docked.length + ' docked'
-              : 'Spatial') +
-            ' · ' +
-            target +
-            ' px min' +
-            (scroll ? ' · scroll' : ''),
-          ''
-        )
-        entry.dataset.grade = fault ? 'bad' : warn ? 'warn' : 'good'
-        entry.onclick = () => {
-          $('simulate').value = width
-          $('simulateHeight').value = height
-          livePairs()
-          $('twins').scrollIntoView({ block: 'nearest' })
-        }
-        screen?.destroy()
-        director.destroy()
+  for (const key of ['smartFit', 'minTarget'])
+    $(key).onchange = () => {
+      if (!$('minTarget').reportValidity() || !$('minTarget').value) {
+        $('minTarget').value = state.minTarget || 44
+        return
       }
-      $('findings').textContent =
-        pairs.length +
-        ' sizes · ' +
-        fallbacks +
-        ' need review · ' +
-        warnings +
-        ' with docking, scrolling or targets below 44 px. Select a size for a closer look.'
-    } finally {
-      holder.remove()
+      remember()
+      state.smart = $('smartFit').checked
+      state.minTarget = +$('minTarget').value
+      invalidate()
+      $('format').onchange()
+      livePairs()
+      saveSoon()
     }
-  }
-  $('sizesTest').onclick = () =>
-    measureSizes([
-      [320, 568],
-      [375, 667],
-      [390, 844],
-      [480, 640],
-      [640, 360],
-      [844, 390],
-      [768, 1024],
-      [800, 600],
-      [1024, 768],
-      [1280, 720],
-    ])
-  $('sweep').onclick = () =>
-    measureSizes(Array.from({ length: 31 }, (_, i) => [320 + 32 * i, +$('simulateHeight').value]))
-  $('heights').onclick = () =>
-    measureSizes(Array.from({ length: 20 }, (_, i) => [+$('simulate').value, 320 + 40 * i]))
+
+  const inspector = sizeInspector({
+    project: getProject,
+    output,
+    button,
+    press,
+    fitOptions,
+    makePhone,
+    diagram,
+    livePairs,
+    apply(patch) {
+      remember()
+      Object.assign(state, patch)
+      sync()
+    },
+  })
+  const { invalidate, stress } = inspector
 
   function jump(id) {
     const el = $(id)

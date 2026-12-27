@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Theme Studio · Playroom</title>
+    <meta
+      name="description"
+      content="Mix a CD-ROM palette, compare the results and bring your theme into a Playroom project."
+    />
+    <link rel="icon" href="../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/studio.css" />
+    <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="theme.css" />
+    <script defer src="../../theme.js"></script>
+    <script defer src="../../dist/studio.js"></script>
+    <script defer src="../../dist/art.js"></script>
+    <script defer src="mix.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="wrap">
+        <nav aria-label="Playroom">
+          <a href="../../index.html">‹ Playroom</a><a href="../components/index.html">Components</a
+          ><a href="../research/layout-lab/index.html">Layout Lab</a
+          ><a href="../../gallery/index.html">Demos</a>
+        </nav>
+        <div class="top">
+          <div>
+            <h1 class="pr-display">Theme Studio</h1>
+            <p>Pick a paint set, change the details and take your colors with you.</p>
+          </div>
+          <button id="quick" class="pr-button">Find a tool…</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="looks" role="group" aria-label="Paint sets"></div>
+      <div id="desk" class="pr-split">
+        <aside class="pr-properties" aria-label="Theme controls">
+          <div class="bar">
+            <h2 class="pr-heading">Paint box</h2>
+            <button class="text jump" id="see">See result ↓</button
+            ><button id="reset">Reset</button>
+          </div>
+          <div class="pr-tabs" role="tablist" aria-label="Controls">
+            <button role="tab" id="inks" aria-selected="true" aria-controls="colors">Color</button>
+            <button role="tab" id="finishes" aria-controls="finish">Finish</button>
+            <button role="tab" id="letters" aria-controls="fonts">Type</button>
+          </div>
+          <div role="tabpanel" id="colors" aria-labelledby="inks">
+            <div id="mainColors" class="inks"></div>
+            <details>
+              <summary>All colors and roles</summary>
+              <div id="otherColors" class="inks"></div>
+            </details>
+          </div>
+          <div role="tabpanel" id="finish" aria-labelledby="finishes" hidden>
+            <div id="surfaces" class="pair"></div>
+            <div id="dials"></div>
+          </div>
+          <div role="tabpanel" id="fonts" aria-labelledby="letters" hidden>
+            <div id="type"></div>
+            <label class="pr-field"
+              >Custom display font<input id="custom" type="file" accept=".woff2" /><small
+                >Choose a WOFF2 font you can share. It will be embedded in both exports.</small
+              ></label
+            >
+            <button class="text" id="clearFont" hidden>Remove imported font</button>
+          </div>
+        </aside>
+        <div role="separator" aria-label="Paint box width" tabindex="0"></div>
+        <section id="preview" aria-labelledby="chosen">
+          <div class="bar">
+            <h2 id="chosen" class="pr-heading"></h2>
+            <div>
+              <button class="text jump" id="paint">Edit ↑</button>
+              <button class="text" id="pin">Pin for comparison</button>
+              <button class="text" id="remove" hidden>Unpin</button>
+            </div>
+          </div>
+          <div id="sheets"><div id="draft"></div></div>
+          <div class="pr-toolbar" aria-label="Export theme">
+            <button class="pr-button" id="css">Save CSS</button>
+            <button class="pr-button" id="json" data-tone="blue">Save theme</button>
+            <button class="text" id="open">Open theme…</button>
+            <input type="file" hidden id="file" accept=".json" />
+          </div>
+          <p id="info" role="status">
+            Use the CSS on a page with Playroom. Open the theme file here to keep editing, or import
+            its colors in Layout Lab.
+          </p>
+          <details>
+            <summary>Use this theme on a page</summary>
+            <p>Load your stylesheet after Playroom, then wrap your page in this element.</p>
+            <pre id="snippet" tabindex="0"></pre>
+          </details>
+        </section>
+      </div>
+    </main>
+    <dialog id="commands" class="pr-command" aria-label="Find a tool">
+      <label class="pr-field"
+        >Find a tool<input type="search" placeholder="Search by name" class="pr-input" autofocus
+      /></label>
+      <p role="status"></p>
+      <button data-command="inks">Edit colors</button
+      ><button data-command="finishes">Adjust shadows and finish</button
+      ><button data-command="letters">Choose typography</button>
+      <button data-command="pin">Pin for comparison</button
+      ><button data-command="open">Open a theme</button><button data-command="css">Save CSS</button
+      ><button data-command="json">Save theme</button>
+      <form method="dialog"><button class="text">Close</button></form>
+    </dialog>
+    <template id="sample">
+      <article class="ticket">
+        <div class="scene">
+          <h3 class="pr-arch">Rocket Club</h3>
+          <svg aria-hidden="true" viewBox="0 0 420 146">
+            <g stroke="var(--pr-navy)" stroke-width="3" stroke-linejoin="round">
+              <ellipse cx="93" cy="65" rx="37" ry="36" fill="var(--pr-mint)" />
+              <path
+                fill="var(--pr-gold)"
+                d="M119 42C183 0 161 51 89 82 25 108 7 91 57 63L59 71C29 94 116 57 119 42Z"
+              />
+              <path fill="var(--pr-rose)" d="M310 109Q373 43 416 89V144H298Z" />
+              <path fill="var(--pr-sky)" d="M0 117Q117 75 210 117T420 98V150H0Z" />
+              <g transform="rotate(30 206 77)">
+                <path fill="var(--pr-gold)" d="M193 102Q209 176 222 102Z" />
+                <path
+                  fill="var(--pr-rose)"
+                  d="M185 70Q151 85 164 119L202 101H212L249 119Q260 83 228 70Z"
+                />
+                <path fill="var(--pr-cream)" d="M206 4Q245 42 226 101H187Q168 42 206 4Z" />
+                <path fill="var(--pr-primary)" d="M186 35Q192 17 206 4Q219 16 228 35Z" />
+                <circle fill="var(--pr-blue)" cx="206" cy="61" r="17" />
+                <path fill="none" d="M196 61Q197 52 207 51" stroke="white" stroke-linecap="round" />
+              </g>
+            </g>
+            <path
+              fill="var(--pr-gold)"
+              d="M331 3l6 16 15 4-15 6-6 17-5-17-15-6 15-4ZM25 7l4 10 10 3-10 4-4 11-4-11-10-4 10-3ZM276 67l4 10 10 4-10 3-4 11-4-11-10-3 10-4Z"
+            />
+          </svg>
+        </div>
+        <div class="pr-card">
+          <strong class="pr-heading">Welcome aboard!</strong>
+          <p>Charge up the rocket for your first flight.</p>
+          <div class="pr-cluster">
+            <button class="pr-button charge">Boost</button
+            ><button class="pr-button" data-tone="blue" aria-pressed="false">Lights</button
+            ><button class="pr-button" disabled>Locked</button>
+          </div>
+          <output>0 of 3 stars</output>
+        </div>
+      </article>
+      <p class="scores"></p>
+    </template>
+  </body>
+</html>

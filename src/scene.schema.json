@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Playroom editable scene · revision 3",
+  "description": "Layout Lab 4 project files. The Lab also verifies geometry, named references, links, image data and attachment cycles when opening a scene.",
+  "type": "object",
+  "required": [
+    "format",
+    "revision",
+    "version",
+    "scene",
+    "palette",
+    "alt",
+    "image",
+    "links",
+    "gap",
+    "budget",
+    "threshold",
+    "snap",
+    "wide",
+    "phone"
+  ],
+  "properties": {
+    "format": {
+      "const": "playroom.scene"
+    },
+    "revision": {
+      "const": 3
+    },
+    "version": {
+      "const": 1
+    },
+    "projectName": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 48
+    },
+    "scene": {
+      "enum": ["planet", "machine", "moon", "harbor"]
+    },
+    "palette": {
+      "enum": ["shelf", "garden", "arcade", "cosmic", "electric", "bubblegum"]
+    },
+    "colors": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "navy",
+          "blue",
+          "gold",
+          "brown",
+          "cream",
+          "canvas",
+          "paper",
+          "ink",
+          "muted",
+          "edge",
+          "mint",
+          "rose",
+          "sky",
+          "focus",
+          "primary",
+          "on-primary",
+          "secondary",
+          "on-secondary",
+          "accent",
+          "surface",
+          "surface-raised",
+          "surface-inset",
+          "border",
+          "text",
+          "text-muted",
+          "success",
+          "warning",
+          "danger"
+        ]
+      },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^#[a-fA-F0-9]{6}$"
+      }
+    },
+    "alt": {
+      "type": "string",
+      "minLength": 0,
+      "maxLength": 160
+    },
+    "image": {
+      "type": "string",
+      "maxLength": 2670000,
+      "pattern": "^(?:data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*)?$"
+    },
+    "links": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "$ref": "#/$defs/sign"
+      }
+    },
+    "gap": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 36
+    },
+    "budget": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 80
+    },
+    "threshold": {
+      "type": "number",
+      "minimum": 320,
+      "maximum": 760
+    },
+    "snap": {
+      "type": "boolean"
+    },
+    "partial": {
+      "type": "boolean"
+    },
+    "fitScreen": {
+      "type": "boolean"
+    },
+    "smart": {
+      "type": "boolean"
+    },
+    "minTarget": {
+      "type": "number",
+      "minimum": 24,
+      "maximum": 72
+    },
+    "fitMode": {
+      "enum": ["contain", "adaptive", "pixel", "kiosk", "cover"]
+    },
+    "effect": {
+      "enum": ["", "float", "bob", "swing", "pulse", "twinkle", "drift", "blink", "wobble", "chase"]
+    },
+    "material": {
+      "enum": ["", "dots", "wire", "beads", "railroad"]
+    },
+    "orbSize": {
+      "enum": [48, 56, 64, 72]
+    },
+    "fluid": {
+      "type": "object",
+      "required": ["from", "to"],
+      "properties": {
+        "from": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 8191
+        },
+        "to": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 8192
+        }
+      }
+    },
+    "wide": {
+      "$ref": "#/$defs/layout"
+    },
+    "phone": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/layout"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "variants": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/variant"
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "look"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^badge[0-9]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 36
+          },
+          "look": {
+            "$ref": "#/$defs/look"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "pair": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": -250,
+        "maximum": 250
+      }
+    },
+    "sign": {
+      "type": "object",
+      "required": ["id", "name", "url"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^sign[0-9]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "action": {
+          "enum": ["", "message", "toggle", "count", "motion", "dialog", "event"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^badge[0-9]+$"
+        },
+        "localLook": {
+          "$ref": "#/$defs/look"
+        }
+      }
+    },
+    "position": {
+      "type": "object",
+      "required": ["free", "pin", "dx", "dy", "tilt"],
+      "properties": {
+        "free": {
+          "$ref": "#/$defs/pair"
+        },
+        "pin": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/pair"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "dx": {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+        },
+        "dy": {
+          "type": "number",
+          "minimum": -400,
+          "maximum": 400
+        },
+        "tilt": {
+          "type": "number",
+          "minimum": -60,
+          "maximum": 60
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "dock": {
+          "type": "boolean"
+        },
+        "group": {
+          "enum": [0, 1, 2]
+        },
+        "relative": {
+          "type": "object",
+          "required": ["to", "side", "gap"],
+          "properties": {
+            "to": {
+              "type": "string",
+              "pattern": "^sign[0-9]+$"
+            },
+            "side": {
+              "enum": ["above", "below", "left", "right"]
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 240
+            }
+          }
+        }
+      }
+    },
+    "layer": {
+      "type": "object",
+      "required": ["x", "y", "width", "height"],
+      "properties": {
+        "image": {
+          "type": "string",
+          "maxLength": 2670000,
+          "pattern": "^(?:data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*)?$"
+        },
+        "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "width": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "height": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "locked": {
+          "type": "boolean"
+        },
+        "oval": {
+          "type": "boolean"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 128,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "required": ["kind", "cx", "cy", "rx", "ry", "start", "span"],
+      "properties": {
+        "kind": {
+          "enum": [
+            "orbit",
+            "arc",
+            "wings",
+            "ribbon",
+            "spiral",
+            "fan",
+            "scatter",
+            "constellation",
+            "perspective",
+            "clusters"
+          ]
+        },
+        "cx": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        },
+        "cy": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        },
+        "rx": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        },
+        "ry": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        },
+        "start": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        },
+        "span": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 360
+        }
+      },
+      "additionalProperties": false
+    },
+    "variant": {
+      "type": "object",
+      "required": ["name", "inherit", "layout"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "minWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "maxWidth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "minHeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "maxHeight": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 8192
+        },
+        "inherit": {
+          "enum": ["phone", "wide"]
+        },
+        "layout": {
+          "$ref": "#/$defs/layout"
+        },
+        "linked": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "boolean"
+            },
+            "art": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": [
+        "kind",
+        "ratio",
+        "cx",
+        "cy",
+        "rx",
+        "ry",
+        "start",
+        "span",
+        "turn",
+        "bend",
+        "artSize",
+        "ax",
+        "ay",
+        "protect",
+        "boundary",
+        "curve",
+        "uniform",
+        "wrapEarly",
+        "links"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "orbit",
+            "arc",
+            "wings",
+            "trail",
+            "free",
+            "drawn",
+            "spiral",
+            "fan",
+            "constellation",
+            "scatter",
+            "contour",
+            "clusters",
+            "perspective",
+            "ribbon"
+          ]
+        },
+        "ratio": {
+          "type": "number",
+          "minimum": 48,
+          "maximum": 240
+        },
+        "cx": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 90
+        },
+        "cy": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 90
+        },
+        "rx": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 53
+        },
+        "ry": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 86
+        },
+        "start": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "span": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 360
+        },
+        "turn": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "bend": {
+          "type": "number",
+          "minimum": -40,
+          "maximum": 72
+        },
+        "artSize": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 95
+        },
+        "ax": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 95
+        },
+        "ay": {
+          "type": "number",
+          "minimum": 5,
+          "maximum": 95
+        },
+        "protect": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "boundary": {
+          "enum": ["box", "oval"]
+        },
+        "curve": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": -60,
+              "maximum": 160
+            }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 128,
+          "items": {
+            "$ref": "#/$defs/pair"
+          }
+        },
+        "pen": {
+          "type": "boolean"
+        },
+        "closed": {
+          "type": "boolean"
+        },
+        "reverse": {
+          "type": "boolean"
+        },
+        "tangent": {
+          "type": "boolean"
+        },
+        "offset": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "spacing": {
+          "const": "labels"
+        },
+        "uniform": {
+          "type": "boolean"
+        },
+        "wrapEarly": {
+          "type": "boolean"
+        },
+        "links": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "$ref": "#/$defs/position"
+          }
+        },
+        "layers": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/layer"
+          }
+        },
+        "groups": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "$ref": "#/$defs/group"
+          }
+        }
+      }
+    },
+    "look": {
+      "type": "object",
+      "required": ["frame", "face", "icon", "scale"],
+      "properties": {
+        "frame": {
+          "enum": ["pill", "badge", "ticket", "leaf"]
+        },
+        "face": {
+          "type": "string",
+          "pattern": "^#[a-fA-F0-9]{6}$"
+        },
+        "icon": {
+          "enum": ["star", "moon", "leaf", "bolt", "none"]
+        },
+        "scale": {
+          "type": "integer",
+          "minimum": 14,
+          "maximum": 28
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 335000,
+          "pattern": "^data:image/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$"
+        }
+      }
+    }
+  }
+}

@@ -975,6 +975,600 @@ const library = (() => {
     }
   )
 
+  sample(
+    worlds,
+    'art',
+    'arch',
+    'Curved title',
+    'Set a short title along the top of an illustrated portal.',
+    'Use a plain text heading. The SVG follows a path while the heading keeps its accessible name.',
+    'Change the bend and check the first and last letter at phone width.',
+    (v) => '<h2 class="pr-arch" data-rise="' + (v === 'high' ? 50 : 18) + '">Canopy Courier</h2>',
+    {
+      variants: ['gentle', 'high'],
+      aliases: 'curved lettering text path archedTitle',
+      files: ['art.js'],
+      bind: function bend() {
+        const title = document.querySelector('.pr-arch')
+        Playroom.archedTitle(title, { rise: Number(title.dataset.rise) })
+      },
+    }
+  )
+  const borderArt =
+    'data:image/svg+xml,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72"><rect width="72" height="72" fill="#ef8f39"/><path d="M0 12H72M0 60H72M12 0V72M60 0V72" stroke="#67383a" stroke-width="11"/><path d="M0 12H72M0 60H72M12 0V72M60 0V72" stroke="#ffe071" stroke-width="6"/><path d="M12 12h48v48H12Z" stroke="#9c413b" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1 11" stroke-linecap="round" fill="none"/></svg>'
+    )
+  sample(
+    worlds,
+    'art',
+    'slice',
+    'Nine-slice frame',
+    'Keep ornate corners intact around a flexible picture or block of text.',
+    'Match --pr-slice to the source artwork. Use border-image-source to reference a local SVG.',
+    'Compare the corners and the edge pattern as the width changes.',
+    (v) =>
+      '<div class="pr-slice text-center p-3" style="border-image-source:url(' +
+      borderArt +
+      ');--pr-repeat:' +
+      v +
+      ';--pr-edge-size:24px">Tonight at the Paper Moon Theater</div>',
+    { variants: ['round', 'stretch'], aliases: 'nine slice decorative border' }
+  )
+  sample(
+    worlds,
+    'art',
+    'cutout',
+    'Paper cutout',
+    'Give a picture a torn edge or an oval silhouette.',
+    'Set --pr-cut to a CSS clipping shape. Place controls outside the clipped element so focus rings stay visible.',
+    'Change the cut and check that the sun is still visible.',
+    (v) =>
+      '<div class="pr-cutout" style="max-width:24rem;' +
+      (v === 'oval' ? '--pr-cut:ellipse(50% 50%)' : '') +
+      '">' +
+      pic +
+      '</div>',
+    { variants: ['paper', 'oval'], aliases: 'clip path mask silhouette' }
+  )
+  sample(
+    worlds,
+    'art',
+    'depth-scene',
+    'Depth layers',
+    'Give decorative scenery a foreground and a background that move by different amounts.',
+    'Each .pr-plane multiplies --pr-look-x and --pr-look-y by its --pr-distance. Keep controls outside these decorative planes.',
+    'Pan in both directions. The near hill should travel farther. Reduced motion skips the transition.',
+    `<div class="pr-stack">
+      <div id="hills" class="pr-depth-scene bg-pr-sky" style="height:9rem;overflow:hidden">
+        <span class="pr-plane" style="--pr-distance:.3;background:radial-gradient(circle at 54% 28%,#ffd352 0 21px,transparent 22px)"></span>
+        <span class="pr-plane" style="--pr-distance:1;width:150%;left:-25%;background:#298366;clip-path:polygon(0 86%,38% 33%,70% 73%,100% 34%,100% 100%,0 100%)"></span>
+        <span class="pr-plane" style="--pr-distance:2;width:150%;left:-25%;background:#9fce49;clip-path:polygon(0 80%,46% 92%,70% 62%,100% 75%,100% 100%,0 100%)"></span>
+      </div>
+      <label>Pan the hills <input type="range" min="-30" max="30" value="0"></label>
+    </div>`,
+    {
+      aliases: 'parallax layered scene',
+      bind: function pan() {
+        const range = document.querySelector('input')
+        range.oninput = () =>
+          document.getElementById('hills').style.setProperty('--pr-look-x', range.value + 'px')
+      },
+    }
+  )
+  sample(
+    worlds,
+    'art',
+    'dial-hand',
+    'Station dial',
+    'Point a needle to the active station while keeping native buttons.',
+    'Set start and sweep in degrees. Disabled stations are skipped with the keyboard.',
+    'Try the arrow keys and Home and End. The pointer follows the selected station.',
+    `<div class="pr-stack items-center" role="group" aria-label="Station">
+      <div class="bg-pr-navy" style="display:grid;place-items:center;border-radius:50%;width:7rem;height:7rem">
+        <div class="pr-dial-hand" aria-hidden="true" style="width:1rem;height:6rem;clip-path:polygon(50% 0,100% 54%,0 54%);background:#ffde71"></div>
+      </div>
+      <div class="pr-cluster">
+        <button class="pr-button" data-station>1</button>
+        <button class="pr-button" data-station>2</button>
+        <button class="pr-button" data-station>3</button>
+      </div>
+    </div>`,
+    {
+      files: ['art.js'],
+      aliases: 'rotary selector needle sceneDial',
+      bind: function tune() {
+        Playroom.sceneDial(document.querySelector('[role=group]'), { start: -70, sweep: 140 })
+      },
+    }
+  )
+  sample(
+    worlds,
+    'art',
+    'pages',
+    'Page turn',
+    'Step through a story one panel at a time.',
+    'Hidden pages leave the tab order. With reduced motion, every transition is instant.',
+    'Press Next and Back and check the disabled control at each end.',
+    (v) => `<div class="pr-pages pr-stack" data-transition="${v}">
+      <div role="status">
+        <p data-page class="pr-card">A star slipped out of the sky.</p>
+        <p data-page class="pr-card" hidden>Pip caught it in a teacup.</p>
+        <p data-page class="pr-card" hidden>One wave of a wand and the star flew home.</p>
+      </div>
+      <div class="pr-cluster">
+        <button data-prev class="pr-button">Back</button>
+        <button data-next class="pr-button">Next</button>
+      </div>
+    </div>`,
+    {
+      files: ['art.js'],
+      aliases: 'turnPage transition animation storybook',
+      variants: ['flip', 'iris', 'lift'],
+      bind: function read() {
+        Playroom.turnPage(document.querySelector('.pr-pages'))
+      },
+    }
+  )
+  sample(
+    worlds,
+    'art',
+    'thread',
+    'Hanging threads',
+    'Connect a row of destinations with a sagging rope, vine or cable.',
+    'The thread joins direct anchors in document order. Docked controls break the line.',
+    'Try each material. Follow the links with Tab and resize the preview.',
+    (v) => `<nav class="pr-composition" data-rope="${v}" aria-label="Three links">
+      <a class="pr-anchor pr-button" href="https://dills122.github.io/playroom/">1</a>
+      <a class="pr-anchor pr-button" href="https://dills122.github.io/playroom/gallery/">2</a>
+      <a class="pr-anchor pr-button" href="https://dills122.github.io/playroom/docs/research/layout-lab/">3</a>
+    </nav>`,
+    {
+      files: ['composition.css', 'direction.css', 'direction.js', 'art.js'],
+      variants: ['rope', 'wire', 'vine'],
+      aliases: 'pr-thread connectors cable',
+      bind: function connect() {
+        const board = document.querySelector('nav')
+        const path = {
+          kind: 'drawn',
+          nodes: [
+            [16, 30],
+            [50, 55],
+            [84, 30],
+          ],
+          ratio: 205,
+        }
+        Playroom.direction(board, { wide: path, phone: path, gap: 2, budget: 12 })
+        Playroom.thread(board, { material: board.dataset.rope, sag: 14 })
+      },
+    }
+  )
+  sample(
+    worlds,
+    'art',
+    'nested',
+    'Nested compositions',
+    'Put a second independent layout inside a central illustration.',
+    'Give the inner board its own director. The outer board reserves room for its current size.',
+    'Activate the outer buttons and then the inner buttons. Both controls update the readout.',
+    `<div class="pr-stack">
+      <div class="pr-composition" id="outer">
+        <button class="pr-anchor pr-button">A</button>
+        <button class="pr-anchor pr-button">B</button>
+        <div class="pr-center">
+          <div class="pr-composition pr-nested bg-pr-sky rounded-pr" id="inner">
+            <button class="pr-anchor pr-button">1</button>
+            <button class="pr-anchor pr-button">2</button>
+          </div>
+        </div>
+      </div>
+      <output class="text-center">Pick a button</output>
+    </div>`,
+    {
+      files: ['composition.css', 'direction.css', 'direction.js'],
+      aliases: 'nested groups layout',
+      bind: function nest() {
+        const inner = {
+          kind: 'drawn',
+          nodes: [
+            [25, 50],
+            [75, 50],
+          ],
+          ratio: 160,
+        }
+        const outer = {
+          kind: 'drawn',
+          nodes: [
+            [20, 20],
+            [80, 20],
+          ],
+          ratio: 120,
+          artSize: 72,
+          ay: 66,
+        }
+        for (const [id, layout] of [
+          ['inner', inner],
+          ['outer', outer],
+        ])
+          Playroom.direction(document.getElementById(id), {
+            wide: layout,
+            phone: layout,
+            gap: 2,
+            budget: 12,
+          })
+        document.querySelectorAll('button').forEach((b) => {
+          b.onclick = () => {
+            document.querySelector('output').textContent = 'Selected ' + b.textContent
+          }
+        })
+      },
+    }
+  )
+
+  // Each lesson is a self-contained scene. Change one authoring choice at a time.
+  const skyMap = (variant) => `<section class="pr-stack">
+  <label class="pr-stack">Available space <input id="space" type="range" min="268" max="600" value="520"></label>
+  <div class="pr-composition" data-example="${variant}" id="orbit"
+    style="width:min(100%,520px);margin:auto;background:radial-gradient(ellipse,#69459b,#152045);border-radius:1rem;--pr-button-size:1rem;--pr-control-pad:.3em .5em">
+    <div class="pr-center">
+      <svg viewBox="0 0 180 140" width="100%" aria-hidden="true">
+        <circle cx="90" cy="70" r="58" fill="#f8a452" stroke="#482158" stroke-width="4"/>
+        <path fill="#ffe571" d="M39 44C75 45 104 34 121 22A58 58 0 0 1 148 62Q79 91 32 71Z"/>
+        <ellipse cx="90" cy="70" rx="86" ry="20" transform="rotate(-18 90 70)" stroke="#a0e6ff" stroke-width="7" fill="none"/>
+        <path d="M66 53v5m39-15v5M80 61q10 10 18-4" stroke="#412454" stroke-width="6" stroke-linecap="round" fill="none"/>
+      </svg>
+    </div>
+    <button data-key="a" class="pr-anchor pr-button">Sun</button>
+    <button data-key="b" class="pr-anchor pr-button">Moon</button>
+    <button data-key="c" class="pr-anchor pr-button">Earth</button>
+  </div>
+  <output id="reading">Pick a destination.</output>
+</section>`
+  const placement = (id, title, variants, use, tip, check, bind) =>
+    sample('Art direction', 'direction', id, title, use, tip, check, skyMap, {
+      aliases: 'layout anchors illustration pr-composition',
+      files: ['composition.css', 'direction.js'],
+      variants,
+      bind,
+    })
+  placement(
+    'fluid',
+    'Fluid artboards',
+    ['blend', 'switch'],
+    'Keep the same links as a menu flows between two hand-drawn layouts.',
+    'Set from and to in CSS pixels of the composition. The picture and each anchor get their own start and end positions.',
+    'Drag Available space across the range. Compare the same motion with Switch selected in a wide preview.',
+    function flow() {
+      const root = document.getElementById('orbit'),
+        out = document.getElementById('reading')
+      const scene = Playroom.direction(root, {
+        threshold: 390,
+        budget: 20,
+        fluid: root.dataset.example === 'blend' && { from: 268, to: 600 },
+        phone: {
+          kind: 'free',
+          ratio: 110,
+          artSize: 45,
+          ay: 30,
+          links: [
+            [18, 78],
+            [50, 78],
+            [82, 78],
+          ],
+        },
+        wide: {
+          kind: 'free',
+          ratio: 185,
+          artSize: 32,
+          ay: 40,
+          links: [
+            [15, 40],
+            [50, 82],
+            [85, 40],
+          ],
+        },
+        change(report) {
+          out.textContent = report.reason
+            ? 'List view'
+            : report.variant + ' · ' + root.clientWidth + ' px'
+        },
+      })
+      document.getElementById('space').oninput = (e) => {
+        root.style.width = 'min(100%,' + e.target.value + 'px)'
+        scene.refresh()
+      }
+      root.onclick = (e) => {
+        if (e.target.matches('button')) out.textContent = 'Next stop · ' + e.target.textContent
+      }
+    }
+  )
+  placement(
+    'relative',
+    'Linked signs',
+    ['below', 'above'],
+    'Keep one sign beside another as the available space changes.',
+    'Name both signs with data-key. Give the second sign a target, side and gap. A pin keeps the target fixed.',
+    'Move the slider and watch Moon stay exactly 12 pixels from Sun.',
+    function linkSigns() {
+      const root = document.getElementById('orbit')
+      const options = {
+        kind: 'free',
+        ratio: 132,
+        ax: 72,
+        ay: 32,
+        artSize: 35,
+        links: {
+          a: { pin: [25, 50] },
+          b: { relative: { to: 'a', side: root.dataset.example, gap: 12 } },
+          c: [72, 78],
+        },
+      }
+      Playroom.direction(root, { wide: options, phone: options, gap: 6 })
+      document.getElementById('space').oninput = (e) =>
+        (root.style.width = 'min(100%,' + e.target.value + 'px)')
+      root.onclick = (e) => {
+        if (e.target.matches('button'))
+          document.getElementById('reading').textContent = 'Next stop · ' + e.target.textContent
+      }
+    }
+  )
+  placement(
+    'label-spacing',
+    'Space by label size',
+    ['labels', 'centers'],
+    'Distribute short and long names along a winding path.',
+    'Label spacing uses the measured controls. Give the path enough length and keep a fallback for the smallest widths.',
+    'Switch between label sizes and equal center spacing. On a small canvas the crowded signs can move below.',
+    function balance() {
+      const root = document.getElementById('orbit')
+      root.querySelector('[data-key="a"]').textContent = 'Morning star'
+      const layout = {
+        kind: 'drawn',
+        ratio: 149,
+        ax: 50,
+        ay: 27,
+        artSize: 31,
+        nodes: [
+          [21, 70],
+          [50, 69],
+          [88, 65],
+        ],
+        spacing: root.dataset.example === 'labels' ? 'labels' : undefined,
+      }
+      Playroom.direction(root, { wide: layout, phone: layout, partial: true, budget: 18 })
+      document.getElementById('space').oninput = (e) =>
+        (root.style.width = 'min(100%,' + e.target.value + 'px)')
+      root.onclick = (e) => {
+        if (e.target.matches('button'))
+          document.getElementById('reading').textContent = 'Next stop · ' + e.target.textContent
+      }
+    }
+  )
+  placement(
+    'protected-area',
+    'Protected artwork',
+    ['protect', 'allow'],
+    'Keep an irregular part of an illustration clear of signs.',
+    'Mark corners in percentages of the board. The outline doubles as a CSS clip path here so you can see the protected area.',
+    'Try Allow and Protect. With protection on, Earth moves clear of the orange flag.',
+    function protect() {
+      const root = document.getElementById('orbit')
+      const points = [
+        [38, 70],
+        [62, 70],
+        [62, 93],
+        [50, 83],
+        [38, 93],
+      ]
+      const flag = document.createElement('div')
+      flag.style.cssText =
+        'position:absolute;inset:0;background:#ff8730;pointer-events:none;clip-path:polygon(' +
+        points.map(([x, y]) => x + '% ' + y + '%').join(',') +
+        ')'
+      root.prepend(flag)
+      const layout = {
+        kind: 'free',
+        ratio: 155,
+        ay: 30,
+        artSize: 31,
+        links: [
+          [18, 45],
+          [82, 45],
+          [50, 73],
+        ],
+        zones: root.dataset.example === 'protect' ? [{ points }] : [],
+      }
+      Playroom.direction(root, { wide: layout, phone: layout, budget: 86, partial: true })
+      document.getElementById('space').oninput = (e) =>
+        (root.style.width = 'min(100%,' + e.target.value + 'px)')
+      root.onclick = (e) => {
+        if (e.target.matches('button'))
+          document.getElementById('reading').textContent = 'Next stop · ' + e.target.textContent
+      }
+    }
+  )
+
+  const studio = (...args) => sample('Application tools', 'studio', ...args)
+  const toolsJS = ['studio.js']
+  studio(
+    'properties',
+    'Property inspector',
+    'Group settings by the decision a visitor is making.',
+    'Use details for independent sections and a shared name to open one at a time.',
+    'Open both sections with the keyboard. The second closes the first.',
+    '<div class="pr-properties"><details open name="tools"><summary>Canvas</summary><label class="pr-field">Width<input class="pr-input" type="number" min="320" max="1600" step="10" value="720"></label></details><details name="tools"><summary>Ink</summary><label class="pr-field">Outline<input type="color" value="#372451"></label></details></div>',
+    { aliases: 'accordion disclosures stepper color picker' }
+  )
+  studio(
+    'tabs',
+    'Tabs',
+    'Switch between panels without leaving the page.',
+    'Give each button a matching panel ID. Call destroy when removing the tab set.',
+    'Focus the first tab. Use the arrow keys, Home and End to select a different panel.',
+    '<div class="pr-stack"><div class="pr-tabs" role="tablist" aria-label="Channel"><button role="tab" id="dawn" aria-controls="am">Morning</button><button role="tab" id="dusk" aria-controls="pm">Evening</button></div>\n<p role="tabpanel" tabindex="0" id="am" aria-labelledby="dawn">Rise and shine!</p>\n<p role="tabpanel" tabindex="0" id="pm" aria-labelledby="dusk">Count the fireflies.</p></div>',
+    {
+      files: toolsJS,
+      bind: function switchChannel() {
+        Playroom.tabs(document.querySelector('.pr-tabs'))
+      },
+    }
+  )
+  studio(
+    'field',
+    'Form field',
+    'Collect a date, number or suggested name using native inputs.',
+    'Keep the hint visible and connect it to the field. Pickers use the browser’s own controls.',
+    'Try an invalid value and submit. Correct it and confirm the message.',
+    (kind) =>
+      '<form class="pr-stack"><label class="pr-field">' +
+      { date: 'Visit date', number: 'Tickets', suggestions: 'Planet' }[kind] +
+      '<input class="pr-input" required aria-describedby="hint" ' +
+      (kind === 'suggestions'
+        ? 'list="planets"'
+        : kind === 'number'
+          ? 'type="number" min="1" max="6"'
+          : 'type="date"') +
+      '><small id="hint">' +
+      (kind === 'suggestions'
+        ? 'Choose a suggestion or enter your own.'
+        : kind === 'number'
+          ? 'Enter 1 to 6 tickets.'
+          : 'Choose the day you want to visit.') +
+      '</small></label><datalist id="planets"><option>Saturn</option><option>Mars</option></datalist><button class="pr-button">Check</button><output></output></form>',
+    {
+      variants: ['suggestions', 'date', 'number'],
+      aliases: 'combobox datalist date picker number stepper validation',
+      bind: function validate() {
+        document.querySelector('.pr-field').closest('form').onsubmit = (e) => {
+          e.preventDefault()
+          e.target.querySelector('output').textContent = 'Ready to go!'
+        }
+      },
+    }
+  )
+  studio(
+    'command',
+    'Command palette',
+    'Give frequent actions a searchable keyboard shortcut menu.',
+    'Use a native dialog. Keep a visible Close button for touch and switch users.',
+    'Type play, then press Enter. Reopen the menu and press Escape.',
+    '<button id="findCommand" class="pr-button">Find an action</button><output id="action"></output>\n<dialog class="pr-command" aria-label="Actions"><label class="pr-field">Filter<input class="pr-input" type="search" autofocus></label><p role="status"></p><button data-command="Play">Play</button><button data-command="Stop">Stop</button><form method="dialog"><button class="pr-button">Close</button></form></dialog>',
+    {
+      files: toolsJS,
+      bind: function finder() {
+        const menu = Playroom.commands(document.querySelector('.pr-command'), {
+          run: (value) => (document.querySelector('#action').textContent = ' Selected ' + value),
+        })
+        document.querySelector('#findCommand').onclick = menu.open
+      },
+    }
+  )
+  studio(
+    'split',
+    'Split pane',
+    'Let visitors resize the tools beside their work.',
+    'Specify a minimum and maximum percentage. The panes stack on small screens.',
+    'Use arrow keys on the dotted bar, then try a phone width. A wide window is required for the divider.',
+    '<section class="pr-split"><div class="pr-panel">Tools</div><div role="separator" aria-label="Tools width" tabindex="0"></div><div class="pr-card">Canvas</div></section>',
+    {
+      files: toolsJS,
+      aliases: 'divider resizable panes',
+      bind: function split() {
+        Playroom.splitPane(document.querySelector('.pr-split'))
+      },
+    }
+  )
+  studio(
+    'toast',
+    'Toast queue',
+    'Announce a series of short, nonessential updates.',
+    'Send important errors to a persistent message. Call destroy to clear pending timers.',
+    'Press twice. Both messages should appear in sequence without moving focus.',
+    '<button class="pr-button">Save a star</button><div role="status" class="pr-toast"></div>',
+    {
+      files: toolsJS,
+      bind: function saveStar() {
+        const messages = Playroom.toastQueue(document.querySelector('.pr-toast'), {
+          duration: 1600,
+        })
+        let n = 0
+        document.querySelector('button').onclick = () => messages.push('Saved star ' + ++n)
+      },
+    }
+  )
+  studio(
+    'crumbs',
+    'Breadcrumbs',
+    'Show the route back to a parent page.',
+    'Use aria-current for the current item. Maintain a navigable parent link.',
+    'Follow the parent link. Leave the current location out of the tab order.',
+    '<nav class="pr-crumbs" aria-label="Location"><a href="#library">Library</a><span aria-current="page">Astronomy</span></nav><details id="library"><summary>Library topics</summary><details><summary>Science</summary>Astronomy · Botany</details></details>',
+    { aliases: 'nested navigation menu' }
+  )
+  studio(
+    'toolbar',
+    'Brush toolbar',
+    'Keep color, stroke and zoom controls together.',
+    'Label the controls and show the current zoom as text.',
+    'Change the color, stroke and zoom. Check that the ruler updates.',
+    '<div class="pr-toolbar" role="group" aria-label="Brush tools"><label>Paint <input type="color" value="#1658ac"></label><label>Brush <select class="pr-input"><option>Round</option><option>Flat</option></select></label><label>Zoom <input type="range" min="50" max="150" value="100"></label></div><p class="pr-ruler"></p><div id="mark" style="width:60%;height:1rem;margin:1.5rem auto"></div>',
+    {
+      aliases: 'ruler brush color picker zoom',
+      bind: function paint() {
+        const tools = document.querySelector('.pr-toolbar')
+        const [color, brush, zoom] = tools.querySelectorAll('input,select')
+        const mark = document.querySelector('#mark')
+        const ruler = document.querySelector('.pr-ruler')
+        tools.oninput = () => {
+          Object.assign(mark.style, {
+            background: color.value,
+            borderRadius: brush.value === 'Round' ? '20px' : '0',
+            scale: zoom.value / 100,
+          })
+          ruler.style.backgroundSize = zoom.value / 10 + 'px .5rem'
+          ruler.textContent = zoom.value + '%'
+        }
+        tools.oninput()
+      },
+    }
+  )
+  studio(
+    'data',
+    'Table and pagination',
+    'Let people read a long log one page at a time.',
+    'Keep column headings visible on every page and announce the current range.',
+    'Page forward and back. Boundary buttons should be disabled.',
+    '<table class="pr-data"><caption>Bird sightings</caption><thead><tr><th scope="col">Bird</th><th scope="col">Count</th></tr></thead><tbody><tr><td>Owl</td><td>2</td></tr><tr><td>Finch</td><td>8</td></tr><tr><td>Robin</td><td>5</td></tr><tr><td>Pigeon</td><td>9</td></tr></tbody></table>\n<nav aria-label="Pages" class="pr-pagination"><button>Back</button><output></output><button>Next</button></nav>',
+    {
+      aliases: 'pagination',
+      bind: function turn() {
+        const rows = document.querySelectorAll('tbody tr')
+        const [back, next] = document.querySelectorAll('.pr-pagination button')
+        function go(n) {
+          rows.forEach((r, i) => (r.hidden = Math.floor(i / 2) !== n))
+          back.disabled = n === 0
+          next.disabled = 2 * (n + 1) >= rows.length
+          document.querySelector('output').textContent = 'Page ' + (n + 1)
+        }
+        back.onclick = () => go(0)
+        next.onclick = () => go(1)
+        go(0)
+      },
+    }
+  )
+  studio(
+    'skeleton',
+    'Loading and empty states',
+    'Tell people whether content is still arriving or the collection is empty.',
+    'Hide placeholder shapes from assistive technology. Keep a visible status line.',
+    'Change states and check that the message explains what to expect.',
+    (v) =>
+      v === 'loading'
+        ? '<div class="pr-stack" role="status">Opening your album…<span class="pr-skeleton" aria-hidden="true"></span><span class="pr-skeleton" style="width:65%" aria-hidden="true"></span></div>'
+        : '<div class="pr-card" role="status">No stickers yet. Complete a route to earn your first one.</div>',
+    { variants: ['loading', 'empty'] }
+  )
+
   return all
 })()
 if (typeof module === 'object') module.exports = library

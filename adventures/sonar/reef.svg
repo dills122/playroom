@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 256">
+  <defs>
+    <linearGradient id="sea" x2=".2" y2="1">
+      <stop stop-color="#81f9e3"/><stop offset=".5" stop-color="#10a8c9"/><stop offset="1" stop-color="#184387"/>
+    </linearGradient>
+    <g id="bubble" stroke="#e0ffff" stroke-width="1.4">
+      <circle r="8" fill="#adf8fa" fill-opacity=".32"/>
+      <path d="M-4 0Q-5-5 1-5" fill="none" stroke-linecap="round" stroke-width="2"/>
+    </g>
+    <g id="coral" stroke-width="8" fill="none" stroke-linecap="round">
+      <path d="M46 0Q2-48 29-98M26-44Q46-45 54-83M27-23Q6-37 7-62M21-62Q5-70 4-85M47-57L69-62"/>
+    </g>
+  </defs>
+  <path d="M0 0H320V256H0Z" fill="url(#sea)"/>
+  <path d="M0 99 48 0H101L12 219ZM48 202 138 0H160L73 195ZM134 204 229 0H308L157 222Z" fill="#b6fff7" opacity=".24"/>
+  <path d="M0 148Q131 224 320 116V256H0Z" fill="#02698f"/>
+  <path d="M0 225Q108 162 320 206V256H0Z" fill="#113563"/>
+  <use href="#coral" x="19" y="242" stroke="#04988f"/>
+  <use href="#coral" x="222" y="201" stroke="#13416a"/>
+  <use href="#coral" x="255" y="250" stroke="#02aaa3"/>
+  <use href="#bubble" x="58" y="82"/><use href="#bubble" x="73" y="125"/>
+  <use href="#bubble" x="257" y="63"/><use href="#bubble" x="242" y="89"/>
+  <use href="#bubble" transform="translate(61 103) scale(.56)"/>
+  <use href="#bubble" transform="translate(255 109) scale(.56)"/>
+</svg>

@@ -22,13 +22,11 @@
         box-shadow: 0 3px 18px #230f14;
       }
       h1 {
-        font-family: Georgia, serif !important;
         font-variant: small-caps;
         color: #fff7cc;
         background: #9b2418;
         border: 5px double;
         padding: 0.12em;
-        font-size: clamp(2.1rem, 5vw, 4.5rem) !important;
       }
       #board {
         margin-top: 0.5rem;
@@ -63,7 +61,7 @@
   </head>
   <body data-playroom="shelf">
     <main class="pr-adaptive" style="--pr-side-rows: 3">
-      <h1>Whistle Stop Railway</h1>
+      <h1 class="letterpress">Whistle Stop Railway</h1>
       <section
         id="board"
         class="pr-composition"
@@ -97,11 +95,13 @@
       const $ = (id) => document.getElementById(id),
         tell = (text) => ($('msg').textContent = text)
       Playroom.direction($('board'), {
+        fit: { minTarget: 34 },
         partial: true,
-        threshold: 440,
+        threshold: 400,
         budget: 22,
         wide: {
           kind: 'drawn',
+          spacing: 'labels',
           pen: true,
           artSize: 78,
           ay: 30,
@@ -114,17 +114,17 @@
           ],
         },
         phone: {
-          kind: 'drawn',
-          nodes: [
-            [18, 48],
-            [50, 63],
-            [82, 48],
-            [82, 84],
-            [38, 85],
-          ],
+          kind: 'free',
           ratio: 87,
           artSize: 90,
           ay: 20,
+          links: [
+            [18, 48],
+            [50, 63],
+            [82, 48],
+            { relative: { to: 'k2', side: 'below', gap: 30 } },
+            [26, 82],
+          ],
         },
       })
       Playroom.route($('board'), {
@@ -147,7 +147,6 @@
           )
         },
       })
-      Playroom.fitScreen(document.body, { mode: 'adaptive' })
     </script>
   </body>
 </html>
