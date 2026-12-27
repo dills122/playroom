@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.15.0 · Developer tools and component discovery
+
+- Search the [component guide](https://dills122.github.io/playroom/docs/components/) by task or class name. See the stylesheets and scripts for each example. Copy Tailwind imports or versioned HTML links, or paste your own markup to find the CSS it needs.
+- [Download Playroom CSS 0.1.0 for VS Code](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and choose **Extensions → … → Install from VSIX**. Get component, palette and CSS suggestions, hover for stylesheet details and run **Playroom: Copy CSS Imports** on a selection.
+- Build editor integrations with `playroom-theme/catalog.json`. The catalog maps 124 classes to stylesheets and guides, with palette and CSS property metadata.
+- Preload fonts using public paths such as `playroom-theme/fonts/fredoka-700.woff2`. The [developer guide](https://github.com/dills122/playroom/blob/v0.15.0/docs/developer-tools.md) includes an Astro example.
+- Import individual browser scripts for sequence, activity, guide, composition and viewport helpers. TypeScript declarations describe their registrations alongside the existing named module exports.
+
 ## 0.14.0 · Interactive artwork and Layout Lab 5.1
 
 - Turn artwork into a keyboard-accessible button with a shaped hit area, optional caption, badge, description and destination ID. Hosts receive the current layer on activation and can decorate its button on each redraw.

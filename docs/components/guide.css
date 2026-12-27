@@ -561,3 +561,19 @@ textarea {
     flex: none;
   }
 }
+
+.requirements {
+  margin: 1rem 0;
+  background: #fff8e3;
+  border: 2px solid var(--pr-edge);
+  border-radius: 14px;
+  padding: .65rem 1rem;
+}
+.requirements .actions { justify-content: space-between; flex-wrap: wrap; gap: .5rem }
+.requirements #needed { margin: 0; min-width: 0; flex: 1 1 18rem }
+#finder { border-top: 1px dashed var(--pr-edge); margin-top: .55rem; padding-top: .45rem }
+#finder summary { cursor: pointer; color: var(--pr-blue); font-weight: 700 }
+#finder label { display: block; margin: .8rem 0 .4rem }
+#finder textarea { width: 100%; padding: .65rem; border: 2px solid var(--pr-edge); border-radius: 8px; background: white; font: .925rem/1.4 monospace; resize: vertical; }
+#finder p { font-size: .94rem; margin: .6rem 0; overflow-wrap: anywhere }
+#finder button:disabled { opacity: .6; cursor: default }

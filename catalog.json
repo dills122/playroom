@@ -1,0 +1,2045 @@
+{
+  "schema": 1,
+  "version": "0.15.0",
+  "styles": [
+    "activities.css",
+    "art.css",
+    "collection.css",
+    "components.css",
+    "composition.css",
+    "connected.css",
+    "dialog.css",
+    "direction.css",
+    "fonts.css",
+    "layouts.css",
+    "list-item.css",
+    "materials.css",
+    "materials/cork.css",
+    "materials/foil.css",
+    "materials/glass.css",
+    "materials/metal.css",
+    "materials/notebook.css",
+    "materials/plastic.css",
+    "materials/rubber.css",
+    "materials/sticker.css",
+    "materials/velvet.css",
+    "materials/wood.css",
+    "motion.css",
+    "nav.css",
+    "notice.css",
+    "path.css",
+    "playroom.css",
+    "reactions.css",
+    "scene.css",
+    "section-title.css",
+    "stage.css",
+    "studio.css",
+    "swatch.css",
+    "tile.css",
+    "tokens.css",
+    "window.css",
+    "world.css"
+  ],
+  "tokens": [
+    "--pr-accent",
+    "--pr-bevel",
+    "--pr-blue",
+    "--pr-body",
+    "--pr-border",
+    "--pr-brown",
+    "--pr-button-font",
+    "--pr-button-radius",
+    "--pr-button-size",
+    "--pr-canvas",
+    "--pr-card-rim",
+    "--pr-cluster-gap",
+    "--pr-control-pad",
+    "--pr-control-size",
+    "--pr-cream",
+    "--pr-danger",
+    "--pr-depth",
+    "--pr-display",
+    "--pr-edge",
+    "--pr-finish",
+    "--pr-focus",
+    "--pr-gap",
+    "--pr-gold",
+    "--pr-heading-size",
+    "--pr-ink",
+    "--pr-input-pad",
+    "--pr-light",
+    "--pr-mint",
+    "--pr-muted",
+    "--pr-navy",
+    "--pr-on-primary",
+    "--pr-on-secondary",
+    "--pr-pad",
+    "--pr-paper",
+    "--pr-primary",
+    "--pr-radius",
+    "--pr-rose",
+    "--pr-secondary",
+    "--pr-shade",
+    "--pr-sky",
+    "--pr-stroke",
+    "--pr-success",
+    "--pr-surface",
+    "--pr-surface-inset",
+    "--pr-surface-raised",
+    "--pr-text",
+    "--pr-text-muted",
+    "--pr-type-size",
+    "--pr-warning"
+  ],
+  "overrides": {
+    "--pr-title-bg": [
+      "playroom.css"
+    ],
+    "--pr-title-ink": [
+      "playroom.css"
+    ],
+    "--pr-nav-active": [
+      "playroom.css"
+    ],
+    "--pr-nav-ink": [
+      "playroom.css"
+    ],
+    "--pr-swatch": [
+      "playroom.css",
+      "scene.css"
+    ],
+    "--pr-dialog-width": [
+      "playroom.css",
+      "direction.css"
+    ],
+    "--pr-container-width": [
+      "playroom.css"
+    ],
+    "--pr-content-min": [
+      "playroom.css"
+    ],
+    "--pr-sidebar-width": [
+      "playroom.css"
+    ],
+    "--pr-tool-width": [
+      "playroom.css"
+    ],
+    "--pr-item-min": [
+      "playroom.css",
+      "collection.css"
+    ],
+    "--pr-route": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-line-width": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-track": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-lines": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-message-ink": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-message-paper": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-message-edge": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-tilt": [
+      "activities.css",
+      "collection.css",
+      "composition.css",
+      "direction.css",
+      "world.css"
+    ],
+    "--pr-orb-size": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-orb-type": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-orb": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-rim": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-orb-ink": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-light-size": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-stamp-ink": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-dial-edge": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-dial-face": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-marquee-bg": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-marquee-edge": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-stage-share": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-compact-share": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-side-rows": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-picture-ratio": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-ring": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-letter": [
+      "art.css",
+      "direction.css"
+    ],
+    "--pr-outline-color": [
+      "art.css"
+    ],
+    "--pr-outline-width": [
+      "art.css"
+    ],
+    "--pr-letter-shadow": [
+      "art.css"
+    ],
+    "--pr-edge-size": [
+      "art.css"
+    ],
+    "--pr-frame-art": [
+      "art.css"
+    ],
+    "--pr-slice": [
+      "art.css"
+    ],
+    "--pr-repeat": [
+      "art.css",
+      "motion.css"
+    ],
+    "--pr-cut": [
+      "art.css"
+    ],
+    "--pr-inset": [
+      "art.css"
+    ],
+    "--pr-crop": [
+      "art.css",
+      "direction.css"
+    ],
+    "--pr-plane": [
+      "art.css"
+    ],
+    "--pr-look-x": [
+      "art.css"
+    ],
+    "--pr-distance": [
+      "art.css"
+    ],
+    "--pr-look-y": [
+      "art.css"
+    ],
+    "--pr-dial-turn": [
+      "art.css"
+    ],
+    "--pr-pivot": [
+      "art.css",
+      "motion.css",
+      "world.css"
+    ],
+    "--pr-thread-z": [
+      "art.css"
+    ],
+    "--pr-thread-ink": [
+      "art.css"
+    ],
+    "--pr-thread-width": [
+      "art.css"
+    ],
+    "--pr-thread-fill": [
+      "art.css"
+    ],
+    "--pr-motion-time": [
+      "art.css"
+    ],
+    "--pr-metal": [
+      "collection.css",
+      "materials.css",
+      "materials/foil.css"
+    ],
+    "--pr-art-ratio": [
+      "collection.css"
+    ],
+    "--pr-pane": [
+      "collection.css",
+      "studio.css"
+    ],
+    "--pr-columns": [
+      "collection.css"
+    ],
+    "--pr-narrow-columns": [
+      "collection.css"
+    ],
+    "--pr-ribbon": [
+      "collection.css"
+    ],
+    "--pr-ratio": [
+      "composition.css",
+      "stage.css"
+    ],
+    "--pr-origin-y": [
+      "composition.css"
+    ],
+    "--pr-origin-x": [
+      "composition.css"
+    ],
+    "--pr-hub-size": [
+      "composition.css"
+    ],
+    "--pr-start": [
+      "composition.css"
+    ],
+    "--pr-sweep": [
+      "composition.css"
+    ],
+    "--pr-anchor-max": [
+      "composition.css",
+      "direction.css"
+    ],
+    "--pr-x": [
+      "composition.css",
+      "direction.css",
+      "scene.css"
+    ],
+    "--pr-radius-x": [
+      "composition.css"
+    ],
+    "--pr-y": [
+      "composition.css",
+      "direction.css",
+      "scene.css"
+    ],
+    "--pr-radius-y": [
+      "composition.css"
+    ],
+    "--pr-link": [
+      "connected.css"
+    ],
+    "--pr-screen-height": [
+      "direction.css"
+    ],
+    "--pr-screen-gap": [
+      "direction.css"
+    ],
+    "--pr-fit-width": [
+      "direction.css"
+    ],
+    "--pr-screen-scale": [
+      "direction.css"
+    ],
+    "--pr-page-pad": [
+      "direction.css"
+    ],
+    "--pr-page-width": [
+      "direction.css"
+    ],
+    "--pr-outline": [
+      "direction.css"
+    ],
+    "--pr-lift": [
+      "direction.css"
+    ],
+    "--pr-slant": [
+      "direction.css"
+    ],
+    "--pr-frame-edge": [
+      "direction.css"
+    ],
+    "--pr-corners": [
+      "direction.css"
+    ],
+    "--pr-frame-shadow": [
+      "direction.css"
+    ],
+    "--pr-focus-x": [
+      "direction.css"
+    ],
+    "--pr-focus-y": [
+      "direction.css"
+    ],
+    "--pr-layer": [
+      "direction.css"
+    ],
+    "--pr-backdrop": [
+      "direction.css"
+    ],
+    "--pr-reserve": [
+      "direction.css"
+    ],
+    "--pr-fit-ratio": [
+      "direction.css"
+    ],
+    "--pr-place-tilt": [
+      "direction.css"
+    ],
+    "--pr-wrap-width": [
+      "direction.css"
+    ],
+    "--pr-compact-pad": [
+      "direction.css"
+    ],
+    "--pr-effect": [
+      "motion.css"
+    ],
+    "--pr-speed": [
+      "motion.css"
+    ],
+    "--pr-delay": [
+      "motion.css"
+    ],
+    "--pr-direction": [
+      "motion.css"
+    ],
+    "--pr-play": [
+      "motion.css"
+    ],
+    "--pr-intensity": [
+      "motion.css"
+    ],
+    "--pr-portrait": [
+      "scene.css"
+    ],
+    "--pr-art-width": [
+      "scene.css",
+      "world.css"
+    ],
+    "--pr-spotlight-color": [
+      "scene.css"
+    ],
+    "--pr-segments": [
+      "scene.css"
+    ],
+    "--pr-world-gap": [
+      "world.css"
+    ],
+    "--pr-z": [
+      "world.css"
+    ],
+    "--pr-object-shadow": [
+      "world.css"
+    ],
+    "--pr-label-y": [
+      "world.css"
+    ],
+    "--pr-label-x": [
+      "world.css"
+    ],
+    "--pr-hit-inset": [
+      "world.css"
+    ]
+  },
+  "presets": [
+    "shelf",
+    "arcade",
+    "garden",
+    "bubblegum",
+    "electric",
+    "cosmic"
+  ],
+  "classes": {
+    "pr-window": {
+      "guide": "window",
+      "style": "playroom.css"
+    },
+    "pr-window-title": {
+      "guide": "window",
+      "style": "playroom.css"
+    },
+    "pr-window-body": {
+      "guide": "window",
+      "style": "playroom.css"
+    },
+    "pr-section-title": {
+      "guide": "section-title",
+      "style": "playroom.css"
+    },
+    "pr-nav": {
+      "guide": "nav",
+      "style": "playroom.css"
+    },
+    "pr-tile": {
+      "guide": "tile",
+      "style": "playroom.css"
+    },
+    "pr-list-item": {
+      "guide": "list-item",
+      "style": "playroom.css"
+    },
+    "pr-swatch": {
+      "guide": "swatch",
+      "style": "playroom.css"
+    },
+    "pr-notice": {
+      "guide": "notice",
+      "style": "playroom.css"
+    },
+    "pr-dialog": {
+      "guide": "dialog",
+      "style": "playroom.css"
+    },
+    "pr-dialog-header": {
+      "guide": "dialog",
+      "style": "playroom.css"
+    },
+    "pr-dialog-actions": {
+      "guide": "dialog",
+      "style": "playroom.css"
+    },
+    "pr-input": {
+      "guide": "input",
+      "style": "playroom.css"
+    },
+    "pr-banner": {
+      "guide": "banner",
+      "style": "playroom.css"
+    },
+    "pr-display": {
+      "guide": "banner",
+      "style": "playroom.css"
+    },
+    "pr-heading": {
+      "guide": "section-title",
+      "style": "playroom.css"
+    },
+    "pr-label": {
+      "guide": "input",
+      "style": "playroom.css"
+    },
+    "pr-card": {
+      "guide": "card",
+      "style": "playroom.css"
+    },
+    "pr-panel": {
+      "guide": "panel",
+      "style": "playroom.css"
+    },
+    "pr-chip": {
+      "guide": "chip",
+      "style": "playroom.css"
+    },
+    "pr-button": {
+      "guide": "button",
+      "style": "playroom.css"
+    },
+    "pr-choice": {
+      "guide": "choice",
+      "style": "playroom.css"
+    },
+    "pr-range": {
+      "guide": "range",
+      "style": "playroom.css"
+    },
+    "pr-progress": {
+      "guide": "progress",
+      "style": "playroom.css"
+    },
+    "pr-container": {
+      "guide": "container",
+      "style": "playroom.css"
+    },
+    "pr-stack": {
+      "guide": "stack",
+      "style": "playroom.css"
+    },
+    "pr-cluster": {
+      "guide": "cluster",
+      "style": "playroom.css"
+    },
+    "pr-sidebar": {
+      "guide": "sidebar",
+      "style": "playroom.css"
+    },
+    "pr-workspace": {
+      "guide": "workspace",
+      "style": "playroom.css"
+    },
+    "pr-collection": {
+      "guide": "collection",
+      "style": "playroom.css"
+    },
+    "pr-connection": {
+      "guide": "object",
+      "style": "activities.css"
+    },
+    "pr-anchor": {
+      "guide": "composition",
+      "style": "composition.css"
+    },
+    "pr-marker": {
+      "guide": "object",
+      "style": "activities.css"
+    },
+    "pr-counter": {
+      "guide": "counter",
+      "style": "scene.css"
+    },
+    "pr-toolbox": {
+      "guide": "toolbox",
+      "style": "activities.css"
+    },
+    "pr-message-strip": {
+      "guide": "message-strip",
+      "style": "activities.css"
+    },
+    "pr-card-fan": {
+      "guide": "card-fan",
+      "style": "activities.css"
+    },
+    "pr-decal": {
+      "guide": "decal",
+      "style": "activities.css"
+    },
+    "pr-orb": {
+      "guide": "orb",
+      "style": "world.css"
+    },
+    "pr-light-pad": {
+      "guide": "light-pad",
+      "style": "activities.css"
+    },
+    "pr-ticket": {
+      "guide": "ticket",
+      "style": "activities.css"
+    },
+    "pr-stamp": {
+      "guide": "stamp",
+      "style": "activities.css"
+    },
+    "pr-dial": {
+      "guide": "dial",
+      "style": "activities.css"
+    },
+    "pr-composition": {
+      "guide": "composition",
+      "style": "composition.css"
+    },
+    "pr-marquee-light": {
+      "guide": "marquee-light",
+      "style": "activities.css"
+    },
+    "pr-adaptive": {
+      "guide": "adaptive",
+      "style": "activities.css"
+    },
+    "pr-picture-card": {
+      "guide": "picture-card",
+      "style": "activities.css"
+    },
+    "pr-center": {
+      "guide": "composition",
+      "style": "composition.css"
+    },
+    "pr-arch": {
+      "guide": "arch",
+      "style": "art.css"
+    },
+    "pr-slice": {
+      "guide": "slice",
+      "style": "art.css"
+    },
+    "pr-cutout": {
+      "guide": "cutout",
+      "style": "art.css"
+    },
+    "pr-nested": {
+      "guide": "nested",
+      "style": "art.css"
+    },
+    "pr-depth-scene": {
+      "guide": "depth-scene",
+      "style": "art.css"
+    },
+    "pr-plane": {
+      "guide": "depth-scene",
+      "style": "art.css"
+    },
+    "pr-dial-hand": {
+      "guide": "dial-hand",
+      "style": "art.css"
+    },
+    "pr-thread": {
+      "guide": "thread",
+      "style": "art.css"
+    },
+    "pr-pages": {
+      "guide": "pages",
+      "style": "art.css"
+    },
+    "pr-collectible": {
+      "guide": "collectible",
+      "style": "collection.css"
+    },
+    "pr-slot": {
+      "guide": "slot",
+      "style": "collection.css"
+    },
+    "pr-profile": {
+      "guide": "profile",
+      "style": "collection.css"
+    },
+    "pr-award": {
+      "guide": "award",
+      "style": "collection.css"
+    },
+    "pr-badge": {
+      "guide": "badge",
+      "style": "collection.css"
+    },
+    "pr-binder": {
+      "guide": "binder",
+      "style": "collection.css"
+    },
+    "pr-inspector": {
+      "guide": "inspector",
+      "style": "collection.css"
+    },
+    "pr-catalog": {
+      "guide": "catalog",
+      "style": "collection.css"
+    },
+    "pr-filter-bar": {
+      "guide": "filter-bar",
+      "style": "collection.css"
+    },
+    "pr-favorite": {
+      "guide": "favorite",
+      "style": "collection.css"
+    },
+    "pr-ribbon": {
+      "guide": "ribbon",
+      "style": "collection.css"
+    },
+    "pr-stat": {
+      "guide": "stat",
+      "style": "collection.css"
+    },
+    "pr-adventure": {
+      "guide": "adventure",
+      "style": "direction.css"
+    },
+    "pr-marquee": {
+      "guide": "marquee",
+      "style": "direction.css"
+    },
+    "pr-frame": {
+      "guide": "frame",
+      "style": "direction.css"
+    },
+    "pr-illustration": {
+      "guide": "illustration",
+      "style": "direction.css"
+    },
+    "pr-overlay": {
+      "guide": "overlay",
+      "style": "direction.css"
+    },
+    "pr-sign": {
+      "guide": "sign",
+      "style": "direction.css"
+    },
+    "pr-drawer": {
+      "guide": "drawer",
+      "style": "direction.css"
+    },
+    "pr-reserve": {
+      "guide": "reserve",
+      "style": "direction.css"
+    },
+    "pr-viewer": {
+      "guide": "viewer",
+      "style": "direction.css"
+    },
+    "pr-screen": {
+      "guide": "stage",
+      "style": "stage.css"
+    },
+    "pr-pager": {
+      "guide": "pager",
+      "style": "stage.css"
+    },
+    "pr-print-sheet": {
+      "guide": "print-sheet",
+      "style": "direction.css"
+    },
+    "pr-preview-card": {
+      "guide": "preview-card",
+      "style": "direction.css"
+    },
+    "pr-path": {
+      "guide": "path",
+      "style": "path.css"
+    },
+    "pr-scene": {
+      "guide": "scene",
+      "style": "scene.css"
+    },
+    "pr-hotspot": {
+      "guide": "scene",
+      "style": "scene.css"
+    },
+    "pr-signpost": {
+      "guide": "signpost",
+      "style": "scene.css"
+    },
+    "pr-character": {
+      "guide": "character",
+      "style": "scene.css"
+    },
+    "pr-speech": {
+      "guide": "speech",
+      "style": "scene.css"
+    },
+    "pr-meter": {
+      "guide": "meter",
+      "style": "scene.css"
+    },
+    "pr-reward": {
+      "guide": "reward",
+      "style": "scene.css"
+    },
+    "pr-spotlight": {
+      "guide": "spotlight",
+      "style": "scene.css"
+    },
+    "pr-spotlight-title": {
+      "guide": "spotlight",
+      "style": "scene.css"
+    },
+    "pr-board": {
+      "guide": "board",
+      "style": "scene.css"
+    },
+    "pr-stage": {
+      "guide": "stage",
+      "style": "stage.css"
+    },
+    "pr-console": {
+      "guide": "console",
+      "style": "stage.css"
+    },
+    "pr-storybook": {
+      "guide": "storybook",
+      "style": "stage.css"
+    },
+    "pr-grille": {
+      "guide": "console",
+      "style": "stage.css"
+    },
+    "pr-stage-title": {
+      "guide": "stage",
+      "style": "stage.css"
+    },
+    "pr-controls": {
+      "guide": "controls",
+      "style": "stage.css"
+    },
+    "pr-scoreboard": {
+      "guide": "scoreboard",
+      "style": "stage.css"
+    },
+    "pr-start": {
+      "guide": "start",
+      "style": "stage.css"
+    },
+    "pr-result": {
+      "guide": "result",
+      "style": "stage.css"
+    },
+    "pr-tool-button": {
+      "guide": "tool-button",
+      "style": "stage.css"
+    },
+    "pr-readout": {
+      "guide": "readout",
+      "style": "stage.css"
+    },
+    "pr-led": {
+      "guide": "readout",
+      "style": "stage.css"
+    },
+    "pr-caption": {
+      "guide": "caption",
+      "style": "stage.css"
+    },
+    "pr-callout": {
+      "guide": "callout",
+      "style": "stage.css"
+    },
+    "pr-guide": {
+      "guide": "guide",
+      "style": "stage.css"
+    },
+    "pr-feedback": {
+      "guide": "feedback",
+      "style": "stage.css"
+    },
+    "pr-crumbs": {
+      "guide": "crumbs",
+      "style": "studio.css"
+    },
+    "pr-toolbar": {
+      "guide": "toolbar",
+      "style": "studio.css"
+    },
+    "pr-tabs": {
+      "guide": "tabs",
+      "style": "studio.css"
+    },
+    "pr-pagination": {
+      "guide": "data",
+      "style": "studio.css"
+    },
+    "pr-properties": {
+      "guide": "properties",
+      "style": "studio.css"
+    },
+    "pr-command": {
+      "guide": "command",
+      "style": "studio.css"
+    },
+    "pr-field": {
+      "guide": "field",
+      "style": "studio.css"
+    },
+    "pr-split": {
+      "guide": "split",
+      "style": "studio.css"
+    },
+    "pr-data": {
+      "guide": "data",
+      "style": "studio.css"
+    },
+    "pr-ruler": {
+      "guide": "toolbar",
+      "style": "studio.css"
+    },
+    "pr-skeleton": {
+      "guide": "skeleton",
+      "style": "studio.css"
+    },
+    "pr-toast": {
+      "guide": "toast",
+      "style": "studio.css"
+    },
+    "pr-world": {
+      "guide": "world",
+      "style": "world.css"
+    },
+    "pr-object": {
+      "guide": "object",
+      "style": "world.css"
+    },
+    "pr-directory": {
+      "guide": "world",
+      "style": "world.css"
+    }
+  },
+  "guides": {
+    "select": {
+      "title": "Select",
+      "description": "Let someone pick one item from a long list. For a few options people need to compare, use a radio group.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "object": {
+      "title": "Art button",
+      "description": "Turn an illustration into a single action. For multiple places to explore inside one image, choose Scene.",
+      "css": [
+        "playroom.css",
+        "world.css",
+        "motion.css"
+      ],
+      "scripts": [
+        "world.js"
+      ]
+    },
+    "orb": {
+      "title": "Orbit buttons",
+      "description": "Connect steps that belong in a sequence. A plain navigation list works better for unrelated destinations.",
+      "css": [
+        "playroom.css",
+        "world.css",
+        "composition.css",
+        "direction.css"
+      ],
+      "scripts": [
+        "direction.js",
+        "world.js"
+      ]
+    },
+    "scene": {
+      "title": "Scene",
+      "description": "Use a few landmarks as destinations on one picture. Choose Composition for separate movable controls.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": [
+        "playroom.js"
+      ]
+    },
+    "world": {
+      "title": "World",
+      "description": "Arrange a masthead, stage and tools around one activity while preserving the reading order.",
+      "css": [
+        "playroom.css",
+        "world.css"
+      ],
+      "scripts": []
+    },
+    "composition": {
+      "title": "Composition",
+      "description": "Place links around a drawing when their positions matter. Use a cluster for ordinary rows.",
+      "css": [
+        "playroom.css",
+        "composition.css"
+      ],
+      "scripts": [
+        "composition.js"
+      ]
+    },
+    "stage": {
+      "title": "Activity stage",
+      "description": "Frame a single changing activity. For a multi-step story, add a Storybook.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "console": {
+      "title": "Control panel",
+      "description": "Group a switch with the readout it changes. Choose a toolbar for independent actions.",
+      "css": [
+        "playroom.css",
+        "stage.css",
+        "materials.css"
+      ],
+      "scripts": []
+    },
+    "storybook": {
+      "title": "Storybook",
+      "description": "Present an ordered story in small steps with a visible position.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": [
+        "sequence.js"
+      ]
+    },
+    "guide": {
+      "title": "Guide and hints",
+      "description": "Offer an optional prompt that visitors can repeat while staying in the activity.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": [
+        "guide.js"
+      ]
+    },
+    "start": {
+      "title": "Start and results",
+      "description": "Use separate start, play and results panels when a task has a definite end.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": [
+        "activity.js"
+      ]
+    },
+    "collectible": {
+      "title": "Collectible",
+      "description": "Give each collectible a recognizable silhouette and a readable name.",
+      "css": [
+        "playroom.css",
+        "collection.css",
+        "materials.css"
+      ],
+      "scripts": []
+    },
+    "binder": {
+      "title": "Binder",
+      "description": "Show collected and missing items side by side. Use Catalog to search many items.",
+      "css": [
+        "playroom.css",
+        "collection.css",
+        "materials.css"
+      ],
+      "scripts": [
+        "collection.js"
+      ]
+    },
+    "catalog": {
+      "title": "Catalog",
+      "description": "Offer search and filtering when the whole set is too large to scan.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": [
+        "collection.js"
+      ]
+    },
+    "inspector": {
+      "title": "Inspector",
+      "description": "Reveal more about a selected item without leaving the collection.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": [
+        "collection.js"
+      ]
+    },
+    "award": {
+      "title": "Award",
+      "description": "Mark a completed activity with a printable achievement.",
+      "css": [
+        "playroom.css",
+        "collection.css",
+        "materials/foil.css"
+      ],
+      "scripts": []
+    },
+    "profile": {
+      "title": "Profile",
+      "description": "Give a returning visitor a personal summary and a next step.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "path": {
+      "title": "Activity path",
+      "description": "Use a path to show completed steps that people can revisit.",
+      "css": [
+        "playroom.css",
+        "path.css"
+      ],
+      "scripts": [
+        "progress.js"
+      ]
+    },
+    "character": {
+      "title": "Guide",
+      "description": "Give a prompt a speaker without making the illustration essential to the message.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "reactions": {
+      "title": "Reactions",
+      "description": "Emphasize one change briefly. Keep a visible message when motion is disabled.",
+      "css": [
+        "playroom.css",
+        "reactions.css"
+      ],
+      "scripts": [
+        "playroom.js"
+      ]
+    },
+    "meter": {
+      "title": "Stamps",
+      "description": "Show individual marks when each step matters. A native progress bar works for a continuous task.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": [
+        "playroom.js"
+      ]
+    },
+    "reward": {
+      "title": "Reward",
+      "description": "Celebrate a milestone alongside a clear explanation of what was earned.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "signpost": {
+      "title": "Signposts",
+      "description": "Point toward a small set of named destinations. Mark visited stops in text.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "spotlight": {
+      "title": "Spotlight",
+      "description": "Give one featured destination an illustrated entrance. Use tiles for several equal choices.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "board": {
+      "title": "Button grid",
+      "description": "Use a two-dimensional grid when the relative positions of choices matter.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": [
+        "playroom.js"
+      ]
+    },
+    "window": {
+      "title": "Window",
+      "description": "Group a short task in a framed window. Use Dialog if the task should take over focus.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "section-title": {
+      "title": "Section title",
+      "description": "Label a new section with a short landmark that stands out from body text.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "nav": {
+      "title": "Navigation",
+      "description": "Use ordinary links to move between sections. Give the active location a distinct state.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "tile": {
+      "title": "Media tile",
+      "description": "Make the whole illustrated tile one destination when the image and text lead to the same place.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "list-item": {
+      "title": "List item",
+      "description": "Pair an item name with a short detail in a compact row.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "swatch": {
+      "title": "Swatch",
+      "description": "Offer a small set of colors with spoken names and a visible selection.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "notice": {
+      "title": "Notice",
+      "description": "Keep important feedback visible next to the task. Use a dialog only for a required response.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "dialog": {
+      "title": "Dialog",
+      "description": "Ask for a focused response while keeping the original page in place.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "choice": {
+      "title": "Checkbox",
+      "description": "Let visitors select several independent things. Use radios if only one answer is valid.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "range": {
+      "title": "Range input",
+      "description": "Adjust a number within a known range when approximate values are useful.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "progress": {
+      "title": "Progress",
+      "description": "Show how much of a task is done. Use Meter for individual achievements.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "radio": {
+      "title": "Radio group",
+      "description": "Keep a few mutually exclusive options visible for easy comparison.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "button": {
+      "title": "Button",
+      "description": "Trigger an action. For a change of location, use a link.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "chip": {
+      "title": "Labels",
+      "description": "Mark a short status next to an item. Keep the wording meaningful without color.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "input": {
+      "title": "Text input",
+      "description": "Collect a short free-form response. For a list of known options, choose Select.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "panel": {
+      "title": "Toolbox panel",
+      "description": "Group controls and a short summary on an inset surface.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "card": {
+      "title": "Card and heading",
+      "description": "Give a short, independent piece of content its own boundary.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "banner": {
+      "title": "Banner and title",
+      "description": "Introduce a section or page with a prominent title.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "filter-bar": {
+      "title": "Filter bar",
+      "description": "Narrow a set of results while keeping the search term visible.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "slot": {
+      "title": "Collection slot",
+      "description": "Reserve a spot for a missing object in a binder.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "stat": {
+      "title": "Stat",
+      "description": "Pair a label with a numeric total.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "badge": {
+      "title": "Badge",
+      "description": "Mark a rank next to its written description.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "ribbon": {
+      "title": "Ribbon",
+      "description": "Highlight a short award or milestone.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "favorite": {
+      "title": "Favorite",
+      "description": "Mark an item to revisit.",
+      "css": [
+        "playroom.css",
+        "collection.css"
+      ],
+      "scripts": []
+    },
+    "counter": {
+      "title": "Counter",
+      "description": "Display a running total beside the action that changes it.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "speech": {
+      "title": "Speech bubble",
+      "description": "Place a hint beside a character or speaker.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": []
+    },
+    "controls": {
+      "title": "Control row",
+      "description": "Keep the actions for a single task together.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "tool-button": {
+      "title": "Tool button",
+      "description": "Toggle a tool that stays active between clicks.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "readout": {
+      "title": "Readout",
+      "description": "Show a short current setting on a console.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "caption": {
+      "title": "Caption",
+      "description": "Keep a caption next to the picture it explains.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "pager": {
+      "title": "Pager",
+      "description": "Move through a short, ordered series.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "result": {
+      "title": "Result",
+      "description": "Finish a round with a result and a suggested next step.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "scoreboard": {
+      "title": "Scoreboard",
+      "description": "Keep several live totals together above the game.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "feedback": {
+      "title": "Feedback",
+      "description": "Explain an answer at the point where a choice was made.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "callout": {
+      "title": "Callout",
+      "description": "Draw attention to a useful fact inside an activity.",
+      "css": [
+        "playroom.css",
+        "stage.css"
+      ],
+      "scripts": []
+    },
+    "marquee": {
+      "title": "Marquee",
+      "description": "Give an illustrated destination a bold, readable title.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "drawer": {
+      "title": "Drawer",
+      "description": "Open a short detail panel above a scene.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "frame": {
+      "title": "Frame",
+      "description": "Give artwork a strong edge and clip it to rounded corners.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "illustration": {
+      "title": "Illustration",
+      "description": "Keep artwork and its annotations in one coordinate system.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "overlay": {
+      "title": "Overlay",
+      "description": "Position a label relative to the artwork beneath it.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "sign": {
+      "title": "Sign",
+      "description": "Make one destination feel like a hand-painted sign.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "print-sheet": {
+      "title": "Print sheet",
+      "description": "Prepare a standalone activity for printing.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "reserve": {
+      "title": "Content reservation",
+      "description": "Keep the next action in place while a message changes length.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "light-pad": {
+      "title": "Light pad",
+      "description": "Use a large illuminated target for an on or off action.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "dial": {
+      "title": "Dial",
+      "description": "Frame a numeric readout in a round instrument.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "stamp": {
+      "title": "Stamp",
+      "description": "Stamp a completed stop with a short label.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "ticket": {
+      "title": "Ticket",
+      "description": "Mark admission to an event with a torn-edge label.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "toolbox": {
+      "title": "Toolbox",
+      "description": "Gather the tools used alongside a picture.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "message-strip": {
+      "title": "Message strip",
+      "description": "Reserve a centered area for changing instructions.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "marquee-light": {
+      "title": "Marquee lights",
+      "description": "Outline a title with a row of bulbs.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "adaptive": {
+      "title": "Adaptive layout",
+      "description": "Rearrange an activity on short landscape screens.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "picture-card": {
+      "title": "Picture card",
+      "description": "Present one illustration with a handwritten caption.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "card-fan": {
+      "title": "Card fan",
+      "description": "Spread a handful of small cards on the table.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "container": {
+      "title": "Container",
+      "description": "Limit the width of the reading area.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "stack": {
+      "title": "Stack",
+      "description": "Arrange related items in a vertical sequence.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "cluster": {
+      "title": "Cluster",
+      "description": "Keep related items together in a wrapping row.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "collection": {
+      "title": "Collection grid",
+      "description": "Present equal items in as many columns as fit.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "sidebar": {
+      "title": "Sidebar",
+      "description": "Give primary content the first position in reading order.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "workspace": {
+      "title": "Workspace",
+      "description": "Keep tools first and give the remaining width to the canvas.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "adventure": {
+      "title": "Adventure page",
+      "description": "Give an illustrated activity a centered page with a masthead and a way back.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "decal": {
+      "title": "Decal",
+      "description": "Put a small seal on a picture without changing its dimensions.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": []
+    },
+    "preview-card": {
+      "title": "Preview card",
+      "description": "Pair an illustrated cover with a clear destination.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": []
+    },
+    "viewer": {
+      "title": "Preview viewer",
+      "description": "Show a trusted page at different widths without losing its state.",
+      "css": [
+        "playroom.css",
+        "direction.css",
+        "stage.css"
+      ],
+      "scripts": [
+        "viewer.js"
+      ]
+    },
+    "atlas": {
+      "title": "Image map",
+      "description": "Mark places as visited on an image. For a single destination, use Art button.",
+      "css": [
+        "playroom.css",
+        "scene.css"
+      ],
+      "scripts": [
+        "atlas.js"
+      ]
+    },
+    "question": {
+      "title": "Question",
+      "description": "Give a learner feedback and another try before moving on.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "question.js"
+      ]
+    },
+    "arch": {
+      "title": "Curved title",
+      "description": "Set a short title along the top of an illustrated portal.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": [
+        "art.js"
+      ]
+    },
+    "slice": {
+      "title": "Nine-slice frame",
+      "description": "Keep ornate corners intact around a flexible picture or block of text.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": []
+    },
+    "cutout": {
+      "title": "Paper cutout",
+      "description": "Give a picture a torn edge or an oval silhouette.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": []
+    },
+    "depth-scene": {
+      "title": "Depth layers",
+      "description": "Give decorative scenery a foreground and a background that move by different amounts.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": []
+    },
+    "dial-hand": {
+      "title": "Station dial",
+      "description": "Point a needle to the active station while keeping native buttons.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": [
+        "art.js"
+      ]
+    },
+    "pages": {
+      "title": "Page turn",
+      "description": "Step through a story one panel at a time.",
+      "css": [
+        "playroom.css",
+        "art.css"
+      ],
+      "scripts": [
+        "art.js"
+      ]
+    },
+    "thread": {
+      "title": "Hanging threads",
+      "description": "Connect a row of destinations with a sagging rope, vine or cable.",
+      "css": [
+        "playroom.css",
+        "art.css",
+        "composition.css",
+        "direction.css"
+      ],
+      "scripts": [
+        "direction.js",
+        "art.js"
+      ]
+    },
+    "nested": {
+      "title": "Nested compositions",
+      "description": "Put a second independent layout inside a central illustration.",
+      "css": [
+        "playroom.css",
+        "art.css",
+        "composition.css",
+        "direction.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "fluid": {
+      "title": "Fluid artboards",
+      "description": "Keep the same links as a menu flows between two hand-drawn layouts.",
+      "css": [
+        "playroom.css",
+        "direction.css",
+        "composition.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "relative": {
+      "title": "Linked signs",
+      "description": "Keep one sign beside another as the available space changes.",
+      "css": [
+        "playroom.css",
+        "direction.css",
+        "composition.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "label-spacing": {
+      "title": "Space by label size",
+      "description": "Distribute short and long names along a winding path.",
+      "css": [
+        "playroom.css",
+        "direction.css",
+        "composition.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "protected-area": {
+      "title": "Protected artwork",
+      "description": "Keep an irregular part of an illustration clear of signs.",
+      "css": [
+        "playroom.css",
+        "direction.css",
+        "composition.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "properties": {
+      "title": "Property inspector",
+      "description": "Group settings by the decision a visitor is making.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "tabs": {
+      "title": "Tabs",
+      "description": "Switch between panels without leaving the page.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": [
+        "studio.js"
+      ]
+    },
+    "field": {
+      "title": "Form field",
+      "description": "Collect a date, number or suggested name using native inputs.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "command": {
+      "title": "Command palette",
+      "description": "Give frequent actions a searchable keyboard shortcut menu.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": [
+        "studio.js"
+      ]
+    },
+    "split": {
+      "title": "Split pane",
+      "description": "Let visitors resize the tools beside their work.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": [
+        "studio.js"
+      ]
+    },
+    "toast": {
+      "title": "Toast queue",
+      "description": "Announce a series of short, nonessential updates.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": [
+        "studio.js"
+      ]
+    },
+    "crumbs": {
+      "title": "Breadcrumbs",
+      "description": "Show the route back to a parent page.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "toolbar": {
+      "title": "Brush toolbar",
+      "description": "Keep color, stroke and zoom controls together.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "data": {
+      "title": "Table and pagination",
+      "description": "Let people read a long log one page at a time.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "skeleton": {
+      "title": "Loading and empty states",
+      "description": "Tell people whether content is still arriving or the collection is empty.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    }
+  }
+}

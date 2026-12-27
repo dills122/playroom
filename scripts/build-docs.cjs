@@ -2,10 +2,24 @@
 const fs = require('node:fs')
 const { recipeFiles } = require('../showcase/recipes.js')
 const library = require('../docs/components/library.js')
+const catalog = require('./editor-data.cjs')(library)
 const demos = require('../gallery/catalog.js')
 const { version } = require('../package.json')
 const files = new Set(['LICENSE', 'dist/Tailwind-LICENSE.txt'])
 const index = {}
+const searches = {
+  tile: 'game card game tile metadata thumbnail media poster',
+  chip: 'metadata small label tag status',
+  nav: 'category tabs genre navigation menu',
+  spotlight: 'game portal featured game hero banner',
+  ribbon: 'game portal featured label',
+  catalog: 'game portal card grid gallery thumbnails shelf',
+  collection: 'responsive card grid gallery thumbnails',
+  'section-title': 'shelf heading category header',
+  'filter-bar': 'sort bar sort dropdown filter search results',
+  'list-item': 'high scores leaderboard ranking',
+  skeleton: 'loading placeholder',
+}
 for (const [id, entry] of Object.entries(library)) {
   for (const file of recipeFiles(id, entry)) files.add('dist/' + file)
   const { title, aliases, variants } = entry
@@ -15,7 +29,8 @@ for (const [id, entry] of Object.entries(library)) {
       for (const name of m[1].split(/\s+/))
         if (name.startsWith('pr-') && !Object.hasOwn(library, name.slice(3))) classes.add(name)
   }
-  index[id] = { title, terms: [aliases, ...classes, ...(variants || [])].join(' '), sites: [] }
+  const owned = Object.keys(catalog.classes).filter(c => catalog.classes[c].guide === id)
+  index[id] = { title, terms: [aliases, searches[id], ...owned, ...classes, ...(variants || [])].join(' '), sites: [] }
 }
 for (const demo of demos) {
   const source = fs.readFileSync(demo.path, 'utf8')
@@ -55,5 +70,6 @@ const componentsByDemo = Object.fromEntries(Object.entries(recipeIndex)
 )
 emit('files', 'kit', {
   version,
+  catalog,
   files: Object.fromEntries([...files].sort().map((f) => [f, fs.readFileSync(f, 'base64')])),
 })

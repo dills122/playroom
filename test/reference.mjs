@@ -120,6 +120,19 @@ await (async function run() {
       await isolated.close()
     }
     await p.setViewportSize({ width: 1180, height: 860 })
+    await visit('spotlight', '', '&type=tailwind')
+    await p.click('[data-code=css]')
+    assert.match(await p.innerText('#output'), /@import "playroom-theme\/scene.css";/)
+    await p.click('#finder summary')
+    await p.fill('#markup', '<a class="pr-tile pr-ribbon pr-missing pr-spotlight-title">')
+    assert.equal(await p.innerText('#foundCSS'), '@import "playroom-theme";\n@import "playroom-theme/collection.css";\n@import "playroom-theme/scene.css";')
+    assert.match(await p.innerText('#found'), /pr-missing/)
+    await p.click('#finder summary')
+    for(const [q,id] of [['game card','tile'],['metadata','tile'],['game portal','spotlight'],['pr-spotlight-title','spotlight']]){
+      await p.fill('#find',q)
+      assert.ok(await p.locator('#catalog a[href^="#'+id+'"]').count(),q)
+    }
+    await p.fill('#find','')
     await visit('select', 'standard')
     await frame.locator('select').selectOption('Cedar Ridge')
     await p.selectOption('#variant', 'radio group')
