@@ -89,6 +89,7 @@ try {
     new URL('gallery/index.html', site).href
   )
   assert.equal(await page.locator('a[href="docs/v0.12/index.html"]').count(), 1)
+  assert.equal(await page.locator('a[href="wireframes/index.html"]').count(), 1)
   await page.click('[data-preset="garden"]')
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'garden')
   await page.click('#demoLink')
@@ -97,6 +98,7 @@ try {
   assert.equal(await page.locator('.entry').count(), 3)
   await checkAssets('scene thumbnails')
   await open('gallery/')
+  assert.equal(await page.locator('a[href="../wireframes/index.html#all"]').count(), 1)
   assert.equal(await page.locator('.entry').count(), demos.length)
   await page.click('.entry:first-child .preview')
   const demo = page.frameLocator('#demo')
@@ -108,6 +110,18 @@ try {
   assert.equal(await demo.locator('body').evaluate(() => innerWidth), 375)
   await page.click('#close')
   console.log('Workshop, gallery, scene filters and interactive phone preview passed')
+  await open('docs/research/layout-lab/')
+  await page.click('a[href="../../../wireframes/index.html#all"]')
+  await page.waitForSelector('#catalog[open]')
+  await checkAssets('Wireframes from Layout Lab')
+  await open('wireframes/')
+  await page.click('#browseAll')
+  assert.equal(await page.locator('#tiles article').count(), 24)
+  await page.click('#tiles [href="#gears"]')
+  await page.waitForSelector('[data-layout="gears"] #board[data-arranged]')
+  await page.locator('#dial').press('End')
+  await page.click('#guides')
+  assert.equal(await page.locator('#overlay circle').count(), 15)
   await open('docs/v0.12/')
   await page.waitForSelector('#artboard[data-arranged]')
   await page.locator('.rc-tuner').press('Home')
@@ -138,7 +152,6 @@ try {
     'docs/components/#orb?style=railroad',
     'docs/components/#object',
     'docs/components/#select',
-    'docs/research/layout-lab/',
     'designer/',
     'docs/research/kids-web-atlas/',
     'docs/research/cd-rom-shelf/',

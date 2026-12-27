@@ -8,6 +8,7 @@ dist/playroom.css linguist-generated=true
 examples/previews/*.webp linguist-generated=true
 web/art/stickers.js linguist-generated=true
 gallery/previews/*.webp linguist-generated=true
+wireframes/thumbs/*.webp linguist-generated=true
 dist/scene.css linguist-generated=true
 dist/reactions.css linguist-generated=true
 dist/playroom.js linguist-generated=true
