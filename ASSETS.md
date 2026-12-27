@@ -4,7 +4,7 @@
 
 The [MIT license](LICENSE) covers Playroom’s original design tokens, CSS, JavaScript, layout and component code, documentation text and example source code. You can use them in personal, educational and commercial projects. Include the MIT copyright and permission notice when distributing copies or substantial portions of the software.
 
-Story Spinner (`example.html`) and its inline refresh icon are included under MIT. You can copy the workshop’s HTML and CSS snippets and replace the example content with your own.
+Story Spinner (`example.html`), its inline refresh icon and the plain shapes in `connected-example.json` are included under MIT. You can copy the workshop’s HTML and CSS snippets and replace the example content with your own.
 
 ## Illustrations, characters and branding
 

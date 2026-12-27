@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
@@ -43,6 +43,8 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
 
 ## New in v0.13.0 · Connected layouts
+
+The v0.13.1 patch includes a [plain-shape starter](connected-example.json) under MIT. In Layout Lab choose **Open JSON**, select the file and move **Reach** to bend the branch.
 
 [Edit Clockwork in Layout Lab 5.0](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#gears). Move a control, change the pivot of a wheel and press **Play**. Try **Idea Tree** next. Select a twig and drag its yellow endpoint onto a different leaf. Download both screen layouts as JSON, a standalone HTML file or a ZIP.
 
@@ -329,9 +331,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -341,7 +343,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -425,7 +427,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.13.1/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {

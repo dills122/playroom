@@ -26,6 +26,8 @@ try {
   const installed = join(dir, 'node_modules', manifest.name)
   const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
   assert.equal(pkg.version, manifest.version)
+  const example = JSON.parse(readFileSync(join(installed, 'connected-example.json'), 'utf8'))
+  assert.equal(require('playroom-theme/connected.js').validateConnected(example), example)
   for (const entry of Object.keys(manifest.exports)) {
     require.resolve(entry.replace(/^\./, manifest.name))
   }

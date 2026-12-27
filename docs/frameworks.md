@@ -4,7 +4,7 @@ Build a small planetarium menu. Three ordinary links lead to working Playroom de
 
 ## Shared setup
 
-For a local preview, install the archive with `npm install ./playroom-theme-0.13.0.tgz`. For a published release, use `npm install playroom-theme@^0.13.0` in your app. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
+For a local preview, install the archive with `npm install ./playroom-theme-0.13.1.tgz`. For a published release, use `npm install playroom-theme@^0.13.0` in your app. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
 
 ```ts
 import 'playroom-theme/playroom.css'

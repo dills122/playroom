@@ -370,6 +370,14 @@ label :is(input, select) {
   margin: 3px;
   font-size: 13px;
 }
+#variantNote {
+  margin: 0;
+  padding: 10px 16px;
+  background: var(--cream);
+  border-top: 1px solid var(--rule);
+  overflow-wrap: anywhere;
+  text-align: left;
+}
 .note {
   font-size: 13px;
   margin-top: 15px;

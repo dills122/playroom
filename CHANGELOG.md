@@ -1,5 +1,12 @@
 # Playroom changelog
 
+## 0.13.1 · Responsive layout fixes
+
+- Fixed a resize notification loop when a connected layout switched between wide, tall and list views. Automatic resizing now schedules one redraw per changed width. Explicit updates remain synchronous.
+- Fixed stale caption positions and readout styling when updating a layer with the same key.
+- Layout Lab’s fit checks now identify controls that appear in only one layout, separately from collision warnings.
+- The package includes a small MIT-licensed `connected-example.json` project. Open it in Layout Lab to try both layouts with plain shapes and no sample illustrations.
+
 ## 0.13.0 · Connected layouts and Layout Lab 5.0
 
 [Open the six editable starters](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#gears). Turn Clockwork’s three wheels together, bend the cable in Sky Lift or drag an Idea Tree branch to another leaf.

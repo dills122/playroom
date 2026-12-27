@@ -406,9 +406,11 @@ export function connected(root, project, options = {}) {
     dead = false
   const originalRatio = root.style.aspectRatio
   const nodes = new Map()
+  let measuredWidth, pendingResize
   function refresh() {
     if (dead) return
     const width = root.clientWidth
+    measuredWidth = width
     frame =
       project.tall &&
       (options.variant === 'tall' || (!options.variant && width < (options.breakpoint ?? 620)))
@@ -499,7 +501,18 @@ export function connected(root, project, options = {}) {
       const caption = l.readout
         ? report.controls.find((c) => c.key === selected)?.label || l.label
         : l.caption ?? (button && !l.svg ? l.label : '')
-      const signature = [l.svg, l.outline, l.bare, w, h, caption, l.fontSize, l.captionY]
+      const signature = [
+        l.svg,
+        l.outline,
+        l.bare,
+        w,
+        h,
+        caption,
+        l.fontSize,
+        l.captionX,
+        l.captionY,
+        l.readout,
+      ]
       if (!node.signature || signature.some((v, i) => v !== node.signature[i])) {
         node.signature = signature
         svg.replaceChildren()
@@ -552,7 +565,15 @@ export function connected(root, project, options = {}) {
     selected = key
     refresh()
   }
-  const observer = new ResizeObserver(() => refresh())
+  // Switching frames or entering the directory changes the observed height.
+  // Only width affects layout. Defer writes until after resize delivery.
+  const observer = new ResizeObserver(() => {
+    if (dead || pendingResize != null || root.clientWidth === measuredWidth) return
+    pendingResize = requestAnimationFrame(() => {
+      pendingResize = null
+      if (root.clientWidth !== measuredWidth) refresh()
+    })
+  })
   refresh()
   observer.observe(root)
   return {
@@ -576,6 +597,7 @@ export function connected(root, project, options = {}) {
     destroy() {
       dead = true
       observer.disconnect()
+      if (pendingResize != null) cancelAnimationFrame(pendingResize)
       canvas.remove()
       nodes.clear()
       root.classList.remove('pr-connected')

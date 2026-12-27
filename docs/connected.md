@@ -20,10 +20,13 @@ Wide and tall frames have independent layer stacks. Match control keys between f
 - Add a joint for a shared branch point. Use **From** and **To** on a connector to choose controls, groups, artwork or joints. Port coordinates are percentages within the target. Drag a yellow endpoint to attach it to a control.
 - **Slider links** sets the property values at 0 and 100. A descending range reverses motion. Press **Play** to scrub back and forth. The exported page starts at the saved value and never autoplays.
 - Fit checks use the drawing’s available width and height. Set a custom size or choose a preset. **Test slider range** samples 11 positions including both ends. Choose a warning to inspect the layer at that value. The wireframe canvas always uses compact presentation mode.
+- Fit checks also list controls visible in only one layout. For example, Clockwork has an extra gear button in wide mode. If that button leads to a page, make sure people using the tall layout have another way to reach it.
 
 **Offline HTML** embeds the rendering code, data, font and license text. **Starter ZIP** keeps the files separate and includes a copy of the project JSON. Re-export after editing the project. The HTML contains its own data for local use without a server. Artwork stays separate from the MIT library, as described in [ASSETS.md](../ASSETS.md).
 
 ## Using the package
+
+To try the example below, download [connected-example.json](../connected-example.json) and choose **Open JSON** in [Layout Lab](research/layout-lab/connected.html). Move **Reach** to bend the branch. The file adds a tall layout and uses only shapes and text covered by the MIT license.
 
 Import the optional module on an illustrated page. Give the mount element a width. The controller owns its contents and sets the aspect ratio.
 
@@ -75,4 +78,4 @@ Run `npm run measure:connected` from a checkout with the v0.12.1 tag. Compare so
 | JavaScript | 11,855 B | 1,611 B | 86.4% |
 | CSS | 2,268 B | 401 B | 82.3% |
 
-The [six projects](../wireframes/starters.js) include both frame definitions and the SVG drawings. They add 11,055 gzip bytes. The optional JS and CSS add 9,502 gzip bytes in this build. Total compressed size for the affected gallery code, styles, runtime and data rises from 23,086 to 40,173 bytes. This excludes the Lab editor, existing shared assets and thumbnail images. The benefit is less code to write and maintain. Pages without the optional module pay no runtime cost.
+The [six projects](../wireframes/starters.js) include both frame definitions and the SVG drawings. They add 11,055 gzip bytes. In v0.13.0 the optional JS and CSS added 9,502 gzip bytes, bringing the total for the affected gallery code, styles, runtime and data from 23,086 to 40,173 compressed bytes. This excludes the Lab editor, existing shared assets and thumbnail images. Run the measurement again for the current build. Pages without the optional module pay no runtime cost.

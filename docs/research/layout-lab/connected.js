@@ -559,6 +559,7 @@
       h = +$('height').value
     const tests = stress ? Array.from({ length: 11 }, (_, i) => i * 10) : [project.value]
     const reports = new Map()
+    const controls = {}
     const check = (w, h) => {
       const v = project.tall && w / h < 1.06 ? 'tall' : 'wide'
       const f = project[v],
@@ -568,6 +569,7 @@
         const id = v + value
         if (!reports.has(id)) reports.set(id, resolveConnected(f, value, project.selected))
         const r = reports.get(id)
+        controls[v] ??= new Map(r.controls.map((l) => [l.key, l.label]))
         for (const i of r.issues)
           if (i.code !== 'under-44px') problems.set(i.code + i.keys, { ...i, value })
         for (const l of r.controls) {
@@ -592,6 +594,22 @@
     $('summary').textContent =
       (issues.length ? issues.length + ' warnings' : 'Fits this viewport') +
       (stress ? ' across 11 slider positions' : '')
+    // Different sets are intentional in some starters. Flag them apart from fit errors.
+    const note = $('variantNote')
+    const differences = []
+    if (controls.wide && controls.tall) {
+      for (const [variant, other] of [
+        ['wide', 'tall'],
+        ['tall', 'wide'],
+      ]) {
+        const names = [...controls[variant]]
+          .filter(([key]) => !controls[other].has(key))
+          .map(([, name]) => name)
+        if (names.length) differences.push('Only in ' + variant + ' · ' + names.join(', '))
+      }
+    }
+    note.hidden = !differences.length
+    note.textContent = differences.join(' / ')
     $('issues').replaceChildren(
       ...issues.map((i) =>
         button(
