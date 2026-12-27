@@ -46,8 +46,8 @@ Measured with Node zlib on each minified file. Each file has its own gzip stream
 
 | File | 0.15.1 | 0.16.0 |
 | --- | ---: | ---: |
-| playroom.css | 11,175 | 12,243 |
-| native.css | — | 6,194 |
+| playroom.css | 11,175 | 12,242 |
+| native.css | — | 6,193 |
 | elements.js | — | 38,787 |
 | playroom.js | 888 | 1,024 |
 | collection.js | 2,414 | 3,001 |

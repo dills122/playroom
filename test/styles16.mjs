@@ -19,7 +19,12 @@ try {
   const width = async (selector) => (await rect(selector)).width
   const scrolls = (selector) => at(selector).evaluate((el) => el.scrollWidth > el.clientWidth)
 
-  // A file origin lets the packaged CSS load the real fonts offline.
+  // Link stylesheets from dist. Inline injection resolves ../fonts against the HTML
+  // document instead, measuring different system fonts on each runner.
+  const linkStyle = (name) => page.addStyleTag({ url: pathToFileURL('dist/' + name + '.css').href })
+  page.on('requestfailed', (r) => {
+    if (r.resourceType() === 'font') errors.push(r.url())
+  })
   await page.goto(pathToFileURL('example.html').href)
   await page.setContent(`<!doctype html><html lang="en"><body data-playroom="midnight">
     <main class="pr-stack">
@@ -95,7 +100,7 @@ try {
     </main></body></html>`)
   for (const name of ['playroom', 'studio', 'scene', 'collection', 'direction', 'world',
     'composition', 'activities', 'connected', 'motion', 'stage']) {
-    await page.addStyleTag({ path: 'dist/' + name + '.css' })
+    await linkStyle(name)
   }
   await page.addScriptTag({ path: 'theme.js' })
   const table = buildSync({
@@ -103,6 +108,11 @@ try {
   })
   await page.addScriptTag({ content: table.outputFiles[0].text })
   await page.evaluate(() => document.fonts.ready)
+  for (const family of ['Playroom Fredoka', 'Playroom Nunito']) {
+    const count = await page.evaluate(async name =>
+      (await document.fonts.load('700 18px "' + name + '"')).length, family)
+    assert.ok(count > 0, family + ' failed to load')
+  }
 
   const sizes = await at('.pr-filter-bar .pr-input').evaluateAll((fields) =>
     fields.map((el) => [el.offsetHeight, getComputedStyle(el).borderTopLeftRadius])
@@ -182,9 +192,11 @@ try {
   await at('th:nth-child(2) button').press('Enter')
   assert.deepEqual(await rows(), ['Item 2', 'Item 3', 'Item 4', 'Item 9', 'Item 10'])
 
-  await page.setViewportSize({ width: 680, height: 620 })
-  const garden = await rect('.pr-hotspot')
-  assert.ok(garden.height < 52 && garden.x + garden.width <= 680)
+  for (const width of [448, 480, 520, 528, 680]) {
+    await page.setViewportSize({ width, height: 620 })
+    const garden = await rect('.pr-hotspot')
+    assert.ok(garden.height < 52 && garden.x + garden.width <= width, JSON.stringify({ width, garden }))
+  }
   await at('.pr-command').evaluate((el) => el.showModal())
   const top = (await rect('.pr-command input')).y
   await at('[data-command]').evaluate((el) => { el.hidden = true })
@@ -227,7 +239,7 @@ try {
     <div class="pr-toast"><span>Removed</span><button data-toast-action>Undo</button></div>
     <section data-playroom="shelf"><input class="pr-input"></section>
     </body>`)
-  for (const name of ['native', 'studio']) await page.addStyleTag({ path: 'dist/' + name + '.css' })
+  for (const name of ['native', 'studio']) await linkStyle(name)
   await page.addScriptTag({ content: table.outputFiles[0].text })
   await page.evaluate(() => Table.sortable(document.querySelector('table')))
   for (const field of await at('input, button').all())

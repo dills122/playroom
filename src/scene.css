@@ -56,6 +56,12 @@
       max-width: 40%;
     }
   }
+  /* Keep the marker and label together near the edge of narrow scenes. */
+  @container pr-scene (28rem <= width < 33rem) {
+    .pr-scene[data-ready]:not([data-crowded]) > .pr-signpost {
+      padding-inline: .2em;
+    }
+  }
   .pr-character {
     display: flex;
     flex-wrap: wrap;

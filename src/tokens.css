@@ -190,7 +190,8 @@
     --pr-pad: .75rem;
     --pr-control-size: 2.125rem;
     --pr-control-pad: .375rem .75rem;
-    --pr-input-pad: .3125rem .5rem;
+    /* Leave room for Firefox's taller native input line with Nunito at 16px. */
+    --pr-input-pad: .1875rem .5rem;
     --pr-type-size: .875rem;
     --pr-button-size: .875rem;
     --pr-heading-size: clamp(1.3rem, 3vw, 1.7rem);
