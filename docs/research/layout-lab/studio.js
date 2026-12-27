@@ -1,5 +1,5 @@
 'use strict'
-const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.12.1/dist/'
+const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.13.0/dist/'
 
 // Replace only our own resource tags. Destination links and user-supplied
 // text stay intact. Use replacement callbacks so "$&" and "$'" in library
@@ -54,7 +54,7 @@ function downloadScene(html, project, tailwind) {
     'tailwind.css': encoder.encode(tailwind),
   }
   for (const [name, data] of Object.entries(LabBundle))
-    files[name] = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))
+    if (!name.startsWith('dist/connected.')) files[name] = Uint8Array.from(atob(data), (ch) => ch.charCodeAt(0))
   downloadZip(files, 'playroom-scene.zip')
 }
 

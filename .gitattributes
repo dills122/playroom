@@ -28,6 +28,8 @@ dist/viewport.js linguist-generated=true
 docs/components/files.js linguist-generated=true
 docs/components/index-data.js linguist-generated=true
 
+dist/connected.js linguist-generated=true
+dist/connected.css linguist-generated=true
 dist/art.js linguist-generated=true
 dist/art.css linguist-generated=true
 dist/studio.css linguist-generated=true

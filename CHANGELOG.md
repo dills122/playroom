@@ -1,5 +1,16 @@
 # Playroom changelog
 
+## 0.13.0 · Connected layouts and Layout Lab 5.0
+
+[Open the six editable starters](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#gears). Turn Clockwork’s three wheels together, bend the cable in Sky Lift or drag an Idea Tree branch to another leaf.
+
+- The optional [connected layout module](https://github.com/dills122/playroom/blob/v0.13.0/docs/connected.md) joins controls, artwork sockets and joints with straight lines, curves, elbows, cables and stems. Tracks, nested groups and slider bindings keep the parts together.
+- Use shaped HTML buttons, including polygons and custom paths. The interactive mode falls back to a button list when the drawing cannot fit usable targets. Presentation mode keeps the compact composition.
+- Edit layers, play back changes, inspect a wireframe and test six viewport sizes in Layout Lab. Export and reopen a project or take an offline page and starter ZIP with you.
+- Planet Play, Sky Lift, Clockwork, Bloom Box, Hive Mind and Idea Tree now use the same editable data in [Wireframes](https://dills122.github.io/playroom/wireframes/#all) and Layout Lab. The viewer keeps keyboard focus in the drawing when a portrait-only control disappears.
+
+Existing direction and scene projects keep their APIs and original editor. The starter artwork stays outside the npm package.
+
 ## 0.12.1 · Interactive wireframes
 
 [Browse all 24 sketches](https://dills122.github.io/playroom/wireframes/#all). Turn three sets of gears in [Clockwork](https://dills122.github.io/playroom/wireframes/#gears), adjust the cable in [Sky Lift](https://dills122.github.io/playroom/wireframes/#lift) or move the gutters in [Panel Pop](https://dills122.github.io/playroom/wireframes/#comic).

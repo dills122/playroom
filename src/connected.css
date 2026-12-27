@@ -1,0 +1,124 @@
+.pr-connected {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  width: 100%;
+  --blue: var(--pr-link, #225bea);
+  --ink: var(--pr-ink, #202a3b);
+  --tint: #e5efff;
+  color: var(--ink);
+  font: 700 16px/1 Fredoka, sans-serif;
+}
+.pr-drawing,
+.pr-drawing-layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.pr-drawing-layer {
+  --face: white;
+  width: 1px;
+  height: 1px;
+}
+.pr-drawing-layer svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  font: 700 16px/1 Fredoka, sans-serif;
+}
+.pr-drawing-layer .pr-hit {
+  background: transparent;
+  color: transparent;
+  border: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  font: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pr-drawing-layer .pr-face {
+  fill: var(--face);
+  filter: drop-shadow(1px 3px currentColor);
+}
+.pr-drawing-layer .pr-caption {
+  fill: currentColor;
+  stroke: none;
+}
+.pr-drawing-layer .pr-readout {
+  stroke: white;
+  stroke-width: 10;
+  paint-order: stroke;
+  fill: var(--blue);
+  filter: drop-shadow(2px 3px var(--ink));
+}
+.pr-drawing-layer:is([data-active], :hover, :focus-within) {
+  --face: var(--tint);
+  color: var(--blue);
+}
+.pr-drawing-layer[data-active] .pr-thread {
+  stroke-width: 6;
+}
+.pr-hit-ring {
+  display: none;
+  fill: none;
+  stroke: var(--blue);
+  stroke-width: 4;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 2px white);
+}
+.pr-drawing-layer:focus-within .pr-hit-ring,
+[data-wire] .pr-hit-ring {
+  display: block;
+}
+[data-wire] .pr-drawing-layer svg > :not(.pr-hit-ring, .pr-thread, .pr-caption) {
+  opacity: 0.12;
+}
+[data-wire] .pr-hit-ring {
+  stroke-width: 1.5;
+  stroke-dasharray: 5 3;
+}
+.pr-connected[data-directory] .pr-drawing {
+  position: static;
+  width: auto !important;
+  height: auto !important;
+  transform: none !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pr-connected[data-directory] .pr-drawing-layer {
+  display: contents;
+}
+.pr-connected[data-directory] svg {
+  display: none;
+}
+.pr-connected[data-directory] .pr-hit {
+  position: static;
+  width: auto;
+  height: auto;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 14px;
+  transform: none !important;
+  clip-path: none !important;
+  color: inherit;
+  background: var(--face);
+  border: 2px solid;
+  border-radius: 12px;
+}
+.pr-connected[data-directory] .pr-hit:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}

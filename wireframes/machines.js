@@ -92,60 +92,6 @@ function tape() {
   return { layout, html, draw }
 }
 
-function gears() {
-  const hubs = phone
-    ? [
-        [178, 201, 156, 5],
-        [369, 406, 126, 4],
-        [160, 595, 148, 5],
-      ]
-    : [
-        [209, 238, 184, 6],
-        [514, 362, 144, 4],
-        [794, 204, 171, 5],
-      ]
-  const rot = (i) => (range(-30, 150) * (i === 1 ? -1 : 1) * hubs[0][2]) / hubs[i][2]
-  const orbits = hubs.map(([x, y, r], i) => ({
-    kind: 'orbit',
-    cx: (x / W) * 100,
-    cy: (y / H) * 100,
-    rx: ((r * 0.63) / W) * 100,
-    ry: ((r * 0.63) / H) * 100,
-    start: rot(i),
-  }))
-  const layout = {
-    ...orbits[0],
-    groups: orbits.slice(1),
-    links: hubs.flatMap((h, i) => seq(h[3], () => ({ group: i }))),
-  }
-  const html = repeat(layout.links.length, (i) =>
-    token(i, phone ? 58 : 65, symbols[i % 12], 'Gear ' + n2(i + 1))
-  )
-  const draw = () =>
-    hubs
-      .map(([x, y, r], i) => {
-        const teeth = Math.round(r / 11) * 4
-        return place(
-          x,
-          y,
-          poly(
-            seq(teeth, (j) => polar(0, 0, j % 4 < 2 ? r : r * 0.84, (2 * Math.PI * j) / teeth)),
-            i === 1 ? pale : 'white'
-          ) +
-            round(0, 0, r * 0.81, 'none') +
-            round(0, 0, r * 0.28, pale) +
-            poly(drawKit.hex(0, 0, r * 0.175), 'white'),
-          rot(i) + i * 6
-        )
-      })
-      .join('') +
-    heading(phone ? 381 : 795, phone ? 699 : 515, 'Clockwork', phone ? 37 : 48) +
-    star(56, H - 114) +
-    star(W - 65, 68) +
-    star(W - 92, 90, 9)
-  return { layout, html, draw }
-}
-
 function sweets() {
   const cx = phone ? 260 : 389,
     cy = phone ? 260 : 215,

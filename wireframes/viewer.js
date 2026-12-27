@@ -2,7 +2,7 @@ const scenes = [
   {
     key: 'orbit',
     title: 'Planet Play',
-    build: planet,
+    project: PlayroomStarters.orbit,
     slider: 'Tilt',
     initial: 23,
     choice: -1,
@@ -29,7 +29,7 @@ const scenes = [
   {
     key: 'tree',
     title: 'Idea Tree',
-    build: tree,
+    project: PlayroomStarters.tree,
     slider: 'Reach',
     initial: 73,
     choice: 12,
@@ -38,7 +38,7 @@ const scenes = [
   {
     key: 'lift',
     title: 'Sky Lift',
-    build: lift,
+    project: PlayroomStarters.lift,
     slider: 'Sag',
     initial: 65,
     choice: 2,
@@ -92,7 +92,7 @@ const scenes = [
   {
     key: 'gears',
     title: 'Clockwork',
-    build: gears,
+    project: PlayroomStarters.gears,
     slider: 'Turn',
     initial: 45,
     choice: 0,
@@ -101,7 +101,7 @@ const scenes = [
   {
     key: 'garden',
     title: 'Bloom Box',
-    build: garden,
+    project: PlayroomStarters.garden,
     slider: 'Grow',
     initial: 53,
     choice: 3,
@@ -155,7 +155,7 @@ const scenes = [
   {
     key: 'hive',
     title: 'Hive Mind',
-    build: hive,
+    project: PlayroomStarters.hive,
     slider: 'Spacing',
     initial: 8,
     choice: 6,
@@ -236,7 +236,7 @@ function paint() {
   if (links?.some((l) => l.pin)) types.add('pins')
   const description = { trail: 'cubic path', drawn: 'custom path', free: 'free placement' }
   $('#technique').textContent = [...types].map((t) => description[t] || t).join(' + ')
-  const a = [...board.querySelectorAll('.pr-anchor')]
+  const a = [...board.querySelectorAll('button')]
   const snap = sheet.getBoundingClientRect(),
     scale = W / snap.width
   const boxes = a.map((item, i) => {
@@ -273,6 +273,11 @@ function select(i, announce = true) {
   if (scene.key === 'fan' && i >= 5) i = (selected + (i === 5 ? -1 : 1) + 5) % 5
   if (scene.key === 'orbit' && i === selected && announce) i = -1
   selected = i
+  if (scene.project) {
+    controller.select(controller.report.controls[i]?.key)
+    if (announce) $('#status').textContent = controller.report.controls[i]?.label || scene.title
+    return
+  }
   const controls = [...board.querySelectorAll('.pr-anchor')]
   controls.forEach((b, j) => {
     if (!b.classList.contains('knob')) b.setAttribute('aria-pressed', String(i === j))
@@ -296,29 +301,60 @@ function rebuild(fresh) {
     const focusKey = board.contains(document.activeElement) && document.activeElement.dataset.key
     controller?.destroy()
     points = []
-    current = scene.build()
+    board.classList.toggle('pr-composition', !scene.project)
     sheet.dataset.layout = scene.key
     sheet.toggleAttribute('data-phone', phone)
     for (const el of [ink, overlay]) el.setAttribute('viewBox', `0 0 ${W} ${H}`)
-    board.innerHTML = current.html
-    // Compact variants can drop cells or teeth. Never draw a line to an absent control.
-    if (selected >= board.querySelectorAll('.pr-anchor').length) selected = scene.choice
-    select(selected, false)
-    options = {
-      wide: { ...current.layout, ratio: (100 * W) / H },
-      threshold: 0,
-      gap: 1,
-      budget: 2,
-      change: locate,
+    if (scene.project) {
+      ink.replaceChildren()
+      overlay.replaceChildren()
+      const variant = phone ? 'tall' : 'wide'
+      const controls = scene.project[variant].layers.filter((l) => l.type === 'control')
+      if (selected >= controls.length) selected = scene.choice
+      current = { layout: { kind: 'connected layers' }, draw: () => '' }
+      controller = Playroom.connected(
+        board,
+        { ...scene.project, value, selected: controls[selected]?.key },
+        {
+          mode: 'presentation',
+          variant,
+          change(report) {
+            points = report.controls.map((l) => [l.center.x, l.center.y])
+            paint()
+          },
+          activate(key) {
+            select(controls.findIndex((l) => l.key === key))
+          },
+        }
+      )
+    } else {
+      current = scene.build()
+      board.innerHTML = current.html
+      // Compact variants can drop cells or teeth. Never draw a line to an absent control.
+      if (selected >= board.querySelectorAll('.pr-anchor').length) selected = scene.choice
+      select(selected, false)
+      options = {
+        wide: { ...current.layout, ratio: (100 * W) / H },
+        threshold: 0,
+        gap: 1,
+        budget: 2,
+        change: locate,
+      }
+      controller = Playroom.direction(board, options)
     }
-    controller = Playroom.direction(board, options)
-    if (focusKey) board.querySelector('[data-key="' + focusKey + '"]')?.focus()
+    if (focusKey)
+      (
+        board.querySelector('[data-key="' + focusKey + '"]') ||
+        board.querySelector('[aria-pressed="true"]') ||
+        board.querySelector('button')
+      )?.focus({ preventScroll: true })
   }
   controller.refresh()
 }
 function adjust(v) {
   value = v
   dial.value = v
+  if (scene.project) return controller.set(v)
   current = scene.build()
   if (current.resizePanels) {
     const template = document.createElement('template')
@@ -347,6 +383,8 @@ function openPage() {
     scenes.findIndex((s) => key === s.key)
   )
   scene = scenes[index]
+  $('#editLab').hidden = !scene.project
+  $('#editLab').href = '../docs/research/layout-lab/connected.html#' + scene.key
   const last = states.get(scene.key)
   selected = last?.selected ?? scene.choice
   value = last?.value ?? scene.initial

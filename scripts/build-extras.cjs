@@ -45,6 +45,7 @@ buildSync({
   outbase: 'src',
   entryPoints: [
     'src/stage.css',
+    'src/connected.css',
     'src/art.css',
     'src/studio.css',
     'src/activities.css',
@@ -122,6 +123,7 @@ for (const [file, name, expose] of [
   ['activities', 'dist/activities.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['world', 'dist/world.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['geometry', 'docs/research/layout-lab/geometry.js', 'globalThis.LayoutGeometry=api'],
+  ['connected', 'dist/connected.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['direction', 'dist/direction.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
 ])
   buildSync({
@@ -164,6 +166,8 @@ for (const asset of [
   'world.css',
   'motion.css',
   'direction.js',
+  'connected.css',
+  'connected.js',
   'world.js',
 ])
   payload['dist/' + asset] = readFileSync('dist/' + asset, 'base64')

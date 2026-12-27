@@ -388,18 +388,18 @@ input[type='range'] {
   stroke-width: 1.8;
   flex-shrink: 0;
 }
-#board button:hover {
+#board.pr-composition button:hover {
   color: var(--blue);
   box-shadow: 0.02em 0.05em 0 var(--blue);
   border-color: var(--blue);
 }
-#board button[aria-pressed='true'] {
+#board.pr-composition button[aria-pressed='true'] {
   background: var(--tint);
   color: var(--blue);
   border-color: var(--blue);
   box-shadow: 0.02em 0.05em 0 var(--blue);
 }
-#board button:active {
+#board.pr-composition button:active {
   transform: translateY(0.02em);
 }
 #board .pr-center > div {
@@ -409,87 +409,6 @@ input[type='range'] {
 .pr-center svg {
   width: 100%;
   display: block;
-}
-#board .moon {
-  width: 1.58em;
-  height: 0.68em;
-  border-radius: 0.17em;
-}
-#board :is(.moon0, .moon3, .moon5, .moon6) {
-  border-radius: 1em;
-}
-#board :is(.moon1, .moon4) {
-  height: 0.79em;
-  border-radius: 50%;
-}
-#board .moon2 {
-  border-radius: 0.09em 0.34em 0.34em 0.09em;
-}
-#board .moon6 {
-  flex-direction: column;
-  width: 1.03em;
-  height: 1.03em;
-  gap: 0.025em;
-}
-#board .moon6 .ic {
-  width: 0.4em;
-  height: 0.4em;
-}
-#board .moon7 {
-  height: 0.73em;
-}
-.name {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  transform: translate(-1%, -1%) rotate(-9deg);
-  gap: 0.08em;
-  text-align: center;
-}
-.name strong {
-  font-size: 0.79em;
-  line-height: 0.82;
-  letter-spacing: -0.05em;
-  color: var(--blue);
-  paint-order: stroke fill;
-  -webkit-text-stroke: 0.11em white;
-  filter: drop-shadow(0.025em 0.045em var(--ink));
-}
-.name .ic {
-  width: 0.88em;
-  height: 0.88em;
-  color: var(--blue);
-  background: white;
-  padding: 0.08em;
-  border-radius: 50%;
-}
-.name .ic + strong {
-  font-size: 0.56em;
-}
-[data-phone] #board .moon {
-  width: 1.33em;
-  height: 0.67em;
-  gap: 0.05em;
-}
-[data-phone] #board .moon span {
-  font-size: 0.21em;
-}
-[data-phone] #board .moon .ic {
-  width: 0.27em;
-  height: 0.27em;
-}
-[data-phone] #board :is(.moon2, .moon6) {
-  width: 0.85em;
-  height: 0.85em;
-  border-radius: 50%;
-  flex-direction: column;
-  gap: 0.04em;
-}
-[data-phone] .name {
-  font-size: 0.85em;
 }
 #board .stop {
   border-radius: 50%;
@@ -577,52 +496,6 @@ input[type='range'] {
 [data-phone] .screen {
   font-size: 0.73em;
 }
-#board .leaf {
-  width: 0.89em;
-  height: 0.86em;
-  flex-direction: column;
-  border-radius: 0.32em 0.1em 0.31em 0.09em;
-  gap: 0.04em;
-}
-#board .leaf span {
-  font-size: 0.195em;
-}
-#board .fork {
-  border-radius: 0.18em;
-  width: 1.58em;
-  height: 0.62em;
-}
-#board .fork span {
-  font-size: 0.26em;
-}
-#board .root {
-  border-radius: 50%;
-  width: 2.66em;
-  height: 1.08em;
-}
-#board .root span {
-  font-size: 0.39em;
-  letter-spacing: -0.04em;
-}
-#board .root .ic {
-  width: 0.44em;
-  height: 0.44em;
-}
-[data-phone] #board .leaf {
-  height: 0.8em;
-  width: 0.82em;
-}
-[data-phone] #board .leaf span {
-  font-size: 0.18em;
-}
-[data-phone] #board .leaf .ic {
-  width: 0.27em;
-  height: 0.27em;
-}
-[data-phone] #board .fork {
-  width: 1.39em;
-}
-
 .pr-anchor:before {
   content: '';
   position: absolute;
@@ -643,10 +516,6 @@ input[type='range'] {
   height: 0.57em;
   width: 0.59em;
 }
-[data-phone] #board .fork {
-  width: 1.44em;
-}
-
 #board button.cut {
   background: none;
   border: 0;
@@ -1027,5 +896,29 @@ nav {
   #exit {
     width: 29px;
     flex-shrink: 0;
+  }
+}
+#editLab {
+  font-weight: 700;
+  color: var(--blue);
+  padding: 8px;
+  border-radius: 10px;
+  white-space: nowrap;
+}
+#editLab:hover {
+  background: var(--tint);
+}
+@media (max-width: 1080px) {
+  #editLab span {
+    display: none;
+  }
+}
+@media (max-width: 420px) {
+  h1 span {
+    display: none;
+  }
+  #editLab {
+    font-size: 13px;
+    padding: 4px;
   }
 }

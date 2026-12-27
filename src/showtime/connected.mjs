@@ -1,0 +1,587 @@
+// Connected illustrations. Everything resolves in drawing units before the viewport fit.
+import { plot } from './geometry.mjs'
+const ns = 'http://www.w3.org/2000/svg'
+const svgEl = (name) => document.createElementNS(ns, name)
+const cap = (v, min, max) => Math.max(min, Math.min(max, v))
+const fields =
+  'x y width height dx dy angle scaleX scaleY radius padding start span sag turn bend stroke fx fy tx ty'.split(
+    ' '
+  )
+const shapes = ['box', 'circle', 'ellipse', 'polygon', 'path']
+const types = ['control', 'art', 'group', 'joint', 'connector', 'track']
+const modes = ['straight', 'curve', 'elbow', 'cable', 'stem']
+const validKey = (k) => typeof k === 'string' && /^[a-z][\w-]{0,63}$/i.test(k)
+const number = (v) => Number.isFinite(v) && Math.abs(v) <= 50000
+const pair = (a) => Array.isArray(a) && a.length === 2 && a.every(number)
+function check(ok, what) {
+  if (!ok) throw new TypeError('Invalid connected project: ' + what)
+}
+export function validateConnected(p) {
+  check(p?.format === 'playroom-connected' && p.version === 1 && p.wide, 'format')
+  check(
+    typeof p.title === 'string' &&
+      typeof p.parameter === 'string' &&
+      number(p.value) &&
+      p.value >= 0 &&
+      p.value <= 100,
+    'parameter'
+  )
+  for (const frame of [p.wide, ...(p.tall ? [p.tall] : [])]) {
+    check(
+      [frame.width, frame.height].every((v) => number(v) && v >= 1 && v <= 8192) &&
+        Array.isArray(frame.layers) &&
+        frame.layers.length <= 250,
+      'frame'
+    )
+    const by = new Map()
+    for (const l of frame.layers) {
+      check(
+        validKey(l?.key) &&
+          !by.has(l.key) &&
+          types.includes(l.type) &&
+          typeof l.label === 'string' &&
+          l.label.trim(),
+        'layer ' + l?.key
+      )
+      by.set(l.key, l)
+      for (const k of ['matrix', 'space', 'center', 'bounds', 'hit', 'outline', 'd', 'ends'])
+        check(!(k in l), l.key + ' reserved property')
+      if (l.track) check(['control', 'art', 'joint'].includes(l.type), l.key + ' track')
+      if (l.curve) check(l.type === 'track' && l.kind === 'trail', l.key + ' curve')
+      if (l.svg || l.decoration)
+        check(!/<!/i.test((l.svg || '') + (l.decoration || '')), l.key + ' drawing')
+      for (const k of ['fontSize', 'captionX', 'captionY'])
+        if (l[k] != null) check(number(l[k]), l.key + ' caption')
+      for (const k of [
+        'hidden',
+        'locked',
+        'mirrorX',
+        'mirrorY',
+        'bare',
+        'readout',
+        'upright',
+        'accent',
+        'branch',
+      ])
+        if (l[k] != null) check(typeof l[k] === 'boolean', l.key + ' ' + k)
+      for (const k of fields) if (l[k] != null) check(number(l[k]), l.key + ' ' + k)
+      for (const [k, r] of Object.entries(l.bind || {}))
+        check(fields.includes(k) && pair(r), l.key + ' binding')
+      for (const k of ['width', 'height', 'scaleX', 'scaleY'])
+        check(
+          [l[k] ?? 1, ...(l.bind?.[k] || [])].every(
+            (v) => v > 0 && v <= (k.startsWith('scale') ? 10 : 16384)
+          ),
+          l.key + ' size'
+        )
+      for (const k of ['svg', 'decoration', 'caption', 'path', 'dash'])
+        if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 500000, l.key + ' ' + k)
+      if (l.shape) check(shapes.includes(l.shape), l.key + ' shape')
+      if (l.shape === 'polygon')
+        check(
+          Array.isArray(l.points) && l.points.length >= 3 && l.points.every(pair),
+          l.key + ' polygon'
+        )
+      if (l.shape === 'path') check(/^M[\d\s.,a-z+-]+$/i.test(l.path || ''), l.key + ' path')
+      if (l.type === 'track') {
+        check(['orbit', 'arc', 'trail'].includes(l.kind), l.key + ' track')
+        if (l.kind === 'trail')
+          check(
+            l.curve?.length === 4 && Array.isArray(l.curve) && l.curve.every(pair),
+            l.key + ' curve'
+          )
+      }
+      if (l.type === 'connector') {
+        check(
+          modes.includes(l.kind) && [l.from, l.to].every((k) => k === '$selected' || validKey(k)),
+          l.key + ' connector'
+        )
+        for (const k of ['fromPort', 'toPort']) if (l[k]) check(pair(l[k]), l.key + ' port')
+      }
+    }
+    for (const l of by.values()) {
+      let node = l
+      for (let i = 0; node.parent; i++) {
+        node = by.get(node.parent)
+        check(node?.type === 'group' && i < 12, l.key + ' parent or cycle')
+      }
+      if (l.track)
+        check(
+          by.get(l.track)?.type === 'track' && by.get(l.track).parent === l.parent,
+          l.key + ' track parent'
+        )
+    }
+  }
+  return p
+}
+function evaluated(l, value) {
+  const a = {
+    x: 0,
+    y: 0,
+    width: 80,
+    height: 80,
+    dx: 0,
+    dy: 0,
+    angle: 0,
+    scaleX: 1,
+    scaleY: 1,
+    padding: 0,
+    ...l,
+  }
+  for (const [key, [lo, hi]] of Object.entries(l.bind || {}))
+    a[key] = lo + ((hi - lo) * value) / 100
+  return a
+}
+function route(a, b, l) {
+  const { x, y } = a,
+    u = b.x,
+    v = b.y,
+    m = l.bend ?? 0.5
+  let d = 'M' + x + ' ' + y
+  switch (l.kind) {
+    case 'curve':
+      return (
+        d +
+        'C' +
+        x +
+        ' ' +
+        (y + (v - y) * m) +
+        ' ' +
+        u +
+        ' ' +
+        (v + (y - v) * m) +
+        ' ' +
+        u +
+        ' ' +
+        v
+      )
+    case 'elbow':
+      return d + 'H' + (x + (u - x) * m) + 'V' + v + 'H' + u
+    case 'stem':
+      return d + 'Q' + x + ' ' + (y + (v - y) * m) + ' ' + u + ' ' + v
+    case 'cable':
+      return d + 'Q' + (x + u) / 2 + ' ' + ((y + v) / 2 + (l.sag ?? 80)) + ' ' + u + ' ' + v
+    default:
+      return d + 'L' + u + ' ' + v
+  }
+}
+function outline(l) {
+  const w = l.width,
+    h = l.height
+  if (l.shape === 'path') return l.path
+  if (l.shape === 'polygon')
+    return 'M' + l.points.map(([x, y]) => [(x * w) / 100, (y * h) / 100].join(' ')).join('L') + 'Z'
+  if (l.shape === 'circle' || l.shape === 'ellipse') {
+    const x = l.shape === 'circle' ? Math.min(w, h) / 2 : w / 2,
+      y = l.shape === 'circle' ? x : h / 2
+    return `M${w / 2 - x} ${h / 2}a${x} ${y} 0 1 0 ${2 * x} 0a${x} ${y} 0 1 0 ${-2 * x} 0`
+  }
+  const r = cap(l.radius ?? 12, 0, Math.min(w, h) / 2)
+  return `M${r} 0H${w - r}Q${w} 0 ${w} ${r}V${h - r}Q${w} ${h} ${w - r} ${h}H${r}Q0 ${h} 0 ${
+    h - r
+  }V${r}Q0 0 ${r} 0Z`
+}
+function boundary(l) {
+  if (l.shape === 'polygon')
+    return l.points.map(([x, y]) =>
+      l.hit.transformPoint({ x: (x / 100 - 0.5) * l.width, y: (y / 100 - 0.5) * l.height })
+    )
+  const path = svgEl('path')
+  path.setAttribute('d', l.outline)
+  const length = path.getTotalLength()
+  return Array.from({ length: 32 }, (_, i) => {
+    const p = path.getPointAtLength((i * length) / 32)
+    return l.hit.transformPoint({ x: p.x - l.width / 2, y: p.y - l.height / 2 })
+  })
+}
+// Separating axes on sampled outlines. Concave silhouettes report conservative bounds.
+function overlaps(a, b) {
+  for (const poly of [a, b]) {
+    for (let i = 0; i < poly.length; i++) {
+      const p = poly[i],
+        q = poly[(i + 1) % poly.length]
+      const length = Math.hypot(q.x - p.x, q.y - p.y)
+      if (length < 1e-6) continue
+      const project = (t) => ((t.x - p.x) * (q.y - p.y) - (t.y - p.y) * (q.x - p.x)) / length
+      const x = a.map(project),
+        y = b.map(project)
+      if (Math.max(...x) <= Math.min(...y) + 1e-6 || Math.max(...y) <= Math.min(...x) + 1e-6)
+        return false
+    }
+  }
+  return true
+}
+export function resolveConnected(frame, value, selected, scale = 1) {
+  const { width: w, height: h } = frame,
+    layers = frame.layers.map((l) => evaluated(l, cap(value, 0, 100)))
+  const by = new Map(layers.map((l) => [l.key, l])),
+    issues = []
+  const issue = (code, ...keys) => issues.push({ code, keys })
+  const identity = new DOMMatrix()
+  function parent(l) {
+    if (!l.parent) return identity
+    const g = by.get(l.parent)
+    if (!g.matrix) {
+      const m = parent(g)
+      g.hidden ||= by.get(g.parent)?.hidden
+      g.matrix = m
+        .translate(g.x + g.dx, g.y + g.dy)
+        .rotate(g.angle)
+        .scale(g.scaleX * (g.mirrorX ? -1 : 1), g.scaleY * (g.mirrorY ? -1 : 1))
+        .translate(-g.x, -g.y)
+    }
+    return g.matrix
+  }
+  for (const l of layers) {
+    l.space = parent(l)
+    l.hidden ||= by.get(l.parent)?.hidden
+  }
+  const visible = layers.filter((l) => !l.hidden)
+  for (const t of layers.filter((l) => l.type === 'track')) {
+    const stops = layers.filter((l) => l.track === t.key)
+    const path = svgEl('path')
+    const curve = t.curve?.map(([x, y], i) => [
+      (100 * x) / w,
+      (100 * (y + (i === 1 || i === 2 ? t.sag || 0 : 0))) / h,
+    ])
+    const { positions } = plot(
+      {
+        kind: t.kind,
+        curve,
+        cx: (t.x * 100) / w,
+        cy: (t.y * 100) / h,
+        rx: (50 * t.width) / w,
+        ry: (50 * t.height) / h,
+        start: t.start ?? -90,
+        span: t.span ?? 360,
+        turn: t.turn || 0,
+        links: stops.map(() => ({})),
+      },
+      w,
+      h,
+      path
+    )
+    t.d = path.getAttribute('d')
+    stops.forEach((s, i) => {
+      s.x += positions[i].x + t.dx
+      s.y += positions[i].y + t.dy
+    })
+    t.matrix = t.space.translate(t.dx, t.dy)
+  }
+  const controls = visible.filter((l) => l.type === 'control')
+  const active = controls.find((l) => l.key === selected)
+  for (const l of visible) {
+    if (l.type === 'connector') continue
+    const center = l.space.transformPoint({ x: l.x + l.dx, y: l.y + l.dy })
+    l.center = center
+    l.matrix ??= (
+      l.upright ? identity.translate(center.x, center.y) : l.space.translate(l.x + l.dx, l.y + l.dy)
+    )
+      .rotate(l.angle)
+      .scale(l.scaleX * (l.mirrorX ? -1 : 1), l.scaleY * (l.mirrorY ? -1 : 1))
+    if (l.type === 'control') {
+      l.outline = outline(l)
+      l.hit = l.matrix.scale(
+        1 + (2 * Math.max(0, l.padding)) / l.width,
+        1 + (2 * Math.max(0, l.padding)) / l.height
+      )
+      l.bounds = boundary(l)
+      if (l.bounds.some((p) => p.x < -0.1 || p.y < -0.1 || p.x > w + 0.1 || p.y > h + 0.1))
+        issue('outside', l.key)
+      const xs = l.bounds.map((p) => p.x),
+        ys = l.bounds.map((p) => p.y)
+      l.box = {
+        left: Math.min(...xs),
+        top: Math.min(...ys),
+        right: Math.max(...xs),
+        bottom: Math.max(...ys),
+      }
+      l.targetSize = Math.min(
+        l.width * Math.hypot(l.hit.a, l.hit.b),
+        l.height * Math.hypot(l.hit.c, l.hit.d),
+        l.box.right - l.box.left,
+        l.box.bottom - l.box.top
+      )
+      if (l.targetSize * scale < 43.99) issue('under-44px', l.key)
+    }
+  }
+  for (const [i, a] of controls.entries())
+    for (const b of controls.slice(0, i)) {
+      if (
+        a.box.left >= b.box.right ||
+        a.box.right <= b.box.left ||
+        a.box.top >= b.box.bottom ||
+        a.box.bottom <= b.box.top
+      )
+        continue
+      if (overlaps(a.bounds, b.bounds)) issue('overlap', a.key, b.key)
+    }
+  const endpoint = (key, port = [50, 50], dx = 0, dy = 0) => {
+    const node = key === '$selected' ? active : by.get(key)
+    if (!node?.center || node.hidden || node.type === 'connector') return
+    if (['group', 'track'].includes(node.type))
+      return { x: node.center.x + dx, y: node.center.y + dy }
+    return node.matrix.transformPoint({
+      x: (port[0] / 100 - 0.5) * node.width + dx,
+      y: (port[1] / 100 - 0.5) * node.height + dy,
+    })
+  }
+  for (const l of visible)
+    if (l.type === 'connector') {
+      const a = endpoint(l.from, l.fromPort, l.fx, l.fy),
+        b = endpoint(l.to, l.toPort, l.tx, l.ty)
+      if (!a || !b) {
+        if (!active && [l.from, l.to].includes('$selected')) continue
+        issue('missing-endpoint', l.key, !a ? l.from : l.to)
+        continue
+      }
+      l.ends = [a, b]
+      l.d = route(a, b, l)
+      if (Math.hypot(a.x - b.x, a.y - b.y) < 0.01) issue('zero-length', l.key)
+      if ([a, b].some((p) => p.x < 0 || p.y < 0 || p.x > w || p.y > h))
+        issue('connector-outside', l.key)
+    }
+  const lit = new Set([active?.key])
+  for (let i = 0; i < visible.length; i++) {
+    const n = lit.size
+    for (const l of visible)
+      if (l.type === 'connector' && l.d && l.branch && lit.has(l.to)) lit.add(l.from)
+    if (n === lit.size) break
+  }
+  for (const l of visible)
+    l.active =
+      l.key === active?.key || (l.type === 'connector' && (lit.has(l.to) || l.from === active?.key))
+  return { width: w, height: h, layers: visible, controls, issues, selected: active?.key }
+}
+
+// Copy only drawing primitives. Never insert imported markup, CSS or references.
+const tags = new Set('g path rect line circle ellipse polygon polyline text'.split(' '))
+const attrs = new Set(
+  'transform d points x y x1 x2 y1 y2 width height cx cy rx ry r stroke-width stroke-dasharray stroke-linecap stroke-linejoin fill-rule font-weight font-size font-family text-anchor opacity'.split(
+    ' '
+  )
+)
+function artwork(source) {
+  const doc = new DOMParser().parseFromString(
+    '<svg xmlns="' + ns + '">' + source + '</svg>',
+    'image/svg+xml'
+  )
+  function copy(node, depth) {
+    if (depth > 30 || !tags.has(node.tagName)) return []
+    const el = svgEl(node.tagName)
+    for (const { name, value } of node.attributes) {
+      if (
+        attrs.has(name) ||
+        (['stroke', 'fill', 'color'].includes(name) &&
+          /^(?:[a-z]+|#[a-f0-9]{3,8}|var\(--(?:blue|ink|tint|face)\))$/i.test(value))
+      )
+        el.setAttribute(name, value)
+    }
+    if (node.tagName === 'text') el.textContent = node.textContent
+    else el.append(...Array.from(node.children).flatMap((c) => copy(c, depth + 1)))
+    return [el]
+  }
+  return Array.from(doc.documentElement.children).flatMap((c) => copy(c, 0))
+}
+const place = (el, m) => {
+  el.style.transform = m.toString()
+}
+function pathNode(svg, d, cls) {
+  const path = svgEl('path')
+  path.setAttribute('d', d)
+  path.setAttribute('class', cls)
+  svg.append(path)
+  return path
+}
+export function connected(root, project, options = {}) {
+  validateConnected(project)
+  const canvas = document.createElement('div')
+  canvas.className = 'pr-drawing'
+  root.classList.add('pr-connected')
+  root.replaceChildren(canvas)
+  let value = project.value,
+    selected = project.selected,
+    report,
+    frame,
+    dead = false
+  const originalRatio = root.style.aspectRatio
+  const nodes = new Map()
+  function refresh() {
+    if (dead) return
+    const width = root.clientWidth
+    frame =
+      project.tall &&
+      (options.variant === 'tall' || (!options.variant && width < (options.breakpoint ?? 620)))
+        ? project.tall
+        : project.wide
+    const scale = width / frame.width
+    report = resolveConnected(frame, value, selected, scale)
+    if (selected && !report.selected && report.controls.length) {
+      selected = report.controls[0].key
+      report = resolveConnected(frame, value, selected, scale)
+    }
+    const fallback =
+      options.mode !== 'presentation' &&
+      report.issues.some((i) => ['under-44px', 'overlap', 'outside'].includes(i.code))
+    report.fallback = fallback
+    root.toggleAttribute('data-directory', fallback)
+    root.setAttribute('data-arranged', '')
+    root.style.aspectRatio = fallback ? 'auto' : frame.width + ' / ' + frame.height
+    Object.assign(canvas.style, {
+      width: frame.width + 'px',
+      height: frame.height + 'px',
+      transform: 'scale(' + scale + ')',
+    })
+    const focus = canvas.contains(document.activeElement)
+      ? document.activeElement.dataset.key
+      : null
+    const used = new Set()
+    let index = 0
+    for (const l of report.layers) {
+      if (l.type === 'group' || l.type === 'joint' || (l.type === 'connector' && !l.d)) continue
+      used.add(l.key)
+      let node = nodes.get(l.key)
+      const button = l.type === 'control'
+      if (!node || node.button !== button || node.kind !== l.type) {
+        node?.remove()
+        node = document.createElement('div')
+        node.className = 'pr-drawing-layer'
+        node.dataset.layer = l.key
+        node.button = button
+        node.kind = l.type
+        const svg = svgEl('svg')
+        svg.setAttribute('aria-hidden', 'true')
+        node.append(svg)
+        if (button) {
+          const b = document.createElement('button')
+          b.type = 'button'
+          b.dataset.key = l.key
+          b.className = 'pr-hit'
+          b.onclick = () => {
+            select(l.key)
+            options.activate?.(l.key)
+          }
+          node.append(b)
+        }
+        nodes.set(l.key, node)
+      }
+      if (canvas.children[index] !== node) canvas.insertBefore(node, canvas.children[index] || null)
+      index++
+      const svg = node.firstChild
+      node.toggleAttribute('data-active', !!l.active)
+      if (l.d) {
+        place(node, l.matrix || new DOMMatrix())
+        const path = svg.firstChild || pathNode(svg, l.d, 'pr-thread')
+        path.setAttribute('d', l.d)
+        path.setAttribute('stroke-width', l.stroke ?? 3)
+        path.setAttribute('stroke-dasharray', l.dash || 'none')
+        path.style.stroke = l.accent ? 'var(--blue)' : ''
+        if (l.decoration) {
+          if (node.art !== l.decoration) {
+            node.art = l.decoration
+            const g = svgEl('g')
+            g.append(...artwork(l.decoration))
+            svg.replaceChildren(path, g)
+          }
+          const p = path.getPointAtLength(path.getTotalLength() * 0.54)
+          svg.lastChild.setAttribute('transform', `translate(${p.x} ${p.y})`)
+        } else if (svg.lastChild !== path) {
+          svg.replaceChildren(path)
+          node.art = null
+        }
+        if (l.stroke === 0) node.style.visibility = 'hidden'
+        else node.style.visibility = ''
+        continue
+      }
+      const { width: w, height: h } = l
+      Object.assign(node.style, { width: w + 'px', height: h + 'px' })
+      place(node, l.matrix.translate(-w / 2, -h / 2))
+      const caption = l.readout
+        ? report.controls.find((c) => c.key === selected)?.label || l.label
+        : l.caption ?? (button && !l.svg ? l.label : '')
+      const signature = [l.svg, l.outline, l.bare, w, h, caption, l.fontSize, l.captionY]
+      if (!node.signature || signature.some((v, i) => v !== node.signature[i])) {
+        node.signature = signature
+        svg.replaceChildren()
+        if (button && !l.bare) pathNode(svg, l.outline, 'pr-face')
+        if (l.svg) svg.append(...artwork(l.svg))
+        if (caption) {
+          const text = svgEl('text')
+          text.setAttribute('x', l.captionX ?? w / 2)
+          text.setAttribute('y', l.captionY ?? h / 2)
+          text.setAttribute('text-anchor', 'middle')
+          text.setAttribute('dominant-baseline', 'central')
+          text.setAttribute(
+            'font-size',
+            Math.min(l.fontSize || 24, (w * 1.68) / Math.max(1, caption.length))
+          )
+          text.setAttribute('class', l.readout ? 'pr-readout' : 'pr-caption')
+          text.textContent = caption
+          svg.append(text)
+        }
+        if (button) pathNode(svg, l.outline, 'pr-hit-ring')
+      }
+      if (button) {
+        const b = node.lastChild
+        b.setAttribute('aria-label', l.label)
+        b.setAttribute('aria-pressed', String(!!l.active))
+        b.textContent = l.label
+        b.style.clipPath = 'path("' + l.outline + '")'
+        b.style.transform =
+          'scale(' +
+          (1 + (2 * Math.max(0, l.padding)) / w) +
+          ',' +
+          (1 + (2 * Math.max(0, l.padding)) / h) +
+          ')'
+      }
+    }
+    for (const [key, node] of nodes)
+      if (!used.has(key)) {
+        node.remove()
+        nodes.delete(key)
+      }
+    if (focus)
+      (
+        nodes.get(focus)?.querySelector('button') ||
+        nodes.get(selected)?.querySelector('button') ||
+        canvas.querySelector('button')
+      )?.focus({ preventScroll: true })
+    options.change?.(report)
+  }
+  function select(key) {
+    selected = key
+    refresh()
+  }
+  const observer = new ResizeObserver(() => refresh())
+  refresh()
+  observer.observe(root)
+  return {
+    get report() {
+      return report
+    },
+    set(v) {
+      if (Number.isFinite(v)) value = cap(v, 0, 100)
+      refresh()
+    },
+    select,
+    refresh,
+    update(next, variant = options.variant) {
+      validateConnected(next)
+      project = next
+      value = next.value
+      selected = next.selected
+      options = { ...options, variant }
+      refresh()
+    },
+    destroy() {
+      dead = true
+      observer.disconnect()
+      canvas.remove()
+      nodes.clear()
+      root.classList.remove('pr-connected')
+      root.removeAttribute('data-arranged')
+      root.removeAttribute('data-directory')
+      root.style.aspectRatio = originalRatio
+    },
+  }
+}

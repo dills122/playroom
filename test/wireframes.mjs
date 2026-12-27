@@ -127,6 +127,33 @@ try {
       assert.deepEqual(failures, [], key + ' at ' + width + ' ' + JSON.stringify(failures))
     }
   }
+  // Each rotation removes a different target. Restore focus to a live button.
+  const tall = { width: 390, height: 844 },
+    wide = { width: 844, height: 390 }
+  for (const key of ['hive', 'chomp']) {
+    const portrait = key === 'hive'
+    await page.setViewportSize(portrait ? tall : wide)
+    await page.evaluate((k) => {
+      location.hash = k
+    }, key)
+    await page.waitForSelector(
+      '#sheet' +
+        (portrait ? '[data-phone]' : ':not([data-phone])') +
+        '[data-layout="' +
+        key +
+        '"] #board[data-arranged]'
+    )
+    const last = page.locator('#board button').last()
+    await last.focus()
+    await last.press('Enter')
+    const oldKey = await last.getAttribute('data-key')
+    await page.setViewportSize(portrait ? wide : tall)
+    await page.waitForSelector(
+      '#sheet' + (portrait ? ':not([data-phone])' : '[data-phone]') + ' #board[data-arranged]'
+    )
+    assert.equal(await page.locator('#board [data-key="' + oldKey + '"]').count(), 0)
+    assert.equal(await page.locator('#board button:focus').count(), 1)
+  }
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),

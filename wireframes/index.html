@@ -12,6 +12,7 @@
     <link rel="canonical" href="https://dills122.github.io/playroom/wireframes/" />
     <link rel="stylesheet" href="../dist/composition.css" />
     <link rel="stylesheet" href="../dist/direction.css" />
+    <link rel="stylesheet" href="../dist/connected.css" />
     <link rel="stylesheet" href="pages.css" />
   </head>
   <body>
@@ -49,6 +50,7 @@
         <button id="save" aria-label="Save sketch" aria-pressed="false"></button>
       </nav>
       <div id="tools">
+        <a id="editLab" hidden aria-label="Edit in Layout Lab">Edit<span> in Layout Lab</span> ↗</a>
         <button type="button" id="guides" aria-pressed="false" title="Toggle placement guides (G)">
           Guides
         </button>
@@ -101,6 +103,8 @@
       </div>
     </dialog>
     <script src="../dist/direction.js"></script>
+    <script src="../dist/connected.js"></script>
+    <script src="starters.js"></script>
     <script src="originals.js"></script>
     <script src="drawing.js"></script>
     <script src="routes.js"></script>

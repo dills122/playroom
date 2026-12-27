@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Connected layouts · Layout Lab 5.0 · Playroom</title>
+    <link rel="icon" href="../../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../../dist/connected.css" />
+    <link rel="stylesheet" href="connected.css" />
+    <script defer src="../../../dist/connected.js"></script>
+    <script defer src="../../../wireframes/starters.js"></script>
+    <script defer src="bundle.js"></script>
+    <script defer src="../../download.js"></script>
+    <script defer src="connected.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <header>
+      <a href="../../../index.html" class="brand"
+        ><img alt="" src="../../../showcase/star.svg" width="33" height="33" />Playroom</a
+      >
+      <h1>Layout Lab <span>5.0</span></h1>
+      <nav>
+        <a href="index.html">Scene editor</a
+        ><a id="viewLink" href="../../../wireframes/index.html">Wireframes ↗</a>
+      </nav>
+      <div class="row">
+        <button id="open">Open JSON</button><input id="import" type="file" accept=".json" hidden />
+        <button id="save" class="gold">Export ↓</button>
+      </div>
+    </header>
+    <main>
+      <nav id="starters" aria-label="Editable wireframes"></nav>
+      <div class="desk">
+        <section class="sheet" id="layers">
+          <div class="bar">
+            <h2>Layers</h2>
+            <select aria-label="Add layer" id="add">
+              <option value="">＋ Add</option>
+              <option>Control</option>
+              <option>Joint</option>
+              <option>Connector</option>
+              <option>Group</option>
+              <option>Orbit</option>
+            </select>
+          </div>
+          <div id="stack"></div>
+          <div class="tools">
+            <button id="up" title="Move earlier" aria-label="Move earlier">↑</button
+            ><button id="down" title="Move later" aria-label="Move later">↓</button>
+            <button id="copy">Duplicate</button><button id="remove">Delete</button>
+          </div>
+        </section>
+        <section class="sheet" id="stage" aria-label="Drawing">
+          <div class="bar">
+            <button id="undo" title="Undo (⌘ Z)">Undo</button
+            ><button id="redo" title="Redo">Redo</button>
+            <div class="row">
+              <button id="wide" aria-pressed="true">Wide</button
+              ><button id="tall" aria-pressed="false">Tall</button>
+            </div>
+            <button id="wire" aria-pressed="false">Wireframe</button>
+          </div>
+          <div id="canvas">
+            <div id="paper">
+              <div id="board"></div>
+              <svg id="overlay" aria-hidden="true"></svg>
+            </div>
+          </div>
+          <p id="hint" role="status">
+            Drag a control to move it. Pick a layer to edit its properties.
+          </p>
+          <div id="drive">
+            <button id="play">▶ Play</button><label for="dial" id="name"></label
+            ><input type="range" id="dial" min="0" max="100" /><output
+              id="amount"
+              for="dial"
+            ></output>
+            <button id="reset">Reset</button>
+          </div>
+        </section>
+        <section class="sheet" id="inspect">
+          <div class="bar">
+            <h2>Inspector</h2>
+            <span id="kind"></span>
+          </div>
+          <div id="fields"></div>
+        </section>
+      </div>
+      <section id="review" class="sheet">
+        <div class="bar">
+          <h2>Fit checks</h2>
+          <span id="summary"></span><button id="stress">Test slider range</button>
+        </div>
+        <div class="sizes">
+          <label>Width<input id="width" type="number" min="240" max="4096" value="1280" /></label
+          ><label>Height<input id="height" type="number" min="240" max="4096" value="800" /></label>
+          <div id="matrix"></div>
+        </div>
+        <div id="issues"></div>
+      </section>
+      <p class="note">
+        The canvas shows the compact drawing at any size. The interactive export switches to a
+        button list if targets overlap, leave the drawing or shrink below 44 px. Edits stay in this
+        tab. Export JSON to keep both layouts.
+      </p>
+    </main>
+    <dialog id="downloads" aria-labelledby="dlTitle">
+      <div class="bar">
+        <h2 id="dlTitle">Take your layout</h2>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <p>Save both layouts, the current slider position and selection.</p>
+      <label>Project name<input id="title" maxlength="64" /></label>
+      <label
+        >Export behavior<select id="mode">
+          <option value="interactive">Interactive · 44 px fallback</option>
+          <option value="presentation">Presentation · always fit</option>
+        </select></label
+      >
+      <div class="row">
+        <button id="json">Project JSON</button><button id="html">Offline HTML</button
+        ><button id="zip" class="gold">Starter ZIP</button>
+      </div>
+      <p>
+        The ZIP includes an editable project, HTML, local scripts, styles, font and license files.
+        Keep the example illustrations separate from the MIT library.
+      </p>
+    </dialog>
+  </body>
+</html>
