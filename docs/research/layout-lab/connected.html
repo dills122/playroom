@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Connected layouts · Layout Lab 5.0 · Playroom</title>
+    <title>Connected layouts · Layout Lab 5.1 · Playroom</title>
     <link rel="icon" href="../../../showcase/star.svg" />
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/connected.css" />
@@ -19,7 +19,7 @@
       <a href="../../../index.html" class="brand"
         ><img alt="" src="../../../showcase/star.svg" width="33" height="33" />Playroom</a
       >
-      <h1>Layout Lab <span>5.0</span></h1>
+      <h1>Layout Lab <span>5.1</span></h1>
       <nav>
         <a href="index.html">Scene editor</a
         ><a id="viewLink" href="../../../wireframes/index.html">Wireframes ↗</a>
@@ -38,13 +38,15 @@
             <select aria-label="Add layer" id="add">
               <option value="">＋ Add</option>
               <option>Control</option>
+              <option>Picture</option>
+              <option value="upload">Import picture…</option>
               <option>Joint</option>
               <option>Connector</option>
               <option>Group</option>
               <option>Orbit</option>
             </select>
           </div>
-          <div id="stack"></div>
+          <input type="file" id="upload" hidden accept="image/png,image/jpeg,image/webp" /><div id="stack"></div>
           <div class="tools">
             <button id="up" title="Move earlier" aria-label="Move earlier">↑</button
             ><button id="down" title="Move later" aria-label="Move later">↓</button>
@@ -101,8 +103,8 @@
         <p id="variantNote" class="note" hidden></p>
       </section>
       <p class="note">
-        The canvas shows the compact drawing at any size. The interactive export switches to a
-        button list if targets overlap, leave the drawing or shrink below 44 px. Edits stay in this
+        Choose <strong>＋ Add → Picture</strong> for a clickable star or import a PNG, JPEG or WebP. Set its role in the inspector. <strong>Find free space</strong> checks the whole slider in the current frame. The interactive export switches to a
+        button list if targets overlap, cover reserved art, leave the drawing or shrink below 44 px. Edits stay in this
         tab. Export JSON to keep both layouts.
       </p>
     </main>

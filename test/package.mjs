@@ -50,7 +50,7 @@ try {
     assert.equal(typeof require('playroom-theme/showtime.js')[name], 'function')
   }
   for (const [entry, names] of Object.entries({
-    connected: ['connected','resolveConnected','validateConnected'],
+    connected: ['connected','resolveConnected','validateConnected','screenToScene','findFreeSpace','compareFrames','inspectRange','moveLayer'],
     direction: ['direction', 'movable', 'drawer', 'fitScreen'],
     art: ['archedTitle', 'thread', 'sceneDial', 'turnPage'],
     studio: ['splitPane', 'commands', 'tabs', 'toastQueue'],

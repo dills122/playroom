@@ -7,7 +7,8 @@ const { gzipSync } = require('node:zlib')
 for (const [name, files, limit] of [
   // Artwork projection and nested layouts live in direction. Linked menus use world.
   ['direction', ['direction.js', 'direction.css'], 14 * 1024],
-  ['connected', ['connected.js', 'connected.css'], 10 * 1024],
+  // Includes the optional picture renderer and range-based editing utilities.
+  ['connected', ['connected.js', 'connected.css'], 12 * 1024],
   ['world', ['world.js', 'world.css'], 8 * 1024],
   ['art', ['art.js', 'art.css'], 4 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4 * 1024],

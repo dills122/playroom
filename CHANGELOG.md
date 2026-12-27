@@ -1,5 +1,12 @@
 # Playroom changelog
 
+## 0.14.0 · Interactive artwork and Layout Lab 5.1
+
+- Turn artwork into a keyboard-accessible button with a shaped hit area, optional caption, badge, description and destination ID. Hosts receive the current layer on activation and can decorate its button on each redraw.
+- Reserve space for illustrations and external overlays. The fit checker catches partial intersections, respects intentional pairs and switches to the button list when a target is obstructed.
+- The optional connected module now exports `findFreeSpace`, `inspectRange`, `moveLayer`, `screenToScene` and `compareFrames`. Existing version 1 drawings still open.
+- In [Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree), choose **Add → Picture** or import a local image. Use **Find free space** to move it clear across all 101 slider values. Undo and offline export work with the new layers.
+
 ## 0.13.1 · Responsive layout fixes
 
 - Fixed a resize notification loop when a connected layout switched between wide, tall and list views. Automatic resizing now schedules one redraw per changed width. Explicit updates remain synchronous.

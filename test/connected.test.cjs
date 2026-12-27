@@ -30,3 +30,39 @@ test('reject duplicate layer keys, transform cycles, cross-group tracks and inva
     assert.throws(() => validateConnected(p), TypeError)
   }
 })
+
+test('picture roles, link metadata and visible frame keys', () => {
+  const { compareFrames } = require('../dist/connected.js')
+  const p = JSON.parse(fs.readFileSync('connected-example.json', 'utf8'))
+  const star = {
+    key: 'star',
+    type: 'art',
+    label: 'Star',
+    interactive: true,
+    description: 'Choose a star',
+    destination: 'stars',
+    badge: '↗',
+  }
+  p.wide.layers.push(star)
+  p.tall.layers.push(
+    { type: 'group', label: 'Hidden', key: 'g', hidden: true },
+    { ...star, parent: 'g' },
+    { type: 'art', key: 'moon', label: 'Moon', obstacle: true }
+  )
+  assert.deepEqual(compareFrames(p), { shared: ['root', 'leaf'], wideOnly: ['star'], tallOnly: [] })
+  delete p.tall
+  assert.deepEqual(compareFrames(p).wideOnly, [])
+  for (const invalid of [
+    { destination: 4 },
+    { allowOverlap: 'all' },
+    { description: {} },
+    { interactive: 1 },
+    { image: 'https://example.org/p.png' },
+    { image: 'data:image/svg+xml;base64,QUJD' },
+    { image: 'data:image/png;base64,!' },
+  ]) {
+    const bad = structuredClone(p)
+    Object.assign(bad.wide.layers.at(-1), invalid)
+    assert.throws(() => validateConnected(bad), TypeError)
+  }
+})

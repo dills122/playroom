@@ -122,3 +122,34 @@
   outline: 3px solid var(--blue);
   outline-offset: 2px;
 }
+
+.pr-drawing-layer .pr-badge {
+  fill: var(--blue);
+  stroke: white;
+  stroke-width: 2;
+}
+.pr-drawing-layer .pr-badge-label {
+  fill: white;
+  stroke: none;
+}
+.pr-drawing-layer[data-picture] .pr-caption {
+  paint-order: stroke;
+  stroke: white;
+  stroke-width: 5;
+}
+.pr-drawing-layer[data-picture]:is(:hover, [data-active]) .pr-hit-ring {
+  display: block;
+}
+.pr-drawing-layer[data-picture]:active svg {
+  filter: brightness(0.88);
+}
+.pr-reserve {
+  display: none;
+}
+[data-wire] .pr-drawing-layer svg > .pr-reserve {
+  display: block;
+  stroke: #a64314;
+  fill: #ffbd4333;
+  stroke-dasharray: 4 3;
+  opacity: 1;
+}

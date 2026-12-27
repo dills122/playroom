@@ -10,7 +10,7 @@
     "layers": [
       { "key": "stem", "type": "connector", "label": "Branch", "kind": "curve", "from": "root", "to": "leaf", "branch": true },
       { "key": "root", "type": "control", "label": "Home", "x": 300, "y": 280, "width": 132, "height": 60 },
-      { "key": "leaf", "type": "control", "label": "Sky", "shape": "circle", "y": 86, "width": 100, "height": 100, "bind": { "x": [120, 480] } }
+      { "key": "leaf", "type": "art", "interactive": true, "label": "Sky", "caption": "Sky", "badge": "↗", "destination": "sky", "description": "Explore the sky", "svg": "<circle cx='50' cy='50' r='47' fill='#a8e2ff'/>", "shape": "circle", "y": 86, "width": 100, "height": 100, "bind": { "x": [120, 480] } }
     ]
   },
   "tall": {
@@ -19,7 +19,7 @@
     "layers": [
       { "key": "stem", "type": "connector", "label": "Branch", "kind": "curve", "from": "root", "to": "leaf", "branch": true },
       { "key": "root", "type": "control", "label": "Home", "x": 180, "y": 416, "width": 132, "height": 60 },
-      { "key": "leaf", "type": "control", "label": "Sky", "shape": "circle", "y": 104, "width": 100, "height": 100, "bind": { "x": [84, 276] } }
+      { "key": "leaf", "type": "art", "interactive": true, "label": "Sky", "caption": "Sky", "badge": "↗", "destination": "sky", "description": "Explore the sky", "svg": "<circle cx='50' cy='50' r='47' fill='#a8e2ff'/>", "shape": "circle", "y": 104, "width": 100, "height": 100, "bind": { "x": [84, 276] } }
     ]
   }
 }

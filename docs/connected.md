@@ -1,6 +1,6 @@
-# Connected layouts · v0.13
+# Connected layouts · v0.14
 
-[Open Layout Lab 5.0](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
+[Open Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
 
 | Starter | Try this |
 | --- | --- |
@@ -19,10 +19,81 @@ Wide and tall frames have independent layer stacks. Match control keys between f
 - Add a group, then choose it as the parent of a free layer. Set a pivot, rotation, mirrors and independent scales. Track members share the track’s parent. Detach a control with **Free placement** before assigning it elsewhere.
 - Add a joint for a shared branch point. Use **From** and **To** on a connector to choose controls, groups, artwork or joints. Port coordinates are percentages within the target. Drag a yellow endpoint to attach it to a control.
 - **Slider links** sets the property values at 0 and 100. A descending range reverses motion. Press **Play** to scrub back and forth. The exported page starts at the saved value and never autoplays.
-- Fit checks use the drawing’s available width and height. Set a custom size or choose a preset. **Test slider range** samples 11 positions including both ends. Choose a warning to inspect the layer at that value. The wireframe canvas always uses compact presentation mode.
+- Fit checks use the drawing’s available width and height. Set a custom size or choose a preset. **Test slider range** samples 101 positions including both ends. Choose a warning to inspect the layer at that value. The wireframe canvas always uses compact presentation mode.
 - Fit checks also list controls visible in only one layout. For example, Clockwork has an extra gear button in wide mode. If that button leads to a page, make sure people using the tall layout have another way to reach it.
 
 **Offline HTML** embeds the rendering code, data, font and license text. **Starter ZIP** keeps the files separate and includes a copy of the project JSON. Re-export after editing the project. The HTML contains its own data for local use without a server. Artwork stays separate from the MIT library, as described in [ASSETS.md](../ASSETS.md).
+
+## Interactive pictures
+
+In [Idea Tree](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) choose **＋ Add → Picture**. The star starts on top of a button. Choose **Find free space** to search for a clear spot across the whole slider, then try **Undo**. **Import picture** embeds a PNG, JPEG or WebP up to 1.4 MB in the project. Keep the exported JSON under 8 MB. Use **Wireframe** to see the hit outlines and reserved areas.
+
+| Picture role | Layer fields | Effect |
+| --- | --- | --- |
+| Decoration | `type: 'art'` | Draws without affecting placement or focus. |
+| Reserve space | `type: 'art', obstacle: true` | Warns when a button touches the protected area. |
+| Clickable | `type: 'art', interactive: true` | Adds a native button, including keyboard focus and selection. |
+
+Choose the hit shape to match the artwork. Hit checks use that outline, including padding. Transparent pixels in an image still count inside the outline. An interactive picture is already a target and takes precedence over `obstacle`. Prefer short badge text. Keep the full accessible name in `label`, extra instructions in `description` and any visible picture text in `caption`.
+
+You can use the [MIT example](../connected-example.json) as `project` below. Its moving Sky picture has the same key in both frames.
+
+```js
+import { connected } from 'playroom-theme/connected'
+import 'playroom-theme/connected.css'
+
+const pages = new Map([['sky', '/sky/']])
+const board = connected(document.querySelector('#map'), project, {
+  // Add the obstacles option here if you also render a separate overlay.
+  activate(key, layer) {
+    const path = pages.get(layer.destination)
+    if (path) location.assign(path)
+  },
+  decorate(button, layer) {
+    button.title = layer.description || layer.label
+  },
+})
+```
+
+Both controls and pictures accept `badge`, `description` and `destination`. The destination is an opaque ID. The host chooses which IDs have routes. Lab and offline exports display the selected ID. The `decorate` callback runs on every render, so set properties there and use `activate` for events. A button keeps its identity when the key and layer type stay the same. Keep decoration work small.
+
+An overlay rendered outside the drawing can still participate in checks. Supply `obstacles` as an array of rectangles or shaped layers with unique keys, or a function of the current frame and slider value. Use center coordinates in drawing units. The same option works in `inspectRange` and as the fifth argument of `resolveConnected`. Call `board.refresh()` after the overlay moves.
+
+```js
+const obstacles = (frame, value) => [
+  { key: 'flag', x: frame.width / 2, y: 70 + value, width: 92, height: 62 },
+]
+```
+
+External obstacles appear in `report.obstacles` and have no rendered node. An intersection with reserved space produces `obstructed`. Two targets produce `overlap`. A deliberate exception such as `allowOverlap: ['flag']` on a control suppresses checks for that pair only. Verify both actions remain accessible. Drawing order still determines which button receives a pointer.
+
+## Editing helpers
+
+```js
+import { inspectRange, findFreeSpace, moveLayer } from 'playroom-theme/connected'
+
+const frame = project.wide
+const sweep = inspectRange(frame, { selected: project.selected, obstacles })
+const shift = findFreeSpace(sweep.samples, 'leaf')
+if (shift && (shift.dx || shift.dy)) {
+  const index = frame.layers.findIndex(layer => layer.key === 'leaf')
+  const start = sweep.samples[0].controls.find(layer => layer.key === 'leaf')
+  frame.layers[index] = moveLayer(frame.layers[index], start, shift.dx, shift.dy)
+  board.update(project)
+}
+```
+
+- `inspectRange(frame, options)` samples 0 through 100 inclusive. `step` defaults to 1 and always includes 100. Each grouped issue has an exact `values` array. Pass the display `scale` to include target-size warnings for a particular viewport. Range checks are for editing and testing. Use `resolveConnected` for a single redraw.
+- `findFreeSpace(reportOrSamples, key, { step, rings })` searches a nearby grid in distance order. The default grid goes 32 steps of four drawing units in each direction. Zero shift means clear. A missing or locked item, or an exhausted search, returns `null`. For a sweep, the shift is in the first sample’s scene coordinates. This checks bounds and intersections. It cannot enlarge a small target or guarantee clearance between samples.
+- `moveLayer(source, resolved, dx, dy)` returns a source layer with the move converted into parent coordinates. Bound offsets shift at both ends. Keep the old source for undo.
+- `screenToScene(element, frame, clientX, clientY)` maps viewport points to drawing coordinates. Pass the fitted drawing element itself, excluding any letterbox margins.
+- `compareFrames(project)` lists visible target keys in `shared`, `wideOnly` and `tallOnly`. Hidden groups are respected. Single-frame projects reuse wide for tall.
+
+### Verification
+
+Run `node test/wireframes.mjs --full` for 24 wireframes at four sizes and 101 positions. With a trusted local Studio checkout, `node test/studio-gallery.mjs /path/to/playroom-studio` loads the six gallery projects offline, checks picture destinations and compares host overlays with native picture layers. It tries repairs in memory and leaves the original projects alone. The public browser suite includes a partial overlap and a collision that occurs only at slider value 17.
+
+The optional connected browser script and CSS together measure 11,541 gzip bytes in v0.14.0, up from 9,583 in v0.13.1. Their combined budget is 12 KiB. Pages using only the core theme load neither file.
 
 ## Using the package
 
@@ -63,8 +134,8 @@ For plain HTML load `dist/connected.css` and `dist/connected.js`, then call `Pla
 
 - `validateConnected(project)` checks the project format, dimensions, layer keys, bindings and group references. It returns the project or throws a TypeError.
 - `resolveConnected(frame, value, selected, scale)` computes the drawing without mounting it. It uses browser SVG measurements and DOMMatrix. Report coordinates are in design units. The display scale only affects target size warnings.
-- `connected(root, project, options)` accepts `variant`, `breakpoint`, `mode`, `activate(key)` and `change(report)`. When available, the tall frame is used below 620 px of container width unless you set a variant. The viewer and offline exports choose the variant by available aspect ratio instead. The controller exposes `report`, `set(value)`, `select(key)`, `update(project, variant)`, `refresh()` and `destroy()`.
-- **Interactive** is the default. The controller displays a button list if a control falls outside the frame, overlaps another target or measures below 44 CSS pixels. **Presentation** preserves the whole compact picture. Fit checks sample curved outlines and treat concave shapes conservatively. Inspect narrow or irregular shapes by hand as well.
+- `connected(root, project, options)` accepts `variant`, `breakpoint`, `mode`, `activate(key, layer)`, `decorate(button, layer)`, `obstacles` and `change(report)`. When available, the tall frame is used below 620 px of container width unless you set a variant. The viewer and offline exports choose the variant by available aspect ratio instead. The controller exposes `report`, `set(value)`, `select(key)`, `update(project, variant)`, `refresh()` and `destroy()`.
+- **Interactive** is the default. The controller displays a button list if a control falls outside the frame, overlaps another target or reserved area, or measures below 44 CSS pixels. **Presentation** preserves the whole compact picture. Fit checks sample curved outlines and treat concave shapes conservatively. Inspect narrow or irregular shapes by hand as well.
 - Units are design pixels, positive angles rotate clockwise, and position refers to a layer’s center. An orbit or arc uses its bounding width and height. A trail uses four cubic control points in drawing units. Set `track` to a track key to turn x and y into offsets. Set `upright` to follow a transformed center without inheriting the group’s rotation or scale.
 - Connectors support `straight`, `elbow`, `curve`, `cable` and `stem`. Reference the current selection with `$selected`. Ports default to [50, 50]. Endpoint offsets `fx`, `fy`, `tx` and `ty` are in local units. A missing endpoint produces a warning and suppresses that line. `branch` highlights the path back to the root.
 - Controls support box, circle, ellipse, polygon vertices in percentages or a local SVG path. Padding expands the hit region. The drawing uses native buttons, accessible labels, pressed state and a shape-following focus outline. For icons and artwork, `svg` accepts a subset of inline drawing primitives including paths, groups, circles and text. No external references, scripts or style elements are imported. Set `--ink`, `--blue` and `--tint` on the root to customize the drawing.

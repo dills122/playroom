@@ -2,7 +2,16 @@
 ;(() => {
   const $ = (id) => document.getElementById(id)
   const starters = globalThis.PlayroomStarters
-  const { connected, resolveConnected, validateConnected } = Playroom
+  const {
+    connected,
+    resolveConnected,
+    validateConnected,
+    inspectRange,
+    findFreeSpace,
+    compareFrames,
+    screenToScene,
+    moveLayer,
+  } = Playroom
   const svgNS = 'http://www.w3.org/2000/svg'
   const history = [],
     future = [],
@@ -32,8 +41,8 @@
   const pressed = (el, on) => el.setAttribute('aria-pressed', String(on))
   const label = (l) => l.label + (l.hidden ? ' · hidden' : '')
   const isLocked = (l) => l.locked || !!(l.parent && isLocked(find(l.parent)))
-  const initial = () =>
-    layers().find((l) => l.type === 'control' && !l.hidden)?.key || layers()[0]?.key
+  const target = (l) => l.type === 'control' || (l.type === 'art' && l.interactive)
+  const initial = () => layers().find((l) => target(l) && !l.hidden)?.key || layers()[0]?.key
   function el(tag, text, cls) {
     const e = document.createElement(tag)
     if (text != null) e.textContent = text
@@ -65,7 +74,7 @@
     const chosen = $('starters').querySelector('[aria-pressed="true"]')
     $('starters').scrollLeft =
       chosen.offsetLeft - $('starters').clientWidth / 2 + chosen.clientWidth / 2
-    document.title = project.title + ' · Layout Lab 5.0'
+    document.title = project.title + ' · Layout Lab 5.1'
     message('Drag a control to move it. Choose a layer to edit its properties.')
     render()
   }
@@ -93,6 +102,8 @@
     try {
       fn()
       validateConnected(project)
+      if (new Blob([JSON.stringify(project, null, 2)]).size > 8000000)
+        throw Error('Keep the drawing under 8 MB. Try a smaller picture.')
       remember(before)
       render()
     } catch (e) {
@@ -212,10 +223,77 @@
       if (!copy.track) copy.dx = (copy.dx || 0) + 32
       insert(copy)
     })
+  function addPicture(image) {
+    const before = project
+    edit(() => {
+      insert({
+        type: 'art',
+        label: image ? 'Picture' : 'Lucky star',
+        x: frame().width / 2,
+        y: frame().height / 2,
+        width: 100,
+        height: 100,
+        interactive: true,
+        shape: image ? 'box' : 'circle',
+        badge: '↗',
+        ...(image
+          ? { image }
+          : {
+              svg: '<path d="M50 4L63 32L96 37L72 60L78 93L50 77L22 93L28 60L4 37L37 32Z" fill="#ffd452"/><path d="M39 44v5m22-5v5M41 57q9 11 18 0"/>',
+            }),
+      })
+    })
+    pick(picked, true)
+    if (project !== before) return
+    const clash = controller.report.issues.find(
+      (i) => i.keys.includes(picked) && ['overlap', 'obstructed'].includes(i.code)
+    )
+    if (clash) {
+      const other = find(clash.keys.find((k) => k !== picked))
+      message('This picture overlaps ' + other.label + '. Try Find free space in the inspector.')
+    } else if (target(layer()))
+      message('Drag the picture or add a destination ID in the inspector.')
+  }
+  $('upload').onchange = (e) => {
+    const file = e.target.files[0]
+    e.target.value = ''
+    if (!file) return
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 1400000)
+      return message('Choose a PNG, JPEG or WebP up to 1.4 MB.')
+    const reader = new FileReader()
+    reader.onload = () => addPicture(reader.result)
+    reader.onerror = () => message('Could not open this picture.')
+    reader.readAsDataURL(file)
+  }
+  function clearSpace() {
+    stop()
+    const { samples } = inspectRange(frame(), { selected: project.selected })
+    const move = findFreeSpace(samples, picked, {
+      step: Math.max(4, Math.ceil(frame().width / 100)),
+      rings: 48,
+    })
+    if (!move)
+      return message('No nearby space stays clear. Try a smaller shape or move it by hand.')
+    if (!move.dx && !move.dy) return message('Already clear across all 101 slider positions.')
+    edit(() =>
+      Object.assign(
+        layer(),
+        moveLayer(
+          layer(),
+          samples[0].layers.find((n) => n.key === picked),
+          move.dx,
+          move.dy
+        )
+      )
+    )
+    message('Moved in ' + variant + ' only. Clear across all 101 slider positions. Undo to return.')
+  }
   $('add').onchange = (e) => {
     const type = e.target.value.toLowerCase()
     e.target.value = ''
     if (!type) return
+    if (type === 'picture') return addPicture()
+    if (type === 'upload') return $('upload').click()
     edit(() => {
       const x = frame().width / 2,
         y = frame().height / 2
@@ -289,6 +367,63 @@
     if (locked) {
       out.append(el('p', 'Unlock this layer or its parent to make changes.'))
       return
+    }
+    if (l.type === 'art') {
+      out.append(
+        input(
+          'Picture role',
+          l.interactive ? 'button' : l.obstacle ? 'reserve' : 'art',
+          (v) => {
+            l.interactive = v === 'button'
+            l.obstacle = v === 'reserve'
+          },
+          [
+            ['Decoration', 'art'],
+            ['Reserve space', 'reserve'],
+            ['Clickable', 'button'],
+          ]
+        )
+      )
+    }
+    if (target(l) || l.obstacle) {
+      const clear = button('Find free space', clearSpace)
+      clear.disabled = !resolved(picked)
+      clear.className = 'gold find-space'
+      out.append(clear)
+      if (target(l)) {
+        pair(list('Badge', 'badge'), list('Destination ID', 'destination'))
+        out.append(list('Description', 'description'))
+        if (l.type === 'art') out.append(list('Caption', 'caption'))
+      }
+      const others = layers().filter((n) => n !== l && (target(n) || n.obstacle))
+      if (others.length)
+        out.append(
+          input(
+            'Allow overlap with',
+            '',
+            (k) => {
+              if (k)
+                l.allowOverlap = l.allowOverlap?.includes(k)
+                  ? l.allowOverlap.filter((x) => x !== k)
+                  : [...(l.allowOverlap || []), k]
+            },
+            [
+              ['Choose to toggle…', ''],
+              ...others.map((n) => [
+                (l.allowOverlap?.includes(n.key) ? '✓ ' : '') + n.label,
+                n.key,
+              ]),
+            ]
+          )
+        )
+      for (const k of l.allowOverlap || [])
+        out.append(
+          button('× Clear overlap · ' + (find(k)?.label || k), () =>
+            edit(() => {
+              l.allowOverlap = l.allowOverlap.filter((x) => x !== k)
+            })
+          )
+        )
     }
     const coords = ['dx', 'dy', 'angle', 'scaleX', 'scaleY']
     const groups = layers()
@@ -387,7 +522,7 @@
           pair(num('Width', 'width', 80), num('Height', 'height', 80))
           coords.push('width', 'height')
         }
-        if (l.type === 'control') {
+        if (target(l) || l.obstacle) {
           const shapes = ['box', 'circle', 'ellipse', 'polygon', 'path']
           out.append(
             input(
@@ -493,7 +628,7 @@
           transform: m.toString(),
           'stroke-dasharray': '7 6',
         })
-      if (l.type !== 'control') dot(l.center, 'move')
+      if (!target(l)) dot(l.center, 'move')
     }
   }
   function fit() {
@@ -511,9 +646,14 @@
       controller = connected($('board'), project, {
         variant,
         mode: 'presentation',
-        activate(k) {
+        activate(k, l) {
           project.selected = k
           pick(k, true)
+          message(
+            l.destination
+              ? l.label + ' → ' + l.destination + ' · Your site handles the destination.'
+              : l.label + ' selected.'
+          )
         },
       })
     else controller.update(project, variant)
@@ -557,19 +697,17 @@
   function inspectFit(stress = false) {
     const w = +$('width').value,
       h = +$('height').value
-    const tests = stress ? Array.from({ length: 11 }, (_, i) => i * 10) : [project.value]
-    const reports = new Map()
-    const controls = {}
+    const reports = {}
     const check = (w, h) => {
       const v = project.tall && w / h < 1.06 ? 'tall' : 'wide'
       const f = project[v],
         scale = Math.min(w / f.width, h / f.height)
       const problems = new Map()
-      for (const value of tests) {
-        const id = v + value
-        if (!reports.has(id)) reports.set(id, resolveConnected(f, value, project.selected))
-        const r = reports.get(id)
-        controls[v] ??= new Map(r.controls.map((l) => [l.key, l.label]))
+      reports[v] ??= stress
+        ? inspectRange(f, { selected: project.selected }).samples
+        : [resolveConnected(f, project.value, project.selected)]
+      for (const [index, r] of reports[v].entries()) {
+        const value = stress ? index : project.value
         for (const i of r.issues)
           if (i.code !== 'under-44px') problems.set(i.code + i.keys, { ...i, value })
         for (const l of r.controls) {
@@ -592,21 +730,22 @@
       })
     )
     $('summary').textContent =
-      (issues.length ? issues.length + ' warnings' : 'Fits this viewport') +
-      (stress ? ' across 11 slider positions' : '')
+      (issues.length
+        ? issues.length + (issues.length === 1 ? ' warning' : ' warnings')
+        : 'Fits this viewport') + (stress ? ' across 101 slider positions' : '')
     // Different sets are intentional in some starters. Flag them apart from fit errors.
     const note = $('variantNote')
     const differences = []
-    if (controls.wide && controls.tall) {
-      for (const [variant, other] of [
-        ['wide', 'tall'],
-        ['tall', 'wide'],
-      ]) {
-        const names = [...controls[variant]]
-          .filter(([key]) => !controls[other].has(key))
-          .map(([, name]) => name)
-        if (names.length) differences.push('Only in ' + variant + ' · ' + names.join(', '))
-      }
+    const comparison = compareFrames(project)
+    for (const v of ['wide', 'tall']) {
+      const keys = comparison[v + 'Only']
+      if (keys.length)
+        differences.push(
+          'Only in ' +
+            v +
+            ' · ' +
+            keys.map((k) => project[v].layers.find((l) => l.key === k).label).join(', ')
+        )
     }
     note.hidden = !differences.length
     note.textContent = differences.join(' / ')
@@ -614,7 +753,15 @@
       ...issues.map((i) =>
         button(
           (stress ? i.value + ' · ' : '') +
-            i.code +
+            ({
+              'under-44px': 'Smaller than 44 px',
+              overlap: 'Targets overlap',
+              obstructed: 'Reserved space covered',
+              outside: 'Outside the drawing',
+              'missing-endpoint': 'Missing endpoint',
+              'zero-length': 'Empty connector',
+              'connector-outside': 'Connector outside',
+            }[i.code] || i.code) +
             ' · ' +
             i.keys.map((k) => find(k)?.label || k).join(' + '),
           () => {
@@ -668,11 +815,7 @@
       message('Starter restored. Undo brings your edits back.')
     })
   function local(e) {
-    const r = $('paper').getBoundingClientRect()
-    return new DOMPoint(
-      ((e.clientX - r.left) * frame().width) / r.width,
-      ((e.clientY - r.top) * frame().height) / r.height
-    )
+    return screenToScene($('paper'), frame(), e.clientX, e.clientY)
   }
   const paper = $('paper')
   paper.addEventListener('pointerdown', (e) => {
@@ -691,9 +834,7 @@
       start: local(e),
       end,
       before: snapshot(),
-      inverse: l.space.inverse(),
-      dx: layer().dx || 0,
-      dy: layer().dy || 0,
+      resolved: l,
     }
   })
   paper.addEventListener('pointermove', (e) => {
@@ -709,17 +850,8 @@
       node.setAttribute('cy', p.y)
       return
     }
-    const a = drag.inverse.transformPoint(s),
-      b = drag.inverse.transformPoint(p)
-    for (const k of ['x', 'y']) {
-      const prop = 'd' + k,
-        d = Math.round(b[k] - a[k])
-      if (layer().bind?.[prop])
-        layer().bind[prop] = drag.before.project[variant].layers
-          .find((l) => l.key === picked)
-          .bind[prop].map((n) => n + d)
-      else layer()[prop] = drag[prop] + d
-    }
+    const source = drag.before.project[variant].layers.find((l) => l.key === picked)
+    Object.assign(layer(), moveLayer(source, drag.resolved, p.x - s.x, p.y - s.y))
     paint()
   })
   paper.addEventListener('pointerup', (e) => {
@@ -764,7 +896,7 @@
     e.target.value = ''
     if (!file) return
     try {
-      if (file.size > 2000000) throw Error('Choose a project under 2 MB.')
+      if (file.size > 8000000) throw Error('Choose a project under 8 MB.')
       const next = validateConnected(JSON.parse(await file.text()))
       edit(() => {
         project = next
@@ -803,8 +935,11 @@
         controller = Playroom.connected(board, p, {
           mode: document.body.dataset.mode,
           variant: next,
-          activate(k) {
+          activate(k, l) {
             selected = k
+            const status = document.getElementById('destination')
+            status.textContent = l.destination ? l.label + ' → ' + l.destination : ''
+            status.hidden = !l.destination
           },
         })
       else if (next !== variant) controller.update({ ...p, selected, value: +dial.value }, next)
@@ -828,12 +963,12 @@ ${offline ? '<style>' + text(css) + '</style>' : '<link rel="stylesheet" href="'
 @font-face{font-family:Fredoka;font-weight:700;src:url(${
       offline ? 'data:font/woff2;base64,' + LabBundle[font] : font
     })}
-body{height:100dvh;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;color:#203653;font:700 18px Fredoka,sans-serif}
+body{height:100dvh;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-auto-rows:auto;color:#203653;font:700 18px Fredoka,sans-serif}
 main{display:flex;overflow:auto}#drawing{margin:auto;flex:none}label{display:flex;justify-content:center;gap:12px;padding:14px;background:#ebf3ff}input{width:min(46vw,320px)}
 </style>
 <body data-mode="${
       $('mode').value
-    }"><main><div id="drawing"></div></main><label><span></span><input type="range" min="0" max="100"></label>
+    }"><main><div id="drawing"></div></main><div role="status" id="destination" hidden style="text-align:center;overflow-wrap:anywhere"></div><label><span></span><input type="range" min="0" max="100"></label>
 ${
   offline
     ? '<script type="text/plain" id="licenses">' +
