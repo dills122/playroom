@@ -1,0 +1,88 @@
+# Gallery and development
+
+[Back to the project overview](../README.md)
+
+[Gallery](#take-a-look) · [Design research](#design-research) · [Build and test](#work-on-playroom) · [Measurements](#measure-the-rebuilds)
+
+## Take a look
+
+Start in the [Demo Gallery](https://dills122.github.io/playroom/gallery/). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
+
+[![Playroom Demo Gallery with search, example previews and saved stars](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
+
+- **[ClickZip!](https://dills122.github.io/playroom/web/)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](https://github.com/dills122/playroom/blob/main/web/README.md).
+- **[The activity shelf](https://dills122.github.io/playroom/examples/)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](https://github.com/dills122/playroom/blob/main/examples/README.md).
+- **[Theme workshop](https://dills122.github.io/playroom/)** lets you try the settings, copy layout recipes and components, and export your theme as HTML and CSS.
+- **[Story Spinner](https://dills122.github.io/playroom/example.html)** fits a whole example in one HTML file. Spin three clues, change themes and write an opening line. Your draft lasts until you reload or close the page.
+
+| [Tidepool Detectives](https://dills122.github.io/playroom/examples/tidepool/) | [Patchwork Studio](https://dills122.github.io/playroom/examples/quilt/) | [Lantern Lake](https://dills122.github.io/playroom/examples/camp/) |
+| --- | --- | --- |
+| ![Field guide](https://dills122.github.io/playroom/examples/previews/tidepool.webp) | ![Quilt editor](https://dills122.github.io/playroom/examples/previews/quilt.webp) | ![Packing checklist](https://dills122.github.io/playroom/examples/previews/camp.webp) |
+
+## Design research
+
+The [Docs Field Guide](https://dills122.github.io/playroom/docs/research/docs-field-guide/) compares twelve design systems and tools, records the v0.9 workshop audit and explains the three pilots. Its measurements describe the original v0.9.0 release.
+
+Open the [Kids’ Web Atlas](https://dills122.github.io/playroom/docs/research/kids-web-atlas/) for 50 sites from 1999–2007 or [The CD-ROM Shelf](https://dills122.github.io/playroom/docs/research/cd-rom-shelf/) for 24 games and creative tools. Both guides work locally after cloning or extracting the repository. The [research notes](https://github.com/dills122/playroom/blob/main/docs/research/README.md) pair the references with Playroom examples. External screenshots and archives require a connection.
+
+## Work on Playroom
+
+Use Node.js 22 and npm. From the repository root, run
+
+```sh
+npm ci
+npm run build
+npm test
+npm run test:package
+npm run test:types
+npx playwright install chromium firefox webkit
+npm run test:browser
+npm run test:engines
+npm run test:pages
+```
+
+GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [workshop template](https://github.com/dills122/playroom/blob/main/showcase/index.html) or [theme source](https://github.com/dills122/playroom/tree/main/src/) and run `npm run build`. Commit the regenerated `index.html` and `dist/` files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. A second job checks key layout, editor and interaction flows in Firefox and WebKit. Chromium also compares fixed scenes with stored visual references. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
+
+The npm package includes the CSS sources, standalone build, fonts, optional helpers and Story Spinner. The workshop, gallery, wireframes, research, illustrated demos and tests stay in the repository. Run `npm run test:package` to install the tarball in a temporary project and compile a consumer stylesheet. See the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md) and [release instructions](https://github.com/dills122/playroom/blob/main/RELEASING.md).
+
+To add a reference page, edit [library.js](https://github.com/dills122/playroom/blob/main/docs/components/library.js). Declare the usage note, keyboard check, file dependencies and markup together. The workshop and guide share [recipes.js](https://github.com/dills122/playroom/blob/main/showcase/recipes.js) and [basics.js](https://github.com/dills122/playroom/blob/main/showcase/basics.js). Run `npm run build` to regenerate the search index, demo links and offline bundles. Use `npm run test:reference` to check both viewport sizes, shared links and downloaded projects.
+
+When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
+
+## Measure the rebuilds
+
+[Compare the six Time Capsule sites and gallery](https://dills122.github.io/playroom/docs/v0.11/#comparison) at desktop, portrait phone and short landscape sizes. Run `npm run measure` with baseline commit `a33e698` available locally. Use `npm run compare` to refresh the [measurements](https://dills122.github.io/playroom/docs/v0.11/measurements.json) and tour after building.
+
+| Across the seven pages | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| CSS declarations | 256 | 233 | −9.0% |
+| Minified custom CSS | 7,510 B | 6,802 B | −9.4% |
+| Minified custom JavaScript | 7,975 B | 7,777 B | −2.5% |
+| Gzip HTML and linked code, shared files counted once | 61,973 B | 65,260 B | +3,287 B |
+
+Camp Firefly saved the most custom JavaScript. Four pages needed some extra JavaScript for their layout settings. The transfer total includes the engine and the expanded gallery catalog. It excludes the three new activities, artwork, fonts and editors. Images show the layout changes separately from the byte counts.
+
+Use `npm run measure -- --v09` for the [v0.9 group](https://dills122.github.io/playroom/docs/v0.9/) and [original totals](https://dills122.github.io/playroom/docs/v0.9/measurements.json).
+
+Use `npm run measure -- --v08` for the prior group against `75bf459`. The [v0.8 comparison](https://dills122.github.io/playroom/docs/v0.8/) covers Saturday Morning TV, Wonder Workshop, Moonbeam, Pocket Planet, Maplewood, Sprout Isles and the gallery. Custom CSS fell from 16,942 to 14,012 bytes and JavaScript from 19,246 to 18,362. Compressed HTML and code grew from 65,998 to 71,932 bytes with shared resources counted once. The 15 new demos are outside the comparison. The gallery includes their catalog entries. [Inspect the raw data](https://dills122.github.io/playroom/docs/v0.8/measurements.json).
+
+### Previous comparison
+
+Use `npm run measure -- --v07` to measure the previous group against v0.6.0. The [v0.7 comparison](https://dills122.github.io/playroom/docs/v0.7/) shows matching desktop and phone screenshots, interactive demos and the [raw measurements](https://dills122.github.io/playroom/docs/v0.7/measurements.json). The three new adventures are outside the seven-page sample.
+
+| Website | Declarations | CSS bytes | JS bytes | Cold gzip bytes |
+| --- | ---: | ---: | ---: | ---: |
+| [Recess Rush](https://dills122.github.io/playroom/web/rush/) | 17 → 17 | 709 → 709 | 6,256 → 6,021 | 28,044 → 30,393 |
+| [ZapTV](https://dills122.github.io/playroom/web/zap/) | 30 → 24 | 1,011 → 766 | 2,617 → 1,431 | 20,554 → 22,729 |
+| [Lantern Library](https://dills122.github.io/playroom/examples/library/) | 20 → 9 | 647 → 272 | 2,047 → 548 | 14,928 → 17,051 |
+| [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) | 59 → 33 | 2,093 → 1,355 | 2,399 → 2,304 | 21,039 → 22,894 |
+| [Pocket Planet](https://dills122.github.io/playroom/adventures/planet/) | 114 → 64 | 2,828 → 1,804 | 2,656 → 2,490 | 19,617 → 21,512 |
+| [Word Express](https://dills122.github.io/playroom/examples/train/) | 32 → 21 | 956 → 638 | 1,341 → 1,357 | 14,496 → 17,240 |
+| [Demo Gallery](https://dills122.github.io/playroom/gallery/) | 152 → 120 | 4,113 → 3,395 | 3,645 → 3,316 | 27,017 → 29,793 |
+| **Total** | **424 → 288** | **12,357 → 8,939** | **20,961 → 17,467** | **145,695 → 161,612** |
+
+Lightning CSS minifies page styles, literal style attributes and gallery.css. esbuild minifies inline scripts and gallery.js. Custom CSS shrank **27.7%** and custom JavaScript **16.7%**. Roughly 2,324 of the 3,494 saved JavaScript bytes were story arrays moved into HTML. Replacing those arrays with empty arrays in the baseline gives a **6.3%** reduction. Shared scripts and catalog data bring total minified JavaScript from 39,255 to 40,585 bytes.
+
+Cold gzip counts HTML and linked stylesheets and scripts once per site. With shared files counted just once across the group, the total grew from **58,751 to 62,102 bytes** (+3,351). This excludes fonts, artwork, the sticker atlas, HTTP headers and pages inside live previews. The two new stylesheets, combined Showtime script and four individual finishes weigh 5,552 bytes gzipped. Core CSS remains below 11 KiB gzip.
+
+Earlier reports cover [v0.6](https://dills122.github.io/playroom/docs/v0.6/), [v0.5](https://dills122.github.io/playroom/docs/v0.5/) and [v0.4](https://dills122.github.io/playroom/docs/v0.4/). Pass `--v06`, `--v05` or `--v04` after `npm run measure --` to measure those groups against your current checkout.
