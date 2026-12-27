@@ -70,7 +70,7 @@ Use `native.css` for scoped defaults without Tailwind Preflight. Keep `playroom-
 
 Search for “game card” or `pr-ribbon` in the [component guide](https://dills122.github.io/playroom/docs/components/). Copy the CSS imports for an example, or paste your own markup to find the stylesheets it needs.
 
-[Download Playroom CSS for VS Code](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and choose **Extensions → … → Install from VSIX** for component suggestions, stylesheet hints on hover and **Playroom: Copy CSS Imports**. See the [developer guide](docs/developer-tools.md) for editor setup, font preloading and the new `playroom-theme/catalog.json` export.
+[Download Playroom CSS for VS Code](https://github.com/dills122/playroom/releases/download/v0.16.0/playroom-theme-tools-0.2.0.vsix) and choose **Extensions → … → Install from VSIX** for component suggestions, stylesheet hints on hover and **Playroom: Copy CSS Imports**. See the [developer guide](docs/developer-tools.md) for editor setup, font preloading and the new `playroom-theme/catalog.json` export.
 
 ## Work on Playroom
 

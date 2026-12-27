@@ -1,10 +1,10 @@
 # Playroom CSS
 
-Version 0.2.0 also completes Web Component names after `<pr-`, supported attributes and tone values from Playroom 0.16. Use **Install from VSIX** with the local build for those features. The release link below points to the earlier class-focused version.
+Version 0.2.0 also completes Web Component names after `<pr-`, supported attributes and tone values from Playroom 0.16.
 
 Use Playroom’s component classes alongside Tailwind CSS IntelliSense. Open the folder containing your project with `playroom-theme` installed. In a monorepo, open the root that contains the hoisted dependency. This extension needs a trusted workspace.
 
-1. [Download the VSIX](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and install it through **Extensions → … → Install from VSIX**.
+1. [Download the VSIX](https://github.com/dills122/playroom/releases/download/v0.16.0/playroom-theme-tools-0.2.0.vsix) and install it through **Extensions → … → Install from VSIX**.
 2. In HTML, Astro, Vue, Svelte, TSX or JSX, type `pr-` inside a quoted `class` or `className` value. Choose a component or press **Ctrl+Space** to request suggestions. Hover a class for the required stylesheet and example.
 3. In CSS, type `var(--pr-` for theme properties or `@import "playroom-theme/` for stylesheet paths. Try `data-playroom="` in HTML for palettes.
 4. Select markup and run **Playroom: Copy CSS Imports**. Paste the result after `@import "tailwindcss";`. Without a selection the command reads the active file. **Playroom: Open Component Guide** follows the class at the cursor.
