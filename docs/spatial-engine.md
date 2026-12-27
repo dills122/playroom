@@ -2,9 +2,11 @@
 
 Start with actual links or buttons in the order people should reach them with Tab. Give each a durable `data-key`. Load the Playroom theme, `composition.css`, `direction.css` and `direction.js`. A module build can import `direction` from `playroom-theme/direction`.
 
+[Explore 24 interactive wireframes](https://dills122.github.io/playroom/wireframes/#all) to compare the placements. Press **G** to reveal control centers and bounds, then move the slider to see how the layout changes.
+
 ## A radio with working controls
 
-Open [Radio Club in Layout Lab](research/layout-lab/index.html#radio) to try the [five experiments](research/where-links-live/index.html#ideas) from the kids’ website study. These features ship in `playroom-theme@0.12.0`. [Play the finished scene](v0.12/index.html).
+Open [Radio Club in Layout Lab](research/layout-lab/index.html#radio) to try the [five experiments](research/where-links-live/index.html#ideas) from the kids’ website study. These features first shipped in `playroom-theme@0.12.0`. [Play the finished scene](v0.12/index.html).
 
 Three different coordinate systems share one navigation order. **AM**, **FM** and **DX** sit on details in the original illustration. The upper signs follow a broken orbit. The example below changes the lower frame from a row to a column. The playable version uses two rows on phones and offers a **Switch layout** button. All nine remain children of the same navigation element.
 
