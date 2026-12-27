@@ -47,6 +47,13 @@ export interface Layer extends Partial<Record<Property, number>> {
   mirrorX?: boolean
   mirrorY?: boolean
   svg?: string
+  interactive?: boolean
+  obstacle?: boolean
+  allowOverlap?: string[]
+  badge?: string
+  destination?: string
+  description?: string
+  image?: string
   bare?: boolean
   readout?: boolean
   caption?: string
@@ -86,6 +93,7 @@ export interface ResolvedControl extends ResolvedLayer {
   matrix: DOMMatrix
   hit: DOMMatrix
   targetSize: number
+  box: { left: number; top: number; right: number; bottom: number }
   bounds: DOMPoint[]
   outline: string
 }
@@ -95,9 +103,11 @@ export interface ConnectedReport {
   selected?: string
   layers: ResolvedLayer[]
   controls: ResolvedControl[]
+  obstacles: ResolvedControl[]
   issues: {
     code:
       | 'overlap'
+      | 'obstructed'
       | 'outside'
       | 'under-44px'
       | 'missing-endpoint'
@@ -106,21 +116,52 @@ export interface ConnectedReport {
     keys: string[]
   }[]
 }
+export type Obstacle = Omit<Layer, 'type' | 'interactive' | 'obstacle' | 'label'> & {
+  label?: string
+}
+export type Obstacles = Obstacle[] | ((frame: Frame, value: number) => Obstacle[])
 export type Variant = 'wide' | 'tall'
 export interface ConnectedOptions {
   variant?: Variant
   mode?: 'interactive' | 'presentation'
   breakpoint?: number
   change?: (report: ConnectedReport & { fallback: boolean }) => void
-  activate?: (key: string) => void
+  obstacles?: Obstacles
+  activate?: (key: string, layer: ResolvedControl) => void
+  decorate?: (button: HTMLButtonElement, layer: ResolvedControl) => void
 }
 export function validateConnected(project: unknown): ConnectedProject
 export function resolveConnected(
   frame: Frame,
   value: number,
   selected?: string | null,
-  scale?: number
+  scale?: number,
+  obstacles?: Obstacles
 ): ConnectedReport
+export function compareFrames(project: ConnectedProject): {
+  wideOnly: string[]
+  tallOnly: string[]
+  shared: string[]
+}
+export function screenToScene(
+  root: Element,
+  frame: Frame,
+  clientX: number,
+  clientY: number
+): DOMPoint
+export function moveLayer(layer: Layer, resolved: ResolvedLayer, dx: number, dy: number): Layer
+export function inspectRange(
+  frame: Frame,
+  options?: { step?: number; selected?: string | null; scale?: number; obstacles?: Obstacles }
+): {
+  samples: ConnectedReport[]
+  issues: (ConnectedReport['issues'][number] & { values: number[] })[]
+}
+export function findFreeSpace(
+  report: ConnectedReport | ConnectedReport[],
+  key: string,
+  options?: { step?: number; rings?: number }
+): { dx: number; dy: number } | null
 export function connected(
   root: HTMLElement,
   project: ConnectedProject,

@@ -10,6 +10,7 @@ const fields =
 const shapes = ['box', 'circle', 'ellipse', 'polygon', 'path']
 const types = ['control', 'art', 'group', 'joint', 'connector', 'track']
 const modes = ['straight', 'curve', 'elbow', 'cable', 'stem']
+const isTarget = (l) => l.type === 'control' || (l.type === 'art' && l.interactive === true)
 const validKey = (k) => typeof k === 'string' && /^[a-z][\w-]{0,63}$/i.test(k)
 const number = (v) => Number.isFinite(v) && Math.abs(v) <= 50000
 const pair = (a) => Array.isArray(a) && a.length === 2 && a.every(number)
@@ -54,6 +55,8 @@ export function validateConnected(p) {
         if (l[k] != null) check(number(l[k]), l.key + ' caption')
       for (const k of [
         'hidden',
+        'interactive',
+        'obstacle',
         'locked',
         'mirrorX',
         'mirrorY',
@@ -76,6 +79,21 @@ export function validateConnected(p) {
         )
       for (const k of ['svg', 'decoration', 'caption', 'path', 'dash'])
         if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 500000, l.key + ' ' + k)
+      for (const k of ['badge', 'description', 'destination'])
+        if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 2048, l.key + ' ' + k)
+      if (l.allowOverlap != null)
+        check(
+          Array.isArray(l.allowOverlap) && l.allowOverlap.every(validKey),
+          l.key + ' overlap keys'
+        )
+      if (l.image != null)
+        check(
+          l.type === 'art' &&
+            typeof l.image === 'string' &&
+            l.image.length <= 2000000 &&
+            /^data:image\/(?:png|jpeg|webp);base64,[a-zA-Z0-9+/]+={0,2}$/.test(l.image),
+          l.key + ' embedded image'
+        )
       if (l.shape) check(shapes.includes(l.shape), l.key + ' shape')
       if (l.shape === 'polygon')
         check(
@@ -181,18 +199,25 @@ function outline(l) {
     h - r
   }V${r}Q0 0 ${r} 0Z`
 }
+// Keep untransformed samples across animation frames, never live SVG nodes.
+const outlines = new Map()
 function boundary(l) {
   if (l.shape === 'polygon')
     return l.points.map(([x, y]) =>
       l.hit.transformPoint({ x: (x / 100 - 0.5) * l.width, y: (y / 100 - 0.5) * l.height })
     )
-  const path = svgEl('path')
-  path.setAttribute('d', l.outline)
-  const length = path.getTotalLength()
-  return Array.from({ length: 32 }, (_, i) => {
-    const p = path.getPointAtLength((i * length) / 32)
-    return l.hit.transformPoint({ x: p.x - l.width / 2, y: p.y - l.height / 2 })
-  })
+  let points = outlines.get(l.outline)
+  if (!points) {
+    const path = svgEl('path')
+    path.setAttribute('d', l.outline)
+    const length = path.getTotalLength()
+    points = Array.from({ length: 32 }, (_, i) => path.getPointAtLength((i * length) / 32))
+    if (l.outline.length < 4096) {
+      if (outlines.size >= 128) outlines.delete(outlines.keys().next().value)
+      outlines.set(l.outline, points)
+    }
+  }
+  return points.map((p) => l.hit.transformPoint({ x: p.x - l.width / 2, y: p.y - l.height / 2 }))
 }
 // Separating axes on sampled outlines. Concave silhouettes report conservative bounds.
 function overlaps(a, b) {
@@ -211,9 +236,37 @@ function overlaps(a, b) {
   }
   return true
 }
-export function resolveConnected(frame, value, selected, scale = 1) {
+function conflicts(a, b, dx = 0, dy = 0) {
+  if (
+    a.key === b.key ||
+    a.allowOverlap?.includes(b.key) ||
+    b.allowOverlap?.includes(a.key) ||
+    a.box.left + dx >= b.box.right ||
+    a.box.right + dx <= b.box.left ||
+    a.box.top + dy >= b.box.bottom ||
+    a.box.bottom + dy <= b.box.top
+  )
+    return false
+  return overlaps(
+    dx || dy ? a.bounds.map((p) => ({ x: p.x + dx, y: p.y + dy })) : a.bounds,
+    b.bounds
+  )
+}
+export function resolveConnected(frame, value, selected, scale = 1, obstacles = []) {
   const { width: w, height: h } = frame,
     layers = frame.layers.map((l) => evaluated(l, cap(value, 0, 100)))
+  const extra = typeof obstacles === 'function' ? obstacles(frame, value) : obstacles
+  const external = new Set()
+  for (const obstacle of extra) {
+    check(validKey(obstacle.key) && !layers.some((l) => l.key === obstacle.key), 'obstacle key')
+    external.add(obstacle.key)
+    layers.push(
+      evaluated(
+        { label: obstacle.key, ...obstacle, type: 'art', obstacle: true, interactive: false },
+        cap(value, 0, 100)
+      )
+    )
+  }
   const by = new Map(layers.map((l) => [l.key, l])),
     issues = []
   const issue = (code, ...keys) => issues.push({ code, keys })
@@ -268,7 +321,8 @@ export function resolveConnected(frame, value, selected, scale = 1) {
     })
     t.matrix = t.space.translate(t.dx, t.dy)
   }
-  const controls = visible.filter((l) => l.type === 'control')
+  const controls = visible.filter(isTarget)
+  const reserved = visible.filter((l) => l.type === 'art' && l.obstacle && !isTarget(l))
   const active = controls.find((l) => l.key === selected)
   for (const l of visible) {
     if (l.type === 'connector') continue
@@ -279,14 +333,17 @@ export function resolveConnected(frame, value, selected, scale = 1) {
     )
       .rotate(l.angle)
       .scale(l.scaleX * (l.mirrorX ? -1 : 1), l.scaleY * (l.mirrorY ? -1 : 1))
-    if (l.type === 'control') {
+    if (isTarget(l) || (l.type === 'art' && l.obstacle)) {
       l.outline = outline(l)
       l.hit = l.matrix.scale(
         1 + (2 * Math.max(0, l.padding)) / l.width,
         1 + (2 * Math.max(0, l.padding)) / l.height
       )
       l.bounds = boundary(l)
-      if (l.bounds.some((p) => p.x < -0.1 || p.y < -0.1 || p.x > w + 0.1 || p.y > h + 0.1))
+      if (
+        isTarget(l) &&
+        l.bounds.some((p) => p.x < -0.1 || p.y < -0.1 || p.x > w + 0.1 || p.y > h + 0.1)
+      )
         issue('outside', l.key)
       const xs = l.bounds.map((p) => p.x),
         ys = l.bounds.map((p) => p.y)
@@ -302,20 +359,14 @@ export function resolveConnected(frame, value, selected, scale = 1) {
         l.box.right - l.box.left,
         l.box.bottom - l.box.top
       )
-      if (l.targetSize * scale < 43.99) issue('under-44px', l.key)
+      if (isTarget(l) && l.targetSize * scale < 43.99) issue('under-44px', l.key)
     }
   }
-  for (const [i, a] of controls.entries())
-    for (const b of controls.slice(0, i)) {
-      if (
-        a.box.left >= b.box.right ||
-        a.box.right <= b.box.left ||
-        a.box.top >= b.box.bottom ||
-        a.box.bottom <= b.box.top
-      )
-        continue
-      if (overlaps(a.bounds, b.bounds)) issue('overlap', a.key, b.key)
-    }
+  for (const [i, a] of controls.entries()) {
+    for (let j = 0; j < i; j++)
+      if (conflicts(a, controls[j])) issue('overlap', a.key, controls[j].key)
+    for (const b of reserved) if (conflicts(a, b)) issue('obstructed', a.key, b.key)
+  }
   const endpoint = (key, port = [50, 50], dx = 0, dy = 0) => {
     const node = key === '$selected' ? active : by.get(key)
     if (!node?.center || node.hidden || node.type === 'connector') return
@@ -351,7 +402,15 @@ export function resolveConnected(frame, value, selected, scale = 1) {
   for (const l of visible)
     l.active =
       l.key === active?.key || (l.type === 'connector' && (lit.has(l.to) || l.from === active?.key))
-  return { width: w, height: h, layers: visible, controls, issues, selected: active?.key }
+  return {
+    width: w,
+    height: h,
+    layers: external.size ? visible.filter((l) => !external.has(l.key)) : visible,
+    controls,
+    obstacles: reserved,
+    issues,
+    selected: active?.key,
+  }
 }
 
 // Copy only drawing primitives. Never insert imported markup, CSS or references.
@@ -393,6 +452,12 @@ function pathNode(svg, d, cls) {
   svg.append(path)
   return path
 }
+function fitText(text, width) {
+  if (text.getComputedTextLength() > width) {
+    text.setAttribute('lengthAdjust', 'spacingAndGlyphs')
+    text.setAttribute('textLength', Math.max(1, width))
+  }
+}
 export function connected(root, project, options = {}) {
   validateConnected(project)
   const canvas = document.createElement('div')
@@ -417,14 +482,14 @@ export function connected(root, project, options = {}) {
         ? project.tall
         : project.wide
     const scale = width / frame.width
-    report = resolveConnected(frame, value, selected, scale)
+    report = resolveConnected(frame, value, selected, scale, options.obstacles)
     if (selected && !report.selected && report.controls.length) {
       selected = report.controls[0].key
-      report = resolveConnected(frame, value, selected, scale)
+      report = resolveConnected(frame, value, selected, scale, options.obstacles)
     }
     const fallback =
       options.mode !== 'presentation' &&
-      report.issues.some((i) => ['under-44px', 'overlap', 'outside'].includes(i.code))
+      report.issues.some((i) => ['under-44px', 'overlap', 'obstructed', 'outside'].includes(i.code))
     report.fallback = fallback
     root.toggleAttribute('data-directory', fallback)
     root.setAttribute('data-arranged', '')
@@ -443,7 +508,8 @@ export function connected(root, project, options = {}) {
       if (l.type === 'group' || l.type === 'joint' || (l.type === 'connector' && !l.d)) continue
       used.add(l.key)
       let node = nodes.get(l.key)
-      const button = l.type === 'control'
+      const button = isTarget(l)
+      const key = l.key
       if (!node || node.button !== button || node.kind !== l.type) {
         node?.remove()
         node = document.createElement('div')
@@ -460,8 +526,10 @@ export function connected(root, project, options = {}) {
           b.dataset.key = l.key
           b.className = 'pr-hit'
           b.onclick = () => {
-            select(l.key)
-            options.activate?.(l.key)
+            const current = report.controls.find((c) => c.key === key)
+            if (!current) return
+            select(key)
+            options.activate?.(key, current)
           }
           node.append(b)
         }
@@ -500,9 +568,14 @@ export function connected(root, project, options = {}) {
       place(node, l.matrix.translate(-w / 2, -h / 2))
       const caption = l.readout
         ? report.controls.find((c) => c.key === selected)?.label || l.label
-        : l.caption ?? (button && !l.svg ? l.label : '')
+        : l.caption ?? (l.type === 'control' && !l.svg ? l.label : '')
+      node.toggleAttribute('data-picture', button && l.type === 'art')
+      const badge = button ? l.badge : ''
+      const badgeSize = badge ? Math.min(h * 0.55, w * 0.32, 36) : 0
       const signature = [
         l.svg,
+        l.image,
+        badge,
         l.outline,
         l.bare,
         w,
@@ -516,28 +589,65 @@ export function connected(root, project, options = {}) {
       if (!node.signature || signature.some((v, i) => v !== node.signature[i])) {
         node.signature = signature
         svg.replaceChildren()
-        if (button && !l.bare) pathNode(svg, l.outline, 'pr-face')
+        if (l.type === 'control' && !l.bare) pathNode(svg, l.outline, 'pr-face')
+        if (l.image) {
+          const img = svgEl('image')
+          img.setAttribute('href', l.image)
+          img.setAttribute('width', w)
+          img.setAttribute('height', h)
+          svg.append(img)
+        }
         if (l.svg) svg.append(...artwork(l.svg))
         if (caption) {
           const text = svgEl('text')
-          text.setAttribute('x', l.captionX ?? w / 2)
+          const cx = badge
+            ? cap(l.captionX ?? (w - badgeSize) / 2, (w - badgeSize) * 0.33, (w - badgeSize) * 0.67)
+            : l.captionX ?? w / 2
+          text.setAttribute('x', cx)
           text.setAttribute('y', l.captionY ?? h / 2)
           text.setAttribute('text-anchor', 'middle')
           text.setAttribute('dominant-baseline', 'central')
           text.setAttribute(
             'font-size',
-            Math.min(l.fontSize || 24, (w * 1.68) / Math.max(1, caption.length))
+            Math.min(l.fontSize || 24, ((w - badgeSize) * 1.68) / Math.max(1, caption.length))
           )
           text.setAttribute('class', l.readout ? 'pr-readout' : 'pr-caption')
           text.textContent = caption
           svg.append(text)
+          if (badge) fitText(text, 2 * Math.min(cx, w - badgeSize - cx) - 6)
         }
-        if (button) pathNode(svg, l.outline, 'pr-hit-ring')
+        if (badge) {
+          const x = w - badgeSize * 0.65,
+            y = l.type === 'art' ? badgeSize * 0.65 : h / 2
+          const disc = svgEl('circle'),
+            mark = svgEl('text')
+          disc.setAttribute('cx', x)
+          disc.setAttribute('cy', y)
+          disc.setAttribute('r', badgeSize / 2)
+          disc.setAttribute('class', 'pr-badge')
+          mark.setAttribute('x', x)
+          mark.setAttribute('y', y)
+          mark.setAttribute('font-size', badgeSize * 0.68)
+          mark.setAttribute('text-anchor', 'middle')
+          mark.setAttribute('dominant-baseline', 'central')
+          mark.setAttribute('class', 'pr-badge-label')
+          mark.textContent = badge
+          svg.append(disc, mark)
+          fitText(mark, badgeSize * 0.85)
+        }
+        if (button || l.obstacle) pathNode(svg, l.outline, button ? 'pr-hit-ring' : 'pr-reserve')
       }
       if (button) {
         const b = node.lastChild
         b.setAttribute('aria-label', l.label)
         b.setAttribute('aria-pressed', String(!!l.active))
+        for (const [name, v] of [
+          ['aria-description', l.description],
+          ['data-destination', l.destination],
+        ]) {
+          if (v) b.setAttribute(name, v)
+          else b.removeAttribute(name)
+        }
         b.textContent = l.label
         b.style.clipPath = 'path("' + l.outline + '")'
         b.style.transform =
@@ -546,6 +656,7 @@ export function connected(root, project, options = {}) {
           ',' +
           (1 + (2 * Math.max(0, l.padding)) / h) +
           ')'
+        options.decorate?.(b, l)
       }
     }
     for (const [key, node] of nodes)
@@ -606,4 +717,113 @@ export function connected(root, project, options = {}) {
       root.style.aspectRatio = originalRatio
     },
   }
+}
+
+// Drawing coordinates are independent of the preview's CSS zoom.
+export function screenToScene(root, frame, clientX, clientY) {
+  const r = root.getBoundingClientRect()
+  check(r.width > 0 && r.height > 0, 'empty drawing')
+  return new DOMPoint(
+    ((clientX - r.left) * frame.width) / r.width,
+    ((clientY - r.top) * frame.height) / r.height
+  )
+}
+
+// Return a fresh source layer. A drag in scene units must follow the inverse
+// parent transform and preserve the full motion of a bound offset.
+export function moveLayer(layer, resolved, dx, dy) {
+  check(layer.key === resolved.key && Number.isFinite(dx) && Number.isFinite(dy), 'move')
+  if (layer.locked) return layer
+  const delta = resolved.space.inverse().transformPoint({ x: dx, y: dy, w: 0 })
+  const next = { ...layer }
+  for (const [k, d] of [
+    ['dx', delta.x],
+    ['dy', delta.y],
+  ]) {
+    const shift = Math.round(d * 1e6) / 1e6
+    if (layer.bind?.[k]) next.bind = { ...next.bind, [k]: layer.bind[k].map((n) => n + shift) }
+    else next[k] = (layer[k] || 0) + shift
+  }
+  return next
+}
+
+export function compareFrames(project) {
+  function targets(frame) {
+    const by = new Map(frame.layers.map((l) => [l.key, l]))
+    return frame.layers
+      .filter((l) => {
+        if (!isTarget(l)) return false
+        for (let n = l; n; n = by.get(n.parent)) if (n.hidden) return false
+        return true
+      })
+      .map((l) => l.key)
+  }
+  validateConnected(project)
+  const wide = targets(project.wide),
+    tall = targets(project.tall || project.wide)
+  return {
+    wideOnly: wide.filter((k) => !tall.includes(k)),
+    tallOnly: tall.filter((k) => !wide.includes(k)),
+    shared: wide.filter((k) => tall.includes(k)),
+  }
+}
+
+export function inspectRange(frame, { step = 1, selected, scale = 1, obstacles } = {}) {
+  check(Number.isInteger(step) && step >= 1 && step <= 100, 'range step')
+  const samples = [],
+    issues = new Map()
+  for (let value = 0; ; value = Math.min(100, value + step)) {
+    const report = resolveConnected(frame, value, selected, scale, obstacles)
+    samples.push(report)
+    for (const issue of report.issues) {
+      const id = JSON.stringify(issue)
+      if (!issues.has(id)) issues.set(id, { ...issue, values: [] })
+      issues.get(id).values.push(value)
+    }
+    if (value === 100) break
+  }
+  return { samples, issues: [...issues.values()] }
+}
+
+// Search by distance from the original position. A single local move must work
+// even if the parent rotates or changes scale at other parameter values.
+export function findFreeSpace(input, key, { step = 4, rings = 32 } = {}) {
+  check(
+    Number.isFinite(step) && step > 0 && Number.isInteger(rings) && rings >= 0 && rings <= 100,
+    'search grid'
+  )
+  const reports = Array.isArray(input) ? input : [input]
+  const frames = reports.map((r) => {
+    const all = r.controls.concat(r.obstacles)
+    return { r, a: all.find((l) => l.key === key), all }
+  })
+  if (!frames.length || frames.some((f) => !f.a || f.a.locked)) return null
+  const origin = frames[0].a
+  const inverse = origin.space.inverse()
+  // Try the affected positions first so a late collision rejects a candidate early.
+  frames.sort(
+    (a, b) =>
+      Number(b.r.issues.some((i) => i.keys.includes(key) && i.code !== 'under-44px')) -
+      Number(a.r.issues.some((i) => i.keys.includes(key) && i.code !== 'under-44px'))
+  )
+  function fits(dx, dy) {
+    const local = inverse.transformPoint({ x: dx, y: dy, w: 0 })
+    return frames.every(({ r, a, all }) => {
+      const { x, y } = a.space.transformPoint(local)
+      return (
+        a.box.left + x >= 0 &&
+        a.box.top + y >= 0 &&
+        a.box.right + x <= r.width &&
+        a.box.bottom + y <= r.height &&
+        !all.some((b) => conflicts(a, b, x, y))
+      )
+    })
+  }
+  if (fits(0, 0)) return { dx: 0, dy: 0 }
+  const grid = []
+  for (let i = -rings; i <= rings; i++)
+    for (let j = -rings; j <= rings; j++) if (i || j) grid.push([i * step, j * step])
+  grid.sort(([a, b], [c, d]) => a * a + b * b - c * c - d * d)
+  for (const [dx, dy] of grid) if (fits(dx, dy)) return { dx, dy }
+  return null
 }

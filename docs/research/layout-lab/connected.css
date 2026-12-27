@@ -524,3 +524,11 @@ dialog p {
     font-size: 12px;
   }
 }
+
+#fields .find-space {
+  width: 100%;
+  margin: 2px 0 12px;
+}
+#hint, #fields button {
+  overflow-wrap: anywhere;
+}

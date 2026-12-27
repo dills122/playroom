@@ -71,6 +71,127 @@ try {
   ])
   assert.equal(resize.x, '52')
   assert.equal(resize.readout, true)
+  const checks = await page.evaluate(() => {
+    const { connected, resolveConnected, findFreeSpace, moveLayer, inspectRange, screenToScene } =
+      Playroom
+    const root = document.body.appendChild(document.createElement('div'))
+    root.style.width = '400px'
+    const art = {
+      key: 'picture',
+      type: 'art',
+      interactive: true,
+      label: 'Bakery',
+      destination: 'oven',
+      description: 'Open the oven',
+      badge: '↗',
+      shape: 'circle',
+      x: 158,
+      y: 100,
+      width: 64,
+      height: 64,
+      caption: 'Bakery',
+      svg: '<circle cx="32" cy="32" r="31" fill="gold"/>',
+    }
+    const sign = {
+      key: 'sign',
+      type: 'control',
+      label: 'Sign',
+      width: 64,
+      height: 64,
+      x: 100,
+      y: 100,
+    }
+    const wide = { width: 400, height: 200, layers: [sign, art] }
+    const project = {
+      format: 'playroom-connected',
+      version: 1,
+      value: 0,
+      parameter: 'Trip',
+      title: 'Visit',
+      wide,
+    }
+    let activated
+    const api = connected(root, project, {
+      activate: (k, l) => (activated = [k, l.destination]),
+      decorate: (button, l) => (button.title = l.label),
+    })
+    const test = []
+    const picture = root.querySelector('[data-key=picture]')
+    test.push(
+      api.report.fallback,
+      api.report.issues[0].code === 'overlap',
+      picture.title === 'Bakery',
+      picture.getAttribute('aria-description') === 'Open the oven'
+    )
+    art.allowOverlap = ['sign']
+    art.destination = 'shop'
+    delete art.description
+    api.update(project)
+    picture.focus()
+    picture.click()
+    test.push(
+      !api.report.fallback,
+      !picture.hasAttribute('aria-description'),
+      activated.join('/') === 'picture/shop',
+      picture.matches(':focus'),
+      picture.getAttribute('aria-pressed') === 'true',
+      picture.dataset.destination === 'shop',
+      picture.parentNode.querySelector('.pr-badge-label').textContent === '↗'
+    )
+    const rect = root.getBoundingClientRect()
+    const point = screenToScene(root, wide, rect.left + 100, rect.top + 50)
+    test.push(point.x === 100, point.y === 50)
+    art.interactive = false
+    delete art.allowOverlap
+    art.obstacle = true
+    api.update(project)
+    test.push(
+      api.report.fallback,
+      api.report.issues[0].code === 'obstructed',
+      api.report.controls.length === 1
+    )
+    art.hidden = true
+    api.update(project)
+    test.push(!api.report.fallback)
+    api.destroy()
+    const outer = connected(root, project, {
+      obstacles: () => [{ key: 'hat', x: 158, y: 100, width: 64, height: 64 }],
+    })
+    test.push(
+      outer.report.fallback,
+      !root.querySelector('[data-layer=hat]'),
+      outer.report.obstacles.length === 1
+    )
+    outer.destroy()
+    root.remove()
+    const group = { key: 'g', type: 'group', x: 100, y: 100, label: 'Group', angle: 90, scaleX: 2 }
+    const f = { ...wide, layers: [group, { ...sign, parent: 'g', bind: { dx: [0, 5] } }] }
+    const opts = {
+      obstacles: (_, v) =>
+        v === 17 ? [{ key: 'hat', x: 159, y: 100, width: 64, height: 64 }] : [],
+    }
+    const sweep = inspectRange(f, opts)
+    test.push(
+      sweep.samples.length === 101,
+      sweep.issues[0].values.join() === '17',
+      inspectRange(f, { step: 30 }).samples.length === 5
+    )
+    const delta = findFreeSpace(sweep.samples, 'sign')
+    const first = sweep.samples[0].controls[0]
+    const moved = moveLayer(f.layers[1], first, 0, 10)
+    test.push(moved.bind.dx.join() === '5,10', f.layers[1].bind.dx.join() === '0,5')
+    f.layers[1] = moveLayer(f.layers[1], first, delta.dx, delta.dy)
+    test.push(inspectRange(f, opts).issues.length === 0)
+    const blocked = resolveConnected(wide, 0, null, 1, [
+      { key: 'wall', x: 200, y: 100, width: 400, height: 200 },
+    ])
+    test.push(findFreeSpace(blocked, 'sign', { rings: 3 }) === null)
+    return test
+  })
+  assert.deepEqual(
+    checks,
+    checks.map(() => true)
+  )
   const url = pathToFileURL('docs/research/layout-lab/connected.html').href
   await page.goto(url + '#gears')
   const count = async (n) =>
@@ -104,7 +225,7 @@ try {
   await page.click('#wide')
   await count(15)
   await page.click('#stress')
-  assert.match(await page.innerText('#summary'), /11 slider/)
+  assert.match(await page.innerText('#summary'), /101 slider/)
   await page.click('[data-key="tree"].starter')
   await count(13)
   assert.equal(await page.isHidden('#variantNote'), true)
@@ -139,6 +260,10 @@ try {
   await count(8)
   await page.click('#undo')
   await count(7)
+  await page.selectOption('#add', 'Picture')
+  await page.getByLabel('Destination ID').fill('star-page')
+  await page.getByLabel('Destination ID').press('Tab')
+  await page.getByRole('button', { name: 'Find free space' }).click()
   await page.click('#save')
   const download = async (id) => {
     const ready = page.waitForEvent('download')
@@ -162,6 +287,8 @@ try {
   for (const f of [html, join(dir, 'index.html')]) {
     await page.goto(pathToFileURL(f).href)
     await page.waitForSelector('[data-arranged] [aria-label="New bloom"]')
+    await page.locator('button[aria-label="Lucky star"]').press('Enter')
+    assert.equal(await page.innerText('#destination'), 'Lucky star → star-page')
     await page.locator('input[type=range]').press('End')
     await page.locator('button[aria-label="New bloom"]').click()
     assert.equal(await page.getAttribute('button[aria-label="New bloom"]', 'aria-pressed'), 'true')
@@ -206,6 +333,26 @@ try {
   const left = await sky.boundingBox()
   await page.locator('#dial').press('End')
   assert.ok((await sky.boundingBox()).x > left.x)
+  await page.selectOption('#add', 'Picture')
+  await count(3)
+  const star = page.locator('#board [aria-label="Lucky star"]')
+  await page.getByLabel('Destination ID').fill('stars')
+  await page.getByLabel('Destination ID').press('Tab')
+  assert.equal(await star.getAttribute('data-destination'), 'stars')
+  await page.getByLabel('Picture role').selectOption('reserve')
+  await count(2)
+  await page.getByLabel('Picture role').selectOption('button')
+  await count(3)
+  await page.getByLabel('Y', { exact: true }).fill('104')
+  await page.getByLabel('Y', { exact: true }).press('Tab')
+  await page.getByRole('button', { name: 'Find free space', exact: true }).click()
+  assert.match(await page.innerText('#hint'), /Moved in tall/)
+  await page.click('#stress')
+  assert.doesNotMatch(await page.innerText('#issues'), /overlap/)
+  await page.click('#undo')
+  assert.equal(await page.getByLabel('Shift Y', { exact: true }).inputValue(), '0')
+  await page.setInputFiles('#upload', 'wireframes/thumbs/tree.webp')
+  await page.waitForSelector('#board image[href^="data:image/webp"]', { state: 'attached' })
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),
