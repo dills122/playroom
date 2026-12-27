@@ -1,0 +1,323 @@
+#!/usr/bin/env node
+// Offline, read-only checks against this package's generated inventory.
+// Treat markup and import paths as data. Never load project code or follow URLs.
+const fs = require('node:fs')
+const path = require('node:path')
+const catalog = require('../catalog.json')
+const { axes } = require('../theme.js')
+const utilities = new Set(catalog.utilities)
+const materials = catalog.styles.filter((s) => s.startsWith('materials/')).map((s) => s.slice(10, -4))
+const extensions = [
+  '.html',
+  '.htm',
+  '.astro',
+  '.vue',
+  '.svelte',
+  '.css',
+  '.tsx',
+  '.jsx',
+  '.ts',
+  '.js',
+  '.mjs',
+  '.cjs',
+  '.mts',
+  '.cts',
+]
+const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
+const help =
+  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, elements, attributes and stylesheet imports. Defaults to this directory.'
+
+// Suggestions are only useful for nearby names, including a pair of swapped letters.
+function hint(name, candidates) {
+  let limit = 2,
+    nearest
+  for (const value of candidates) {
+    if (Math.abs(name.length - value.length) > limit) continue
+    let row = Array.from({ length: name.length + 1 }, (_, i) => i)
+    for (const ch of value) {
+      const next = [row[0] + 1]
+      for (let j = 0; j < name.length; j++)
+        next.push(Math.min(next[j] + 1, row[j + 1] + 1, row[j] + (name[j] !== ch)))
+      row = next
+    }
+    if (row[name.length] <= limit) {
+      nearest = value
+      limit = row[name.length] - 1
+    }
+  }
+  return nearest ? ' Did you mean ' + nearest + '?' : ''
+}
+
+// Limit guesses to common utility families. Ordinary application classes are allowed.
+function utility(name) {
+  if (Object.hasOwn(catalog.classes, name)) return false
+  const word = name
+    .split(':')
+    .at(-1)
+    .replace(/^!?-|^!|!$/g, '')
+  return (
+    utilities.has(name) ||
+    /^(?:[pm][xytrblse]?|gap(?:-[xy])?|(?:min-|max-)?[wh]|size|grid-cols|col-span|space-[xy])-(?:\d[\d./]*|px|auto|full|prose|screen|fit|\[.+\])$/.test(
+      word
+    ) ||
+    /^(?:text-(?:xs|sm|base|lg|\d*xl|center|right|left)|hidden|block|flex|grid|inline-flex|(?:bg|text|border|rounded|font|shadow)-pr(?:-.+)?)$/.test(
+      word
+    )
+  )
+}
+
+const blank = (value) => value.replace(/[^\n]/g, ' ')
+function parse(file) {
+  const text = fs.readFileSync(file, 'utf8')
+  const refs = [],
+    uses = [],
+    own = new Set()
+  function script(source) {
+    const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, blank)
+    for (const [, spec] of code.matchAll(
+      /\b(?:import\s*(?:\(\s*)?|from\s*|require\s*\(\s*)['"]([^'"\n]+)['"]/g
+    ))
+      refs.push(spec)
+    return code
+  }
+  function css(source) {
+    const sheet = source.replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const [, spec] of sheet.matchAll(/@import\s*(?:url\(\s*)?['"]?([^'"\s;)]+)/g)) refs.push(spec)
+    if (/@tailwind\s+utilities/.test(sheet)) refs.push('tailwindcss')
+    for (const [, name] of sheet.matchAll(/\.((?:\\:|[\w-])+)(?=[\s,.#:{>])/g))
+      own.add(name.replaceAll('\\:', ':'))
+    for (const [, name] of sheet.matchAll(/\[(data-[\w-]+\s*=\s*['"]?[\w-]+)/g))
+      own.add(name.replace(/[\s"']/g, ''))
+  }
+  function markup(source) {
+    // Ignore examples inside comments and keep all offsets relative to the input file.
+    source = source
+      .replace(/<!--[\s\S]*?-->/g, blank)
+      .replace(/<(style|script)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi, (whole, tag, attrs, body) => {
+        if (tag.toLowerCase() === 'style') css(body)
+        else script(body)
+        return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
+      })
+    // Allow an arrow function or an inline style before a literal JSX className.
+    for (const tag of source.matchAll(
+      /<([a-zA-Z][\w.:-]*)\b(?:[^'"<>{}]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>/g
+    )) {
+      const name = tag[1].toLowerCase()
+      const attrs = new Map()
+      for (const attr of tag[0].matchAll(
+        /\s([:\w-]+)\s*=\s*(?:\{\s*(["'`])([^"'`{}]*)\2\s*\}|(["'])(.*?)\4|([^\s"'`<>=\{\}]+))/gs
+      )) {
+        const val = attr[3] ?? attr[5] ?? attr[6]
+        if (/[{}]/.test(val)) continue
+        attrs.set(attr[1].toLowerCase(), { val, pos: tag.index + attr.index + attr[0].lastIndexOf(val) })
+      }
+      if (
+        name === 'link' &&
+        attrs.has('href') &&
+        (!attrs.has('rel') || attrs.get('rel').val.includes('stylesheet'))
+      )
+        refs.push(attrs.get('href').val)
+      if (name === 'script' && attrs.has('src')) refs.push(attrs.get('src').val)
+      let themed = name.startsWith('pr-')
+      const look = attrs.get('data-look')?.val
+      if (themed) uses.push({ kind: 'elements', name, pos: tag.index + 1, look })
+      const classes = attrs.get('class') || attrs.get('classname')
+      const button = classes?.val.split(/\s+/).includes('pr-button')
+      if (classes)
+        for (const item of classes.val.matchAll(/\S+/g)) {
+          const value = item[0]
+          if (!utility(value) && !value.startsWith('pr-')) continue
+          if (value.startsWith('pr-')) themed = true
+          uses.push({ kind: 'classes', name: value, pos: classes.pos + item.index, button, look })
+        }
+      if (attrs.has('data-playroom')) themed = true
+      if (!themed) continue
+      for (const [attr, { val, pos }] of attrs) {
+        const values =
+          attr === 'data-playroom'
+            ? catalog.presets
+            : attr === 'data-tone'
+            ? catalog.tones
+            : attr === 'data-material'
+            ? materials
+            : attr.startsWith('data-') && attrs.has('data-playroom') && axes[attr.slice(5)]
+        if (Array.isArray(values) && val) uses.push({ kind: attr, name: val, pos, values })
+      }
+    }
+  }
+  if (file.endsWith('.css')) css(text)
+  else if (/\.[jt]sx$/.test(file)) markup(script(text))
+  else if (/\.[cm]?[jt]s$/.test(file)) script(text)
+  else {
+    if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
+    markup(text)
+  }
+  return { file, text, refs, uses, own }
+}
+
+function checkUse(use, styles, custom) {
+  const { kind, name, values } = use
+  if (values) {
+    if (custom.has(kind + '=' + name)) return
+    if (!values.includes(name)) {
+      const suggestion = hint(name, values)
+      // Palette names are extensible, so only report probable typos or invalid names.
+      if (kind === 'data-playroom' && !suggestion && /^[a-z][a-z0-9-]*$/.test(name)) return
+      return 'Unknown ' + kind + ' value ' + name + '.' + suggestion
+    }
+    if (
+      kind === 'data-material' &&
+      !styles.has('materials.css') &&
+      !styles.has('materials/' + name + '.css')
+    )
+      return name + ' needs materials/' + name + '.css or materials.css.'
+    return
+  }
+  if (kind === 'classes' && utility(name)) {
+    if (styles.has('tailwindcss') || custom.has(name)) return
+    if (styles.has('playroom.css')) {
+      if (!utilities.has(name))
+        return name + ' is absent from playroom.css. Build with Tailwind or supply a local rule.'
+    } else if (styles.has('native.css'))
+      return name + ' needs utility CSS. native.css ships without utilities.'
+    return
+  }
+  const entry = catalog[kind][name]
+  if (!entry) {
+    if (kind === 'classes' && custom.has(name)) return
+    return (
+      name +
+      ' is an unknown Playroom ' +
+      (kind === 'classes' ? 'class.' : 'element.') +
+      hint(name, Object.keys(catalog[kind]))
+    )
+  }
+  // These two variants live in different optional sheets.
+  let style = entry.style
+  if (name === 'pr-counter' && use.look === 'led') style = 'activities.css'
+  if (kind === 'classes' && name === 'pr-stamp' && !use.button) style = 'scene.css'
+  if (!style || styles.has(style)) return
+  if (style === 'playroom.css') {
+    if (styles.has('playroom-theme') || styles.has('native.css') || styles.has(entry.guide + '.css'))
+      return
+    const layouts = [
+      'pr-container',
+      'pr-stack',
+      'pr-cluster',
+      'pr-sidebar',
+      'pr-workspace',
+      'pr-collection',
+    ]
+    if (name !== 'pr-picture' && styles.has(layouts.includes(name) ? 'layouts.css' : 'components.css'))
+      return
+  }
+  return name + ' needs ' + style + '. Import "playroom-theme/' + style + '".'
+}
+
+function run(inputs) {
+  const files = new Map(),
+    pages = [],
+    roots = []
+  const issues = new Set()
+  function add(file) {
+    if (files.has(file)) return
+    const node = parse(file)
+    files.set(file, node)
+    if (/\.html?$/.test(file)) pages.push(node)
+  }
+  function scan(entry, explicit) {
+    const info = fs.lstatSync(entry)
+    if (info.isDirectory()) {
+      for (const name of fs.readdirSync(entry).sort())
+        if (!ignore.has(name) && !name.startsWith('.')) scan(path.join(entry, name), false)
+    } else if (info.isFile() && extensions.includes(path.extname(entry))) add(entry)
+    else if (explicit) throw Error('Unsupported input ' + entry)
+  }
+  for (const input of inputs.length ? inputs : ['.']) {
+    const entry = path.resolve(input)
+    roots.push(fs.statSync(entry).isDirectory() ? entry : path.dirname(entry))
+    scan(entry, true)
+  }
+  if (!files.size) throw Error('No supported Playroom source files found.')
+  const inside = (file, dir) =>
+    !path
+      .relative(dir, file)
+      .split(path.sep)
+      .some((part) => part === '..' || ignore.has(part) || (part.startsWith('.') && part !== ''))
+  const suffixes = ['', ...extensions, ...extensions.map((ext) => '/index' + ext)]
+  // For a single entry point also follow ordinary Vite imports inside the requested tree.
+  for (const node of files.values()) {
+    node.deps = new Set()
+    node.styles = new Set()
+    const root = roots.find((dir) => inside(node.file, dir))
+    for (const ref of node.refs) {
+      const spec = ref.split(/[?#]/)[0]
+      if (!spec) continue
+      const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
+      if (style) node.styles.add(style)
+      if (style === 'world.css') node.styles.add('activities.css')
+      if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
+      if (!root || /^(?:[\w+-]+:|\/\/|playroom-theme(?:\/|$))/.test(spec)) continue
+      const base = spec.startsWith('/')
+        ? path.join(root, spec)
+        : path.resolve(path.dirname(node.file), spec)
+      if (!inside(base, root)) continue
+      for (const suffix of path.extname(base) ? [''] : suffixes) {
+        const file = base + suffix
+        if (!extensions.includes(path.extname(file))) continue
+        if (!files.has(file)) {
+          if (
+            !fs.statSync(file, { throwIfNoEntry: false })?.isFile() ||
+            !inside(fs.realpathSync(file), root)
+          )
+            continue
+          add(file)
+        }
+        node.deps.add(files.get(file))
+        break
+      }
+    }
+  }
+  const reached = new Set()
+  function inspect(entries) {
+    const nodes = new Set(entries)
+    const styles = new Set(),
+      custom = new Set()
+    for (const node of nodes) {
+      reached.add(node)
+      for (const dep of node.deps) nodes.add(dep)
+      for (const style of node.styles) styles.add(style)
+      for (const name of node.own) custom.add(name)
+    }
+    for (const node of nodes)
+      for (const use of node.uses) {
+        const message = checkUse(use, styles, custom)
+        if (!message) continue
+        const before = node.text.slice(0, use.pos)
+        const line = before.split('\n').length
+        const column = use.pos - before.lastIndexOf('\n')
+        issues.add(path.relative(process.cwd(), node.file) + ':' + line + ':' + column + ' ' + message)
+      }
+  }
+  for (const page of pages) inspect([page])
+  // Framework routes often inherit styles from a shared layout without importing it directly.
+  const other = [...files.values()].filter((node) => !reached.has(node))
+  if (other.length) inspect(other)
+  for (const issue of issues) console.error(issue)
+  if (issues.size) process.exitCode = 1
+}
+
+const [command, ...inputs] = process.argv.slice(2)
+if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.includes('-h'))
+  console.log(help)
+else if (command !== 'check' || inputs.some((s) => s.startsWith('-'))) {
+  console.error(help)
+  process.exitCode = 2
+} else {
+  try {
+    run(inputs)
+  } catch (error) {
+    console.error('playroom check: ' + error.message)
+    process.exitCode = 2
+  }
+}

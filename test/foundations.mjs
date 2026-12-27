@@ -15,7 +15,7 @@ export async function foundations(page) {
       return PlayroomTheme.read(document.body)
     })
   })
-  assert.equal(new Set(palette.map((p) => p.primary)).size, 6)
+  assert.equal(new Set(palette.map((p) => p.primary)).size, 7)
   for (const p of palette) {
     assert.equal(p.primary, p.gold)
     assert.equal(p.secondary, p.blue)
@@ -73,7 +73,7 @@ export async function foundations(page) {
   assert.equal(surfaces.size, 5)
 
   const markup = await page.textContent('#themeCode')
-  for (const attr of ['cosmic', 'compact', 'square', 'metallic', 'pixel', 'chunky'])
+  for (const attr of ['midnight', 'compact', 'square', 'metallic', 'pixel', 'chunky'])
     assert.ok(markup.includes('="' + attr + '"'))
   assert.match(await page.evaluate(() => PlayroomTheme.css(document.body)), /--pr-primary: #ffcc55/)
   const nested = await page.evaluate(() => {

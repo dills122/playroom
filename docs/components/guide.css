@@ -1,3 +1,11 @@
+#toExample:not(:focus) { position:absolute; overflow:hidden; width:1px; height:1px; clip-path:inset(50%); }
+#toExample:focus { grid-column:1/-1; padding:.5rem; font-weight:bold; }
+#dictionary { padding-top:.45rem; }
+#dictionary summary { cursor:pointer; color:var(--pr-blue); font-weight:bold; }
+#dictionary label { display:block; margin-block:.7rem; }
+#lookupList { overflow-wrap: anywhere; padding: 0 0 0 1rem; }
+#lookupList li { margin-block: .5rem; }
+#lookupList a { font-family: monospace; font-weight: bold; }
 /* Hallmark · component reference · cream paper, cobalt chapter bar, tactile sample */
 html,
 body {

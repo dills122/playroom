@@ -10,7 +10,7 @@
     border: var(--pr-stroke) solid var(--pr-border);
     border-radius: var(--pr-radius);
     overflow: hidden;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: start;
     text-decoration: none;
   }

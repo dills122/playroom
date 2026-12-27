@@ -1,7 +1,10 @@
+@layer theme, base, components, utilities;
 @import "./fonts.css";
 @import "./tokens.css";
 @import "./components.css";
 @import "./layouts.css";
+@import "./web.css";
+@import "./components/picture.css";
 
 /* Inline keeps the variable lookup on the element using the utility. */
 @theme inline {
@@ -33,6 +36,12 @@
   --color-pr-success: var(--pr-success);
   --color-pr-warning: var(--pr-warning);
   --color-pr-danger: var(--pr-danger);
+  --color-pr-on-bright: var(--pr-on-bright);
+  --color-pr-counter-ink: var(--pr-counter-ink);
+  --color-pr-focus-gap: var(--pr-focus-gap);
+  --color-pr-shade-color: var(--pr-shade-color);
+  --color-pr-on-danger: var(--pr-on-danger);
+  --color-pr-link-ink: var(--pr-link-ink);
   --spacing-pr-gap: var(--pr-gap);
   --spacing-pr-pad: var(--pr-pad);
   --spacing-pr-control: var(--pr-control-size);

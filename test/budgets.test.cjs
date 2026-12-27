@@ -6,12 +6,14 @@ const { gzipSync } = require('node:zlib')
 // Each file is served separately. Sum independent gzip streams to model a cold load.
 for (const [name, files, limit] of [
   // Artwork projection and nested layouts live in direction. Linked menus use world.
-  ['direction', ['direction.js', 'direction.css'], 14 * 1024],
+  ['direction', ['direction.js', 'direction.css'], 15 * 1024],
   // Includes the optional picture renderer and range-based editing utilities.
   ['connected', ['connected.js', 'connected.css'], 12 * 1024],
   ['world', ['world.js', 'world.css'], 8 * 1024],
   ['art', ['art.js', 'art.css'], 4 * 1024],
-  ['studio', ['studio.js', 'studio.css'], 4 * 1024],
+  ['reset-free', ['native.css'], 6.5 * 1024],
+  ['web components', ['elements.js'], 40 * 1024],
+  ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {
     const bytes = files.reduce((sum, file) => sum + gzipSync(readFileSync('dist/' + file)).length, 0)

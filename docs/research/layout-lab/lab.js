@@ -1939,7 +1939,7 @@
         ? LayoutScreen.css +
           '.drawing-page{padding:.75rem}.drawing-page footer{text-align:center}.drawing-page [data-fit-toggle]{font:700 1rem var(--pr-body);color:var(--pr-text);background:none;border:none;box-shadow:none}'
         : '') +
-      '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}' +
+      '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center:not([data-cropped])>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}' +
       (radio ? radioStyles : '')
     const markup =
       (radio ? radioHeader : '') +
@@ -2236,6 +2236,9 @@
       : ordinaryNote
     const source = output(false)[$('format').value]
     $('source').value = rich && $('format').value === 'html' ? offlineScene(source) : source
+    const format = $('format').value
+    $('source').dataset.snippet = ({ tailwind: 'css', project: 'json', js: 'javascript' })[format] || format
+    $('source').dispatchEvent(new Event('input'))
   }
   $('copy').onclick = async () => {
     try {

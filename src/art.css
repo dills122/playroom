@@ -10,11 +10,11 @@
     width: 100%;
     overflow: visible;
     fill: currentColor;
-    stroke: var(--pr-outline-color, var(--pr-navy));
+    stroke: var(--pr-outline-color, var(--pr-on-bright));
     stroke-width: var(--pr-outline-width, 8px);
     stroke-linejoin: round;
     paint-order: stroke fill;
-    filter: drop-shadow(0 5px var(--pr-letter-shadow, var(--pr-navy)));
+    filter: drop-shadow(0 5px var(--pr-letter-shadow, var(--pr-on-bright)));
   }
 
   /* --pr-slice is in source pixels. --pr-edge-size is the rendered thickness. */

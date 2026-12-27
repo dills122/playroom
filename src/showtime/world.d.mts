@@ -8,6 +8,10 @@ export interface ConnectionOptions {
   progress?: number
   marker?: HTMLElement | null
   branches?: readonly (readonly (string | number)[])[]
+  /** Stacking level of the connection SVG inside the board. */
+  layer?: number
+  /** Report missing controls, unknown keys or an unarranged board. */
+  debug?: boolean | ((message: string) => void)
 }
 export interface Connection {
   refresh(): void
@@ -82,6 +86,17 @@ export function pattern(
     message: HTMLElement
     delay?: number
     gap?: number
+    messages?: {
+      watch?: string
+      turn?: string
+      go?: string
+      miss?: (expected: number) => string
+      win?: (score: number) => string
+      continue?: (position: number) => string
+      points?: (score: number) => string
+    }
+    /** Called once at the end of each round. The expected pad is one-based. */
+    round?: (result: { success: boolean; score: number; expected: number }) => void
   }
 ): { play(): void; destroy(): void }
 

@@ -26,6 +26,17 @@ const label = (name) => name.replace('-', ' ').replace(/^./, (c) => c.toUpperCas
 const editable = [...colors, ...PlayroomTheme.roles]
 const sliders = { shape: ['corners', 'radius'], depth: ['lift', 'depth'] }
 
+function syncOverrides() {
+  const css = $('customCSS')
+  const rules = [...editable, ...PlayroomTheme.dimensions]
+    .map((key) => '--pr-' + key)
+    .filter((name) => body.style.getPropertyValue(name))
+    .map((name) => '  ' + name + ': ' + body.style.getPropertyValue(name) + ';')
+  css.textContent = rules.length
+    ? '[data-playroom="' + body.dataset.playroom + '"] {\n' + rules.join('\n') + '\n}'
+    : ''
+  css.hidden = !rules.length
+}
 function syncColors() {
   const values = PlayroomTheme.read(body)
   for (const key of editable) {
@@ -41,6 +52,7 @@ function syncSettings() {
     $(id).value = parseFloat(value(key))
     $(id).labels[0].querySelector('output').value = value(key)
   }
+  syncOverrides()
   $('themeCode').textContent =
     '<body ' + PlayroomTheme.attributes(body) + '>\n  <!-- Your page -->\n</body>'
 }
@@ -103,6 +115,7 @@ for (const key of editable) {
   item.querySelector('input').oninput = (e) => {
     body.style.setProperty('--pr-' + key, e.target.value)
     syncColors()
+    syncOverrides()
   }
   $(colors.includes(key) ? 'swatches' : 'roles').append(item)
 }

@@ -16,6 +16,8 @@ export function connect(
     progress = Infinity,
     marker,
     branches = [],
+    layer,
+    debug,
   } = {}
 ) {
   const create = (tag) => document.createElementNS('http://www.w3.org/2000/svg', tag)
@@ -25,20 +27,31 @@ export function connect(
   svg.setAttribute('class', 'pr-connection')
   svg.dataset.materialLine = material
   svg.setAttribute('aria-hidden', 'true')
+  if (Number.isFinite(layer)) svg.style.zIndex = String(layer)
   svg.append(track, done)
   board.prepend(svg)
   let count = progress,
-    frame
+    frame,
+    lastWarning
   function refresh() {
     const anchors = pick(board, items)
-    const line = (keys) =>
-      keys.map((k) =>
-        typeof k === 'number' ? anchors[k] : anchors.find((a) => a.dataset.key === k)
-      )
-    const nodes = points ? line(points) : anchors
-    const xy = (el) => [el.offsetLeft, el.offsetTop]
+    const resolve = (k) =>
+      typeof k === 'number' ? anchors[k] : anchors.find((a) => a.dataset.key === k)
+    const nodes = points ? points.map(resolve) : anchors
     const active = (el) => el && !el.hidden && !el.hasAttribute('data-docked')
-    const visible = board.hasAttribute('data-arranged') && nodes.some(active)
+    const arranged = board.hasAttribute('data-arranged')
+    if (debug) {
+      const missing = [...(points || []), ...branches.flat()].filter((key) => !resolve(key))
+      let problem = ''
+      if (!anchors.some(active)) problem = 'No visible .pr-anchor controls.'
+      else if (missing.length) problem = 'Unknown keys: ' + missing.join(', ')
+      else if (!arranged) problem = 'Board is not arranged. Check data-fallback.'
+      if (problem && problem !== lastWarning)
+        (debug === true ? console.warn : debug)('Playroom.connect: ' + problem)
+      lastWarning = problem
+    }
+    const xy = (el) => [el.offsetLeft, el.offsetTop]
+    const visible = arranged && nodes.some(active)
     svg.style.display = visible ? '' : 'none'
     if (marker) marker.hidden = !visible || !active(nodes[Math.min(nodes.length, count) - 1])
     if (!visible) return
@@ -63,7 +76,7 @@ export function connect(
     const full = (closed === 'layout' ? board.hasAttribute('data-loop') : closed)
       ? [...nodes, nodes[0]]
       : nodes
-    track.setAttribute('d', draw(full) + branches.map((keys) => draw(line(keys))).join(''))
+    track.setAttribute('d', draw(full) + branches.map((keys) => draw(keys.map(resolve))).join(''))
     done.setAttribute(
       'd',
       count >= nodes.length ? track.getAttribute('d') : draw(nodes.slice(0, count))
@@ -200,8 +213,13 @@ export function route(root, { items, reset, change, disable = false, connection 
 }
 export function match(root, { items, reset, test, select, change } = {}) {
   const pads = pick(root, items)
-  let first, count
+  let first, count, focusable
+  function restoreFocusTarget() {
+    if (focusable) root.removeAttribute('tabindex')
+    focusable = false
+  }
   function clear() {
+    restoreFocusTarget()
     count = 0
     first = null
     for (const p of pads) {
@@ -220,6 +238,19 @@ export function match(root, { items, reset, test, select, change } = {}) {
     const success = b !== first && test(first, b)
     if (success) {
       count++
+      // Disabling the focused pad sends the browser's focus to the body.
+      // Advance before disabling it, and let change() choose another target.
+      if (b.matches(':focus') || first.matches(':focus')) {
+        for (const p of [...pads.slice(i + 1), ...pads.slice(0, i), reset, root]) {
+          if (!p || p === first || p.disabled || p.hidden) continue
+          if (p === root && !root.hasAttribute('tabindex')) {
+            focusable = true
+            root.tabIndex = -1
+          }
+          p.focus()
+          if (p.matches(':focus')) break
+        }
+      }
       b.disabled = first.disabled = true
     }
     first.setAttribute('aria-pressed', 'false')
@@ -231,12 +262,16 @@ export function match(root, { items, reset, test, select, change } = {}) {
   return {
     reset: clear,
     destroy() {
+      restoreFocusTarget()
       unbind()
       reset?.removeEventListener('click', clear)
     },
   }
 }
-export function pattern(root, { items, start, screen, message, delay = 700, gap = 260 }) {
+export function pattern(
+  root,
+  { items, start, screen, message, delay = 700, gap = 260, messages = {}, round }
+) {
   const pads = pick(root, items)
   let list = [],
     position,
@@ -249,16 +284,16 @@ export function pattern(root, { items, start, screen, message, delay = 700, gap 
     },
     finish() {
       ready = true
-      say('Your turn!')
-      screen.textContent = 'GO'
+      say(messages.turn ?? 'Your turn!')
+      screen.textContent = messages.go ?? 'GO'
     },
   })
   function play() {
-    if (ready || start.disabled) return
+    if (ready || start.disabled || !pads.length) return
     start.disabled = true
     position = 0
     list.push(Math.floor(Math.random() * pads.length))
-    say('Watch the lights…')
+    say(messages.watch ?? 'Watch the lights…')
     reel.play(
       list.flatMap((index) => [
         { index, duration: delay },
@@ -268,13 +303,17 @@ export function pattern(root, { items, start, screen, message, delay = 700, gap 
   }
   const unbind = bind(pads, (i) => {
     if (!ready) return
-    if (i !== list[position]) {
-      say('It was ' + (list[position] + 1) + '. Try a fresh round.')
+    const expected = list[position] + 1
+    const success = i + 1 === expected
+    if (!success) {
+      say(messages.miss?.(expected) ?? 'It was ' + expected + '. Try a fresh round.')
       list = []
-    } else if (++position === list.length) say('You matched ' + position + '! Add another light.')
-    else return say(position + ' right. Keep going!')
-    screen.textContent = list.length + ' PTS'
+    } else if (++position === list.length)
+      say(messages.win?.(position) ?? 'You matched ' + position + '! Add another light.')
+    else return say(messages.continue?.(position) ?? position + ' right. Keep going!')
+    screen.textContent = messages.points?.(list.length) ?? list.length + ' PTS'
     start.disabled = ready = false
+    round?.({ success, score: list.length, expected })
   })
   start.addEventListener('click', play)
   return {

@@ -1,6 +1,7 @@
 @layer components {
   .pr-list-item {
     display: flex;
+    flex-wrap: wrap;
     width: 100%;
     align-items: center;
     gap: var(--pr-cluster-gap);
@@ -8,7 +9,7 @@
     min-height: var(--pr-control-size);
     text-align: start;
     text-decoration: none;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     border-bottom: 1px solid color-mix(in srgb, var(--pr-border) 45%, var(--pr-surface));
     color: var(--pr-text);
   }
@@ -17,11 +18,15 @@
     flex: none;
     object-fit: cover;
   }
+  /* Let a caption use the remaining line beside a thumbnail before wrapping the row. */
+  .pr-list-item > :is(img, pr-picture, :has(> img)) + span:last-child {
+    flex: 1 1 min-content;
+  }
   .pr-list-item > * {
-    min-width: 0;
+    max-width: 100%;
   }
   :is(a[href], button).pr-list-item {
-    color: var(--pr-secondary);
+    color: var(--pr-link-ink);
     font-weight: bold;
     cursor: pointer;
   }

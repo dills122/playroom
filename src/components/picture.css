@@ -1,0 +1,33 @@
+@layer components {
+  :is(pr-picture, .pr-picture) {
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+  :is(pr-picture, .pr-picture) img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  :is(pr-picture, .pr-picture) > img[data-preview] {
+    display: none;
+  }
+  :is(pr-picture, .pr-picture)[data-image='loading'] > img[data-preview] {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(var(--pr-picture-blur, 9px));
+    transform: scale(1.08);
+  }
+  :is(pr-picture, .pr-picture)[data-image='loading'] img:not([data-preview]) {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(pr-picture, .pr-picture)[data-image='ready'] img:not([data-preview]) {
+      transition: opacity 0.18s;
+    }
+  }
+}

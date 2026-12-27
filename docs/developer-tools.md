@@ -2,6 +2,12 @@
 
 Install `playroom-theme@0.15.0` or later for the component catalog and public font imports. The optional VS Code companion can also suggest classes for 0.14.0 using its bundled catalog.
 
+## Web Components and project checks
+
+With 0.16, the [element guide](web-components.md) covers native children, typed properties, lifecycle, framework examples and server rendering. The optional VS Code **0.2.0** build completes `<pr-` tags, element attributes, palettes and tones. Install a local VSIX via **Extensions → Install from VSIX**. The link below is the prior published extension.
+
+Use [playroom check](check.md) for static diagnostics. The package exports `Tone`, `Palette`, `PlayroomProperty`, `PlayroomStyle` and `PlayroomClass` from `playroom-theme/types`. Use the catalog's `elements`, `classes`, `styles`, `tokens`, `overrides`, `utilities`, `tones` and `presets` for completions. The separate `runtimeProperties` map records internal layout measurements.
+
 ## Try a game card
 
 In the [component guide](https://dills122.github.io/playroom/docs/components/) search for **game card**. Open **Media tile**, then try **Ribbon**. The files for the selected example appear above the preview. **Copy CSS imports** gives you package imports in Tailwind mode. **Copy stylesheet links** gives you CDN links in plain HTML mode.

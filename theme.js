@@ -6,11 +6,11 @@
   )
   const dimensions = Object.freeze(['radius', 'depth', 'stroke', 'button-radius'])
   const roles = Object.freeze(
-    'primary on-primary secondary on-secondary accent surface surface-raised surface-inset border text text-muted success warning danger'.split(
+    'primary on-primary secondary on-secondary accent surface surface-raised surface-inset border text text-muted success warning danger on-bright counter-ink focus-gap shade-color on-danger link-ink'.split(
       ' '
     )
   )
-  const presets = Object.freeze(['shelf', 'arcade', 'garden', 'bubblegum', 'electric', 'cosmic'])
+  const presets = Object.freeze(['shelf', 'arcade', 'garden', 'bubblegum', 'electric', 'cosmic', 'midnight'])
   const axes = Object.freeze({
     density: Object.freeze(['comfortable', 'compact', 'spacious']),
     shape: Object.freeze(['pill', 'square', 'soft', 'rounded']),

@@ -48,7 +48,7 @@ Use a single `data-playroom` scope on the body or a wrapper. Omitting a setting 
 
 | Attribute | Options | What changes |
 | --- | --- | --- |
-| `data-playroom` | `shelf`, `arcade`, `garden`, `bubblegum`, `electric`, `cosmic` | Palette, canvas and text |
+| `data-playroom` | `shelf`, `arcade`, `garden`, `bubblegum`, `electric`, `cosmic`, `midnight` | Palette, canvas and text |
 | `data-density` | `comfortable`, `compact`, `spacious` | Gaps, padding, type sizes and control minimums of 44, 34 and 52px at a 16px root. Compact uses 44px on coarse pointers. |
 | `data-shape` | `pill`, `square`, `soft`, `rounded` | Card and control corners |
 | `data-surface` | `plastic`, `paper`, `glossy`, `beveled`, `metallic` | Fill and inset highlights on cards, panels and buttons |
@@ -65,6 +65,10 @@ Use a single `data-playroom` scope on the body or a wrapper. Omitting a setting 
   </nav>
 </main>
 ```
+
+Put density on the body or a local Playroom scope. Compact on the document root changes how rem units resolve. Try the [Midnight demo](elements/index.html) for a dark palette. The [stylesheet audit](research/styling-016.md) explains color roles, layers and reset-free adoption. When using the cascade directly, set `--pr-nav-tab` and `--pr-nav-tab-ink` on individual nav links. Use `data-layout="scroll"` on the nav and `data-mobile="first"` on a sidebar whose first child should come first on narrow screens.
+
+Use `pr-prose` on long-form text, `pr-error` for a linked summary or hint and `aria-invalid="true"` on the associated input. Wrap a wide `pr-data` table in a labeled, keyboard-focusable `pr-data-scroll` region. Add `data-sort` on the relevant headings and either wrap the table in `pr-data` as an element or call `sortable(table)` from `playroom-theme/table`. Flat headers support text and numeric sorting within each body.
 
 ### Colors and tokens
 

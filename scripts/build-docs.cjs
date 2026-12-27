@@ -18,7 +18,20 @@ const searches = {
   'section-title': 'shelf heading category header',
   'filter-bar': 'sort bar sort dropdown filter search results',
   'list-item': 'high scores leaderboard ranking',
-  skeleton: 'loading placeholder',
+  skeleton: 'loading placeholder empty state',
+  prose: 'reading dark midnight typography font footer',
+  tabs: 'react angular typescript astro web component',
+  field: 'error invalid validation form summary',
+  button: 'delete danger destructive',
+  toast: 'undo notification action',
+  command: 'menu keyboard shortcut search',
+  path: 'save storage local saveSlot',
+  sidebar: 'mobile mobile-first',
+  data: 'mobile scroll sort sortable heading',
+  callout: 'tooltip explanation',
+  'fit-screen': 'full screen viewport',
+  'page-links': 'menu router history',
+  picture: 'blur progressive image',
 }
 for (const [id, entry] of Object.entries(library)) {
   for (const file of recipeFiles(id, entry)) files.add('dist/' + file)

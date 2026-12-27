@@ -7,6 +7,10 @@ declare namespace Collection {
     add(id: K): boolean
     remove(id: K): boolean
     toggle(id: K): boolean
+    /** With a key, coordinate across tabs using Web Locks where available. */
+    addAsync(id: K): Promise<boolean>
+    removeAsync(id: K): Promise<boolean>
+    toggleAsync(id: K): Promise<boolean>
     readonly size: number
     readonly items: K[]
     readonly missing: K[]
@@ -15,6 +19,8 @@ declare namespace Collection {
     ids: readonly K[],
     options?: {
       owned?: K[]
+      /** Drop unknown and duplicate IDs in the caller's array in place, or opt into strict validation. */
+      stale?: 'drop' | 'strict'
       initial?: readonly Id[]
       key?: string
       notice?: HTMLElement | null
@@ -35,6 +41,12 @@ declare namespace Collection {
   type CatalogOptions<T extends object> = {
     search?: HTMLInputElement | null
     filters?: Partial<Record<keyof T, Field>>
+    /** Each active filter tests a row and either a string from a control or a typed where value. */
+    predicates?: { [K in keyof T]?: (item: T, value: string | NonNullable<Facet<T[K]>>) => boolean }
+    /** Prefer exact and partial matches of this field unless a sort is selected. */
+    rankBy?: keyof T & string
+    /** Opt into simple English plural matching. */
+    plurals?: boolean
     sort?: Field | null
     saved?: { has(id: T extends { id: infer K } ? K : Id): boolean }
     list?: HTMLElement | null
@@ -46,6 +58,7 @@ declare namespace Collection {
   }
   interface Catalog<T extends object> {
     update(query?: CatalogQuery<T>): T[]
+    replace(items: readonly T[], query?: CatalogQuery<T>): T[]
     reset(): T[]
     destroy(): void
     readonly visible: T[]

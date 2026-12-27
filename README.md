@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
@@ -48,7 +48,25 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 | Make an activity | [Scenes and reactions](docs/theme-reference.md#scenes-and-reactions), [saved progress](docs/design-recipes.md#activity-paths-and-saved-progress) and [printable keepsakes](docs/design-recipes.md#print-and-png-recipes) |
 | Try a complete example | [Story Spinner](https://dills122.github.io/playroom/example.html) or the [demo gallery](docs/gallery-and-development.md#take-a-look) |
 
-## New in v0.15.0 · Developer tools
+## Web Components and everyday controls in v0.16
+
+Try [Night watch](docs/elements/index.html) to log a sighting, undo it, sort the table and switch palettes. The [Web Components guide](docs/web-components.md) covers native HTML, Astro, Angular and React 19. Use the same HTML classes in an existing project or introduce elements one at a time.
+
+```js
+import 'playroom-theme/native.css'
+import 'playroom-theme/studio.css'
+import { defineTabs, defineToast } from 'playroom-theme/elements'
+defineTabs()
+defineToast()
+```
+
+Use `native.css` for scoped defaults without Tailwind Preflight. Keep `playroom-theme` for Tailwind and `playroom.css` for prebuilt utilities. The browser bundle `dist/elements.js` registers all 150 tags. [Explore the style choices](docs/research/styling-016.md).
+
+- [Check your project](docs/check.md) with `npx playroom check` after installation. Find missing styles, misspelled classes and unsupported prebuilt utilities.
+- [Filter a changing list or save across tabs](docs/data-helpers.md). [See the helper examples and cleanup rules](docs/interaction-helpers.md).
+- [Start a two-page site](starters/field-notes/index.html) or [try the Midnight palette](docs/components/index.html#button?palette=midnight). For component and token suggestions, use `playroom-theme/catalog.json`, `playroom-theme/types` and the Custom Elements Manifest.
+
+## Developer tools
 
 Search for “game card” or `pr-ribbon` in the [component guide](https://dills122.github.io/playroom/docs/components/). Copy the CSS imports for an example, or paste your own markup to find the stylesheets it needs.
 

@@ -3,7 +3,7 @@
   'use strict'
   function collection(
     ids,
-    { owned = [], initial, key, notice, change, total, unit = '', rewards } = {}
+    { owned = [], initial, key, notice, change, total, unit = '', rewards, stale = 'drop' } = {}
   ) {
     if (!Array.isArray(ids) || !Array.isArray(owned)) throw new TypeError('Expected ID arrays')
     ids = ids.slice()
@@ -19,27 +19,49 @@
     const warn = () => {
       if (notice) notice.hidden = false
     }
-    if (key) {
+    // Keep failed edits in memory. Retry them against the latest saved IDs on the next write.
+    const pending = new Map()
+    let raw
+    function sync() {
+      if (!key) return true
       try {
-        const raw = root.localStorage.getItem(key)
-        if (raw !== null) {
-          const saved = JSON.parse(raw)
-          if (!Array.isArray(saved)) throw new TypeError()
-          owned.splice(0, owned.length, ...restore(saved))
+        const latest = root.localStorage.getItem(key)
+        if (latest === raw) return true
+        if (latest === null && raw === undefined) {
+          raw = latest
+          return true
         }
+        const saved = latest === null ? [] : JSON.parse(latest)
+        if (!Array.isArray(saved)) throw new TypeError()
+        const merged = new Set(restore(saved))
+        for (const [id, on] of pending) on ? merged.add(id) : merged.delete(id)
+        owned.splice(0, owned.length, ...merged)
+        raw = latest
+        return true
       } catch {
         warn()
+        return false
       }
     }
-    if (new Set(owned).size !== owned.length || owned.some((id) => !allowed.has(id)))
-      throw new RangeError('Unknown or duplicate collection item')
+    function readOwned() {
+      const ok = sync()
+      // A save slot can restore an older ID list into this same array after mount.
+      if (new Set(owned).size !== owned.length || owned.some((id) => !allowed.has(id))) {
+        if (stale !== 'drop') throw new RangeError('Unknown or duplicate collection item')
+        owned.splice(0, owned.length, ...restore(owned))
+      }
+      return ok
+    }
+    readOwned()
     const has = (id) => owned.includes(id)
     const paint = () => {
       if (rewards)
-        for (const button of rewards.querySelectorAll('button[data-unlock]')) {
-          const value = button.dataset.unlock
+        for (const button of rewards.querySelectorAll('button[data-unlock],button[data-unlock-count]')) {
+          const { unlock: value, unlockCount: count } = button.dataset
           const open =
-            value === '*'
+            count !== undefined
+              ? /^[1-9]\d*$/.test(count) && owned.length >= Number(count)
+              : value === '*'
               ? owned.length === ids.length
               : /^(0|[1-9]\d*)$/.test(value) && has(ids[Number(value)])
           button.disabled = !open
@@ -50,18 +72,32 @@
       if (total) total.textContent = (owned.length + ' of ' + ids.length + ' ' + unit).trim()
     }
     function set(id, on) {
-      if (!allowed.has(id) || has(id) === on) return false
-      if (on) owned.push(id)
-      else owned.splice(owned.indexOf(id), 1)
-      paint()
-      if (key)
+      if (!allowed.has(id)) return false
+      const canWrite = readOwned()
+      if (on === undefined) on = !has(id)
+      const changed = has(id) !== on
+      if (changed) {
+        if (on) owned.push(id)
+        else owned.splice(owned.indexOf(id), 1)
+        if (key) pending.set(id, on)
+      }
+      if (canWrite && pending.size)
         try {
-          root.localStorage.setItem(key, JSON.stringify(owned))
+          const value = JSON.stringify(owned)
+          root.localStorage.setItem(key, value)
+          raw = value
+          pending.clear()
+          if (notice) notice.hidden = true
         } catch {
           warn()
         }
-      change?.(id, on)
-      return true
+      if (changed) change?.(id, on)
+      paint()
+      return changed
+    }
+    async function locked(id, on) {
+      const locks = key && root.navigator?.locks
+      return locks ? locks.request('playroom:' + key, () => set(id, on)) : set(id, on)
     }
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
@@ -74,10 +110,16 @@
     return {
       has,
       mark,
-      refresh: paint,
+      refresh() {
+        readOwned()
+        paint()
+      },
       add: (id) => set(id, true),
       remove: (id) => set(id, false),
-      toggle: (id) => set(id, !has(id)),
+      toggle: (id) => set(id),
+      addAsync: (id) => locked(id, true),
+      removeAsync: (id) => locked(id, false),
+      toggleAsync: (id) => locked(id),
       get size() {
         return owned.length
       },
@@ -96,6 +138,9 @@
     {
       search,
       filters = {},
+      predicates = {},
+      rankBy,
+      plurals = false,
       sort,
       saved,
       list,
@@ -109,8 +154,15 @@
     } = {}
   ) {
     // Curly or straight apostrophes, accents and capitals all match.
-    const plain = (text) =>
-      String(text).normalize('NFD').replace(/[\u0300-\u036f'‘’]/g, '').toLowerCase()
+    const plain = (text) => {
+      const normalized = String(text).normalize('NFD').replace(/[\u0300-\u036f'‘’]/g, '').toLowerCase()
+      if (!plurals) return normalized
+      return normalized.replace(/\b[a-z]{3,}s\b/g, (word) => {
+        if (/(ss|us|news|series|species)$/.test(word)) return word
+        if (/[^aeiou]ies$/.test(word)) return word.slice(0, -3) + 'y'
+        return word.replace(/(ch|sh|ss|x|z)es$|s$/, '$1')
+      })
+    }
     const isBox = (field) => field.type === 'checkbox'
     const read = (field) => (isBox(field) && !field.checked ? '' : field.value)
     const write = (field, value) => {
@@ -136,12 +188,10 @@
       field.addEventListener(event, apply)
       events.push(() => field.removeEventListener(event, apply))
     }
-    function update({
-      query = search?.value || '',
-      where = {},
-      order = sort?.value,
-      onlySaved = only(),
-    } = {}) {
+    let previous
+    function update(options = {}) {
+      previous = options
+      const { query = search?.value || '', where = {}, order = sort?.value, onlySaved = only() } = options
       const terms = plain(query).trim().split(/\s+/).filter(Boolean)
       const matches = {
         ...Object.fromEntries(Object.entries(filters).map(([k, f]) => [k, read(f)])),
@@ -157,7 +207,14 @@
       visible = items.filter((item) => {
         if (onlySaved && !saved?.has(item.id)) return false
         for (const [key, value] of Object.entries(matches)) {
-          if (value !== '' && value != null && ![item[key]].flat().includes(value)) return false
+          if (value === '' || value == null) continue
+          if (Object.hasOwn(predicates, key)) {
+            if (!predicates[key](item, value)) return false
+          } else {
+            const fromField = !Object.hasOwn(where, key)
+            if (![item[key]].flat().some((v) => v === value ||
+              (fromField && typeof v === 'number' && String(v) === value))) return false
+          }
         }
         if (!terms.length) return true
         const text = plain(Object.values(item).flat().join(' '))
@@ -172,6 +229,13 @@
               String(a[field]).localeCompare(String(b[field]), undefined, { numeric: true }) ||
             String(a.name).localeCompare(String(b.name))
         )
+      } else if (!order && rankBy && terms.length) {
+        const term = terms.join(' ')
+        const score = (row) => {
+          const title = plain(row[rankBy] ?? '')
+          return title === term ? 2 : terms.every((word) => title.includes(word)) ? 1 : 0
+        }
+        visible.sort((a, b) => score(b) - score(a))
       }
       if (list && (render || template))
         list.replaceChildren(
@@ -196,6 +260,10 @@
     return {
       update,
       reset,
+      replace(next, options = previous) {
+        items = next
+        return update(options)
+      },
       destroy: () => events.forEach((off) => off()),
       get visible() {
         return visible.slice()
@@ -219,7 +287,9 @@
       listen = true,
     } = {}
   ) {
-    const items = [...(source.options || source.querySelectorAll('button'))]
+    // A custom element may also expose a configuration property named options.
+    const selectOptions = (source.localName === 'select' || !source.localName) && source.options
+    const items = [...(selectOptions || source.querySelectorAll('button'))]
     const count = items.length
     const events = []
     let current
@@ -242,7 +312,7 @@
       const item = items[i]
       if (!item || item.disabled) return false
       current = i
-      if (source.options) source.selectedIndex = i
+      if (selectOptions) source.selectedIndex = i
       else if (listen) items.forEach((b, j) => b.setAttribute('aria-pressed', j === i))
       if (previous) previous.disabled = neighbor(-1) === -1
       if (next) next.disabled = neighbor(1) === -1
@@ -270,7 +340,7 @@
     }
     if (!count || !select(initial)) throw new RangeError('Expected an item to inspect')
     if (listen) {
-      if (source.options) on(source, 'change', () => select(source.selectedIndex))
+      if (selectOptions) on(source, 'change', () => select(source.selectedIndex))
       else items.forEach((b, i) => on(b, 'click', () => select(i)))
     }
     on(previous, 'click', () => select(neighbor(-1)))
@@ -283,7 +353,6 @@
       destroy: () => events.forEach((off) => off()),
     }
   }
-  const api = { collection, catalog, inspector }
-  if (typeof module === 'object' && module.exports) module.exports = api
-  else root.Playroom = Object.assign(root.Playroom || {}, api)
+  if (typeof module === 'object' && module.exports) module.exports = { collection, catalog, inspector }
+  else root.Playroom = Object.assign(root.Playroom || {}, { collection, catalog, inspector })
 })(globalThis)

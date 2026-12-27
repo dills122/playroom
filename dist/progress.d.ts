@@ -1,12 +1,17 @@
 declare namespace Progress {
-  type SaveStatus = 'empty' | 'saved' | 'memory' | 'invalid'
+  type SaveStatus = 'empty' | 'saved' | 'memory' | 'invalid' | 'conflict'
   interface Slot<T extends object> {
     /** The same object is updated in place when the slot is reset. */
     readonly data: T
     readonly restored: boolean
     readonly status: SaveStatus
     save(): boolean
+    /** Serialize writes from cooperating tabs with Web Locks where available. */
+    saveAsync(): Promise<boolean>
     reset(): boolean
+    resetAsync(): Promise<boolean>
+    /** Replace unsaved edits with the latest stored record, preserving array identity. */
+    refresh(): boolean
   }
   function saveSlot<T extends object>(
     key: string,
@@ -15,6 +20,10 @@ declare namespace Progress {
       storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
       validate?: (value: T) => boolean
       notice?: HTMLElement | null
+      /** These unordered arrays contain unique string or safe integer IDs. */
+      sets?: readonly { [K in keyof T]-?: T[K] extends readonly (string | number)[] ? K : never }[keyof T][]
+      /** Called on initialization and whenever the save status changes. */
+      onStatus?: (status: SaveStatus) => void
     },
   ): Slot<T>
   function indices(list: unknown, size: number): list is number[]

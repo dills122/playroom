@@ -16,7 +16,7 @@
     display: none;
   }
   dialog.pr-dialog::backdrop {
-    background: color-mix(in srgb, var(--pr-navy) 75%, transparent);
+    background: var(--pr-backdrop, color-mix(in srgb, var(--pr-on-bright) 75%, transparent));
   }
   .pr-dialog-header,
   .pr-dialog-actions {

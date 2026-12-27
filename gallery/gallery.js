@@ -13,6 +13,13 @@
   }
   const list = $('cards')
   const viewer = $('viewer')
+  const narrow = matchMedia('(max-width: 52rem)')
+  function fitFilters() {
+    const panel = $('refine')
+    panel.open = !narrow.matches || panel.contains(document.activeElement)
+  }
+  fitFilters()
+  narrow.addEventListener('change', fitFilters)
 
   const starred = Playroom.collection(
     demos.map((d) => d.id),
@@ -88,11 +95,23 @@
       params,
       list,
       template: $('entry'),
-      render: card,
+      render(d, node) {
+        card(d, node)
+        const parts = node.querySelector('[data-parts]')
+        parts.setAttribute('aria-label', 'How it’s built · ' + d.name)
+        parts.onclick = () => {
+          parts.focus({ preventScroll: true })
+          show(d)
+          inspect(true)
+          $('partsTitle').focus()
+        }
+      },
       empty: $('empty'),
       total: $('total'),
       change(matches) {
         filtered = matches
+        const count = [...$('refine').querySelectorAll('select')].filter((s) => s.value).length
+        $('activeFilters').textContent = count ? ' · ' + count + ' active' : ''
         $('saved').textContent = '★ Saved (' + starred.size + ')'
         $('shelf').firstChild.nodeValue = onlySaved
           ? 'Saved demos '
@@ -127,6 +146,7 @@
   }
   function inspect(on) {
     $('parts').hidden = !on
+    if (on) $('parts').scrollTop = 0
     $('stage').hidden = on
     $('inspect').setAttribute('aria-expanded', String(on))
     $('inspect').textContent = on ? 'Back to preview' : 'How it’s built'

@@ -2,8 +2,11 @@
 export function tabs(root, { change } = {}) {
   const life = new AbortController()
   const buttons = [...root.querySelectorAll('[role="tab"]')]
+  const scope = root.getRootNode()
   const panels = buttons.map((b) =>
-    root.ownerDocument.getElementById(b.getAttribute('aria-controls'))
+    (scope.getElementById ? scope : root.ownerDocument).getElementById(
+      b.getAttribute('aria-controls')
+    )
   )
   if (!buttons.length || panels.some((p) => !p)) throw TypeError('Each tab needs a panel ID')
   function select(i) {
@@ -99,14 +102,24 @@ export function splitPane(root, { min = 24, max = 62, start = 35, change } = {})
 export function commands(dialog, { run } = {}) {
   const life = new AbortController()
   const search = dialog.querySelector('input[type=search]')
-  const items = [...dialog.querySelectorAll('[data-command]')]
+  const buttons = () => [...dialog.querySelectorAll('[data-command]')]
   const status = dialog.querySelector('[role=status]')
   function filter() {
+    const items = buttons()
     const term = search.value.trim().toLowerCase()
     for (const el of items) el.hidden = !el.textContent.toLowerCase().includes(term)
-    if (status)
-      status.textContent = items.every((el) => el.hidden) ? 'No matches. Try another word.' : ''
+    const message = items.every((el) => el.hidden) ? 'No matches. Try another word.' : ''
+    if (status && status.textContent !== message) status.textContent = message
   }
+  const observer = new MutationObserver(() => {
+    if (dialog.open) filter()
+  })
+  observer.observe(dialog, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ['data-command'],
+  })
   function open() {
     search.value = ''
     filter()
@@ -117,9 +130,10 @@ export function commands(dialog, { run } = {}) {
   dialog.addEventListener(
     'keydown',
     (e) => {
-      const available = items.filter((b) => !b.hidden && !b.disabled)
+      const available = buttons().filter((b) => !b.hidden && !b.disabled)
       if (!available.length) return
       const i = available.indexOf(e.target)
+      if (e.target !== search && i === -1) return
       if (e.key === 'Enter' && e.target === search) {
         e.preventDefault()
         available[0].click()
@@ -134,44 +148,141 @@ export function commands(dialog, { run } = {}) {
     },
     life
   )
-  for (const b of items)
-    b.addEventListener(
-      'click',
-      () => {
-        dialog.close()
-        run?.(b.dataset.command, b)
-      },
-      life
-    )
+  dialog.addEventListener(
+    'click',
+    (e) => {
+      const b = e.target.closest?.('[data-command]')
+      if (!b || !dialog.contains(b) || b.disabled || b.hidden) return
+      dialog.close()
+      run?.(b.dataset.command, b)
+    },
+    life
+  )
   return {
     open,
+    refresh: filter,
     destroy: () => {
+      observer.disconnect()
       life.abort()
       dialog.close()
     },
   }
 }
 
-export function toastQueue(root, { duration = 3000 } = {}) {
+export function toastQueue(root, { duration = 3000, dismissLabel = 'Dismiss' } = {}) {
+  const doc = root.ownerDocument
   const queue = []
-  let timer
+  let host = root,
+    current,
+    timer,
+    previous,
+    closed = false
+  const addStatus = !root.hasAttribute('role')
+  if (addStatus) root.setAttribute('role', 'status')
+
+  // A modal makes everything outside it inert. Move only our generated content
+  // so a framework-owned root never disconnects during delivery.
+  function deliver() {
+    let modal
+    for (let el = doc.activeElement; el; el = el.shadowRoot?.activeElement)
+      modal = el.closest('dialog:modal') || modal
+    modal ||= [...doc.querySelectorAll('dialog:modal')].at(-1)
+    if (modal && !modal.contains(root)) {
+      if (host !== root && host.parentElement === modal) return
+      const region = doc.createElement('div')
+      region.className = 'pr-toast'
+      region.setAttribute('role', root.getAttribute('role') || 'status')
+      modal.append(region)
+      // A shadow tree is outside the document observer's scope.
+      observer.observe(modal, { attributeFilter: ['open'] })
+      observer.observe(modal.parentNode, { childList: true })
+      region.append(...host.childNodes)
+      if (host !== root) host.remove()
+      host = region
+    } else if (host !== root) {
+      root.replaceChildren(...host.childNodes)
+      host.remove()
+      host = root
+    }
+  }
+  const observer = new MutationObserver(deliver)
+  function clear() {
+    observer.disconnect()
+    clearTimeout(timer)
+    current?.abort()
+    current = undefined
+    const restore = host.matches(':focus-within')
+    host.replaceChildren()
+    if (host !== root) host.remove()
+    host = root
+    if (restore) previous?.focus()
+  }
   function next() {
-    timer = undefined
-    root.textContent = queue.shift() || ''
-    if (root.textContent) timer = setTimeout(next, duration)
+    clear()
+    if (!queue.length) return
+    const { text, options } = queue.shift()
+    const { action, dismiss = !!action } = options
+    const delay = options.duration ?? (action ? 0 : duration)
+    current = new AbortController()
+    observer.observe(doc, { subtree: true, attributeFilter: ['open'] })
+    const scope = root.getRootNode()
+    if (scope !== doc) observer.observe(scope, { subtree: true, attributeFilter: ['open'] })
+    deliver()
+    previous = doc.activeElement
+    const label = doc.createElement('span')
+    label.textContent = text
+    host.append(label)
+    function button(attr, title, run) {
+      const b = doc.createElement('button')
+      b.type = 'button'
+      b.setAttribute(attr, '')
+      b.textContent = title
+      b.addEventListener(
+        'focus',
+        (e) => {
+          clearTimeout(timer)
+          if (e.relatedTarget && !host.contains(e.relatedTarget)) previous = e.relatedTarget
+        },
+        current
+      )
+      if (delay > 0)
+        b.addEventListener(
+          'blur',
+          () => {
+            timer = setTimeout(next, delay)
+          },
+          current
+        )
+      b.addEventListener(
+        'click',
+        () => {
+          next()
+          run?.()
+        },
+        current
+      )
+      host.append(b)
+    }
+    if (action) button('data-toast-action', action.label, action.run)
+    if (dismiss) button('data-toast-dismiss', dismissLabel)
+    if (delay > 0) timer = setTimeout(next, delay)
   }
   return {
-    push(text) {
-      if (text) {
-        queue.push(String(text))
-        if (timer === undefined) next()
+    push(text, options = {}) {
+      if (!closed && text) {
+        queue.push({ text: String(text), options })
+        if (!current) next()
       }
     },
+    dismiss() {
+      if (current) next()
+    },
     destroy() {
-      clearTimeout(timer)
-      timer = undefined
+      if (closed) return
+      closed = true
       queue.length = 0
-      root.textContent = ''
+      clear()
+      if (addStatus) root.removeAttribute('role')
     },
   }
 }

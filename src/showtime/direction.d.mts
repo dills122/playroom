@@ -113,6 +113,8 @@ export interface ScreenController {
   destroy(): void
 }
 export interface DirectionOptions {
+  /** Opt in to console warnings or supply a diagnostic handler. */
+  debug?: boolean | ((message: string) => void)
   wide?: Layout
   phone?: Layout | null
   threshold?: number
@@ -136,6 +138,12 @@ export interface DirectionController {
 }
 
 export function direction(root: HTMLElement, options?: DirectionOptions): DirectionController
+/** Initial CSS aspect ratio before measurement. Undefined for a list layout. */
+export function directionRatio(
+  options: DirectionOptions,
+  width: number,
+  viewport?: Partial<Size>
+): number | undefined
 export function fitScreen(host: HTMLElement, options?: FitScreenOptions): ScreenController
 export function drawer(
   dialog: HTMLDialogElement

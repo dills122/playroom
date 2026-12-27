@@ -57,7 +57,7 @@ summary {
 }
 #looks {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
   gap: 0.7rem;
   margin: 1.4rem 0;
 }
@@ -88,6 +88,10 @@ summary {
 h2.pr-heading {
   font-size: 1.6rem;
 }
+#desk,
+#preview {
+  scroll-margin-top: .75rem;
+}
 #desk {
   align-items: start;
   margin-bottom: 3rem;
@@ -111,12 +115,12 @@ h2.pr-heading {
 }
 .inks label {
   display: grid;
-  grid-template-columns: 2.5rem 1fr;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
   gap: 0 0.55rem;
   font-weight: bold;
   align-items: center;
   font-size: 0.95rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .inks input {
   width: 100%;
@@ -174,6 +178,7 @@ h2.pr-heading {
 }
 #sheets > div {
   min-width: 0;
+  border-radius: var(--pr-radius);
 }
 .ticket {
   background: var(--pr-canvas);
@@ -192,10 +197,11 @@ h2.pr-heading {
     ellipse at 50% 80%,
     var(--pr-gold),
     var(--pr-blue) 50%,
-    var(--pr-navy)
+    var(--pr-on-bright)
   );
 }
 .scene h3 {
+  padding-block-start: .5rem;
   max-width: 22rem;
   width: 88%;
   margin: auto;
@@ -208,7 +214,7 @@ h2.pr-heading {
 .scene {
   background:
     linear-gradient(transparent calc(100% - 1rem), var(--pr-sky) calc(100% - 1rem)),
-    radial-gradient(ellipse at 50% 70%, var(--pr-blue), var(--pr-navy));
+    radial-gradient(ellipse at 50% 70%, var(--pr-blue), var(--pr-on-bright));
 }
 .jump {
   display: none;
@@ -216,7 +222,7 @@ h2.pr-heading {
 .ticket .pr-card {
   margin-top: 0.7rem;
   padding: var(--pr-pad);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .ticket .pr-heading {
   font-size: var(--pr-heading-size);
@@ -228,16 +234,19 @@ h2.pr-heading {
 .ticket .pr-button {
   min-height: var(--pr-control-size);
   max-width: 100%;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .ticket output {
   font-weight: bold;
+}
+.scores {
+  padding-inline: .75rem;
 }
 .scores,
 #info {
   font-size: 0.96rem;
   margin: 0.5rem 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 pre {
   background: var(--pr-navy);
@@ -245,7 +254,7 @@ pre {
   padding: 1rem;
   border-radius: 1rem;
   white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 button:focus-visible,
 a:focus-visible {
@@ -255,12 +264,14 @@ a:focus-visible {
 a:hover {
   text-decoration: underline;
 }
+@media (max-width: 70rem) {
+  #looks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
 @media (max-width: 48rem) {
   .jump {
     display: inline;
-  }
-  #looks {
-    grid-template-columns: repeat(auto-fit, minmax(6.2rem, 1fr));
   }
   #preview {
     position: static;
@@ -276,6 +287,11 @@ a:hover {
     gap: 1.4rem;
   }
 }
+@media (max-width: 31rem) {
+  #looks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 24rem) {
   nav {
     font-size: 0.81rem;
@@ -283,9 +299,6 @@ a:hover {
   }
   .pr-properties {
     padding: 0.8rem;
-  }
-  #looks {
-    grid-template-columns: repeat(3, 1fr);
   }
   #looks button {
     font-size: 0.82rem;

@@ -17,7 +17,7 @@ test('progress is optional, side-effect free and exported for both builds', () =
   assert.deepEqual(Object.keys(api).sort(), ['indices', 'pages', 'path', 'saveSlot'])
   assert.deepEqual(Object.keys(api), Object.keys(require('../src/progress.js')))
   assert.ok(!readFileSync('dist/playroom.css', 'utf8').includes('.pr-path'))
-  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 2048)
+  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 2560)
   assert.ok(gzipSync(readFileSync('dist/path.css')).length <= 1024)
 })
 test('save slots accept older known fields, isolate data and reset one key', () => {
@@ -75,4 +75,94 @@ test('quota errors and blocked storage preserve in-memory activity', () => {
     assert.equal(slot.data.count, 1)
     assert.match(notice.textContent, /visit/)
   }
+})
+test('stale writers merge independent fields, preserve array references and reject a stale reset', () => {
+  const db = storage()
+  const open = () => saveSlot('club', { stars: [], label: '' }, { storage: db })
+  const a = open()
+  const b = open()
+  const stars = b.data.stars
+  a.data.stars.push('shell')
+  assert.ok(a.save())
+  b.data.label = 'Feather'
+  assert.ok(b.save())
+  assert.equal(stars, b.data.stars)
+  assert.deepEqual(stars, ['shell'])
+  assert.deepEqual(open().data, { stars: ['shell'], label: 'Feather' })
+  assert.equal(a.reset(), false)
+  assert.equal(a.status, 'conflict')
+  assert.ok(a.refresh())
+  assert.ok(a.reset())
+  b.data.label = 'Moth'
+  assert.equal(b.save(), false)
+  assert.equal(b.status, 'conflict')
+  assert.equal(db.getItem('club'), null)
+  assert.ok(b.refresh())
+  assert.equal(b.data.stars, stars)
+  assert.deepEqual(stars, [])
+})
+test('conflicting edits stay recoverable and status changes fire once', () => {
+  const db = storage()
+  const notice = {}
+  const events = []
+  const a = saveSlot('name', { name: '' }, { storage: db })
+  const b = saveSlot('name', { name: '' }, {
+    storage: db, notice, onStatus: (status) => events.push(status),
+  })
+  a.data.name = 'Sky'
+  b.data.name = 'Fern'
+  assert.ok(a.save())
+  assert.equal(b.save(), false)
+  assert.equal(b.save(), false)
+  assert.equal(b.data.name, 'Fern')
+  assert.equal(JSON.parse(db.getItem('name')).name, 'Sky')
+  assert.equal(notice.hidden, false)
+  assert.match(notice.textContent, /another tab/i)
+  assert.ok(b.refresh())
+  assert.equal(b.data.name, 'Sky')
+  assert.equal(notice.hidden, true)
+  assert.deepEqual(events, ['empty', 'conflict', 'saved'])
+})
+test('null default fields accept JSON values and retain custom validation', () => {
+  const db = storage()
+  const open = () => saveSlot('map', { stop: null, path: [] }, {
+    storage: db, validate: ({ stop }) => stop === null || typeof stop === 'string',
+  })
+  const a = open()
+  a.data.stop = 'pond'
+  assert.ok(a.save())
+  const b = open()
+  assert.equal(b.data.stop, 'pond')
+  b.data.stop = 3
+  assert.equal(b.save(), false)
+  assert.equal(b.status, 'invalid')
+  b.data.stop = null
+  assert.ok(b.save())
+  assert.equal(open().data.stop, null)
+  b.data.path = null
+  assert.equal(b.save(), false)
+  const score = saveSlot('score', { points: 0 }, { storage: db })
+  score.data.points = Infinity
+  assert.equal(score.save(), false)
+  assert.equal(db.getItem('score'), null)
+})
+test('merging validates the entire record and leaves unexpected remote data untouched', () => {
+  const db = storage()
+  const open = () => saveSlot('range', { low: 1, high: 10 }, {
+    storage: db, validate: ({ low, high }) => low <= high,
+  })
+  const a = open(), b = open()
+  a.data.low = 9
+  b.data.high = 7
+  assert.ok(a.save())
+  assert.equal(b.save(), false)
+  assert.deepEqual(open().data, { low: 9, high: 10 })
+  db.setItem('range', 'bad')
+  assert.equal(a.refresh(), false)
+  assert.equal(a.save(), false)
+  assert.equal(db.getItem('range'), 'bad')
+})
+test('Node can import named progress helpers from the shipped browser file', async () => {
+  const api = await import('playroom-theme/progress.js')
+  for (const name of ['indices', 'saveSlot', 'pages', 'path']) assert.equal(typeof api[name], 'function')
 })

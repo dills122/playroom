@@ -85,6 +85,7 @@ ${clone.outerHTML}
 <script src="${cdn}composition.js"></script>
 <script>Playroom.composition(document.getElementById('layout'))</script>
 </body></html>`
+  $('source').dispatchEvent(new Event('input'))
   $('copied').textContent = ''
 }
 function point(b) {

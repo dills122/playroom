@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Choose a part · Playroom</title>
+    <link rel="icon" href="../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/studio.css" />
+    <link rel="stylesheet" href="guide.css" />
+    <script defer src="../../dist/elements.js"></script>
+    <script defer src="demo.js"></script>
+    <link rel="stylesheet" href="../snippets/snippets.css" />
+    <script defer data-manual src="../snippets/prism.min.js"></script>
+    <script defer src="../snippets/snippets.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner">
+      <div class="width">
+        <nav aria-label="Playroom">
+          <a href="../../index.html">★ Playroom</a
+          ><a href="../components/index.html">Component guide</a
+          ><a href="../../gallery/index.html">Examples</a>
+        </nav>
+        <h1 class="pr-display">Choose a part</h1>
+        <p>Try a working set of Web Components, then find a recipe for your project.</p>
+      </div>
+    </header>
+    <main class="width pr-stack">
+      <section class="workbench" aria-label="Working example">
+        <div class="pr-window" id="demo" data-playroom="midnight">
+          <div class="pr-window-title">
+            <h2>★ Night watch</h2>
+            <button id="switch" class="pr-button" type="button">Day mode</button>
+          </div>
+          <div class="pr-window-body pr-stack">
+            <pr-tabs class="pr-tabs" role="tablist" aria-label="Field book">
+              <button role="tab" aria-controls="tonight" id="watch">Tonight</button>
+              <button role="tab" aria-controls="records" id="book">Sightings</button>
+            </pr-tabs>
+            <section role="tabpanel" id="tonight" aria-labelledby="watch" class="pr-stack">
+              <div class="sky" aria-hidden="true">✦　⋆　☾　⋆　✦</div>
+              <h3 class="pr-heading">Spot a shooting star?</h3>
+              <p>Use the field book to keep count. You can undo a sighting.</p>
+              <pr-button
+                ><button type="button" class="pr-button" id="add">Log a star</button></pr-button
+              >
+            </section>
+            <section role="tabpanel" id="records" aria-labelledby="book" class="pr-stack">
+              <h3 class="pr-heading">Field book</h3>
+              <div class="pr-data-scroll" tabindex="0" role="region" aria-label="Sightings">
+                <pr-data
+                  ><table class="pr-data">
+                    <caption>
+                      Choose a heading to sort
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col" data-sort>Object</th>
+                        <th scope="col" data-sort="number">Seen</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Shooting stars</td>
+                        <td id="total">0</td>
+                      </tr>
+                      <tr>
+                        <td>Planets</td>
+                        <td>2</td>
+                      </tr>
+                      <tr>
+                        <td>Satellites</td>
+                        <td>12</td>
+                      </tr>
+                    </tbody>
+                  </table></pr-data
+                >
+              </div>
+            </section>
+            <pr-dialog
+              ><dialog class="pr-dialog" aria-labelledby="ask">
+                <h3 id="ask" class="pr-heading">Add one shooting star?</h3>
+                <form method="dialog" class="pr-dialog-actions">
+                  <button class="pr-button" data-tone="paper">Cancel</button
+                  ><button class="pr-button" value="yes">Add sighting</button>
+                </form>
+              </dialog></pr-dialog
+            >
+            <pr-toast class="pr-toast"></pr-toast>
+            <output id="log">No stars logged yet</output>
+          </div>
+        </div>
+        <article class="pr-stack">
+          <h2 class="pr-heading">Try the controls</h2>
+          <p>
+            Log a star, undo it or sort the sightings. Switch the palette and use the arrow keys on
+            the tabs. Each control keeps its ordinary HTML inside.
+          </p>
+          <div class="pr-cluster">
+            <a href="../components/index.html#tabs?code=element">Tabs</a
+            ><a href="../components/index.html#dialog">Dialog</a
+            ><a href="../components/index.html#toast">Toast</a
+            ><a href="../components/index.html#sort-table">Sortable table</a>
+          </div>
+          <h3 class="pr-label">Register just the parts you use</h3>
+          <pre
+            data-snippet="javascript"
+            tabindex="0"
+            aria-label="Module example"
+          ><code>import 'playroom-theme/native.css'
+import 'playroom-theme/studio.css'
+import { defineTabs, defineToast }
+  from 'playroom-theme/elements'
+
+defineTabs()
+defineToast()</code></pre>
+          <p>
+            For plain HTML, link the same CSS files and add
+            <code>&lt;script defer src="dist/elements.js"&gt;&lt;/script&gt;</code> to register
+            everything.
+          </p>
+          <a href="../components/index.html#get-started">Find imports and copy examples ›</a>
+        </article>
+      </section>
+      <h2 class="pr-heading" id="goals">What are you making?</h2>
+      <div class="topics">
+        <article class="pr-card pr-stack">
+          <h3 class="pr-section-title">Label a picture</h3>
+          <p>
+            Use a <a href="../components/index.html#signpost">signpost</a> for a named destination,
+            a <a href="../components/index.html#scene">hotspot</a> for a clickable spot, or an
+            <a href="../components/index.html#atlas">atlas</a> when labels crowd together.
+          </p>
+          <p>
+            Pick a <a href="../components/index.html#speech">speech bubble</a> for a character, a
+            <a href="../components/index.html#callout">callout</a> for a hint and an
+            <a href="../components/index.html#overlay">overlay</a> for a fitted annotation.
+          </p>
+        </article>
+        <article class="pr-card pr-stack">
+          <h3 class="pr-section-title">Join the stops</h3>
+          <p>
+            Choose <a href="../components/index.html#path">Activity path</a> for saved progress,
+            <a href="../components/index.html#orb">orbs</a> for a route to follow, or
+            <a href="../components/index.html#thread">thread</a> for a decorative connection.
+          </p>
+          <p>
+            Use <a href="../components/index.html#directory">Directory</a> for a text version of a
+            visual map.
+          </p>
+        </article>
+        <article class="pr-card pr-stack">
+          <h3 class="pr-section-title">Tell a story</h3>
+          <p>
+            Use a <a href="../components/index.html#storybook">storybook</a> to move between scenes,
+            <a href="../components/index.html#pages">turn pages</a> for a paper book, or choose
+            <a href="../components/index.html#storyboard">storyboard</a> to pair images and
+            captions.
+          </p>
+          <p>For a longer article, try <a href="../components/index.html#prose">prose</a>.</p>
+        </article>
+        <article class="pr-card pr-stack">
+          <h3 class="pr-section-title">Build a catalog</h3>
+          <p>
+            Start with the <a href="../components/index.html#catalog">catalog</a>, then add
+            <a href="../components/index.html#filter-bar">filters</a>, a
+            <a href="../components/index.html#picture">progressive picture</a> and a
+            <a href="../components/index.html#favorite">favorite button</a>.
+          </p>
+          <p>
+            Show a <a href="../components/index.html#skeleton">placeholder or empty state</a> and
+            <a href="../components/index.html#errors">field errors</a>.
+          </p>
+        </article>
+      </div>
+    </main>
+    <footer class="width">
+      <a href="../../starters/field-notes/index.html">Open a two-page HTML starter ›</a>
+    </footer>
+  </body>
+</html>

@@ -7,6 +7,8 @@ const { version, exports: paths } = require('../package.json')
 const { presets } = require('../theme.js')
 
 const aliases = {
+  'pr-error': 'field',
+  'pr-data-scroll': 'data',
   'pr-hotspot': 'scene',
   'pr-pagination': 'data',
   'pr-ruler': 'toolbar',
@@ -37,10 +39,11 @@ const owners = {
   'pr-center': 'composition.css',
   'pr-anchor': 'composition.css',
 }
-function selectors(file) {
+function selectors(file, utilities) {
   const classes = new Set()
   const visit = (part) => {
     if (part.type === 'class' && part.name.startsWith('pr-')) classes.add(part.name)
+    if (part.type === 'class' && !part.name.startsWith('pr-')) utilities?.add(part.name)
     if (part.selectors) for (const selector of part.selectors) selector.forEach(visit)
   }
   transform({
@@ -67,14 +70,19 @@ module.exports = function editorData(library) {
       [...fs.readFileSync('src/tokens.css', 'utf8').matchAll(/(--pr-[\w-]+)\s*:/g)].map((m) => m[1])
     ),
   ].sort()
+  const utilities = new Set()
+  const tones = new Set()
   const sources = new Map()
   for (const name of [
     'playroom.css',
-    ...styles.filter((s) => s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')),
+    ...styles.filter(
+      (s) => s !== 'native.css' && s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')
+    ),
   ]) {
-    sources.set(name, selectors(paths['./' + name]))
+    sources.set(name, selectors(paths['./' + name], name === 'playroom.css' ? utilities : null))
     const source = fs.readFileSync(paths['./' + name], 'utf8')
-    for (const [, property] of source.matchAll(/var\((--pr-[\w-]+)\s*,/g)) {
+    for (const [, tone] of source.matchAll(/data-tone=["']?([\w-]+)/g)) tones.add(tone)
+    for (const [, property] of source.matchAll(/var\((--pr-[\w-]+)\s*[,)]/g)) {
       if (!tokens.includes(property)) (overrides[property] ??= []).push(name)
     }
   }
@@ -112,7 +120,28 @@ module.exports = function editorData(library) {
     }
   }
   for (const key of Object.keys(overrides)) overrides[key] = [...new Set(overrides[key])]
-  const catalog = { schema: 1, version, styles, tokens, overrides, presets, classes, guides }
+  // These variables are measurement results. Keep them out of style completions.
+  const runtimeProperties = {}
+  for (const name of Object.keys(overrides)) {
+    if (/^--pr-(step$|place-|dock-|fit-focus$|hit-shape$)/.test(name)) {
+      runtimeProperties[name] = overrides[name]
+      delete overrides[name]
+    }
+  }
+  const catalog = {
+    runtimeProperties,
+    schema: 1,
+    version,
+    styles,
+    tokens,
+    overrides,
+    presets,
+    classes,
+    guides,
+  }
+  catalog.utilities = [...utilities].sort()
+  catalog.tones = [...tones].sort()
+  require('./build-elements.cjs')(catalog)
   fs.writeFileSync('catalog.json', JSON.stringify(catalog, null, 2) + '\n')
   return catalog
 }

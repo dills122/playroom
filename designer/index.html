@@ -11,6 +11,9 @@
     <script src="../dist/composition.js" defer></script>
     <script src="../theme.js" defer></script>
     <script src="studio.js" defer></script>
+    <link rel="stylesheet" href="../docs/snippets/snippets.css">
+    <script defer data-manual src="../docs/snippets/prism.min.js"></script>
+    <script defer src="../docs/snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
     <header class="pr-banner">
@@ -96,7 +99,7 @@
             The page loads Playroom v0.7.0 from jsDelivr. If you use your own picture, put it next to
             the downloaded file.
           </p>
-          <textarea aria-label="HTML" id="source" readonly rows="7"></textarea>
+          <textarea aria-label="HTML" id="source" data-snippet="html" data-copy-button="copy" readonly rows="7"></textarea>
           <div class="pr-controls">
             <button class="pr-button" id="copy">Copy HTML</button
             ><button class="pr-button" id="download">Download HTML</button

@@ -1,5 +1,7 @@
 # Playroom CSS
 
+Version 0.2.0 also completes Web Component names after `<pr-`, supported attributes and tone values from Playroom 0.16. Use **Install from VSIX** with the local build for those features. The release link below points to the earlier class-focused version.
+
 Use Playroom’s component classes alongside Tailwind CSS IntelliSense. Open the folder containing your project with `playroom-theme` installed. In a monorepo, open the root that contains the hoisted dependency. This extension needs a trusted workspace.
 
 1. [Download the VSIX](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and install it through **Extensions → … → Install from VSIX**.

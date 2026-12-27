@@ -10,7 +10,7 @@
     align-items: center;
   }
   .pr-crumbs a {
-    color: var(--pr-secondary);
+    color: var(--pr-link-ink);
     font-weight: 700;
     text-decoration: underline;
   }
@@ -73,27 +73,33 @@
     font-weight: 700;
     min-width: 0;
   }
-  .pr-field :is(input, select, textarea) {
+  .pr-field :is(input, select, textarea):not([type='checkbox'], [type='radio']) {
     width: 100%;
     min-width: 0;
   }
-  .pr-field :user-invalid {
+  .pr-field :is(:user-invalid, [aria-invalid='true']) {
     border-color: var(--pr-danger);
   }
   .pr-field small {
     color: var(--pr-text-muted);
   }
-  .pr-field :user-invalid ~ small {
+  .pr-field :is(:user-invalid, [aria-invalid='true']) ~ small,
+  .pr-field .pr-error,
+  .pr-error {
     color: var(--pr-danger);
+    font-weight: 700;
   }
+  .pr-error a { text-decoration: underline; }
   .pr-command {
     width: min(28rem, 94vw);
     max-height: 86dvh;
-    margin: auto;
+    margin: 7dvh auto auto;
+    overflow: auto;
+    overscroll-behavior: contain;
     box-shadow: 0 var(--pr-depth) var(--pr-navy);
   }
   .pr-command::backdrop {
-    background: #0b144b88;
+    background: var(--pr-backdrop, #0b144b88);
   }
   .pr-command [data-command] {
     display: block;
@@ -128,6 +134,13 @@
       display: none;
     }
   }
+  /* Keep the native table layout and scroll only this region on narrow screens. */
+  .pr-data-scroll {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
   .pr-data {
     width: 100%;
     text-align: start;
@@ -138,6 +151,32 @@
     padding: 0.5em;
     border-bottom: 1px solid var(--pr-border);
     text-align: inherit;
+  }
+  /* Keep native button semantics with or without Tailwind Preflight. */
+  :where(.pr-data th > [data-pr-sort], .pr-toast > button) {
+    background: transparent;
+    border: 0;
+    font: inherit;
+    color: inherit;
+    padding: 0;
+  }
+  .pr-data th > [data-pr-sort] {
+    cursor: pointer;
+    min-height: var(--pr-control-size);
+    text-align: inherit;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  .pr-data th > [data-pr-sort]::after {
+    content: '↕' / '';
+    display: inline-block;
+    margin-inline-start: .4em;
+  }
+  .pr-data th[aria-sort='ascending'] > [data-pr-sort]::after { content: '▲' / ''; }
+  .pr-data th[aria-sort='descending'] > [data-pr-sort]::after { content: '▼' / ''; }
+  .pr-data th > [data-pr-sort]:is(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+    text-decoration: none;
   }
   .pr-data :is(thead, tr:nth-child(even)) {
     background: var(--pr-surface-raised);
@@ -173,9 +212,29 @@
     background: var(--pr-secondary);
     font-weight: 700;
     pointer-events: none;
+    overflow-wrap: break-word;
+  }
+  .pr-toast:not(:empty):has(> button) {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--pr-cluster-gap);
+    pointer-events: auto;
+  }
+  .pr-toast > span { min-width: 0; }
+  .pr-toast > button {
+    min-height: var(--pr-control-size);
+    min-width: var(--pr-control-size);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+  .pr-toast > button:focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 1px;
   }
   :is(.pr-split, .pr-properties, .pr-command, .pr-toolbar, .pr-tabs, .pr-pagination)
-    :focus-visible {
+    :focus-visible:not(.pr-input) {
     outline: 3px solid var(--pr-focus);
     outline-offset: 3px;
   }

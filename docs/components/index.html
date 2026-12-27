@@ -16,11 +16,16 @@
     <script defer src="../../showcase/basics.js"></script>
     <script defer src="../../showcase/recipes.js"></script>
     <script defer src="../download.js"></script>
+    <script defer src="helper-recipes.js"></script>
     <script defer src="library.js"></script>
     <script defer src="index-data.js"></script>
     <script defer src="files.js"></script>
     <script defer src="../../editor/vscode/imports.js"></script>
+    <script defer src="tooling.js"></script>
     <script defer src="guide.js"></script>
+    <link rel="stylesheet" href="../snippets/snippets.css">
+    <script defer data-manual src="../snippets/prism.min.js"></script>
+    <script defer src="../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
     <a href="#content" id="skip">Skip to example</a>
@@ -49,6 +54,7 @@
           autocomplete="off"
           aria-controls="results"
         />
+        <a id="toExample" href="#example">Go to current example</a>
         <button
           type="button"
           class="pr-button"
@@ -76,21 +82,6 @@
           <button id="share" class="quiet" type="button">Copy link</button>
         </div>
         <p id="usage"></p>
-        <section class="requirements" aria-label="Required files">
-          <div class="actions">
-            <div id="needed"></div>
-            <button type="button" id="copyImports" class="quiet">Copy imports</button>
-          </div>
-          <details id="finder">
-            <summary>Find CSS imports from your markup</summary>
-            <label for="markup">Paste class names or HTML. Everything stays in this tab.</label>
-            <textarea id="markup" rows="3" spellcheck="false" placeholder="pr-tile pr-ribbon pr-spotlight-title"></textarea>
-            <p id="found" role="status"></p>
-            <pre hidden><code id="foundCSS"></code></pre>
-            <button id="copyFound" type="button" class="quiet" disabled>Copy matched imports</button>
-            <p>Matches literal classes. Check each guide for scripts, materials and optional effects.</p>
-          </details>
-        </section>
         <section id="setup" hidden>
           <details>
             <summary>Get suggestions in VS Code</summary>
@@ -105,8 +96,8 @@
           <details>
             <summary>Use an existing Tailwind project</summary>
             <p>Install the package, then import Playroom after Tailwind in your CSS entry.</p>
-            <pre><code>npm install playroom-theme</code></pre>
-            <pre><code>@import "tailwindcss";
+            <pre data-snippet="bash"><code>npm install playroom-theme</code></pre>
+            <pre data-snippet="css"><code>@import "tailwindcss";
 @import "playroom-theme";</code></pre>
             <p>
               Choose Snippet below and paste the scoped markup into your HTML. With the bare
@@ -138,14 +129,37 @@
           >
           <span>Move the stops, test widths and export a layout.</span>
         </div>
+        <section class="requirements" aria-label="Required files">
+          <div class="actions">
+            <div id="needed"></div>
+            <button type="button" id="copyImports" class="quiet">Copy imports</button>
+          </div>
+          <details id="finder">
+            <summary>Find CSS imports from your markup</summary>
+            <label for="markup">Paste class names or HTML. Everything stays in this tab.</label>
+            <textarea id="markup" rows="3" spellcheck="false" placeholder="pr-tile pr-ribbon pr-spotlight-title"></textarea>
+            <p id="found" role="status"></p>
+            <pre data-snippet="css" data-copy-button="copyFound" hidden><code id="foundCSS"></code></pre>
+            <button id="copyFound" type="button" class="quiet" disabled>Copy matched imports</button>
+            <p>Matches literal classes and Web Components. Check the guide for optional scripts and materials.</p>
+          </details>
+          <details id="dictionary">
+            <summary>Explore classes, elements, tokens and utilities</summary>
+            <label for="lookup">Filter by name, stylesheet or use</label>
+            <input id="lookup" class="pr-input" type="search" placeholder="Try midnight, button, gap-4…">
+            <p id="matchCount" role="status"></p><ul id="lookupList"></ul>
+            <button class="quiet" id="showMore" type="button">Show more</button>
+          </details>
+          <p><a href="../elements/index.html">Choose a component by goal and try Web Components ›</a></p>
+        </section>
         <section class="source">
           <h2 id="codeTitle">Use this example</h2>
           <p id="instructions"></p>
           <div class="tabs" role="group" aria-label="Source view">
             <button data-code="snippet">Snippet</button><button data-code="page">Full page</button
-            ><button data-code="css">CSS entry</button>
+            ><button data-code="css">CSS entry</button><button data-code="module">JS module</button><button data-code="element">Web Component</button>
           </div>
-          <pre tabindex="0" aria-label="Example source"><code id="output"></code></pre>
+          <pre data-snippet="html" data-copy-button="copy" tabindex="0" aria-label="Example source"><code id="output"></code></pre>
           <div class="actions">
             <button id="copy" class="pr-button">Copy snippet</button>
             <button id="save" class="pr-button" data-tone="blue">Download ZIP</button>

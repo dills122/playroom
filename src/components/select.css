@@ -30,7 +30,7 @@
       &:dir(rtl) {
         background-position: left 0.78em center, left 1.22em center;
       }
-      &:hover:enabled {
+      &:hover:enabled:not([aria-invalid='true'], :user-invalid) {
         border-color: var(--pr-secondary);
       }
       @supports (appearance: base-select) and selector(::picker(select)) {
@@ -38,10 +38,14 @@
         &::picker(select) {
           appearance: base-select;
         }
+        & {
+          align-items: center;
+          overflow-clip-margin: content-box;
+        }
         &::picker-icon {
           display: none;
         }
-        &:open {
+        &:open:not([aria-invalid='true'], :user-invalid) {
           border-color: var(--pr-secondary);
         }
         &::picker(select) {
@@ -62,7 +66,7 @@
           padding: 0.4em 0.65em;
           border-radius: calc(var(--pr-radius) * 0.45);
           white-space: normal;
-          overflow-wrap: anywhere;
+          overflow-wrap: break-word;
         }
         & option:checked {
           background: var(--pr-primary);

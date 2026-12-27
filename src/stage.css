@@ -12,9 +12,9 @@
     background: linear-gradient(
       160deg,
       color-mix(in srgb, var(--pr-secondary), white 23%),
-      var(--pr-navy)
+      var(--pr-on-bright)
     );
-    color: var(--pr-paper);
+    color: var(--pr-on-secondary);
     border-radius: 15% / 10%;
   }
   .pr-stage[data-variant='television'] .pr-screen {
@@ -24,13 +24,13 @@
     background: repeating-linear-gradient(var(--pr-navy) 0 4px, transparent 4px 9px);
   }
   .pr-stage[data-variant='arcade'] {
-    background: var(--pr-navy);
-    color: var(--pr-paper);
+    background: var(--pr-on-bright);
+    color: var(--pr-on-secondary);
     box-shadow: inset 0 0 0 3px var(--pr-primary), 0 5px var(--pr-secondary);
   }
   .pr-stage[data-variant='theater'] {
     background: repeating-linear-gradient(90deg, #4003, transparent 2%, #4003 5%) var(--pr-danger);
-    color: white;
+    color: var(--pr-on-danger);
     border-color: var(--pr-gold);
     border-bottom-width: 10px;
   }
@@ -147,7 +147,7 @@
     cursor: default;
   }
   .pr-readout {
-    background: var(--pr-navy);
+    background: var(--pr-on-bright);
     color: var(--pr-mint);
     font: bold 1em monospace;
     letter-spacing: 0.08em;
@@ -212,7 +212,7 @@
     color: var(--pr-warning);
   }
   .pr-feedback[data-feedback='discovery'] {
-    color: var(--pr-blue);
+    color: var(--pr-link-ink);
   }
   :is(.pr-start, .pr-result, .pr-controls, .pr-screen, .pr-stage, .pr-tool-button, .pr-pager, .pr-feedback)[hidden] {
     display: none;

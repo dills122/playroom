@@ -58,7 +58,7 @@ const restore = (el, attribute) => {
 export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, change } = {}) {
   const buttons = Array.from(items || root.querySelectorAll('[data-station]'))
   const life = new AbortController()
-  const saved = buttons.map((el) => restore(el, 'aria-pressed'))
+  const saved = buttons.flatMap((el) => [restore(el, 'aria-pressed'), restore(el, 'tabindex')])
   const turn = '--pr-dial-turn'
   const initial = root.style.getPropertyValue(turn)
   const full = Math.abs(sweep) === 360
@@ -74,7 +74,10 @@ export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, chan
     angle = active >= 0 && full ? target + 360 * Math.round((angle - target) / 360) : target
     active = i
     root.style.setProperty(turn, angle + 'deg')
-    buttons.forEach((el, k) => el.setAttribute('aria-pressed', String(k === i)))
+    buttons.forEach((el, k) => {
+      el.setAttribute('aria-pressed', String(k === i))
+      el.tabIndex = k === i ? 0 : -1
+    })
     change?.(i, buttons[i])
     return true
   }

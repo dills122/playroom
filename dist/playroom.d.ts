@@ -7,7 +7,10 @@ declare namespace Playroom {
     key: string,
     activate: (value: string, target: HTMLElement) => void,
   ): () => void
-  function picker(root: HTMLElement, initial: number, change: Select): (index: number) => void
+  function picker(root: HTMLElement, initial: number, change: Select): {
+    (index: number): void
+    destroy(): void
+  }
   function buttons(
     root: HTMLElement,
     labels:
@@ -15,7 +18,7 @@ declare namespace Playroom {
     activate?: Select | null,
     classes?: string,
   ): HTMLButtonElement[]
-  function grid(root: HTMLElement, columns: number): void
+  function grid(root: HTMLElement, columns: number): { destroy(): void }
   function stamps(root: HTMLElement, labels: readonly string[], earned: readonly number[]): void
 }
 export = Playroom

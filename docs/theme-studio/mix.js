@@ -88,6 +88,19 @@
       '#9cacf4',
       '#f2efff',
     ],
+    [
+      'Midnight',
+      'midnight',
+      'plastic',
+      'rounded',
+      'playful',
+      '#efeaff',
+      '#433881',
+      '#ffdd73',
+      '#afe1ff',
+      '#12152b',
+      '#201633',
+    ],
   ]
   const dials = {
     radius: [0, 40, 'px'],
@@ -178,6 +191,8 @@
       contrast(vars.text, vars.surface) +
       '∶1 · Button ' +
       contrast(vars.primary, vars['on-primary']) +
+      '∶1 · Chip ' +
+      contrast(vars.primary, vars['on-bright']) +
       '∶1'
     return vars
   }
@@ -245,9 +260,10 @@
   function select(i) {
     current = i
     custom = ''
-    const [name, preset, surface, shape, typography, navy, blue, gold, sky, canvas] = looks[i]
+    const [name, , surface, shape, typography, navy, blue, gold, sky, canvas, onPrimary = navy] =
+      looks[i]
     themeName = name
-    overrides = { navy, blue, gold, sky, canvas, 'on-primary': navy }
+    overrides = { navy, blue, gold, sky, canvas, 'on-primary': onPrimary }
     for (const [k, s] of Object.entries(selects))
       s.value = { surface, shape, typography }[k] || T.axes[k][0]
     Array.from($('looks').children).forEach((b, j) =>
@@ -482,7 +498,11 @@
   $('quick').onclick = finder.open
   Playroom.splitPane($('desk'), { start: 36, min: 28, max: 52 })
   Playroom.tabs(document.querySelector('[role=tablist]'))
-  $('see').onclick = () => $('preview').scrollIntoView({ block: 'start' })
-  $('paint').onclick = () => $('desk').scrollIntoView({ block: 'start' })
+  function jumpTo(section, target) {
+    $(target).focus({ preventScroll: true })
+    $(section).scrollIntoView({ block: 'start' })
+  }
+  $('see').onclick = () => jumpTo('preview', 'chosen')
+  $('paint').onclick = () => jumpTo('desk', 'see')
   select(0)
 })()
