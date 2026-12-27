@@ -1,5 +1,5 @@
 'use strict'
-const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/'
+const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/'
 
 // Replace only our own resource tags. Destination links and user-supplied
 // text stay intact. Use replacement callbacks so "$&" and "$'" in library
@@ -190,9 +190,10 @@ function tracePad({ layout, last, remember, sync, render, message, select, prote
     if (nodes.length < 2) return message('Place at least two points.', true)
     remember()
     const s = layout()
+    delete s.reserve
     Object.assign(s, { kind: 'drawn', nodes: structuredClone(nodes), pen, closed, offset: 0 })
     for (const b of s.links)
-      if (!b.pin && !b.locked) {
+      if (!b.pin && !b.locked && !b.socket && !b.panel) {
         b.group = 0
         b.dx = b.dy = 0
       }

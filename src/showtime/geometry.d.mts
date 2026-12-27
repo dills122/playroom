@@ -10,6 +10,7 @@ export interface Box extends Point {
   w: number
   h: number
   locked: boolean
+  socket?: boolean
   zone?: boolean
   oval?: boolean
   points?: Point[]
@@ -38,6 +39,10 @@ export interface Relative {
   gap?: number
 }
 export interface Placement {
+  /** Percentages inside the original, uncropped illustration. */
+  socket?: Coordinate
+  /** One-based index into the current layout's panels. */
+  panel?: number
   free?: Coordinate
   pin?: Coordinate | null
   relative?: Relative | null
@@ -66,14 +71,37 @@ export interface PathOptions {
   offset?: number
   tangent?: boolean
   uniform?: boolean
+  /** Start and end as percentages of path length. Closed paths may cross zero. */
+  reserve?: Coordinate
   spacing?: 'labels'
 }
+export interface Panel extends Point, Size {
+  /** x and y are the top-left corner. All dimensions are board percentages. */
+  kind: 'row' | 'column' | 'orbit' | 'arc'
+}
+export interface Crop {
+  /** Frame height as a percentage of the board. Width is artSize. */
+  height: number
+  fit?: 'contain' | 'cover'
+  safe?: readonly [left: number, top: number, right: number, bottom: number]
+  focus?: Coordinate
+}
+export interface Artwork extends Point, Size {
+  visible: Point & Size
+  clip: string
+  limited: boolean
+}
 export interface PlotOptions extends PathOptions {
+  panels?: readonly Panel[]
   links: readonly Placement[]
   groups?: readonly PathOptions[]
 }
 export interface Diagnostic {
   code:
+    | 'crop-limited'
+    | 'no-path-space'
+    | 'missing-art'
+    | 'missing-panel'
     | 'cycle'
     | 'missing-target'
     | 'invalid-relative'
@@ -96,6 +124,7 @@ export interface Plot extends Attachments {
   positions: Point[]
   angles: number[]
   handles: Point[]
+  reserved: string
 }
 export interface Settlement {
   boxes: Box[]
@@ -143,5 +172,15 @@ export function plot(
   path: SVGPathElement,
   sizes?: readonly Size[],
   gap?: number,
-  keys?: readonly string[]
+  keys?: readonly string[],
+  art?: Artwork | null
 ): Plot
+/** Both frames report center coordinates in design pixels. */
+export function artwork(
+  layout: { ax?: number; ay?: number; artSize?: number; crop?: Crop; links?: readonly Placement[] },
+  width: number,
+  height: number,
+  naturalAspectRatio: number,
+  sizes?: readonly Size[],
+  gap?: number
+): Artwork

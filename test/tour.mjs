@@ -33,6 +33,12 @@ try {
     await page.selectOption('#site', { index: i })
     for (const width of ['1180', '375', '844']) {
       await page.selectOption('#screen', width)
+      // Changing the site and width back to back can cancel the intermediate
+      // image request. Wait for both final sources before asking for a decode.
+      await page.waitForFunction(() => {
+        const pair = [...document.querySelectorAll('.pair img')]
+        return pair.length === 2 && pair.every((img) => img.complete && img.currentSrc === img.src)
+      })
       await page.evaluate(() =>
         Promise.all([...document.querySelectorAll('.pair img')].map((i) => i.decode()))
       )

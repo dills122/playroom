@@ -1,5 +1,17 @@
 # Playroom changelog
 
+## 0.12.0 · Radio Club
+
+[Play Radio Club](https://dills122.github.io/playroom/docs/v0.12/) and tune in to nine stations. Collect stamps, choose story endings and build a tape of sound effects. Try **Switch layout** to see the signs move without losing your place.
+
+- Pin controls to artwork with picture-relative sockets. Frame the image with a focus point and protected reading area. Inspect the resulting crop in the direction report.
+- Leave a measured opening on a continuous path and lay out groups inside independent rows, columns, arcs or orbits.
+- Add a linked text directory through the optional world helper. Preserve one keyboard route, shared destinations and action state.
+- Remix [Radio Club in Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/#radio). Save editable scene JSON, copy self-contained HTML or download an offline ZIP. The new fields are optional in the scene schema and TypeScript declarations.
+- The optional direction script and styles have a 14 KiB combined gzip budget, up from 13 KiB. The world script and styles now have an 8 KiB budget.
+
+Install with `npm install playroom-theme@0.12.0`. [Read the engine guide](https://github.com/dills122/playroom/blob/v0.12.0/docs/spatial-engine.md) or [explore the 25 layouts that inspired this release](https://dills122.github.io/playroom/docs/research/where-links-live/).
+
 ## 0.11.0 · The illustrated web
 
 - [Explore the release](https://dills122.github.io/playroom/docs/v0.11/) with an interactive sky chart and three new sites. See 21 comparisons for the six rebuilt activities and gallery.

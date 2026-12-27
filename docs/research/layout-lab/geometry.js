@@ -22,6 +22,7 @@ var api = (() => {
   // src/showtime/geometry.mjs
   var geometry_exports = {};
   __export(geometry_exports, {
+    artwork: () => artwork,
     attach: () => attach,
     box: () => box,
     clamp: () => clamp,
@@ -51,6 +52,7 @@ var api = (() => {
     return inside;
   }
   function hit(a, b, gap) {
+    if (a.socket && b.id === "art" || b.socket && a.id === "art") return false;
     if (a.points || b.points) return a.points ? polygonHit(a, b, gap) : polygonHit(b, a, gap);
     if (a.oval || b.oval) {
       const [o, r] = a.oval ? [a, b] : [b, a];
@@ -170,7 +172,96 @@ var api = (() => {
     }
     return { points: centers.map(at), angles: centers.map((c) => tangent(c) * 180 / Math.PI) };
   }
-  function trace(s, w, h, path, sizes) {
+  function artwork(s, w, h, ratio, sizes, gap = 0) {
+    const { ax = 50, ay = 50, artSize = 42, crop } = s;
+    const x = w * ax / 100, y = h * ay / 100, fw = w * artSize / 100;
+    const fh = crop ? h * crop.height / 100 : fw / ratio;
+    const [fx, fy] = crop?.focus || [50, 50];
+    let [l, t, r, b] = crop?.safe || [fx, fy, fx, fy];
+    if (crop)
+      s.links?.forEach(({ socket }, i) => {
+        if (!socket) return;
+        const pad = (k, n) => sizes ? (sizes[i][k] / 2 + gap) * 100 / n : 0;
+        const u = pad("width", fw), v = pad("height", fh);
+        l = Math.max(0, Math.min(l, socket[0] - u));
+        t = Math.max(0, Math.min(t, socket[1] - v));
+        r = Math.min(100, Math.max(r, socket[0] + u));
+        b = Math.min(100, Math.max(b, socket[1] + v));
+      });
+    const target = (crop?.fit === "contain" ? Math.min : Math.max)(fw, fh * ratio);
+    const width = Math.min(target, fw * 100 / (r - l), fh * ratio * 100 / (b - t)), height = width / ratio;
+    const axis = (frame, size, focus, a, z) => {
+      const margin = (size - frame) / 2;
+      if (margin <= 0) return 0;
+      return clamp(
+        size * (0.5 - focus / 100),
+        Math.max(-margin, margin - size * a / 100),
+        Math.min(margin, size * (1 - z / 100) - margin)
+      );
+    };
+    const dx = axis(fw, width, fx, l, r), dy = axis(fh, height, fy, t, b);
+    const mx = Math.max(0, (width - fw) / 2), my = Math.max(0, (height - fh) / 2);
+    return {
+      x: x + dx,
+      y: y + dy,
+      width,
+      height,
+      limited: width < target - 0.01,
+      visible: { x, y, width: Math.min(fw, width), height: Math.min(fh, height) },
+      clip: "inset(" + [my - dy, mx + dx, my + dy, mx - dx].map((n) => Math.max(0, n) + "px").join(" ") + ")"
+    };
+  }
+  function opening(path, range, loop, sizes, gap, reverse) {
+    const length = path.getTotalLength();
+    const [a, b] = range.map((n) => length * n / 100);
+    if (!length || a === b || !loop && a > b) return;
+    const end = b < a ? b + length : b;
+    const at = (d) => path.getPointAtLength(loop ? (d + length) % length : clamp(d, 0, length));
+    const pad = gap + Math.max(0, ...sizes.map((s) => Math.hypot(s.width, s.height) / 2));
+    const start = loop ? b + pad : 0;
+    const left = loop ? 0 : Math.max(0, a - pad);
+    const available = loop ? length - (end - a) - 2 * pad : left + Math.max(0, length - b - pad);
+    const line = Array.from({ length: 49 }, (_, i) => {
+      const p = at(a + (end - a) * i / 48);
+      return (i ? "L" : "M") + p.x + " " + p.y;
+    }).join("");
+    return {
+      line,
+      getTotalLength: () => Math.max(0, available),
+      getPointAtLength(d) {
+        if (available <= 0) return at((end + a + length) / 2);
+        const u = reverse ? available - d : d;
+        return at(loop ? start + u : left && u <= left ? u : b + pad + u - left);
+      }
+    };
+  }
+  function panelPoints(panel, ix, w, h, sizes, path) {
+    const width = w * panel.width / 100, height = h * panel.height / 100;
+    const linear = ["row", "column"].includes(panel.kind);
+    const points = linear ? ix.map((_, i) => {
+      const t = (i + 0.5) / ix.length;
+      return panel.kind === "row" ? { x: width * t, y: height / 2 } : { x: width / 2, y: height * t };
+    }) : trace(
+      {
+        cx: 50,
+        cy: 50,
+        rx: 35,
+        ry: 35,
+        turn: 0,
+        start: panel.kind === "arc" ? 180 : 0,
+        span: panel.kind === "arc" ? 180 : 360,
+        uniform: true,
+        ...panel,
+        links: ix.map(() => ({}))
+      },
+      width,
+      height,
+      path,
+      sizes && ix.map((i) => sizes[i])
+    ).points;
+    return points.map((p) => ({ x: p.x + w * panel.x / 100, y: p.y + h * panel.y / 100 }));
+  }
+  function trace(s, w, h, path, sizes, gap = 8) {
     const pt = ([x, y]) => ({ x: x * w / 100, y: y * h / 100 });
     const xy = (p) => p.x + " " + p.y;
     const n = s.links.length;
@@ -256,14 +347,21 @@ var api = (() => {
       else for (let i = 0; i < n; i++) points.push(orbit(n === 1 ? 0 : i / (loop ? n : n - 1)));
     }
     path.setAttribute("d", d);
-    if (sizes && s.spacing === "labels" && ["drawn", "trail", "contour", "arc", "orbit", "spiral", "ribbon", "fan"].includes(s.kind)) {
+    let reserved = "", exhausted = false;
+    if ((s.reserve || sizes && s.spacing === "labels") && ["drawn", "trail", "contour", "arc", "orbit", "spiral", "ribbon", "fan"].includes(s.kind)) {
       const drawn = s.kind === "drawn";
-      const spaced = spaceLabels(
-        path,
+      const loop = s.kind === "orbit" || s.kind === "contour" || drawn && s.closed;
+      const cut = s.reserve && opening(path, s.reserve, loop, sizes || [], gap, drawn && s.reverse);
+      if (cut) {
+        reserved = cut.line;
+        exhausted = !cut.getTotalLength();
+      }
+      const spaced = cut && (n < 2 || !sizes || s.spacing !== "labels" || !cut.getTotalLength()) ? { points: sample(cut, n, false), angles: [] } : spaceLabels(
+        cut || path,
         sizes,
-        s.kind === "orbit" || s.kind === "contour" || drawn && s.closed,
-        drawn && s.reverse,
-        drawn ? s.offset || 0 : 0
+        !cut && loop,
+        !cut && drawn && s.reverse,
+        !cut && drawn ? s.offset || 0 : 0
       );
       if (spaced) {
         points.splice(0, points.length, ...spaced.points);
@@ -272,6 +370,8 @@ var api = (() => {
     }
     return {
       points,
+      reserved,
+      exhausted,
       angles,
       handles,
       positions: points.map((p, i) => {
@@ -287,7 +387,7 @@ var api = (() => {
     const diagnostics = [], attached = /* @__PURE__ */ new Set(), visiting = /* @__PURE__ */ new Set(), seen = /* @__PURE__ */ new Set(), ids = new Map(keys.map((key, i) => [key, i]));
     const visit = (i) => {
       const { pin, relative } = links[i];
-      if (pin || !relative || seen.has(i)) return true;
+      if (pin || links[i].socket || links[i].panel || !relative || seen.has(i)) return true;
       const { to, side, gap: space = gap } = relative;
       const fail = (code) => {
         diagnostics.push({ code, key: keys[i], to: String(to) });
@@ -315,19 +415,27 @@ var api = (() => {
     for (let i = 0; i < links.length; i++) if (!visit(i)) break;
     return { attached, diagnostics };
   }
-  function plot(s, w, h, path, sizes, gap, keys) {
+  function plot(s, w, h, path, sizes, gap, keys, art) {
     const points = [], positions = [], angles = [], lines = [];
-    let handles = [];
+    let handles = [], reserved = "";
+    const diagnostics = [];
     const groups = s.groups || [];
     for (let id = 0; id <= groups.length; id++) {
-      const ix = s.links.map((l, i) => i).filter((i) => (s.links[i].group || 0) === id);
+      const ix = s.links.map((l, i) => i).filter((i) => !s.links[i].socket && !s.links[i].panel && (s.links[i].group || 0) === id);
       const piece = trace(
-        { ...s, ...id ? groups[id - 1] : {}, links: ix.map((i) => s.links[i]) },
+        {
+          ...s,
+          ...id ? { reserve: void 0, ...groups[id - 1] } : {},
+          links: ix.map((i) => s.links[i])
+        },
         w,
         h,
         path,
-        sizes && ix.map((i) => sizes[i])
+        sizes && ix.map((i) => sizes[i]),
+        gap
       );
+      if (ix.length) reserved += piece.reserved;
+      if (ix.length && piece.exhausted) diagnostics.push({ code: "no-path-space" });
       if (!id) handles = piece.handles;
       if (ix.length) lines.push(path.getAttribute("d"));
       ix.forEach((i, j) => {
@@ -336,9 +444,43 @@ var api = (() => {
         angles[i] = piece.angles[j] || 0;
       });
     }
+    const panels = /* @__PURE__ */ new Map();
+    s.links.forEach(({ socket, panel }, i) => {
+      if (!socket && !panel) return;
+      angles[i] = 0;
+      if (socket && art) {
+        points[i] = positions[i] = {
+          x: art.x + art.width * (socket[0] / 100 - 0.5),
+          y: art.y + art.height * (socket[1] / 100 - 0.5)
+        };
+      } else if (panel && s.panels?.[panel - 1]) {
+        if (!panels.has(panel)) panels.set(panel, []);
+        panels.get(panel).push(i);
+      } else {
+        points[i] = positions[i] = { x: w / 2, y: h / 2 };
+        diagnostics.push({
+          code: socket ? "missing-art" : "missing-panel",
+          key: keys?.[i] ?? String(i)
+        });
+      }
+    });
+    for (const [id, ix] of panels) {
+      const p = s.panels[id - 1], local = panelPoints(p, ix, w, h, sizes, path);
+      ix.forEach((i, j) => {
+        points[i] = local[j];
+        positions[i] = {
+          x: local[j].x + (s.links[i].dx || 0) * w * p.width / 1e4,
+          y: local[j].y + (s.links[i].dy || 0) * h * p.height / 1e4
+        };
+      });
+    }
     path.setAttribute("d", lines.join(" "));
     const relations = sizes ? attach(positions, s.links, sizes, gap, keys) : { attached: /* @__PURE__ */ new Set(), diagnostics: [] };
-    return { points, positions, handles, angles, ...relations };
+    relations.diagnostics.push(...diagnostics);
+    s.links.forEach((l, i) => {
+      if (l.panel || l.socket) relations.attached.add(i);
+    });
+    return { points, positions, handles, angles, reserved, ...relations };
   }
   function obstacles(zones = [], w, h) {
     return zones.map(({ x, y, width, height, oval, points }, i) => {

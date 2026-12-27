@@ -1,5 +1,8 @@
 import type {
   Conflict,
+  Artwork,
+  Crop,
+  Panel,
   Coordinate,
   Diagnostic,
   PathOptions,
@@ -9,6 +12,9 @@ import type {
   Zone,
 } from './geometry.mjs'
 export type {
+  Artwork,
+  Crop,
+  Panel,
   Coordinate,
   Diagnostic,
   PathOptions,
@@ -28,6 +34,8 @@ export interface Layout extends PathOptions {
   ax?: number
   ay?: number
   artSize?: number
+  panels?: readonly Panel[]
+  crop?: Crop
   protect?: number
   boundary?: 'box' | 'oval'
   wrapEarly?: boolean
@@ -51,6 +59,8 @@ export type FallbackReason =
   | 'empty'
   | 'duplicate'
   | 'group'
+  | 'panel'
+  | 'path'
   | 'width'
   | 'image'
   | 'relative'
@@ -65,6 +75,7 @@ export interface DirectionReport {
   /** Blend fraction, or null outside the fluid mode. */
   fluid: number | null
   keys: string[]
+  art: Artwork | null
   conflicts: Conflict[]
   moves: number[]
   locations: (Point & { key: string })[]

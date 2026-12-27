@@ -1,9 +1,10 @@
 # Playroom field guides
 
-Open these HTML files in a browser after cloning or extracting the repository. The three field guides carry their own assets. The layout lab uses the shared Playroom styles, fonts and artwork in this checkout. The studies are excluded from the theme package.
+Open these HTML files in a browser after cloning or extracting the repository. The original three field guides carry their own assets. Where the links live uses the fonts in this checkout. The layout lab uses the shared Playroom styles, fonts and artwork in this checkout. The studies are excluded from the theme package.
 
 | Guide | Where to start |
 | --- | --- |
+| [Where the links live](where-links-live/index.html) | Compare 25 new layout sketches from 1999–2007, try an interactive radio and follow five engine experiments back to historical references. Includes two usability studies. [Try all five in Radio Club](layout-lab/index.html#radio). |
 | [The Docs Field Guide](docs-field-guide/index.html) | Compare 12 libraries and authoring tools. Examine the original v0.9.0 copy tests and the three proposed pilot pages behind the [component guide](../components/index.html). |
 | [Layout Lab 4.0](layout-lab/index.html) | Draw or import paths, add actions, compare named layouts, run size sweeps and export a working offline ZIP. The original v0.7 experiment is preserved. [Read the findings](layout-lab/findings.md) or [inspect the measurements](layout-lab/results.json). |
 | [Kids’ Web Atlas](kids-web-atlas/index.html) | Explore 50 kids’ sites from 1999–2007. Choose a study, filter by design pattern or open the Top eight. Use **Screenshot** for the historical image. The drawings on the cards illustrate patterns. |

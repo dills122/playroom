@@ -85,7 +85,9 @@
   .pr-sign {
     border-radius: var(--pr-corners, 22% 14% 19% 13% / 33% 35% 32% 37%);
     rotate: var(--pr-tilt, 0deg);
-    box-shadow: 0 var(--pr-depth) var(--pr-ink, var(--pr-navy)), inset 0 4px #fff8,
+    box-shadow:
+      0 var(--pr-depth) var(--pr-ink, var(--pr-navy)),
+      inset 0 4px #fff8,
       inset 0 -4px #240e4c22;
     border: var(--pr-stroke) solid var(--pr-ink, var(--pr-navy));
   }
@@ -172,6 +174,18 @@
 .pr-composition[data-directed][data-arranged] > .pr-center {
   width: var(--pr-place-width);
 }
+.pr-composition[data-arranged] > .pr-center[data-cropped] {
+  height: var(--pr-place-height);
+  overflow: clip;
+}
+.pr-composition[data-arranged] > .pr-center[data-cropped] > :is(svg, img, picture) {
+  position: absolute;
+  max-width: none;
+  width: var(--pr-place-image-width);
+  height: auto;
+  left: var(--pr-place-left);
+  top: var(--pr-place-top);
+}
 .pr-composition[data-directed][data-arranged] > .pr-anchor {
   rotate: var(--pr-place-tilt, var(--pr-tilt, 0deg));
 }
@@ -229,4 +243,8 @@
 .pr-preview-card [data-actions] [data-preview] {
   font-size: 0.95rem;
   padding: 0.4rem 0.1rem;
+}
+
+.pr-composition[hidden] {
+  display: none !important;
 }

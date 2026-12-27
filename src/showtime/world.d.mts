@@ -32,7 +32,7 @@ export function history<T>(
   options?: {
     limit?: number
     change?: (value: T, canUndo: boolean, canRedo: boolean) => void
-  },
+  }
 ): HistoryStack<T>
 
 export interface Timeline<T> {
@@ -59,7 +59,7 @@ export function route<T extends HTMLElement = HTMLButtonElement>(
     change?: (count: number, next: T | undefined, wrong: boolean) => void
     disable?: boolean
     connection?: Pick<Connection, 'progress'> | null
-  },
+  }
 ): Round
 
 export function match<T extends HTMLButtonElement = HTMLButtonElement>(
@@ -70,7 +70,7 @@ export function match<T extends HTMLButtonElement = HTMLButtonElement>(
     test: (first: T, second: T) => boolean
     select?: (first: T) => void
     change?: (first: T, second: T, success: boolean, count: number) => void
-  },
+  }
 ): Round
 
 export function pattern(
@@ -82,7 +82,7 @@ export function pattern(
     message: HTMLElement
     delay?: number
     gap?: number
-  },
+  }
 ): { play(): void; destroy(): void }
 
 export interface Decal {
@@ -98,7 +98,7 @@ export function place<T extends HTMLElement>(
     redo?: HTMLButtonElement | null
     max?: number
     change?: (selected: T | undefined, count: number) => void
-  },
+  }
 ): {
   stack: HistoryStack<Decal[]>
   move(x: number, y: number): void
@@ -118,12 +118,12 @@ export function storyboard(
     limit?: number
     delay?: number
     message: HTMLElement
-  },
+  }
 ): { clear(): void; play(): void; destroy(): void }
 
 export function motion(
   root: HTMLElement,
-  button?: HTMLElement | null,
+  button?: HTMLElement | null
 ): { toggle(): void; destroy(): void }
 export interface Action {
   action: 'toggle' | 'motion' | 'count' | 'message' | 'event' | 'dialog'
@@ -135,5 +135,17 @@ export function actions(
   options?: {
     status?: HTMLElement | null
     dialog?: HTMLDialogElement | null
-  },
+  }
 ): { destroy(): void }
+
+/** Link an empty, named directory and a text-only toggle to a scene's keyed controls. */
+export function directory(
+  root: HTMLElement,
+  list: HTMLElement,
+  toggle: HTMLButtonElement
+): {
+  show(textOnly: boolean): void
+  select(key: string | null): void
+  refresh(): void
+  destroy(): void
+}

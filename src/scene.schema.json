@@ -35,7 +35,7 @@
       "maxLength": 48
     },
     "scene": {
-      "enum": ["planet", "machine", "moon", "harbor"]
+      "enum": ["planet", "machine", "moon", "harbor", "radio"]
     },
     "palette": {
       "enum": ["shelf", "garden", "arcade", "cosmic", "electric", "bubblegum"]
@@ -200,6 +200,9 @@
           }
         }
       }
+    },
+    "directory": {
+      "type": "boolean"
     }
   },
   "$defs": {
@@ -306,6 +309,21 @@
               "maximum": 240
             }
           }
+        },
+        "socket": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "panel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6
         }
       }
     },
@@ -644,6 +662,85 @@
           "maxItems": 2,
           "items": {
             "$ref": "#/$defs/group"
+          }
+        },
+        "reserve": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "crop": {
+          "type": "object",
+          "required": ["height", "safe", "focus", "fit"],
+          "properties": {
+            "height": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "safe": {
+              "type": "array",
+              "minItems": 4,
+              "maxItems": 4,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "focus": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "fit": {
+              "enum": ["cover", "contain"]
+            }
+          },
+          "additionalProperties": false
+        },
+        "panels": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "required": ["x", "y", "width", "height", "kind"],
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "width": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "height": {
+                "type": "number",
+                "minimum": 1,
+                "maximum": 100
+              },
+              "kind": {
+                "enum": ["row", "column", "arc", "orbit"]
+              }
+            },
+            "additionalProperties": false
           }
         }
       }

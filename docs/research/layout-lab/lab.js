@@ -88,6 +88,7 @@
   for (const k of Object.keys(experiments))
     presets[k] = k === 'fan' ? [50, 52, 38, 40, -85, 170] : [50, 50, 38, 38, 0, 360]
   const scenes = {
+    radio: radioStarter,
     planet: [
       'orbit',
       'shelf',
@@ -123,6 +124,7 @@
   }
   const layoutKeys = ['cx', 'cy', 'rx', 'ry', 'start', 'span']
   const how = (s, kind) => {
+    delete s.reserve
     s.kind = kind
     if (kind === 'drawn')
       s.nodes ??= [
@@ -179,6 +181,7 @@
       wide.cy = 65
       wide.ry = 51
     }
+    if (scene === 'radio') return radioProject(wide, names, alt)
     return {
       scene,
       version: 1,
@@ -323,14 +326,21 @@
   function position(i, x, y) {
     const b = layout().links[i],
       base = coord(last.plot.points[i])
-    if (b.pin) b.pin = [x, y]
+    if (b.socket) {
+      const a = last.art
+      b.socket = [
+        G.clamp(50 + (x * last.w - 100 * a.x) / a.width, 0, 100),
+        G.clamp(50 + (y * last.h - 100 * a.y) / a.height, 0, 100),
+      ]
+    } else if (b.pin) b.pin = [x, y]
     else {
       if (b.relative) {
         delete b.relative
         if (index === i) updateAttachment()
       }
-      b.dx = x - base[0]
-      b.dy = y - base[1]
+      const panel = layout().panels?.[b.panel - 1]
+      b.dx = G.clamp(((x - base[0]) * 100) / (panel?.width || 100), -400, 400)
+      b.dy = G.clamp(((y - base[1]) * 100) / (panel?.height || 100), -400, 400)
     }
   }
   function get(k) {
@@ -563,13 +573,14 @@
     $('tip').textContent = visit
       ? 'Preview uses the same draft at a different size. Edits stay on the canvas.'
       : trail
-      ? 'Drag a numbered bend or use its numeric coordinates. Select a sign to edit its label.'
-      : 'Drag a sign or select it and use the arrow keys. Hold Shift for a larger step.'
+        ? 'Drag a numbered bend or use its numeric coordinates. Select a sign to edit its label.'
+        : 'Drag a sign or select it and use the arrow keys. Hold Shift for a larger step.'
     historyButtons()
     picture()
     buttons()
     symbols.update()
     studioSync()
+    illustration.update()
     render()
   }
   function queue() {
@@ -591,6 +602,15 @@
     const outer = $('easel')
     return outer.clientWidth - parseFloat(getComputedStyle(outer).paddingLeft) * 2
   }
+  const frameFor = (s, w, h, sizes) =>
+    G.artwork(
+      s,
+      w,
+      h,
+      asset?.naturalWidth ? asset.naturalWidth / asset.naturalHeight : 360 / 295,
+      sizes,
+      state.gap
+    )
   function render() {
     if (visit) narrow = G.fitMode(viewWidth, state.threshold, narrow)
     inheritBoards()
@@ -606,27 +626,30 @@
     board.classList.toggle('visit', visit)
     board.classList.toggle('gridOn', $('grid').checked && !visit)
     board.style.transform = 'scale(' + scale + ')'
-    let plot = G.plot(s, w, h, $('curve'))
-    const cx = (s.ax * w) / 100,
-      cy = (s.ay * h) / 100
-    const aw = (w * s.artSize) / 100,
-      ah = aw * (asset && asset.naturalWidth ? asset.naturalHeight / asset.naturalWidth : 295 / 360)
-    put(art, { x: cx, y: cy })
-    dimensions(art, aw, ah)
+    const els = [...links.children]
+    const measure = () =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect()
+        return { width: r.width / scale, height: r.height / scale }
+      })
+    if (s.crop) els.forEach((el, i) => (el.style.rotate = s.links[i].tilt + 'deg'))
+    const frame = frameFor(s, w, h, s.crop ? measure() : undefined)
+    let plot = G.plot(s, w, h, $('curve'), undefined, state.gap, undefined, frame)
+    const { x: cx, y: cy, width: aw, height: ah } = frame.visible
+    put(art, frame)
+    dimensions(art, frame.width, frame.height)
+    art.classList.toggle('framed', !!s.crop)
+    art.style.clipPath = s.crop ? frame.clip : ''
     let boxes = s.protect
       ? [G.box('art', cx, cy, (aw * s.protect) / 100, (ah * s.protect) / 100, 0, true)]
       : []
     if (s.protect) boxes[0].oval = s.boundary === 'oval'
-    const els = [...links.children]
     els.forEach((el, i) => {
       el.style.rotate = s.links[i].tilt + (plot.angles[i] || 0) + 'deg'
       el.toggleAttribute('data-chosen', !visit && chosen.has(state.links[i]))
     })
-    if (s.spacing === 'labels' || s.links.some((l) => l.relative)) {
-      const sizes = els.map((el) => {
-        const r = el.getBoundingClientRect()
-        return { width: r.width / scale, height: r.height / scale }
-      })
+    if (s.spacing === 'labels' || s.reserve || s.links.some((l) => l.relative)) {
+      const sizes = measure()
       plot = G.plot(
         s,
         w,
@@ -634,7 +657,8 @@
         $('curve'),
         sizes,
         state.gap,
-        state.links.map((b) => b.id)
+        state.links.map((b) => b.id),
+        frame
       )
       els.forEach((el, i) => (el.style.rotate = s.links[i].tilt + (plot.angles[i] || 0) + 'deg'))
     }
@@ -647,6 +671,7 @@
         y: p.y,
         w: r.width / scale / 2,
         h: r.height / scale / 2,
+        socket: !!s.links[i].socket,
         locked: !!s.links[i].pin || !!plot.attached?.has(i),
       }
     })
@@ -658,7 +683,8 @@
     const fixed = repair.boxes.slice(-els.length)
     const marked = new Set(raw.flat())
     const ready = !!raw.length && !repair.conflicts.length && !plot.diagnostics?.length
-    last = { w, h, scale, plot, fixed, raw, repair }
+    last = { w, h, scale, plot, fixed, raw, repair, art: frame }
+    illustration.guides(last)
     if (!ready || visit) peek = false
     $('peek').disabled = !ready
     $('peek').textContent = peek ? 'See draft' : 'See fix'
@@ -669,8 +695,8 @@
       $('viewName').textContent = usingPhone()
         ? 'Phone layout'
         : narrow
-        ? 'No phone layout yet'
-        : 'Wide layout'
+          ? 'No phone layout yet'
+          : 'Wide layout'
       if (policy === 'edges')
         positions = measures.map((b) =>
           b.locked
@@ -683,11 +709,16 @@
         )
       if (policy === 'local') positions = fixed
       fallback =
+        !!plot.diagnostics.length ||
         (narrow && !state.phone) ||
         !!G.inspect([...boxes.filter((b) => b.zone), ...positions], w, h, state.gap).length ||
         !!(asset && !asset.naturalWidth)
     }
     board.classList.toggle('flow', fallback)
+    if (fallback && s.crop) {
+      const width = (w * s.artSize) / 100
+      dimensions(art, width, (width * frame.height) / frame.width)
+    }
     const showGuides = $('guides').checked && !visit
     $('guidelines').style.display = showGuides ? '' : 'none'
     $('relations').setAttribute(
@@ -757,17 +788,17 @@
           ? 'Below the return threshold.'
           : 'The arrangement needs more space.'
         : raw.length && policy === 'local'
-        ? 'The largest adjustment is ' + distance.toFixed(1) + ' px.'
-        : 'The draft is unchanged.'
+          ? 'The largest adjustment is ' + distance.toFixed(1) + ' px.'
+          : 'The draft is unchanged.'
     } else {
       const name = (id) =>
         String(id).startsWith('zone')
           ? 'Protected area'
           : id === 'art'
-          ? 'Picture'
-          : id === 'edge'
-          ? 'edge'
-          : state.links[id].name || 'Untitled'
+            ? 'Picture'
+            : id === 'edge'
+              ? 'edge'
+              : state.links[id].name || 'Untitled'
       if (peek) {
         $('result').textContent = 'Proposed positions'
         $('details').textContent =
@@ -787,7 +818,10 @@
           : 'Your signs clear the picture, one another and the edges.'
       }
     }
-    if (plot.diagnostics?.length) {
+    if (plot.diagnostics.some((d) => d.code === 'no-path-space')) {
+      $('result').textContent = 'The path has no room left'
+      $('details').textContent = 'Reduce the reserved stretch or make the path longer.'
+    } else if (plot.diagnostics?.length) {
       $('result').textContent = 'Check sign relationships'
       $('details').textContent = 'A sign cannot follow itself, a missing sign or a loop of signs.'
     }
@@ -1030,7 +1064,7 @@
   $('restore').onclick = () => {
     remember()
     Object.assign(selectedPosition(), { dx: 0, dy: 0, pin: null })
-    delete selectedPosition().relative
+    illustration.release(selectedPosition())
     sync()
   }
   $('add').onclick = () => {
@@ -1182,6 +1216,7 @@
     const short = (v, n) => typeof v === 'string' && v.length <= n
     check(s?.revision === undefined || [1, 2, 3].includes(s.revision))
     check(s?.colors === undefined || validColors(s.colors))
+    check(s?.directory === undefined || typeof s.directory === 'boolean')
     check(s?.smart === undefined || typeof s.smart === 'boolean')
     check(s?.minTarget === undefined || num(s.minTarget, 24, 72))
     check(s?.projectName === undefined || short(s.projectName, 48))
@@ -1289,6 +1324,7 @@
           )
       }
       check(Array.isArray(l.links) && l.links.length === s.links.length)
+      validateIllustration(l, check, num)
       for (const [i, b] of l.links.entries()) {
         const seen = new Set([i])
         let follower = b
@@ -1432,11 +1468,11 @@
     $('modern').textContent = fit.conflicts.length
       ? 'Use rows in visitor preview.'
       : n
-      ? n +
-        (n === 1 ? ' link moves ' : ' links move by at most ') +
-        Math.max(...fit.moves).toFixed(1) +
-        ' px.'
-      : 'All six links fit.'
+        ? n +
+          (n === 1 ? ' link moves ' : ' links move by at most ') +
+          Math.max(...fit.moves).toFixed(1) +
+          ' px.'
+        : 'All six links fit.'
   }
   $('probe').oninput = compare
   document.querySelectorAll('[data-probe]').forEach(
@@ -1556,7 +1592,11 @@
         ' ' +
           link.name +
           ' · ' +
-          ((layout().links[i].group || 0) + 1) +
+          (layout().links[i].socket
+            ? 'picture'
+            : layout().links[i].panel
+              ? 'frame ' + layout().links[i].panel
+              : (layout().links[i].group || 0) + 1) +
           (layout().links[i].locked ? ' (locked)' : '')
       )
       $('multi').append(label)
@@ -1629,6 +1669,7 @@
     pickMany((b) => {
       if (!b.locked) {
         groups()
+        illustration.release(b)
         b.group = $('pathSelect').selectedIndex
         b.dx = b.dy = 0
         b.pin = null
@@ -1652,6 +1693,7 @@
       })
   $('lock').onclick = () =>
     pickMany((b, i) => {
+      illustration.release(b)
       b.pin = coord(last.plot.positions[i])
       b.locked = true
     })
@@ -1757,7 +1799,21 @@
     })
   }
   const getProject = () => state
+  const illustration = illustrationTools({
+    project: getProject,
+    layout,
+    link: selectedPosition,
+    selected,
+    remember,
+    sync,
+    message,
+  })
+  const advanced = () =>
+    state.scene === 'radio' ||
+    state.directory ||
+    layouts().some((l) => l.crop || l.reserve || l.panels?.length || l.links.some((b) => b.socket))
   function output(local, state = getProject()) {
+    const radio = state.scene === 'radio'
     const base = local ? '../../../dist/' : sceneCdn
     const keys = state.links.map((b, i) => b.id || 'item' + i)
     function variant(l) {
@@ -1788,11 +1844,14 @@
       '<svg viewBox="0 0 360 ' +
       360 / artRatio +
       '" role="img" aria-label="Place your artwork here"><ellipse cx="50%" cy="50%" rx="49%" ry="49%" fill="var(--pr-gold)"/><text x="50%" y="54%" font-size="30" text-anchor="middle" fill="var(--pr-navy)">Your artwork</text></svg>'
-    const picture = state.image
-      ? '<img src="' + state.image + '" alt="' + safe(state.alt) + '">'
-      : local
-      ? art.innerHTML
-      : placeholder
+    const picture =
+      !state.image && state.scene === 'radio'
+        ? '<img data-radio-image src="' + radioPicture + '" alt="' + safe(state.alt) + '">'
+        : state.image
+          ? '<img src="' + state.image + '" alt="' + safe(state.alt) + '">'
+          : local
+            ? art.innerHTML
+            : placeholder
     const decor = (l, variant) =>
       (l?.layers || [])
         .filter((el) => el.image && !el.hidden)
@@ -1820,12 +1879,18 @@
         b.action ? [[keys[i], { action: b.action, text: b.text || b.name }]] : []
       )
     )
+    const events = radio ? radioEvents(commands) : {}
     const commandData = JSON.stringify(commands).replaceAll('<', '\\u003c')
     const interactive = Object.keys(commands).length
     const feedback = interactive
       ? '<output data-status role="status"></output><dialog aria-label="Message"><p data-content></p><form method="dialog"><button class="pr-button">Close</button></form></dialog>'
       : ''
+    const textToggle = state.directory
+      ? '<button type="button" class="pr-button" data-text-only hidden aria-pressed="false">Text only</button>'
+      : ''
     const extras =
+      (radio ? '' : textToggle) +
+      (state.directory ? '<nav class="pr-directory" aria-label="Directory"></nav>' : '') +
       (numbered
         ? '<button class="pr-button" data-retry>Reset</button><output data-route-status></output>'
         : '') +
@@ -1857,6 +1922,9 @@
     const css =
       theme +
       rules +
+      (state.directory
+        ? '.drawing-page>footer{padding:1rem .5rem}.drawing-page [data-text-only][aria-pressed=true]{filter:hue-rotate(90deg)}.drawing-page [data-status]:not(:empty){order:-1;flex-basis:100%;font-weight:900}.pr-directory:empty,[data-text-only][hidden]{display:none}'
+        : '') +
       (state.orbSize
         ? '.drawing-example>.pr-anchor.pr-orb{width:' +
           state.orbSize +
@@ -1871,16 +1939,18 @@
         ? LayoutScreen.css +
           '.drawing-page{padding:.75rem}.drawing-page footer{text-align:center}.drawing-page [data-fit-toggle]{font:700 1rem var(--pr-body);color:var(--pr-text);background:none;border:none;box-shadow:none}'
         : '') +
-      '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}'
+      '.drawing-example{background:radial-gradient(ellipse,var(--pr-blue),var(--pr-navy));color:var(--pr-paper);max-width:64rem;margin:auto;border-radius:1rem}.drawing-example>.pr-center>*{display:block;width:100%;height:auto}.drawing-example:not([data-arranged])>.pr-overlay,.drawing-example[data-compact]>.wide,.drawing-example:not([data-compact])>.phone{display:none}.drawing-example>.pr-anchor{--pr-button-size:20px;--pr-control-pad:9px 21px;--pr-control-size:48px;line-height:1.12;border-width:3px;--pr-anchor-max:240px;z-index:1}.drawing-example[data-wrap-early]>.pr-anchor{--pr-compact-pad:12px}.drawing-example>.pr-anchor:focus-visible{outline:3px solid white}' +
+      (radio ? radioStyles : '')
     const markup =
+      (radio ? radioHeader : '') +
       '<nav id="artboard" class="pr-composition drawing-example" aria-label="Explore" data-playroom="' +
       state.palette +
       '"><div class="pr-center">' +
       (state.orbSize && !state.image
         ? ''
         : state.effect
-        ? picture.replace(/^<(img|svg)/, '<$1 data-motion="' + state.effect + '"')
-        : picture) +
+          ? picture.replace(/^<(img|svg)/, '<$1 data-motion="' + state.effect + '"')
+          : picture) +
       '</div>' +
       decor(state.wide, 'wide') +
       decor(state.phone, 'phone') +
@@ -1926,6 +1996,7 @@
         })
         .join('\n') +
       '</nav>' +
+      (radio ? radioConsole(textToggle) : '') +
       (fitted || extras
         ? '<footer>' +
           extras +
@@ -1933,9 +2004,10 @@
           '</footer>'
         : '')
     const js =
-      "const stage=document.getElementById('artboard');Playroom.direction(stage," +
-      json +
-      ');' +
+      "const stage=document.getElementById('artboard');" +
+      (radio
+        ? 'const settings=' + json + ';const director=Playroom.direction(stage,settings);'
+        : 'Playroom.direction(stage,' + json + ');') +
       (state.material
         ? 'const line=Playroom.connect(stage,{material:' +
           JSON.stringify(state.material) +
@@ -1955,6 +2027,16 @@
           commandData +
           ",{status:document.querySelector('[data-status]'),dialog:document.querySelector('dialog')});"
         : '') +
+      (state.directory
+        ? "Playroom.directory(stage,document.querySelector('.pr-directory'),document.querySelector('[data-text-only]'));"
+        : '') +
+      (radio
+        ? '(' +
+          radioClub.toString() +
+          ')(stage,director,settings,' +
+          JSON.stringify(events) +
+          ',true);'
+        : '') +
       (state.effect ? "Playroom.motion(stage,document.querySelector('[data-stop]'));" : '') +
       (fitted
         ? '\n' +
@@ -1965,7 +2047,9 @@
           '})'
         : '')
     const html =
-      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Explore</title>' +
+      '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' +
+      (state.scene === 'radio' ? 'Radio Club · Playroom' : 'Explore') +
+      '</title>' +
       ['playroom', 'composition', 'direction', 'world', 'motion']
         .map((f) => '<link rel="stylesheet" href="' + base + f + '.css">')
         .join('\n') +
@@ -1992,14 +2076,14 @@
       '@import "playroom-theme/motion.css";',
       css,
     ].join('\n')
-    return { css, js, json, html, settings, markup, project, tailwind, commands }
+    return { css, js, json, html, settings, markup, project, tailwind, commands, events }
   }
   let previewers = []
   function livePairs() {
     previewers.forEach((p) => p.destroy())
     previewers = []
     const scene = inspector.trial || state
-    const { settings, markup, css, commands } = output(true, scene)
+    const { settings, markup, css, commands, events } = output(true, scene)
     const widths = [375, +$('simulate').value]
     $('atWidth').textContent = widths[1]
     $('atHeight').textContent = $('simulateHeight').value
@@ -2033,6 +2117,14 @@
           dialog: host.querySelector('dialog'),
         })
       )
+      if (state.directory)
+        previewers.push(
+          Playroom.directory(
+            root,
+            host.querySelector('.pr-directory'),
+            host.querySelector('[data-text-only]')
+          )
+        )
       if (state.effect) previewers.push(Playroom.motion(root, host.querySelector('[data-stop]')))
       const line = state.material
         ? Playroom.connect(root, { material: state.material, closed: 'layout' })
@@ -2072,14 +2164,16 @@
           links.map((a) => a.textContent).join(' → ')
         $('advice').textContent = feedback.join('   /   ')
       }
+      const localSettings = structuredClone(settings)
       const control = Playroom.direction(root, {
-        ...settings,
+        ...localSettings,
         viewport: { width: widths[i], height },
         change(r) {
           status = r
           report()
         },
       })
+      if (scene.scene === 'radio') previewers.push(radioClub(root, control, localSettings, events))
       const screen =
         scene.fitScreen === true
           ? Playroom.fitScreen(host, {
@@ -2133,8 +2227,15 @@
     $('format').onchange()
     livePairs()
   }
+  const ordinaryNote = $('exportNote').textContent
   $('format').onchange = () => {
-    $('source').value = output(false)[$('format').value]
+    const rich = advanced()
+    $('format').options[0].textContent = rich ? 'Complete HTML · offline' : 'Complete HTML · CDN'
+    $('exportNote').textContent = rich
+      ? 'Copy the self-contained HTML or download the offline ZIP with an editable scene. Both include the Playroom runtime.'
+      : ordinaryNote
+    const source = output(false)[$('format').value]
+    $('source').value = rich && $('format').value === 'html' ? offlineScene(source) : source
   }
   $('copy').onclick = async () => {
     try {
@@ -2240,6 +2341,7 @@
       $(id).checked = !!layout()[key]
     $('partial').checked = !!state.partial
     $('dockSign').checked = !!selectedPosition().dock
+    $('offset').disabled = !!layout().reserve
     $('offset').value = layout().offset || 0
     $('pct').textContent = $('offset').value + '%'
     $('action').value = current().action || ''
@@ -2264,8 +2366,9 @@
       'tangent',
       'reverse',
       'offset',
+      'reserve',
     ],
-    art: ['ax', 'ay', 'artSize', 'protect', 'boundary'],
+    art: ['ax', 'ay', 'artSize', 'protect', 'boundary', 'crop'],
   }
   const inherited = new WeakMap()
   function inheritBoards() {
@@ -2392,8 +2495,8 @@
             i === 0
               ? $('wide')
               : state.phone && i === 1
-              ? $('phone')
-              : $('namedBoards').children[i - (state.phone ? 2 : 1)]
+                ? $('phone')
+                : $('namedBoards').children[i - (state.phone ? 2 : 1)]
           target.click()
         }
     }
@@ -2406,6 +2509,7 @@
       const width = boardWidth(b.v, s === state.phone || b.inherit === 'phone')
       const height = (width * 100) / s.ratio
       const path = document.createElementNS('http://www.w3.org/2000/svg', 'path')
+      const frame = frameFor(s, width, height, sizes)
       const data = G.plot(
         s,
         width,
@@ -2413,11 +2517,11 @@
         path,
         sizes,
         state.gap,
-        state.links.map((l) => l.id)
+        state.links.map((l) => l.id),
+        frame
       )
-      const w = (s.artSize * width) / 100
-      const h = w * (asset?.naturalWidth ? asset.naturalHeight / asset.naturalWidth : 295 / 360)
-      const artBox = { x: (s.ax * width) / 100 - w / 2, y: (s.ay * height) / 100 - h / 2, w, h }
+      const { x, y, width: w, height: h } = frame.visible
+      const artBox = { x: x - w / 2, y: y - h / 2, w, h }
       const dots = data.positions.map((p, j) => ({
         x: p.x - sizes[j].width / 2,
         y: p.y - sizes[j].height / 2,
@@ -2562,6 +2666,7 @@
     }
   function updateAttachment() {
     const link = selectedPosition()
+    $('relation').hidden = !!(link.socket || link.panel)
     const rel = link.relative
     const pick = $('anchorTo')
     pick.replaceChildren(new Option('Follow the path', ''))
@@ -2575,8 +2680,8 @@
     $('anchorHelp').textContent = link.pin
       ? 'Unpin this sign to move it relative to another.'
       : rel
-      ? 'Drag to detach this sign. Follow another sign again to reset its offset.'
-      : 'Follow another sign as it moves, or follow the path.'
+        ? 'Drag to detach this sign. Follow another sign again to reset its offset.'
+        : 'Follow another sign as it moves, or follow the path.'
   }
   for (const id of ['anchorTo', 'anchorSide', 'anchorGap'])
     $(id).onchange = () => {
@@ -2616,6 +2721,15 @@
     $(id).onchange = () => {
       remember()
       layout()[key] = id === 'offset' ? +$(id).value : $(id).checked
+      const s = layout()
+      if (
+        id === 'closed' &&
+        s.kind === 'drawn' &&
+        !s.closed &&
+        s.reserve &&
+        s.reserve[0] > s.reserve[1]
+      )
+        delete s.reserve
       sync()
     }
   }
@@ -2649,7 +2763,8 @@
       chosen.add(link)
       for (const l of layouts()) {
         const b = structuredClone(l.links[i])
-        if (b.pin) b.pin = b.pin.map((x) => Math.min(100, x + 5))
+        if (b.socket) b.socket = b.socket.map((x) => Math.min(100, x + 5))
+        else if (b.pin) b.pin = b.pin.map((x) => Math.min(100, x + 5))
         else {
           b.dx += 5
           b.dy += 5
@@ -2681,7 +2796,8 @@
     }
   projectShelf({ project: getProject, openScene, validate, saveSoon, button })
   const draftKey =
-    'playroom.layout-lab.autosave.3' + (location.hash.startsWith('#orb?') ? '.orb' : '')
+    'playroom.layout-lab.autosave.3' +
+    (location.hash.startsWith('#orb?') ? '.orb' : location.hash === '#radio' ? '.radio' : '')
   let saveTask
   function saveSoon() {
     if (!prior.length && !future.length) return
@@ -2801,6 +2917,13 @@
     tab = 'studio'
     message(
       'Orbit buttons loaded. Move a stop, then use Compare & export to play the route. Assign links or actions to switch to navigation.'
+    )
+  }
+  if (location.hash === '#radio') {
+    state = fresh('radio')
+    $('reserveTools').open = $('panelTools').open = $('cropTools').open = true
+    message(
+      'Play the radio in Compare & export. On the canvas, select AM to move its socket or open Layers to move the lower row.'
     )
   }
   buildFields()

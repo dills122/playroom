@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Where the links live · Kids’ Web Atlas, volume 2</title>
+    <link rel="stylesheet" href="guide.css" />
+    <script defer src="sources.js"></script>
+    <script defer src="drawings.js"></script>
+    <script defer src="guide.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#collection">Skip to layouts</a>
+    <header>
+      <nav class="wrap" aria-label="Field guide">
+        <a class="wordmark" href="../../../index.html"><span aria-hidden="true">★</span> Playroom</a>
+        <a href="../kids-web-atlas/index.html">First atlas</a>
+        <a href="#collection">25 layouts</a>
+        <a href="#bench">Pin test</a>
+        <a href="#studies">Usability studies</a>
+        <a href="#ideas">Engine ideas</a>
+        <a href="../layout-lab/index.html">Layout Lab ↗</a>
+      </nav>
+      <div class="wrap mast">
+        <div class="intro">
+          <p class="label">
+            Kids’ Web Atlas &nbsp; ★ &nbsp; Vol. 2 &nbsp; / &nbsp; <span>1999–2007</span>
+          </p>
+          <h1>Where the <br />links live</h1>
+          <p>
+            What happens when a steering wheel, a street sign or a tree branch becomes part of a website?
+            Explore 25 layouts and the relationships that make them work.
+          </p>
+          <a class="button" href="#collection">Explore the collection ↓</a>
+        </div>
+        <section id="demo" aria-labelledby="title">
+          <h2 id="title">Can you keep the knobs in place?</h2>
+          <p>
+            Switch the pins, then change the board width. The radio keeps its shape inside the blue
+            frame.
+          </p>
+          <div class="display">
+            <svg
+              id="radio"
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="-8 -8 736 266"
+              role="img"
+              aria-label="A radio with three knobs. Dashed lines show the distance between misplaced knobs and their sockets."
+            >
+              <defs>
+                <pattern id="graph" width="20" height="20" patternUnits="userSpaceOnUse">
+                  <path d="M0 20V0H20" fill="none" stroke="#70cddd" opacity=".23" stroke-width="1.5" />
+                </pattern>
+                <linearGradient id="enamel" x2="0" y2="1">
+                  <stop stop-color="#b6ffeb" />
+                  <stop offset=".16" stop-color="#60dbc3" />
+                  <stop offset="1" stop-color="#1498ac" />
+                </linearGradient>
+                <linearGradient id="brass" x2="0" y2="1">
+                  <stop stop-color="#fffdd1" />
+                  <stop offset=".4" stop-color="#ffc252" />
+                  <stop offset="1" stop-color="#dd762f" />
+                </linearGradient>
+                <linearGradient id="dial" x2="0" y2="1">
+                  <stop stop-color="#ffefa3" />
+                  <stop offset=".32" stop-color="#ffbd43" />
+                  <stop offset="1" stop-color="#fc7930" />
+                </linearGradient>
+                <pattern id="mesh" width="9" height="9" patternUnits="userSpaceOnUse">
+                  <circle cx="4" cy="4" r="2" fill="#114563" />
+                </pattern>
+                <g id="socket" stroke="#16294e" stroke-width="4">
+                  <circle r="40" fill="url(#brass)" />
+                  <circle r="33" fill="#15284b" />
+                  <path d="M-6 0H6 M0-6V6" stroke="#ddf9ff" />
+                </g>
+                <g id="knob" stroke="#16294e" stroke-width="4">
+                  <circle r="27" fill="#602d40" cy="4" />
+                  <circle r="27" fill="url(#dial)" />
+                  <path d="M-18-3Q-13-21 5-18" fill="none" stroke="#fff1a2" stroke-linecap="round" />
+                  <path d="M0-20V-6" stroke-width="6" stroke-linecap="round" />
+                </g>
+              </defs>
+              <rect
+                id="frame"
+                width="720"
+                height="250"
+                rx="17"
+                fill="#1a4674"
+                stroke="#91d3ff"
+                stroke-width="3"
+              />
+              <rect id="grid" width="720" height="250" rx="17" fill="url(#graph)" />
+              <g id="artwork" stroke="#17294d" stroke-width="5" stroke-linejoin="round">
+                <path
+                  d="M83 61V38Q83 13 108 13H292Q317 13 317 38V59H297V38Q297 32 288 32H112Q103 32 103 38V61Z"
+                  fill="url(#brass)"
+                />
+                <rect x="57" y="210" width="61" height="28" rx="9" fill="#ad5744" />
+                <rect x="282" y="210" width="61" height="28" rx="9" fill="#ad5744" />
+                <rect x="17" y="48" width="366" height="180" rx="35" fill="#15618b" />
+                <rect x="16" y="42" width="368" height="178" rx="34" fill="url(#enamel)" />
+                <rect
+                  x="26"
+                  y="51"
+                  width="348"
+                  height="158"
+                  rx="26"
+                  fill="none"
+                  stroke="#b6fae2"
+                  stroke-width="3"
+                />
+                <rect x="45" y="65" width="310" height="54" rx="23" fill="#258ea0" />
+                <rect x="45" y="65" width="310" height="54" rx="23" fill="url(#mesh)" />
+                <rect x="89" y="60" width="222" height="65" rx="18" fill="url(#brass)" />
+                <rect x="100" y="70" width="200" height="43" rx="9" fill="#223567" stroke-width="3" />
+                <path d="M112 85H288" stroke-dasharray="3 9" stroke-width="14" stroke="#8beedb" />
+                <path d="M112 99H288" stroke="#72bbb7" stroke-width="2" />
+                <path d="M161 74V109" stroke="#ff7059" stroke-width="6" />
+                <use href="#socket" x="100" y="170" />
+                <use href="#socket" x="200" y="170" />
+                <use href="#socket" x="300" y="170" />
+              </g>
+              <g id="pins"></g>
+            </svg>
+          </div>
+          <div class="control">
+            <label for="width">Board width</label
+            ><input id="width" type="range" min="320" max="720" value="640" step="1" /><output
+              for="width"
+              id="size"
+              >640 px</output
+            >
+          </div>
+          <div class="modes" role="group" aria-label="Position knobs relative to">
+            <button data-base="board" aria-pressed="false">Pin to board</button
+            ><button data-base="art" aria-pressed="true">Pin to picture</button>
+          </div>
+          <output id="drift" for="width"></output>
+        </section>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="collection">
+        <h2>Read the layouts</h2>
+        <p>
+          Each drawing isolates a relationship from an archival image. Gold marks the areas to watch.
+          Open the source for the original design, or pick two drawings to compare.
+        </p>
+        <div class="filters" id="filters" role="group" aria-label="Filter layouts by relationship"></div>
+        <div class="tools">
+          <label for="search">Find a site</label
+          ><input id="search" type="search" placeholder="Try 2003 or Cyberchase" />
+          <span id="count" role="status"></span>
+          <button id="compare" disabled>Compare two</button>
+          <button id="clear" hidden>Clear picks</button>
+        </div>
+        <div id="selected" role="status"></div>
+        <div id="cards"></div>
+        <p id="empty" hidden>No matches. <button id="reset">Show all layouts</button></p>
+      </section>
+      <dialog id="pair" aria-labelledby="pair-title">
+        <form method="dialog">
+          <h2 id="pair-title">Side by side</h2>
+          <button id="newPair">Clear picks</button><button>Close ×</button>
+        </form>
+        <div id="side"></div>
+        <p id="compareNote"></p>
+      </dialog>
+      <section class="notes" id="bench">
+        <h2>What fixed the drift?</h2>
+        <p>
+          Weather Works kept its controls on a square illustration while the surrounding page rearranged.
+          Could that approach keep all three knobs on the radio? I tried three setups using Playroom
+          0.11’s <code>direction()</code> helper in Chromium, Firefox and WebKit.
+        </p>
+        <table>
+          <caption>
+            401 widths per browser, 320–720 px, with a 250 px frame height
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Where pins go</th>
+              <th scope="col">Worst drift</th>
+              <th scope="col">Widths over 2 px</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Outer board</th>
+              <td>80 px</td>
+              <td>375 of 401</td>
+            </tr>
+            <tr>
+              <th scope="row">Board fitted to picture</th>
+              <td>&lt; 0.02 px</td>
+              <td>0 of 401</td>
+            </tr>
+            <tr>
+              <th scope="row">Recalculate each pin</th>
+              <td>&lt; 0.02 px</td>
+              <td>0 of 401</td>
+            </tr>
+          </tbody>
+        </table>
+        <p>
+          <b>First recommendation</b> &nbsp; Let a designer select the picture and choose
+          <b>Attach controls to picture</b> in Layout Lab. Show its actual bounds and keep that inner
+          board snug as the outer frame changes. The current engine can already do this with a little
+          code.
+        </p>
+        <details>
+          <summary>What the numbers mean</summary>
+          <p>
+            The fixture placed three 44 × 44 px buttons over a centered 400 × 250 SVG. It measured the
+            largest distance from a button center to its matching circle in each size and checked which
+            element received a click at the center. All three setups kept the buttons reachable. The
+            first setup uses the wrong coordinate space for this picture. Each browser produced the same
+            counts.
+          </p>
+          <p>
+            This measures a proposed 2 px alignment tolerance on a controlled example. It covers uniform
+            scaling and centering. Cropping, rotations, longer labels and physical devices still need
+            separate tests. Run <code>node docs/research/where-links-live/verify.mjs</code> in the
+            Playroom checkout to reproduce it.
+          </p>
+        </details>
+      </section>
+      <section id="studies">
+        <h2>What children actually tried</h2>
+        <div class="papers">
+          <article>
+            <h3>When a label is a puzzle</h3>
+            <p>
+              In a 2003 evaluation, all six third graders expected games behind “Games Central.” Five had
+              trouble predicting what “Weekly Poll” meant. This was a small interview study. It gives us
+              a question to test, even with generous spacing.
+            </p>
+            <p>
+              <b>Try in Layout Lab</b> &nbsp; Replace “Weekly Poll” with “Vote for a winner.” Test the
+              longer label on the same prop, then ask a first-time visitor to predict the result.
+            </p>
+            <a
+              href="https://informalscience.org/wp-content/uploads/2019/02/Flagg_2003_Eval_CybWebsite.pdf#page=5"
+              target="_blank"
+              rel="noopener"
+              >Flagg · Cyberchase study, pp. 2–6 ↗</a
+            >
+          </article>
+          <article>
+            <h3>What stays in sight?</h3>
+            <p>
+              In a 2006 digital library study with 36 children, search was faster with a flat set of
+              categories. Participants needed 116 hints in that condition and 221 with a hierarchy. Both
+              versions put books in the center and categories around them.
+            </p>
+            <p>
+              <b>Try in Layout Lab</b> &nbsp; Compare visible categories with a nested menu around the
+              same picture. Keep the result visible and count how many steps it takes to change a choice.
+            </p>
+            <a
+              href="https://www.cs.umd.edu/~bederson/images/pubs_pdfs/p105-hutchinson.pdf"
+              target="_blank"
+              rel="noopener"
+              >Hutchinson and colleagues · Library study, figures 4–7 ↗</a
+            >
+          </article>
+        </div>
+      </section>
+      <section id="ideas">
+        <h2>Five experiments for Playroom</h2>
+        <p>
+          <a href="../layout-lab/index.html#radio">Open Radio Club in Layout Lab</a> to try all five.
+          Each test checks whether the important relationship survives, even when the
+          page fits without scrolling.
+        </p>
+        <ol class="plans">
+          <li id="dashboards">
+            <h3>Pin to a point in the picture</h3>
+            <p>
+              Today a pin uses the composition’s coordinates. Try a named socket on an illustration, with
+              the knob, caption and hit area attached as one control. Translate through the picture’s
+              scale, offset and crop. Warn if a socket disappears.
+            </p>
+            <p>
+              <b>Test</b> &nbsp; Resize from 320 to 720 px, then rotate the viewport. Keep centers within
+              2 design pixels and hit targets at least 44 CSS pixels. Check the rendered captions too.
+              <a href="#demo">Try the geometry above</a>.
+            </p>
+          </li>
+          <li id="contours">
+            <h3>Leave a gap along a path</h3>
+            <p>
+              Label-aware spacing can already distribute measured signs. Let an author keep a stretch of
+              a curve free for a large heading or a poll. Preserve sign order on the remaining stretches.
+            </p>
+            <p>
+              <b>Test</b> &nbsp; Place seven choices around a tilted oval. Enlarge two names by half.
+              Check the forbidden arc, reading order and any movement to a row below the picture.
+            </p>
+          </li>
+          <li id="landmarks">
+            <h3>Give a destination more than one address on screen</h3>
+            <p>
+              Pair a market entrance and its directory label by destination. Share the active state, show
+              the partner on focus and offer a named directory for visitors who prefer a list.
+            </p>
+            <p>
+              <b>Test</b> &nbsp; Try six shops with art hidden and then with a keyboard. Reach the same
+              destinations and avoid a second trip through duplicate Tab stops. Restore focus after
+              returning from a shop.
+            </p>
+          </li>
+          <li id="panels">
+            <h3>Keep a small layout inside a larger one</h3>
+            <p>
+              Separate composition roots already work in code. Try composing them visually in the Lab.
+              Let a header, an activity and a tool shelf move as units while the controls inside each
+              retain their own geometry.
+            </p>
+            <p>
+              <b>Test</b> &nbsp; Move a five-item side strip below the activity at 375 px. Switch back to
+              844 × 390. Keep the same selected item and keyboard focus. Record any inner controls that
+              move unexpectedly.
+            </p>
+          </li>
+          <li id="frames">
+            <h3>Mark which parts of a frame may crop</h3>
+            <p>
+              Pair a decorative bleed area with a protected reading area. Try moving a straight entrance
+              strip below a tilted picture when the frame gets too tight. Check the actual visible area
+              of each control.
+            </p>
+            <p>
+              <b>Test</b> &nbsp; At 320 × 568 and 640 × 360, let the background extend past the edge.
+              Flag a clipped caption or focus outline even when the control’s center still passes hit
+              testing.
+            </p>
+          </li>
+        </ol>
+      </section>
+      <section class="notes">
+        <h2>About the collection</h2>
+        <p>
+          These are 24 additional website captures from the
+          <a href="https://www.webdesignmuseum.org/tag/children" target="_blank" rel="noopener"
+            >Web Design Museum</a
+          >
+          and one research interface from a 2006 paper. They include children’s portals, educational
+          projects, toys and family entertainment microsites. Some share publishers with the first atlas.
+          Each entry has a different source page. Dates refer to the catalog or paper.
+        </p>
+        <p>
+          The drawings summarize what was visible in still images. They cannot establish original
+          interaction behavior, keyboard support or responsive rules. Each layout has one editorial
+          category for browsing. Original images and papers open online at their sources. The sketches,
+          comparisons and radio work offline.
+        </p>
+        <p>
+          <a id="csv" download="playroom-layout-studies.csv">Download all 25 research notes as CSV</a>
+        </p>
+        <details>
+          <summary>How the radio measures drift</summary>
+          <p>
+            The drawing is 400 × 250 inside a board 250 units high. The picture scales uniformly to fit
+            and stays centered. The three sockets sit at x = 100, 200 and 300, all at y = 170. Board pins
+            use the same percentages of the outer board. Picture pins include the image scale and its
+            inset. The readout reports the largest center distance in design pixels.
+          </p>
+          <p>
+            At 640 × 250 the radio has a 120 px margin on each side. A 25% board pin lands at 160, while
+            the left socket is at 220. The resulting 60 px gap is a geometric illustration. A composition
+            tightly fitted around its artwork already avoids this error. This prototype uses ordinary SVG
+            and JavaScript.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <nav class="wrap" aria-label="Related resources">
+        <a href="#collection">Back to layouts ↑</a
+        ><a href="../kids-web-atlas/index.html">Original 50 sites</a
+        ><a href="../layout-lab/index.html">Open Layout Lab</a><a href="../../../index.html">Playroom</a>
+      </nav>
+    </footer>
+  </body>
+</html>

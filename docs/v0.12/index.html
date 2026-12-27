@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#191543" />
+    <title>Radio Club · Playroom v0.12</title>
+    <meta name="description" content="Tune the radio, find nine stations, choose story endings and make a sound effects tape. A Playroom layout demonstration." />
+    <link rel="canonical" href="https://dills122.github.io/playroom/docs/v0.12/" />
+    <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/composition.css" />
+    <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../../dist/world.css" />
+    <style>
+      .drawing-example { max-width: 64rem; margin: auto }
+      .drawing-example > .pr-center > img { display: block; width: 100%; height: auto }
+      .drawing-example > .pr-anchor {
+        --pr-button-size: 20px;
+        --pr-control-pad: 9px 21px;
+        --pr-control-size: 48px;
+        --pr-anchor-max: 240px;
+        --pr-compact-pad: 12px;
+        line-height: 1.12;
+        border-width: 3px;
+        z-index: 1;
+      }
+      .drawing-page > footer { display: flex; flex-wrap: wrap; align-items: center }
+      .drawing-page dialog { margin: auto; max-width: 90vw }
+      .drawing-page dialog::backdrop { background: #191634aa }
+    </style>
+    <script src="../../dist/direction.js"></script>
+    <script src="../../dist/world.js"></script>
+    <script src="../research/layout-lab/radio.js"></script>
+    <script src="../research/layout-lab/illustration.js"></script>
+  </head>
+  <body class="drawing-page" data-playroom="shelf">
+    <noscript>Enable JavaScript to play Radio Club or <a href="../../index.html">visit the Playroom workshop</a>.</noscript>
+    <nav id="artboard" class="pr-composition drawing-example" data-playroom="shelf" aria-label="Radio Club">
+      <div class="pr-center"><img data-radio-image alt="" /></div>
+    </nav>
+    <footer><nav class="pr-directory" aria-label="Directory"></nav></footer>
+    <script>
+      // Use the same starter and activities as the editor, without loading the Lab.
+      const [kind, , [ax, ay, artSize], names, picture, alt] = radioStarter
+      const { wide, phone, links, gap, budget, threshold } = radioProject(
+        { kind, ax, ay, artSize, links: names.map(() => ({})) },
+        names, alt
+      )
+      const style = document.createElement('style')
+      style.textContent = radioStyles
+      document.head.append(style)
+      const stage = document.getElementById('artboard')
+      stage.insertAdjacentHTML('beforebegin', radioHeader)
+      stage.insertAdjacentHTML('afterend', radioConsole(
+        '<button type="button" class="pr-button" data-text-only hidden aria-pressed="false">Text only</button>'
+      ))
+      const image = stage.querySelector('img')
+      image.alt = alt
+      image.src = picture
+      const keys = links.map((link, i) => {
+        const button = document.createElement('button')
+        button.className = 'pr-button pr-anchor'
+        button.dataset.key = 'sign' + (i + 1)
+        button.textContent = link.name
+        stage.append(button)
+        return button.dataset.key
+      })
+      const keyed = items => Object.fromEntries(keys.map((key, i) => [key, items[i]]))
+      const settings = {
+        wide: { ...wide, links: keyed(wide.links) },
+        phone: { ...phone, links: keyed(phone.links) },
+        gap, budget, threshold
+      }
+      const director = Playroom.direction(stage, settings)
+      Playroom.directory(stage, document.querySelector('.pr-directory'), document.querySelector('[data-text-only]'))
+      radioClub(stage, director, settings, radioEvents(keyed(links)), true)
+    </script>
+  </body>
+</html>

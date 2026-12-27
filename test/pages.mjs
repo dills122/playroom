@@ -88,6 +88,7 @@ try {
     await page.locator('.gallery-link').evaluate((el) => el.href),
     new URL('gallery/index.html', site).href
   )
+  assert.equal(await page.locator('a[href="docs/v0.12/index.html"]').count(), 1)
   await page.click('[data-preset="garden"]')
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'garden')
   await page.click('#demoLink')
@@ -107,6 +108,20 @@ try {
   assert.equal(await demo.locator('body').evaluate(() => innerWidth), 375)
   await page.click('#close')
   console.log('Workshop, gallery, scene filters and interactive phone preview passed')
+  await open('docs/v0.12/')
+  await page.waitForSelector('#artboard[data-arranged]')
+  await page.locator('.rc-tuner').press('Home')
+  assert.match(await page.innerText('.rc-show'), /Storm Watch/)
+  await page.click('[data-rc="swap"]')
+  await page.click('[data-station-role="air"]')
+  assert.equal(await page.innerText('.rc-window[open] h2'), 'Storm Watch')
+  await page.keyboard.press('Escape')
+  await page.click('[data-text-only]')
+  await page.click('.pr-directory [data-key="sign7"]')
+  assert.equal(await page.innerText('.rc-window[open] h2'), 'Sound studio')
+  await page.keyboard.press('Escape')
+  await open('docs/research/where-links-live/')
+  assert.equal(await page.locator('#cards article').count(),25)
   for (const path of [
     'showcase/',
     'examples/',
@@ -142,7 +157,7 @@ try {
   )
   assert.deepEqual(failures, [])
   console.log(
-    'Checked the component guide, all three research guides, the comparison, all ' +
+    'Checked the component guide, the research guides and Radio Club, the comparison, all ' +
       demos.length +
       ' demos and the 404 page on ' +
       site.href

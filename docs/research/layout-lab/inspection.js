@@ -62,6 +62,13 @@ function sizeInspector({
     styles.textContent = css
     $('publish').append(styles, host)
     const root = host.querySelector('nav')
+    const directory = scene.directory
+      ? Playroom.directory(
+          root,
+          host.querySelector('.pr-directory'),
+          host.querySelector('[data-text-only]')
+        )
+      : null
     stress(root)
     try {
       await Promise.all(
@@ -99,10 +106,10 @@ function sizeInspector({
           const mode = info.reason
             ? 'List (' + info.reason + ')'
             : cropped
-            ? 'Cropped'
-            : info.docked.length
-            ? info.docked.length + ' docked'
-            : 'Spatial'
+              ? 'Cropped'
+              : info.docked.length
+                ? info.docked.length + ' docked'
+                : 'Spatial'
           const summary =
             width +
             ' × ' +
@@ -154,6 +161,7 @@ function sizeInspector({
         }
       })
     } finally {
+      directory?.destroy()
       host.remove()
       styles.remove()
     }

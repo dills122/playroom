@@ -20,6 +20,8 @@
     <script defer src="studio.js"></script>
     <script defer src="symbols.js"></script>
     <script defer src="inspection.js"></script>
+    <script defer src="radio.js"></script>
+    <script defer src="illustration.js"></script>
     <script defer src="lab.js"></script>
   </head>
   <body data-playroom="shelf">
@@ -29,7 +31,8 @@
         <a href="../../../index.html#controls">Workshop</a>
         <a href="../../../gallery/index.html">Gallery</a>
         <a href="../../theme-studio/index.html">Theme Studio</a>
-        <a href="../../components/index.html#orb">Components</a><a href="#study">Field notes ↓</a
+        <a href="../../components/index.html#orb">Components</a><a href="../../v0.12/index.html">Play Radio Club</a>
+        <a href="../where-links-live/index.html">Layout studies</a><a href="#study">Field notes ↓</a
         ><a href="../../../designer/index.html">Original studio ↗</a>
       </nav>
       <div class="mast">
@@ -48,6 +51,7 @@
             <label for="scene">Try a scene</label>
             <select id="scene" class="pr-input">
               <option value="planet">Planet club</option>
+              <option value="radio">Radio Club ★ New</option>
               <option value="machine">Pickle’s console</option>
               <option value="moon">Moonbeam</option>
               <option value="harbor">Harbor trail</option>
@@ -102,6 +106,7 @@
                 <div id="board" data-playroom="shelf">
                   <svg aria-hidden="true" id="guidelines">
                     <path id="curve"></path>
+                    <path id="opening"></path><path id="safeFrame"></path><path id="panelFrames"></path>
                     <path id="tangent"></path>
                     <path id="axis"></path>
                     <path id="relations"></path>
@@ -333,6 +338,18 @@
                 <label>Path shape<select class="pr-input" id="subkind"></select></label>
                 <div id="subFields"></div>
               </div>
+              <details id="panelTools">
+                <summary>Arrange a group in a frame</summary>
+                <p>Select signs above, then give them a layout of their own. Edit the frame on each artboard.</p>
+                <button id="addPanel">+ Frame selected signs</button>
+                <div id="panelOptions">
+                  <label>Frame<select class="pr-input" id="panelPick"></select></label>
+                  <div class="row"><button id="joinPanel">Add selected</button><button id="dropPanel">Remove frame</button></div>
+                  <label>Inside the frame<select class="pr-input" id="panelKind"><option value="column">Column</option><option value="row">Row</option><option value="arc">Arc</option><option value="orbit">Orbit</option></select></label>
+                  <div class="limits" id="panelFields"></div>
+                  <p id="panelNote"></p>
+                </div>
+              </details>
               <h2>Artwork & clear space</h2>
               <p>Place decorative pictures behind signs or protect extra areas from overlap.</p>
               <div class="row"><button id="rect">+ Box</button><button id="oval">+ Oval</button>
@@ -368,6 +385,12 @@
               </details>
               <label><input id="labelSpacing" type="checkbox" /> Space by label size</label>
               <p id="spacingTip">Leave room for longer names along a path.</p>
+              <details id="reserveTools">
+                <summary>Leave a gap on the path</summary>
+                <label><input type="checkbox" id="reserveOn"> Reserve a stretch</label>
+                <p id="reserveNote">The pink stretch stays clear for a title or picture.</p>
+                <div class="limits" id="reserveFields"></div>
+              </details>
               <div id="geometry"></div>
               <label id="equal"
                 ><input id="uniform" type="checkbox" /> Space evenly along the path</label
@@ -396,6 +419,8 @@
                 <select class="pr-input" id="choose" aria-label="Select link"></select
                 ><button id="add">+ Add</button><button id="remove">Remove</button>
               </div>
+              <label><input type="checkbox" id="directoryOn"> Include a text directory</label>
+              <p id="directoryNote">Try the linked list in Compare &amp; export. Text only moves keyboard navigation to the list.</p>
               <label>Label<input id="name" class="pr-input" maxlength="50" /></label>
               <label
                 >Destination<input
@@ -439,6 +464,11 @@
                   </div>
                 </div>
               </details>
+              <label><input type="checkbox" id="socketOn"> Attach to the picture</label>
+              <div id="socketTools">
+                <p>Drag this sign to a detail on the picture. Its coordinates follow the original artwork, even when cropped.</p>
+                <div class="limits" id="socketFields"></div>
+              </div>
               <label><input id="pin" type="checkbox" /> Pin to the canvas</label>
               <div id="relation">
                 <label>Follow a sign<select id="anchorTo" class="pr-input"></select></label>
@@ -501,6 +531,17 @@
                   <option value="oval">Oval</option>
                 </select></label
               >
+              <details id="cropTools">
+                <summary>Crop the picture</summary>
+                <label><input type="checkbox" id="cropOn"> Frame the picture</label>
+                <div id="cropOptions">
+                  <label>Fit<select class="pr-input" id="cropMode"><option value="cover">Fill the frame</option><option value="contain">Show the whole picture</option></select></label>
+                  <div class="limits" id="focusFields"></div>
+                  <p>Keep this part of the original picture visible. Attached signs are protected automatically.</p>
+                  <div class="limits" id="safeFields"></div>
+                  <p id="cropNote" role="status"></p>
+                </div>
+              </details>
               <div id="artFields"></div>
               <p>
                 An oval leaves the corners open. Set the protected area to zero to let links cover the
@@ -658,10 +699,10 @@
           <div id="heat"></div>
         </details>
         <h3>Take it with you</h3>
-        <p>
+        <p id="exportNote">
           Download HTML bundles the page, scripts, styles, fonts and licenses into one offline file.
           Offline ZIP adds an editable scene and separate files. The copyable HTML below loads
-          playroom-theme@0.11.0 from jsDelivr. Your pictures are embedded. Sample art becomes a
+          playroom-theme@0.12.0 from jsDelivr. Your pictures are embedded. Sample art becomes a
           placeholder. Check destinations before sharing.
         </p>
         <label

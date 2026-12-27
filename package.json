@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -99,7 +99,7 @@
     "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs && node scripts/build-docs.cjs && node scripts/build-home.cjs",
     "test": "node --test test/*.test.cjs",
     "test:package": "node test/package.mjs",
-    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference && node test/spatial.mjs && node test/lab4.cjs && node test/smart-fit.mjs && node test/art.mjs && node test/studio.mjs && node test/visual.mjs && node test/tour.mjs",
+    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference && node test/spatial.mjs && node test/illustration.mjs && node test/lab4.cjs && node test/smart-fit.mjs && node test/art.mjs && node test/studio.mjs && node test/visual.mjs && node test/tour.mjs",
     "test:reference": "node test/reference.mjs",
     "test:pages": "node test/pages.mjs",
     "measure:css": "node scripts/measure-css.cjs",
@@ -108,7 +108,7 @@
     "gallery:previews": "node scripts/gallery-previews.cjs",
     "test:lab": "node test/layout-lab.cjs",
     "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
-    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit"
+    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"

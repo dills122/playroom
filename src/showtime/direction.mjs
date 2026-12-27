@@ -1,5 +1,15 @@
 import { fitScreen } from './screen.mjs'
-import { box, inspect, settle, plot, fitMode, obstacles, attach, clamp } from './geometry.mjs'
+import {
+  box,
+  inspect,
+  settle,
+  plot,
+  fitMode,
+  obstacles,
+  attach,
+  clamp,
+  artwork,
+} from './geometry.mjs'
 export { fitScreen }
 
 const mix = (a, b, t) => a + (b - a) * t
@@ -9,6 +19,11 @@ const turn = (a, b, t) => a + (((((b - a + 180) % 360) + 360) % 360) - 180) * t
 function blend(a, b, t, compact, gap) {
   const s = { ...(compact ? a : b) }
   for (const k of ['ratio', 'ax', 'ay', 'artSize', 'protect']) s[k] = mix(a[k], b[k], t)
+  if (a.crop && b.crop) {
+    s.crop = { ...s.crop, height: mix(a.crop.height, b.crop.height, t) }
+    for (const k of ['safe', 'focus'])
+      if (a.crop[k] && b.crop[k]) s.crop[k] = a.crop[k].map((v, i) => mix(v, b.crop[k][i], t))
+  }
   // Match protection shapes by layer index. A polygon's outline can change
   // continuously as long as the two drawings have corresponding corners.
   s.zones = s.zones?.map((zone, i) => {
@@ -35,6 +50,8 @@ function blend(a, b, t, compact, gap) {
     const link = { ...entry, pin: first.pin || last.pin }
     if (first.tilt != null || last.tilt != null)
       link.tilt = turn(first.tilt || 0, last.tilt || 0, t)
+    if (first.socket && last.socket)
+      link.socket = first.socket.map((v, j) => mix(v, last.socket[j], t))
     const start = first.relative,
       end = last.relative
     link.relative =
@@ -78,7 +95,9 @@ export function direction(root, options = {}) {
     else el.style.setProperty(name, value)
   }
   function clear(el) {
-    for (const k of ['x', 'y', 'tilt', 'width', 'ratio']) el.style.removeProperty('--pr-place-' + k)
+    el.removeAttribute('data-cropped')
+    for (const k of ['x', 'y', 'tilt', 'width', 'ratio', 'height', 'image-width', 'left', 'top'])
+      el.style.removeProperty('--pr-place-' + k)
   }
   function queue() {
     if (!closed && !task) task = requestAnimationFrame(refresh)
@@ -159,11 +178,12 @@ export function direction(root, options = {}) {
     const config = selected
       ? { ...(selected.inherit === 'phone' ? phone : wide), ...selected.layout }
       : compact && phone
-      ? phone
-      : wide
+        ? phone
+        : wide
     root.toggleAttribute('data-loop', !!config.closed)
     let docked = [],
-      locations = []
+      locations = [],
+      art = null
     root.toggleAttribute('data-compact', selected ? selected.inherit === 'phone' : compact)
     if (selected) root.dataset.variant = String(options.variants.indexOf(selected))
     else delete root.dataset.variant
@@ -181,6 +201,7 @@ export function direction(root, options = {}) {
         moves,
         docked,
         locations,
+        art,
         fluid,
         diagnostics,
         variant: selected?.name || (blending ? 'fluid' : compact ? 'phone' : 'wide'),
@@ -232,15 +253,54 @@ export function direction(root, options = {}) {
         const link = Array.isArray(positions)
           ? positions[i]
           : Object.hasOwn(positions, key)
-          ? positions[key]
-          : null
+            ? positions[key]
+            : null
         if (Array.isArray(link)) return { dx: 0, dy: 0, free: [link[0], link[1]], tilt: link[2] }
         return { dx: 0, dy: 0, free: [50, 50], ...link }
       })
       return { ...defaults, ...layout, links }
     }
     const frames = blending ? [prepare(phone), prepare(wide)] : [prepare(config)]
+    const tuple = (p, n = 2) =>
+      Array.isArray(p) && p.length === n && p.every((v) => Number.isFinite(v) && v >= 0 && v <= 100)
     for (const frame of frames) {
+      const { crop, reserve, panels } = frame
+      if (
+        frame.links.some((l) => l.socket && !tuple(l.socket)) ||
+        (crop &&
+          (!Number.isFinite(crop.height) ||
+            crop.height <= 0 ||
+            crop.height > 100 ||
+            (crop.focus && !tuple(crop.focus)) ||
+            (crop.safe &&
+              (!tuple(crop.safe, 4) ||
+                crop.safe[0] >= crop.safe[2] ||
+                crop.safe[1] >= crop.safe[3]))))
+      )
+        return finish('image')
+      if (
+        reserve &&
+        (!tuple(reserve) ||
+          reserve[0] === reserve[1] ||
+          Math.abs(reserve[1] - reserve[0]) === 100 ||
+          (reserve[0] > reserve[1] &&
+            !['orbit', 'contour'].includes(frame.kind) &&
+            !(frame.kind === 'drawn' && frame.closed)))
+      )
+        return finish('path')
+      if (
+        panels &&
+        (!Array.isArray(panels) ||
+          panels.some(
+            (p) =>
+              !p ||
+              !tuple([p.x, p.y, p.width, p.height], 4) ||
+              !p.width ||
+              !p.height ||
+              !['column', 'row', 'arc', 'orbit'].includes(p.kind)
+          ))
+      )
+        return finish('panel')
       if (
         frame.links.some(
           ({ group = 0 }) =>
@@ -259,6 +319,7 @@ export function direction(root, options = {}) {
     root.setAttribute('data-arranged', '')
     prop(root, 'ratio', s.ratio / 100)
     if (center) {
+      center.removeAttribute('data-cropped')
       prop(center, 'width', s.artSize + '%')
       prop(center, 'x', s.ax + '%')
       prop(center, 'y', s.ay + '%')
@@ -277,22 +338,62 @@ export function direction(root, options = {}) {
         return { width: bounds.width / scale, height: bounds.height / scale }
       })
     const sizes = measure()
-    const layouts = frames.map((f) => plot(f, w, h, ruler, sizes, gap, keys))
+    const bounds = center?.getBoundingClientRect()
+    const img = center?.firstElementChild
+    const ratio =
+      s.crop && img?.naturalWidth
+        ? img.naturalWidth / img.naturalHeight
+        : bounds?.height
+          ? bounds.width / bounds.height
+          : 0
+    const picture = (f) => (ratio ? artwork(f, w, h, ratio, sizes, gap) : null)
+    art = picture(s)
+    if (art && s.crop) {
+      // Clip inside the picture rather than expanding the page's scrollable bounds.
+      const v = art.visible
+      center.setAttribute('data-cropped', '')
+      prop(center, 'width', v.width + 'px')
+      prop(center, 'height', v.height + 'px')
+      prop(center, 'image-width', art.width + 'px')
+      prop(center, 'left', art.x - v.x + (v.width - art.width) / 2 + 'px')
+      prop(center, 'top', art.y - v.y + (v.height - art.height) / 2 + 'px')
+      if (art.limited) diagnostics.push({ code: 'crop-limited' })
+    }
+    const layouts = frames.map((f) =>
+      plot(f, w, h, ruler, sizes, gap, keys, blending ? picture(f) : art)
+    )
     const plotted = blending ? interpolate(layouts[0], layouts[1], fluid) : layouts[0]
     if (plotted.diagnostics.length) {
       diagnostics.push(...plotted.diagnostics)
-      return finish('relative')
+      if (plotted.diagnostics.some((d) => d.code === 'no-path-space')) return finish('path')
+      return finish(
+        plotted.diagnostics.some((d) => d.code === 'missing-art')
+          ? 'image'
+          : plotted.diagnostics.some((d) => d.code === 'missing-panel')
+            ? 'panel'
+            : 'relative'
+      )
     }
+    // Reproject shared sockets after blending crops, whose scale may be constrained.
+    if (blending && art)
+      s.links.forEach(({ socket }, i) => {
+        if (socket && frames.every((f) => f.links[i].socket)) {
+          plotted.positions[i] = {
+            x: art.x + art.width * (socket[0] / 100 - 0.5),
+            y: art.y + art.height * (socket[1] / 100 - 0.5),
+          }
+        }
+      })
     const fixed = obstacles(s.zones, w, h)
     if (center && s.protect) {
-      const r = center.getBoundingClientRect()
+      const r = art?.visible || { width: bounds.width / scale, height: bounds.height / scale }
       fixed.unshift({
         ...box(
           'art',
           (w * s.ax) / 100,
           (h * s.ay) / 100,
-          ((r.width / scale) * s.protect) / 100,
-          ((r.height / scale) * s.protect) / 100,
+          (r.width * s.protect) / 100,
+          (r.height * s.protect) / 100,
           0,
           true
         ),
@@ -310,15 +411,20 @@ export function direction(root, options = {}) {
       blending || rotated ? attach(plotted.positions, s.links, measured, gap, keys) : plotted
     const boxes = measured.map((size, i) => {
       const p = plotted.positions[i]
-      return box(
-        i,
-        p.x,
-        p.y,
-        size.width,
-        size.height,
-        0,
-        !!s.links[i].pin || constraints.attached.has(i)
-      )
+      return {
+        ...box(
+          i,
+          p.x,
+          p.y,
+          size.width,
+          size.height,
+          0,
+          !!s.links[i].pin ||
+            constraints.attached.has(i) ||
+            frames.some((f) => f.links[i].socket || f.links[i].panel)
+        ),
+        socket: !!s.links[i].socket,
+      }
     })
     const excluded = new Set(boxes.filter((b, i) => s.links[i].dock).map((b) => b.id))
     const input = () => [...fixed, ...boxes.filter((b) => !excluded.has(b.id))]

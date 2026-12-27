@@ -9,6 +9,7 @@ import {
 } from 'playroom-theme/direction'
 import bundle from 'playroom-theme/direction.js'
 import {
+  artwork,
   attach,
   box,
   clamp,
@@ -84,7 +85,7 @@ plot(
   400,
   300,
   document.createElementNS('http://www.w3.org/2000/svg', 'path'),
-  sizes,
+  sizes
 )
 // @ts-expect-error Relation sides use a small set of public names.
 direction(board, { wide: { links: [{ relative: { to: 'a', side: 'up' } }] } })
@@ -92,3 +93,27 @@ direction(board, { wide: { links: [{ relative: { to: 'a', side: 'up' } }] } })
 direction(board, { fluid: { from: 300 } })
 // @ts-expect-error Unknown fitting modes should fail in the editor.
 fitScreen(document.body, { mode: 'panorama' })
+
+import { directory } from 'playroom-theme/world'
+const radio = {
+  kind: 'orbit',
+  reserve: [5, 45],
+  panels: [{ kind: 'row', x: 5, y: 80, width: 90, height: 18 }],
+  crop: { height: 52, safe: [10, 20, 90, 80], focus: [50, 50] },
+  links: [{ socket: [28, 63] }, { panel: 1 }],
+} as const satisfies Layout
+const projected = artwork(radio, 800, 520, 600 / 390)
+plot(
+  radio,
+  800,
+  520,
+  document.createElementNS('http://www.w3.org/2000/svg', 'path'),
+  [],
+  6,
+  [],
+  projected
+)
+const menu = directory(board, document.createElement('nav'), document.createElement('button'))
+menu.show(true)
+menu.select('am')
+menu.destroy()

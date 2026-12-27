@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
@@ -41,6 +41,18 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 - [Plain HTML](#start-in-plain-html) uses the prebuilt styles and local fonts.
 - [Tailwind CSS 4](#use-in-a-tailwind-4-project) imports the theme or individual components.
 - [Scenes and reactions](#scenes-and-reactions) add interactive maps, speech bubbles and optional animation.
+
+## New in v0.12.0 · Radio Club
+
+[Play Radio Club](https://dills122.github.io/playroom/docs/v0.12/) and drag the red needle to find nine stations. Choose **Switch layout** to move the controls while the radio stays tuned. [Open the scene in Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/#radio) to change the drawing, the path and the button positions.
+
+- **Attach controls to artwork.** Sockets track a point on the original picture as its size and crop change.
+- **Leave space on a curve.** Reserve a stretch of the path for a title or picture.
+- **Arrange controls in groups.** Give each frame its own row, column, arc or orbit.
+- **Protect important details.** Keep the readable part of a picture and attached buttons visible when cropping.
+- **Offer a text directory.** Share destinations and actions with the illustrated layout while keeping one keyboard route.
+
+[Try the five edits](https://github.com/dills122/playroom/blob/main/docs/lab4.md#radio-club-in-v012) · [Use the engine in code](https://github.com/dills122/playroom/blob/main/docs/spatial-engine.md#a-radio-with-working-controls) · [Explore 25 historical layouts](https://dills122.github.io/playroom/docs/research/where-links-live/)
 
 ## New in v0.11.0 · The illustrated web
 
@@ -307,9 +319,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -319,7 +331,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -403,7 +415,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.11.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.12.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {

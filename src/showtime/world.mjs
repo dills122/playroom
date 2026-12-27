@@ -32,7 +32,9 @@ export function connect(
   function refresh() {
     const anchors = pick(board, items)
     const line = (keys) =>
-      keys.map((k) => (typeof k === 'number' ? anchors[k] : anchors.find((a) => a.dataset.key === k)))
+      keys.map((k) =>
+        typeof k === 'number' ? anchors[k] : anchors.find((a) => a.dataset.key === k)
+      )
     const nodes = points ? line(points) : anchors
     const xy = (el) => [el.offsetLeft, el.offsetTop]
     const active = (el) => el && !el.hidden && !el.hasAttribute('data-docked')
@@ -383,7 +385,9 @@ export function storyboard(
     thumb.dataset.frame = ''
     strip.append(thumb)
     say(
-      list.length === limit ? 'Ready to roll! Press Play.' : list.length + ' of ' + limit + ' tickets'
+      list.length === limit
+        ? 'Ready to roll! Press Play.'
+        : list.length + ' of ' + limit + ' tickets'
     )
   })
   const begin = () => {
@@ -476,6 +480,121 @@ export function actions(root, commands = {}, { status, dialog } = {}) {
   return {
     destroy() {
       lifecycle.abort()
+    },
+  }
+}
+
+// The scene owns destinations and actions. A visible text index shares them;
+// its toggle hands keyboard navigation to the list without a second Tab circuit.
+export function directory(root, list, toggle) {
+  const events = new AbortController(),
+    options = { signal: events.signal }
+  const sources = Array.from(root.querySelectorAll(':scope > .pr-anchor[data-key]'))
+  const before = sources.map((el) => el.getAttribute('aria-current'))
+  const original = [...list.childNodes],
+    pressed = toggle.getAttribute('aria-pressed'),
+    hidden = root.hidden,
+    wasHidden = toggle.hidden
+  let plain = false
+  const copies = sources.map((el) => {
+    const copy = document.createElement(el.matches('a') ? 'a' : 'button')
+    copy.dataset.key = el.dataset.key
+    if (copy.matches('button')) copy.type = 'button'
+    for (const item of [el, copy]) {
+      const mark = (on) => {
+        for (const node of [el, copy]) node.toggleAttribute('data-partner', on)
+      }
+      for (const type of ['focus', 'pointerenter', 'blur', 'pointerleave'])
+        item.addEventListener(
+          type,
+          () =>
+            mark(
+              type === 'focus' ||
+                type === 'pointerenter' ||
+                [el, copy].includes(document.activeElement)
+            ),
+          options
+        )
+    }
+    el.addEventListener('click', () => select(el.dataset.key), options)
+    copy.addEventListener(
+      'click',
+      (e) => {
+        if (copy.matches('a') && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return
+        e.preventDefault()
+        copy.focus({ preventScroll: true })
+        el.click()
+      },
+      options
+    )
+    return copy
+  })
+  const set = (el, name, value) =>
+    value == null ? el.removeAttribute(name) : el.setAttribute(name, value)
+  function refresh() {
+    sources.forEach((el, i) => {
+      const copy = copies[i]
+      copy.textContent = el.getAttribute('aria-label') || el.textContent.trim()
+      copy.hidden = el.hidden
+      if (copy.matches('button')) copy.disabled = el.disabled
+      for (const name of ['href', 'target', 'rel', 'aria-current', 'aria-pressed', 'aria-disabled'])
+        set(copy, name, el.getAttribute(name))
+    })
+  }
+  function select(key) {
+    for (const el of sources) set(el, 'aria-current', el.dataset.key === key ? 'page' : null)
+    refresh()
+  }
+  function show(value) {
+    const from = value ? sources : copies,
+      to = value ? copies : sources
+    const index = from.indexOf(document.activeElement)
+    plain = value
+    root.hidden = plain
+    toggle.setAttribute('aria-pressed', String(plain))
+    copies.forEach((el) => (el.tabIndex = plain ? 0 : -1))
+    if (!plain) root.dispatchEvent(new CustomEvent('pr:measure'))
+    if (index >= 0) to[index].focus()
+  }
+  toggle.hidden = false
+  list.replaceChildren(...copies)
+  toggle.addEventListener('click', () => show(!plain), options)
+  const watch = new MutationObserver(refresh)
+  for (const el of sources)
+    watch.observe(el, {
+      attributes: true,
+      attributeFilter: [
+        'href',
+        'target',
+        'rel',
+        'aria-pressed',
+        'aria-current',
+        'aria-label',
+        'aria-disabled',
+        'hidden',
+        'disabled',
+      ],
+      childList: true,
+      subtree: true,
+      characterData: true,
+    })
+  refresh()
+  show(hidden)
+  return {
+    show,
+    select,
+    refresh,
+    destroy() {
+      watch.disconnect()
+      events.abort()
+      show(hidden)
+      toggle.hidden = wasHidden
+      set(toggle, 'aria-pressed', pressed)
+      list.replaceChildren(...original)
+      sources.forEach((el, i) => {
+        el.removeAttribute('data-partner')
+        set(el, 'aria-current', before[i])
+      })
     },
   }
 }

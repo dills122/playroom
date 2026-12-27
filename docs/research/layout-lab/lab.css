@@ -174,7 +174,9 @@ aside,
   border: 3px solid var(--pr-navy);
   border-radius: 1.4rem;
   background: var(--pr-paper);
-  box-shadow: 0 5px var(--pr-edge), 0 7px var(--pr-navy);
+  box-shadow:
+    0 5px var(--pr-edge),
+    0 7px var(--pr-navy);
 }
 .drawing {
   padding: 0.75rem;
@@ -255,13 +257,14 @@ aside,
   pointer-events: none;
 }
 #board::before {
-  background: radial-gradient(var(--glimmer) 1px, transparent 1.6px) 20px 15px/97px 93px,
+  background:
+    radial-gradient(var(--glimmer) 1px, transparent 1.6px) 20px 15px/97px 93px,
     radial-gradient(var(--pr-gold) 1px, transparent 2px) 0 0/143px 131px,
     radial-gradient(var(--glimmer) 0.8px, transparent 1.3px) 0 0/41px 57px;
 }
 #board.gridOn::after {
-  background: linear-gradient(to right, var(--skygrid) 1px, transparent 1px) 0 0 / var(--step, 5%)
-      100%,
+  background:
+    linear-gradient(to right, var(--skygrid) 1px, transparent 1px) 0 0 / var(--step, 5%) 100%,
     linear-gradient(var(--skygrid) 1px, transparent 1px) 0 0/100% var(--step, 5%);
 }
 #guidelines {
@@ -324,7 +327,10 @@ aside,
   overflow-wrap: anywhere;
   line-height: 1.12;
   border-width: 3px;
-  box-shadow: inset 0 4px var(--glimmer), 0 5px var(--plum), 0 8px 10px var(--shadow);
+  box-shadow:
+    inset 0 4px var(--glimmer),
+    0 5px var(--plum),
+    0 8px 10px var(--shadow);
   cursor: grab;
   touch-action: none;
   transition: none;
@@ -1178,4 +1184,53 @@ aside .field {
   --pr-primary: inherit;
   --pr-on-primary: inherit;
   --pr-brown: inherit;
+}
+
+#opening {
+  stroke: var(--bubble);
+  stroke-width: 8;
+  stroke-linecap: round;
+  fill: none;
+}
+#panelFrames,
+#safeFrame {
+  fill: none;
+  stroke: var(--ice);
+  stroke-dasharray: 8 5;
+  stroke-width: 2;
+}
+#safeFrame {
+  stroke: var(--lime);
+  stroke-width: 3;
+}
+#board #art.framed img {
+  border-radius: 0;
+  outline: none;
+}
+#board.flow #art {
+  clip-path: none !important;
+}
+#panelTools,
+#reserveTools,
+#cropTools {
+  padding: 0.6rem 0.75rem;
+  background: var(--tile);
+  border-radius: 0.7rem;
+  margin: 0.6rem 0;
+}
+#panelTools summary,
+#reserveTools summary,
+#cropTools summary {
+  cursor: pointer;
+  font-weight: 900;
+  color: var(--deep);
+}
+#panelTools label,
+#reserveTools label,
+#cropTools label,
+#socketFields label {
+  font-size: 0.95rem;
+}
+.sample .pr-directory {
+  padding: 0.6rem;
 }
