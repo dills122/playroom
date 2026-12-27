@@ -1,0 +1,57 @@
+{
+  "name": "playroom-theme-tools",
+  "displayName": "Playroom CSS",
+  "version": "0.1.0",
+  "publisher": "dills122",
+  "description": "Find Playroom components and tokens in your editor and copy the CSS imports for a selection.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/dills122/playroom.git",
+    "directory": "editor/vscode"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "files": [
+    "context.js",
+    "extension.js",
+    "imports.js",
+    "catalog.json",
+    "LICENSE",
+    "README.md"
+  ],
+  "activationEvents": [
+    "onLanguage:html",
+    "onLanguage:astro",
+    "onLanguage:javascriptreact",
+    "onLanguage:typescriptreact",
+    "onLanguage:vue",
+    "onLanguage:svelte",
+    "onLanguage:css",
+    "onLanguage:tailwindcss",
+    "onLanguage:scss"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "playroom.copyImports",
+        "title": "Playroom: Copy CSS Imports"
+      },
+      {
+        "command": "playroom.openGuide",
+        "title": "Playroom: Open Component Guide"
+      }
+    ]
+  }
+}

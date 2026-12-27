@@ -5,6 +5,8 @@ import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync }
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import library from '../docs/components/library.js'
+import imports from '../editor/vscode/imports.js'
 
 const dir = mkdtempSync(join(tmpdir(), 'playroom-consumer-'))
 const manifest = JSON.parse(readFileSync('package.json', 'utf8'))
@@ -26,6 +28,11 @@ try {
   const installed = join(dir, 'node_modules', manifest.name)
   const pkg = JSON.parse(readFileSync(join(installed, 'package.json'), 'utf8'))
   assert.equal(pkg.version, manifest.version)
+  const catalog = require('playroom-theme/catalog.json')
+  assert.equal(catalog.version, pkg.version)
+  for (const font of readdirSync(join(installed, 'fonts')).filter(n=>n.endsWith('.woff2'))) {
+    assert.equal(readFileSync(require.resolve('playroom-theme/fonts/'+font)).toString('ascii',0,4),'wOF2')
+  }
   const example = JSON.parse(readFileSync(join(installed, 'connected-example.json'), 'utf8'))
   assert.equal(require('playroom-theme/connected.js').validateConnected(example), example)
   for (const entry of Object.keys(manifest.exports)) {
@@ -134,6 +141,25 @@ try {
   assert.equal(urls.length, 4)
   for (const url of urls)
     assert.equal(readFileSync(join(dir, 'dist', url)).toString('ascii', 0, 4), 'wOF2')
+  // Compile each distinct guide CSS entry against the installed archive.
+  // Sharing a build across identical entries keeps the check cheap.
+  const groups = new Map()
+  for (const [id,entry] of Object.entries(library)) {
+    const input = imports.css(catalog.guides[id].css)
+    if (!groups.has(input)) groups.set(input,new Set())
+    for (const variant of entry.variants || ['']) {
+      for (const [,list] of entry.render(variant).matchAll(/class="([^"]+)"/g)) {
+        for (const name of list.split(/\s+/)) if(name.startsWith('pr-')) groups.get(input).add(name)
+      }
+    }
+  }
+  for (const [input,classes] of groups) {
+    writeFileSync(join(dir,'guide.css'),'@import "tailwindcss" source(none);\n'+input)
+    npm(['exec','--offline','--','tailwindcss','-i','guide.css','-o','dist/guide.css'])
+    const output=readFileSync(join(dir,'dist/guide.css'),'utf8')
+    for (const name of classes) assert.match(output,new RegExp('\\.'+name+'(?![\\w-])'),name+' in '+input)
+  }
+  console.log('Verified',Object.keys(library).length,'guides across',groups.size,'CSS entries')
   console.log('Installed ' + spec + ' and verified exports, CLI output and local fonts')
 } finally {
   rmSync(dir, { recursive: true, force: true })

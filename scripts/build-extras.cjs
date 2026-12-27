@@ -101,6 +101,18 @@ for (const name of [
   'atlas',
   'question',
 ]) {
+  // These browser entry points register globals. The extensionless module
+  // exports the named function with the same signature.
+  writeFileSync(
+    'dist/' + name + '.d.ts',
+    `import type { ${name} as helper } from '../src/showtime/${name}.mjs' with { 'resolution-mode': 'import' }
+declare global {
+  namespace Playroom {
+    const ${name}: typeof helper
+  }
+}
+`
+  )
   buildSync({
     stdin: {
       contents: `import {${name}} from './src/showtime/${name}.mjs';

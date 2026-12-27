@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.14.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
@@ -43,15 +43,16 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 | To do this | Start here |
 | --- | --- |
 | Build a page | [Plain HTML](docs/theme-reference.md#start-in-plain-html) or [Tailwind CSS 4](docs/theme-reference.md#use-in-a-tailwind-4-project) |
+| Find a component or import | [Search by task or class](https://dills122.github.io/playroom/docs/components/) or [set up VS Code](docs/developer-tools.md#vs-code) |
 | Style a layout | [Palettes and tokens](docs/theme-reference.md#choose-a-palette-and-settings), [layout primitives](docs/theme-reference.md#layout-primitives) and [components](docs/theme-reference.md#component-guide) |
 | Make an activity | [Scenes and reactions](docs/theme-reference.md#scenes-and-reactions), [saved progress](docs/design-recipes.md#activity-paths-and-saved-progress) and [printable keepsakes](docs/design-recipes.md#print-and-png-recipes) |
 | Try a complete example | [Story Spinner](https://dills122.github.io/playroom/example.html) or the [demo gallery](docs/gallery-and-development.md#take-a-look) |
 
-## New in v0.14.0 · Interactive artwork
+## New in v0.15.0 · Developer tools
 
-[Open Idea Tree in Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree). Choose **＋ Add → Picture**. The star sits over a branch button. Choose **Find free space**, then **Play** to see the branch move past it. Switch the picture to **Reserve space** to protect an illustration without giving it a button.
+Search for “game card” or `pr-ribbon` in the [component guide](https://dills122.github.io/playroom/docs/components/). Copy the CSS imports for an example, or paste your own markup to find the stylesheets it needs.
 
-[Connected layouts](docs/connected.md#interactive-pictures) now support embedded pictures, link metadata and external obstacles. Five editing helpers let you check a moving design and reposition layers in your own editor. Existing projects keep their version 1 format.
+[Download Playroom CSS for VS Code](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and choose **Extensions → … → Install from VSIX** for component suggestions, stylesheet hints on hover and **Playroom: Copy CSS Imports**. See the [developer guide](docs/developer-tools.md) for editor setup, font preloading and the new `playroom-theme/catalog.json` export.
 
 ## Work on Playroom
 

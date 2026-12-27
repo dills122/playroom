@@ -10,7 +10,8 @@
     mode = 'html',
     shareTimer,
     watcher
-  const entryCSS =
+  // The downloadable ZIP links its extra files in HTML, even after a local rebuild.
+  const zipEntryCSS =
     '@import "tailwindcss" source(none);\n@import "playroom-theme";\n@source "./index.html";\n'
   const build = 'npm install\nnpm run build'
   try {
@@ -143,7 +144,7 @@ ${html}
       b.setAttribute('aria-pressed', String(view === b.dataset.code))
     }
     $('instructions').textContent = tw
-      ? 'Download the project, run npm install, then npm run build. The CLI writes dist/playroom.css beside the optional files. Keep fonts/ next to dist/.'
+      ? 'CSS entry includes Tailwind and the styles for this example. For an existing Tailwind entry, use Copy imports above. The ZIP links optional files separately.'
       : 'The full page loads versioned files from jsDelivr. For offline use, extract the ZIP and open index.html.'
     $('copy').textContent =
       view === 'snippet' ? 'Copy snippet' : view === 'css' ? 'Copy CSS' : 'Copy full page'
@@ -156,8 +157,8 @@ ${html}
       view === 'snippet'
         ? `<section data-playroom="${current.palette}">\n${current.html}\n</section>`
         : view === 'css'
-          ? entryCSS
-          : page(tw ? 'dist/' : root)
+        ? '@import "tailwindcss";\n' + PlayroomImports.css(current.files)
+        : page(tw ? 'dist/' : root)
     $('output').parentElement.scrollTop = 0
     $('codeTitle').textContent = tw ? 'Use with Tailwind 4' : 'Use in plain HTML'
   }
@@ -170,7 +171,7 @@ ${html}
         files[file] = Uint8Array.from(atob(bytes), (ch) => ch.charCodeAt(0))
     }
     if (mode === 'tailwind') {
-      files['input.css'] = encode(entryCSS)
+      files['input.css'] = encode(zipEntryCSS)
       files['package.json'] = encode(
         JSON.stringify(
           {
@@ -221,6 +222,8 @@ ${html}
     $('editRoute').href =
       '../research/layout-lab/index.html' + (current.id === 'orb' ? '#orb?' + opts : '')
     $('needed').replaceChildren()
+    $('copyImports').textContent =
+      mode === 'tailwind' ? 'Copy CSS imports' : 'Copy stylesheet links'
     for (const [title, ext] of [
       ['Styles', '.css'],
       ['Scripts', '.js'],
@@ -231,7 +234,12 @@ ${html}
       p.append(b)
       for (const file of files.filter((f) => f.endsWith(ext))) {
         const c = document.createElement('code')
-        c.textContent = 'dist/' + file
+        c.textContent =
+          mode === 'tailwind' && ext === '.css'
+            ? file === 'playroom.css'
+              ? 'playroom-theme'
+              : 'playroom-theme/' + file
+            : 'dist/' + file
         p.append(c, ' ')
       }
       if (!p.querySelector('code')) p.append(entry.bind ? 'Inline in snippet' : 'None required')
@@ -261,12 +269,12 @@ ${html}
         (entry.group === 'Art direction'
           ? 'Playroom.direction'
           : id === 'select'
-            ? 'pr-input'
-            : id === 'reactions'
-              ? 'data-reaction'
-              : ['radio', 'question', 'atlas'].includes(id)
-                ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
-                : 'pr-' + id)
+          ? 'pr-input'
+          : id === 'reactions'
+          ? 'data-reaction'
+          : ['radio', 'question', 'atlas'].includes(id)
+          ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
+          : 'pr-' + id)
     $('usage').textContent = setup
       ? 'Build your first form with Playroom. Use the prebuilt styles or compile your own with Tailwind CSS 4.1 and up.'
       : entry.use
@@ -362,6 +370,30 @@ ${html}
     }
   }
   $('copy').onclick = () => copy($('output').textContent)
+  $('copyImports').onclick = () =>
+    copy(
+      mode === 'tailwind'
+        ? PlayroomImports.css(current.files)
+        : current.files
+            .filter((f) => f.endsWith('.css'))
+            .map((f) => '<link rel="stylesheet" href="' + root + f + '">')
+            .join('\n')
+    )
+  $('copyFound').onclick = () => copy($('foundCSS').textContent)
+  $('markup').oninput = () => {
+    const result = PlayroomImports.inspect($('markup').value, kit.catalog)
+    $('foundCSS').textContent = result.imports
+    $('foundCSS').parentElement.hidden = !result.imports
+    $('copyFound').disabled = !result.imports
+    $('found').textContent = [
+      result.classes.length
+        ? 'Matched ' + result.classes.join(', ') + '.'
+        : 'No Playroom classes found.',
+      result.unknown.length
+        ? 'Unrecognized classes include ' + result.unknown.join(', ') + '.'
+        : '',
+    ].join(' ')
+  }
   $('share').onclick = () => copy(location.href.split('#')[0] + current.hash)
   addEventListener('hashchange', () => {
     open()

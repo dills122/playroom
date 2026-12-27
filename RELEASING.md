@@ -29,6 +29,10 @@ The [workflow](.github/workflows/release.yml) requires the tag to match the pack
 
 Check `npm view playroom-theme@0.5.0 version dist.integrity dist.attestations`, run `npm run test:package -- playroom-theme@0.5.0` and verify the [release](https://github.com/dills122/playroom/releases). Use the appropriate channel for prereleases.
 
+## Optional VS Code companion
+
+For a new extension version, [build and test the VSIX](docs/developer-tools.md#building-the-companion) from the release commit. After the workflow creates the GitHub release, attach the tested file with `gh release upload v0.15.0 playroom-theme-tools-0.1.0.vsix`, substituting the library tag and companion filename. Check the asset digest and download link. The extension has its own version. Keep the existing link when only the theme changes.
+
 ## Trusted publisher and recovery
 
 The npm package trusts GitHub Actions repository `dills122/playroom`, workflow filename `release.yml`, no environment, with direct publication enabled. Only the npm job has `id-token: write`. Only the GitHub release job has `contents: write`. No long-lived npm token is needed. Protect write access to the repository, release tags and workflow files.
