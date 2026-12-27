@@ -29,19 +29,40 @@
     root.addEventListener('click', listener)
     return () => root.removeEventListener('click', listener)
   }
+  // Keep authored state when a framework unmounts and reconnects the same DOM.
+  function binding(nodes, attribute) {
+    const original = nodes.map((b) => b.getAttribute(attribute))
+    const life = new AbortController()
+    function destroy() {
+      if (life.signal.aborted) return
+      life.abort()
+      nodes.forEach((b, i) => {
+        if (original[i] === null) b.removeAttribute(attribute)
+        else b.setAttribute(attribute, original[i])
+      })
+    }
+    return { signal: life.signal, destroy }
+  }
   // Native grouped buttons with one pressed item. Calling select() only updates the view.
   function picker(root, initial, change) {
     const choices = Array.from(root.querySelectorAll('button'))
+    const life = binding(choices, 'aria-pressed')
     function select(index) {
+      if (life.signal.aborted) return
       choices.forEach((b, i) => b.setAttribute('aria-pressed', i === index))
     }
     choices.forEach((button, i) =>
-      button.addEventListener('click', () => {
-        select(i)
-        change(i, button)
-      })
+      button.addEventListener(
+        'click',
+        () => {
+          select(i)
+          change(i, button)
+        },
+        life
+      )
     )
     select(initial)
+    select.destroy = life.destroy
     return select
   }
   function buttons(root, labels, activate, classes = 'pr-button') {
@@ -58,24 +79,34 @@
   // Fixed rectangular groups of enabled buttons, with native Enter and Space handling.
   function grid(root, columns) {
     const cells = Array.from(root.querySelectorAll('button'))
+    const life = binding(cells, 'tabindex')
     cells.forEach((cell, i) => {
       cell.tabIndex = i === 0 ? 0 : -1
-      cell.addEventListener('focus', () => {
-        for (const other of cells) other.tabIndex = other === cell ? 0 : -1
-      })
-      cell.addEventListener('keydown', (event) => {
-        const step = {
-          ArrowLeft: i % columns ? -1 : 0,
-          ArrowRight: i % columns < columns - 1 ? 1 : 0,
-          ArrowUp: -columns,
-          ArrowDown: columns,
-        }[event.key]
-        if (step !== undefined) {
-          event.preventDefault()
-          cells[i + step]?.focus()
-        }
-      })
+      cell.addEventListener(
+        'focus',
+        () => {
+          for (const other of cells) other.tabIndex = other === cell ? 0 : -1
+        },
+        life
+      )
+      cell.addEventListener(
+        'keydown',
+        (event) => {
+          const step = {
+            ArrowLeft: i % columns ? -1 : 0,
+            ArrowRight: i % columns < columns - 1 ? 1 : 0,
+            ArrowUp: -columns,
+            ArrowDown: columns,
+          }[event.key]
+          if (step !== undefined) {
+            event.preventDefault()
+            cells[i + step]?.focus()
+          }
+        },
+        life
+      )
     })
+    return { destroy: life.destroy }
   }
   function stamps(root, labels, earned) {
     root.replaceChildren(
@@ -92,7 +123,17 @@
       })
     )
   }
-  const api = { scene, react, on, picker, buttons, grid, stamps }
-  if (typeof module === 'object' && module.exports) module.exports = api
-  else root.Playroom = Object.assign(root.Playroom || {}, api)
+  // Node discovers the named exports from the literal assignment.
+  if (typeof module === 'object' && module.exports)
+    module.exports = { scene, react, on, picker, buttons, grid, stamps }
+  else
+    root.Playroom = Object.assign(root.Playroom || {}, {
+      scene,
+      react,
+      on,
+      picker,
+      buttons,
+      grid,
+      stamps,
+    })
 })(globalThis)

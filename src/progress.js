@@ -11,95 +11,162 @@
   }
 
   // Flat JSON records. Preserve the original key and ignore fields the site did not opt into.
-  function saveSlot(key, initial, { storage, validate = () => true, notice } = {}) {
+  function saveSlot(key, initial, { storage, validate = () => true, notice, onStatus, sets = [] } = {}) {
     const seed = JSON.stringify(initial)
     const fresh = () => JSON.parse(seed)
-    let data = fresh()
-    let restored = false
-    let status = 'empty'
+    const data = fresh()
+    // Keep the record format unchanged. Compare to this tab's last successful read/write.
+    let raw, status, baseline = seed
     function report(state) {
+      const previous = status
       status = state
+      const ok = state === 'saved' || state === 'empty'
       if (notice) {
-        notice.hidden = state !== 'memory' && state !== 'invalid'
+        notice.hidden = ok
         notice.textContent =
           state === 'memory'
             ? 'Storage unavailable. Changes will last for this visit.'
             : state === 'invalid'
-            ? 'This save could not be read. Starting fresh.'
+            ? 'This save could not be read or validated.'
+            : state === 'conflict'
+            ? 'Another tab changed this save. Your edits are still here. Review before reloading.'
             : ''
       }
-      return state === 'saved' || state === 'empty'
+      if (state !== previous) onStatus?.(state)
+      return ok
     }
     function record(source) {
       const value = fresh()
       if (!source || typeof source !== 'object' || Array.isArray(source)) throw new TypeError()
-      for (const key of Object.keys(value)) {
-        if (!Object.hasOwn(source, key)) continue
-        const field = source[key]
-        if (
-          typeof field !== typeof value[key] ||
-          Array.isArray(field) !== Array.isArray(value[key]) ||
-          (field === null) !== (value[key] === null)
-        )
+      for (const name of Object.keys(value)) {
+        if (!Object.hasOwn(source, name)) continue
+        const field = source[name]
+        const sample = value[name]
+        // A null seed explicitly declares a nullable JSON field.
+        if (sample !== null && (field === null || typeof field !== typeof sample ||
+            Array.isArray(field) !== Array.isArray(sample))) throw new TypeError()
+        if ((typeof field === 'number' && !Number.isFinite(field)) || JSON.stringify(field) === undefined)
           throw new TypeError()
-        value[key] = field
+        value[name] = field
+      }
+      for (const name of sets) {
+        const list = value[name]
+        if (!Array.isArray(list) || new Set(list).size !== list.length ||
+            list.some((id) => !(typeof id === 'string' && id) && !Number.isSafeInteger(id)))
+          throw new TypeError()
       }
       if (!validate(value)) throw new TypeError()
       return value
     }
-    let raw
-    try {
-      if (storage === undefined) storage = root.localStorage
-      raw = storage.getItem(key)
-      report('empty')
-    } catch {
-      report('memory')
-    }
-    if (raw != null) {
-      try {
-        data = record(JSON.parse(raw))
-        restored = true
-        report('saved')
-      } catch {
-        report('invalid')
+    // A mounted path or collection may keep a reference to one of these arrays.
+    function apply(value) {
+      for (const name of Object.keys(data)) {
+        if (value[name] !== data[name] && Array.isArray(value[name]) && Array.isArray(data[name])) {
+          data[name].splice(0, data[name].length, ...value[name])
+          value[name] = data[name]
+        }
+        delete data[name]
       }
+      Object.assign(data, value)
+    }
+    function read() {
+      if (storage === undefined) storage = root.localStorage
+      return storage.getItem(key)
+    }
+    function refresh() {
+      let latest
+      try {
+        latest = read()
+      } catch {
+        return report('memory')
+      }
+      try {
+        const next = latest == null ? fresh() : record(JSON.parse(latest))
+        baseline = JSON.stringify(next)
+        apply(next)
+      } catch {
+        // An explicit first save can repair a broken initial record. A failed refresh
+        // must not give a stale tab permission to overwrite a newly damaged record.
+        if (!status) raw = latest
+        return report('invalid')
+      }
+      raw = latest
+      return report(raw == null ? 'empty' : 'saved')
+    }
+    refresh()
+    const restored = status === 'saved'
+
+    function merge(local, remote) {
+      const base = JSON.parse(baseline)
+      for (const name of Object.keys(base)) {
+        const before = base[name], mine = local[name], theirs = remote[name]
+        if (JSON.stringify(mine) === JSON.stringify(before)) local[name] = theirs
+        else if (JSON.stringify(theirs) !== JSON.stringify(before) &&
+                 JSON.stringify(mine) !== JSON.stringify(theirs)) {
+          if (!sets.includes(name)) return false
+          // Merge only explicit ID sets. Ordered lists are atomic fields.
+          local[name] = theirs.filter((id) => !before.includes(id) || mine.includes(id))
+            .concat(mine.filter((id) => !before.includes(id) && !theirs.includes(id)))
+        }
+      }
+      return true
     }
     function save() {
-      let json
+      let latest, next, json
       try {
-        json = JSON.stringify(record(data))
+        latest = read()
+      } catch {
+        return report('memory')
+      }
+      try {
+        next = record(data)
+        if (latest !== raw) {
+          // Clearing another tab's save takes precedence over a stale auto-save.
+          if (latest == null || !merge(next, record(JSON.parse(latest))))
+            return report('conflict')
+          next = record(next)
+        }
+        json = JSON.stringify(next)
       } catch {
         return report('invalid')
       }
       try {
         storage.setItem(key, json)
-        return report('saved')
+        if (storage.getItem(key) !== json) return report('conflict')
       } catch {
         return report('memory')
       }
+      raw = baseline = json
+      apply(next)
+      return report('saved')
     }
     function reset() {
-      const defaults = fresh()
-      for (const field of Object.keys(data)) {
-        if (Array.isArray(defaults[field]) && Array.isArray(data[field])) {
-          data[field].splice(0, data[field].length, ...defaults[field])
-          defaults[field] = data[field]
-        }
-        delete data[field]
-      }
-      Object.assign(data, defaults)
       try {
+        const latest = read()
+        if (latest != null && latest !== raw) return report('conflict')
         storage.removeItem(key)
-        return report('empty')
       } catch {
+        apply(fresh())
         return report('memory')
       }
+      raw = null
+      baseline = seed
+      apply(fresh())
+      return report('empty')
+    }
+    // Coordinate simultaneous writers in secure contexts. Sync writes can only detect staleness.
+    async function locked(write) {
+      const locks = root.navigator?.locks
+      return locks ? locks.request('playroom:' + key, write) : write()
     }
     return {
       data,
       restored,
       save,
       reset,
+      refresh,
+      saveAsync: () => locked(save),
+      resetAsync: () => locked(reset),
       get status() {
         return status
       },
@@ -232,7 +299,6 @@
       )
     }
   }
-  const api = { path, saveSlot, pages, indices }
-  if (typeof module === 'object' && module.exports) module.exports = api
-  else root.Playroom = Object.assign(root.Playroom || {}, api)
+  if (typeof module === 'object' && module.exports) module.exports = { path, saveSlot, pages, indices }
+  else root.Playroom = Object.assign(root.Playroom || {}, { path, saveSlot, pages, indices })
 })(globalThis)

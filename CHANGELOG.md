@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.16.0 · Web Components, Midnight and everyday usability
+
+- Register individual elements from `playroom-theme/elements`, or load `dist/elements.js` to register them all. Includes a Custom Elements Manifest, typed controllers, React JSX opt-in and native child controls.
+- Use `native.css` for existing sites, `pr-picture` for optional blurred previews and `midnight` for dark pages. Added prose, field errors, danger buttons, chip tones, a scrollable table region, sortable headers and navigation colors.
+- Run `npx playroom check` after installation. Find Web Components, stylesheet dependencies, variables and prebuilt utilities in the component guide. Code samples now include syntax colors, wrapping and clipboard fallback.
+- Merge edits from other tabs, detect conflicts and serialize cooperating async saves where Web Locks are available. Filter numbers and ranges, replace catalog entries and opt into title ranking and plural search. Use named imports from `playroom`, `collection` and `progress`.
+- Fixed narrow text, field alignment, focus, segmented meters, SVG pivots, image connections, cropped artwork and command positioning. Toasts support actions in modal dialogs. Added cleanup, keyboard navigation and diagnostics to helpers.
+- **Upgrade notes**. Invalid or duplicate IDs in an owned collection are now dropped. Set `stale: 'strict'` to reject them. Utility classes can now win over previously unlayered component rules. Check explicit widths and breakpoints on existing illustrated sites. Load a matching base sheet and add-ons together.
+
 ## 0.15.1 · Catalog filters and component search
 
 - Checkboxes and radio buttons keep their usual size in a filter bar. The [catalog example](https://dills122.github.io/playroom/docs/components/#catalog) pairs a checkbox with a habitat menu.

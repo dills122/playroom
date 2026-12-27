@@ -1,4 +1,6 @@
 /* Hallmark · Fit screen · P5 H5 E5 S4 R5 V4 */
+/* Fit mode is a runtime viewport constraint. It must win over existing page
+   widths, margins and positioning while enabled, including unlayered styles. */
 @media screen {
   [data-pr-fit] {
     box-sizing: border-box;

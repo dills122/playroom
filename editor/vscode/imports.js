@@ -23,9 +23,22 @@ const PlayroomImports = (() => {
       known.add(name)
       styles.add(entry.style)
     }
+    const elements = new Set()
+    for (const [, tag] of text.matchAll(/<(pr-[\w-]+)(?=[\s/>]|$)/g)) {
+      const entry = catalog.elements?.[tag]
+      if (!entry) {
+        unknown.add(tag)
+        continue
+      }
+      elements.add(tag)
+      known.add(tag)
+      styles.add(entry.style)
+    }
     if (styles.has('world.css')) styles.delete('activities.css')
     return {
       classes: [...known],
+      elements: [...elements],
+      styles: known.size ? [...new Set(['playroom.css', ...styles])] : [],
       unknown: [...unknown],
       imports: known.size ? css([...styles]) : '',
     }

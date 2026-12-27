@@ -2,6 +2,12 @@
 
 Install `playroom-theme@0.15.0` or later for the component catalog and public font imports. The optional VS Code companion can also suggest classes for 0.14.0 using its bundled catalog.
 
+## Web Components and project checks
+
+With 0.16, the [element guide](web-components.md) covers native children, typed properties, lifecycle, framework examples and server rendering. The optional VS Code **0.2.0** build completes `<pr-` tags, element attributes, palettes and tones. See [VS Code setup](#vs-code) for installation.
+
+Use [playroom check](check.md) for static diagnostics. The package exports `Tone`, `Palette`, `PlayroomProperty`, `PlayroomStyle` and `PlayroomClass` from `playroom-theme/types`. Use the catalog's `elements`, `classes`, `styles`, `tokens`, `overrides`, `utilities`, `tones` and `presets` for completions. The separate `runtimeProperties` map records internal layout measurements.
+
 ## Try a game card
 
 In the [component guide](https://dills122.github.io/playroom/docs/components/) search for **game card**. Open **Media tile**, then try **Ribbon**. The files for the selected example appear above the preview. **Copy CSS imports** gives you package imports in Tailwind mode. **Copy stylesheet links** gives you CDN links in plain HTML mode.
@@ -31,7 +37,7 @@ The grid, tile, cluster and chip ship in core. The ribbon uses `collection.css`.
 ## VS Code
 
 1. Install [Tailwind CSS IntelliSense](https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss) for utilities. Include `@import "tailwindcss";` in an actual CSS file. For Astro, install the [Astro extension](https://marketplace.visualstudio.com/items?itemName=astro-build.astro-vscode).
-2. Open a trusted folder containing your installation of `playroom-theme`. [Download Playroom CSS 0.1.0](https://github.com/dills122/playroom/releases/download/v0.15.0/playroom-theme-tools-0.1.0.vsix) and install it through **Extensions → … → Install from VSIX**. To build it locally see [Building the companion](#building-the-companion).
+2. Open a trusted folder containing your installation of `playroom-theme`. [Download Playroom CSS 0.2.0](https://github.com/dills122/playroom/releases/download/v0.16.0/playroom-theme-tools-0.2.0.vsix) and install it through **Extensions → … → Install from VSIX**. To build it locally see [Building the companion](#building-the-companion).
 3. Open HTML, Astro, TSX, JSX, Vue or Svelte markup. Use Ctrl+Space after typing a prefix in a literal attribute. Hover a class to see its stylesheet and guide.
 4. Select the markup and run **Playroom: Copy CSS Imports**. Paste after Tailwind in your CSS entry, merging any imports already present. **Playroom: Open Component Guide** opens the selected class in the public docs.
 
@@ -95,7 +101,7 @@ From the repository root with Node 22 and npm, run the commands below. VS Code p
 npm ci
 npm run build
 npm exec --package=@vscode/vsce@4.1.1 -- node scripts/package-editor.cjs
-bash test/editor-host.sh playroom-theme-tools-0.1.0.vsix
+bash test/editor-host.sh playroom-theme-tools-0.2.0.vsix
 ```
 
 Set `ASTRO_VSCODE_PATH` to a local Astro VS Code extension directory to include its language mode in the host test. The test runs in a disposable profile and leaves your regular extensions and settings untouched. See the [comparison and testing notes](research/developer-experience.md).

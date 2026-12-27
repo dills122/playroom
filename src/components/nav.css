@@ -15,10 +15,21 @@
     min-width: 0;
     padding: var(--pr-control-pad);
     text-align: center;
-    overflow-wrap: anywhere;
+    background-color: var(--pr-nav-tab, transparent);
+    color: var(--pr-nav-tab-ink, inherit);
+    overflow-wrap: break-word;
     cursor: pointer;
     text-decoration: none;
+    border: 0;
     border-inline-end: 1px solid #ffffff60;
+  }
+  .pr-nav[data-layout='scroll'] {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+  .pr-nav[data-layout='scroll'] > :is(a, button) {
+    flex: 1 0 auto;
   }
   .pr-nav
     > :is([aria-current]:not([aria-current='false']), [aria-pressed='true'], :hover:not(:disabled)) {

@@ -26,6 +26,11 @@
     flex: 999 1 var(--pr-content-min, 27rem);
   }
   .pr-sidebar > :last-child { flex: 1 1 var(--pr-sidebar-width, 12rem); }
+  /* Place the rail first in source and keyboard order when it leads on phones. */
+  .pr-sidebar[data-mobile="first"] { flex-direction: row-reverse; }
+  .pr-sidebar[data-mobile="first"][data-side="start"] { flex-direction: row; }
+  .pr-sidebar[data-mobile="first"] > :first-child { flex: 1 1 var(--pr-sidebar-width, 12rem); }
+  .pr-sidebar[data-mobile="first"] > :last-child { flex: 999 1 var(--pr-content-min, 27rem); }
   .pr-workspace > :first-child { flex: 1 1 var(--pr-tool-width, 21rem); }
 
   /* Auto-fit for variable collections, or set an exact count with grid-cols-*. */
@@ -36,7 +41,7 @@
   }
   :where(.pr-container, .pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection) > * {
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   :is(.pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection):is([hidden], dialog:not([open])) {
     display: none;

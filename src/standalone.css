@@ -6,7 +6,7 @@
 /* Useful starter utilities for no-build pages. */
 @source inline("{flex,inline-flex,grid,block,hidden,flex-wrap,flex-col,flex-row,flex-1,shrink-0,grow,items-center,items-start,items-end,justify-center,justify-between,justify-end,w-full,min-w-0,mx-auto,text-center,font-bold,font-pr-display,font-pr-body,rounded-pr,rounded-pr-button,shadow-pr}");
 @source inline("{sm:,md:,lg:,}{grid-cols-{1..4},flex-col,flex-row,gap-{1..6},p-{1..6}}");
-@source inline("{text,bg,border}-pr-{canvas,paper,cream,edge,ink,muted,navy,blue,gold,brown,sky,mint,rose,focus,primary,on-primary,secondary,on-secondary,accent,surface,surface-raised,surface-inset,border,text,text-muted,success,warning,danger}");
+@source inline("{text,bg,border}-pr-{canvas,paper,cream,edge,ink,muted,navy,blue,gold,brown,sky,mint,rose,focus,primary,on-primary,secondary,on-secondary,accent,surface,surface-raised,surface-inset,border,text,text-muted,success,warning,danger,on-bright,counter-ink,focus-gap,shade-color,on-danger,link-ink}");
 
 @source "../examples/**/*.html";
 @source "../web/**/*.html";

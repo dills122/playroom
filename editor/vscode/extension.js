@@ -41,15 +41,22 @@ function prefix(doc, pos) {
     .getText(new vscode.Range(new vscode.Position(Math.max(0, pos.line - 8), 0), pos))
     .slice(-2048)
 }
-function describe(data, name) {
-  const { style, guide: id } = data.classes[name]
+function describe(data, name, element = false) {
+  const spec = element && data.elements?.[name]
+  const { style, guide: id } = spec || data.classes[name]
   const entry = data.guides[id]
   const content = new vscode.MarkdownString()
   content.appendText(entry.title + ' · ' + (style === 'playroom.css' ? 'Core' : style))
   content.appendMarkdown('\n\n')
   content.appendText(entry.description)
   content.appendCodeblock(css([style]), 'css')
-  if (entry.scripts.length)
+  if (spec) {
+    if (spec.native) content.appendText('Native child matching ' + spec.native + '\n')
+    content.appendCodeblock(
+      "import { definePlayroom } from 'playroom-theme/elements'\ndefinePlayroom('" + name + "')",
+      'js'
+    )
+  } else if (entry.scripts.length)
     content.appendText('Example scripts: ' + entry.scripts.join(', ') + '\n')
   content.appendMarkdown(
     '\n\n[Open example and dependencies](' + guide + encodeURIComponent(id) + ')'
@@ -77,6 +84,9 @@ function activate(context) {
         const catalog = await data(doc)
         if (!catalog) return
         const names = {
+          element: Object.keys(catalog.elements || {}),
+          attribute: catalog.elements?.[info.tag]?.attributes || [],
+          tone: catalog.tones || [],
           class: Object.keys(catalog.classes),
           token: catalog.tokens,
           property: [...catalog.tokens, ...Object.keys(catalog.overrides || {})],
@@ -102,13 +112,13 @@ function activate(context) {
             item.detail = 'Playroom ' + info.kind
             if (info.kind === 'property')
               item.detail = catalog.overrides?.[n]?.join(', ') || 'Playroom theme token'
-            if (info.kind === 'class') {
-              const record = catalog.classes[n]
+            if (info.kind === 'class' || info.kind === 'element') {
+              const record = info.kind === 'class' ? catalog.classes[n] : catalog.elements[n]
               item.detail =
                 catalog.guides[record.guide].title +
                 ' · ' +
                 (record.style === 'playroom.css' ? 'Core' : record.style)
-              item.documentation = describe(catalog, n)
+              item.documentation = describe(catalog, n, info.kind === 'element')
             }
             return item
           })
@@ -126,6 +136,8 @@ function activate(context) {
       const name = doc.getText(range)
       if (!name.startsWith('pr-')) return
       const catalog = await data(doc)
+      if (catalog?.elements?.[name] && /<\/?$/.test(prefix(doc, range.start)))
+        return new vscode.Hover(describe(catalog, name, true), range)
       if (catalog?.classes[name]) return new vscode.Hover(describe(catalog, name), range)
     },
   })
@@ -155,9 +167,7 @@ function activate(context) {
     const catalog = editor && (await data(editor.document))
     const range = editor?.document.getWordRangeAtPosition(editor.selection.active, /[\w-]+/)
     const name = range ? editor.document.getText(range) : ''
-    const id = Object.hasOwn(catalog?.classes || {}, name)
-      ? catalog.classes[name].guide
-      : 'get-started'
+    const id = catalog?.classes?.[name]?.guide || catalog?.elements?.[name]?.guide || 'get-started'
     return vscode.env.openExternal(vscode.Uri.parse(guide + encodeURIComponent(id)))
   })
   context.subscriptions.push(watcher, completions, hovers, copy, open)

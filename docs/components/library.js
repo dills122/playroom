@@ -1569,6 +1569,42 @@ const library = (() => {
     { variants: ['loading', 'empty'] }
   )
 
+  studio('errors','Form errors and danger actions',
+    'Show a correction beside a field and link to it from the error summary.',
+    'Connect the field and error with aria-describedby. Reserve a danger button for a destructive action.',
+    'Type the name Finch and submit to clear the warning.',
+    '<form class="pr-stack" novalidate><div role="alert" class="pr-error"><a href="#bird">Check the name below.</a></div><label class="pr-field">Confirm the bird name<input id="bird" class="pr-input" aria-invalid="true" aria-describedby="reason" value="Fin"></label><p class="pr-error" id="reason">Type Finch to remove the sighting.</p><button class="pr-button" data-tone="danger">Remove sighting</button><output></output></form>',
+    {aliases:'error validation danger delete',bind:function checkName(){
+      const field=document.querySelector('#bird')
+      field.form.onsubmit=e=>{
+        e.preventDefault()
+        const ok=field.value.trim()==='Finch'
+        field.setAttribute('aria-invalid',String(!ok))
+        document.querySelectorAll('.pr-error').forEach(el=>el.hidden=ok)
+        document.querySelector('output').textContent=ok?'Sighting removed.':''
+        if(!ok)field.focus()
+      }
+    }})
+  studio('sort-table','Sortable table',
+    'Keep long headings intact on phones. Give the table a scrollable region and sort one column at a time.',
+    'Mark a numeric heading with data-sort="number". Use data-sort-value on a cell for formatted values.',
+    'Sort by count and check that 12 comes after 2. Activate again to reverse.',
+    '<div class="pr-data-scroll" role="region" aria-label="Sightings" tabindex="0"><pr-data><table class="pr-data"><caption>Bird sightings</caption><thead><tr><th scope="col" data-sort>Bird</th><th scope="col" data-sort="number">Count</th><th scope="col">Location</th></tr></thead><tbody><tr><td>Finch</td><td>12</td><td>Orchard</td></tr><tr><td>Robin</td><td>2</td><td>Lake</td></tr></tbody></table></pr-data></div>',
+    {files:['elements.js'],aliases:'scroll mobile data table sort'})
+  add('Content', 'prose', 'Long-form text', 'body article typography font footer prose reading dark midnight',
+    'Give articles, instructions and footnotes a comfortable line length. Midnight supplies a dark palette.',
+    'Check that each paragraph, list and link remains readable in a narrow column.', {
+    tip: 'Keep data-density on body or the local section. Color and font roles follow the nearest data-playroom.',
+    render: () => '<article class="pr-prose"><h2>Night watch</h2><p>Take a torch on the trail. Let your eyes adjust before looking for shooting stars.</p><ol><li>Face away from the road.</li><li>Look up past the trees.</li></ol><footer><a href="#watch">Back to the trail</a></footer></article>'
+  })
+  add('Content', 'picture', 'Progressive picture', 'blur preview lazy load placeholder image web component',
+    'Show a small preview until a full-size image can be painted. The original image still works without scripts.',
+    'Change the source or try a broken URL. Check the fallback text and the pr-image event.', {
+    files:['elements.js'], tip:'Give the real image width, height and alt text. Supply your own small preview URL. The helper never downloads a second full-size image.',
+    render: () => '<pr-picture preview="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2216%22 height=%228%22%3E%3Cpath fill=%22%236353b7%22 d=%22M0 0h16v8H0z%22/%3E%3C/svg%3E">\n  <img width="480" height="210" alt="Sunset over the violet hills" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 480 210%22%3E%3Cpath fill=%22%23715bb7%22 d=%22M0 0h480v210H0z%22/%3E%3Ccircle cx=%22320%22 cy=%22110%22 r=%2260%22 fill=%22%23ffd479%22/%3E%3Cpath d=%22M0 90Q140 175 290 143T480 100V210H0Z%22 fill=%22%23362d6c%22/%3E%3C/svg%3E">\n</pr-picture>'
+  })
+  if (typeof module === 'object') require('./helper-recipes.js')(add,all)
+  else addHelperRecipes(add,all)
   return all
 })()
 if (typeof module === 'object') module.exports = library

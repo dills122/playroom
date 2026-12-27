@@ -1,100 +1,103 @@
 /* Decorative effects have a stable resting pose. */
-@media (prefers-reduced-motion: no-preference) {
-  [data-motion] {
-    animation: var(--pr-effect, none) var(--pr-speed, 3s) ease-in-out var(--pr-delay, 0s)
-      var(--pr-repeat, infinite) var(--pr-direction, normal);
-    transform-origin: var(--pr-pivot, center);
-    animation-play-state: var(--pr-play, running);
-  }
-  [data-motion='float'] {
-    --pr-effect: pr-float;
-  }
-  [data-motion='bob'] {
-    --pr-effect: pr-bob;
-  }
-  [data-motion='swing'] {
-    --pr-effect: pr-swing;
-    --pr-pivot: top center;
-  }
-  [data-motion='blink'] {
-    --pr-effect: pr-blink;
-  }
-  [data-motion='twinkle'] {
-    --pr-effect: pr-twinkle;
-  }
-  [data-motion='pulse'] {
-    --pr-effect: pr-pulse;
-  }
-  [data-motion='drift'] {
-    --pr-effect: pr-drift;
-  }
-  [data-motion='wobble'] {
-    --pr-effect: pr-wobble;
-  }
-  [data-motion='chase'] {
-    --pr-effect: pr-chase;
-  }
-  [data-motion]:is(:hover, :focus-within),
-  [data-motion-paused] [data-motion] {
-    animation-play-state: paused;
-  }
-  @keyframes pr-float {
-    50% {
-      transform: translateY(calc(-8px * var(--pr-intensity, 1)));
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-motion] {
+      animation: var(--pr-effect, none) var(--pr-speed, 3s) ease-in-out var(--pr-delay, 0s)
+        var(--pr-repeat, infinite) var(--pr-direction, normal);
+      transform-origin: var(--pr-pivot, center);
+      animation-play-state: var(--pr-play, running);
     }
-  }
-  @keyframes pr-bob {
-    40% {
-      transform: translateY(calc(4px * var(--pr-intensity, 1)));
+    [data-motion='float'] {
+      --pr-effect: pr-float;
     }
-  }
-  @keyframes pr-swing {
-    25% {
-      transform: rotate(calc(6deg * var(--pr-intensity, 1)));
+    [data-motion='bob'] {
+      --pr-effect: pr-bob;
     }
-    75% {
-      transform: rotate(calc(-6deg * var(--pr-intensity, 1)));
+    [data-motion='swing'] {
+      --pr-effect: pr-swing;
+      transform-box: fill-box;
+      --pr-pivot: top center;
     }
-  }
-  @keyframes pr-blink {
-    93%,
-    98% {
-      opacity: 1;
+    [data-motion='blink'] {
+      --pr-effect: pr-blink;
     }
-    95% {
-      opacity: 0.3;
+    [data-motion='twinkle'] {
+      --pr-effect: pr-twinkle;
     }
-  }
-  @keyframes pr-twinkle {
-    50% {
-      filter: brightness(1.45);
-      opacity: 0.65;
+    [data-motion='pulse'] {
+      --pr-effect: pr-pulse;
     }
-  }
-  @keyframes pr-pulse {
-    50% {
-      transform: scale(calc(1 + 0.05 * var(--pr-intensity, 1)));
+    [data-motion='drift'] {
+      --pr-effect: pr-drift;
     }
-  }
-  @keyframes pr-drift {
-    50% {
-      transform: translateX(calc(14px * var(--pr-intensity, 1)));
+    [data-motion='wobble'] {
+      --pr-effect: pr-wobble;
     }
-  }
-  @keyframes pr-wobble {
-    15%,
-    45% {
-      transform: rotate(-4deg);
+    [data-motion='chase'] {
+      --pr-effect: pr-chase;
     }
-    30%,
-    60% {
-      transform: rotate(4deg);
+    [data-motion]:is(:hover, :focus-within),
+    [data-motion-paused] [data-motion] {
+      animation-play-state: paused;
     }
-  }
-  @keyframes pr-chase {
-    50% {
-      border-color: var(--pr-paper);
-      filter: brightness(1.16);
+    @keyframes pr-float {
+      50% {
+        transform: translateY(calc(-8px * var(--pr-intensity, 1)));
+      }
+    }
+    @keyframes pr-bob {
+      40% {
+        transform: translateY(calc(4px * var(--pr-intensity, 1)));
+      }
+    }
+    @keyframes pr-swing {
+      25% {
+        transform: rotate(calc(6deg * var(--pr-intensity, 1)));
+      }
+      75% {
+        transform: rotate(calc(-6deg * var(--pr-intensity, 1)));
+      }
+    }
+    @keyframes pr-blink {
+      93%,
+      98% {
+        opacity: 1;
+      }
+      95% {
+        opacity: 0.3;
+      }
+    }
+    @keyframes pr-twinkle {
+      50% {
+        filter: brightness(1.45);
+        opacity: 0.65;
+      }
+    }
+    @keyframes pr-pulse {
+      50% {
+        transform: scale(calc(1 + 0.05 * var(--pr-intensity, 1)));
+      }
+    }
+    @keyframes pr-drift {
+      50% {
+        transform: translateX(calc(14px * var(--pr-intensity, 1)));
+      }
+    }
+    @keyframes pr-wobble {
+      15%,
+      45% {
+        transform: rotate(-4deg);
+      }
+      30%,
+      60% {
+        transform: rotate(4deg);
+      }
+    }
+    @keyframes pr-chase {
+      50% {
+        border-color: var(--pr-paper);
+        filter: brightness(1.16);
+      }
     }
   }
 }

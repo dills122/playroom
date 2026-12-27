@@ -157,35 +157,40 @@
                 autocomplete="off"
             /></label>
             <label
-              >Collection<select id="collection" class="pr-input">
-                <option value="">All sites</option>
-                <option value="Adventure">Adventures</option>
-                <option value="Web ring">Web ring</option>
-                <option value="Activity">Activities</option>
-                <option value="Time capsule">Time capsule (1999–2006)</option>
-                <option value="Starter">Starter</option>
-              </select></label
-            >
-            <label
-              >Activity<select class="pr-input" id="topic">
-                <option value="">All activities</option>
-              </select></label
-            >
-            <label
-              >Palette<select class="pr-input" id="palette">
-                <option value="">All palettes</option>
-              </select></label
-            >
-            <label
               >Component<select class="pr-input" id="component">
-                <option value="">All components</option>
+                <option value="">Any</option>
               </select></label
             >
+            <details id="refine" open>
+              <summary>Filters<span id="activeFilters"></span></summary>
+              <div class="filter-options">
+                <label
+                  >Collection<select id="collection" class="pr-input">
+                    <option value="">All sites</option>
+                    <option value="Adventure">Adventures</option>
+                    <option value="Web ring">Web ring</option>
+                    <option value="Activity">Activities</option>
+                    <option value="Time capsule">Time capsule (1999–2006)</option>
+                    <option value="Starter">Starter</option>
+                  </select></label
+                >
+                <label
+                  >Activity<select class="pr-input" id="topic">
+                    <option value="">All activities</option>
+                  </select></label
+                >
+                <label
+                  >Palette<select class="pr-input" id="palette">
+                    <option value="">All palettes</option>
+                  </select></label
+                >
+                <button type="button" id="surprise" class="under col-span-full">Surprise me!</button>
+              </div>
+            </details>
             <div id="modes" class="pr-stack" role="group" aria-label="Show demos">
               <button type="button" class="pr-button">All demos</button>
               <button type="button" class="pr-button" id="saved">★ Saved (0)</button>
             </div>
-            <button type="button" id="surprise" class="under col-span-full">Surprise me!</button>
           </form>
           <p id="storage" class="p-3" role="status" hidden>
             Stars last for this visit. Storage is unavailable.
@@ -228,6 +233,7 @@
                 <div data-actions class="actions pr-cluster mt-auto pt-3 justify-between">
                   <a class="pr-button">Open site ›</a>
                   <button data-preview class="under preview">Preview</button>
+                  <button type="button" data-parts class="under" aria-haspopup="dialog">How it’s built</button>
                 </div>
               </div>
             </article>
@@ -274,7 +280,7 @@
         <a data-view="launch" id="launch" class="pr-button">Open site ›</a>
       </div>
       <section id="parts" class="pr-panel" hidden>
-        <h3 class="pr-heading">How it’s built</h3>
+        <h3 class="pr-heading" id="partsTitle" tabindex="-1">How it’s built</h3>
         <p id="custom"></p>
         <p>Try a part, change its settings or download a starter.</p>
         <div id="partsList" class="pr-cluster"></div>

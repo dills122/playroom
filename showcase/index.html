@@ -20,6 +20,7 @@
   <link rel="stylesheet" href="../dist/path.css">
   <link rel="stylesheet" href="../dist/collection.css">
   <link rel="stylesheet" href="../dist/materials.css">
+  <link rel="stylesheet" href="../docs/snippets/snippets.css">
   <script src="../dist/collection.js" defer></script>
   <link rel="stylesheet" href="../dist/reactions.css">
   <link rel="stylesheet" href="styles.css">
@@ -39,6 +40,8 @@
   <script src="main.js" defer></script>
   <script src="components.js" defer></script>
   <script src="layouts.js" defer></script>
+  <script defer data-manual src="../docs/snippets/prism.min.js"></script>
+  <script defer src="../docs/snippets/snippets.js"></script>
 </head>
 <body data-playroom="shelf">
 <a class="skip" href="#controls">Skip to theme controls</a>
@@ -166,7 +169,7 @@
         <code id="moduleName"></code>
         <button type="button" id="copyComponent" class="pr-button">Copy snippet</button>
       </div>
-      <details><summary class="font-bold">View code</summary><pre class="sample" id="componentCode"></pre></details>
+      <details><summary class="font-bold">View code</summary><pre data-snippet="html" class="sample" id="componentCode"></pre></details>
     </div>
   </div>
 </section>
@@ -205,7 +208,7 @@
   </div>
   <div id="layoutSource" hidden>
     <p>Paste this inside an element with <code>data-playroom</code>. The comments show where to add your own artwork.</p>
-    <pre class="sample min-h-40 resize" tabindex="0" aria-label="Layout HTML"><code id="layoutCode"></code></pre>
+    <pre data-snippet="html" class="sample min-h-40 resize" tabindex="0" aria-label="Layout HTML"><code id="layoutCode"></code></pre>
   </div>
   <p class="art-link"><a class="snippet" href="../wireframes/index.html#all">Try 24 wireframes ›</a> <a class="snippet" href="../docs/research/layout-lab/connected.html#gears">Edit Clockwork ›</a> <a class="snippet" href="../docs/research/layout-lab/index.html">Open Layout Lab ›</a></p>
 </section>
@@ -227,12 +230,16 @@
 <h2 class="pr-heading">Use Playroom</h2>
 <p class="mt-3">For a plain HTML example, <a class="snippet" href="../example.html">open Story Spinner</a>. To work locally, <a class="snippet" href="https://github.com/dills122/playroom/archive/refs/heads/main.zip">download the source ZIP</a> and extract it.</p>
 <p class="mt-3">In a Tailwind CSS 4.1+ project, install <a class="snippet" href="https://www.npmjs.com/package/playroom-theme">playroom-theme from npm</a>.</p>
-<pre class="sample">npm install playroom-theme</pre>
+<pre data-snippet="bash" class="sample">npm install playroom-theme</pre>
 <p>Import the theme after Tailwind in your CSS entry point.</p>
-<pre class="sample">@import "tailwindcss";
+<button type="button" id="copyImports">Copy imports</button>
+<pre data-snippet="css" data-copy-button="copyImports" class="sample">@import "tailwindcss";
 @import "playroom-theme";</pre>
-<p>Copy the HTML for the selected palette and settings. To preserve custom colors, corners or lift, copy the CSS as well and paste it after your imports.</p>
-<pre class="sample" id="themeCode"></pre>
+<p>The wrapper applies your palette and settings. Paste any custom CSS below your imports to keep your color, corner and lift edits.</p>
+<button type="button" id="copyWrapper">Copy wrapper</button>
+<pre data-snippet="html" data-copy-button="copyWrapper" class="sample" id="themeCode" aria-label="Theme wrapper"></pre>
+<button type="button" id="copyCustom">Copy custom CSS</button>
+<pre data-snippet="css" data-copy-button="copyCustom" class="sample" id="customCSS" aria-label="Custom CSS" hidden></pre>
 <p>For plain HTML, keep <code>dist/</code> beside <code>fonts/</code> and link <code>dist/playroom.css</code>. When using the bare Tailwind CLI, copy <code>fonts/</code> beside your build directory so the relative URLs resolve. The compiled stylesheet includes the utilities used here.</p>
 </section>
 </main>

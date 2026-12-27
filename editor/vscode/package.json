@@ -1,7 +1,7 @@
 {
   "name": "playroom-theme-tools",
   "displayName": "Playroom CSS",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "dills122",
   "description": "Find Playroom components and tokens in your editor and copy the CSS imports for a selection.",
   "license": "MIT",

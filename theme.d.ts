@@ -6,7 +6,8 @@ export type ThemeAxes = {
   typography: 'playful' | 'classic-web' | 'pixel'
 }
 export const axes: { readonly [K in keyof ThemeAxes]: ReadonlyArray<ThemeAxes[K]> }
-export const presets: readonly ['shelf', 'arcade', 'garden', 'bubblegum', 'electric', 'cosmic']
+export const presets: readonly ['shelf', 'arcade', 'garden', 'bubblegum', 'electric', 'cosmic', 'midnight']
+export type Palette = (typeof presets)[number]
 export const colors: readonly [
   'navy',
   'blue',
@@ -38,6 +39,12 @@ export const roles: readonly [
   'success',
   'warning',
   'danger',
+  'on-bright',
+  'counter-ink',
+  'focus-gap',
+  'shade-color',
+  'on-danger',
+  'link-ink',
 ]
 export const dimensions: readonly ['radius', 'depth', 'stroke', 'button-radius']
 export type Token = (typeof colors)[number] | (typeof roles)[number] | (typeof dimensions)[number]

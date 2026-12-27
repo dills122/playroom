@@ -2,11 +2,13 @@
 
 Build a small planetarium menu. Three ordinary links lead to working Playroom demos even before JavaScript runs. On a phone the links form a triangle. As the chart grows, the triangle opens into an arch. The labels stay in keyboard order.
 
+See [Web Components](web-components.md) for tabs, a modal, Undo, a save slot, custom JSX types and Angular property binding. [The runnable framework samples](../test/frameworks) also cover Astro server rendering.
+
 ## Shared setup
 
 For VS Code completions, required stylesheets and Astro font URLs, see [Developer tools](developer-tools.md).
 
-For a local preview, install the archive with `npm install ./playroom-theme-0.15.1.tgz`. For a published release, use `npm install playroom-theme` in your app. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
+For a local preview, install the archive with `npm install ./playroom-theme-0.16.0.tgz`. For a published release, use `npm install playroom-theme` in your app. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
 
 ```ts
 import 'playroom-theme/playroom.css'

@@ -46,7 +46,7 @@
     content: '✓';
     background: var(--pr-mint);
     border: 2px solid;
-    color: var(--pr-navy);
+    color: var(--pr-on-bright);
   }
   .pr-path button:disabled {
     cursor: not-allowed;

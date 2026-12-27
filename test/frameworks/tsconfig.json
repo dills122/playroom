@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "target": "ES2022",
+    "experimentalDecorators": true,
+    "outDir": "compiled"
+  },
+  "angularCompilerOptions": { "strictTemplates": true },
+  "include": ["*.ts", "*.tsx"]
+}

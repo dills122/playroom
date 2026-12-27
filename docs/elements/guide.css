@@ -1,0 +1,102 @@
+body {
+  font-size: 1.075rem;
+}
+.width {
+  width: min(69rem, 92%);
+  margin: auto;
+}
+header.pr-banner {
+  text-align: left;
+  padding: 1.25rem 0 2rem;
+}
+nav {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+  font-weight: bold;
+  align-items: center;
+}
+nav a:first-child {
+  margin-inline-end: auto;
+  font: 700 1.35rem var(--pr-display);
+}
+nav a:hover {
+  text-decoration: underline;
+}
+h1.pr-display {
+  margin-block: 1.25rem 0.85rem;
+  font-size: clamp(2.5rem, 7vw, 4.2rem);
+}
+main.width {
+  padding-block: 2rem;
+  gap: 2rem;
+}
+.workbench,
+.topics {
+  display: grid;
+  gap: 1.6rem;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.workbench {
+  align-items: start;
+}
+.workbench > * {
+  min-width: 0;
+}
+#demo {
+  --pr-pad: 1.3rem;
+}
+#demo .pr-window-body {
+  min-height: 24rem;
+}
+.sky {
+  font: 700 clamp(1.4rem, 4vw, 2.1rem) var(--pr-display);
+  text-align: center;
+  background: radial-gradient(ellipse at bottom, #5b4793, #1a1743);
+  color: #ffe487;
+  border-radius: var(--pr-radius);
+  padding: 1rem 0.2rem;
+}
+#log {
+  font-weight: bold;
+  color: var(--pr-text-muted);
+}
+#goals {
+  margin-top: 1rem;
+}
+pre {
+  background: #162d4e;
+  color: #fff8e2;
+  border-radius: var(--pr-radius);
+  padding: 1rem;
+  overflow: auto;
+  max-width: 100%;
+  font:
+    0.95rem/1.55 ui-monospace,
+    monospace;
+}
+main a,
+footer a {
+  font-weight: bold;
+  text-decoration: underline;
+  text-underline-offset: 0.17em;
+  color: var(--pr-link-ink);
+}
+footer {
+  padding-bottom: 2.75rem;
+}
+code {
+  overflow-wrap: anywhere;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 48rem) {
+  .workbench,
+  .topics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #demo {
+    --pr-pad: 0.8rem;
+  }
+}

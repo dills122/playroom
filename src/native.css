@@ -1,0 +1,27 @@
+/* Plain CSS, without Tailwind Preflight, utilities or global element rules. */
+@layer theme, base, components, utilities;
+@import './fonts.css';
+@import './tokens.css';
+@import './web.css';
+@import './components.css';
+@import './components/picture.css';
+@import './layouts.css';
+
+@layer base {
+  :where([data-playroom], [data-playroom] *, [data-playroom] *::before, [data-playroom] *::after) {
+    box-sizing: border-box;
+  }
+  :where([data-playroom] :is(button, input, select, textarea)) {
+    font: inherit;
+    color: inherit;
+  }
+  :where([data-playroom] button) {
+    cursor: pointer;
+  }
+  :where([data-playroom] [disabled]) {
+    cursor: default;
+  }
+  :where([data-playroom] .pr-button) {
+    text-decoration: none;
+  }
+}

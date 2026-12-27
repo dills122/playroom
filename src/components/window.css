@@ -17,7 +17,7 @@
     background: var(--pr-finish), var(--pr-title-bg, var(--pr-secondary));
     color: var(--pr-title-ink, var(--pr-on-secondary));
     font: 700 1.125em/1.15 var(--pr-display);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .pr-window-body {
     padding: var(--pr-pad);

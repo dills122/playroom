@@ -41,6 +41,10 @@ exports.run = async () => {
     hovers.flatMap((h) => h.contents.map((c) => c.value || c)).join(' '),
     /playroom-theme\/collection\.css/
   )
+  await sample('tag.html', '<pr-fav', 'pr-fav', 'pr-favorite')
+  await sample('attrs.html', '<pr-picture prev', ' prev', 'preview')
+  await sample('tone.html', '<pr-button tone="dan">', '="dan', 'danger')
+  await sample('night.html', '<aside data-playroom="mid">', '="mid', 'midnight')
   await sample('component.tsx', '<a className="pr-ti"/>', 'pr-ti', 'pr-tile')
   await sample('tokens.css', 'a {color: var(--pr-go)}', '--pr-go', '--pr-gold')
   await sample('overrides.css', '.menu { --pr-nav-ac }', '--pr-nav-ac', '--pr-nav-active')

@@ -13,10 +13,13 @@
     <link rel="stylesheet" href="../../dist/studio.css" />
     <link rel="stylesheet" href="../../dist/art.css" />
     <link rel="stylesheet" href="theme.css" />
+    <link rel="stylesheet" href="../snippets/snippets.css">
     <script defer src="../../theme.js"></script>
     <script defer src="../../dist/studio.js"></script>
     <script defer src="../../dist/art.js"></script>
     <script defer src="mix.js"></script>
+    <script defer data-manual src="../snippets/prism.min.js"></script>
+    <script defer src="../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
     <header class="pr-banner">
@@ -41,7 +44,7 @@
         <aside class="pr-properties" aria-label="Theme controls">
           <div class="bar">
             <h2 class="pr-heading">Paint box</h2>
-            <button class="text jump" id="see">See result ↓</button
+            <button class="text jump" id="see" aria-controls="preview">See result ↓</button
             ><button id="reset">Reset</button>
           </div>
           <div class="pr-tabs" role="tablist" aria-label="Controls">
@@ -73,9 +76,9 @@
         <div role="separator" aria-label="Paint box width" tabindex="0"></div>
         <section id="preview" aria-labelledby="chosen">
           <div class="bar">
-            <h2 id="chosen" class="pr-heading"></h2>
+            <h2 id="chosen" class="pr-heading" tabindex="-1"></h2>
             <div>
-              <button class="text jump" id="paint">Edit ↑</button>
+              <button class="text jump" id="paint" aria-controls="desk" tabindex="0">Back to paint box ↑</button>
               <button class="text" id="pin">Pin for comparison</button>
               <button class="text" id="remove" hidden>Unpin</button>
             </div>
@@ -94,7 +97,7 @@
           <details>
             <summary>Use this theme on a page</summary>
             <p>Load your stylesheet after Playroom, then wrap your page in this element.</p>
-            <pre id="snippet" tabindex="0"></pre>
+            <pre data-snippet="html" id="snippet" tabindex="0"></pre>
           </details>
         </section>
       </div>
@@ -151,7 +154,7 @@
             ><button class="pr-button" data-tone="blue" aria-pressed="false">Lights</button
             ><button class="pr-button" disabled>Locked</button>
           </div>
-          <output>0 of 3 stars</output>
+          <output class="pr-chip">0 of 3 stars</output>
         </div>
       </article>
       <p class="scores"></p>

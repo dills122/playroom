@@ -41,8 +41,8 @@
     font: 700 clamp(2rem, 5vw, 4.1rem) / 1 var(--pr-display);
     paint-order: stroke fill;
     letter-spacing: -0.03em;
-    -webkit-text-stroke: var(--pr-outline, 0.11em) var(--pr-ink, var(--pr-navy));
-    text-shadow: 0 var(--pr-lift, 0.09em) var(--pr-ink, var(--pr-navy));
+    -webkit-text-stroke: var(--pr-outline, 0.11em) var(--pr-letter-edge, var(--_letter-edge, var(--pr-ink, var(--pr-navy))));
+    text-shadow: 0 var(--pr-lift, 0.09em) var(--pr-letter-edge, var(--_letter-edge, var(--pr-ink, var(--pr-navy))));
     color: var(--pr-letter, var(--pr-gold));
     rotate: var(--pr-slant, -2deg);
   }
@@ -163,88 +163,90 @@
     }
   }
 }
-/* The geometry helper owns only these placement properties. It never rewrites authored tokens. */
-.pr-composition[data-directed][data-arranged] {
-  aspect-ratio: var(--pr-fit-ratio, var(--pr-place-ratio));
-}
-.pr-composition[data-directed][data-arranged] > :is(.pr-center, .pr-anchor) {
-  left: var(--pr-place-x);
-  top: var(--pr-place-y);
-}
-.pr-composition[data-directed][data-arranged] > .pr-center {
-  width: var(--pr-place-width);
-}
-.pr-composition[data-arranged] > .pr-center[data-cropped] {
-  height: var(--pr-place-height);
-  overflow: clip;
-}
-.pr-composition[data-arranged] > .pr-center[data-cropped] > :is(svg, img, picture) {
-  position: absolute;
-  max-width: none;
-  width: var(--pr-place-image-width);
-  height: auto;
-  left: var(--pr-place-left);
-  top: var(--pr-place-top);
-}
-.pr-composition[data-directed][data-arranged] > .pr-anchor {
-  rotate: var(--pr-place-tilt, var(--pr-tilt, 0deg));
-}
-.pr-composition[data-wrap-early][data-arranged] > .pr-anchor {
-  max-width: min(var(--pr-wrap-width, 42%), var(--pr-anchor-max, 15rem));
-  padding-inline: var(--pr-compact-pad, 0.6em);
-}
-.pr-composition[data-compact]:not([data-arranged]) > .pr-anchor {
-  flex: 1 1 38%;
-  max-width: 46%;
-  padding-inline: 0.5em;
-  rotate: none;
-}
+@layer components {
+  /* The geometry helper owns only these placement properties. It never rewrites authored tokens. */
+  .pr-composition[data-directed][data-arranged] {
+    aspect-ratio: var(--pr-fit-ratio, var(--pr-place-ratio));
+  }
+  .pr-composition[data-directed][data-arranged] > :is(.pr-center, .pr-anchor) {
+    left: var(--pr-place-x);
+    top: var(--pr-place-y);
+  }
+  .pr-composition[data-directed][data-arranged] > .pr-center {
+    width: var(--pr-place-width);
+  }
+  .pr-composition[data-arranged] > .pr-center[data-cropped] {
+    height: var(--pr-place-height);
+    overflow: clip;
+  }
+  .pr-composition[data-arranged] > .pr-center[data-cropped] > :is(svg, img, picture) {
+    position: absolute;
+    max-width: none;
+    width: var(--pr-place-image-width);
+    height: auto;
+    left: var(--pr-place-left);
+    top: var(--pr-place-top);
+  }
+  .pr-composition[data-directed][data-arranged] > .pr-anchor {
+    rotate: var(--pr-place-tilt, var(--pr-tilt, 0deg));
+  }
+  .pr-composition[data-wrap-early][data-arranged] > .pr-anchor {
+    max-width: min(var(--pr-wrap-width, 42%), var(--pr-anchor-max, 15rem));
+    padding-inline: var(--pr-compact-pad, 0.6em);
+  }
+  .pr-composition[data-compact]:not([data-arranged]) > .pr-anchor {
+    flex: 1 1 38%;
+    max-width: 46%;
+    padding-inline: 0.5em;
+    rotate: none;
+  }
 
-.pr-composition:not([data-arranged]) > .pr-anchor {
-  rotate: none;
-}
+  .pr-composition:not([data-arranged]) > .pr-anchor {
+    rotate: none;
+  }
 
-.pr-composition[data-arranged][data-partial] {
-  aspect-ratio: auto;
-  height: calc(var(--pr-dock-base) + var(--pr-dock-height));
-}
-.pr-composition[data-arranged] > .pr-anchor[data-docked] {
-  rotate: none;
-  max-width: var(--pr-place-width);
-  min-width: 0;
-}
+  .pr-composition[data-arranged][data-partial] {
+    aspect-ratio: auto;
+    height: calc(var(--pr-dock-base) + var(--pr-dock-height));
+  }
+  .pr-composition[data-arranged] > .pr-anchor[data-docked] {
+    rotate: none;
+    max-width: var(--pr-place-width);
+    min-width: 0;
+  }
 
-.pr-preview-card [data-cover] {
-  border-radius: 1rem 1rem 0 0;
-  background: var(--pr-cream);
-  border-bottom: 2px solid var(--pr-border);
-}
-.pr-preview-card [data-cover] [data-preview] {
-  display: block;
-  width: 100%;
-  border-radius: 0.55rem;
-}
-.pr-preview-card [data-cover] img {
-  width: 100%;
-  aspect-ratio: 1.5;
-  object-fit: cover;
-  border-radius: inherit;
-  outline: 1px solid #1d234455;
-}
-.pr-preview-card h3 a:hover {
-  text-decoration: underline;
-}
-.pr-preview-card [data-actions] .pr-button {
-  flex: 1;
-  font-size: 1.07rem;
-  padding-inline: 0.4rem;
-  min-height: 2.6rem;
-}
-.pr-preview-card [data-actions] [data-preview] {
-  font-size: 0.95rem;
-  padding: 0.4rem 0.1rem;
-}
+  .pr-preview-card [data-cover] {
+    border-radius: 1rem 1rem 0 0;
+    background: var(--pr-cream);
+    border-bottom: 2px solid var(--pr-border);
+  }
+  .pr-preview-card [data-cover] [data-preview] {
+    display: block;
+    width: 100%;
+    border-radius: 0.55rem;
+  }
+  .pr-preview-card [data-cover] img {
+    width: 100%;
+    aspect-ratio: 1.5;
+    object-fit: cover;
+    border-radius: inherit;
+    outline: 1px solid #1d234455;
+  }
+  .pr-preview-card h3 a:hover {
+    text-decoration: underline;
+  }
+  .pr-preview-card [data-actions] .pr-button {
+    flex: 1;
+    font-size: 1.07rem;
+    padding-inline: 0.4rem;
+    min-height: 2.6rem;
+  }
+  .pr-preview-card [data-actions] [data-preview] {
+    font-size: 0.95rem;
+    padding: 0.4rem 0.1rem;
+  }
 
-.pr-composition[hidden] {
-  display: none !important;
+  .pr-composition[hidden] {
+    display: none !important;
+  }
 }

@@ -9,6 +9,9 @@
     gap: var(--pr-gap);
     isolation: isolate;
   }
+  .pr-composition:not([data-arranged], [data-fallback]) {
+    aspect-ratio: var(--pr-reserve-ratio, auto);
+  }
   .pr-composition > .pr-center {
     flex-basis: 100%;
     min-width: 0;
@@ -20,7 +23,7 @@
     transition-property: filter, box-shadow;
     touch-action: manipulation;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     min-height: var(--pr-control-size);
   }
   .pr-composition[data-arranged] {

@@ -1,6 +1,50 @@
 {
+  "runtimeProperties": {
+    "--pr-step": [
+      "composition.css"
+    ],
+    "--pr-fit-focus": [
+      "direction.css"
+    ],
+    "--pr-place-ratio": [
+      "direction.css"
+    ],
+    "--pr-place-x": [
+      "direction.css"
+    ],
+    "--pr-place-y": [
+      "direction.css"
+    ],
+    "--pr-place-width": [
+      "direction.css"
+    ],
+    "--pr-place-height": [
+      "direction.css"
+    ],
+    "--pr-place-image-width": [
+      "direction.css"
+    ],
+    "--pr-place-left": [
+      "direction.css"
+    ],
+    "--pr-place-top": [
+      "direction.css"
+    ],
+    "--pr-place-tilt": [
+      "direction.css"
+    ],
+    "--pr-dock-base": [
+      "direction.css"
+    ],
+    "--pr-dock-height": [
+      "direction.css"
+    ],
+    "--pr-hit-shape": [
+      "world.css"
+    ]
+  },
   "schema": 1,
-  "version": "0.15.1",
+  "version": "0.16.0",
   "styles": [
     "activities.css",
     "art.css",
@@ -25,9 +69,11 @@
     "materials/velvet.css",
     "materials/wood.css",
     "motion.css",
+    "native.css",
     "nav.css",
     "notice.css",
     "path.css",
+    "picture.css",
     "playroom.css",
     "reactions.css",
     "scene.css",
@@ -55,6 +101,7 @@
     "--pr-cluster-gap",
     "--pr-control-pad",
     "--pr-control-size",
+    "--pr-counter-ink",
     "--pr-cream",
     "--pr-danger",
     "--pr-depth",
@@ -62,15 +109,19 @@
     "--pr-edge",
     "--pr-finish",
     "--pr-focus",
+    "--pr-focus-gap",
     "--pr-gap",
     "--pr-gold",
     "--pr-heading-size",
     "--pr-ink",
     "--pr-input-pad",
     "--pr-light",
+    "--pr-link-ink",
     "--pr-mint",
     "--pr-muted",
     "--pr-navy",
+    "--pr-on-bright",
+    "--pr-on-danger",
     "--pr-on-primary",
     "--pr-on-secondary",
     "--pr-pad",
@@ -80,6 +131,7 @@
     "--pr-rose",
     "--pr-secondary",
     "--pr-shade",
+    "--pr-shade-color",
     "--pr-sky",
     "--pr-stroke",
     "--pr-success",
@@ -101,6 +153,12 @@
     "--pr-title-ink": [
       "playroom.css"
     ],
+    "--pr-nav-tab": [
+      "playroom.css"
+    ],
+    "--pr-nav-tab-ink": [
+      "playroom.css"
+    ],
     "--pr-nav-active": [
       "playroom.css"
     ],
@@ -114,6 +172,14 @@
     "--pr-dialog-width": [
       "playroom.css",
       "direction.css"
+    ],
+    "--pr-backdrop": [
+      "playroom.css",
+      "direction.css",
+      "studio.css"
+    ],
+    "--pr-prose-width": [
+      "playroom.css"
     ],
     "--pr-container-width": [
       "playroom.css"
@@ -131,11 +197,18 @@
       "playroom.css",
       "collection.css"
     ],
+    "--pr-picture-blur": [
+      "playroom.css"
+    ],
     "--pr-route": [
       "activities.css",
       "world.css"
     ],
     "--pr-line-width": [
+      "activities.css",
+      "world.css"
+    ],
+    "--pr-connection-layer": [
       "activities.css",
       "world.css"
     ],
@@ -322,6 +395,9 @@
     "--pr-ribbon": [
       "collection.css"
     ],
+    "--pr-reserve-ratio": [
+      "composition.css"
+    ],
     "--pr-ratio": [
       "composition.css",
       "stage.css"
@@ -385,8 +461,12 @@
     "--pr-outline": [
       "direction.css"
     ],
-    "--pr-lift": [
+    "--pr-letter-edge": [
       "direction.css"
+    ],
+    "--pr-lift": [
+      "direction.css",
+      "reactions.css"
     ],
     "--pr-slant": [
       "direction.css"
@@ -409,16 +489,10 @@
     "--pr-layer": [
       "direction.css"
     ],
-    "--pr-backdrop": [
-      "direction.css"
-    ],
     "--pr-reserve": [
       "direction.css"
     ],
     "--pr-fit-ratio": [
-      "direction.css"
-    ],
-    "--pr-place-tilt": [
       "direction.css"
     ],
     "--pr-wrap-width": [
@@ -444,6 +518,12 @@
     ],
     "--pr-intensity": [
       "motion.css"
+    ],
+    "--pr-duration": [
+      "reactions.css"
+    ],
+    "--pr-ease": [
+      "reactions.css"
     ],
     "--pr-portrait": [
       "scene.css"
@@ -483,7 +563,8 @@
     "garden",
     "bubblegum",
     "electric",
-    "cosmic"
+    "cosmic",
+    "midnight"
   ],
   "classes": {
     "pr-window": {
@@ -554,6 +635,10 @@
       "guide": "input",
       "style": "playroom.css"
     },
+    "pr-prose": {
+      "guide": "prose",
+      "style": "playroom.css"
+    },
     "pr-card": {
       "guide": "card",
       "style": "playroom.css"
@@ -604,6 +689,10 @@
     },
     "pr-collection": {
       "guide": "collection",
+      "style": "playroom.css"
+    },
+    "pr-picture": {
+      "guide": "picture",
       "style": "playroom.css"
     },
     "pr-connection": {
@@ -834,6 +923,10 @@
       "guide": "character",
       "style": "scene.css"
     },
+    "pr-guide": {
+      "guide": "guide",
+      "style": "stage.css"
+    },
     "pr-speech": {
       "guide": "speech",
       "style": "scene.css"
@@ -914,10 +1007,6 @@
       "guide": "callout",
       "style": "stage.css"
     },
-    "pr-guide": {
-      "guide": "guide",
-      "style": "stage.css"
-    },
     "pr-feedback": {
       "guide": "feedback",
       "style": "stage.css"
@@ -950,12 +1039,24 @@
       "guide": "field",
       "style": "studio.css"
     },
+    "pr-error": {
+      "guide": "field",
+      "style": "studio.css"
+    },
     "pr-split": {
       "guide": "split",
       "style": "studio.css"
     },
+    "pr-data-scroll": {
+      "guide": "data",
+      "style": "studio.css"
+    },
     "pr-data": {
       "guide": "data",
+      "style": "studio.css"
+    },
+    "pr-toast": {
+      "guide": "toast",
       "style": "studio.css"
     },
     "pr-ruler": {
@@ -964,10 +1065,6 @@
     },
     "pr-skeleton": {
       "guide": "skeleton",
-      "style": "studio.css"
-    },
-    "pr-toast": {
-      "guide": "toast",
       "style": "studio.css"
     },
     "pr-world": {
@@ -2043,6 +2140,2560 @@
         "studio.css"
       ],
       "scripts": []
+    },
+    "errors": {
+      "title": "Form errors and danger actions",
+      "description": "Show a correction beside a field and link to it from the error summary.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": []
+    },
+    "sort-table": {
+      "title": "Sortable table",
+      "description": "Keep long headings intact on phones. Give the table a scrollable region and sort one column at a time.",
+      "css": [
+        "playroom.css",
+        "studio.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "prose": {
+      "title": "Long-form text",
+      "description": "Give articles, instructions and footnotes a comfortable line length. Midnight supplies a dark palette.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": []
+    },
+    "picture": {
+      "title": "Progressive picture",
+      "description": "Show a small preview until a full-size image can be painted. The original image still works without scripts.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "pattern": {
+      "title": "Repeat the lights",
+      "description": "Play a growing sequence that a visitor can repeat one light at a time.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "match": {
+      "title": "Match a pair",
+      "description": "Let visitors pair two related controls and keep completed pairs out of the next turn.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "place": {
+      "title": "Place stickers",
+      "description": "Add a sticker to a picture, move it and undo the last edit.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "history": {
+      "title": "Undo and redo",
+      "description": "Keep a short history of edits for a drawing, counter or form.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "timeline": {
+      "title": "Timed steps",
+      "description": "Run a short sequence with a deliberate beginning and end.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "storyboard": {
+      "title": "Make a picture strip",
+      "description": "Let a visitor arrange pictures and play them back in order.",
+      "css": [
+        "playroom.css",
+        "activities.css"
+      ],
+      "scripts": [
+        "activities.js"
+      ]
+    },
+    "actions": {
+      "title": "Scene actions",
+      "description": "Attach a counter or a toggle to a named object in a scene.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "world.js"
+      ]
+    },
+    "directory": {
+      "title": "Text directory",
+      "description": "Offer a text version of a picture menu without duplicating its actions.",
+      "css": [
+        "playroom.css",
+        "world.css"
+      ],
+      "scripts": [
+        "world.js"
+      ]
+    },
+    "movable": {
+      "title": "Move a panel",
+      "description": "Give a small floating panel a drag handle that also responds to arrow keys.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "fit-screen": {
+      "title": "Fit to screen",
+      "description": "Fit a canvas into a window and keep an unscaled switch within reach.",
+      "css": [
+        "playroom.css",
+        "direction.css"
+      ],
+      "scripts": [
+        "direction.js"
+      ]
+    },
+    "page-links": {
+      "title": "Linked pages",
+      "description": "Switch between short sections with links that work with the browser’s Back button.",
+      "css": [
+        "playroom.css"
+      ],
+      "scripts": [
+        "progress.js"
+      ]
+    }
+  },
+  "utilities": [
+    "*:-rotate-7",
+    "*:bg-pr-primary",
+    "*:bg-pr-surface",
+    "*:border-0",
+    "*:border-3",
+    "*:border-4",
+    "*:border-b",
+    "*:border-b-2",
+    "*:border-dashed",
+    "*:border-dotted",
+    "*:border-pr-danger",
+    "*:border-pr-navy",
+    "*:border-r-pr-brown",
+    "*:flex-1",
+    "*:font-bold",
+    "*:font-pr-display",
+    "*:grow-0",
+    "*:inline-block",
+    "*:leading-tight",
+    "*:max-w-full",
+    "*:no-underline",
+    "*:overflow-hidden",
+    "*:p-0",
+    "*:p-1",
+    "*:p-1.5",
+    "*:p-2",
+    "*:pb-1",
+    "*:px-0",
+    "*:px-1",
+    "*:px-1.5",
+    "*:px-2",
+    "*:py-1.5",
+    "*:py-2",
+    "*:rounded-[30%]",
+    "*:shadow-pr",
+    "*:text-center",
+    "*:text-lg",
+    "*:text-pr-text",
+    "*:text-xs",
+    "*:underline",
+    "*:w-[clamp(46px,10vw,92px)]",
+    "*:w-full",
+    "-inset-y-1",
+    "-mt-3",
+    "-mt-8",
+    "-rotate-2",
+    "-rotate-3",
+    "-rotate-4",
+    "-rotate-5",
+    "-rotate-6",
+    "-rotate-8",
+    "[&_a]:underline",
+    "[&_button:nth-child(2)]:rotate-8",
+    "[&_img]:aspect-2/1",
+    "[&_img]:border-2",
+    "[&_img]:border-pr-navy",
+    "[&_img]:object-cover",
+    "[&_img]:rounded-none",
+    "[&_img]:rounded-xl",
+    "[&_img]:size-full",
+    "[&_img]:w-1/4",
+    "[&_label]:block",
+    "[&_label]:font-bold",
+    "absolute",
+    "accent-pr-secondary",
+    "aspect-5/4",
+    "aspect-square",
+    "bg-[#52e7d8]",
+    "bg-lime-400",
+    "bg-pr-accent",
+    "bg-pr-blue",
+    "bg-pr-border",
+    "bg-pr-brown",
+    "bg-pr-canvas",
+    "bg-pr-counter-ink",
+    "bg-pr-cream",
+    "bg-pr-danger",
+    "bg-pr-edge",
+    "bg-pr-focus",
+    "bg-pr-focus-gap",
+    "bg-pr-gold",
+    "bg-pr-ink",
+    "bg-pr-link-ink",
+    "bg-pr-mint",
+    "bg-pr-muted",
+    "bg-pr-navy",
+    "bg-pr-on-bright",
+    "bg-pr-on-danger",
+    "bg-pr-on-primary",
+    "bg-pr-on-secondary",
+    "bg-pr-paper",
+    "bg-pr-primary",
+    "bg-pr-rose",
+    "bg-pr-secondary",
+    "bg-pr-shade-color",
+    "bg-pr-sky",
+    "bg-pr-success",
+    "bg-pr-surface",
+    "bg-pr-surface-inset",
+    "bg-pr-surface-raised",
+    "bg-pr-text",
+    "bg-pr-text-muted",
+    "bg-pr-warning",
+    "bg-transparent",
+    "bg-white",
+    "block",
+    "border",
+    "border-0",
+    "border-2",
+    "border-3",
+    "border-4",
+    "border-b-4",
+    "border-dashed",
+    "border-dotted",
+    "border-l-8",
+    "border-l-pr-blue",
+    "border-none",
+    "border-pr-accent",
+    "border-pr-blue",
+    "border-pr-border",
+    "border-pr-brown",
+    "border-pr-canvas",
+    "border-pr-counter-ink",
+    "border-pr-cream",
+    "border-pr-danger",
+    "border-pr-edge",
+    "border-pr-focus",
+    "border-pr-focus-gap",
+    "border-pr-gold",
+    "border-pr-ink",
+    "border-pr-link-ink",
+    "border-pr-mint",
+    "border-pr-muted",
+    "border-pr-navy",
+    "border-pr-on-bright",
+    "border-pr-on-danger",
+    "border-pr-on-primary",
+    "border-pr-on-secondary",
+    "border-pr-paper",
+    "border-pr-primary",
+    "border-pr-rose",
+    "border-pr-secondary",
+    "border-pr-shade-color",
+    "border-pr-sky",
+    "border-pr-success",
+    "border-pr-surface",
+    "border-pr-surface-inset",
+    "border-pr-surface-raised",
+    "border-pr-text",
+    "border-pr-text-muted",
+    "border-pr-warning",
+    "border-white",
+    "col-span-full",
+    "content-center",
+    "cursor-pointer",
+    "fixed",
+    "flex",
+    "flex-1",
+    "flex-col",
+    "flex-nowrap",
+    "flex-row",
+    "flex-wrap",
+    "float-right",
+    "font-black",
+    "font-bold",
+    "font-normal",
+    "font-pr-body",
+    "font-pr-display",
+    "gap-0",
+    "gap-1",
+    "gap-1.5",
+    "gap-2",
+    "gap-2.5",
+    "gap-3",
+    "gap-3.5",
+    "gap-4",
+    "gap-5",
+    "gap-6",
+    "gap-pr-gap",
+    "grid",
+    "grid-cols-1",
+    "grid-cols-2",
+    "grid-cols-3",
+    "grid-cols-4",
+    "grid-cols-5",
+    "grid-cols-6",
+    "grid-cols-8",
+    "grid-cols-[.78fr_1.3fr]",
+    "grid-cols-[1fr_72px]",
+    "grid-cols-[95px_1fr]",
+    "grow",
+    "h-11",
+    "h-13",
+    "h-3.5",
+    "h-full",
+    "hidden",
+    "hover:bg-pr-danger",
+    "inline-flex",
+    "inset-y-0",
+    "italic",
+    "items-center",
+    "items-end",
+    "items-start",
+    "items-stretch",
+    "justify-between",
+    "justify-center",
+    "justify-end",
+    "justify-items-center",
+    "leading-none",
+    "leading-tight",
+    "lg:flex-col",
+    "lg:flex-row",
+    "lg:gap-1",
+    "lg:gap-2",
+    "lg:gap-3",
+    "lg:gap-4",
+    "lg:gap-5",
+    "lg:gap-6",
+    "lg:grid-cols-1",
+    "lg:grid-cols-2",
+    "lg:grid-cols-3",
+    "lg:grid-cols-4",
+    "lg:p-1",
+    "lg:p-2",
+    "lg:p-3",
+    "lg:p-4",
+    "lg:p-5",
+    "lg:p-6",
+    "list-item",
+    "max-[360px]:grid",
+    "max-[380px]:text-xs",
+    "max-[490px]:p-1.5",
+    "max-[490px]:p-pr-gap",
+    "max-[490px]:text-xs",
+    "max-[490px]:w-14",
+    "max-[520px]:grid-cols-1",
+    "max-[520px]:justify-center",
+    "max-[520px]:p-1.5",
+    "max-[520px]:px-2",
+    "max-[520px]:text-[13px]",
+    "max-[520px]:text-base",
+    "max-[520px]:text-sm",
+    "max-[520px]:text-xl",
+    "max-[520px]:text-xs",
+    "max-[520px]:w-3/4",
+    "max-[600px]:*:px-1.5",
+    "max-[600px]:gap-1",
+    "max-[600px]:gap-1.5",
+    "max-[600px]:grid",
+    "max-[600px]:hidden",
+    "max-[600px]:p-2",
+    "max-[600px]:text-xs",
+    "max-[600px]:w-full",
+    "max-[660px]:*:text-sm",
+    "max-[660px]:gap-0",
+    "max-[660px]:gap-1",
+    "max-[660px]:grid-cols-1",
+    "max-[660px]:p-2.5",
+    "max-[660px]:p-3",
+    "max-[660px]:text-xs",
+    "max-[670px]:*:px-1",
+    "max-[670px]:grid-cols-2",
+    "max-[670px]:p-2",
+    "max-[670px]:text-xs",
+    "max-[672px]:grid-cols-1",
+    "max-[675px]:*:text-sm",
+    "max-[675px]:*:text-xs",
+    "max-[675px]:[&_button]:px-2",
+    "max-[675px]:[&_img]:aspect-square",
+    "max-[675px]:gap-1",
+    "max-[675px]:grid-cols-3",
+    "max-[675px]:grid-cols-[1fr_56px]",
+    "max-[675px]:h-5",
+    "max-[675px]:justify-center",
+    "max-[675px]:mb-1.5",
+    "max-[675px]:p-2",
+    "max-[680px]:grid",
+    "max-[680px]:grid-cols-2",
+    "max-[680px]:items-center",
+    "max-[680px]:p-1.5",
+    "max-[680px]:px-3",
+    "max-[680px]:text-sm",
+    "max-[690px]:aspect-4/3",
+    "max-[690px]:grid",
+    "max-[690px]:hidden",
+    "max-[690px]:p-2.5",
+    "max-[690px]:text-[9px]",
+    "max-[690px]:tracking-normal",
+    "max-[690px]:w-18",
+    "max-[735px]:*:px-0.5",
+    "max-[735px]:grid",
+    "max-[735px]:m-auto",
+    "max-[735px]:p-pr-gap",
+    "max-[735px]:text-[11px]",
+    "max-[735px]:text-xs",
+    "max-[735px]:w-full",
+    "max-h-50",
+    "max-md:max-w-lg",
+    "max-w-4xl",
+    "max-w-5xl",
+    "max-w-[340px]",
+    "max-w-[54rem]",
+    "max-w-full",
+    "max-w-lg",
+    "max-w-md",
+    "mb-1",
+    "mb-2",
+    "mb-3",
+    "mb-4",
+    "mb-5",
+    "md:flex-col",
+    "md:flex-row",
+    "md:gap-1",
+    "md:gap-2",
+    "md:gap-3",
+    "md:gap-4",
+    "md:gap-5",
+    "md:gap-6",
+    "md:grid-cols-1",
+    "md:grid-cols-2",
+    "md:grid-cols-3",
+    "md:grid-cols-4",
+    "md:grid-cols-[1.25fr_1fr]",
+    "md:max-w-[58rem]",
+    "md:p-1",
+    "md:p-2",
+    "md:p-3",
+    "md:p-4",
+    "md:p-5",
+    "md:p-6",
+    "min-[420px]:flex",
+    "min-[491px]:grid-cols-3",
+    "min-h-10",
+    "min-h-40",
+    "min-h-56",
+    "min-h-7",
+    "min-h-pr-control",
+    "min-h-screen",
+    "min-w-0",
+    "ml-1",
+    "ml-auto",
+    "mt-1",
+    "mt-10",
+    "mt-2",
+    "mt-3",
+    "mt-3.5",
+    "mt-4",
+    "mt-5",
+    "mt-6",
+    "mt-auto",
+    "mx-auto",
+    "my-2",
+    "my-3",
+    "my-4",
+    "my-5",
+    "my-8",
+    "no-underline!",
+    "object-cover",
+    "outline",
+    "outline-2",
+    "outline-black",
+    "overflow-hidden",
+    "p-1",
+    "p-1.5",
+    "p-2",
+    "p-3",
+    "p-3.5",
+    "p-4",
+    "p-5",
+    "p-6",
+    "p-8",
+    "p-[2%]",
+    "p-pr-gap",
+    "p-pr-pad",
+    "pb-1",
+    "pb-12",
+    "pb-3.5",
+    "pb-4",
+    "pt-3",
+    "pt-4",
+    "px-1.5",
+    "px-2",
+    "px-3",
+    "px-3.5",
+    "px-4",
+    "px-5",
+    "px-[6%]",
+    "py-0.5",
+    "py-1.5",
+    "py-10",
+    "py-2",
+    "py-2.5",
+    "py-3",
+    "py-4",
+    "py-5",
+    "py-7",
+    "py-8",
+    "relative",
+    "resize",
+    "ring",
+    "rotate-5",
+    "rotate-8",
+    "rounded",
+    "rounded-2xl",
+    "rounded-3xl",
+    "rounded-full",
+    "rounded-none",
+    "rounded-pr",
+    "rounded-pr-button",
+    "rounded-sm",
+    "row-span-2",
+    "shadow-none",
+    "shadow-pr",
+    "shrink-0",
+    "size-0",
+    "size-10",
+    "size-14",
+    "sm:flex-col",
+    "sm:flex-row",
+    "sm:gap-1",
+    "sm:gap-2",
+    "sm:gap-3",
+    "sm:gap-4",
+    "sm:gap-5",
+    "sm:gap-6",
+    "sm:grid-cols-1",
+    "sm:grid-cols-2",
+    "sm:grid-cols-3",
+    "sm:grid-cols-4",
+    "sm:justify-between",
+    "sm:p-1",
+    "sm:p-2",
+    "sm:p-3",
+    "sm:p-4",
+    "sm:p-5",
+    "sm:p-6",
+    "static",
+    "text-2xl",
+    "text-4xl",
+    "text-[#a546f3]",
+    "text-[#ff4d38]",
+    "text-[#ffe747]",
+    "text-[.5em]",
+    "text-[11px]",
+    "text-center",
+    "text-left",
+    "text-lg",
+    "text-pr-accent",
+    "text-pr-blue",
+    "text-pr-border",
+    "text-pr-brown",
+    "text-pr-canvas",
+    "text-pr-counter-ink",
+    "text-pr-cream",
+    "text-pr-danger",
+    "text-pr-edge",
+    "text-pr-focus",
+    "text-pr-focus-gap",
+    "text-pr-gold",
+    "text-pr-ink",
+    "text-pr-link-ink",
+    "text-pr-mint",
+    "text-pr-muted",
+    "text-pr-navy",
+    "text-pr-on-bright",
+    "text-pr-on-danger",
+    "text-pr-on-primary",
+    "text-pr-on-secondary",
+    "text-pr-paper",
+    "text-pr-primary",
+    "text-pr-rose",
+    "text-pr-secondary",
+    "text-pr-shade-color",
+    "text-pr-sky",
+    "text-pr-success",
+    "text-pr-surface",
+    "text-pr-surface-inset",
+    "text-pr-surface-raised",
+    "text-pr-text",
+    "text-pr-text-muted",
+    "text-pr-warning",
+    "text-sm",
+    "text-white",
+    "text-xl",
+    "text-xs",
+    "tracking-tight",
+    "tracking-tighter",
+    "tracking-widest",
+    "underline",
+    "uppercase",
+    "visible",
+    "w-1",
+    "w-1/5",
+    "w-12",
+    "w-13",
+    "w-14",
+    "w-2/3",
+    "w-25",
+    "w-28",
+    "w-40",
+    "w-50",
+    "w-60",
+    "w-[45%]",
+    "w-[92%]",
+    "w-full",
+    "z-1"
+  ],
+  "tones": [
+    "accent",
+    "blue",
+    "danger",
+    "guide",
+    "hint",
+    "mint",
+    "paper",
+    "primary",
+    "rose",
+    "secondary",
+    "sky",
+    "success",
+    "warning"
+  ],
+  "elements": {
+    "pr-actions": {
+      "guide": "actions",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "actions"
+    },
+    "pr-activity": {
+      "guide": "stage",
+      "style": "stage.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "activity"
+    },
+    "pr-adaptive": {
+      "guide": "adaptive",
+      "style": "activities.css",
+      "class": "pr-adaptive",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-adventure": {
+      "guide": "adventure",
+      "style": "direction.css",
+      "class": "pr-adventure",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-anchor": {
+      "guide": "composition",
+      "style": "composition.css",
+      "class": "pr-anchor",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-arch": {
+      "guide": "arch",
+      "style": "art.css",
+      "class": "pr-arch",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "archedTitle"
+    },
+    "pr-atlas": {
+      "guide": "atlas",
+      "style": "scene.css",
+      "class": "pr-scene",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "atlas"
+    },
+    "pr-award": {
+      "guide": "award",
+      "style": "collection.css",
+      "class": "pr-award",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-badge": {
+      "guide": "badge",
+      "style": "collection.css",
+      "class": "pr-badge",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-banner": {
+      "guide": "banner",
+      "style": "playroom.css",
+      "class": "pr-banner",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-binder": {
+      "guide": "binder",
+      "style": "collection.css",
+      "class": "pr-binder",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-board": {
+      "guide": "board",
+      "style": "scene.css",
+      "class": "pr-board",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-button": {
+      "guide": "button",
+      "style": "playroom.css",
+      "class": "pr-button",
+      "native": "button,a,input",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-callout": {
+      "guide": "callout",
+      "style": "stage.css",
+      "class": "pr-callout",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-caption": {
+      "guide": "caption",
+      "style": "stage.css",
+      "class": "pr-caption",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-card": {
+      "guide": "card",
+      "style": "playroom.css",
+      "class": "pr-card",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-card-fan": {
+      "guide": "card-fan",
+      "style": "activities.css",
+      "class": "pr-card-fan",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-catalog": {
+      "guide": "catalog",
+      "style": "collection.css",
+      "class": "pr-catalog",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "catalog"
+    },
+    "pr-center": {
+      "guide": "composition",
+      "style": "composition.css",
+      "class": "pr-center",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-character": {
+      "guide": "character",
+      "style": "scene.css",
+      "class": "pr-character",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-chip": {
+      "guide": "chip",
+      "style": "playroom.css",
+      "class": "pr-chip",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-choice": {
+      "guide": "choice",
+      "style": "playroom.css",
+      "class": "pr-choice",
+      "native": "label",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-cluster": {
+      "guide": "cluster",
+      "style": "playroom.css",
+      "class": "pr-cluster",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-collectible": {
+      "guide": "collectible",
+      "style": "collection.css",
+      "class": "pr-collectible",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-collection": {
+      "guide": "collection",
+      "style": "playroom.css",
+      "class": "pr-collection",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-command": {
+      "guide": "command",
+      "style": "studio.css",
+      "class": "pr-command",
+      "native": "dialog",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "commands"
+    },
+    "pr-composition": {
+      "guide": "composition",
+      "style": "composition.css",
+      "class": "pr-composition",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "composition"
+    },
+    "pr-connect": {
+      "guide": "object",
+      "style": "activities.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "connect"
+    },
+    "pr-connected": {
+      "guide": "world",
+      "style": "connected.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "connected"
+    },
+    "pr-connection": {
+      "guide": "object",
+      "style": "activities.css",
+      "class": "pr-connection",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-console": {
+      "guide": "console",
+      "style": "stage.css",
+      "class": "pr-console",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-container": {
+      "guide": "container",
+      "style": "playroom.css",
+      "class": "pr-container",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-controls": {
+      "guide": "controls",
+      "style": "stage.css",
+      "class": "pr-controls",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-counter": {
+      "guide": "counter",
+      "style": "scene.css",
+      "class": "pr-counter",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-crumbs": {
+      "guide": "crumbs",
+      "style": "studio.css",
+      "class": "pr-crumbs",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-cutout": {
+      "guide": "cutout",
+      "style": "art.css",
+      "class": "pr-cutout",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-data": {
+      "guide": "data",
+      "style": "studio.css",
+      "class": "pr-data",
+      "native": "table",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "sortable"
+    },
+    "pr-data-scroll": {
+      "guide": "data",
+      "style": "studio.css",
+      "class": "pr-data-scroll",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-decal": {
+      "guide": "decal",
+      "style": "activities.css",
+      "class": "pr-decal",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-depth-scene": {
+      "guide": "depth-scene",
+      "style": "art.css",
+      "class": "pr-depth-scene",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-dial": {
+      "guide": "dial",
+      "style": "activities.css",
+      "class": "pr-dial",
+      "native": "output",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-dial-hand": {
+      "guide": "dial-hand",
+      "style": "art.css",
+      "class": "pr-dial-hand",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-dialog": {
+      "guide": "dialog",
+      "style": "playroom.css",
+      "class": "pr-dialog",
+      "native": "dialog",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "dialog"
+    },
+    "pr-dialog-actions": {
+      "guide": "dialog",
+      "style": "playroom.css",
+      "class": "pr-dialog-actions",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-dialog-header": {
+      "guide": "dialog",
+      "style": "playroom.css",
+      "class": "pr-dialog-header",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-direction": {
+      "guide": "fluid",
+      "style": "direction.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "direction"
+    },
+    "pr-directory": {
+      "guide": "world",
+      "style": "world.css",
+      "class": "pr-directory",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "directory"
+    },
+    "pr-display": {
+      "guide": "banner",
+      "style": "playroom.css",
+      "class": "pr-display",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-drawer": {
+      "guide": "drawer",
+      "style": "direction.css",
+      "class": "pr-drawer",
+      "native": "dialog",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "drawer"
+    },
+    "pr-error": {
+      "guide": "field",
+      "style": "studio.css",
+      "class": "pr-error",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-favorite": {
+      "guide": "favorite",
+      "style": "collection.css",
+      "class": "pr-favorite",
+      "native": "button",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "favorite"
+    },
+    "pr-feedback": {
+      "guide": "feedback",
+      "style": "stage.css",
+      "class": "pr-feedback",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-field": {
+      "guide": "field",
+      "style": "studio.css",
+      "class": "pr-field",
+      "native": "label,fieldset",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-filter-bar": {
+      "guide": "filter-bar",
+      "style": "collection.css",
+      "class": "pr-filter-bar",
+      "native": "form",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-fit-screen": {
+      "guide": "fit-screen",
+      "style": "direction.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "fitScreen"
+    },
+    "pr-frame": {
+      "guide": "frame",
+      "style": "direction.css",
+      "class": "pr-frame",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-grid": {
+      "guide": "board",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "columns"
+      ],
+      "binding": "grid"
+    },
+    "pr-grille": {
+      "guide": "console",
+      "style": "stage.css",
+      "class": "pr-grille",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-guide": {
+      "guide": "guide",
+      "style": "stage.css",
+      "class": "pr-guide",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "guide"
+    },
+    "pr-heading": {
+      "guide": "section-title",
+      "style": "playroom.css",
+      "class": "pr-heading",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-hotspot": {
+      "guide": "scene",
+      "style": "scene.css",
+      "class": "pr-hotspot",
+      "native": "button,a",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-illustration": {
+      "guide": "illustration",
+      "style": "direction.css",
+      "class": "pr-illustration",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-input": {
+      "guide": "input",
+      "style": "playroom.css",
+      "class": "pr-input",
+      "native": "input,select,textarea",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-inspector": {
+      "guide": "inspector",
+      "style": "collection.css",
+      "class": "pr-inspector",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "inspector"
+    },
+    "pr-label": {
+      "guide": "input",
+      "style": "playroom.css",
+      "class": "pr-label",
+      "native": "label",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-led": {
+      "guide": "readout",
+      "style": "stage.css",
+      "class": "pr-led",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-light-pad": {
+      "guide": "light-pad",
+      "style": "activities.css",
+      "class": "pr-light-pad",
+      "native": "button",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-list-item": {
+      "guide": "list-item",
+      "style": "playroom.css",
+      "class": "pr-list-item",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-marker": {
+      "guide": "object",
+      "style": "activities.css",
+      "class": "pr-marker",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-marquee": {
+      "guide": "marquee",
+      "style": "direction.css",
+      "class": "pr-marquee",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-marquee-light": {
+      "guide": "marquee-light",
+      "style": "activities.css",
+      "class": "pr-marquee-light",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-match": {
+      "guide": "match",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "match"
+    },
+    "pr-message-strip": {
+      "guide": "message-strip",
+      "style": "activities.css",
+      "class": "pr-message-strip",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-meter": {
+      "guide": "meter",
+      "style": "scene.css",
+      "class": "pr-meter",
+      "native": "progress",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-movable": {
+      "guide": "movable",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "movable"
+    },
+    "pr-nav": {
+      "guide": "nav",
+      "style": "playroom.css",
+      "class": "pr-nav",
+      "native": "nav",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-nested": {
+      "guide": "nested",
+      "style": "art.css",
+      "class": "pr-nested",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-notice": {
+      "guide": "notice",
+      "style": "playroom.css",
+      "class": "pr-notice",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-object": {
+      "guide": "object",
+      "style": "world.css",
+      "class": "pr-object",
+      "native": "button,a",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-orb": {
+      "guide": "orb",
+      "style": "world.css",
+      "class": "pr-orb",
+      "native": "button,a",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-overlay": {
+      "guide": "overlay",
+      "style": "direction.css",
+      "class": "pr-overlay",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-pager": {
+      "guide": "pager",
+      "style": "stage.css",
+      "class": "pr-pager",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-pages": {
+      "guide": "pages",
+      "style": "art.css",
+      "class": "pr-pages",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "turnPage"
+    },
+    "pr-pagination": {
+      "guide": "data",
+      "style": "studio.css",
+      "class": "pr-pagination",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-panel": {
+      "guide": "panel",
+      "style": "playroom.css",
+      "class": "pr-panel",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-path": {
+      "guide": "path",
+      "style": "path.css",
+      "class": "pr-path",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "path"
+    },
+    "pr-pattern": {
+      "guide": "pattern",
+      "style": "activities.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "pattern"
+    },
+    "pr-picker": {
+      "guide": "choice",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "active"
+      ],
+      "binding": "picker"
+    },
+    "pr-picture": {
+      "guide": "picture",
+      "style": "playroom.css",
+      "class": "pr-picture",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "preview"
+      ],
+      "binding": "picture"
+    },
+    "pr-picture-card": {
+      "guide": "picture-card",
+      "style": "activities.css",
+      "class": "pr-picture-card",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-place": {
+      "guide": "place",
+      "style": "activities.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "place"
+    },
+    "pr-plane": {
+      "guide": "depth-scene",
+      "style": "art.css",
+      "class": "pr-plane",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-preview-card": {
+      "guide": "preview-card",
+      "style": "direction.css",
+      "class": "pr-preview-card",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-print-sheet": {
+      "guide": "print-sheet",
+      "style": "direction.css",
+      "class": "pr-print-sheet",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-profile": {
+      "guide": "profile",
+      "style": "collection.css",
+      "class": "pr-profile",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-progress": {
+      "guide": "progress",
+      "style": "playroom.css",
+      "class": "pr-progress",
+      "native": "progress",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-properties": {
+      "guide": "properties",
+      "style": "studio.css",
+      "class": "pr-properties",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-prose": {
+      "guide": "prose",
+      "style": "playroom.css",
+      "class": "pr-prose",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-question": {
+      "guide": "question",
+      "style": "playroom.css",
+      "class": "pr-dialog",
+      "native": "dialog",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "question"
+    },
+    "pr-radio": {
+      "guide": "radio",
+      "style": "playroom.css",
+      "class": "pr-choice",
+      "native": "label",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-range": {
+      "guide": "range",
+      "style": "playroom.css",
+      "class": "pr-range",
+      "native": "input[type=range]",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-readout": {
+      "guide": "readout",
+      "style": "stage.css",
+      "class": "pr-readout",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-reserve": {
+      "guide": "reserve",
+      "style": "direction.css",
+      "class": "pr-reserve",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-result": {
+      "guide": "result",
+      "style": "stage.css",
+      "class": "pr-result",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-reward": {
+      "guide": "reward",
+      "style": "scene.css",
+      "class": "pr-reward",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-ribbon": {
+      "guide": "ribbon",
+      "style": "collection.css",
+      "class": "pr-ribbon",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-route": {
+      "guide": "object",
+      "style": "activities.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "route"
+    },
+    "pr-routes": {
+      "guide": "path",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "routes"
+    },
+    "pr-ruler": {
+      "guide": "toolbar",
+      "style": "studio.css",
+      "class": "pr-ruler",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-scene": {
+      "guide": "scene",
+      "style": "scene.css",
+      "class": "pr-scene",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "scene"
+    },
+    "pr-scene-dial": {
+      "guide": "dial-hand",
+      "style": "art.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "sceneDial"
+    },
+    "pr-scoreboard": {
+      "guide": "scoreboard",
+      "style": "stage.css",
+      "class": "pr-scoreboard",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-screen": {
+      "guide": "stage",
+      "style": "stage.css",
+      "class": "pr-screen",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-section-title": {
+      "guide": "section-title",
+      "style": "playroom.css",
+      "class": "pr-section-title",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-select": {
+      "guide": "select",
+      "style": "playroom.css",
+      "class": "pr-input",
+      "native": "select",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-sequence": {
+      "guide": "pager",
+      "style": "playroom.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "sequence"
+    },
+    "pr-sidebar": {
+      "guide": "sidebar",
+      "style": "playroom.css",
+      "class": "pr-sidebar",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-sign": {
+      "guide": "sign",
+      "style": "direction.css",
+      "class": "pr-sign",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-signpost": {
+      "guide": "signpost",
+      "style": "scene.css",
+      "class": "pr-signpost",
+      "native": "button,a",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-skeleton": {
+      "guide": "skeleton",
+      "style": "studio.css",
+      "class": "pr-skeleton",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-slice": {
+      "guide": "slice",
+      "style": "art.css",
+      "class": "pr-slice",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-slot": {
+      "guide": "slot",
+      "style": "collection.css",
+      "class": "pr-slot",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-speech": {
+      "guide": "speech",
+      "style": "scene.css",
+      "class": "pr-speech",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-split": {
+      "guide": "split",
+      "style": "studio.css",
+      "class": "pr-split",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "splitPane"
+    },
+    "pr-spotlight": {
+      "guide": "spotlight",
+      "style": "scene.css",
+      "class": "pr-spotlight",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-spotlight-title": {
+      "guide": "spotlight",
+      "style": "scene.css",
+      "class": "pr-spotlight-title",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-stack": {
+      "guide": "stack",
+      "style": "playroom.css",
+      "class": "pr-stack",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-stage": {
+      "guide": "stage",
+      "style": "stage.css",
+      "class": "pr-stage",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-stage-title": {
+      "guide": "stage",
+      "style": "stage.css",
+      "class": "pr-stage-title",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-stamp": {
+      "guide": "stamp",
+      "style": "activities.css",
+      "class": "pr-stamp",
+      "native": "button",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-start": {
+      "guide": "start",
+      "style": "stage.css",
+      "class": "pr-start",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-stat": {
+      "guide": "stat",
+      "style": "collection.css",
+      "class": "pr-stat",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-storyboard": {
+      "guide": "storyboard",
+      "style": "activities.css",
+      "class": "",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "storyboard"
+    },
+    "pr-storybook": {
+      "guide": "storybook",
+      "style": "stage.css",
+      "class": "pr-storybook",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-swatch": {
+      "guide": "swatch",
+      "style": "playroom.css",
+      "class": "pr-swatch",
+      "native": "button",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-tabs": {
+      "guide": "tabs",
+      "style": "studio.css",
+      "class": "pr-tabs",
+      "native": "[role=tablist]",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled",
+        "active"
+      ],
+      "binding": "tabs"
+    },
+    "pr-thread": {
+      "guide": "thread",
+      "style": "art.css",
+      "class": "pr-thread",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ],
+      "binding": "thread"
+    },
+    "pr-ticket": {
+      "guide": "ticket",
+      "style": "activities.css",
+      "class": "pr-ticket",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-tile": {
+      "guide": "tile",
+      "style": "playroom.css",
+      "class": "pr-tile",
+      "native": "a,button",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-toast": {
+      "guide": "toast",
+      "style": "studio.css",
+      "class": "pr-toast",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "duration"
+      ],
+      "binding": "toast"
+    },
+    "pr-tool-button": {
+      "guide": "tool-button",
+      "style": "stage.css",
+      "class": "pr-tool-button",
+      "native": "button,a",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ]
+    },
+    "pr-toolbar": {
+      "guide": "toolbar",
+      "style": "studio.css",
+      "class": "pr-toolbar",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-toolbox": {
+      "guide": "toolbox",
+      "style": "activities.css",
+      "class": "pr-toolbox",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-viewer": {
+      "guide": "viewer",
+      "style": "direction.css",
+      "class": "pr-viewer",
+      "native": "dialog",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "viewer"
+    },
+    "pr-viewport": {
+      "guide": "viewer",
+      "style": "playroom.css",
+      "class": "",
+      "native": "iframe",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug",
+        "disabled"
+      ],
+      "binding": "viewport"
+    },
+    "pr-window": {
+      "guide": "window",
+      "style": "playroom.css",
+      "class": "pr-window",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-window-body": {
+      "guide": "window",
+      "style": "playroom.css",
+      "class": "pr-window-body",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-window-title": {
+      "guide": "window",
+      "style": "playroom.css",
+      "class": "pr-window-title",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-workspace": {
+      "guide": "workspace",
+      "style": "playroom.css",
+      "class": "pr-workspace",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
+    },
+    "pr-world": {
+      "guide": "world",
+      "style": "world.css",
+      "class": "pr-world",
+      "native": "",
+      "attributes": [
+        "tone",
+        "variant",
+        "manual",
+        "debug"
+      ]
     }
   }
 }

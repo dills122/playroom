@@ -20,13 +20,23 @@ try {
     const [download] = await Promise.all([page.waitForEvent('download'), click(key)])
     return readFileSync(await download.path(), 'utf8')
   }
+  let midnight
   for (const [i, b] of (await page.locator('#looks button').all()).entries()) {
     await b.click()
     assert.doesNotMatch(await page.innerText('.scores'), /NaN/)
-    if (i % 2) continue
+    // Exercise every paint set, sampling downloads to stay below browser throttling.
+    if (i % 2 && (await page.getAttribute('#draft', 'data-playroom')) !== 'midnight') continue
     const theme = JSON.parse(await save('json'))
     assert.ok(valid(theme), JSON.stringify(valid.errors))
+    if (theme.preset === 'midnight') {
+      midnight = theme
+      assert.equal(theme.tokens['on-primary'], theme.tokens.brown)
+      assert.notEqual(theme.tokens['on-bright'], theme.tokens.navy)
+      assert.match(await page.textContent('#snippet'), /data-playroom="midnight"/)
+      assert.equal(await page.locator('#draft').evaluate((el) => getComputedStyle(el).colorScheme), 'dark')
+    }
   }
+  assert.ok(midnight)
   await click('pin')
   await page.click('#looks button:first-child')
   assert.equal(await page.locator('#sheets article').count(), 2)
@@ -69,6 +79,18 @@ try {
   await load(JSON.stringify({ ...model, options: { light: 'url(bad)' } }))
   await page.waitForFunction(() => document.querySelector('#info').textContent.startsWith('Cannot'))
   assert.deepEqual(JSON.parse(await save('json')), model)
+  const readDraft = () => page.locator('#draft').evaluate((el) => PlayroomTheme.read(el))
+  const beforeLegacy = await readDraft()
+  const legacy = structuredClone(model)
+  const newRoles = ['on-bright', 'counter-ink', 'focus-gap', 'shade-color', 'on-danger', 'link-ink']
+  for (const key of newRoles) delete legacy.tokens[key]
+  assert.ok(valid(legacy), JSON.stringify(valid.errors))
+  await load(JSON.stringify(legacy))
+  await page.waitForFunction(() => document.querySelector('#info').textContent.startsWith('Opened'))
+  assert.deepEqual(await readDraft(), beforeLegacy)
+  await load(JSON.stringify(midnight))
+  await page.waitForFunction(() => document.querySelector('#info').textContent === 'Opened Midnight.')
+  assert.deepEqual(JSON.parse(await save('json')), midnight)
   await click('remove')
   await page.locator('[role=separator]').press('ArrowRight')
   assert.equal(await page.getAttribute('[role=separator]', 'aria-valuenow'), '38')
@@ -96,7 +118,7 @@ try {
   assert.deepEqual(violations, [])
   assert.deepEqual(errors, [])
   console.log(
-    'Seven palettes, fonts, CSS, JSON schema, round trip, keyboard, mobile and accessibility passed'
+    'Eight paint sets, fonts, CSS, JSON schema, round trip, keyboard, mobile and accessibility passed'
   )
 } finally {
   await browser.close()

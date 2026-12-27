@@ -30,6 +30,20 @@ try {
   assert.equal(pkg.version, manifest.version)
   const catalog = require('playroom-theme/catalog.json')
   assert.equal(catalog.version, pkg.version)
+  assert.equal(pkg.customElements, './custom-elements.json')
+  const manifestTags = require('playroom-theme/custom-elements.json').modules[0].declarations
+  assert.deepEqual(manifestTags.map(entry => entry.tagName), Object.keys(catalog.elements))
+  // Exercise the installed command and both Node module styles outside this repository.
+  writeFileSync(join(dir, 'consumer.html'), '<link rel="stylesheet" href="native.css"><pr-button><button>Try</button></pr-button>')
+  execFileSync(process.execPath, [join(installed, pkg.bin.playroom), 'check', 'consumer.html'], {cwd:dir})
+  execFileSync(process.execPath, ['--input-type=module','-e',`
+    import { definePlayroom } from 'playroom-theme/elements'
+    import { saveSlot } from 'playroom-theme/progress.js'
+    import { catalog } from 'playroom-theme/collection'
+    import { grid } from 'playroom-theme/playroom.js'
+    definePlayroom()
+    if ([saveSlot,catalog,grid].some(f=>typeof f !== 'function')) throw Error('missing export')
+  `], {cwd:dir})
   for (const font of readdirSync(join(installed, 'fonts')).filter(n=>n.endsWith('.woff2'))) {
     assert.equal(readFileSync(require.resolve('playroom-theme/fonts/'+font)).toString('ascii',0,4),'wOF2')
   }
@@ -46,7 +60,7 @@ try {
     [require.resolve('typescript/bin/tsc'), '--module', 'nodenext', '--noEmit', '--strict', ...contracts],
     { cwd: dir, stdio: 'inherit' }
   )
-  assert.equal(require('playroom-theme/theme.js').presets.length, 6)
+  assert.equal(require('playroom-theme/theme.js').presets.length, 7)
   assert.equal(typeof require('playroom-theme/playroom.js').scene, 'function')
 
   assert.equal(typeof require('playroom-theme/progress.js').pages, 'function')

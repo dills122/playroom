@@ -82,6 +82,21 @@ footer a {
   font-weight: 800;
   color: var(--pr-secondary);
 }
+#refine summary {
+  display: none;
+  font-weight: 800;
+  color: var(--pr-secondary);
+  cursor: pointer;
+}
+.filter-options {
+  display: grid;
+  gap: var(--pr-gap);
+}
+.actions [data-parts] {
+  flex-basis: 100%;
+  text-align: start;
+  min-height: var(--pr-control-size);
+}
 #modes {
   margin-block: 0.35rem;
 }
@@ -117,10 +132,29 @@ footer {
   padding: 1.25rem 0 2rem;
 }
 @media (max-width: 52rem) {
-  #filters > label:last-of-type,
+  #filters {
+    gap: .35rem .7rem;
+  }
   #filters > div:first-child,
-  #modes {
+  #refine,
+  #modes,
+  #surprise {
     grid-column: 1/-1;
+  }
+  #refine summary {
+    display: list-item;
+    padding-block: .45rem;
+  }
+  .filter-options {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+  #modes {
+    margin-block: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  #modes button {
+    flex: 1 1 auto;
   }
   .cover {
     grid-template-columns: 1fr 25%;

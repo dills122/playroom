@@ -1,6 +1,8 @@
 /* Every scope starts from the shelf. A nested shelf resets its parent's palette. */
 @layer theme {
   :where([data-playroom]) {
+    color-scheme: light;
+    --_letter-edge: var(--pr-ink);
     --pr-canvas: #fffaea;
     --pr-paper: #fffefa;
     --pr-cream: #ffedbe;
@@ -38,6 +40,13 @@
     --pr-success: #14603f;
     --pr-warning: #884100;
     --pr-danger: #ac1935;
+    --pr-on-bright: var(--pr-navy);
+    --pr-counter-ink: var(--pr-brown);
+    --pr-focus-gap: #ffffff;
+    --pr-shade-color: #ff8400;
+    --pr-on-danger: #ffffff;
+    --pr-link-ink: var(--pr-secondary);
+    --_control-accent: initial;
 
     /* Default treatment: comfortable, pill, plastic, playful, raised. */
     --pr-gap: 1rem;
@@ -142,6 +151,38 @@
     --pr-focus: #a12353;
   }
 
+  :where([data-playroom="midnight"]) {
+    color-scheme: dark;
+    --_letter-edge: var(--pr-on-bright);
+    --pr-canvas: #12152b;
+    --pr-paper: #202642;
+    --pr-cream: #2b3455;
+    --pr-edge: #7f8bb0;
+    --pr-ink: #faffff;
+    --pr-muted: #c4cce9;
+    --pr-navy: #efeaff;
+    --pr-blue: #433881;
+    --pr-gold: #ffdd73;
+    --pr-brown: #201633;
+    --pr-sky: #afe1ff;
+    --pr-mint: #95eed4;
+    --pr-rose: #ffc2e3;
+    --pr-focus: #72ffe7;
+    --pr-on-secondary: #ffffff;
+    --pr-accent: #22494e;
+    --pr-success: #8cf4b0;
+    --pr-warning: #ffe187;
+    --pr-danger: #ffb4bc;
+    --pr-on-danger: #270925;
+    --pr-on-bright: #161537;
+    --pr-counter-ink: var(--pr-gold);
+    --pr-focus-gap: var(--pr-canvas);
+    --pr-shade-color: #ffb149;
+    --pr-link-ink: #9ce2ff;
+    --_control-accent: var(--pr-sky);
+    --pr-light: 6%;
+  }
+
   /* Each axis lives on the scope, so a nested theme also resets all five. */
   :where([data-playroom][data-density="compact"]) {
     --pr-gap: .625rem;
@@ -149,7 +190,8 @@
     --pr-pad: .75rem;
     --pr-control-size: 2.125rem;
     --pr-control-pad: .375rem .75rem;
-    --pr-input-pad: .3125rem .5rem;
+    /* Leave room for Firefox's taller native input line with Nunito at 16px. */
+    --pr-input-pad: .1875rem .5rem;
     --pr-type-size: .875rem;
     --pr-button-size: .875rem;
     --pr-heading-size: clamp(1.3rem, 3vw, 1.7rem);

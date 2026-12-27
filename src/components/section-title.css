@@ -5,7 +5,7 @@
     background: var(--pr-finish), var(--pr-title-bg, var(--pr-secondary));
     color: var(--pr-title-ink, var(--pr-on-secondary));
     font: 700 1.25em/1.1 var(--pr-display);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .pr-section-title[data-tone='accent'] {
     background: var(--pr-accent);

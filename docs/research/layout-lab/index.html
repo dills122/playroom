@@ -23,6 +23,9 @@
     <script defer src="radio.js"></script>
     <script defer src="illustration.js"></script>
     <script defer src="lab.js"></script>
+    <link rel="stylesheet" href="../../snippets/snippets.css">
+    <script defer data-manual src="../../snippets/prism.min.js"></script>
+    <script defer src="../../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
     <header>
@@ -704,7 +707,7 @@
         <p id="exportNote">
           Download HTML bundles the page, scripts, styles, fonts and licenses into one offline file.
           Offline ZIP adds an editable scene and separate files. The copyable HTML below loads
-          playroom-theme@0.15.1 from jsDelivr. Your pictures are embedded. Sample art becomes a
+          playroom-theme@0.16.0 from jsDelivr. Your pictures are embedded. Sample art becomes a
           placeholder. Check destinations before sharing.
         </p>
         <label
@@ -717,7 +720,7 @@
             <option value="json">Runtime settings</option>
           </select></label
         >
-        <textarea id="source" aria-label="Layout code" readonly rows="6"></textarea>
+        <textarea id="source" data-snippet="html" data-copy-button="copy" aria-label="Layout code" readonly rows="6"></textarea>
         <div class="row">
           <button id="zip">Offline ZIP ↓</button><button id="copy">Copy code</button
           ><button id="download" class="pr-button">Download HTML ↓</button><span role="status" id="confirm"></span>

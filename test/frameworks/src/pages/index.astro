@@ -1,0 +1,19 @@
+---
+import 'playroom-theme/native.css'
+import 'playroom-theme/collection.css'
+import { definePlayroom } from 'playroom-theme/elements'
+import { collection } from 'playroom-theme/collection.js'
+const names = ['Moon', 'Sun']
+const album = collection(names)
+definePlayroom()
+---
+<html lang="en"><head><title>Album</title></head>
+<body data-playroom="arcade"><main>
+  <h1>Album</h1>
+  {names.map(name => <pr-favorite><button aria-pressed={album.has(name)}>{name}</button></pr-favorite>)}
+</main>
+<script>
+  import { defineFavorite } from 'playroom-theme/elements'
+  defineFavorite()
+</script>
+</body></html>

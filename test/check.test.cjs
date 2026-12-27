@@ -1,0 +1,148 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = require('node:fs')
+const { tmpdir } = require('node:os')
+const { join, dirname, resolve } = require('node:path')
+const { spawnSync } = require('node:child_process')
+const catalog = require('../catalog.json')
+const cli = resolve(__dirname, '..', require('../package.json').bin.playroom)
+
+function check(t, files, ...paths) {
+  const cwd = mkdtempSync(join(tmpdir(), 'playroom-check-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+  for (const [name, source] of Object.entries(files)) {
+    mkdirSync(dirname(join(cwd, name)), { recursive: true })
+    writeFileSync(join(cwd, name), source)
+  }
+  const result = spawnSync(process.execPath, [cli, 'check', ...paths], { cwd, encoding: 'utf8' })
+  assert.ifError(result.error)
+  return result
+}
+
+function clean(result) {
+  assert.equal(result.status, 0, result.stderr)
+  assert.equal(result.stdout + result.stderr, '')
+}
+
+const core =
+  '<link href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.0/playroom.css" rel="stylesheet">'
+test('check reports class typos, missing add-ons and absent prebuilt utilities at the source', (t) => {
+  const result = check(t, {
+    'index.html':
+      core +
+      '\n<section class="pr-spotlight-title pr-buton mt-4 mt-8 gap-8 text-3xl md:hidden max-w-prose"></section>',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /index\.html:2:\d+.*pr-spotlight-title.*scene\.css/)
+  assert.match(result.stderr, /pr-buton .*pr-button/)
+  for (const utility of ['mt-8', 'gap-8', 'text-3xl', 'md:hidden', 'max-w-prose']) {
+    if (!catalog.utilities.includes(utility)) assert.ok(result.stderr.includes(utility), result.stderr)
+  }
+  assert.doesNotMatch(result.stderr, /mt-4\b/)
+})
+test('check keeps each HTML page’s linked styles separate and follows local CSS imports', (t) => {
+  const result = check(t, {
+    'css/base.css': '@import url("playroom-theme/playroom.css");',
+    'css/full.css': '@import "./base.css"; @import "playroom-theme/scene.css";',
+    'wrong.html': '<link rel="stylesheet" href="./css/base.css"><b class="pr-spotlight-title">',
+    'right.html':
+      '<link rel="stylesheet" href="css/full.css?v=1"><b class="pr-spotlight-title pr-button">',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /wrong\.html:1:.*scene\.css/)
+  assert.doesNotMatch(result.stderr, /right\.html/)
+})
+test('check follows Vite entry imports, JSX literals, CSS and module cycles without executing source', (t) => {
+  const files = {
+    'index.html': '<script type="module" src="/src/main.tsx"></script>',
+    'src/main.tsx': 'import "./site.css"; import { Card } from "./Card"; throw Error("never run")',
+    'src/site.css':
+      '@import "tailwindcss"; @import "playroom-theme"; @import "playroom-theme/collection.css";',
+    'src/Card.tsx':
+      'import "./main"; export const Card = () => <article onClick={() => go()} style={{ color }} className={"pr-card pr-ribbon gap-37"}/>',
+  }
+  clean(check(t, files, 'index.html'))
+  files['src/site.css'] =
+    '@import "playroom-theme/native.css"; /* @import "playroom-theme/collection.css"; */'
+  const result = check(t, files)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /Card\.tsx:1:.*pr-ribbon.*collection\.css/)
+  assert.match(result.stderr, /gap-37.*native\.css/)
+  assert.doesNotMatch(result.stderr, /pr-card|never run/)
+})
+test('check ignores dynamic values, app styles, comments, unrelated attributes and dependency folders', (t) => {
+  clean(
+    check(t, {
+      'index.html':
+        core +
+        `
+      <style>.pr-custom, .mt-77 { margin: 1rem } [data-playroom="marina"] { color: blue }</style>
+      <!-- <div class="pr-missing"> -->
+      <main data-playroom="marina"><b class="pr-custom pr-chip mt-77" data-tone="mint"></b></main>
+      <i class="site-title" data-tone="red"></i>`,
+      'src/App.tsx': 'const item = <div className={active ? "pr-dynamic" : ""} data-tone={current} />',
+      'node_modules/other/index.html': '<b class="pr-typo">',
+      'dist/index.html': '<b class="pr-typo">',
+    })
+  )
+})
+test('check suggests known values for palette, axis and tone typos', (t) => {
+  const result = check(t, {
+    'index.html':
+      core + '<div data-playroom="arcdae" data-density="cmpact"><b class="pr-chip" data-tone="mnit">',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /arcdae.*arcade/)
+  assert.match(result.stderr, /cmpact.*compact/)
+  assert.match(result.stderr, /mnit.*mint/)
+})
+test('check recognizes individual component imports, Tailwind padding and material sheets', (t) => {
+  clean(
+    check(t, {
+      'index.html': `<style>
+      @import 'playroom-theme/tokens.css';
+      @import 'playroom-theme/window.css';
+      @import 'playroom-theme/materials/foil.css';
+    </style><div data-playroom="shelf" class="pr-window pr-4" data-material="foil"></div>`,
+    })
+  )
+})
+test('check reads custom element style requirements from the shipped catalog', (t) => {
+  const [tag, meta] = Object.entries(catalog.elements).find(
+    ([, e]) => e.style && e.style !== 'playroom.css'
+  )
+  const result = check(t, { 'card.html': core + '<' + tag + '></' + tag + '>' })
+  assert.equal(result.status, 1)
+  assert.ok(result.stderr.includes(tag) && result.stderr.includes(meta.style), result.stderr)
+})
+test('check understands bundled sheets and helpers that share class names with utilities', (t) => {
+  clean(
+    check(t, {
+      'index.html':
+        core +
+        '<style>@import "playroom-theme/world.css"; @import "playroom-theme/scene.css"; @import "playroom-theme/stage.css";</style>' +
+        '<div class="pr-adaptive pr-screen"><span class="pr-stamp"></span><button class="pr-button pr-stamp"></button></div>',
+      'led.html':
+        core + '<link rel="stylesheet" href="world.css"><b class="pr-counter" data-look="led">20</b>',
+    })
+  )
+})
+test('check follows Astro frontmatter and style imports and ignores script templates', (t) => {
+  clean(
+    check(
+      t,
+      {
+        'index.astro':
+          '---\nimport "./base.css"\n---\n<div class="pr-card pr-spotlight"></div><script>const snippet = "<b class=\'pr-fake\'>"</script>',
+        'base.css': '@import "playroom-theme/native.css"; @import "playroom-theme/scene.css";',
+      },
+      'index.astro'
+    )
+  )
+})
+test('check reports missing or unsupported inputs as usage errors', (t) => {
+  const result = check(t, {}, 'missing.html')
+  assert.equal(result.status, 2)
+  assert.match(result.stderr, /missing\.html/)
+  assert.doesNotMatch(result.stderr, /at Object\./)
+})

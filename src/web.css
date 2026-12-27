@@ -1,0 +1,15 @@
+/* The light DOM stays in the page cascade, even when a component wraps a native control. */
+@layer base {
+  :where([data-pr-host='block']) {
+    display: block;
+  }
+  :where([data-pr-host='wrap']) {
+    display: contents;
+  }
+  /* The preview helper measures the frame's parent. It must have a box. */
+  :where(pr-viewport[data-pr-host]) {
+    display: block;
+    position: relative;
+    overflow: hidden;
+  }
+}

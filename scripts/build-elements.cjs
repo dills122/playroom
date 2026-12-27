@@ -1,0 +1,357 @@
+// The same inventory drives registration, TypeScript, editor hints, the guide and CEM.
+const { buildSync } = require('esbuild')
+const { writeFileSync: write } = require('node:fs')
+const native = {
+  swatch: 'button',
+  tile: 'a,button',
+  orb: 'button,a',
+  'light-pad': 'button',
+  stamp: 'button',
+  object: 'button,a',
+  meter: 'progress',
+  dial: 'output',
+  button: 'button,a,input',
+  'tool-button': 'button,a',
+  choice: 'label',
+  radio: 'label',
+  label: 'label',
+  input: 'input,select,textarea',
+  select: 'select',
+  range: 'input[type=range]',
+  progress: 'progress',
+  data: 'table',
+  command: 'dialog',
+  dialog: 'dialog',
+  viewer: 'dialog',
+  question: 'dialog',
+  drawer: 'dialog',
+  viewport: 'iframe',
+  favorite: 'button',
+  hotspot: 'button,a',
+  signpost: 'button,a',
+  nav: 'nav',
+  field: 'label,fieldset',
+  tabs: '[role=tablist]',
+  'filter-bar': 'form',
+}
+// module, public helper, element adapter (if signatures differ)
+const bindings = {
+  scene: ['playroom'],
+  picker: ['playroom'],
+  grid: ['playroom'],
+  catalog: ['collection'],
+  inspector: ['collection'],
+  path: ['progress'],
+  routes: ['progress', 'pages', 'routes'],
+  picture: ['picture'],
+  activity: ['activity'],
+  tabs: ['studio'],
+  toast: ['studio', 'toastQueue', 'toast'],
+  command: ['studio', 'commands'],
+  split: ['studio', 'splitPane'],
+  data: ['table', 'sortable'],
+  arch: ['art', 'archedTitle'],
+  'scene-dial': ['art', 'sceneDial'],
+  pages: ['art', 'turnPage'],
+  thread: ['art'],
+  composition: ['composition'],
+  direction: ['direction'],
+  'fit-screen': ['direction', 'fitScreen'],
+  movable: ['direction'],
+  atlas: ['atlas'],
+  connected: ['connected'],
+  sequence: ['sequence'],
+  viewer: ['viewer'],
+  viewport: ['viewport'],
+  guide: ['guide'],
+  ...Object.fromEntries(
+    ['connect', 'route', 'match', 'pattern', 'place', 'storyboard', 'actions', 'directory'].map(
+      (k) => [k, ['world']]
+    )
+  ),
+  dialog: [],
+  favorite: [],
+  drawer: [],
+  question: ['question'],
+}
+const additional = {
+  'scene-dial': ['dial-hand'],
+  select: ['select', 'pr-input'],
+  radio: ['radio', 'pr-choice'],
+  picker: ['choice'],
+  grid: ['board'],
+  routes: ['path'],
+  activity: ['stage'],
+  direction: ['fluid'],
+  'fit-screen': ['reserve'],
+  movable: ['drawer'],
+  atlas: ['atlas', 'pr-scene'],
+  connected: ['world'],
+  sequence: ['pager'],
+  viewport: ['viewer'],
+  question: ['question', 'pr-dialog'],
+  ...Object.fromEntries(
+    ['connect', 'route', 'match', 'pattern', 'place', 'storyboard', 'actions']
+      .map((k) => [k, 'object'])
+      .map(([k, v]) => [k, [v]])
+  ),
+}
+const componentName = (id) =>
+  id
+    .split('-')
+    .map((s) => s[0].toUpperCase() + s.slice(1))
+    .join('')
+function signature(id, mod, fn) {
+  const helper =
+    mod &&
+    'typeof import("' +
+      (['playroom', 'collection', 'progress'].includes(mod)
+        ? './' + mod + '.js'
+        : mod === 'picture'
+          ? '../src/elements/picture.mjs'
+          : '../src/showtime/' + mod + '.mjs') +
+      '").' +
+      fn
+  const type = (i) => 'NonNullable<Parameters<' + helper + '>[' + i + ']>'
+  const options =
+    {
+      grid: '{ columns?: number }',
+      picker: '{ active?: number; change?: ' + type(2) + ' }',
+      atlas: '{ key?: string; change?: ' + type(2) + ' }',
+      movable: '{ handle?: ' + type(1) + ' }',
+      connected: '{ project: ' + type(1) + ' } & ' + type(2),
+      directory: '{ board: HTMLElement; toggle: HTMLButtonElement }',
+      sequence: type(0),
+      actions: '{ commands?: ' + type(1) + ' } & ' + type(2),
+      catalog: '{ items: readonly object[] } & import("./collection.js").CatalogOptions<any>',
+      favorite: '{ change?: (pressed: boolean, button: HTMLButtonElement) => void }',
+      tabs: type(1) + ' & { active?: number }',
+      match: 'Partial<' + type(1) + '>',
+      scene: 'Empty',
+      picture: 'Empty',
+    }[id] || (mod ? type(1) : 'Empty')
+  const controller =
+    {
+      favorite: '{ toggle(): void; destroy(): void }',
+      drawer:
+        'DialogController & { show: ReturnType<typeof import("../src/showtime/direction.mjs").drawer> }',
+      dialog: 'DialogController',
+      question: '{ open(): void; destroy(): void }',
+    }[id] || (mod ? 'ReturnType<' + helper + '>' : 'undefined')
+  return { options, controller }
+}
+module.exports = function buildElements(catalog) {
+  const elements = (catalog.elements = {})
+  const entry = [
+    "import { register } from './src/elements/runtime.mjs'",
+    "import * as api from './src/elements/bindings.mjs'",
+  ]
+  const names = [],
+    tags = [],
+    types = [],
+    declarations = [],
+    exports = []
+  const tagsAndClasses = Object.keys(catalog.classes)
+  for (const id of Object.keys(additional)) tagsAndClasses.push('pr-' + id)
+  for (const tag of tagsAndClasses.sort()) {
+    const id = tag.slice(3)
+    const [fallback, cls = ''] = additional[id] || [null, tag]
+    const guide = catalog.classes[tag]?.guide || (catalog.guides[id] ? id : fallback)
+    const info = catalog.guides[guide]
+    const style =
+      {
+        'scene-dial': 'art.css',
+        connected: 'connected.css',
+        direction: 'direction.css',
+        connect: 'activities.css',
+        route: 'activities.css',
+        viewport: 'playroom.css',
+        sequence: 'playroom.css',
+        grid: 'playroom.css',
+        routes: 'playroom.css',
+        question: 'playroom.css',
+      }[id] ||
+      catalog.classes[cls]?.style ||
+      info.css.at(-1)
+    const [mod, fn = id, bind = fn] = bindings[id] || []
+    const name = componentName(id)
+    const attrs = ['tone', 'variant', 'manual', 'debug']
+    if (native[id]) attrs.push('disabled')
+    if (id === 'picture') attrs.push('preview')
+    if (id === 'tabs' || id === 'picker') attrs.push('active')
+    if (id === 'grid') attrs.push('columns')
+    if (id === 'toast') attrs.push('duration')
+    elements[tag] = {
+      guide,
+      style,
+      class: cls,
+      native: native[id] || '',
+      attributes: attrs,
+      ...(bindings[id] ? { binding: bind } : {}),
+    }
+    const literal = JSON.stringify(tag)
+    names.push(literal + ': define' + name)
+    const classes =
+      ({ orb: 'pr-button ', stamp: 'pr-button ', 'light-pad': 'pr-button ', viewer: 'pr-dialog ' }[
+        id
+      ] || '') + cls
+    const args = [literal, JSON.stringify(classes), JSON.stringify(native[id] || '')]
+    if (bindings[id]) args.push('api.' + bind)
+    entry.push('export function define' + name + '() { return register(' + args.join(', ') + ') }')
+    const { options, controller } = signature(id, mod, fn)
+    tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '>')
+    types.push('export function define' + name + '(): CustomElementConstructor | undefined')
+    const description =
+      info.description +
+      ' Load ' +
+      style +
+      '.' +
+      (native[id] ? ' Wrap a native child matching ' + native[id] + '.' : '')
+    const className = 'Playroom' + name
+    // These elements are registered by factories, not exported class constructors.
+    declarations.push({
+      kind: 'class',
+      name: className,
+      tagName: tag,
+      description,
+      customElement: true,
+      superclass: { name: 'HTMLElement' },
+      attributes: attrs.map((name) => ({
+        name,
+        type: {
+          text: ['debug', 'disabled', 'manual'].includes(name)
+            ? 'boolean'
+            : ['active', 'columns', 'duration'].includes(name)
+              ? 'number'
+              : 'string',
+        },
+      })),
+      members: [
+        { kind: 'method', name: 'refresh' },
+        ...['options', 'control', 'controller'].map((name) => ({
+          kind: 'field',
+          name,
+          readonly: name !== 'options',
+        })),
+      ],
+      events: [
+        'pr-ready',
+        'pr-error',
+        ...(bindings[id] ? ['pr-change'] : []),
+        ...(id === 'picture' ? ['pr-image'] : []),
+      ].map((name) => ({ name, type: { text: 'CustomEvent' } })),
+      cssProperties: Object.keys(catalog.overrides)
+        .filter((k) => k.startsWith('--' + tag + '-'))
+        .map((name) => ({ name })),
+    })
+    exports.push({
+      kind: 'custom-element-definition',
+      name: tag,
+      declaration: { name: className, module: 'dist/elements.mjs' },
+    })
+  }
+  entry.push(
+    'const definitions = {' + names.join(',') + '}',
+    `export function definePlayroom(...names) {
+    for (const name of names.length ? names : Object.keys(definitions)) {
+      if (!Object.prototype.hasOwnProperty.call(definitions,name)) throw new TypeError('Unknown Playroom element '+name)
+      definitions[name]()
+    }
+  }`
+  )
+  for (const format of ['esm', 'iife']) {
+    const esm = format === 'esm'
+    let contents = entry.join('\n')
+    if (!esm) contents = contents.replaceAll('export function', 'function') + '\ndefinePlayroom()'
+    buildSync({
+      stdin: { contents, resolveDir: process.cwd() },
+      bundle: true,
+      format,
+      minify: true,
+      target: 'es2020',
+      outfile: 'dist/elements.' + (esm ? 'mjs' : 'js'),
+    })
+  }
+  write(
+    'custom-elements.json',
+    JSON.stringify(
+      {
+        schemaVersion: '1.0.0',
+        modules: [{ kind: 'javascript-module', path: 'dist/elements.mjs', declarations, exports }],
+      },
+      null,
+      2
+    ) + '\n'
+  )
+  writeTypes(catalog, tags, types)
+}
+
+function writeTypes(catalog, tags, types) {
+  const union = (values) =>
+    [...new Set(values)]
+      .sort()
+      .map((x) => JSON.stringify(x))
+      .join(' | ')
+  write('dist/types.mjs', 'export {}\n')
+  write('dist/react.mjs', 'export {}\n')
+  write(
+    'dist/types.d.mts',
+    `export type Tone = ${union(catalog.tones)}
+export type Palette = ${union(catalog.presets)}
+export type PlayroomClass = ${union(Object.keys(catalog.classes))}
+export type PlayroomProperty = ${union([...catalog.tokens, ...Object.keys(catalog.overrides)])}
+export type PlayroomStyle = Partial<Record<PlayroomProperty, string | number>>
+`
+  )
+  write(
+    'dist/elements.d.mts',
+    `export type { Tone, Palette, PlayroomClass, PlayroomProperty, PlayroomStyle } from './types.mjs'
+type Empty = Record<string, never>
+interface DialogController { open(): void; close(): void; destroy(): void }
+export interface PlayroomElement<Options, Controller> extends HTMLElement {
+  options?: Options
+  disabled: boolean
+  readonly controller: Controller | undefined
+  readonly control: HTMLElement | undefined
+  refresh(): void
+}
+export interface PlayroomTags {
+${tags.join('\n')}
+}
+export type PlayroomTag = keyof PlayroomTags
+declare global {
+  interface HTMLElementTagNameMap extends PlayroomTags {}
+}
+export function definePlayroom(...names: PlayroomTag[]): void
+${types.join('\n')}
+`
+  )
+  write(
+    'dist/react.d.mts',
+    `import type * as React from 'react'
+import type { PlayroomTags, Tone, PlayroomStyle } from './elements.mjs'
+type Intrinsic = {
+  [K in keyof PlayroomTags]: React.DetailedHTMLProps<React.HTMLAttributes<PlayroomTags[K]>, PlayroomTags[K]> & {
+    options?: PlayroomTags[K]['options']
+    tone?: Tone
+    variant?: string
+    manual?: boolean
+    disabled?: boolean
+    debug?: boolean
+    active?: number
+    columns?: number
+    preview?: string
+    duration?: number
+    'onpr-ready'?: (event: CustomEvent<{ control: HTMLElement; controller: PlayroomTags[K]['controller'] }>) => void
+    'onpr-change'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
+    'onpr-error'?: (event: CustomEvent<{ error: unknown }>) => void
+    'onpr-image'?: (event: CustomEvent<{state: 'ready' | 'error'; src: string}>) => void
+  }
+}
+declare module 'react' {
+  interface CSSProperties extends PlayroomStyle {}
+  namespace JSX { interface IntrinsicElements extends Intrinsic {} }
+}
+`
+  )
+}

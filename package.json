@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.15.1",
+  "version": "0.16.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "design-tokens",
     "retro",
     "cd-rom",
-    "playroom"
+    "playroom",
+    "web-components"
   ],
   "style": "./src/index.css",
   "exports": {
@@ -95,7 +96,19 @@
     "./studio.css": "./dist/studio.css",
     "./studio.js": "./dist/studio.js",
     "./scene.schema.json": "./src/scene.schema.json",
-    "./theme.schema.json": "./src/theme.schema.json"
+    "./theme.schema.json": "./src/theme.schema.json",
+    "./elements": "./dist/elements.mjs",
+    "./elements.js": "./dist/elements.js",
+    "./elements/react": "./dist/react.mjs",
+    "./types": "./dist/types.mjs",
+    "./custom-elements.json": "./custom-elements.json",
+    "./native.css": "./dist/native.css",
+    "./picture": "./src/elements/picture.mjs",
+    "./picture.css": "./src/components/picture.css",
+    "./table": "./src/showtime/table.mjs",
+    "./progress": "./dist/progress.mjs",
+    "./collection": "./dist/collection.mjs",
+    "./playroom": "./dist/playroom.mjs"
   },
   "files": [
     "src",
@@ -108,13 +121,14 @@
     "LICENSE",
     "ASSETS.md",
     "CHANGELOG.md",
-    "theme.d.ts"
+    "theme.d.ts",
+    "custom-elements.json"
   ],
   "scripts": {
     "build": "tailwindcss -i src/standalone.css -o dist/playroom.css --minify && node scripts/build-extras.cjs && node scripts/build-docs.cjs && node scripts/build-home.cjs",
     "test": "node --test test/*.test.cjs",
     "test:package": "node test/package.mjs",
-    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference && node test/spatial.mjs && node test/illustration.mjs && node test/lab4.cjs && node test/smart-fit.mjs && node test/art.mjs && node test/studio.mjs && node test/visual.mjs && node test/tour.mjs && npm run test:wireframes && node test/connected.mjs",
+    "test:browser": "node test/browser.mjs && node test/direction.mjs && node test/layout-lab.cjs && node test/controls.mjs && node test/world.mjs && npm run test:reference && node test/spatial.mjs && node test/illustration.mjs && node test/lab4.cjs && node test/smart-fit.mjs && node test/art.mjs && node test/studio.mjs && node test/visual.mjs && node test/tour.mjs && npm run test:wireframes && node test/connected.mjs && node test/data-browser.mjs && node test/helper-interop.mjs && node test/styles16.mjs && node test/elements.mjs && node test/snippets.mjs --chromium && node test/discovery.mjs && node test/night-guide.cjs && node test/site-usability.mjs --chromium",
     "test:reference": "node test/reference.mjs",
     "package:editor": "node scripts/package-editor.cjs",
     "test:wireframes": "node test/wireframes.mjs",
@@ -126,7 +140,7 @@
     "gallery:previews": "node scripts/gallery-previews.cjs",
     "test:lab": "node test/layout-lab.cjs",
     "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
-    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit"
+    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
@@ -152,5 +166,14 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/dills122/playroom.git"
+  },
+  "customElements": "./custom-elements.json",
+  "bin": {
+    "playroom": "src/check.cjs"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
   }
 }

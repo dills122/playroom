@@ -6,7 +6,7 @@
     color: var(--pr-text);
     border-radius: var(--pr-radius);
     padding: var(--pr-gap);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   .pr-notice[data-tone='hint'] {
     --_tone: var(--pr-border);

@@ -76,14 +76,61 @@ function interpolate(a, b, t) {
   }
 }
 
+// Share the viewport and fluid rules between server markup and the live layout.
+function selectFrame(options, width, vw, vh, small = false) {
+  const { threshold = 520, wide = {}, phone } = options
+  let compact = fitMode(width, threshold, small)
+  const selected = options.variants?.find(
+    (v) =>
+      vw >= (v.minWidth ?? 0) &&
+      vw <= (v.maxWidth ?? Infinity) &&
+      vh >= (v.minHeight ?? 0) &&
+      vh <= (v.maxHeight ?? Infinity)
+  )
+  const diagnostics = []
+  let fluid = null
+  if (!selected && options.fluid) {
+    const { from, to } = options.fluid === true ? { from: 360, to: 840 } : options.fluid
+    if (phone && Number.isFinite(from) && Number.isFinite(to) && from >= 0 && to > from) {
+      fluid = clamp((width - from) / (to - from), 0, 1)
+      if (fluid === 0 || fluid === 1) compact = fluid === 0
+    } else diagnostics.push({ code: phone ? 'invalid-range' : 'missing-phone' })
+  }
+  const blending = fluid > 0 && fluid < 1
+  const config = selected
+    ? { ...(selected.inherit === 'phone' ? phone : wide), ...selected.layout }
+    : compact && phone
+      ? phone
+      : wide
+  const list = config.dock || (compact && !selected && !phone)
+  return { compact, selected, diagnostics, fluid, blending, config, list }
+}
+
+// CSS aspect-ratio, before measuring actual controls and artwork.
+export function directionRatio(options, width, viewport = options.viewport || {}) {
+  if (!Number.isFinite(width) || width <= 0) return
+  const { config, list, blending, fluid } = selectFrame(
+    options,
+    width,
+    viewport.width ?? width,
+    viewport.height ?? Infinity
+  )
+  if (list) return
+  const ratio = blending
+    ? mix(options.phone.ratio ?? 165, options.wide?.ratio ?? 165, fluid)
+    : config.ratio ?? 165
+  if (Number.isFinite(ratio) && ratio > 0) return ratio / 100
+}
+
 // Opt in per frame. No editor, timers or graphics are needed in the page.
 export function direction(root, options = {}) {
-  const { threshold = 520, gap = 8, budget = 0, wide = {}, phone, change } = options
+  const { gap = 8, budget = 0, wide = {}, phone, change, debug } = options
   const ruler = document.createElementNS('http://www.w3.org/2000/svg', 'path')
   let small = false,
     task = 0,
     closed = false,
     signature = '',
+    lastWarning,
     report
   const owned = new Set()
   const children = () =>
@@ -154,32 +201,16 @@ export function direction(root, options = {}) {
     const center = nodes.find((el) => el.matches('.pr-center') && !el.hidden)
     const keys = anchors.map((el, i) => el.dataset.key || String(i))
     const width = root.clientWidth
-    let compact = fitMode(width, threshold, small)
-    resetDock()
     const { width: vw = innerWidth, height: vh = innerHeight } = options.viewport || {}
-    const selected = options.variants?.find(
-      (v) =>
-        vw >= (v.minWidth ?? 0) &&
-        vw <= (v.maxWidth ?? Infinity) &&
-        vh >= (v.minHeight ?? 0) &&
-        vh <= (v.maxHeight ?? Infinity)
+    const { compact, selected, diagnostics, fluid, blending, config, list } = selectFrame(
+      options,
+      width,
+      vw,
+      vh,
+      small
     )
-    const diagnostics = []
-    let fluid = null
-    if (!selected && options.fluid) {
-      const { from, to } = options.fluid === true ? { from: 360, to: 840 } : options.fluid
-      if (phone && Number.isFinite(from) && Number.isFinite(to) && from >= 0 && to > from) {
-        fluid = clamp((width - from) / (to - from), 0, 1)
-        if (fluid === 0 || fluid === 1) compact = fluid === 0
-      } else diagnostics.push({ code: phone ? 'invalid-range' : 'missing-phone' })
-    }
     if (!probe) small = compact
-    const blending = fluid > 0 && fluid < 1
-    const config = selected
-      ? { ...(selected.inherit === 'phone' ? phone : wide), ...selected.layout }
-      : compact && phone
-        ? phone
-        : wide
+    resetDock()
     root.toggleAttribute('data-loop', !!config.closed)
     let docked = [],
       locations = [],
@@ -210,6 +241,26 @@ export function direction(root, options = {}) {
       const next = JSON.stringify(report)
       if (next !== signature) {
         signature = next
+        if (debug) {
+          const warnings = []
+          if (reason === 'empty') warnings.push('No visible .pr-anchor children found.')
+          if (reason === 'duplicate') warnings.push('Each .pr-anchor needs a unique data-key.')
+          for (const layout of blending ? [phone, wide] : [config]) {
+            if (layout.links && !Array.isArray(layout.links)) {
+              const unknown = Object.keys(layout.links).filter((key) => !keys.includes(key))
+              if (unknown.length) warnings.push('Unknown layout keys: ' + unknown.join(', '))
+            }
+          }
+          for (const issue of diagnostics)
+            if (issue.code === 'missing-target')
+              warnings.push('Unknown target ' + issue.to + ' for ' + issue.key + '.')
+          if (reason && !['empty', 'duplicate', 'width', 'image'].includes(reason))
+            warnings.push('Layout fallback: ' + reason)
+          const problem = [...new Set(warnings)].join(' ')
+          if (problem && problem !== lastWarning)
+            (debug === true ? console.warn : debug)('Playroom.direction: ' + problem)
+          lastWarning = problem
+        }
         change?.(report)
         root.dispatchEvent(new CustomEvent('pr:layout', { detail: report }))
       }
@@ -217,7 +268,7 @@ export function direction(root, options = {}) {
     }
     if (!anchors.length) return finish('empty')
     if (new Set(keys).size !== keys.length) return finish('duplicate')
-    if (config.dock || (compact && !selected && !phone)) return finish('width')
+    if (list) return finish('width')
     if (
       center &&
       [...center.querySelectorAll('img')].some((img) => !img.complete || !img.naturalWidth)

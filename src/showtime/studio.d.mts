@@ -7,7 +7,7 @@ export function commands(
   options?: {
     run?: (action: string, button: HTMLButtonElement) => void
   }
-): Binding & { open(): void }
+): Binding & { open(): void; refresh(): void }
 export function tabs(
   root: HTMLElement,
   options?: {
@@ -23,7 +23,13 @@ export function splitPane(
     change?: (value: number) => void
   }
 ): Binding & { set(value: number): void }
+export interface ToastOptions {
+  /** Actions wait for a click by default. A positive duration sets a timeout in ms. */
+  action?: { label: string; run(): void }
+  dismiss?: boolean
+  duration?: number
+}
 export function toastQueue(
   root: HTMLElement,
-  options?: { duration?: number }
-): Binding & { push(message: string): void }
+  options?: { duration?: number; dismissLabel?: string }
+): Binding & { push(message: string, options?: ToastOptions): void; dismiss(): void }

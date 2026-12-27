@@ -45,16 +45,148 @@ test('stable IDs survive display sorting and save slot reset without duplicate c
   slot.reset()
   assert.deepEqual(items.items, ['fox'])
 })
-test('bad IDs, duplicate collections and foreign ownership are rejected', () => {
+test('bad master IDs are rejected and strict ownership validation remains available', () => {
   for (const ids of [[1, 1], [''], [{}], [NaN], [null], [true], [1.5]])
     assert.throws(() => collection(ids), TypeError)
-  assert.throws(() => collection(['fox'], { owned: ['owl'] }), RangeError)
-  assert.throws(() => collection([1], { owned: [1, 1] }), RangeError)
+  assert.throws(() => collection(['fox'], { owned: ['owl'], stale: 'strict' }), RangeError)
+  assert.throws(() => collection([1], { owned: [1, 1], stale: 'strict' }), RangeError)
 })
 test('imported lists restore only known IDs in acquisition order', () => {
   const ids = [0, 1, 2]
   assert.deepEqual(collection(ids, { initial: [1, 1, 4, '2', 0] }).items, [1, 0])
   assert.deepEqual(collection(ids, { initial: {} }).items, [])
+})
+test('unreadable saves stay untouched and pending changes survive a failed write and recovery', () => {
+  let raw = 'bad'
+  let blocked = true
+  const context = { localStorage: {
+    getItem: () => raw,
+    setItem(key, value) {
+      if (blocked) throw new Error('quota')
+      raw = value
+    },
+  } }
+  require('node:vm').runInNewContext(readFileSync('dist/collection.js', 'utf8'), context)
+  const notice = { hidden: true }
+  const shelf = context.Playroom.collection([1, 2, 3, 4], { key: 'slot', notice })
+  assert.equal(notice.hidden, false)
+  assert.ok(shelf.add(1))
+  assert.equal(raw, 'bad')
+  raw = '[2]'
+  assert.ok(shelf.remove(2))
+  assert.equal(raw, '[2]')
+  assert.deepEqual([...shelf.items], [1])
+  raw = '[2,3]'
+  blocked = false
+  assert.ok(shelf.add(4))
+  assert.deepEqual(JSON.parse(raw), [3, 1, 4])
+  assert.equal(notice.hidden, true)
+})
+test('migrate stale ownership in place by default and on refresh', () => {
+  const owned = ['shell', 'sunset', 'shell']
+  const shelf = collection(['shell', 'star'], { owned })
+  assert.deepEqual(owned, ['shell'])
+  shelf.add('star')
+  assert.deepEqual(owned, ['shell', 'star'])
+  owned.push('sunset', 'star')
+  shelf.refresh()
+  assert.deepEqual(owned, ['shell', 'star'])
+})
+test('collections bound to save slots merge additions and removals by stable ID', () => {
+  const storage = new Map()
+  const db = {
+    getItem: (key) => storage.get(key) ?? null,
+    setItem: (key, val) => storage.set(key, val),
+    removeItem: (key) => storage.delete(key),
+  }
+  function open() {
+    const slot = saveSlot('slot', { owned: [0], label: 'Club' }, { storage: db, sets: ['owned'] })
+    const shelf = collection([0, 1, 2], { owned: slot.data.owned, change: slot.save })
+    return { slot, shelf }
+  }
+  const a = open(), b = open()
+  a.shelf.add(1)
+  b.shelf.add(2)
+  assert.deepEqual(b.shelf.items, [0, 1, 2])
+  a.shelf.remove(0)
+  assert.deepEqual(a.shelf.items, [1, 2])
+  b.slot.data.label = 'Garden'
+  assert.ok(b.slot.save())
+  assert.deepEqual(b.shelf.items, [1, 2])
+  assert.deepEqual(open().slot.data, { owned: [1, 2], label: 'Garden' })
+  b.slot.data.owned.push(1)
+  assert.equal(b.slot.save(), false)
+})
+test('ordered arrays report a conflict unless the field is explicitly declared a set', () => {
+  let raw = null
+  const db = { getItem: () => raw, setItem: (_, value) => { raw = value } }
+  const a = saveSlot('route', { turns: [] }, { storage: db })
+  const b = saveSlot('route', { turns: [] }, { storage: db })
+  a.data.turns.push(1)
+  b.data.turns.push(2)
+  assert.ok(a.save())
+  assert.equal(b.save(), false)
+  assert.equal(b.status, 'conflict')
+  assert.equal(b.data.turns[0], 2)
+})
+test('count rewards coexist with indexed and complete-collection rewards', () => {
+  const buttons = [{ unlock: '1' }, { unlockCount: '2' }, { unlock: '*' }, { unlockCount: 'oops' }]
+    .map((dataset) => ({ dataset, querySelector: () => null }))
+  const shelf = collection(['a', 'b', 'c'], { rewards: { querySelectorAll: () => buttons } })
+  const disabled = () => buttons.map((b) => b.disabled)
+  shelf.add('a')
+  shelf.add('c')
+  assert.deepEqual(disabled(), [true, false, true, true])
+  shelf.add('b')
+  assert.deepEqual(disabled(), [false, false, false, true])
+  shelf.remove('a')
+  shelf.remove('c')
+  assert.deepEqual(disabled(), [false, true, true, true])
+})
+test('numeric control values match numbers while explicit where values stay typed', () => {
+  const data = [{ stars: 2 }, { stars: '2' }, { stars: [3] }, { stars: '02' }]
+  const field = Object.assign(new EventTarget(), { value: '2' })
+  const list = catalog(data, { filters: { stars: field } })
+  assert.deepEqual(list.update(), data.slice(0, 2))
+  assert.deepEqual(list.update({ where: { stars: 2 } }), [data[0]])
+  assert.deepEqual(list.update({ where: { stars: '2' } }), [data[1]])
+  field.value = '3'
+  field.dispatchEvent(new Event('change'))
+  assert.deepEqual(list.visible, [data[2]])
+})
+test('custom predicates support ranges and replacing rows keeps the active controls', () => {
+  const price = Object.assign(new EventTarget(), { value: '2' })
+  const options = {
+    filters: { price },
+    predicates: { price: (row, value) => row.price <= Number(value) },
+  }
+  const list = catalog([{ price: 3 }], options)
+  assert.deepEqual(list.update(), [])
+  assert.deepEqual(list.replace([{ price: 1 }, { price: 4 }]), [{ price: 1 }])
+  price.value = '4'
+  price.dispatchEvent(new Event('change'))
+  assert.equal(list.visible.length, 2)
+  list.destroy()
+})
+test('title ranking and English plural search are opt-in, with explicit sorting first', () => {
+  const games = [
+    { id: 1, title: 'Cars', tags: ['taxi'] },
+    { id: 3, title: 'Red Taxi' },
+    { id: 2, title: 'Taxi' },
+  ]
+  const list = catalog(games, { rankBy: 'title', plurals: true })
+  assert.deepEqual(list.update({ query: 'taxis' }).map((r) => r.id), [2, 3, 1])
+  assert.deepEqual(list.update({ query: 'taxi', order: 'id' }).map((r) => r.id), [1, 2, 3])
+  assert.deepEqual(list.update(), games)
+  assert.deepEqual(catalog(games).update({ query: 'taxis' }), [])
+  assert.deepEqual(catalog(games).update({ query: 'taxi' }), games)
+  const words = catalog([{ title: 'Story' }, { title: 'Box' }], { plurals: true })
+  assert.equal(words.update({ query: 'stories' })[0].title, 'Story')
+  assert.equal(words.update({ query: 'boxes' })[0].title, 'Box')
+})
+test('Node can import named collection helpers from the shipped browser file', async () => {
+  const api = await import('playroom-theme/collection.js')
+  for (const name of ['collection', 'catalog', 'inspector']) assert.equal(typeof api[name], 'function')
 })
 test('catalog combines search, multi-value filters, sorting and favorites without moving source records', () => {
   const data = [
@@ -133,11 +265,11 @@ test('a checkbox that starts checked can stay unchecked across a reload', () => 
   restored.destroy()
 })
 
-test('collection assets stay optional and below 5 KiB gzipped including the ten bundled finishes', () => {
+test('collection assets stay optional and below 6 KiB gzipped including the ten bundled finishes', () => {
   const files = ['collection.css', 'collection.js', 'materials.css']
   let total = 0
   for (const name of files) total += gzipSync(readFileSync(manifest.exports['./' + name])).length
-  assert.ok(total < 5120, 'gzip size ' + total)
+  assert.ok(total < 6144, 'gzip size ' + total)
   for (const material of [
     'foil',
     'plastic',

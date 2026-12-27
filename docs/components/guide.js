@@ -30,9 +30,36 @@
     $('browse').setAttribute('aria-expanded', String(open))
   }
   function catalog() {
-    const query = $('find').value.trim().toLowerCase().replace(/\s+/g, ' ')
+    const input = $('find').value.trim().toLowerCase()
+    const markup = input.includes('<') ? PlayroomImports.inspect(input, kit.catalog) : null
+    const query = (markup?.classes[0] || input)
+      .replace(/^\.(?=pr-)/, '')
+      .replace(/^<(pr-[\w-]+)>?$/, '$1')
+      .replace(/\s+/g, ' ')
     const terms = query.split(' ')
-    const owner = kit.catalog.classes[query]?.guide
+    const owner =
+      kit.catalog.classes[query]?.guide ||
+      kit.catalog.elements[query]?.guide ||
+      new Map(
+        Object.entries({
+          react: 'tabs',
+          typescript: 'tabs',
+          menu: 'command',
+          error: 'errors',
+          save: 'path',
+          'full screen': 'fit-screen',
+          blur: 'picture',
+          font: 'prose',
+          dark: 'prose',
+          delete: 'errors',
+          scroll: 'sort-table',
+          undo: 'toast',
+          tooltip: 'callout',
+          mobile: 'sidebar',
+          footer: 'prose',
+          empty: 'skeleton',
+        })
+      ).get(query)
     const groups = new Map([['Best matches', []]])
     const exact = (id) => id === owner || library[id].title.toLowerCase() === query
     let count = 0
@@ -58,8 +85,10 @@
       const heading = document.createElement('h2')
       heading.textContent = name
       fragment.append(heading)
-      ids.sort((a, b) => Number(exact(b)) - Number(exact(a)) ||
-        library[a].title.localeCompare(library[b].title))
+      ids.sort(
+        (a, b) =>
+          Number(exact(b)) - Number(exact(a)) || library[a].title.localeCompare(library[b].title)
+      )
       for (const id of ids) {
         const a = document.createElement('a')
         a.href = link(id)
@@ -89,9 +118,25 @@
       window.scrollTo(0, 0)
     }
   }
+  $('toExample').onclick = (e) => {
+    e.preventDefault()
+    browse(false)
+    $('example').scrollIntoView({ block: 'center' })
+    $('example').focus({ preventScroll: true })
+  }
   $('skip').onclick = (e) => {
     e.preventDefault()
     $('content').focus()
+  }
+  // Preserve literal whitespace inside embedded scripts and text controls.
+  function indent(markup, spaces) {
+    const pad = ' '.repeat(spaces)
+    return (
+      pad +
+      markup.replace(/<(script|textarea|pre)\b[^>]*>[\s\S]*?<\/\1>|\n/gi, (part) =>
+        part === '\n' ? '\n' + pad : part
+      )
+    )
   }
   function page(base, preview = false) {
     const { entry, files, html, palette } = current
@@ -103,27 +148,25 @@
       .map((f) => `<script src="${base + f}"></script>`)
     return `<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${entry.title} · Playroom</title>
-${css.join('\n')}
-<style>
-  body { margin: 0; color: var(--pr-ink); font: 1rem/1.5 var(--pr-body);${
-    preview ? '' : ' background: var(--pr-canvas);'
-  } }
-  main { max-width: 40rem; padding: 1rem; margin: auto; }
-  main > :only-child { margin-inline: auto; }
-  main > button:only-child { display: block; }
-  ${preview && $('still').checked ? '[data-motion] { animation: none !important; }' : ''}
-</style>
-${js.join('\n')}
-</head>
-<body data-playroom="${palette}">
-<main>
-${html}
-</main>
-</body>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${entry.title} · Playroom</title>
+${indent(css.join('\n'), 4)}
+    <style>
+      body { margin: 0; color: var(--pr-ink); font: 1rem/1.5 var(--pr-body);${
+        preview ? '' : ' background: var(--pr-canvas);'
+      } }
+      main { max-width: 40rem; padding: 1rem; margin: auto; }
+      main > :only-child { margin-inline: auto; }
+      main > button:only-child { display: block; }${preview && $('still').checked ? '\n      [data-motion] { animation: none !important; }' : ''}
+    </style>${js.length ? '\n' + indent(js.join('\n'), 4) : ''}
+  </head>
+  <body data-playroom="${palette}">
+    <main>
+${indent(html, 6)}
+    </main>
+  </body>
 </html>`
   }
   // The iframe uses the actual page markup and exact dependency list. Only the base path differs.
@@ -144,11 +187,23 @@ ${html}
   }
   function source() {
     const tw = mode === 'tailwind'
-    if (!tw && view === 'css') view = 'snippet'
+    const element = view === 'element' ? toolsForGuide.element(current, root) : ''
+    const hasModule = current.files.some((f) => f.endsWith('.js')) || current.entry.bind
+    const hasElement =
+      kit.catalog.elements['pr-' + (current.id === 'get-started' ? 'select' : current.id)]
+    if (
+      (!tw && view === 'css') ||
+      (view === 'module' && (!tw || !hasModule)) ||
+      (view === 'element' && !element)
+    )
+      view = 'snippet'
     for (const b of document.querySelectorAll('[data-type]'))
       b.setAttribute('aria-pressed', String(b.dataset.type === mode))
     for (const b of document.querySelectorAll('[data-code]')) {
-      b.hidden = !tw && b.dataset.code === 'css'
+      b.hidden =
+        (!tw && b.dataset.code === 'css') ||
+        (b.dataset.code === 'module' && (!tw || !hasModule)) ||
+        (b.dataset.code === 'element' && (!hasElement || !toolsForGuide.element(current, root)))
       b.setAttribute('aria-pressed', String(view === b.dataset.code))
     }
     $('instructions').textContent = tw
@@ -161,12 +216,25 @@ ${html}
       ? 'Extract the ZIP and open index.html. To rebuild after editing, run npm install and then npm run build inside the extracted folder.'
       : 'Extract the ZIP and open index.html. Edit that file to change the options. Keep dist/ and fonts/ together.'
     $('save').textContent = tw ? 'Tailwind ZIP ↓' : 'HTML ZIP ↓'
+    $('output').parentElement.dataset.snippet =
+      view === 'css' ? 'css' : view === 'module' ? 'javascript' : 'html'
     $('output').textContent =
       view === 'snippet'
-        ? `<section data-playroom="${current.palette}">\n${current.html}\n</section>`
+        ? `<section data-playroom="${current.palette}">\n${indent(current.html, 2)}\n</section>`
         : view === 'css'
-        ? '@import "tailwindcss";\n' + PlayroomImports.css(current.files)
-        : page(tw ? 'dist/' : root)
+          ? '@import "tailwindcss";\n' + PlayroomImports.css(current.files)
+          : page(tw ? 'dist/' : root)
+    if (view === 'module' || view === 'element') {
+      const module = view === 'module'
+      $('output').textContent = module
+        ? toolsForGuide.modules(current.files, current.entry.bind)
+        : element
+      $('instructions').textContent = module
+        ? 'Use the HTML in Snippet without its inline script. Run this module once the markup exists.'
+        : 'Use this in HTML. Keep native children for keyboard and no-script access. Manual leaves behavior to the example script.'
+      $('copy').textContent = module ? 'Copy module' : 'Copy component'
+    }
+    if ($('markup').value) $('markup').oninput()
     $('output').parentElement.scrollTop = 0
     $('codeTitle').textContent = tw ? 'Use with Tailwind 4' : 'Use in plain HTML'
   }
@@ -217,6 +285,7 @@ ${html}
     opts.set('type', mode)
     if (current.id === 'orb') opts.set('size', size)
     if ($('still').checked) opts.set('still', '1')
+    if (view !== (current.id === 'get-started' ? 'page' : 'snippet')) opts.set('code', view)
     current.hash = '#' + current.id + (opts.size ? '?' + opts : '')
     current.palette = palette
     current.html = recipeCode(entry, style, { size }).replace(
@@ -277,12 +346,12 @@ ${html}
         (entry.group === 'Art direction'
           ? 'Playroom.direction'
           : id === 'select'
-          ? 'pr-input'
-          : id === 'reactions'
-          ? 'data-reaction'
-          : ['radio', 'question', 'atlas'].includes(id)
-          ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
-          : 'pr-' + id)
+            ? 'pr-input'
+            : id === 'reactions'
+              ? 'data-reaction'
+              : ['radio', 'question', 'atlas'].includes(id)
+                ? { radio: 'pr-choice', question: 'question.js', atlas: 'atlas.js' }[id]
+                : 'pr-' + id)
     $('usage').textContent = setup
       ? 'Build your first form with Playroom. Use the prebuilt styles or compile your own with Tailwind CSS 4.1 and up.'
       : entry.use
@@ -306,7 +375,11 @@ ${html}
       : 'Move the stops, test widths and export a layout.'
     $('stillField').hidden = id !== 'object'
     $('still').checked = id === 'object' && opts.get('still') === '1'
-    view = setup ? 'page' : 'snippet'
+    view = ['snippet', 'css', 'module', 'element', 'page'].includes(opts.get('code'))
+      ? opts.get('code')
+      : setup
+        ? 'page'
+        : 'snippet'
     $('output').parentElement.classList.remove('full')
     $('expand').setAttribute('aria-expanded', 'false')
     $('expand').textContent = 'Expand code'
@@ -352,7 +425,8 @@ ${html}
   for (const b of document.querySelectorAll('[data-code]'))
     b.onclick = () => {
       view = b.dataset.code
-      source()
+      update()
+      history.replaceState(null, '', current.hash)
     }
   $('restart').onclick = () => {
     for (const id of ['variant', 'palette', 'size']) $(id).selectedIndex = 0
@@ -390,15 +464,28 @@ ${html}
   $('copyFound').onclick = () => copy($('foundCSS').textContent)
   $('markup').oninput = () => {
     const result = PlayroomImports.inspect($('markup').value, kit.catalog)
-    $('foundCSS').textContent = result.imports
+    const tw = mode === 'tailwind'
+    $('copyFound').textContent = tw ? 'Copy matched imports' : 'Copy matched links'
+    $('foundCSS').parentElement.dataset.snippet = tw ? 'css' : 'html'
+    $('foundCSS').textContent = tw
+      ? result.imports
+      : [
+          ...result.styles.map((f) => '<link rel="stylesheet" href="' + root + f + '">'),
+          ...(result.elements.length
+            ? ['<script defer src="' + root + 'elements.js"></script>']
+            : []),
+        ].join('\n')
     $('foundCSS').parentElement.hidden = !result.imports
     $('copyFound').disabled = !result.imports
     const matches = result.classes.map((name) => {
-      const { style } = kit.catalog.classes[name]
+      const { style } = kit.catalog.classes[name] || kit.catalog.elements[name]
       return style === 'playroom.css' ? name : name + ' (' + style + ')'
     })
     $('found').textContent = [
       matches.length ? 'Matched ' + matches.join(', ') + '.' : 'No Playroom classes found.',
+      tw && result.elements.length
+        ? 'Register tags with definePlayroom from playroom-theme/elements.'
+        : '',
       result.unknown.length
         ? 'Unrecognized classes include ' + result.unknown.join(', ') + '.'
         : '',
