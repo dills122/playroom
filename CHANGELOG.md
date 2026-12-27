@@ -1,5 +1,15 @@
 # Playroom changelog
 
+## 0.12.1 · Interactive wireframes
+
+[Browse all 24 sketches](https://dills122.github.io/playroom/wireframes/#all). Turn three sets of gears in [Clockwork](https://dills122.github.io/playroom/wireframes/#gears), adjust the cable in [Sky Lift](https://dills122.github.io/playroom/wireframes/#lift) or move the gutters in [Panel Pop](https://dills122.github.io/playroom/wireframes/#comic).
+
+- Press **G** to see the bounds and centers of each control. Use the arrow keys to switch sketches.
+- Use the hearts to save favorites in your browser and copy a numbered shortlist.
+- Find Wireframes in the workshop, Demo Gallery and Layout Lab.
+
+The examples use the existing v0.12 layout engine. This patch updates documentation and site navigation. The library API and runtime are unchanged. The sketches and preview images live on GitHub Pages and stay outside the npm package.
+
 ## 0.12.0 · Radio Club
 
 [Play Radio Club](https://dills122.github.io/playroom/docs/v0.12/) and tune in to nine stations. Collect stamps, choose story endings and build a tape of sound effects. Try **Switch layout** to see the signs move without losing your place.
