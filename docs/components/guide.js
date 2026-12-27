@@ -30,16 +30,21 @@
     $('browse').setAttribute('aria-expanded', String(open))
   }
   function catalog() {
-    const query = $('find').value.trim().toLowerCase()
-    const groups = new Map()
+    const query = $('find').value.trim().toLowerCase().replace(/\s+/g, ' ')
+    const terms = query.split(' ')
+    const owner = kit.catalog.classes[query]?.guide
+    const groups = new Map([['Best matches', []]])
+    const exact = (id) => id === owner || library[id].title.toLowerCase() === query
     let count = 0
     for (const [id, entry] of Object.entries(library)) {
       const words = [id, entry.title, entry.group, 'pr-' + id, recipeIndex[id].terms]
         .join(' ')
         .toLowerCase()
-      if (!query.split(/\s+/).every((w) => words.includes(w))) continue
-      if (!groups.has(entry.group)) groups.set(entry.group, [])
-      groups.get(entry.group).push(id)
+      if (id !== owner && !terms.every((word) => words.includes(word))) continue
+      const preferred = id === owner || (query && entry.title.toLowerCase().includes(query))
+      const group = preferred ? 'Best matches' : entry.group
+      if (!groups.has(group)) groups.set(group, [])
+      groups.get(group).push(id)
       count++
     }
     $('hits').textContent = query
@@ -49,10 +54,13 @@
       : ''
     const fragment = document.createDocumentFragment()
     for (const [name, ids] of groups) {
+      if (!ids.length) continue
       const heading = document.createElement('h2')
       heading.textContent = name
       fragment.append(heading)
-      for (const id of ids.sort((a, b) => library[a].title.localeCompare(library[b].title))) {
+      ids.sort((a, b) => Number(exact(b)) - Number(exact(a)) ||
+        library[a].title.localeCompare(library[b].title))
+      for (const id of ids) {
         const a = document.createElement('a')
         a.href = link(id)
         a.textContent = library[id].title
@@ -385,10 +393,12 @@ ${html}
     $('foundCSS').textContent = result.imports
     $('foundCSS').parentElement.hidden = !result.imports
     $('copyFound').disabled = !result.imports
+    const matches = result.classes.map((name) => {
+      const { style } = kit.catalog.classes[name]
+      return style === 'playroom.css' ? name : name + ' (' + style + ')'
+    })
     $('found').textContent = [
-      result.classes.length
-        ? 'Matched ' + result.classes.join(', ') + '.'
-        : 'No Playroom classes found.',
+      matches.length ? 'Matched ' + matches.join(', ') + '.' : 'No Playroom classes found.',
       result.unknown.length
         ? 'Unrecognized classes include ' + result.unknown.join(', ') + '.'
         : '',

@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.15.1 · Catalog filters and component search
+
+- Checkboxes and radio buttons keep their usual size in a filter bar. The [catalog example](https://dills122.github.io/playroom/docs/components/#catalog) pairs a checkbox with a habitat menu.
+- `Playroom.catalog()` applies checkbox filters only when checked. Reset and shared links restore the intended state, including filters that start checked.
+- Catalog searches handle straight and curly apostrophes and common accents. Searching for `otter's cafe` finds “Otter’s Café”.
+- Set `--pr-window-edge` to a complete CSS border to change a window’s edge independently of its controls.
+- The [component guide](https://dills122.github.io/playroom/docs/components/) puts matching titles and exact class names first. The import finder labels each optional class with its stylesheet.
+
 ## 0.15.0 · Developer tools and component discovery
 
 - Search the [component guide](https://dills122.github.io/playroom/docs/components/) by task or class name. See the stylesheets and scripts for each example. Copy Tailwind imports or versioned HTML links, or paste your own markup to find the CSS it needs.

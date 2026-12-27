@@ -26,6 +26,33 @@ try {
     await page.setViewportSize({ width, height })
     await ready()
   }
+  await page.setContent(`<main data-playroom="arcade">
+    <div class="pr-filter-bar">
+      <label>Search<input type="search" class="pr-input"></label>
+      <label>Genre<select class="pr-input"><option>Any</option></select></label>
+      <label class="pr-choice"><input type="checkbox">Mobile</label>
+      <label class="pr-choice"><input type="radio">All</label>
+    </div>
+    <section class="pr-window"><button class="pr-button">Play</button></section>
+  </main>`)
+  await page.addStyleTag({ path: 'dist/playroom.css' })
+  const sizes = () => page.locator('.pr-choice, .pr-choice input').evaluateAll((controls) =>
+    controls.map((el) => [el.offsetHeight, el.offsetWidth, getComputedStyle(el).marginTop])
+  )
+  const natural = await sizes()
+  await page.addStyleTag({ path: 'dist/collection.css' })
+  assert.deepEqual(await sizes(), natural, 'filter bar preserves checkbox and radio sizes')
+  for (const field of await page.locator('.pr-input').all()) {
+    assert.ok(await field.evaluate((el) => el.offsetWidth === el.parentElement.clientWidth))
+  }
+  const border = (selector) => page.locator(selector).evaluate((el) => getComputedStyle(el).borderTop)
+  const buttonBorder = await border('.pr-button')
+  await page.locator('.pr-window').evaluate((el) =>
+    el.style.setProperty('--pr-window-edge', '5px dashed rgb(1, 2, 3)')
+  )
+  assert.equal(await border('.pr-window'), '5px dashed rgb(1, 2, 3)')
+  assert.equal(await border('.pr-button'), buttonBorder)
+
   const sites = demos.filter(
     (d) =>
       d.collection === 'Time capsule' ||

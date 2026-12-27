@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "0.15.0",
+  "version": "0.15.1",
   "styles": [
     "activities.css",
     "art.css",
@@ -92,6 +92,9 @@
     "--pr-warning"
   ],
   "overrides": {
+    "--pr-window-edge": [
+      "playroom.css"
+    ],
     "--pr-title-bg": [
       "playroom.css"
     ],

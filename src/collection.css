@@ -204,13 +204,13 @@
     inset-block-start: 0.4rem;
     inset-inline-end: 0.4rem;
   }
-  .pr-filter-bar label {
+  .pr-filter-bar label:not(:where(.pr-choice)) {
     font-size: 0.9rem;
     font-weight: 800;
     flex: 1 1 9rem;
     min-width: 0;
   }
-  .pr-filter-bar :is(input, select) {
+  .pr-filter-bar :is(input, select):not(:where([type='checkbox'], [type='radio'])) {
     display: block;
     margin-top: 0.2rem;
     width: 100%;

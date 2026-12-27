@@ -293,9 +293,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -305,7 +305,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -348,6 +348,8 @@ Inside a `data-playroom` scope, use `data-material` with `foil`, `plastic`, `cor
 - **Restore.** Choose `owned` to share a validated ID array by reference, for example `owned: slot.data.cards, change: slot.save` with [save slots](#activity-paths-and-saved-progress). Call `refresh()` after an external reset to repaint the total and rewards. Choose `initial` instead to copy an older list and ignore duplicates or unknown IDs. A separate `key` stores a standalone array of IDs. Pass a hidden `notice` element for unreadable or unavailable storage.
 - **Unlock.** Pass `rewards` as a container. Inside it, `<button data-unlock="0" disabled>` unlocks on collection of the first ID in the original list. Use `data-unlock="*"` for the full set. A nested `<span data-status="Download">` reads “Locked” until available. The site decides when to grant items and what the reward does.
 - **Browse.** `Playroom.catalog(items, options)` takes records with scalar or array fields. Supply `search`, `sort`, a `filters` map of field names to controls, `total`, `empty` and `list` as needed. Pass a `template` with one root and `data-field` children for plain text. Add `render(item, node)` for custom controls, or omit the template and return a node from `render(item)`. Call `update()` to start. It returns matches, preserves source order by default and accepts overrides such as `{ query: 'fox', where: { home: 'Woods' }, order: 'name' }`. Use `-date` for descending ISO dates. Supply `saved` as a collection and `onlySaved: true` to `update` for favorites. The `only` callback can supply this flag on control changes. Optional `params` accepts URLSearchParams. `reset()` restores defaults and `destroy()` removes the listeners.
+- **Search.** Straight and curly apostrophes and common accents are ignored in the query and records. Searching for `otter's cafe` finds “Otter’s Café”. Each word still needs to match.
+- **Checkbox filters.** Give each checkbox a nonempty value matching the data, for example `<label class="pr-choice"><input id="mobile" type="checkbox" value="yes">Mobile</label>`. Pass `filters: { phone: document.getElementById('mobile') }`. Checking the box filters for `phone: 'yes'`. Clearing it removes that restriction. With `params`, an omitted key keeps the original state and `?phone=` turns off a checkbox that starts checked.
 - **Inspect.** `Playroom.inspector(source, options)` uses a fixed set of buttons or a native select. Pass `title`, `position`, `previous`, `next`, `initial` (zero-based), `wrap` and `details` such as `{ fact: paragraph }` for `data-fact`. The optional `preview` uses a button’s first child, either an image with `data-alt` on its button or a decorative element without IDs or controls. Use `change(index, item)` for custom details. `select(index)` updates the view. Set `listen: false` when a path already owns the buttons. `destroy()` detaches the listeners.
 
 
@@ -389,7 +391,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.15.1/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
