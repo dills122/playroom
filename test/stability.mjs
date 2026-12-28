@@ -295,16 +295,11 @@ const checks = {
     assert.deepEqual(await a.evaluate(() => JSON.parse(localStorage.claims).ids.sort()), [0, 1])
     return a
   },
-  async 'A failed save keeps the draft on screen and leaves unrelated links alone'() {
+  async 'A deferred link leaves other kinds of link alone'() {
     const page = await open('<a href="/next">Go</a>' + script('progress'))
-    const before = page.url()
     const ignored = await page.evaluate(async () => {
       const a = document.querySelector('a')
-      const slot = window.slot = Playroom.saveSlot('notes', { text: '' }, {
-        storage: { getItem: () => null, setItem: () => { throw Error('full') } }, notice: {},
-      })
-      slot.data.text = 'unsaved'
-      const saving = slot.saveAsync()
+      const saving = Playroom.saveSlot('notes', { text: '' }).saveAsync()
       const results = []
       const inspect = event => {
         results.push(event.defaultPrevented)
@@ -321,16 +316,48 @@ const checks = {
         a.href = '/next'
       }
       window.removeEventListener('click', inspect)
-      a.click()
       await saving
       return results
     })
     assert.deepEqual(ignored, Array(6).fill(false))
-    assert.equal(page.url(), before)
-    assert.deepEqual(await page.evaluate(() => [slot.data.text, slot.status]), ['unsaved', 'memory'])
-    await page.click('a')
-    await page.waitForURL('**/next')
     return page
+  },
+  async 'A link always opens, even when its save fails or never gets a turn'() {
+    const full = () => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError') } }
+    const cases = {
+      'full storage, save slot': [full, 'slot'],
+      'full storage, collection': [full, 'collection'],
+      'damaged save': [() => { localStorage.k = '{damaged' }, 'slot'],
+      'same field changed elsewhere': [() => { localStorage.k = '{"n":9}' }, 'slot'],
+      'lock never released': [null, 'slot'],
+    }
+    const pages = await Promise.all(Object.entries(cases).map(async ([name, [spoil, kind]]) => {
+      const page = await open('<a href="/next">Go</a>' + script('progress') + script('collection'))
+      if (!spoil) {
+        const holder = await page.context().newPage()
+        await holder.goto(origin + '/next')
+        await holder.evaluate(() => new Promise(ready => {
+          navigator.locks.request('playroom:k', () => { ready(); return new Promise(() => {}) })
+        }))
+      }
+      await page.evaluate(kind => {
+        const slot = kind === 'slot' && Playroom.saveSlot('k', { n: 0 }, { notice: {} })
+        const album = !slot && Playroom.collection(['a'], { key: 'k' })
+        document.querySelector('a').onclick = () => {
+          if (!slot) return album.addAsync('a')
+          slot.data.n++
+          slot.saveAsync()
+        }
+      }, kind)
+      if (spoil) await page.evaluate(spoil)
+      await page.evaluate(() => document.querySelector('a').click())
+      await page.waitForURL('**/next', { timeout: 8000 }).catch(() => assert.fail(name + ': the link never opened'))
+      // Leaving is the last chance to write when another tab holds the lock.
+      if (!spoil) assert.equal(await page.evaluate(() => localStorage.k), '{"n":1}')
+      return page
+    }))
+    await Promise.all(pages.slice(1).map((page) => page.context().close()))
+    return pages[0]
   },
 
   async 'An app can cancel navigation and a later interaction supersedes a deferred link'() {
@@ -751,6 +778,43 @@ const checks = {
       return out
     })
     assert.deepEqual(result, Array(15).fill(true))
+    return page
+  },
+
+  async 'Catalog keeps focus on a lone control whose label changes, but never on a different action'() {
+    const page = await open('<ul></ul>' + script('collection'))
+    const result = await page.evaluate(() => {
+      const list = document.querySelector('ul')
+      const kept = (before, after) => {
+        let html = before
+        const catalog = Playroom.catalog([{ id: 1 }], { list, render: () => {
+          const li = document.createElement('li')
+          li.innerHTML = html
+          return li
+        } })
+        catalog.update()
+        list.querySelector('button,input').focus()
+        html = after
+        catalog.update()
+        catalog.destroy()
+        return list.contains(document.activeElement)
+      }
+      const box = '<label><input type="checkbox"> Found</label>'
+      return {
+        text: kept('<button>Add</button>', '<button>Added</button>'),
+        label: kept('<button aria-label="Save owl">*</button>', '<button aria-label="Remove owl">*</button>'),
+        checkbox: kept(box, box),
+        beside: kept(box + '<button>Open</button>', box + '<button>Close</button>'),
+        // Open is gone and only Delete is left.
+        removed: kept('<button>Open</button><button>Delete</button>', '<button>Delete</button>'),
+        // A stable name says this is another action.
+        named: kept('<button data-action="open">Go</button>', '<button data-action="delete">Go</button>'),
+        twins: kept(box + box, box + box),
+      }
+    })
+    assert.deepEqual(result, {
+      text: true, label: true, checkbox: true, beside: true, removed: false, named: false, twins: false,
+    })
     return page
   },
 

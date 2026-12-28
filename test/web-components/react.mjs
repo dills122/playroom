@@ -67,7 +67,6 @@ const bundle = buildSync({
           items: fresh ? birds.filter(bird=>bird.night) : birds,
           render: bird=>{
             const li=document.createElement('li'), button=document.createElement('button')
-            button.name='mark'
             button.textContent=bird.name+mark
             button.onclick=()=>setMark(m=>m+'?')
             li.append(button)

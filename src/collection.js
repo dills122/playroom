@@ -96,9 +96,8 @@
       paint()
       return changed
     }
-    // The public result means "changed". A no-op can still be safely saved.
     const edit = (id, on) =>
-      locked(key || null, raw, () => root.localStorage.getItem(key), () => set(id, on), () => !pending.size)
+      locked(key || null, raw, () => root.localStorage.getItem(key), () => set(id, on))
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
       const on = has(id)
@@ -214,12 +213,16 @@
       const attr = ['id', 'data-action', 'name', 'aria-label'].find(key => active.getAttribute(key))
       const identity = (el) => attr ? el.getAttribute(attr) : el.textContent.trim()
       const action = identity(active)
-      if (!action) return
-      const matches = ({ roots }) =>
+      const controls = ({ roots }) =>
         roots.flatMap((el) => [el, ...el.querySelectorAll('*')])
-          .filter((el) => el.localName === active.localName && identity(el) === action)
-      const targets = matches(tile)
-      if (targets.length !== 1 || matches(old).length !== 1) return
+          .filter((el) => el.localName === active.localName)
+      const matches = (els) => els.filter((el) => action && identity(el) === action)
+      let before = controls(old), targets = controls(tile)
+      // Labels change with state, as in Add and Added. A lone control is still the same one,
+      // unless it has a stable name that says otherwise.
+      if (matches(targets).length || before.length > 1 || (attr && attr !== 'aria-label'))
+        [before, targets] = [before, targets].map(matches)
+      if (targets.length !== 1 || before.length !== 1) return
       focusing = true
       try {
         targets[0].focus({ preventScroll: true })

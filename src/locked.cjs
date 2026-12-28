@@ -1,11 +1,11 @@
 // Each entry point also ships as a standalone script. Gather the writes started
 // together, even when the page loads the collection and save slot separately.
-function waitForLink(write, ok) {
+function waitForLink(write) {
   const win = globalThis
   if (!win.document || !win.addEventListener) return
   const key = Symbol.for('playroom.pendingLink')
   const batch = (win[key] ??= [])
-  batch.push(write.then(ok, () => false))
+  batch.push(write)
   if (batch.length > 1) return
 
   // Listen only for the immediate default action. Leave routers, downloads,
@@ -27,10 +27,15 @@ function waitForLink(write, ok) {
     const cancel = () => { current = false }
     win.addEventListener('pagehide', cancel)
     win.addEventListener('click', cancel)
-    Promise.all(batch).then(results => {
+    // Always go on. A full disk, damaged save or conflict would fail on every click, and
+    // another tab may never release the lock. Leaving still tries one last write.
+    Promise.race([
+      Promise.allSettled(batch),
+      new Promise(resolve => setTimeout(resolve, 1500)),
+    ]).then(() => {
       win.removeEventListener('pagehide', cancel)
       win.removeEventListener('click', cancel)
-      if (current && results.every(Boolean) && location.href === from) location.assign(to)
+      if (current && location.href === from) location.assign(to)
     })
   }
   function clear() {
@@ -43,7 +48,7 @@ function waitForLink(write, ok) {
 
 // Coordinate asynchronous writes per storage key. Synchronous callers can only
 // detect stale data. A forced departure can flush a pending write only as best effort.
-module.exports = async function locked(key, before, read, write, ok = Boolean) {
+module.exports = async function locked(key, before, read, write) {
   const win = globalThis
   const locks = key != null && win.navigator?.locks
   if (!locks) return write()
@@ -69,7 +74,7 @@ module.exports = async function locked(key, before, read, write, ok = Boolean) {
     const pending = locks.request(name, { ifAvailable: true }, lock =>
       lock ? commit(false) : locks.request(name, () => commit(true))
     )
-    waitForLink(pending, ok)
+    waitForLink(pending)
     return await pending
   } finally {
     win.removeEventListener?.('pagehide', once)
