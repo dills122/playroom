@@ -11,6 +11,9 @@
     )
   }
 
+  // Slots can share a notice. One that saves must not hide another's warning.
+  const warnings = new WeakMap()
+
   // Flat JSON records. Preserve the original key and ignore fields the site did not opt into.
   function saveSlot(key, initial, { storage, validate = () => true, notice, onStatus, sets = [], latest: newest = [] } = {}) {
     const seed = JSON.stringify(initial)
@@ -27,8 +30,10 @@
       if (state !== previous && !notice && !onStatus && (state === 'conflict' || state === 'partial'))
         console.warn('Playroom save ' + state + '. Review conflicts before reloading.')
       if (notice) {
-        notice.hidden = ok
-        notice.textContent =
+        const texts = warnings.get(notice) ?? new Map()
+        warnings.set(notice, texts)
+        texts.delete(key)
+        const text =
           state === 'memory'
             ? 'Storage unavailable. Changes will last for this visit.'
             : state === 'invalid'
@@ -38,6 +43,9 @@
             : state === 'conflict'
             ? 'Another tab changed this save. Your edits are still here. Review before reloading.'
             : ''
+        if (text) texts.set(key, text)
+        notice.textContent = [...texts.values()].pop() ?? ''
+        notice.hidden = !texts.size
       }
       if (state !== previous) onStatus?.(state)
       return ok
@@ -195,8 +203,8 @@
       get conflicts() {
         return JSON.parse(JSON.stringify(Object.fromEntries(held)))
       },
-      saveAsync: () => locked(key, raw, read, save),
-      resetAsync: () => locked(key, raw, read, reset),
+      saveAsync: () => locked(key, () => raw, read, save),
+      resetAsync: () => locked(key, () => raw, read, reset),
       get status() {
         return status
       },
@@ -235,7 +243,9 @@
         b.toggleAttribute('data-earned', earned)
         if (i === current) b.setAttribute('aria-current', 'step')
         else b.removeAttribute('aria-current')
-        b.setAttribute('aria-label', names[i] + (earned ? ' · complete' : b.disabled ? ' · locked' : ''))
+        // The label replaces the number drawn by the stylesheet, so say it here.
+        const number = names[i].match(/\d+/g)?.includes(String(i + 1)) ? '' : i + 1 + ' '
+        b.setAttribute('aria-label', number + names[i] + (earned ? ' · complete' : b.disabled ? ' · locked' : ''))
         b.title = names[i]
       })
       if (total) total.textContent = (done.length + ' / ' + size + ' ' + unit).trim()

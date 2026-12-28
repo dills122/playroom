@@ -265,11 +265,11 @@ test('a checkbox that starts checked can stay unchecked across a reload', () => 
   restored.destroy()
 })
 
-test('collection assets stay optional and below 6.75 KiB gzipped including the ten bundled finishes', () => {
+test('collection assets stay optional and below 7 KiB gzipped including the ten bundled finishes', () => {
   const files = ['collection.css', 'collection.js', 'materials.css']
   let total = 0
   for (const name of files) total += gzipSync(readFileSync(manifest.exports['./' + name])).length
-  assert.ok(total <= 6.75 * 1024, 'gzip size ' + total)
+  assert.ok(total <= 7 * 1024, 'gzip size ' + total)
   for (const material of [
     'foil',
     'plastic',

@@ -1,4 +1,4 @@
-// Paired checks for 0.16.3. Each "bug" fails on 0.16.2. Each "use" covers normal use beside it.
+// Paired checks for 0.16.3 and 0.16.4. Each "bug" fails on the release before. Each "use" covers normal use beside it.
 // node test/stability.mjs [--firefox|--webkit] [folder to test]
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -1027,6 +1027,321 @@ const checks = {
       return out
     })
     assert.deepEqual(report, { scrolled: 0, gone: 'body', fewer: 'body', bounded: true })
+    return page
+  },
+  // Fixes in 0.16.4.
+  async '0.16.4 bug: a second save right after the first does not wait for another tab'() {
+    const page = await open(script('progress') + script('collection'))
+    const report = await page.evaluate(async () => {
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+      const slow = []
+      for (let gap = 0; gap <= 60; gap += 4) {
+        const slot = Playroom.saveSlot('gap' + gap, { n: 0 })
+        const album = Playroom.collection(['a', 'b'], { key: 'album' + gap })
+        slot.data.n = 1
+        slot.saveAsync()
+        album.addAsync('a')
+        await wait(gap)
+        slot.data.n = 2
+        const start = performance.now()
+        await Promise.all([slot.saveAsync(), album.addAsync('b')])
+        const ms = Math.round(performance.now() - start)
+        if (ms > 500) slow.push([gap, ms])
+        if (localStorage['gap' + gap] !== '{"n":2}' || localStorage['album' + gap] !== '["a","b"]') slow.push([gap, 'lost'])
+      }
+      // A burst stays in order and every save finishes.
+      const slot = Playroom.saveSlot('burst', { n: 0 })
+      const start = performance.now(), saves = []
+      for (let i = 1; i <= 10; i++) { slot.data.n = i; saves.push(slot.saveAsync()) }
+      const results = await Promise.all(saves)
+      return { slow, all: results.every(Boolean), burst: localStorage.burst, quick: performance.now() - start < 900 }
+    })
+    assert.deepEqual(report, { slow: [], all: true, burst: '{"n":10}', quick: true })
+    return page
+  },
+  async '0.16.4 use: quick saves from two tabs still merge, and queued saves survive leaving'() {
+    const a = await open('<a href="/next">Go</a>' + script('progress'))
+    const b = await a.context().newPage()
+    await b.goto(a.url())
+    await Promise.all([a, b].map((page, tab) => page.evaluate(async (tab) => {
+      window.slot = Playroom.saveSlot('claims', { ids: [] }, { sets: ['ids'] })
+      const saves = []
+      for (let i = 0; i < 12; i++) {
+        slot.data.ids.push(tab * 100 + i)
+        saves.push(slot.saveAsync())
+        await new Promise((done) => setTimeout(done, (i * 7 + tab * 5) % 45))
+      }
+      await Promise.all(saves)
+    }, tab)))
+    const ids = await a.evaluate(() => JSON.parse(localStorage.claims).ids.length)
+    assert.equal(ids, 24)
+    await a.evaluate(() => {
+      slot.refresh()
+      for (const id of [900, 901, 902]) { slot.data.ids.push(id); slot.saveAsync() }
+      location.assign('/next')
+    })
+    await a.waitForURL('**/next')
+    assert.equal(await a.evaluate(() => JSON.parse(localStorage.claims).ids.length), 27)
+    return a
+  },
+  async '0.16.4 bug: a favorite keeps its state when it moves or gets new options'() {
+    const star = (name) => `<tr><td>${name}</td><td><pr-favorite><button aria-label="Star ${name}">*</button></pr-favorite></td></tr>`
+    const page = await open(`<pr-data><table><thead><tr><th data-sort>Name</th><th>Star</th></tr></thead><tbody>${star('Beta')}${star('Alpha')}</tbody></table></pr-data>` + script('elements'))
+    const report = await page.evaluate(async () => {
+      const wait = () => new Promise((done) => setTimeout(done, 30))
+      await wait()
+      const beta = document.querySelector('[aria-label="Star Beta"]'), host = beta.parentElement
+      const state = () => beta.getAttribute('aria-pressed')
+      const calls = [], out = []
+      host.addEventListener('pr-change', (event) => calls.push(event.detail.value))
+      beta.click()
+      out.push(state())
+      document.querySelector('th button').click()
+      await wait()
+      out.push(document.querySelector('td').textContent, state())
+      host.options = { change() {}, extra: 1 }
+      await wait()
+      out.push(state())
+      beta.click()
+      out.push(state(), calls.join())
+      // A button nobody pressed goes back to its original markup.
+      const alpha = document.querySelector('[aria-label="Star Alpha"]')
+      alpha.closest('pr-favorite').remove()
+      out.push(alpha.hasAttribute('aria-pressed'))
+      return out
+    })
+    assert.deepEqual(report, ['true', 'Alpha', 'true', 'true', 'false', 'true,false', false])
+    return page
+  },
+  async '0.16.4 bug: catalogs sort decimal and negative numbers by value'() {
+    const page = await open(script('collection'))
+    const report = await page.evaluate(() => {
+      const sort = (values, order) =>
+        Playroom.catalog(values.map((v, id) => ({ id, name: 'x', v }))).update({ order }).map((row) => row.v)
+      return [
+        sort([1.5, -2, 1.25, -5, 10, 0], 'v'), sort([1.5, -2, 1.25, -5, 10, 0], '-v'),
+        sort(['Item 10', 'Item 2'], 'v'), sort(['1.10', '1.9'], 'v'),
+      ]
+    })
+    assert.deepEqual(report, [
+      [-5, -2, 0, 1.25, 1.5, 10], [10, 1.5, 1.25, 0, -2, -5], ['Item 2', 'Item 10'], ['1.9', '1.10'],
+    ])
+    return page
+  },
+  async '0.16.4 bug: hidden text in a wide table does not widen the page'() {
+    const page = await open('<div class="pr-data-scroll"><table class="pr-data" style="width:900px"><tr><th>A</th><th style="text-align:end">B<span style="position:absolute;width:1px;height:1px;overflow:hidden">Actions</span></th></tr></table></div>', { width: 390 })
+    assert.deepEqual(await page.evaluate(() => [
+      document.documentElement.scrollWidth, document.querySelector('.pr-data-scroll').scrollWidth]), [390, 900])
+    return page
+  },
+  async '0.16.4 bug: an ignored Undo makes way for the next message'() {
+    const page = await open('<div class="pr-toast" id="toast"></div><button id="other">Other</button>' + script('studio'))
+    const report = await page.evaluate(async () => {
+      const root = document.querySelector('#toast'), text = () => root.querySelector('span')?.textContent ?? ''
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms))
+      const toasts = Playroom.toastQueue(root, { duration: 200 })
+      const undo = { action: { label: 'Undo', run() {} } }
+      const out = {}
+      toasts.push('Removed', undo)
+      await wait(400)
+      out.alone = text()
+      toasts.push('Could not save')
+      out.still = text()
+      await wait(280)
+      out.next = text()
+      await wait(280)
+      out.done = text()
+      // Someone about to press Undo keeps it.
+      toasts.push('Removed again', undo)
+      root.querySelector('button').focus()
+      toasts.push('Later')
+      await wait(400)
+      out.focused = text()
+      document.querySelector('#other').focus()
+      await wait(280)
+      out.left = text()
+      toasts.dismiss()
+      // An explicit zero still waits.
+      toasts.push('Stay', { ...undo, duration: 0 })
+      toasts.push('Behind')
+      await wait(400)
+      out.explicit = text()
+      toasts.destroy()
+      window.toasts = Playroom.toastQueue(root, { duration: 200 })
+      window.toasts.push('First', undo)
+      return out
+    })
+    // Nor may it change under the pointer.
+    await page.hover('#toast [data-toast-action]')
+    await page.evaluate(() => toasts.push('Second', { action: { label: 'Undo' } }))
+    await page.waitForTimeout(450)
+    assert.equal(await page.textContent('#toast span'), 'First')
+    await page.mouse.move(600, 500)
+    await page.waitForTimeout(450)
+    assert.equal(await page.textContent('#toast span'), 'Second')
+    assert.deepEqual(report, {
+      alone: 'Removed', still: 'Removed', next: 'Could not save', done: '',
+      focused: 'Removed again', left: 'Later', explicit: 'Stay',
+    })
+    return page
+  },
+  async '0.16.4 bug: a default chip uses the text color that goes with the primary color'() {
+    const tones = ['mint', 'rose', 'sky']
+    const page = await open('<div style="--pr-primary:#c9381a;--pr-on-primary:#fff"><span class="pr-chip">Open</span></div>'
+      + tones.map((tone) => `<span class="pr-chip" data-tone="${tone}" style="--pr-on-bright:#123456">${tone}</span>`).join(''))
+    const colors = await page.evaluate(() => [...document.querySelectorAll('.pr-chip')].map((el) => getComputedStyle(el).color))
+    assert.deepEqual(colors, ['rgb(255, 255, 255)', ...tones.map(() => 'rgb(18, 52, 86)')])
+    return page
+  },
+  async '0.16.4 bug: a scene marked ready by the server stays put while its picture loads'() {
+    const pins = Array.from({ length: 6 }, (_, i) => `<a class="pr-button pr-hotspot" style="--pr-x:${10 + i * 15}%;--pr-y:${i % 2 ? 30 : 70}%" href="#x">${i}</a>`).join('')
+    const scene = (src) => `<nav class="pr-scene" data-ready id="s"><img src="${src}" width="300" height="180" alt="Map">${pins}</nav><p id="after">After</p>`
+    const head = sheets('playroom', 'scene', 'elements')
+    const top = (page) => page.evaluate(() => Math.round(document.querySelector('#after').getBoundingClientRect().top))
+    for (const [file, bind] of [
+      ['playroom', () => { window.stop = Playroom.scene(document.querySelector('#s')) }],
+      ['atlas', () => { const atlas = Playroom.atlas(document.querySelector('#s'), 'i', () => {}); window.stop = () => atlas.destroy() }],
+    ]) {
+      const page = await open(scene('/slow.svg') + script(file), { head, waitUntil: 'domcontentloaded' })
+      const before = await top(page)
+      await page.evaluate(bind)
+      await settle(page)
+      assert.equal(await top(page), before, file + ' moved the page')
+      held.splice(0).forEach((send) => send())
+      await page.waitForFunction(() => document.querySelector('img').complete)
+      await settle(page)
+      assert.equal(await top(page), before)
+      assert.equal(await page.evaluate(() => { stop(); return document.querySelector('#s').hasAttribute('data-ready') }), true)
+      await page.context().close()
+    }
+    // A missing picture still falls back to a list, and an unmarked scene waits as before.
+    const page = await open(scene('/missing.svg') + script('playroom'), { head })
+    const states = await page.evaluate(() => {
+      const root = document.querySelector('#s')
+      stop = Playroom.scene(root)
+      const failed = root.hasAttribute('data-ready')
+      stop()
+      return [failed, root.hasAttribute('data-ready')]
+    })
+    assert.deepEqual(states, [false, false])
+    return page
+  },
+  async '0.16.4 bug: a scene element keeps its width in a sidebar layout'() {
+    const wide = (cls) => `<section class="${cls}" style="width:680px;--pr-content-min:10rem;--pr-tool-width:10rem"><div>Text</div><pr-scene><nav class="pr-scene"><img src="/dist/x.svg" width="300" height="180" alt=""></nav></pr-scene></section>`
+    const page = await open(wide('pr-sidebar') + wide('pr-workspace'), { head: sheets('playroom', 'scene', 'elements') })
+    const widths = () => page.evaluate(() => [...document.querySelectorAll('nav')].map((el) => Math.round(el.getBoundingClientRect().width)))
+    const before = await widths()
+    await page.addScriptTag({ url: '/dist/elements.js' })
+    await settle(page)
+    assert.ok(before.every((width) => width > 100))
+    assert.deepEqual(await widths(), before)
+    return page
+  },
+  async '0.16.4 bug: slots that share a notice do not hide each other\'s warning'() {
+    const page = await open('<p id="note" hidden></p>' + script('progress'))
+    const report = await page.evaluate(() => {
+      const notice = document.querySelector('#note'), out = []
+      const see = () => out.push(notice.hidden ? 'hidden' : notice.textContent.slice(0, 24))
+      localStorage.a = '{bad'
+      const a = Playroom.saveSlot('a', { x: 1 }, { notice })
+      see()
+      const b = Playroom.saveSlot('b', { x: 1 }, { notice })
+      see()
+      b.save()
+      see()
+      a.save()
+      see()
+      return out
+    })
+    const warning = 'This save could not be read or validated.'.slice(0, 24)
+    assert.deepEqual(report, [warning, warning, warning, 'hidden'])
+    return page
+  },
+  async '0.16.4 bug: a collection that saves leaves other warnings in place'() {
+    const page = await open('<p id="note" hidden>Not saved</p>' + script('progress') + script('collection'))
+    const report = await page.evaluate(() => {
+      const notice = document.querySelector('#note'), out = [], put = Storage.prototype.setItem
+      const full = (on) => { Storage.prototype.setItem = on ? () => { throw Error('full') } : put }
+      const a = Playroom.collection([1, 2], { key: 'a', notice }), b = Playroom.collection([1, 2], { key: 'b', notice })
+      full(true)
+      a.add(1)
+      full(false)
+      b.add(1)
+      out.push(notice.hidden)
+      a.add(2)
+      out.push(notice.hidden)
+      localStorage.slot = '{bad'
+      Playroom.saveSlot('slot', { x: 1 }, { notice })
+      b.add(2)
+      out.push(notice.hidden)
+      return out
+    })
+    assert.deepEqual(report, [false, true, false])
+    return page
+  },
+  async '0.16.4 bug: path buttons say the number they show'() {
+    const page = await open('<div id="path" class="pr-path"></div><div id="own" class="pr-path"><button aria-label="1 Heel">Heel</button><button>Stop 2</button><button>10 laps</button></div>' + script('progress'))
+    await page.evaluate(() => {
+      const path = Playroom.path(document.querySelector('#path'), { labels: ['Slow', 'Quick', 'Slow'], ordered: true })
+      path.complete()
+      Playroom.path(document.querySelector('#own'))
+    })
+    const names = (id) => page.evaluate((id) => [...document.querySelectorAll(id + ' button')].map((el) => el.getAttribute('aria-label')), id)
+    assert.deepEqual(await names('#path'), ['1 Slow · complete', '2 Quick', '3 Slow · locked'])
+    // A name that already has its number is left alone.
+    assert.deepEqual(await names('#own'), ['1 Heel', 'Stop 2', '3 10 laps'])
+    return page
+  },
+  async '0.16.4 bug: path and command accept an inline callback without starting again'() {
+    const page = await open('<pr-path><div class="pr-path"><button>One</button><button>Two</button><button>Three</button></div></pr-path>'
+      + '<pr-command><dialog class="pr-command"><input type="search" aria-label="Find"><button data-command="go">Go</button></dialog></pr-command>' + script('elements'))
+    const report = await page.evaluate(async () => {
+      const wait = () => new Promise((done) => setTimeout(done, 20))
+      const path = document.querySelector('pr-path'), command = document.querySelector('pr-command'), calls = []
+      const view = (n) => { path.options = { onSelect: (i) => { calls.push(n + ':' + i); view(n + 1) } } }
+      view(1)
+      command.options = { run: () => calls.push('old') }
+      await wait()
+      const first = path.controller
+      path.querySelectorAll('button')[2].click()
+      await wait()
+      const current = path.querySelector('[aria-current]').textContent
+      path.querySelectorAll('button')[1].click()
+      await wait()
+      const bound = command.controller
+      bound.open()
+      command.options = { run: (id) => calls.push('new ' + id) }
+      await wait()
+      const open = command.querySelector('dialog').open
+      command.querySelector('button').click()
+      return { current, same: path.controller === first && command.controller === bound, open, calls }
+    })
+    assert.deepEqual(report, { current: 'Three', same: true, open: true, calls: ['1:2', '2:1', 'new go'] })
+    return page
+  },
+  async '0.16.4 bug: small sizes and marks'() {
+    const page = await open('<nav class="pr-crumbs"><a href="#x">A</a><a href="#y">B</a></nav>'
+      + '<div style="display:grid;grid-template-columns:1fr 1fr"><label class="pr-field">A<input class="pr-input"></label><label class="pr-field">B<input class="pr-input"><small>Hint</small></label></div>'
+      + '<button class="pr-favorite">*</button><dialog class="pr-command"></dialog><dialog class="pr-dialog"></dialog>'
+      + '<pr-data><table class="pr-data"><thead><tr><th data-sort>Name</th></tr></thead><tbody><tr><td>Ann</td></tr></tbody></table></pr-data><p id="after">After</p>')
+    const top = () => page.evaluate(() => document.querySelector('#after').getBoundingClientRect().top)
+    const before = await top()
+    const report = await page.evaluate(() => {
+      const style = (selector, pseudo) => getComputedStyle(document.querySelector(selector), pseudo)
+      const [a, b] = [...document.querySelectorAll('.pr-field input')].map((el) => el.offsetHeight)
+      const star = document.querySelector('.pr-favorite').getBoundingClientRect()
+      return {
+        arrow: style('.pr-crumbs a + a', '::before').display, fields: a === b, star: star.width >= 44 && star.height >= 44,
+        backdrop: style('.pr-command', '::backdrop').backgroundColor === style('.pr-dialog', '::backdrop').backgroundColor,
+      }
+    })
+    assert.deepEqual(report, { arrow: 'inline-block', fields: true, star: true, backdrop: true })
+    await page.addScriptTag({ url: '/dist/elements.js' })
+    await settle(page)
+    assert.equal(await top(), before, 'sortable headers moved the page')
+    const native = await open('<label class="pr-choice"><input type="radio"> A</label><label class="pr-choice"><input type="checkbox"> B</label>', { head: sheets('native') })
+    assert.deepEqual(await native.evaluate(() => [...document.querySelectorAll('input')].map((el) => getComputedStyle(el).margin)), ['0px', '0px'])
+    await native.context().close()
     return page
   },
 }

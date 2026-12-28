@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.16.3",
+  "version": "0.16.4",
   "styles": [
     "activities.css",
     "art.css",
@@ -568,6 +568,14 @@
     "midnight"
   ],
   "classes": {
+    "pr-sidebar": {
+      "guide": "sidebar",
+      "style": "playroom.css"
+    },
+    "pr-workspace": {
+      "guide": "workspace",
+      "style": "playroom.css"
+    },
     "pr-window": {
       "guide": "window",
       "style": "playroom.css"
@@ -678,14 +686,6 @@
     },
     "pr-cluster": {
       "guide": "cluster",
-      "style": "playroom.css"
-    },
-    "pr-sidebar": {
-      "guide": "sidebar",
-      "style": "playroom.css"
-    },
-    "pr-workspace": {
-      "guide": "workspace",
       "style": "playroom.css"
     },
     "pr-collection": {

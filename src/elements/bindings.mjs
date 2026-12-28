@@ -164,8 +164,9 @@ export function favorite(node, options) {
     toggle,
     destroy() {
       life.abort()
-      if (original == null) node.removeAttribute('aria-pressed')
-      else node.setAttribute('aria-pressed', original)
+      // Moving the element also lands here. The state belongs to the visitor, so keep it.
+      if (original == null && node.getAttribute('aria-pressed') === 'false')
+        node.removeAttribute('aria-pressed')
     },
   }
 }

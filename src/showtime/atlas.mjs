@@ -5,10 +5,12 @@ export function atlas(root, key, visit) {
   const events = new AbortController(),
     opts = { signal: events.signal }
   const labels = pins.map((b) => b.textContent)
+  // A server that knows the picture's size can mark the scene ready before it loads.
+  const served = root.hasAttribute('data-ready')
   let frame = 0
   function refresh() {
     frame = 0
-    root.toggleAttribute('data-ready', !!(image?.complete && image.naturalWidth))
+    if (!image || image.complete) root.toggleAttribute('data-ready', !!image?.naturalWidth)
     root.removeAttribute('data-crowded')
     if (
       !root.hasAttribute('data-ready') ||
@@ -82,7 +84,7 @@ export function atlas(root, key, visit) {
       text.disconnect()
       events.abort()
       cancelAnimationFrame(frame)
-      root.removeAttribute('data-ready')
+      if (!served) root.removeAttribute('data-ready')
       root.removeAttribute('data-crowded')
     },
   }

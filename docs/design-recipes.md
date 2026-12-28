@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.3/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.3/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.3/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.3/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.3/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -186,7 +186,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
 
 ### Use the controls separately
 
-- **Style only.** Place `pr-path` on a group of buttons. Use `aria-current="step"`, `data-earned` and native `disabled` for the current, completed and unavailable stops. Provide accessible names and include completion in the text alternative. Set `data-variant="dots"` for numbered checks or `data-variant="pictures"` for thumbnail buttons. Give a picture button a name even when the image is decorative.
+- **Style only.** Place `pr-path` on a group of buttons. Use `aria-current="step"`, `data-earned` and native `disabled` for the current, completed and unavailable stops. Provide accessible names and include completion in the text alternative. Set `data-variant="dots"` for numbered checks or `data-variant="pictures"` for thumbnail buttons. Give a picture button a name even when the image is decorative. `Playroom.path` adds the stop number to each accessible name, unless the name already contains it.
 - **Mount a path.** `Playroom.path(root, options)` uses the existing buttons. Supply a nonempty `labels` array to replace them with newly created buttons. The optional `done` array holds distinct zero-based indices in completion order. Keep stop order stable across visits. Supply `total` and `unit` for a counter or `progress` for a native progress element. By default all stops are open. With `ordered: true` only completed stops and the first unfinished stop are available.
 - **Choose the rules.** Clicks update `current` and call `onSelect(index)`. `select(index)` changes the current stop silently. `complete(index)` defaults to the current stop and returns true only for newly credited work. `next` finds the next available unfinished stop, wrapping around, or returns −1. `reset()` empties the same array and redraws the path. `destroy()` detaches the click listener. See [Maplewood](https://dills122.github.io/playroom/adventures/maplewood/) for credit after a correct answer and [Discovery Lab](https://dills122.github.io/playroom/adventures/lab/) for progress without persistence.
 - **Store a small record.** `Playroom.saveSlot(key, initial, options)` takes a JSON object and an exact, site-specific key. `data` starts with a fresh copy of the defaults, including missing fields from older saves. Unknown top-level fields are discarded. Use `validate(record)` for nested structure, version and value checks. `Playroom.indices(array, size)` checks distinct integer positions within a list. Change `data` and call `save()` explicitly. `reset()` restores defaults and removes just this key. Both methods report success as a boolean. `restored` indicates whether a save loaded at startup.

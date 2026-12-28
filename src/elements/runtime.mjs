@@ -25,8 +25,12 @@ const changedKeys = (a, b) =>
     (key) => key !== 'change' && !Object.is(a[key], b[key])
   )
 const sameList = (a, b) => a?.length === b?.length && a?.every((item, i) => item === b[i])
-// Catalog functions that can be replaced in place.
-const swaps = ['render', 'only']
+// Functions that can be replaced in place, besides change.
+const swappable = {
+  'pr-catalog': ['render', 'only'],
+  'pr-path': ['onSelect'],
+  'pr-command': ['run'],
+}
 
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
@@ -64,6 +68,7 @@ export function register(tag, classNames, native, mount) {
   if (!registry) return
   if (registry.get(tag)) return registry.get(tag)
   const isCatalog = tag === 'pr-catalog'
+  const swaps = swappable[tag] || []
   const needsOptions = isCatalog || setupHints[tag]
 
   class Component extends HTMLElement {
@@ -103,11 +108,10 @@ export function register(tag, classNames, native, mount) {
         const keys = changedKeys(old, value)
         if (!keys.length) return
         if (
-          isCatalog &&
           this.#controller &&
           keys.every((k) => swaps.includes(k) && old[k]?.call && value[k]?.call)
         )
-          return this.#redraw()
+          return isCatalog ? this.#redraw() : undefined
       }
       this.#schedule()
     }
@@ -255,7 +259,7 @@ export function register(tag, classNames, native, mount) {
           for (const key of ['active', 'columns', 'duration'])
             if (this.hasAttribute(key)) options[key] = Number(this.getAttribute(key))
           if (this.hasAttribute('debug')) options.debug = true
-          for (const key of isCatalog ? swaps : []) {
+          for (const key of swaps) {
             const first = options[key]
             if (first?.call) options[key] = (...args) => (this.#options?.[key] ?? first)(...args)
           }

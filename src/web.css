@@ -6,6 +6,10 @@
   :where([data-pr-host='wrap']) {
     display: contents;
   }
+  /* A scene takes its width from its column, so the column needs a box. */
+  :where(.pr-sidebar, .pr-workspace) > :where(pr-scene[data-pr-host='wrap']) {
+    display: block;
+  }
   /* The preview helper measures the frame's parent. It must have a box. */
   :where(pr-viewport[data-pr-host]) {
     display: block;

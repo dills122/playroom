@@ -48,7 +48,8 @@ function waitForLink(write) {
 
 // Coordinate asynchronous writes per storage key. Synchronous callers can only
 // detect stale data. A forced departure can flush a pending write only as best effort.
-module.exports = async function locked(key, before, read, write) {
+const tails = new Map()
+module.exports = async function locked(key, known, read, write) {
   const win = globalThis
   const locks = key != null && win.navigator?.locks
   if (!locks) return write()
@@ -56,7 +57,10 @@ module.exports = async function locked(key, before, read, write) {
   const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
   let result
   const once = () => (result ??= write())
-  async function commit(waiting) {
+  // This tab's own saves run one after another. Its next save has nothing to wait for,
+  // because a tab always sees its own writes.
+  const tail = tails.get(name)
+  async function commit(waiting, before) {
     // A queued writer may receive the lock before storage reaches its tab.
     if (waiting) {
       try {
@@ -64,18 +68,27 @@ module.exports = async function locked(key, before, read, write) {
         const deadline = Date.now() + 1000
         while (read() === before && Date.now() < deadline) await delay(16)
       } catch { /* The ordinary write path reports storage errors. */ }
-    } else await delay(32)
+    } else if (!tail) await delay(32)
     once()
     await delay(16)
     return result
   }
   win.addEventListener?.('pagehide', once)
   try {
-    const pending = locks.request(name, { ifAvailable: true }, lock =>
-      lock ? commit(false) : locks.request(name, () => commit(true))
-    )
+    const request = () => {
+      const before = known()
+      return locks.request(name, { ifAvailable: true }, lock =>
+        lock ? commit(false) : locks.request(name, () => commit(true, before))
+      )
+    }
+    const pending = tail ? tail.then(request, request) : request()
+    tails.set(name, pending)
     waitForLink(pending)
-    return await pending
+    try {
+      return await pending
+    } finally {
+      if (tails.get(name) === pending) tails.delete(name)
+    }
   } finally {
     win.removeEventListener?.('pagehide', once)
   }
