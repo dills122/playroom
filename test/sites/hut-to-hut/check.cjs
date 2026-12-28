@@ -1,5 +1,11 @@
 // End-to-end checks against ./site served from a nested folder. Exit code 1 on any failure.
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path')
+// A web font that replaces the computer's own font can rewrap text and move the page. That
+// depends on the machine, so leave fonts out when measuring movement caused by scripts.
+const plainFonts = (target) => target.route('**/*.css', async (route) => {
+  const response = await route.fetch()
+  await route.fulfill({ response, body: (await response.text()).replace(/@font-face\s*\{[^}]*\}/g, '') })
+})
 const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', woff2: 'font/woff2' }
 let failed = 0, slow = 0
 const ok = (pass, name, extra = '') => { console.log((pass ? 'ok   ' : 'FAIL ') + name + (pass ? '' : ' ' + extra)); if (!pass) failed++ }
@@ -158,18 +164,23 @@ async function run(b, base, noise) {
   // Every page: width, labels, names, layout shift
   for (const [w, h] of [[390, 844], [1280, 800]]) {
     const s = await open(b, noise, { viewport: { width: w, height: h }, reducedMotion: 'reduce' })
-    await s.addInitScript(() => { window.cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.cls += e.value }).observe({ type: 'layout-shift', buffered: true }) })
+    const steady = await open(b, noise, { viewport: { width: w, height: h }, reducedMotion: 'reduce' })
+    await plainFonts(steady)
+    await steady.addInitScript(() => { window.cls = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.cls += e.value }).observe({ type: 'layout-shift', buffered: true }) })
     for (const page of PAGES) {
       slow = 350; await s.goto(base + page + '.html'); await s.waitForTimeout(500); slow = 0
       const r = await s.evaluate(() => ({
-        over: document.documentElement.scrollWidth - innerWidth, cls: Math.round(window.cls * 1000) / 1000, h1: document.querySelectorAll('h1').length,
+        over: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length,
         nameless: [...document.querySelectorAll('input,select,textarea')].filter((e) => !e.labels?.length && !e.getAttribute('aria-label')).map((e) => e.id),
         cut: [...document.querySelectorAll('.pr-button, .pr-heading, .pr-chip, select')].filter((e) => e.checkVisibility() && e.scrollWidth > e.clientWidth + 2).map((e) => e.textContent.trim().slice(0, 30)),
         ids: [...document.querySelectorAll('[id]')].map((e) => e.id).filter((x, i, a) => a.indexOf(x) !== i),
       }))
       ok(r.over <= 0 && r.h1 === 1 && !r.nameless.length && !r.cut.length && !r.ids.length, `${page} at ${w}px`, JSON.stringify(r))
-      ok(r.cls < 0.1, `${page} at ${w}px stays steady while scripts load`, 'CLS ' + r.cls)
+      slow = 350; await steady.goto(base + page + '.html'); await steady.waitForTimeout(300); slow = 0
+      const cls = await steady.evaluate(() => Math.round(window.cls * 1000) / 1000)
+      ok(cls < 0.1, `${page} at ${w}px stays steady while scripts load`, 'CLS ' + cls)
     }
+    await steady.context().close()
     await s.context().close()
   }
   // No JavaScript

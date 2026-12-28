@@ -5,6 +5,12 @@ const fails = []; let passed = 0
 const ok = (what, good, got = '') => { if (good) passed++; else { fails.push(what + (got !== '' ? '  got: ' + JSON.stringify(got) : '')); console.log('FAIL', fails.at(-1)) } }
 const shots = path.join(__dirname, 'shots')
 
+// A web font that replaces the computer's own font can rewrap text and move the page. That
+// depends on the machine, so leave fonts out when measuring movement caused by scripts.
+const plainFonts = (target) => target.route('**/*.css', async (route) => {
+  const response = await route.fetch()
+  await route.fulfill({ response, body: (await response.text()).replace(/@font-face\s*\{[^}]*\}/g, '') })
+})
 ;(async () => {
   let slow = 0
   const web = await serve(path.join(__dirname, 'site'), (u) => (slow && /\.js/.test(u) ? slow : 0))
@@ -151,7 +157,7 @@ const shots = path.join(__dirname, 'shots')
     // Reserved space: the board has its height before scripts arrive, and nothing jumps when they do
     slow = 900
     for (const [w, h] of [[390, 844], [600, 900], [1280, 860]]) for (const [u, q] of [['index.html', '#moor'], ['hive.html?id=bell', '#cut']]) {
-      ctx = await open({ viewport: { width: w, height: h } }); await ctx.addInitScript(() => { window.cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.cls += e.value))).observe({ type: 'layout-shift', buffered: true }) }); p = await ctx.newPage(); await p.goto(web.url + u, { waitUntil: 'commit' }); await p.waitForSelector(q); await p.waitForTimeout(350)
+      ctx = await open({ viewport: { width: w, height: h } }); await plainFonts(ctx); await ctx.addInitScript(() => { window.cls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (window.cls += e.value))).observe({ type: 'layout-shift', buffered: true }) }); p = await ctx.newPage(); await p.goto(web.url + u, { waitUntil: 'commit' }); await p.waitForSelector(q); await p.waitForTimeout(350)
       const a = await p.locator(q).evaluate((b) => [b.offsetHeight, b.scrollHeight - b.clientHeight, b.hasAttribute('data-arranged')]); await p.waitForSelector(q + '[data-arranged]'); await p.waitForTimeout(300); const b = await p.locator(q).evaluate((x) => x.offsetHeight), cls = await p.evaluate(() => window.cls)
       ok(`${u} at ${w}: height reserved before scripts`, !a[2] && Math.abs(a[0] - b) <= 2 && a[1] <= 0, [a, b]); ok(`${u} at ${w}: layout shift under 0.1`, cls < 0.1, cls); console.log('  shift', u, w, cls.toFixed(4)); await ctx.close()
     }
