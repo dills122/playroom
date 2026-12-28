@@ -32,6 +32,8 @@ async function visit(url, options = phone) {
   })
   const page = await context.newPage()
   await page.goto(base + url)
+  // Give the page time to start, as a visitor would.
+  await page.waitForFunction(() => [...document.querySelectorAll('pr-command, pr-toast')].every((el) => el.controller))
   return page
 }
 const button = (page, name) => page.getByRole('button', { name, exact: typeof name === 'string' })
@@ -124,6 +126,7 @@ const follow = {
   },
   async finder(page) {
     await page.keyboard.press('ControlOrMeta+k')
+    await page.locator('dialog[open] input').waitFor()
     await page.keyboard.type('harbour')
     await page.keyboard.press('Enter')
     await page.getByRole('heading', { name: 'Harbour Blue', level: 1 }).waitFor()
