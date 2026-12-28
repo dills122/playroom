@@ -9,8 +9,10 @@
     gap: var(--pr-gap);
     isolation: isolate;
   }
-  .pr-composition:not([data-arranged], [data-fallback]) {
+  .pr-composition:not([data-arranged]) {
     aspect-ratio: var(--pr-reserve-ratio, auto);
+    /* Prevent flex min-content from stretching a reserved box. Links stay reachable. */
+    overflow: auto;
   }
   .pr-composition > .pr-center {
     flex-basis: 100%;
@@ -40,12 +42,15 @@
   .pr-composition[data-arranged] > .pr-anchor {
     --angle: calc(var(--pr-start, -90deg) + var(--pr-sweep, 360deg) * var(--pr-step));
     position: absolute;
-    width: max-content;
     max-width: var(--pr-anchor-max, 100%);
     left: var(--pr-x, calc(var(--pr-origin-x, 50%) + var(--pr-radius-x, 39%) * cos(var(--angle))));
     top: var(--pr-y, calc(var(--pr-origin-y, 50%) + var(--pr-radius-y, 41%) * sin(var(--angle))));
     translate: -50% -50%;
     rotate: var(--pr-tilt, 0deg);
+  }
+  /* Parts with a size of their own keep it. */
+  :where(.pr-composition[data-arranged] > .pr-anchor) {
+    width: max-content;
   }
   .pr-composition[data-layout='arc'] {
     --pr-start: 180deg;

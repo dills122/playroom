@@ -61,29 +61,24 @@ const toolsForGuide = (() => {
     return lines.join('\n')
   }
   function element({ id, html, entry, files, palette }, base) {
-    // Preserve native semantics and no-script styles. Complex examples retain their
-    // app-specific initializer and use manual to avoid binding it a second time.
+    // Use the same standalone example as the live element reference.
     const template = document.createElement('template')
     template.innerHTML = html
     const doc = template.content
     const tag = 'pr-' + (id === 'get-started' ? 'select' : id)
     const spec = data.elements[tag]
     if (!spec) return ''
+    if (spec.binding) return elementExamples.render(tag, palette, base)
     const target =
-      doc.querySelector('.' + (spec.class || tag)) ||
-      (spec.native && doc.querySelector(spec.native))
+      spec.native ? doc.querySelector(spec.native) : doc.querySelector('.' + (spec.class || tag))
     if (!target && !doc.querySelector(tag)) return ''
     let deps = [...files]
     if (target) {
       const el = document.createElement(tag)
       target.before(el)
       el.append(target)
-      if (['tabs', 'scene', 'arch', 'pages', 'split', 'favorite'].includes(id)) {
-        doc.querySelector('script')?.remove()
-        deps = deps.filter((f) => !f.endsWith('.js'))
-      } else if (entry.bind && spec.binding) el.setAttribute('manual', '')
     }
-    const includes = [...new Set([...deps, 'elements.js'])].map((f) =>
+    const includes = [...new Set([...deps, 'elements.css', 'elements.js'])].map((f) =>
       f.endsWith('.css')
         ? '<link rel="stylesheet" href="' + base + f + '">'
         : '<script ' + (f === 'elements.js' ? 'defer ' : '') + 'src="' + base + f + '"></script>'

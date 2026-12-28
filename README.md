@@ -33,7 +33,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
@@ -62,7 +62,7 @@ defineToast()
 
 Use `native.css` for scoped defaults without Tailwind Preflight. Keep `playroom-theme` for Tailwind and `playroom.css` for prebuilt utilities. The browser bundle `dist/elements.js` registers all 150 tags. [Explore the style choices](docs/research/styling-016.md).
 
-- [Check your project](docs/check.md) with `npx playroom check` after installation. Find missing styles, misspelled classes and unsupported prebuilt utilities.
+- [Check your project](docs/check.md) with `npx --package playroom-theme playroom check` after installation. Find missing styles, misspelled classes and unsupported prebuilt utilities.
 - [Filter a changing list or save across tabs](docs/data-helpers.md). [See the helper examples and cleanup rules](docs/interaction-helpers.md).
 - [Start a two-page site](starters/field-notes/index.html) or [try the Midnight palette](docs/components/index.html#button?palette=midnight). For component and token suggestions, use `playroom-theme/catalog.json`, `playroom-theme/types` and the Custom Elements Manifest.
 

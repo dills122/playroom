@@ -19,8 +19,8 @@ try {
   await p.getByRole('button', { name: 'Undo' }).click()
   assert.match(await p.innerText('#log'), /0 stars/)
   await p.click('#book')
-  await p.locator('th button').last().click()
-  assert.equal(await p.locator('th').last().getAttribute('aria-sort'), 'ascending')
+  await p.locator('#demo th button').last().click()
+  assert.equal(await p.locator('#demo th').last().getAttribute('aria-sort'), 'ascending')
   await p.click('#switch')
   assert.equal(await p.getAttribute('#demo', 'data-playroom'), 'garden')
   for (const width of [390, 320]) {

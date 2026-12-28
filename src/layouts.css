@@ -41,6 +41,7 @@
   }
   :where(.pr-container, .pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection) > * {
     min-width: 0;
+    max-width: 100%;
     overflow-wrap: break-word;
   }
   :is(.pr-stack, .pr-cluster, .pr-sidebar, .pr-workspace, .pr-collection):is([hidden], dialog:not([open])) {

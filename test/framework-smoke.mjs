@@ -1,10 +1,11 @@
 // Pass the isolated working directory from test/frameworks/README.md.
-import { chromium } from 'playwright'
+import { chromium, firefox, webkit } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { resolve, join } from 'node:path'
 import assert from 'node:assert/strict'
 const dir = resolve(process.argv[2])
-const browser = await chromium.launch()
+const engine = process.argv[3] ?? 'chromium'
+const browser = await ({ chromium, firefox, webkit })[engine].launch()
 try {
   const p = await browser.newPage()
   const errors = []
@@ -51,7 +52,7 @@ try {
   await click('Sun')
   assert.equal(await p.getByRole('button', { name: 'Sun' }).getAttribute('aria-pressed'), 'true')
   assert.deepEqual(errors, [])
-  console.log('Strict React, Angular and Astro consumer interactions passed')
+  console.log(engine, 'Strict React, Angular and Astro consumer interactions passed')
 } finally {
   await browser.close()
 }

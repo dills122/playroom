@@ -17,7 +17,7 @@ test('progress is optional, side-effect free and exported for both builds', () =
   assert.deepEqual(Object.keys(api).sort(), ['indices', 'pages', 'path', 'saveSlot'])
   assert.deepEqual(Object.keys(api), Object.keys(require('../src/progress.js')))
   assert.ok(!readFileSync('dist/playroom.css', 'utf8').includes('.pr-path'))
-  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 2560)
+  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 2816)
   assert.ok(gzipSync(readFileSync('dist/path.css')).length <= 1024)
 })
 test('save slots accept older known fields, isolate data and reset one key', () => {
@@ -165,4 +165,50 @@ test('merging validates the entire record and leaves unexpected remote data unto
 test('Node can import named progress helpers from the shipped browser file', async () => {
   const api = await import('playroom-theme/progress.js')
   for (const name of ['indices', 'saveSlot', 'pages', 'path']) assert.equal(typeof api[name], 'function')
+})
+
+test('partial writes keep shared array identity and explicitly resolve a held field', async () => {
+  const db = storage()
+  const open = () => saveSlot('clock', {hour: 0, name:'', visited:[], sort:'a'}, {
+    storage:db, sets:['visited'], latest:['sort'], notice:{}
+  })
+  const a = open(), b = open()
+  const shared = b.data.visited
+  Object.assign(a.data, {hour:3, visited:['gate'], sort:'b'})
+  assert.equal(await a.saveAsync(),true)
+  Object.assign(b.data, {hour:5, sort:'c'})
+  shared.push('pond')
+  assert.equal(await b.saveAsync(),false)
+  assert.equal(b.status, 'partial')
+  assert.deepEqual(b.conflicts, {hour:3})
+  assert.equal(shared, b.data.visited)
+  assert.deepEqual(shared,['gate','pond'])
+  assert.equal(b.data.hour,5)
+  b.data.name = 'Moss'
+  assert.equal(b.save(), false)
+  assert.deepEqual(open().data, {hour:3, name:'Moss', visited:['gate','pond'],sort:'c'})
+  b.keep('hour')
+  assert.ok(b.save())
+  assert.equal(open().data.hour,5)
+  assert.deepEqual(b.conflicts,{})
+  a.data.hour = 7
+  assert.equal(a.save(),false)
+  assert.ok(a.refresh())
+  assert.equal(a.data.hour,5)
+  assert.deepEqual(a.conflicts,{})
+  assert.ok(await a.resetAsync())
+  assert.equal(await b.saveAsync(),false)
+  assert.equal(db.getItem('clock'), null)
+})
+
+test('invalid combinations are never partially committed', () => {
+  const db = storage()
+  const open = () => saveSlot('bounds',{min:1,max:9},{ storage:db,validate:({min,max}) => min<=max })
+  const a=open(), b=open()
+  a.data.min=7
+  assert.ok(a.save())
+  Object.assign(b.data,{min:2,max:5})
+  assert.equal(b.save(),false)
+  assert.equal(b.status,'invalid')
+  assert.deepEqual(open().data,{min:7,max:9})
 })

@@ -3,16 +3,16 @@
 Run `playroom check` from your project with `playroom-theme` 0.16 or later installed. It reads local source files against the catalog bundled with that version of Playroom. The checker works offline, leaves your files unchanged and never runs your project.
 
 ```sh
-npx playroom check
-npx playroom check index.html
-npx playroom check src pages
+npx --package playroom-theme playroom check
+npx --package playroom-theme playroom check index.html
+npx --package playroom-theme playroom check src pages
 ```
 
 For CI, put `"check:playroom": "playroom check"` in your package scripts and run `npm run check:playroom`. A clean run prints nothing and exits with code 0. Findings go to standard error with exit code 1. A bad command, unreadable input or empty source tree returns 2. Use `playroom check --help` for usage.
 
 ## Try a broken page
 
-Save the sample as `index.html` and run `npx playroom check index.html`.
+Save the sample as `index.html` and run `npx --package playroom-theme playroom check index.html`.
 
 ```html
 <link rel="stylesheet" href="./playroom.css">
@@ -36,12 +36,12 @@ The [developer tools guide](developer-tools.md) shows how to find imports and ed
 
 ## What gets checked
 
-- Literal `class` and `className` values, `pr-*` custom elements and the stylesheets they need. Use standard `<link rel="stylesheet">` tags, CSS `@import` statements or JavaScript imports. Package subpaths, CDN links and local copies with their original CSS filenames are recognized.
-- Likely palette misspellings and density, shape, surface, typography and depth values on `data-playroom` scopes. Tone and material checks apply on Playroom markup. The checker accepts custom selector names found in linked or inline CSS.
+- Literal `class`, `className` and Astro `class:list` values, quoted class tokens in conditions and templates, `pr-*` custom elements and the stylesheets they need. Use standard `<link rel="stylesheet">` tags, CSS `@import` statements or JavaScript imports. Package subpaths, CDN links and local copies with their original CSS filenames are recognized.
+- Likely palette misspellings and density, shape, surface, typography and depth values on `data-playroom` scopes. Tone and material checks apply on Playroom markup, including `tone` on elements. The checker flags close misspellings of `--pr-` properties. The checker accepts custom selector names found in linked or inline CSS.
 - Common Tailwind utilities such as spacing, sizing, alignment and responsive visibility when a page uses `playroom.css` or `native.css`. The first includes a fixed utility set. The second includes none. Importing Tailwind disables these utility checks. Tailwind decides what to generate during your build.
 
 ## Where static checks stop
 
-HTML entry points are checked separately. The checker follows relative imports, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph are checked together so framework routes can share layout styles. Run the command separately in each app in a monorepo.
+HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph are checked together so framework routes can share layout styles. Run the command separately in each app in a monorepo.
 
 Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, check element registration or validate every combination of component options. Check the rendered page too.

@@ -52,7 +52,7 @@
     line-height: 1.65;
     overflow-wrap: break-word;
   }
-  .pr-prose > :where(* + *) { margin-block-start: 1em; }
+  .pr-prose :where(:is(.pr-prose, section, blockquote) > * + *) { margin-block-start: 1em; }
   .pr-prose :where(h1, h2, h3, h4, h5, h6) {
     color: var(--pr-navy);
     font: 700 1.125em/1.2 var(--pr-display);
@@ -243,14 +243,14 @@
   }
   .pr-choice:has(> input:checked) {
     background: var(--pr-accent);
-    border-color: var(--pr-secondary);
+    border-color: var(--pr-link-ink);
   }
   .pr-choice:has(> input:disabled) {
     cursor: not-allowed;
     opacity: .66;
   }
   @media (hover: hover) {
-    .pr-choice:hover:not(:has(> input:disabled)) { border-color: var(--pr-secondary); }
+    .pr-choice:hover:not(:has(> input:disabled)) { border-color: var(--pr-link-ink); }
   }
 
   .pr-range {

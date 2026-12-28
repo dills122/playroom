@@ -99,7 +99,7 @@
     box-shadow: 0 0 0 3px var(--pr-gold), 0 4px 0 3px var(--pr-brown);
   }
   .pr-collectible:is([aria-pressed='true'], [data-state='selected']) {
-    outline: 3px solid var(--pr-secondary);
+    outline: 3px solid var(--pr-link-ink);
     outline-offset: 1px;
   }
   .pr-inspector {
@@ -218,6 +218,10 @@
     min-height: var(--pr-control-size);
     border-radius: calc(var(--pr-radius) * .65);
   }
+  /* Chromium centers a styled select's text with flex. */
+  .pr-filter-bar select.pr-input:not([multiple], [size]:not([size='1'], [size='0'])) {
+    display: flex;
+  }
   .pr-favorite,
   .pr-badge {
     display: inline-grid;
@@ -230,6 +234,9 @@
     font: bold 1.6rem/1 var(--pr-display);
     width: 2.65rem;
     aspect-ratio: 1;
+  }
+  .pr-badge[data-rarity] {
+    color: var(--pr-on-bright);
   }
   .pr-favorite[aria-pressed='true'],
   .pr-favorite:hover {
@@ -252,7 +259,7 @@
   }
   .pr-award {
     align-items: center;
-    border: 6px double var(--pr-secondary);
+    border: 6px double var(--pr-link-ink);
   }
   .pr-stat {
     display: flex;

@@ -6,7 +6,9 @@ const path = require('node:path')
 const catalog = require('../catalog.json')
 const { axes } = require('../theme.js')
 const utilities = new Set(catalog.utilities)
-const materials = catalog.styles.filter((s) => s.startsWith('materials/')).map((s) => s.slice(10, -4))
+const materials = catalog.styles
+  .filter((s) => s.startsWith('materials/'))
+  .map((s) => s.slice(10, -4))
 const extensions = [
   '.html',
   '.htm',
@@ -66,6 +68,13 @@ function utility(name) {
   )
 }
 
+const properties = [
+  ...new Set([
+    ...catalog.tokens,
+    ...Object.keys(catalog.overrides),
+    ...Object.keys(catalog.runtimeProperties),
+  ]),
+]
 const blank = (value) => value.replace(/[^\n]/g, ' ')
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8')
@@ -80,9 +89,19 @@ function parse(file) {
       refs.push(spec)
     return code
   }
-  function css(source) {
-    const sheet = source.replace(/\/\*[\s\S]*?\*\//g, '')
-    for (const [, spec] of sheet.matchAll(/@import\s*(?:url\(\s*)?['"]?([^'"\s;)]+)/g)) refs.push(spec)
+  function variables(source, offset = 0) {
+    for (const match of source.matchAll(/--pr-[\w-]+/g)) {
+      const name = match[0]
+      if (!properties.includes(name) && hint(name, properties)) {
+        uses.push({ kind: 'CSS property', name, values: properties, pos: offset + match.index })
+      }
+    }
+  }
+  function css(source, offset) {
+    const sheet = source.replace(/\/\*[\s\S]*?\*\//g, blank)
+    variables(sheet, offset)
+    for (const [, spec] of sheet.matchAll(/@import\s*(?:url\(\s*)?['"]?([^'"\s;)]+)/g))
+      refs.push(spec)
     if (/@tailwind\s+utilities/.test(sheet)) refs.push('tailwindcss')
     for (const [, name] of sheet.matchAll(/\.((?:\\:|[\w-])+)(?=[\s,.#:{>])/g))
       own.add(name.replaceAll('\\:', ':'))
@@ -93,11 +112,14 @@ function parse(file) {
     // Ignore examples inside comments and keep all offsets relative to the input file.
     source = source
       .replace(/<!--[\s\S]*?-->/g, blank)
-      .replace(/<(style|script)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi, (whole, tag, attrs, body) => {
-        if (tag.toLowerCase() === 'style') css(body)
-        else script(body)
-        return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
-      })
+      .replace(
+        /<(style|script)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi,
+        (whole, tag, attrs, body, start) => {
+          if (tag.toLowerCase() === 'style') css(body, start + whole.indexOf('>') + 1)
+          else script(body)
+          return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
+        }
+      )
     // Allow an arrow function or an inline style before a literal JSX className.
     for (const tag of source.matchAll(
       /<([a-zA-Z][\w.:-]*)\b(?:[^'"<>{}]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>/g
@@ -109,7 +131,10 @@ function parse(file) {
       )) {
         const val = attr[3] ?? attr[5] ?? attr[6]
         if (/[{}]/.test(val)) continue
-        attrs.set(attr[1].toLowerCase(), { val, pos: tag.index + attr.index + attr[0].lastIndexOf(val) })
+        attrs.set(attr[1].toLowerCase(), {
+          val,
+          pos: tag.index + attr.index + attr[0].lastIndexOf(val),
+        })
       }
       if (
         name === 'link' &&
@@ -121,7 +146,36 @@ function parse(file) {
       let themed = name.startsWith('pr-')
       const look = attrs.get('data-look')?.val
       if (themed) uses.push({ kind: 'elements', name, pos: tag.index + 1, look })
-      const classes = attrs.get('class') || attrs.get('classname')
+      if (attrs.has('style')) variables(attrs.get('style').val, attrs.get('style').pos)
+      // Read only standalone strings in class expressions, without evaluating the expression.
+      for (const field of tag[0].matchAll(
+        /\s(?:class(?:Name|:list)?)\s*=\s*\{((?:[^{}]|\{[^{}]*\})*)\}/gi
+      )) {
+        if (attrs.has('class') || attrs.has('classname')) break
+        for (const literal of field[1].matchAll(/(["'`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+          const body = literal[2]
+          for (const token of body.matchAll(/(?:^|\s)(pr-[\w-]+)(?=\s|$)/g)) {
+            const pos =
+              tag.index +
+              field.index +
+              field[0].indexOf('{') +
+              2 +
+              literal.index +
+              token.index +
+              token[0].length -
+              token[1].length
+            uses.push({
+              kind: 'classes',
+              name: token[1],
+              pos,
+              look,
+              button: body.includes('pr-button'),
+            })
+            themed = true
+          }
+        }
+      }
+      const classes = attrs.get('class') || attrs.get('classname') || attrs.get('class:list')
       const button = classes?.val.split(/\s+/).includes('pr-button')
       if (classes)
         for (const item of classes.val.matchAll(/\S+/g)) {
@@ -136,11 +190,11 @@ function parse(file) {
         const values =
           attr === 'data-playroom'
             ? catalog.presets
-            : attr === 'data-tone'
-            ? catalog.tones
-            : attr === 'data-material'
-            ? materials
-            : attr.startsWith('data-') && attrs.has('data-playroom') && axes[attr.slice(5)]
+            : attr === 'data-tone' || (name.startsWith('pr-') && attr === 'tone')
+              ? catalog.tones
+              : attr === 'data-material'
+                ? materials
+                : attr.startsWith('data-') && attrs.has('data-playroom') && axes[attr.slice(5)]
         if (Array.isArray(values) && val) uses.push({ kind: attr, name: val, pos, values })
       }
     }
@@ -198,7 +252,11 @@ function checkUse(use, styles, custom) {
   if (kind === 'classes' && name === 'pr-stamp' && !use.button) style = 'scene.css'
   if (!style || styles.has(style)) return
   if (style === 'playroom.css') {
-    if (styles.has('playroom-theme') || styles.has('native.css') || styles.has(entry.guide + '.css'))
+    if (
+      styles.has('playroom-theme') ||
+      styles.has('native.css') ||
+      styles.has(entry.guide + '.css')
+    )
       return
     const layouts = [
       'pr-container',
@@ -208,7 +266,10 @@ function checkUse(use, styles, custom) {
       'pr-workspace',
       'pr-collection',
     ]
-    if (name !== 'pr-picture' && styles.has(layouts.includes(name) ? 'layouts.css' : 'components.css'))
+    if (
+      name !== 'pr-picture' &&
+      styles.has(layouts.includes(name) ? 'layouts.css' : 'components.css')
+    )
       return
   }
   return name + ' needs ' + style + '. Import "playroom-theme/' + style + '".'
@@ -249,7 +310,20 @@ function run(inputs) {
   for (const node of files.values()) {
     node.deps = new Set()
     node.styles = new Set()
-    const root = roots.find((dir) => inside(node.file, dir))
+    let root = roots.find((dir) => inside(node.file, dir))
+    // Honor a local literal Vite root. Never evaluate the configuration.
+    if (root) {
+      for (const ext of ['ts', 'js', 'mts', 'mjs', 'cjs', 'cts']) {
+        const config = path.join(root, 'vite.config.' + ext)
+        if (!fs.lstatSync(config, { throwIfNoEntry: false })?.isFile()) continue
+        const literal = /(?:^|[,{])\s*root\s*:\s*['"]([^'"]+)['"]/.exec(
+          fs.readFileSync(config, 'utf8')
+        )
+        const base = literal && path.resolve(root, literal[1])
+        if (base && inside(base, root) && inside(node.file, base)) root = base
+        break
+      }
+    }
     for (const ref of node.refs) {
       const spec = ref.split(/[?#]/)[0]
       if (!spec) continue
@@ -296,7 +370,9 @@ function run(inputs) {
         const before = node.text.slice(0, use.pos)
         const line = before.split('\n').length
         const column = use.pos - before.lastIndexOf('\n')
-        issues.add(path.relative(process.cwd(), node.file) + ':' + line + ':' + column + ' ' + message)
+        issues.add(
+          path.relative(process.cwd(), node.file) + ':' + line + ':' + column + ' ' + message
+        )
       }
   }
   for (const page of pages) inspect([page])

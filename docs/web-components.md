@@ -2,6 +2,8 @@
 
 Start with [Night watch](elements/index.html). Log a star, undo it, sort the table and switch palettes. The [component guide](components/index.html#tabs?code=element) can copy both the HTML and the Web Component version of individual examples.
 
+[Browse all 150 tags and run 40 examples](elements/index.html#reference). The directory shows the native child, CSS file and setup for every tag. Start with the class for the 88 visual styles. Keep browser behavior for the 22 native wrappers. For the 40 interactive elements, start from the HTML example if possible, then supply the options or call the controller shown there. Store data with [saveSlot](data-helpers.md).
+
 ## Choose an entry point
 
 | Project | CSS | JavaScript |
@@ -15,6 +17,7 @@ A tag and its class use the same CSS. Registration does not inject CSS or fonts.
 
 ```html
 <link rel="stylesheet" href="dist/native.css">
+<link rel="stylesheet" href="dist/elements.css">
 <link rel="stylesheet" href="dist/studio.css">
 <script defer src="dist/elements.js"></script>
 <section data-playroom="midnight">
@@ -29,10 +32,19 @@ A tag and its class use the same CSS. Registration does not inject CSS or fonts.
 
 Before upgrade both panels are readable. Native buttons, links and inputs still work. Explicit classes keep the same styling during initial rendering. Without a class, registration adds it after connection. The browser controls form submission, validation and focus. Custom tags don't replace input elements. Use `<pr-button><button type="submit">Save</button></pr-button>`, or use the class alone. Put ARIA, form names, values and link destinations on the real control. A wrapper using `display: contents` still counts for CSS child combinators. In a nav or directly positioned layout, keep a direct native child with its class where a selector requires it.
 
+### Avoid a flash on load
+
+Load `elements.css` after your base sheet. Its roughly 700 compressed bytes give Playroom tags a box before registration and with scripts off. Explicitly put the visual class on the host or native control you want styled. Always give pictures intrinsic dimensions. For previews, give `pr-viewport` an iframe and set a height or aspect ratio if the default 16∶10 shape is unsuitable.
+
+Keep both panels visible if the content must be available without JavaScript. If the rest of the page already provides access, mark inactive panels `hidden` and the opening tab `aria-selected="true"` to avoid shifting later content. For dialogs or commands that require a script, disable launch buttons until `pr-ready`. Put site defaults in `@layer base` with `native.css` so component rules can override them.
+
+A scrolling `<pr-nav><nav class="pr-nav" data-layout="scroll">` brings the link with `aria-current="page"` into view when it starts or the current page changes. Wrap a wide table with `<div class="pr-data-scroll" tabindex="0" role="region" aria-label="Scores">`. Use `data-mobile="first"` on a sidebar with the supporting content first in the HTML to put it above the main content on phones.
+
 ## Modules and lifecycle
 
 ```js
 import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
 import 'playroom-theme/studio.css'
 import { defineToast, defineDialog, defineTabs } from 'playroom-theme/elements'
 
@@ -41,11 +53,13 @@ defineDialog()
 defineToast()
 ```
 
+A minified esbuild consumer of 0.16.2 measured about 8.8 KiB gzipped for `defineTabs()` and 39.3 KiB for `definePlayroom('pr-tabs')`. The latter includes the registry for every name. CSS and fonts are separate.
+
 Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` registers a list, and `definePlayroom()` registers the full collection. These calls tolerate repeats and do nothing on a server without a custom element registry. Run them on the client too. There is no global registration on module import.
 
 - Each public CSS class has a matching tag. Presentational parts such as `pr-card` and `pr-stack` share the existing cascade. Stateful parts such as `pr-tabs`, `pr-data`, `pr-toast`, `pr-picker` and `pr-dialog` bind helpers. A tag whose helper expects data still needs that data. Storage, geometry, history and other pure operations remain functions.
 - `control` resolves to a direct child marked `data-pr-root`, the expected native child, an existing class root, or the host. The optional `controller` exposes the helper's methods. A dialog wraps a real `<dialog>`. Call `element.controller.open()` or `element.controller.close()` after upgrade.
-- Set `element.options` to an object with helper options. Assign a new object to rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
+- Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
 - Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 

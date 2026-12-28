@@ -113,6 +113,7 @@ try {
     @import "playroom-theme/studio.css";
     @import "playroom-theme/world.css";
     @import "playroom-theme/motion.css";
+    @import "playroom-theme/elements.css";
     @import "playroom-theme/reactions.css";
     @import "playroom-theme/path.css";
     @import "playroom-theme/collection.css";
@@ -125,6 +126,7 @@ try {
   )
   npm(['exec', '--offline', '--', 'tailwindcss', '-i', 'app.css', '-o', 'dist/app.css'])
   const css = readFileSync(join(dir, 'dist/app.css'), 'utf8')
+  assert.ok(css.includes('pr-thread') && css.includes(':defined'), 'element fallback styles')
   for (const selector of [
     '.pr-world',
     '.pr-split',

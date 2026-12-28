@@ -21,6 +21,14 @@
   :where([data-playroom] [disabled]) {
     cursor: default;
   }
+  :where([data-playroom] :is(pr-heading, pr-display) > :is(h1, h2, h3, h4, h5, h6)) {
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  :where([data-playroom] :is(.pr-tabs [role='tab'], .pr-pagination button, .pr-command [data-command])) {
+    border: 0;
+  }
   :where([data-playroom] .pr-button) {
     text-decoration: none;
   }

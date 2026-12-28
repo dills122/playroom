@@ -11,16 +11,20 @@
   }
 
   // Flat JSON records. Preserve the original key and ignore fields the site did not opt into.
-  function saveSlot(key, initial, { storage, validate = () => true, notice, onStatus, sets = [] } = {}) {
+  function saveSlot(key, initial, { storage, validate = () => true, notice, onStatus, sets = [], latest: newest = [] } = {}) {
     const seed = JSON.stringify(initial)
     const fresh = () => JSON.parse(seed)
     const data = fresh()
     // Keep the record format unchanged. Compare to this tab's last successful read/write.
     let raw, status, baseline = seed
+    // Fields both tabs changed: name to the other tab's value. Only these are held back.
+    let held = new Map()
     function report(state) {
       const previous = status
       status = state
       const ok = state === 'saved' || state === 'empty'
+      if (state !== previous && !notice && !onStatus && (state === 'conflict' || state === 'partial'))
+        console.warn('Playroom save ' + state + '. Review conflicts before reloading.')
       if (notice) {
         notice.hidden = ok
         notice.textContent =
@@ -28,6 +32,8 @@
             ? 'Storage unavailable. Changes will last for this visit.'
             : state === 'invalid'
             ? 'This save could not be read or validated.'
+            : state === 'partial'
+            ? 'Some changes saved. Another tab edited the same field. Review your changes.'
             : state === 'conflict'
             ? 'Another tab changed this save. Your edits are still here. Review before reloading.'
             : ''
@@ -91,6 +97,7 @@
         return report('invalid')
       }
       raw = latest
+      held = new Map()
       return report(raw == null ? 'empty' : 'saved')
     }
     refresh()
@@ -98,20 +105,28 @@
 
     function merge(local, remote) {
       const base = JSON.parse(baseline)
+      const clashes = new Map()
       for (const name of Object.keys(base)) {
         const before = base[name], mine = local[name], theirs = remote[name]
         if (JSON.stringify(mine) === JSON.stringify(before)) local[name] = theirs
         else if (JSON.stringify(theirs) !== JSON.stringify(before) &&
                  JSON.stringify(mine) !== JSON.stringify(theirs)) {
-          if (!sets.includes(name)) return false
+          if (newest.includes(name)) continue
+          if (!sets.includes(name)) {
+            clashes.set(name, theirs)
+            local[name] = theirs
+            continue
+          }
           // Merge only explicit ID sets. Ordered lists are atomic fields.
           local[name] = theirs.filter((id) => !before.includes(id) || mine.includes(id))
             .concat(mine.filter((id) => !before.includes(id) && !theirs.includes(id)))
         }
       }
-      return true
+      return clashes
     }
     function save() {
+      let clashes = new Map()
+      const mine = Object.create(null)
       let latest, next, json
       try {
         latest = read()
@@ -120,10 +135,12 @@
       }
       try {
         next = record(data)
-        if (latest !== raw) {
+        if (latest !== raw || held.size) {
           // Clearing another tab's save takes precedence over a stale auto-save.
-          if (latest == null || !merge(next, record(JSON.parse(latest))))
-            return report('conflict')
+          if (latest == null) return report('conflict')
+          const draft = JSON.parse(JSON.stringify(next))
+          clashes = merge(next, record(JSON.parse(latest)))
+          for (const name of clashes.keys()) mine[name] = draft[name]
           next = record(next)
         }
         json = JSON.stringify(next)
@@ -131,14 +148,19 @@
         return report('invalid')
       }
       try {
-        storage.setItem(key, json)
+        if (json !== latest) storage.setItem(key, json)
         if (storage.getItem(key) !== json) return report('conflict')
       } catch {
         return report('memory')
       }
-      raw = baseline = json
-      apply(next)
-      return report('saved')
+      const before = JSON.parse(baseline)
+      const base = JSON.parse(json)
+      for (const name of clashes.keys()) base[name] = before[name]
+      raw = json
+      baseline = JSON.stringify(base)
+      held = clashes
+      apply({ ...next, ...mine })
+      return report(!held.size ? 'saved' : json === latest ? 'conflict' : 'partial')
     }
     function reset() {
       try {
@@ -150,6 +172,7 @@
         return report('memory')
       }
       raw = null
+      held.clear()
       baseline = seed
       apply(fresh())
       return report('empty')
@@ -186,6 +209,17 @@
       save,
       reset,
       refresh,
+      // The visitor chose this tab's value. The next save may replace the other one.
+      keep(name) {
+        if (!held.has(name)) return
+        const base = JSON.parse(baseline)
+        base[name] = held.get(name)
+        held.delete(name)
+        baseline = JSON.stringify(base)
+      },
+      get conflicts() {
+        return JSON.parse(JSON.stringify(Object.fromEntries(held)))
+      },
       saveAsync: () => locked(save),
       resetAsync: () => locked(reset),
       get status() {

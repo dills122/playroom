@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.1/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.2/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -479,4 +479,24 @@ function downloadPNG(canvas, filename) {
 }
 document.getElementById("saveIcon").onclick = () =>
   downloadPNG(document.getElementById("design"), "buddy-icon")
+```
+
+## Numbered steps for a long form
+
+Use an ordered list for progress and a fieldset for the current group. On a multi-page form, render the active step on the server. In a client app, move focus to the new heading on a successful step change and return to the first invalid field on an error.
+
+```html
+<form data-playroom="garden" class="pr-card pr-stack">
+  <ol class="pr-cluster" aria-label="Enrollment progress">
+    <li>1. Name ✓</li>
+    <li aria-current="step"><strong>2. Interests</strong></li>
+    <li>3. Review</li>
+  </ol>
+  <fieldset class="pr-stack">
+    <legend class="pr-heading">Step 2 of 3 · Pick a club</legend>
+    <label class="pr-choice"><input type="radio" name="club" value="pond" required> Pond watchers</label>
+    <label class="pr-choice"><input type="radio" name="club" value="birds"> Bird spotters</label>
+  </fieldset>
+  <button class="pr-button" type="submit">Review my choices</button>
+</form>
 ```

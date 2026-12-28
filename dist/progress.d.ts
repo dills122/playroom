@@ -1,10 +1,14 @@
 declare namespace Progress {
-  type SaveStatus = 'empty' | 'saved' | 'memory' | 'invalid' | 'conflict'
+  type SaveStatus = 'empty' | 'saved' | 'memory' | 'invalid' | 'conflict' | 'partial'
   interface Slot<T extends object> {
     /** The same object is updated in place when the slot is reset. */
     readonly data: T
     readonly restored: boolean
     readonly status: SaveStatus
+    readonly conflicts: Readonly<Partial<T>>
+    /** Use this tab's value on the next save, unless another change intervenes. */
+    keep(field: keyof T): void
+    /** False on partial writes too. Inspect status and conflicts. */
     save(): boolean
     /** Serialize writes from cooperating tabs with Web Locks where available. */
     saveAsync(): Promise<boolean>
@@ -22,6 +26,8 @@ declare namespace Progress {
       notice?: HTMLElement | null
       /** These unordered arrays contain unique string or safe integer IDs. */
       sets?: readonly { [K in keyof T]-?: T[K] extends readonly (string | number)[] ? K : never }[keyof T][]
+      /** Allow the last writer to win for independent preferences. */
+      latest?: readonly (keyof T)[]
       /** Called on initialization and whenever the save status changes. */
       onStatus?: (status: SaveStatus) => void
     },

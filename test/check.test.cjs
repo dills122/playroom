@@ -36,7 +36,8 @@ test('check reports class typos, missing add-ons and absent prebuilt utilities a
   assert.match(result.stderr, /index\.html:2:\d+.*pr-spotlight-title.*scene\.css/)
   assert.match(result.stderr, /pr-buton .*pr-button/)
   for (const utility of ['mt-8', 'gap-8', 'text-3xl', 'md:hidden', 'max-w-prose']) {
-    if (!catalog.utilities.includes(utility)) assert.ok(result.stderr.includes(utility), result.stderr)
+    if (!catalog.utilities.includes(utility))
+      assert.ok(result.stderr.includes(utility), result.stderr)
   }
   assert.doesNotMatch(result.stderr, /mt-4\b/)
 })
@@ -80,7 +81,8 @@ test('check ignores dynamic values, app styles, comments, unrelated attributes a
       <!-- <div class="pr-missing"> -->
       <main data-playroom="marina"><b class="pr-custom pr-chip mt-77" data-tone="mint"></b></main>
       <i class="site-title" data-tone="red"></i>`,
-      'src/App.tsx': 'const item = <div className={active ? "pr-dynamic" : ""} data-tone={current} />',
+      'src/App.tsx':
+        'const item = <div className={active ? "pr-" + kind : ""} data-tone={current} />',
       'node_modules/other/index.html': '<b class="pr-typo">',
       'dist/index.html': '<b class="pr-typo">',
     })
@@ -89,7 +91,8 @@ test('check ignores dynamic values, app styles, comments, unrelated attributes a
 test('check suggests known values for palette, axis and tone typos', (t) => {
   const result = check(t, {
     'index.html':
-      core + '<div data-playroom="arcdae" data-density="cmpact"><b class="pr-chip" data-tone="mnit">',
+      core +
+      '<div data-playroom="arcdae" data-density="cmpact"><b class="pr-chip" data-tone="mnit">',
   })
   assert.equal(result.status, 1)
   assert.match(result.stderr, /arcdae.*arcade/)
@@ -123,7 +126,8 @@ test('check understands bundled sheets and helpers that share class names with u
         '<style>@import "playroom-theme/world.css"; @import "playroom-theme/scene.css"; @import "playroom-theme/stage.css";</style>' +
         '<div class="pr-adaptive pr-screen"><span class="pr-stamp"></span><button class="pr-button pr-stamp"></button></div>',
       'led.html':
-        core + '<link rel="stylesheet" href="world.css"><b class="pr-counter" data-look="led">20</b>',
+        core +
+        '<link rel="stylesheet" href="world.css"><b class="pr-counter" data-look="led">20</b>',
     })
   )
 })
@@ -145,4 +149,27 @@ test('check reports missing or unsupported inputs as usage errors', (t) => {
   assert.equal(result.status, 2)
   assert.match(result.stderr, /missing\.html/)
   assert.doesNotMatch(result.stderr, /at Object\./)
+})
+
+test('check reads literal strings inside Astro lists, templates and JSX conditions', (t) => {
+  const r = check(t, {
+    'one.astro': '<section class:list={["pr-spotlight", { "pr-ribbon": show }]}></section>',
+    'two.tsx': 'const a=<pr-button tone="mnit" className={active ? "pr-buton" : "pr-button"}/>',
+    'three.tsx': 'const b=<div className={`pr-card pr-bad ${other} pr-${dynamic}`}/>',
+    'site.css': '@import "playroom-theme"; .x{color:var(--pr-niik); --pr-local-pet: 2px }',
+  })
+  assert.equal(r.status, 1)
+  for (const name of ['pr-spotlight', 'pr-ribbon', 'mnit', 'pr-buton', 'pr-bad', '--pr-niik'])
+    assert.ok(r.stderr.includes(name), r.stderr)
+  assert.doesNotMatch(r.stderr, /local-pet|dynamic/)
+})
+test('Vite root paths stay inside the scanned project', (t) => {
+  clean(
+    check(t, {
+      'vite.config.ts':
+        'export default defineConfig({ root: "web" }); throw Error("never execute")',
+      'web/index.html': '<script type="module" src="/main.ts"></script><div class="pr-card"></div>',
+      'web/main.ts': 'import "playroom-theme/native.css"',
+    })
+  )
 })

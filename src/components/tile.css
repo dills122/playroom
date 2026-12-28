@@ -52,8 +52,8 @@
     background: var(--pr-surface-raised);
   }
   .pr-tile:is([aria-pressed='true'], [aria-selected='true']) {
-    border-color: var(--pr-secondary);
-    box-shadow: inset 0 0 0 var(--pr-stroke) var(--pr-secondary);
+    border-color: var(--pr-link-ink);
+    box-shadow: inset 0 0 0 var(--pr-stroke) var(--pr-link-ink);
   }
   .pr-tile:focus-visible {
     outline: 3px solid var(--pr-focus);
