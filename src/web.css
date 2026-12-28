@@ -11,5 +11,12 @@
     display: block;
     position: relative;
     overflow: hidden;
+    /* Never take the height from the frame it is measuring. */
+    aspect-ratio: 16 / 10;
+  }
+  :where(pr-viewport[data-pr-host]) > iframe {
+    position: absolute;
+    left: 50%;
+    transform-origin: top left;
   }
 }

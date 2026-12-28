@@ -1,5 +1,5 @@
 // Bind to existing controls. Each helper has a destroy method for SPA use.
-export function tabs(root, { change } = {}) {
+export function tabs(root, { active, change } = {}) {
   const life = new AbortController()
   const buttons = [...root.querySelectorAll('[role="tab"]')]
   const scope = root.getRootNode()
@@ -45,7 +45,7 @@ export function tabs(root, { change } = {}) {
       life
     )
   })
-  if (!select(buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true')))
+  if (!select(active) && !select(buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true')))
     select(buttons.findIndex((b) => !b.disabled))
   return { select, destroy: () => life.abort() }
 }

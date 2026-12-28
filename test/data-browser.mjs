@@ -5,8 +5,8 @@ import { chromium, firefox, webkit } from 'playwright'
 const engine = process.argv.includes('--webkit')
   ? webkit
   : process.argv.includes('--firefox')
-  ? firefox
-  : chromium
+    ? firefox
+    : chromium
 const browser = await engine.launch()
 try {
   const context = await browser.newContext()
@@ -26,16 +26,29 @@ try {
   const a = await context.newPage()
   const b = await context.newPage()
   await Promise.all([a, b].map((page) => page.goto('http://localhost/index.html')))
+  // These synchronous staleness checks require the preceding write to be visible.
+  // Do not refresh a slot here. The original in-memory baseline must stay stale.
+  async function visible(from, to, key) {
+    const value = await from.evaluate((key) => localStorage.getItem(key), key)
+    await to.waitForFunction(([k, v]) => localStorage.getItem(k) === v, [key, value], {
+      polling: 10,
+      timeout: 5000,
+    })
+  }
   await a.evaluate(() => {
     shelf.add('shell')
     slot.data.shell++
     slot.save()
   })
+  await visible(a, b, 'notes')
+  await visible(a, b, 'items')
   await b.evaluate(() => {
     shelf.add('feather')
     slot.data.feather++
     slot.save()
   })
+  await visible(b, a, 'notes')
+  await visible(b, a, 'items')
   await a.reload()
   assert.deepEqual(
     await a.evaluate(() => [shelf.items, slot.data, document.querySelector('button').disabled]),
@@ -43,10 +56,14 @@ try {
   )
 
   await a.evaluate(() => shelf.remove('shell'))
+  await visible(a, b, 'items')
   await b.evaluate(() => shelf.add('leaf'))
+  await visible(b, a, 'items')
   assert.deepEqual(await b.evaluate(() => shelf.items), ['feather', 'leaf'])
   await a.evaluate(() => localStorage.removeItem('items'))
+  await visible(a, b, 'items')
   await b.evaluate(() => shelf.toggle('shell'))
+  await visible(b, a, 'items')
   assert.deepEqual(await b.evaluate(() => shelf.items), ['shell'])
   assert.equal(await b.evaluate(() => document.querySelector('button').disabled), true)
 
@@ -54,6 +71,7 @@ try {
     slot.data.name = 'Moon'
     slot.save()
   })
+  await visible(a, b, 'notes')
   assert.deepEqual(
     await b.evaluate(() => {
       slot.data.name = 'Sky'
@@ -63,6 +81,7 @@ try {
   )
   await b.evaluate(() => slot.refresh())
   await a.evaluate(() => slot.reset())
+  await visible(a, b, 'notes')
   assert.equal(
     await b.evaluate(() => {
       slot.data.shell++
@@ -74,6 +93,43 @@ try {
 
   await Promise.all([a.reload(), b.reload()])
   assert.ok(await a.evaluate(() => navigator.locks?.request !== undefined))
+  // Check from an independent tab. Both writers can report success on a stale snapshot.
+  const reader = await context.newPage()
+  await reader.goto('http://localhost/index.html')
+  for (let n = 0; n < 20; n++) {
+    const writers = [a, b]
+    await Promise.all(
+      writers.map((p, i) =>
+        p.evaluate(
+          ([n, i]) => {
+            window.save = Playroom.saveSlot(
+              'race' + n,
+              { a: 0, b: 0, visited: [] },
+              { sets: ['visited'] }
+            )
+            window.list = Playroom.collection([0, 1], { key: 'list' + n })
+            save.data[i ? 'a' : 'b']++
+            save.data.visited.push(i)
+          },
+          [n, i]
+        )
+      )
+    )
+    const wrote = await Promise.all(
+      writers.map((p, i) => p.evaluate((i) => Promise.all([save.saveAsync(), list.addAsync(i)]), i))
+    )
+    assert.deepEqual(wrote, [
+      [true, true],
+      [true, true],
+    ])
+  }
+  const records = await reader.evaluate(() =>
+    Array.from({ length: 20 }, (_, i) => {
+      const { a, b, visited } = JSON.parse(localStorage.getItem('race' + i))
+      return [a, b, visited.sort(), JSON.parse(localStorage.getItem('list' + i)).sort()]
+    })
+  )
+  for (const record of records) assert.deepEqual(record, [1, 1, [0, 1], [0, 1]])
   // Both tabs start with the same baseline. Queue competing saves and additions.
   const commits = await Promise.all(
     [a, b].map((page, i) =>

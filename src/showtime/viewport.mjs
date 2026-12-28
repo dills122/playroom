@@ -1,6 +1,19 @@
 // Resize a live preview without reloading its document. Only a new URL replaces the frame.
 export function viewport(frame, { width = 1180 } = {}) {
+  if (frame?.localName !== 'iframe' || !frame.parentElement)
+    throw new TypeError('Viewport needs an iframe inside a container')
   const stage = frame.parentElement
+  // Keep the measured box independent of its child, even without Playroom CSS.
+  const original = {}
+  for (const key of ['width', 'height', 'top', 'transform', 'left', 'position', 'transformOrigin'])
+    original[key] = frame.style[key]
+  const position = stage.style.position
+  const ratio = stage.style.aspectRatio
+  const anchor = getComputedStyle(stage).position === 'static'
+  if (anchor) stage.style.position = 'relative'
+  Object.assign(frame.style, { position: 'absolute', left: '50%', transformOrigin: 'top left' })
+  const auto = !stage.clientHeight && getComputedStyle(stage).aspectRatio === 'auto'
+  if (auto) stage.style.aspectRatio = '16 / 10'
   let height = 0
   function fit(size = width, tall = height) {
     height = tall || 0
@@ -21,6 +34,12 @@ export function viewport(frame, { width = 1180 } = {}) {
   return {
     fit,
     open(src, title) {
+      // An element's controller and its framework both hold the original DOM reference.
+      if (stage.localName === 'pr-viewport') {
+        frame.title = title
+        frame.src = src
+        return
+      }
       const copy = frame.cloneNode(false)
       copy.title = title
       copy.src = src
@@ -33,6 +52,9 @@ export function viewport(frame, { width = 1180 } = {}) {
     },
     destroy() {
       watch.disconnect()
+      Object.assign(frame.style, original)
+      if (anchor) stage.style.position = position
+      if (auto) stage.style.aspectRatio = ratio
     },
   }
 }

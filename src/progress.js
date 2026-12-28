@@ -157,7 +157,28 @@
     // Coordinate simultaneous writers in secure contexts. Sync writes can only detect staleness.
     async function locked(write) {
       const locks = root.navigator?.locks
-      return locks ? locks.request('playroom:' + key, write) : write()
+      if (!locks) return write()
+      const name = 'playroom:' + key
+      const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
+      const before = raw
+      async function commit(waiting) {
+        // The lock manager and storage replication use different queues. A queued
+        // writer may receive the lock before the preceding commit reaches its tab.
+        if (waiting) {
+          try {
+            // A no-op, failed write or reset of an empty key sends no storage event.
+            const deadline = Date.now() + 1000
+            while (read() === before && Date.now() < deadline)
+              await delay(16)
+          } catch { /* The ordinary write path reports storage errors. */ }
+        } else await delay(32)
+        const result = write()
+        await delay(16)
+        return result
+      }
+      return locks.request(name, { ifAvailable: true }, lock =>
+        lock ? commit(false) : locks.request(name, () => commit(true))
+      )
     }
     return {
       data,

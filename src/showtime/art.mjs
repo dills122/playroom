@@ -180,6 +180,7 @@ export function thread(root, { items, material = 'rope', sag = 24 } = {}) {
   const line = svg(root, 'svg')
   line.setAttribute('aria-hidden', 'true')
   line.setAttribute('class', 'pr-thread')
+  line.setAttribute('data-pr-drawn', '')
   line.dataset.material = material
   line.append(svg(root, 'path'), svg(root, 'path'))
   root.prepend(line)

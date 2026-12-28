@@ -56,9 +56,7 @@ export function catalog(node, { items, ...options }) {
   return list
 }
 export function tabs(node, { active, change }) {
-  const handle = bindTabs(node, { change })
-  if (active != null) handle.select(active)
-  return handle
+  return bindTabs(node, { active, change })
 }
 export function toast(node, options) {
   return toastQueue(node, options)

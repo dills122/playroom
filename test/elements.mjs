@@ -70,10 +70,13 @@ try {
   await p.click('pr-match button:first-child')
   await p.click('pr-match button:last-child')
   assert.equal(await p.locator('pr-match button:disabled').count(), 2)
-  assert.ok(await p.locator('#caption').evaluate(row => {
-    const [picture, caption] = [...row.children].map(el => el.getBoundingClientRect())
-    return caption.left >= picture.right && caption.top < picture.bottom
-  }), 'Two-part captions should wrap next to the thumbnail')
+  assert.ok(
+    await p.locator('#caption').evaluate((row) => {
+      const [picture, caption] = [...row.children].map((el) => el.getBoundingClientRect())
+      return caption.left >= picture.right && caption.top < picture.bottom
+    }),
+    'Two-part captions should wrap next to the thumbnail'
+  )
   await p.click('#save button')
   assert.equal(await p.evaluate(() => window.submitted), 'Moss')
   await p.evaluate(() => {
@@ -184,6 +187,53 @@ try {
   )
   assert.equal(await fallback.locator('img[alt="Image"]').isVisible(), true)
   assert.equal(await fallback.locator('[data-preview]').isVisible(), false)
+  // Bound the failure in case a helper starts observing its own output again.
+  const lifecycle = await p.evaluate(async () => {
+    const tick = () => new Promise(requestAnimationFrame)
+    const thread = document.createElement('pr-thread')
+    let mounts = 0
+    thread.addEventListener('pr-ready', () => {
+      if (++mounts > 4) thread.remove()
+    })
+    document.body.append(thread)
+    await tick()
+    const drawings = thread.querySelectorAll('svg').length
+    thread.remove()
+
+    const tabs = document.createElement('pr-tabs')
+    tabs.setAttribute('active', '1')
+    tabs.innerHTML =
+      '<button role="tab" aria-controls="owl">Owl</button><button role="tab" aria-controls="cat">Cat</button>'
+    const changes = []
+    tabs.options = {
+      change(i) {
+        changes.push(i)
+        if (changes.length === 1) tabs.append(tabs.firstElementChild.cloneNode(true))
+      },
+    }
+    document.body.append(tabs)
+    await tick()
+    tabs.options = {
+      change(i) {
+        changes.push('new' + i)
+      },
+    }
+    await tick()
+    tabs.lastElementChild.click()
+    tabs.remove()
+    let detached = 0
+    tabs.options = {
+      change() {
+        detached++
+        tabs.remove()
+      },
+    }
+    document.body.append(tabs)
+    await tick()
+    tabs.firstElementChild.click()
+    return [mounts, drawings, changes, detached, !!tabs.controller]
+  })
+  assert.deepEqual(lifecycle, [1, 1, [1, 1, 'new2'], 1, false])
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),
