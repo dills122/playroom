@@ -11,13 +11,13 @@ const engine = args.includes('--webkit') ? webkit : args.includes('--firefox') ?
 const root = resolve(args.find((arg) => !arg.startsWith('--')) || '.')
 const types = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }
 const pages = new Map()
-// A picture that arrives when the test says so.
-const held = []
+// Pictures that arrive when the test says so. Checks run side by side, so each has its own.
+const held = [], heldMap = []
 // Saves need a real origin and real navigation. Everything else shares the server.
 const server = http.createServer((request, response) => {
   const url = request.url.split('?')[0]
-  if (url === '/slow.svg')
-    return held.push(() => {
+  if (url === '/slow.svg' || url === '/map.svg')
+    return (url === '/map.svg' ? heldMap : held).push(() => {
       response.writeHead(200, { 'content-type': 'image/svg+xml' })
       response.end('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect width="300" height="180"/></svg>')
     })
@@ -1202,13 +1202,15 @@ const checks = {
       ['playroom', () => { window.stop = Playroom.scene(document.querySelector('#s')) }],
       ['atlas', () => { const atlas = Playroom.atlas(document.querySelector('#s'), 'i', () => {}); window.stop = () => atlas.destroy() }],
     ]) {
-      const page = await open(scene('/slow.svg') + script(file), { head, waitUntil: 'domcontentloaded' })
+      const page = await open(scene('/map.svg') + script(file), { head, waitUntil: 'domcontentloaded' })
       const before = await top(page)
       await page.evaluate(bind)
-      await settle(page)
+      // WebKit holds back animation frames until the page loads, so wait on the clock.
+      await page.waitForTimeout(100)
       assert.equal(await top(page), before, file + ' moved the page')
-      held.splice(0).forEach((send) => send())
-      await page.waitForFunction(() => document.querySelector('img').complete)
+      heldMap.splice(0).forEach((send) => send())
+      await page.waitForFunction(() => document.querySelector('img').complete, null, { polling: 20 })
+      await page.waitForLoadState()
       await settle(page)
       assert.equal(await top(page), before)
       assert.equal(await page.evaluate(() => { stop(); return document.querySelector('#s').hasAttribute('data-ready') }), true)
@@ -1353,7 +1355,10 @@ async function worker() {
     const [name, check] = next
     let page
     try {
-      page = await check()
+      // Name a check that hangs, instead of running into the time limit of the whole job.
+      let timer
+      const late = new Promise((_, reject) => { timer = setTimeout(reject, 90000, new Error('No result after 90 seconds')) })
+      page = await Promise.race([check(), late]).finally(() => clearTimeout(timer))
       console.log('ok    ' + name)
     } catch (error) {
       failed++
