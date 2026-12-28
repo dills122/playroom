@@ -177,7 +177,7 @@ Set `data-reaction` to `bounce`, `wiggle`, `pop`, `shake`, `float`, `sparkle` or
 
 | Optional Playroom method | Behavior |
 | --- | --- |
-| `scene(root)` | Watches the direct image child, toggles `data-ready` and returns a cleanup function. |
+| `scene(root)` | Watches the direct image child, toggles `data-ready` and returns a cleanup function. To keep the page still while the picture loads, put `data-ready` in the HTML and give the image its `width` and `height`. If the picture fails, the links return to a list. |
 | `react(element, name)` | Replays a reaction, including repeated plays of the same one. |
 | `buttons(root, labels, activate, classes)` | Appends native buttons and returns the array. The callback receives the zero-based index and button. Classes default to `pr-button`. |
 | `picker(root, initial, change)` | Synchronizes `aria-pressed` for a fixed group of buttons. Pass an index or null. The callback receives the index and button. The returned function updates selection silently. |

@@ -100,7 +100,7 @@ document.querySelector('#remove').onclick = () => {
 }
 ```
 
-A [plain toast](components/index.html#toast) lasts 3 seconds by default. Set `duration` in milliseconds on the queue or on an individual message. An action stays available until activated or dismissed unless you set a positive duration on that message. `dismiss: true` adds a close button to a plain message. `duration: 0` waits indefinitely. Use `notices.dismiss()` to advance one item or `notices.destroy()` to dispose of the queue.
+A [plain toast](components/index.html#toast) lasts 3 seconds by default. Set `duration` in milliseconds on the queue or on an individual message. An action stays available until activated or dismissed. If another message is waiting, the action first gets the queue's default duration, then makes way. It never does so while someone's pointer or keyboard focus is on it. Set `duration: 0` on the message if it must hold back later ones, or a positive duration to remove it on time. `dismiss: true` adds a close button to a plain message. `duration: 0` waits indefinitely. Use `notices.dismiss()` to advance one item or `notices.destroy()` to dispose of the queue.
 
 The helper writes text, including the labels. An open modal gets a temporary status region inside the dialog so the action stays reachable. The original host remains mounted. If the dialog closes, the current message returns to the host. Keep essential instructions and form errors visible near the corresponding control.
 

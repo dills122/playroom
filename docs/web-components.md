@@ -53,13 +53,13 @@ defineDialog()
 defineToast()
 ```
 
-A minified esbuild consumer of 0.16.3 measured about 9.6 KiB gzipped for `defineTabs()` and 40.1 KiB for `definePlayroom('pr-tabs')`. The latter includes the registry for every name. CSS and fonts are separate.
+A minified esbuild consumer of 0.16.4 measured about 10.3 KiB gzipped for `defineTabs()` and 40.9 KiB for `definePlayroom('pr-tabs')`. The latter includes the registry for every name. CSS and fonts are separate.
 
 Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` registers a list, and `definePlayroom()` registers the full collection. These calls tolerate repeats and do nothing on a server without a custom element registry. Run them on the client too. There is no global registration on module import.
 
 - Each public CSS class has a matching tag. Presentational parts such as `pr-card` and `pr-stack` share the existing cascade. Stateful parts such as `pr-tabs`, `pr-data`, `pr-toast`, `pr-picker` and `pr-dialog` bind helpers. A tag whose helper expects data still needs that data. Storage, geometry, history and other pure operations remain functions.
 - `control` resolves to a direct child marked `data-pr-root`, the expected native child, an existing class root, or the host. The optional `controller` exposes the helper's methods. A dialog wraps a real `<dialog>`. Call `element.controller.open()` or `element.controller.close()` after upgrade.
-- Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. `pr-catalog` also keeps it when `render` or `only` changes, and draws the list again. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
+- Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. `pr-catalog` also keeps it when `render` or `only` changes, and draws the list again. So do `pr-path` when `onSelect` changes and `pr-command` when `run` changes. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
 - Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 
@@ -126,10 +126,126 @@ For direct helpers, return a cleanup from the effect. For instance, `const bindi
 
 You can write a catalog's `render`, `only` and `change` inline. Keep `items`, `filters` and `predicates` outside the component or in `useMemo`, since a new object sets the catalog up again on each render. In `change`, store the list you receive. A copy such as `found.map(...)` is new every time and can keep the component rendering.
 
+## Vue 3
+
+Tell Vite which tags are custom elements, or Vue reports each one as an unknown component.
+
+```js
+// vite.config.js
+import { defineConfig } from 'vite'
+import vue from '@vitejs/plugin-vue'
+
+export default defineConfig({
+  plugins: [vue({
+    template: { compilerOptions: { isCustomElement: (tag) => tag.startsWith('pr-') } },
+  })],
+})
+```
+
+Register the tags before mounting the app, so Vue sets `:options` as a property instead of an attribute.
+
+```js
+// main.js
+import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/collection.css'
+import { defineCatalog, defineFavorite } from 'playroom-theme/elements'
+import { createApp } from 'vue'
+import App from './App.vue'
+
+defineCatalog()
+defineFavorite()
+createApp(App).mount('#app')
+```
+
+A save slot changes `slot.data` in place, which Vue doesn't track. Copy it into a `shallowRef` after each edit. Here the catalog searches and sorts while Vue draws the cards.
+
+```vue
+<!-- App.vue -->
+<script setup>
+import { onMounted, shallowRef, useTemplateRef } from 'vue'
+import { saveSlot } from 'playroom-theme/progress'
+
+const birds = [
+  { id: 'owl', name: 'Owl' },
+  { id: 'heron', name: 'Heron' },
+]
+const slot = saveSlot('birds', { seen: [] }, { sets: ['seen'] })
+const seen = shallowRef([...slot.data.seen])
+const found = shallowRef(birds)
+const search = useTemplateRef('search')
+const options = shallowRef()
+onMounted(() => {
+  options.value = { items: birds, search: search.value, change: (rows) => { found.value = rows } }
+})
+async function mark(id, on) {
+  slot.data.seen = on ? [...slot.data.seen, id] : slot.data.seen.filter((x) => x !== id)
+  seen.value = [...slot.data.seen]
+  if (!await slot.saveAsync()) console.warn('Not saved', slot.status)
+}
+</script>
+
+<template>
+  <main data-playroom="garden">
+    <label>Find a bird <input ref="search" type="search"></label>
+    <p>{{ seen.length }} seen</p>
+    <pr-catalog v-if="options" :options="options"></pr-catalog>
+    <ul>
+      <li v-for="bird in found" :key="bird.id">
+        {{ bird.name }}
+        <pr-favorite @pr-change="mark(bird.id, $event.detail.value)">
+          <button type="button" :aria-label="'Seen ' + bird.name" :aria-pressed="seen.includes(bird.id)">★</button>
+        </pr-favorite>
+      </li>
+    </ul>
+  </main>
+</template>
+```
+
 ## Angular and Astro
 
 [Angular fixture](../test/frameworks/angular.ts) shows a standalone wrapper with `CUSTOM_ELEMENTS_SCHEMA`, property binding via `[options]` and event binding via `(pr-change)`. Use the schema on the consuming component. Register the tags before bootstrapping. The direct compiler import in this test is for its bare esbuild harness.
 
 [Astro fixture](../test/frameworks/src/pages/index.astro) renders the buttons on the server and registers `defineFavorite()` in a processed client script. It needs no framework island. Use `.js` for classic script paths and the extensionless module entry for named client imports.
+
+### Search cards that Astro already rendered
+
+Write the cards in the page, then return each existing card from `render`. The catalog filters and sorts those nodes, so nothing is drawn twice and every card shows without JavaScript.
+
+```astro
+---
+import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/collection.css'
+const huts = [
+  { id: 'pine', name: 'Pine Hut', height: 1240.5 },
+  { id: 'lake', name: 'Lake Hut', height: 980 },
+]
+---
+<html lang="en"><head><title>Huts</title></head>
+<body data-playroom="garden"><main>
+  <label>Find a hut <input id="search" type="search"></label>
+  <label>Sort <select id="sort">
+    <option value="featured">Trail order</option><option value="height">Lowest first</option>
+  </select></label>
+  <pr-catalog><ul>
+    {huts.map((hut) => <li data-id={hut.id}>{hut.name}, {hut.height} m</li>)}
+  </ul></pr-catalog>
+  <script type="application/json" id="huts" set:html={JSON.stringify(huts).replaceAll('<', '\\u003c')} />
+</main>
+<script>
+  import { defineCatalog } from 'playroom-theme/elements'
+  defineCatalog()
+  const shelf = document.querySelector('pr-catalog')
+  const cards = new Map([...shelf.querySelectorAll('li')].map((card) => [card.dataset.id, card]))
+  shelf.options = {
+    items: JSON.parse(document.querySelector('#huts').textContent),
+    search: document.querySelector('#search'),
+    sort: document.querySelector('#sort'),
+    render: (hut) => cards.get(hut.id),
+  }
+</script>
+</body></html>
+```
 
 See [the framework layout guide](frameworks.md) for React, Vue, Svelte and Astro layout components. For custom editor integrations, read `playroom-theme/custom-elements.json` or `playroom-theme/catalog.json`. The guide's **Explore classes, elements, tokens and utilities** search shows the native child and stylesheet for each element.

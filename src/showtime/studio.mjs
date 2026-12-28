@@ -176,6 +176,8 @@ export function toastQueue(root, { duration = 3000, dismissLabel = 'Dismiss' } =
     current,
     timer,
     previous,
+    limit = 0,
+    yields = false,
     closed = false
   const addStatus = !root.hasAttribute('role')
   if (addStatus) root.setAttribute('role', 'status')
@@ -217,12 +219,24 @@ export function toastQueue(root, { duration = 3000, dismissLabel = 'Dismiss' } =
     host = root
     if (restore) previous?.focus()
   }
+  // A message that waits for its action makes way once another is queued. Keep it while
+  // someone is on it, or their click could land on the next message's button.
+  function makeWay() {
+    if (!yields || limit || !queue.length) return
+    limit = duration
+    if (limit > 0 && !host.matches(':focus-within')) timer = setTimeout(expire, limit)
+  }
+  function expire() {
+    if (yields && host.matches(':hover')) timer = setTimeout(expire, limit)
+    else next()
+  }
   function next() {
     clear()
     if (!queue.length) return
     const { text, options } = queue.shift()
     const { action, dismiss = !!action } = options
-    const delay = options.duration ?? (action ? 0 : duration)
+    limit = options.duration ?? (action ? 0 : duration)
+    yields = !!action && options.duration === undefined
     current = new AbortController()
     observer.observe(doc, { subtree: true, attributeFilter: ['open'] })
     const scope = root.getRootNode()
@@ -245,14 +259,14 @@ export function toastQueue(root, { duration = 3000, dismissLabel = 'Dismiss' } =
         },
         current
       )
-      if (delay > 0)
-        b.addEventListener(
-          'blur',
-          () => {
-            timer = setTimeout(next, delay)
-          },
-          current
-        )
+      b.addEventListener(
+        'blur',
+        () => {
+          clearTimeout(timer)
+          if (limit > 0) timer = setTimeout(expire, limit)
+        },
+        current
+      )
       b.addEventListener(
         'click',
         () => {
@@ -265,13 +279,15 @@ export function toastQueue(root, { duration = 3000, dismissLabel = 'Dismiss' } =
     }
     if (action) button('data-toast-action', action.label, action.run)
     if (dismiss) button('data-toast-dismiss', dismissLabel)
-    if (delay > 0) timer = setTimeout(next, delay)
+    if (limit > 0) timer = setTimeout(expire, limit)
+    makeWay()
   }
   return {
     push(text, options = {}) {
       if (!closed && text) {
         queue.push({ text: String(text), options })
-        if (!current) next()
+        if (current) makeWay()
+        else next()
       }
     },
     dismiss() {

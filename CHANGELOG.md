@@ -1,5 +1,25 @@
 # Playroom changelog
 
+## 0.16.4 · Fixes for stars, saves, toasts and scenes
+
+This release only has fixes, found by building six sites with 0.16.3. There are no new components or options.
+
+- **Stars.** A `pr-favorite` keeps its state when its table is sorted, its card moves or its `options` change. The button is now 44px.
+- **Saving.** A second async save in the same tab no longer takes a second. Save slots and collections that share a `notice` no longer hide each other's warning.
+- **Catalogs.** Decimal and negative numbers sort by value.
+- **Toasts.** An Undo that nobody uses no longer blocks later messages. It makes way after the queue's default duration, but not while someone's pointer or keyboard focus is on it. See [Undo in a toast](https://github.com/dills122/playroom/blob/v0.16.4/docs/interaction-helpers.md#offer-undo-in-a-toast).
+- **Scenes.** `data-ready` set in the HTML stays while the picture loads, so the page doesn't jump. A `pr-scene` element keeps its width in `pr-sidebar` and `pr-workspace`.
+- **Paths and commands.** `<pr-path>` and `<pr-command>` keep their place when you write `onSelect` or `run` inline. Path buttons include their stop number for screen readers.
+- **Tables.** Visually hidden text inside `pr-data-scroll` no longer widens the page. Headers with `data-sort` reserve room for their button, so the table doesn't grow when the script runs.
+- **Colors.** A plain `pr-chip` uses `--pr-on-primary`, so it stays readable with a dark primary color. The `pr-command` backdrop follows the palette.
+- **Small layout fixes.** `pr-field` controls keep the same height side by side. Breadcrumb arrows are not underlined. Radios are centered in `pr-choice` with `native.css`.
+- Added guides for [Web Components in Vue](https://github.com/dills122/playroom/blob/v0.16.4/docs/web-components.md#vue-3) and [searching cards that Astro already rendered](https://github.com/dills122/playroom/blob/v0.16.4/docs/web-components.md#search-cards-that-astro-already-rendered).
+- The gzip limits now allow 7 KiB for the collection script, styles and materials, and 41.5 KiB for `elements.js`.
+- **Upgrade notes**
+  - Set `duration: 0` on a toast with an action if it must hold back later messages.
+  - Chip text changes from navy to brown in the default palette, matching primary buttons.
+  - Tests that look up path buttons by their exact accessible name need the number, for example `2 Quick`.
+
 ## 0.16.3 · Fixes for boards, saves, tables and catalogs
 
 This release only has fixes. There are no new components or options.

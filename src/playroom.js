@@ -3,8 +3,11 @@
   'use strict'
   function scene(container) {
     const image = container.querySelector(':scope > img')
+    // A server that knows the picture's size can mark the scene ready before it loads.
+    const served = container.hasAttribute('data-ready')
     function refresh() {
-      container.toggleAttribute('data-ready', Boolean(image?.complete && image.naturalWidth))
+      if (image && !image.complete) return
+      container.toggleAttribute('data-ready', Boolean(image?.naturalWidth))
     }
     image?.addEventListener('load', refresh)
     image?.addEventListener('error', refresh)
@@ -12,7 +15,7 @@
     return () => {
       image?.removeEventListener('load', refresh)
       image?.removeEventListener('error', refresh)
-      container.removeAttribute('data-ready')
+      if (!served) container.removeAttribute('data-ready')
     }
   }
   function react(node, name) {

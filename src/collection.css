@@ -238,6 +238,9 @@
   .pr-badge[data-rarity] {
     color: var(--pr-on-bright);
   }
+  .pr-favorite {
+    width: max(2.75rem, 44px);
+  }
   .pr-favorite[aria-pressed='true'],
   .pr-favorite:hover {
     background: var(--pr-gold);

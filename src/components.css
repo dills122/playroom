@@ -99,10 +99,11 @@
     display: inline-block;
     padding: .3em .65em;
     border-radius: calc(var(--pr-radius) * .45);
-    color: var(--pr-on-bright);
+    color: var(--pr-on-primary);
     font: 700 .9375rem/1.15 var(--pr-display);
     background: var(--pr-primary);
   }
+  .pr-chip[data-tone] { color: var(--pr-on-bright); }
   .pr-chip[data-tone="mint"] { background: var(--pr-mint); }
   .pr-chip[data-tone="rose"] { background: var(--pr-rose); }
   .pr-chip[data-tone="sky"]  { background: var(--pr-sky); }

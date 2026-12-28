@@ -2,6 +2,8 @@
 ;(function (root) {
   'use strict'
   const locked = require('./locked.cjs')
+  // Several lists and slots can share a notice. Each clears only its own warning.
+  const warnings = new WeakMap()
   function collection(
     ids,
     { owned = [], initial, key, notice, change, total, unit = '', rewards, stale = 'drop' } = {}
@@ -18,7 +20,9 @@
     const restore = (values) => new Set(values.filter((id) => allowed.has(id)))
     if (initial !== undefined) owned = Array.isArray(initial) ? [...restore(initial)] : []
     const warn = () => {
-      if (notice) notice.hidden = false
+      if (!notice) return
+      warnings.set(notice, (warnings.get(notice) ?? new Set()).add(key))
+      notice.hidden = false
     }
     // Keep failed edits in memory. Retry them against the latest saved IDs on the next write.
     const pending = new Map()
@@ -89,7 +93,8 @@
           root.localStorage.setItem(key, value)
           raw = value
           pending.clear()
-          if (notice) notice.hidden = true
+          const failing = warnings.get(notice)
+          if (failing?.delete(key) && !failing.size) notice.hidden = true
         } catch {
           warn()
         }
@@ -98,7 +103,7 @@
       return changed
     }
     const edit = (id, on) =>
-      locked(key || null, raw, () => root.localStorage.getItem(key), () => set(id, on))
+      locked(key || null, () => raw, () => root.localStorage.getItem(key), () => set(id, on))
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
       const on = has(id)
@@ -272,10 +277,15 @@
       if (order && order !== 'featured') {
         const desc = order.startsWith('-')
         const field = desc ? order.slice(1) : order
+        const compare = (a, b) => {
+          const gap = typeof a === 'number' && typeof b === 'number' ? a - b : NaN
+          return Number.isNaN(gap)
+            ? String(a).localeCompare(String(b), undefined, { numeric: true })
+            : gap
+        }
         visible.sort(
           (a, b) =>
-            (desc ? -1 : 1) *
-              String(a[field]).localeCompare(String(b[field]), undefined, { numeric: true }) ||
+            (desc ? -1 : 1) * compare(a[field], b[field]) ||
             String(a.name).localeCompare(String(b.name))
         )
       } else if (!order && rankBy && terms.length) {
