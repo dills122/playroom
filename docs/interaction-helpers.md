@@ -152,7 +152,13 @@ function unmount() {
 }
 ```
 
-Save the first snippet as `island-layout.js` or import your shared layout configuration from its existing module. For a known list layout `directionRatio` returns `undefined`. Omit the property in that case. If width varies, set `--pr-reserve-ratio` at the same breakpoints as your layouts. This predicts the initial frame. The real board may choose a fallback after measuring images, fonts and controls. The reservation ends when `data-arranged` or `data-fallback` appears.
+Save the first snippet as `island-layout.js` or import your shared layout configuration from its existing module. For a known list layout `directionRatio` returns `undefined`. Omit the property in that case. If width varies, set `--pr-reserve-ratio` at the same breakpoints as your layouts. This predicts the initial frame. The real board may choose a fallback after measuring images, fonts and controls.
+
+**Before the script runs,** a board with an inline `--pr-reserve-ratio` keeps exactly that height. If its links need more room, it scrolls. On a phone, that can put some of them out of sight for a moment. If you set the property in a stylesheet, the height is a minimum and the board grows instead.
+
+- The reservation ends when `data-arranged` or `data-fallback` appears. A board that falls back to rows grows to show every link.
+- While a picture is loading (`data-fallback="image"`), the reserved height is a minimum.
+- With scripts turned off, the board grows. If scripts are on but yours fails to load, the board stays a scrolling box. Leave the property out where that matters more than a steady first frame.
 
 Set the connector's `layer` to stack it above full-board artwork. For a CSS default, set `--pr-connection-layer` on the board. The inline option takes precedence. Enable `debug: true` in development or supply a diagnostic callback to catch missing anchors, unknown keys or a board that has yet to arrange. Both helpers are quiet by default.
 

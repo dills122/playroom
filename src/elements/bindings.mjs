@@ -97,8 +97,14 @@ export function catalog(node, { items, ...options }) {
   const list = cleanup(lists.catalog(items, { list: target, ...options }), () => {
     if (options.render || options.template) root.replaceChildren(...contents)
   })
-  list.update()
-  return list
+  try {
+    list.update()
+    return list
+  } catch (error) {
+    // A failed initial draw never hands the runtime a controller to release.
+    list.destroy()
+    throw error
+  }
 }
 export function tabs(node, { active, change }) {
   return bindTabs(node, { active, change })

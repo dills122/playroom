@@ -285,7 +285,7 @@ module.exports = function buildElements(catalog) {
   )
   // Keep fallback display local to Playroom's own tags. Never reset unrelated components.
   const hosts = Object.keys(elements).join(',')
-  write('dist/elements.css', '@layer base{:where(:is(' + hosts + '):not(:defined,[data-pr-host])){display:block}}\n')
+  write('dist/elements.css', '@layer base{:where(:is(' + hosts + '):not(:defined,[data-pr-host],[hidden])){display:block}}\n')
   writeTypes(catalog, tags, types)
 }
 

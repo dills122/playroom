@@ -17,7 +17,7 @@ test('progress is optional, side-effect free and exported for both builds', () =
   assert.deepEqual(Object.keys(api).sort(), ['indices', 'pages', 'path', 'saveSlot'])
   assert.deepEqual(Object.keys(api), Object.keys(require('../src/progress.js')))
   assert.ok(!readFileSync('dist/playroom.css', 'utf8').includes('.pr-path'))
-  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 2816)
+  assert.ok(gzipSync(readFileSync('dist/progress.js')).length <= 3.5 * 1024)
   assert.ok(gzipSync(readFileSync('dist/path.css')).length <= 1024)
 })
 test('save slots accept older known fields, isolate data and reset one key', () => {

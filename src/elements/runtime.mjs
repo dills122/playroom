@@ -20,25 +20,41 @@ const setupHints = {
   'pr-connected': 'Set options.project to an exported connected project.'
 }
 
-const onlyChange = (a, b) =>
-  [...new Set([...Object.keys(a), ...Object.keys(b)])].every(
-    (key) => key === 'change' || Object.is(a[key], b[key])
+const changedKeys = (a, b) =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
+    (key) => key !== 'change' && !Object.is(a[key], b[key])
   )
+const sameList = (a, b) => a?.length === b?.length && a?.every((item, i) => item === b[i])
+// Catalog functions that can be replaced in place.
+const swaps = ['render', 'only']
 
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
   else if (typeof controller === 'function') controller()
 }
 
-function revealCurrent(nav) {
-  if (nav.dataset.layout !== 'scroll') return
-  const current = nav.querySelector(':scope > [aria-current]:not([aria-current="false"])')
+// Returns the page it brought into view. Other edits must leave a scrolled menu alone.
+// A menu that is not on screen yet has nothing to scroll, so try again on its next edit.
+function revealCurrent(nav, last) {
+  const current =
+    nav.clientWidth &&
+    nav.dataset.layout === 'scroll' &&
+    nav.querySelector(':scope > [aria-current]:not([aria-current="false"])')
   if (!current) return
+  const href = current.getAttribute('href')
+  const page = { nav, current, href }
+  // Drawing the whole menu again replaces its links without changing the page.
+  if (
+    last?.nav === nav &&
+    (last.current === current || (!nav.contains(last.current) && last.href === href))
+  )
+    return page
   const link = current.getBoundingClientRect(),
     box = nav.getBoundingClientRect()
   const start = box.left + nav.clientLeft
   nav.scrollLeft +=
     link.left < start ? link.left - start : Math.max(0, link.right - start - nav.clientWidth)
+  return page
 }
 
 export function register(tag, classNames, native, mount) {
@@ -47,6 +63,8 @@ export function register(tag, classNames, native, mount) {
   const registry = globalThis.customElements
   if (!registry) return
   if (registry.get(tag)) return registry.get(tag)
+  const isCatalog = tag === 'pr-catalog'
+  const needsOptions = isCatalog || setupHints[tag]
 
   class Component extends HTMLElement {
     static observedAttributes = observed
@@ -58,6 +76,12 @@ export function register(tag, classNames, native, mount) {
     #added = []
     #attrs = new Map()
     #ready
+    #page
+    #redrawing
+    #visible
+    #reported
+    // Scripts further down the page may still set the options. Report a real mistake after load.
+    #late = () => this.#options || this.#schedule()
     constructor() {
       super()
       // Properties assigned before customElements.define shadow prototype accessors.
@@ -74,9 +98,36 @@ export function register(tag, classNames, native, mount) {
     set options(value) {
       const old = this.#options
       this.#options = value
-      // Frameworks pass a new callback on every render. Swap it without binding again.
-      if (this.#target && old && value && onlyChange(old, value)) return
+      // Frameworks pass new callbacks on every render. Swap them without binding again.
+      if (this.#target && old && value) {
+        const keys = changedKeys(old, value)
+        if (!keys.length) return
+        if (
+          isCatalog &&
+          this.#controller &&
+          keys.every((k) => swaps.includes(k) && old[k]?.call && value[k]?.call)
+        )
+          return this.#redraw()
+      }
       this.#schedule()
+    }
+    // Draw with the new functions. Report the results only if they differ, or a callback
+    // that sets state would never settle.
+    #redraw() {
+      if (this.#redrawing) return
+      const controller = (this.#redrawing = this.#controller)
+      queueMicrotask(() => {
+        this.#redrawing = undefined
+        if (this.#controller !== controller) return
+        this.#visible = controller.visible
+        try {
+          controller.replace()
+        } catch {
+          // Setting up again reports the mistake and drops the controller.
+          this.#schedule()
+        }
+        this.#visible = undefined
+      })
     }
     get disabled() {
       return this.hasAttribute('disabled')
@@ -92,7 +143,7 @@ export function register(tag, classNames, native, mount) {
     }
     connectedCallback() {
       this.#observer = new MutationObserver((changes) => {
-        if (tag === 'pr-nav' && this.#target) revealCurrent(this.#target)
+        if (tag === 'pr-nav' && this.#target) this.#page = revealCurrent(this.#target, this.#page)
         if (
           !this.#target ||
           !this.contains(this.#target) ||
@@ -125,7 +176,9 @@ export function register(tag, classNames, native, mount) {
     }
     disconnectedCallback() {
       this.ownerDocument.removeEventListener('DOMContentLoaded', this.#ready)
+      removeEventListener('load', this.#late)
       this.#observer?.disconnect()
+      this.#page = undefined
       this.#release()
     }
     attributeChangedCallback(name) {
@@ -194,13 +247,26 @@ export function register(tag, classNames, native, mount) {
             node.setAttribute('role', 'tablist')
           } else throw new TypeError('Expected a native child matching ' + native)
         }
-        if (tag === 'pr-nav') revealCurrent(node)
+        if (tag === 'pr-nav') this.#page = revealCurrent(node, this.#page)
         if (mount && !this.hasAttribute('manual')) {
+          if (needsOptions && !this.#options && this.ownerDocument.readyState !== 'complete')
+            return addEventListener('load', this.#late, { once: true })
           const options = { ...this.#options }
           for (const key of ['active', 'columns', 'duration'])
             if (this.hasAttribute(key)) options[key] = Number(this.getAttribute(key))
           if (this.hasAttribute('debug')) options.debug = true
+          for (const key of isCatalog ? swaps : []) {
+            const first = options[key]
+            if (first?.call) options[key] = (...args) => (this.#options?.[key] ?? first)(...args)
+          }
           options.change = (...args) => {
+            if (this.#visible && sameList(this.#visible, args[0])) return
+            // Setting up again can find the same results. Pass the same array, so that
+            // state setters see no change.
+            if (isCatalog) {
+              if (!this.#controller && sameList(this.#reported, args[0])) args[0] = this.#reported
+              this.#reported = args[0]
+            }
             this.#options?.change?.(...args)
             if (this.#target === node) emit('pr-change', { value: args[0], args })
           }
@@ -217,7 +283,7 @@ export function register(tag, classNames, native, mount) {
           ? setupHints[tag] || 'Check the required children and options in the element directory.'
           : error.message
         const problem = new TypeError(tag + ' ' + message, { cause: error })
-        console.warn(problem.message, ...(this.hasAttribute('debug') ? [error] : []))
+        console.warn(problem.message, error)
         emit('pr-error', { error: problem })
       }
     }

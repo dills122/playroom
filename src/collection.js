@@ -1,6 +1,7 @@
 // Optional, DOM-free on import. Use stable string or integer keys, never display order.
 ;(function (root) {
   'use strict'
+  const locked = require('./locked.cjs')
   function collection(
     ids,
     { owned = [], initial, key, notice, change, total, unit = '', rewards, stale = 'drop' } = {}
@@ -14,8 +15,8 @@
     )
       throw new TypeError('Expected unique string or integer IDs')
     // Use initial for imported/legacy lists. An explicitly owned array is shared by reference.
-    const restore = (values) => [...new Set(values.filter((id) => allowed.has(id)))]
-    if (initial !== undefined) owned = Array.isArray(initial) ? restore(initial) : []
+    const restore = (values) => new Set(values.filter((id) => allowed.has(id)))
+    if (initial !== undefined) owned = Array.isArray(initial) ? [...restore(initial)] : []
     const warn = () => {
       if (notice) notice.hidden = false
     }
@@ -33,7 +34,7 @@
         }
         const saved = latest === null ? [] : JSON.parse(latest)
         if (!Array.isArray(saved)) throw new TypeError()
-        const merged = new Set(restore(saved))
+        const merged = restore(saved)
         for (const [id, on] of pending) on ? merged.add(id) : merged.delete(id)
         owned.splice(0, owned.length, ...merged)
         raw = latest
@@ -46,9 +47,10 @@
     function readOwned() {
       const ok = sync()
       // A save slot can restore an older ID list into this same array after mount.
-      if (new Set(owned).size !== owned.length || owned.some((id) => !allowed.has(id))) {
+      const valid = restore(owned)
+      if (valid.size !== owned.length) {
         if (stale !== 'drop') throw new RangeError('Unknown or duplicate collection item')
-        owned.splice(0, owned.length, ...restore(owned))
+        owned.splice(0, owned.length, ...valid)
       }
       return ok
     }
@@ -95,31 +97,8 @@
       paint()
       return changed
     }
-    async function locked(id, on) {
-      const locks = key && root.navigator?.locks
-      if (!locks) return set(id, on)
-      const name = 'playroom:' + key
-      const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
-      const before = raw
-      async function commit(waiting) {
-        // The lock manager and storage replication use different queues. A queued
-        // writer may receive the lock before the preceding commit reaches its tab.
-        if (waiting) {
-          try {
-            // A no-op, failed write or reset of an empty key sends no storage event.
-            const deadline = Date.now() + 1000
-            while (root.localStorage.getItem(key) === before && Date.now() < deadline)
-              await delay(16)
-          } catch { /* The ordinary write path reports storage errors. */ }
-        } else await delay(32)
-        const result = set(id, on)
-        await delay(16)
-        return result
-      }
-      return locks.request(name, { ifAvailable: true }, lock =>
-        lock ? commit(false) : locks.request(name, () => commit(true))
-      )
-    }
+    const edit = (id, on) =>
+      locked(key || null, raw, () => root.localStorage.getItem(key), () => set(id, on))
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
       const on = has(id)
@@ -138,9 +117,9 @@
       add: (id) => set(id, true),
       remove: (id) => set(id, false),
       toggle: (id) => set(id),
-      addAsync: (id) => locked(id, true),
-      removeAsync: (id) => locked(id, false),
-      toggleAsync: (id) => locked(id),
+      addAsync: (id) => edit(id, true),
+      removeAsync: (id) => edit(id, false),
+      toggleAsync: (id) => edit(id),
       get size() {
         return owned.length
       },
@@ -195,7 +174,9 @@
     if (sort) fields.order = sort
     const defaults = new Map()
     const events = []
-    let visible = []
+    let visible = [], live = true
+    // Controls take their first values back after the reset event, unless a page cancels it.
+    const onReset = (event) => setTimeout(() => live && !event.defaultPrevented && update())
     for (const [name, field] of Object.entries(fields)) {
       defaults.set(field, read(field))
       const initial = params?.get(name)
@@ -206,8 +187,55 @@
         write(field, initial)
       const event = field === search ? 'input' : 'change'
       const apply = () => update()
+      const { form } = field
       field.addEventListener(event, apply)
-      events.push(() => field.removeEventListener(event, apply))
+      form?.addEventListener('reset', onReset)
+      events.push(() => {
+        live = false
+        field.removeEventListener(event, apply)
+        form?.removeEventListener('reset', onReset)
+      })
+    }
+    // New tiles replace the old ones. Keep focus on the same control of the same item.
+    let tiles = [], focusing
+    function draw(nodes) {
+      const active = !focusing && list.getRootNode().activeElement
+      const old = active && tiles.find((tile) => tile.roots.some((el) => el.contains(active)))
+      // A fragment empties on insertion, so note its children first.
+      tiles = nodes.map((node, i) => ({
+        key: visible[i]?.id ?? visible[i],
+        roots: node?.nodeType === 1 ? [node] : [...(node?.children ?? [])],
+      }))
+      list.replaceChildren(...nodes)
+      if (!old) return
+      const tile = tiles.find((candidate) => candidate.key === old.key)
+      if (!tile) return
+      // A reused ID doesn't make a checkbox and a submit button the same action.
+      const keys = ['id', 'data-action', 'name', 'href', 'formaction', 'value']
+      const controls = ({ roots }) => roots.flatMap(el => [el, ...el.querySelectorAll('*')])
+        .filter(el => el.localName === active.localName && el.type === active.type &&
+          keys.every(key => el.getAttribute(key) === active.getAttribute(key)))
+      let before = controls(old), targets = controls(tile)
+      if (!keys.some(key => active.getAttribute(key))) {
+        const text = el => el.textContent.trim()
+        if (before.length === 1 && targets.length === 1) {
+          // Allow a state suffix (Add → Added), not an unrelated action.
+          const a = text(active), b = text(targets[0])
+          if (a !== b && !(a && b && (a.startsWith(b) || b.startsWith(a)))) return
+        } else {
+          const label = el => el.ariaLabel || text(el)
+          const match = el => label(active) && label(el) === label(active)
+          before = before.filter(match)
+          targets = targets.filter(match)
+        }
+      }
+      if (before.length !== 1 || targets.length !== 1) return
+      focusing = true
+      try {
+        targets[0].focus({ preventScroll: true })
+      } finally {
+        focusing = false
+      }
     }
     let previous
     function update(options = {}) {
@@ -259,8 +287,8 @@
         visible.sort((a, b) => score(b) - score(a))
       }
       if (list && (render || template))
-        list.replaceChildren(
-          ...visible.map((item) => {
+        draw(
+          visible.map((item) => {
             if (!template) return render(item)
             const entry = template.content.firstElementChild.cloneNode(true)
             for (const el of entry.querySelectorAll('[data-field]'))
@@ -281,7 +309,8 @@
     return {
       update,
       reset,
-      replace(next, options = previous) {
+      // A callback-only redraw reuses both the last source and the active query.
+      replace(next = items, options = previous) {
         items = next
         return update(options)
       },
@@ -374,6 +403,6 @@
       destroy: () => events.forEach((off) => off()),
     }
   }
-  if (typeof module === 'object' && module.exports) module.exports = { collection, catalog, inspector }
-  else root.Playroom = Object.assign(root.Playroom || {}, { collection, catalog, inspector })
+  // The standalone bundle also exposes these through globalThis.Playroom.
+  module.exports = { collection, catalog, inspector }
 })(globalThis)

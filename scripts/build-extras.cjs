@@ -51,7 +51,6 @@ buildSync({
     'src/activities.css',
     'src/motion.css',
     'src/composition.css',
-    'src/collection.js',
     'src/collection.css',
     ...[
       'foil',
@@ -69,13 +68,32 @@ buildSync({
     'src/reactions.css',
     'src/playroom.js',
     'src/path.css',
-    'src/progress.js',
   ],
   outdir: 'dist',
   minify: true,
   target: 'es2020',
   charset: 'utf8',
 })
+
+// Inline the shared write coordinator in both standalone entry points. Keep
+// explicit CommonJS names so Node ESM consumers can also use named imports.
+for (const name of ['collection', 'progress']) {
+  const source = 'src/' + name + '.js'
+  const names = Object.keys(require('../' + source)).join(',')
+  buildSync({
+    entryPoints: [source],
+    bundle: true,
+    minify: true,
+    target: 'es2020',
+    format: 'iife',
+    globalName: 'api',
+    outfile: 'dist/' + name + '.js',
+    banner: { js: '(function(){' },
+    footer: {
+      js: `if(typeof module==="object"&&module.exports){const {${names}}=api;module.exports={${names}}}else Object.assign(globalThis.Playroom ||= {},api);})();`,
+    },
+  })
+}
 
 // The full build supports both script tags and require(). Keep the browser namespace shared.
 buildSync({
