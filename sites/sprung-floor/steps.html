@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Steps · The Sprung Floor</title>
+  <meta name="description" content="Walk through six basic dance figures one numbered footprint at a time.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="playroom/dist/playroom.css">
+  <link rel="stylesheet" href="playroom/dist/elements.css">
+  <link rel="stylesheet" href="playroom/dist/collection.css">
+  <link rel="stylesheet" href="playroom/dist/studio.css">
+  <link rel="stylesheet" href="playroom/dist/path.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="playroom/dist/elements.js"></script>
+  <script defer src="playroom/dist/collection.js"></script>
+  <script defer src="playroom/dist/progress.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/diagram.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/steps.js"></script>
+</head>
+<body data-playroom="shelf" data-depth="flat" data-shape="square" class="hall">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="pr-container bar">
+      <a class="brand" href="index.html">The Sprung Floor</a>
+      <nav class="pr-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="classes.html">Classes</a>
+        <a href="steps.html" aria-current="page">Steps</a>
+        <a href="card.html">My card<span class="count" id="card-count" aria-hidden="true" hidden></span><span class="sr"></span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="pr-container" tabindex="-1">
+    <noscript><p class="pr-notice" data-tone="warning">Bookings and step practice need JavaScript. The hall is at 14 Tansy Row, and the doors open at six.</p></noscript>
+    <p class="pr-notice" data-tone="warning" id="storage" role="status" hidden></p>
+    <p class="pr-notice" data-tone="warning" id="star-storage" hidden>Stars can’t be saved in this browser. They last until you close the tab.</p>
+    <h1 class="sr">Step practice</h1>
+    <nav class="pr-nav pick" id="pick" aria-label="Dance"></nav>
+    <div class="studio">
+      <div class="plate stage" id="floor"></div>
+      <div class="pr-stack">
+        <h2 class="pr-heading"><span id="dance-name"></span></h2>
+        <p><b id="figure"></b><br><span id="mood"></span></p>
+        <fieldset id="view"><legend>Show me the</legend>
+          <div class="pr-cluster">
+            <label class="pr-choice"><input type="radio" name="role" value="lead">Leader’s feet</label>
+            <label class="pr-choice"><input type="radio" name="role" value="follow">Follower’s feet</label>
+          </div>
+        </fieldset>
+        <p class="say" id="say" aria-live="polite"></p>
+        <div class="pr-path" id="path" role="group" aria-label="Steps in order"></div>
+        <div class="pr-cluster">
+          <button type="button" class="pr-button" id="next">Next step</button>
+          <button type="button" class="pr-button" data-tone="paper" id="prev">Back a step</button>
+          <button type="button" class="pr-button" data-tone="secondary" id="play">Play in time</button>
+        </div>
+        <div class="pr-field"><label for="tempo">Tempo</label><input type="range" class="pr-range" id="tempo" min="30" max="140" step="2"><output for="tempo" id="bpm"></output></div>
+        <div><label for="progress" id="tally"></label><progress class="pr-progress" id="progress"></progress></div>
+        <div class="pr-notice pr-stack" data-tone="success" id="finish" hidden>
+          <p id="finish-text"></p>
+          <div class="pr-cluster"><a class="pr-button" id="onward" href="card.html"></a><a id="take" href="classes.html"></a></div>
+        </div>
+        <p><button type="button" class="plain" id="restart">Clear this dance’s practice</button></p>
+      </div>
+    </div>
+    <p class="key"><span class="dot l"></span>Left foot <span class="dot r"></span>Right foot <span class="dot n"></span>Where you are now. Up the page is the way you face.</p>
+  </main>
+  <footer class="pr-container">
+    <p><b>The Sprung Floor</b>, 14 Tansy Row, above the old sail loft. A made-up hall for a demo site.</p>
+    <p>Bookings, stars and practice stay in this browser. Nothing is sent anywhere.</p>
+  </footer>
+  <pr-toast role="status"></pr-toast>
+</body>
+</html>

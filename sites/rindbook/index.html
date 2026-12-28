@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rindbook</title>
+  <meta name="description" content="The cave ledger for Underholt Cheese: what is on the shelves, what needs turning and what is leaving.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Ccircle cx='24' cy='24' r='22' fill='%23f5912b'/%3E%3Cpath d='M24 24 44 14v20z' fill='%23174853'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/index-DJW995b2.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DZBFMAju.css">
+</head>
+<body class="rindbook min-h-dvh flex flex-col" data-playroom="rind" data-shape="square" data-surface="paper">
+  <script>
+    try { if (JSON.parse(localStorage.getItem('rindbook-v1')).theme === 'cave') document.body.dataset.playroom = 'midnight' } catch {}
+  </script>
+  <svg width="0" height="0" class="absolute" aria-hidden="true">
+    <symbol id="art-fellstone" viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#c39a62"/><circle cx="24" cy="24" r="17.5" fill="none" stroke="#8d6a3c" stroke-width="1.6"/><path d="M8 17h32M6 24h36M8 31h32" stroke="#8d6a3c" stroke-width="1" opacity=".55"/><path d="M19 12h10v6H19z" fill="#5a3f1e"/></symbol>
+    <symbol id="art-marrow" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#d8482b"/><path d="M10 18a16 16 0 0 1 11-9" fill="none" stroke="#ffb49b" stroke-width="3" stroke-linecap="round"/><path d="M24 15v18M15 24h18" stroke="#8e2411" stroke-width="3"/></symbol>
+    <symbol id="art-hush" viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="#e2e9df" stroke="#7f9c9c" stroke-width="1.5"/><path d="m11 20 6-3 3 4 5-5 5 3 7-4M10 29l7-2 4 5 6-6 5 4 6-2M20 37l5-3 5 3M21 9l3 4" fill="none" stroke="#35698c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="art-cinder" viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#707b7d"/><path d="M24 5a19 19 0 0 1 0 38z" fill="#5a6567"/><g fill="#c9d2cf"><circle cx="15" cy="18" r="2"/><circle cx="21" cy="30" r="2.6"/><circle cx="32" cy="17" r="1.7"/><circle cx="33" cy="31" r="2"/><circle cx="24" cy="13" r="1.4"/></g></symbol>
+    <symbol id="art-vesper" viewBox="0 0 48 48"><circle cx="24" cy="26" r="16" fill="#ee9a3c"/><path d="m14 20 16 18M20 13l17 18M34 17 18 38M27 13 12 32" stroke="#b9601a" stroke-width="1.8"/></symbol>
+    <symbol id="art-goatsgate" viewBox="0 0 48 48"><circle cx="24" cy="27" r="15" fill="#fbf8ee" stroke="#a3a083" stroke-width="1.5"/><path d="M17 22c3-3 9-4 13-1M15 30c4 5 12 6 17 2" fill="none" stroke="#c8c5ac" stroke-width="2.4" stroke-linecap="round"/></symbol>
+  </svg>
+
+  <a href="#main" id="skip" class="pr-button sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-3">Skip to content</a>
+
+  <div id="app" class="grow flex flex-col">
+    <header class="bg-pr-secondary text-pr-on-secondary border-b-6 border-pr-primary">
+      <div class="pr-container flex flex-wrap items-center gap-x-5 gap-y-3 px-4 py-3">
+        <a href="#today" class="font-pr-display text-3xl leading-none">Rindbook</a>
+        <span class="hidden sm:block opacity-85">Underholt Cheese, cave ledger</span>
+        <div class="pr-cluster ms-auto">
+          <button type="button" class="pr-button" data-tone="paper" data-act="find" aria-label="Find a wheel">Find<span class="hidden md:inline font-normal"> (Ctrl K)</span></button>
+          <button type="button" class="pr-button" data-tone="paper" data-act="theme" id="theme">Midnight</button>
+        </div>
+      </div>
+      <pr-nav><nav class="pr-nav pr-container" data-layout="scroll" aria-label="Main">
+        <a href="#today">Today</a>
+        <a href="#ledger">Ledger</a>
+        <a href="#weigh">Weigh-in</a>
+        <a href="#orders">Orders</a>
+        <a href="#yield">Yield</a>
+        <a href="#make">Add wheels</a>
+      </nav></pr-nav>
+    </header>
+
+    <main id="main" tabindex="-1" class="pr-container grow px-4 py-6 md:py-8 outline-none">
+      <p id="save-status" class="pr-notice mb-3" data-tone="warning" role="status" hidden></p>
+      <div id="save-choices" class="pr-cluster mb-5" hidden>
+        <button type="button" class="pr-button" id="keep-mine">Keep my changes</button>
+        <button type="button" class="pr-button" data-tone="paper" id="take-theirs">Use the saved copy</button>
+      </div>
+
+      <section data-page="today" id="view-today"></section>
+
+      <section data-page="ledger" hidden>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-5">
+          <h1 class="pr-heading">Ledger</h1>
+          <button type="button" class="pr-button" data-tone="paper" data-act="csv">Download as CSV</button>
+        </div>
+        <form id="filters" class="pr-filter-bar mb-4" role="search" aria-label="Filter wheels">
+          <label>Search <input class="pr-input" type="search" name="search" placeholder="Name, number or milk" autocomplete="off"></label>
+          <label>Cheese <select class="pr-input" name="cheese"><option value="">Any cheese</option></select></label>
+          <label>Cave <select class="pr-input" name="cave"><option value="">Any cave</option></select></label>
+          <label>Stage <select class="pr-input" name="stage"><option value="">In the caves</option></select></label>
+          <label class="pr-choice"><input type="checkbox" name="due" value="yes"> Due a turn</label>
+          <button type="reset" class="pr-button" data-tone="paper">Clear</button>
+        </form>
+        <div id="picked" class="pr-toolbar mb-4 border-pr-primary sm:sticky top-2 z-10" role="region" aria-label="Selected wheels" hidden></div>
+        <div class="pr-data-scroll bg-pr-surface border-2 border-pr-navy" tabindex="0" role="region" aria-label="Wheels in the ledger">
+          <table class="pr-data ledger" id="ledger-table">
+            <thead><tr>
+              <th scope="col"><input type="checkbox" id="pick-all" class="size-5 align-middle accent-pr-primary" aria-label="Select every wheel shown"></th>
+              <th scope="col" data-sort>Wheel</th><th scope="col" data-sort>Cheese</th><th scope="col" data-sort>Shelf</th>
+              <th scope="col" data-sort="number" class="num">Age</th><th scope="col" data-sort="number" class="num">Weight</th>
+              <th scope="col" data-sort="number" class="num">Lost</th><th scope="col" data-sort="number">Stage</th>
+              <th scope="col" data-sort="number">Next turn</th><th scope="col" data-sort="number" class="num">Value</th>
+            </tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+        <div id="ledger-empty" class="pr-notice pr-stack items-start mt-4" data-tone="hint" hidden>
+          <p>No wheels match those filters.</p>
+          <button type="button" class="pr-button" data-act="clear-filters">Show every wheel</button>
+        </div>
+      </section>
+
+      <section data-page="weigh" hidden>
+        <h1 class="pr-heading">Weigh-in</h1>
+        <p class="mt-2 mb-5 max-w-prose">Take the scales round one cave at a time. Half-finished rounds are kept until you save them.</p>
+        <div id="weigh-caves" class="pr-cluster mb-4" role="group" aria-label="Cave to weigh"></div>
+        <form id="weigh-form" novalidate></form>
+      </section>
+
+      <section data-page="orders" id="view-orders" hidden></section>
+
+      <section data-page="build" hidden>
+        <nav class="pr-crumbs mb-3" aria-label="Breadcrumb"><a href="#orders">Orders</a><span aria-current="page">New order</span></nav>
+        <h1 class="pr-heading mb-5">New order</h1>
+        <div class="pr-sidebar [--pr-sidebar-width:19rem]">
+          <form id="order-form" class="pr-stack" novalidate>
+            <div id="order-errors" class="pr-notice pr-error" data-tone="danger" role="alert" tabindex="-1" hidden></div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              <label class="pr-field">Shop
+                <select class="pr-input" id="order-shop" name="shop" required aria-describedby="order-shop-error"><option value="">Choose a shop</option></select>
+                <small class="pr-error" id="order-shop-error"></small></label>
+              <label class="pr-field">Leaves on
+                <input class="pr-input" id="order-date" name="date" type="date" required aria-describedby="order-date-error">
+                <small class="pr-error" id="order-date-error"></small></label>
+              <label class="pr-field">Discount, %
+                <input class="pr-input" id="order-discount" name="discount" inputmode="decimal" aria-describedby="order-discount-error">
+                <small class="pr-error" id="order-discount-error"></small></label>
+            </div>
+            <div id="order-lines"></div>
+            <label class="pr-field">Note for the driver
+              <textarea class="pr-input" name="note" rows="2" maxlength="160"></textarea></label>
+            <div class="pr-cluster">
+              <button type="submit" class="pr-button">Pack this order</button>
+              <button type="button" class="pr-button" data-tone="paper" data-act="drop-draft">Discard draft</button>
+            </div>
+          </form>
+          <aside class="pr-window">
+            <h2 class="pr-window-title">Ready to leave</h2>
+            <div id="order-ready" class="max-h-[34rem] overflow-y-auto"></div>
+          </aside>
+        </div>
+      </section>
+
+      <section data-page="yield" hidden>
+        <h1 class="pr-heading mb-5">Yield</h1>
+        <dl id="yield-stats" class="grid grid-cols-2 lg:grid-cols-4 border-2 border-pr-navy bg-pr-surface mb-6"></dl>
+        <pr-tabs class="pr-tabs" role="tablist" aria-label="Yield reports" id="yield-tabs">
+          <button type="button" role="tab" id="tab-cheese" aria-controls="by-cheese">By cheese</button>
+          <button type="button" role="tab" id="tab-cave" aria-controls="by-cave">By cave</button>
+          <button type="button" role="tab" id="tab-journal" aria-controls="journal">Journal</button>
+        </pr-tabs>
+        <div role="tabpanel" id="by-cheese" aria-labelledby="tab-cheese" class="pt-5"></div>
+        <div role="tabpanel" id="by-cave" aria-labelledby="tab-cave" class="pt-5" hidden></div>
+        <div role="tabpanel" id="journal" aria-labelledby="tab-journal" class="pt-5" hidden></div>
+      </section>
+
+      <section data-page="make" hidden>
+        <h1 class="pr-heading mb-5">Add wheels</h1>
+        <div class="pr-sidebar [--pr-sidebar-width:20rem]">
+          <form id="make-form" class="pr-stack" novalidate>
+            <div id="make-errors" class="pr-notice pr-error" data-tone="danger" role="alert" tabindex="-1" hidden></div>
+            <fieldset>
+              <legend class="font-bold mb-2">Which cheese?</legend>
+              <div id="make-cheeses" class="grid gap-2 sm:grid-cols-2"></div>
+            </fieldset>
+            <div class="grid gap-4 sm:grid-cols-2">
+              <label class="pr-field">Made on
+                <input class="pr-input" type="date" name="made" id="make-made" aria-describedby="make-made-error"><small class="pr-error" id="make-made-error"></small></label>
+              <label class="pr-field">Cave
+                <select class="pr-input" name="cave" id="make-cave" aria-describedby="make-cave-error"></select><small class="pr-error" id="make-cave-error"></small></label>
+              <label class="pr-field">Number of wheels
+                <input class="pr-input" type="number" name="count" id="make-count" min="1" max="12" step="1" aria-describedby="make-count-error"><small class="pr-error" id="make-count-error"></small></label>
+              <label class="pr-field">Weight of each, kg
+                <input class="pr-input" inputmode="decimal" name="kg" id="make-kg" aria-describedby="make-kg-error"><small class="pr-error" id="make-kg-error"></small></label>
+            </div>
+            <div><button type="submit" class="pr-button">Put them on the shelf</button></div>
+          </form>
+          <aside class="pr-panel" aria-live="polite" id="make-preview"></aside>
+        </div>
+      </section>
+
+      <section data-page="wheel" id="view-wheel" hidden></section>
+      <section data-page="order" id="view-order" hidden></section>
+      <section data-page="lost" hidden class="pr-stack items-start">
+        <h1 class="pr-heading">Nothing on this shelf</h1>
+        <p>That page isn’t in the book. The wheel or order may have been removed.</p>
+        <a class="pr-button" href="#ledger">Open the ledger</a>
+      </section>
+    </main>
+
+    <footer class="border-t-2 border-pr-border mt-8">
+      <div class="pr-container flex flex-wrap items-center justify-between gap-4 px-4 py-5 text-pr-muted">
+        <p class="max-w-prose">Underholt Cheese is invented. Everything you change is saved in this browser only and is not sent anywhere.</p>
+        <button type="button" class="pr-button" data-tone="paper" data-act="ask-reset">Restore the sample stock</button>
+      </div>
+    </footer>
+  </div>
+
+  <pr-dialog id="edit"><dialog class="pr-dialog" aria-labelledby="edit-title">
+    <form id="edit-form" class="pr-stack" novalidate>
+      <div class="pr-dialog-header"><h2 class="pr-heading text-2xl" id="edit-title">Edit wheel</h2></div>
+      <label class="pr-field">Made on
+        <input class="pr-input" type="date" name="made" id="edit-made" aria-describedby="edit-made-error"><small class="pr-error" id="edit-made-error"></small></label>
+      <label class="pr-field">Starting weight, kg
+        <input class="pr-input" inputmode="decimal" name="kg" id="edit-kg" aria-describedby="edit-kg-error"><small class="pr-error" id="edit-kg-error"></small></label>
+      <div class="grid grid-cols-2 gap-4">
+        <label class="pr-field">Cave <select class="pr-input" name="cave"></select></label>
+        <label class="pr-field">Shelf <select class="pr-input" name="spot"></select></label>
+      </div>
+      <div class="pr-dialog-actions">
+        <button type="button" class="pr-button" data-tone="paper" data-act="close-edit">Cancel</button>
+        <button type="submit" class="pr-button">Save changes</button>
+      </div>
+    </form>
+  </dialog></pr-dialog>
+
+  <pr-dialog id="reset"><dialog class="pr-dialog" aria-labelledby="reset-title">
+    <div class="pr-stack">
+      <h2 class="pr-heading text-2xl" id="reset-title">Restore the sample stock?</h2>
+      <p>This removes every wheel, order and note you have added in this browser. It can’t be undone.</p>
+      <div class="pr-dialog-actions">
+        <button type="button" class="pr-button" data-tone="paper" data-act="close-reset">Keep my book</button>
+        <button type="button" class="pr-button" data-tone="danger" data-act="reset">Restore sample stock</button>
+      </div>
+    </div>
+  </dialog></pr-dialog>
+
+  <dialog class="pr-command" id="finder" aria-label="Find a wheel or page">
+    <div class="flex gap-2 mb-2"><input type="search" class="pr-input grow" aria-label="Find a wheel or page" placeholder="Try hush, H-2 or orders">
+    <button type="button" class="pr-button" data-tone="paper" data-act="close-find">Close</button></div>
+    <div id="finder-list"></div>
+    <p role="status"></p>
+  </dialog>
+
+  <pr-toast class="pr-toast" role="status" id="toast"></pr-toast>
+</body>
+</html>

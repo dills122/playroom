@@ -34,3 +34,4 @@ dist/art.js linguist-generated=true
 dist/art.css linguist-generated=true
 dist/studio.css linguist-generated=true
 dist/studio.js linguist-generated=true
+sites/*/** linguist-generated
