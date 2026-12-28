@@ -5,8 +5,8 @@ import { chromium, firefox, webkit } from 'playwright'
 const engine = process.argv.includes('--webkit')
   ? webkit
   : process.argv.includes('--firefox')
-  ? firefox
-  : chromium
+    ? firefox
+    : chromium
 const browser = await engine.launch()
 try {
   const context = await browser.newContext()
@@ -74,6 +74,43 @@ try {
 
   await Promise.all([a.reload(), b.reload()])
   assert.ok(await a.evaluate(() => navigator.locks?.request !== undefined))
+  // Check from an independent tab. Both writers can report success on a stale snapshot.
+  const reader = await context.newPage()
+  await reader.goto('http://localhost/index.html')
+  for (let n = 0; n < 20; n++) {
+    const writers = [a, b]
+    await Promise.all(
+      writers.map((p, i) =>
+        p.evaluate(
+          ([n, i]) => {
+            window.save = Playroom.saveSlot(
+              'race' + n,
+              { a: 0, b: 0, visited: [] },
+              { sets: ['visited'] }
+            )
+            window.list = Playroom.collection([0, 1], { key: 'list' + n })
+            save.data[i ? 'a' : 'b']++
+            save.data.visited.push(i)
+          },
+          [n, i]
+        )
+      )
+    )
+    const wrote = await Promise.all(
+      writers.map((p, i) => p.evaluate((i) => Promise.all([save.saveAsync(), list.addAsync(i)]), i))
+    )
+    assert.deepEqual(wrote, [
+      [true, true],
+      [true, true],
+    ])
+  }
+  const records = await reader.evaluate(() =>
+    Array.from({ length: 20 }, (_, i) => {
+      const { a, b, visited } = JSON.parse(localStorage.getItem('race' + i))
+      return [a, b, visited.sort(), JSON.parse(localStorage.getItem('list' + i)).sort()]
+    })
+  )
+  for (const record of records) assert.deepEqual(record, [1, 1, [0, 1], [0, 1]])
   // Both tabs start with the same baseline. Queue competing saves and additions.
   const commits = await Promise.all(
     [a, b].map((page, i) =>

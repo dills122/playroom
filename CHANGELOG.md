@@ -1,5 +1,12 @@
 # Playroom changelog
 
+## 0.16.1 · Stable previews, tabs and saves
+
+- Fixed a page freeze when `pr-thread` observed its own SVG. Updates made by your callbacks still reach the component.
+- Tabs select the initial panel once. An inline `change` callback can update React state without repeatedly starting the controller. Disconnecting inside that callback releases the new binding.
+- **Preview sizing**. Give `pr-viewport` an iframe and optionally a height. The default shape is 16∶10. Standalone `viewport()` also keeps the iframe out of its parent’s height calculation. Opening a new URL on the element keeps its iframe and controller.
+- Async saves and collection edits allow time for other tabs’ storage updates around a Web Lock handoff. Prefer `saveAsync()` and the collection’s async methods in every tab. Local storage still offers no transactional guarantee across processes or with synchronous writers.
+
 ## 0.16.0 · Web Components, Midnight and everyday usability
 
 - Register individual elements from `playroom-theme/elements`, or load `dist/elements.js` to register them all. Includes a Custom Elements Manifest, typed controllers, React JSX opt-in and native child controls.

@@ -11,6 +11,7 @@ export function commands(
 export function tabs(
   root: HTMLElement,
   options?: {
+    active?: number
     change?: (index: number, panel: HTMLElement) => void
   }
 ): Binding & { select(index: number): boolean }

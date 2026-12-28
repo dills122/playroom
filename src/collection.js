@@ -97,7 +97,15 @@
     }
     async function locked(id, on) {
       const locks = key && root.navigator?.locks
-      return locks ? locks.request('playroom:' + key, () => set(id, on)) : set(id, on)
+      if (!locks) return set(id, on)
+      return locks.request('playroom:' + key, async () => {
+        // A waiting tab may have received the lock before its storage events.
+        await new Promise(resolve => setTimeout(resolve, 32))
+        const result = set(id, on)
+        // Let the browser flush this task's storage updates before handing the lock to another tab.
+        await new Promise(resolve => setTimeout(resolve, 16))
+        return result
+      })
     }
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {

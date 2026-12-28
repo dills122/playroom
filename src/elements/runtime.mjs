@@ -11,6 +11,16 @@ const observed = [
   'manual',
 ]
 
+const onlyChange = (a, b) =>
+  [...new Set([...Object.keys(a), ...Object.keys(b)])].every(
+    (key) => key === 'change' || Object.is(a[key], b[key])
+  )
+
+function dispose(controller) {
+  if (controller?.destroy) controller.destroy()
+  else if (typeof controller === 'function') controller()
+}
+
 export function register(tag, classNames, native, mount) {
   const styles = classNames.split(' ').filter(Boolean)
   const style = styles.at(-1)
@@ -42,7 +52,10 @@ export function register(tag, classNames, native, mount) {
       return this.#options
     }
     set options(value) {
+      const old = this.#options
       this.#options = value
+      // Frameworks pass a new callback on every render. Swap it without binding again.
+      if (this.#target && old && value && onlyChange(old, value)) return
       this.#schedule()
     }
     get disabled() {
@@ -66,6 +79,7 @@ export function register(tag, classNames, native, mount) {
             [...c.addedNodes, ...c.removedNodes].some(
               (n) =>
                 n.nodeType === 1 &&
+                !n.hasAttribute('data-pr-drawn') &&
                 (n.matches('[data-pr-root]') ||
                   (native && n.matches(native)) ||
                   (style && n.classList.contains(style)) ||
@@ -103,8 +117,7 @@ export function register(tag, classNames, native, mount) {
     #release() {
       const controller = this.#controller
       this.#controller = undefined
-      if (controller?.destroy) controller.destroy()
-      else if (typeof controller === 'function') controller()
+      dispose(controller)
       if (!this.#target) return
       delete this.dataset.prHost
       if (this.#added.length) this.#target.classList.remove(...this.#added)
@@ -134,7 +147,8 @@ export function register(tag, classNames, native, mount) {
     refresh() {
       if (!this.isConnected) return
       this.#release()
-      const children = [...this.children]
+      // A helper's own drawing is never the author's content.
+      const children = [...this.children].filter((n) => !n.hasAttribute('data-pr-drawn'))
       const node =
         children.find((n) => n.hasAttribute('data-pr-root')) ||
         (native && children.find((n) => n.matches(native))) ||
@@ -148,19 +162,21 @@ export function register(tag, classNames, native, mount) {
       const emit = (name, detail) =>
         this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }))
       try {
-        if (native && !node.matches(native) && this.hasAttribute('debug'))
+        if (native && !node.matches(native))
           console.warn(tag + ' expects a native child matching ' + native)
         if (mount && !this.hasAttribute('manual')) {
           const options = { ...this.#options }
           for (const key of ['active', 'columns', 'duration'])
             if (this.hasAttribute(key)) options[key] = Number(this.getAttribute(key))
           if (this.hasAttribute('debug')) options.debug = true
-          const change = options.change
           options.change = (...args) => {
-            change?.(...args)
-            emit('pr-change', { value: args[0], args })
+            this.#options?.change?.(...args)
+            if (this.#target === node) emit('pr-change', { value: args[0], args })
           }
-          this.#controller = mount(node, options, this)
+          const controller = mount(node, options, this)
+          // Initial callbacks may remove or move their own element synchronously.
+          if (this.#target !== node) return dispose(controller)
+          this.#controller = controller
         }
         emit('pr-ready', { control: node, controller: this.#controller })
       } catch (error) {

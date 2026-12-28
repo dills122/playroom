@@ -157,7 +157,15 @@
     // Coordinate simultaneous writers in secure contexts. Sync writes can only detect staleness.
     async function locked(write) {
       const locks = root.navigator?.locks
-      return locks ? locks.request('playroom:' + key, write) : write()
+      if (!locks) return write()
+      return locks.request('playroom:' + key, async () => {
+        // A waiting tab may have received the lock before its storage events.
+        await new Promise(resolve => setTimeout(resolve, 32))
+        const result = write()
+        // Let the browser flush this task's storage updates before handing the lock to another tab.
+        await new Promise(resolve => setTimeout(resolve, 16))
+        return result
+      })
     }
     return {
       data,
