@@ -236,6 +236,123 @@ const checks = {
     assert.deepEqual(page.errors, [])
     return page
   },
+  async 'A normal link waits for slot and collection writes, including when another tab holds the lock'() {
+    const page = await open('<a id="go" href="/next">Next</a>' + script('progress') + script('collection'))
+    const holder = await page.context().newPage()
+    await holder.goto(origin + '/next')
+    await holder.evaluate(() => new Promise(ready => {
+      navigator.locks.request('playroom:finds', () => new Promise(release => {
+        window.unlock = () => {
+          localStorage.setItem('finds', '["shell"]')
+          release()
+        }
+        ready()
+      }))
+    }))
+    await page.evaluate(() => {
+      const album = Playroom.collection(['shell', 'star'], { key: 'finds' })
+      const slot = Playroom.saveSlot('visit', { count: 0 })
+      document.querySelector('a').onclick = () => {
+        slot.data.count++
+        slot.saveAsync()
+        album.addAsync('star')
+      }
+      document.querySelector('a').click()
+    })
+    await page.waitForTimeout(100)
+    const early = await holder.evaluate(() => {
+      const value = localStorage.getItem('finds')
+      unlock()
+      return value
+    })
+    assert.equal(early, null, 'a departing writer bypassed the lock')
+    await page.waitForURL('**/next')
+    assert.deepEqual(await page.evaluate(() => [JSON.parse(localStorage.visit).count, JSON.parse(localStorage.finds)]),
+      [1, ['shell', 'star']])
+    return page
+  },
+  async 'Simultaneous departures merge both edits at the destination'() {
+    const a = await open('<a href="/next">Go</a>' + script('progress'))
+    const b = await a.context().newPage()
+    await b.goto(a.url())
+    const writers = [a, b]
+    await Promise.all(writers.map((page, id) => page.evaluate(id => {
+      window.slot = Playroom.saveSlot('claims', { ids: [] }, { sets: ['ids'] })
+      slot.data.ids.push(id)
+    }, id)))
+    const time = Date.now() + 80
+    await Promise.all(writers.map(async page => {
+      await page.evaluate(time => {
+        setTimeout(() => {
+          slot.saveAsync()
+          document.querySelector('a').click()
+        }, Math.max(0, time - Date.now()))
+      }, time)
+      await page.waitForURL('**/next')
+    }))
+    for (const page of writers)
+      await page.waitForFunction(() => JSON.parse(localStorage.claims || '{}').ids?.length === 2)
+    assert.deepEqual(await a.evaluate(() => JSON.parse(localStorage.claims).ids.sort()), [0, 1])
+    return a
+  },
+  async 'A failed save keeps the draft on screen and leaves unrelated links alone'() {
+    const page = await open('<a href="/next">Go</a>' + script('progress'))
+    const before = page.url()
+    const ignored = await page.evaluate(async () => {
+      const a = document.querySelector('a')
+      const slot = window.slot = Playroom.saveSlot('notes', { text: '' }, {
+        storage: { getItem: () => null, setItem: () => { throw Error('full') } }, notice: {},
+      })
+      slot.data.text = 'unsaved'
+      const saving = slot.saveAsync()
+      const results = []
+      const inspect = event => {
+        results.push(event.defaultPrevented)
+        event.preventDefault()
+      }
+      window.addEventListener('click', inspect)
+      for (const [attr, value, detail] of [
+        ['href', '#here'], ['href', 'https://example.org'], ['target', '_blank'],
+        ['download', 'file'], ['href', '/next', { ctrlKey: true }], ['href', '/next', { button: 1 }],
+      ]) {
+        a.setAttribute(attr, value)
+        a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...detail }))
+        a.removeAttribute(attr)
+        a.href = '/next'
+      }
+      window.removeEventListener('click', inspect)
+      a.click()
+      await saving
+      return results
+    })
+    assert.deepEqual(ignored, Array(6).fill(false))
+    assert.equal(page.url(), before)
+    assert.deepEqual(await page.evaluate(() => [slot.data.text, slot.status]), ['unsaved', 'memory'])
+    await page.click('a')
+    await page.waitForURL('**/next')
+    return page
+  },
+
+  async 'An app can cancel navigation and a later interaction supersedes a deferred link'() {
+    const page = await open('<a href="/next">Go</a><button>Stay</button>' + script('progress'))
+    const before = page.url()
+    await page.evaluate(async () => {
+      const a = document.querySelector('a')
+      const slot = Playroom.saveSlot('progress', { visits: 0 })
+      a.addEventListener('click', event => event.preventDefault(), { once: true })
+      for (let i = 1; i <= 2; i++) {
+        slot.data.visits = i
+        const write = slot.saveAsync()
+        a.click()
+        if (i === 2) document.querySelector('button').click()
+        await write
+      }
+    })
+    await settle(page)
+    assert.equal(page.url(), before)
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.progress).visits), 2)
+    return page
+  },
   async 'Docs: the recipe for following another tab loses nothing'() {
     // Run the published text itself, so the guide cannot drift from what works.
     const guide = readFileSync(new URL('../docs/data-helpers.md', import.meta.url), 'utf8')
@@ -547,6 +664,96 @@ const checks = {
     assert.deepEqual(page.errors, [])
     return page
   },
+  async 'Catalog callbacks keep replacement data, ordering and filtered-out items'() {
+    const page = await open(list + script('elements'))
+    const result = await page.evaluate(async () => {
+      const el = document.querySelector('pr-catalog')
+      const render = suffix => item => Object.assign(document.createElement('li'), { textContent: item.name + suffix })
+      const changes = []
+      el.options = {
+        items: [{ name: 'Old' }], render: render(''), only: () => false,
+        change: rows => changes.push(rows.map(row => row.name).join()),
+      }
+      await Promise.resolve()
+      const c = el.controller
+      c.replace([{ name: 'Fox' }, { name: 'Bee' }, { name: 'Owl' }], { query: 'o', order: '-name' })
+      const out = []
+      for (const option of [{ render: render('!') }, { only: () => false }]) {
+        el.options = { ...el.options, ...option }
+        await Promise.resolve()
+        out.push(el.textContent, el.controller === c)
+      }
+      c.reset()
+      return { out, changes }
+    })
+    assert.deepEqual(result, {
+      out: ['Owl!Fox!', true, 'Owl!Fox!', true], changes: ['Old', 'Owl,Fox', 'Fox,Bee,Owl'],
+    })
+    return page
+  },
+  async 'Failed catalog setup releases search and form listeners before retry and on removal'() {
+    const page = await open(filterForm + list + script('elements'))
+    const result = await page.evaluate(async () => {
+      const el = document.querySelector('pr-catalog'), search = document.querySelector('#q')
+      const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+      let changes = 0, errors = 0
+      el.addEventListener('pr-error', () => errors++)
+      const working = { items: [{}], render: () => document.createElement('li'), search, change: () => changes++ }
+      el.options = working
+      await settle()
+      el.options = { ...working, render: () => { throw Error('bad tile') } }
+      await settle()
+      el.options = working
+      await settle()
+      const trigger = async () => {
+        changes = 0
+        search.dispatchEvent(new Event('input'))
+        search.form.reset()
+        await settle()
+        return changes
+      }
+      const repaired = await trigger()
+      el.remove()
+      const detached = await trigger()
+      return { errors, repaired, detached }
+    })
+    assert.deepEqual(result, { errors: 1, repaired: 2, detached: 0 })
+    assert.deepEqual(page.errors, [])
+    return page
+  },
+  async 'Catalog tracks the action when buttons reorder and skips missing or ambiguous matches'() {
+    const page = await open('<ul></ul>' + script('collection'))
+    const result = await page.evaluate(() => {
+      const list = document.querySelector('ul'), out = []
+      for (const attr of ['id', 'name', 'aria-label', 'data-action', 'text']) {
+        const row = actions => [{ id: 1, actions }]
+        const catalog = Playroom.catalog(row(['Open', 'Delete']), { list, render: ({ actions }) => {
+          const li = document.createElement('li')
+          for (const action of actions) {
+            const button = document.createElement('button')
+            if (attr !== 'text') button.setAttribute(attr, action)
+            button.textContent = attr === 'text' ? action : 'Go'
+            li.append(button)
+          }
+          return li
+        } })
+        catalog.update()
+        list.querySelector('button').focus()
+        catalog.replace(row(['Delete', 'Open']))
+        out.push(document.activeElement === list.querySelector('button:last-child'))
+        catalog.replace(row(['Delete', 'Remove']))
+        out.push(document.activeElement === document.body)
+        list.querySelector('button').focus()
+        catalog.replace(row(['Delete', 'Delete']))
+        out.push(document.activeElement === document.body)
+        catalog.destroy()
+      }
+      return out
+    })
+    assert.deepEqual(result, Array(15).fill(true))
+    return page
+  },
+
   async 'P8 bug: hidden works on every tag and class with native.css'() {
     const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'))
     const extras = readdirSync(join(root, 'dist'))

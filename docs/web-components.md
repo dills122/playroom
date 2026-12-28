@@ -77,7 +77,7 @@ shelf.options = { items, render }
 
 A catalog draws itself the first time, so you only need `update()` for later changes. In a click handler, `shelf.controller?.update()` is enough. You can set options in a later module script. Tags that need them wait for the page to load before reporting that they are missing.
 
-To add an item, call `shelf.controller.replace([...items, owl])` or set `options` with a new array. After `items.push(owl)`, setting `options` again with the same array and functions changes nothing. Call `shelf.controller.update()` instead.
+To add an item, call `shelf.controller.replace([...items, owl])` or set `options` with a new array. Changing only `render` or `only` keeps the controller’s current data, filters, and ordering. After `items.push(owl)`, setting `options` again with the same array and functions changes nothing. Call `shelf.controller.update()` instead.
 
 ```html
 <pr-toast role="status"></pr-toast>

@@ -121,7 +121,7 @@ export function register(tag, classNames, native, mount) {
         if (this.#controller !== controller) return
         this.#visible = controller.visible
         try {
-          controller.replace(this.#options.items)
+          controller.replace()
         } catch {
           // Setting up again reports the mistake and drops the controller.
           this.#schedule()

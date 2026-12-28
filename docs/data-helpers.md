@@ -100,7 +100,31 @@ Use `refresh()` to accept the stored copy and discard all unsaved edits. `keep()
 
 Synchronous methods handle stale copies by reading before writing. A read followed by a write is still two operations. For overlapping writes use `saveAsync` and `resetAsync`, or `addAsync`, `removeAsync` and `toggleAsync` on keyed collections, **in every writer**. Await each operation before editing the draft again. These methods serialize operations per key with the Web Locks API when available. In contexts without Web Locks they fall back to the synchronous behavior. A queued writer checks for storage propagation after lock handoff. The wait is bounded because a no-op may never generate a storage event. Local storage has no cross-process transaction guarantee. Simultaneous writes from clients that skip the lock can still race. Comparisons use saved values, so a change and reversal between reads is indistinguishable from an unchanged record.
 
-If a visitor leaves while one of these methods is still waiting its turn, it writes as the page goes. This covers a save started by clicking a link. Drafts you never asked to save are not written.
+### Save before leaving
+
+If your app chooses when to navigate, wait for the write and check the result. For example, use a button to save and continue with the slot and notice from the example above.
+
+```html
+<button type="button" id="continue">Save and continue</button>
+```
+
+```js
+const next = document.querySelector('#continue')
+next.addEventListener('click', async () => {
+  next.disabled = true
+  try {
+    if (await slot.saveAsync()) location.assign('/club/')
+  } finally {
+    next.disabled = false
+  }
+})
+```
+
+On failure, the draft stays available for retry or conflict resolution. For a keyed collection, await each mutation and check the storage notice for failure. Its return value tells you whether membership changed.
+
+With Web Locks, Playroom also waits for writes started in the same click as an ordinary, unmodified, same-origin link to a different path or query in this tab. The link proceeds when those writes succeed. A failed slot save or unsaved collection edit leaves you on the page. This does not cover links with special attributes such as `download` or `rel`, canceled clicks, new tabs, or routers. Use the explicit pattern above when navigation matters.
+
+A reload, tab close or other interruption can only trigger a best-effort synchronous write on `pagehide`. It cannot wait for a lock. Two forced exits can still race, so save as the visitor works.
 
 ### Follow another tab
 
@@ -163,4 +187,4 @@ A control value of `"2"` matches a player count of `2`, including numbers inside
 `rankBy` prefers exact matches, then matches containing all search terms. Explicit ordering takes precedence, including `featured` for source order. `plurals` enables simple English suffix matching such as “taxis” and “taxi”. Both options are off by default. Pass a second query argument to `replace` to change the active query or `{}` to read the controls again. Call `destroy()` when removing the catalog.
 
 - **Reset.** A `<button type="reset">` in the same form as the controls clears them and refreshes the results. If you cancel the event to do more, call `games.reset()` yourself.
-- **Keyboard focus.** `update()` and `replace()` draw new tiles. Focus stays on the same control if its item is still listed and its tile has the same controls. Give items an `id` if you replace them with fresh copies. If an item leaves the list, choose where focus goes next. If a tile opens a dialog, close the dialog before calling `update()`, so the browser can return focus to the tile first.
+- **Keyboard focus.** `update()` and `replace()` draw new tiles. Give items an `id` if you replace them with fresh copies. Within each tile, Playroom identifies the focused control by its tag and the first available value among `id`, `data-action`, `name`, `aria-label`, and text. Use a stable `data-action` such as `favorite` when labels change. Reordering controls keeps the same action focused. If the match disappears or becomes ambiguous, Playroom leaves focus alone. If an item leaves the list, choose where focus goes next. If a tile opens a dialog, close the dialog before calling `update()`, so the browser can return focus to the tile first.

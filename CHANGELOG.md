@@ -5,16 +5,16 @@
 This release only has fixes. There are no new components or options.
 
 - **Boards on phones.** A `pr-composition` that falls back to rows grows to show every link, even with `--pr-reserve-ratio`. Boards in rows no longer cut off shadows, tilted parts and focus rings. See [what a reserved board does before its script runs](https://github.com/dills122/playroom/blob/v0.16.3/docs/interaction-helpers.md#reserve-space-before-a-scene-loads).
-- **Saves on the way out.** `saveAsync()`, `resetAsync()` and a collection's `addAsync()`, `removeAsync()` and `toggleAsync()` finish when a visitor leaves the page straight away, for example by clicking a link.
+- **Saving before navigation.** With Web Locks, an ordinary same-origin link in the same tab waits for async saves started in the same click. A failed slot save keeps the draft on screen. For redirects, routers, or other navigation you control, [await the save and check its result](https://github.com/dills122/playroom/blob/v0.16.3/docs/data-helpers.md#save-before-leaving). A forced exit can only attempt a last write.
 - **`hidden` with `native.css`.** It now works on every tag and class, as it does with `playroom.css`.
-- **Keyboard focus.** A button in a sorted table keeps focus when its row moves. A catalog keeps focus on the same control of the same item after `update()` or `replace()`.
+- **Keyboard focus.** A button in a sorted table keeps focus when its row moves. A catalog follows the same action when buttons reorder. Give actions a unique, stable ID, `data-action`, or name. Ambiguous or removed actions do not receive focus.
 - **Scrolling menus.** `pr-nav` moves only when the current page changes. A new badge number leaves it where the visitor scrolled it.
-- **Catalogs.** A Reset button in the same form refreshes the results. In React, `<pr-catalog>` settles when you write `render`, `only` or `change` inline.
+- **Catalogs.** A Reset button in the same form refreshes the results. In React, `<pr-catalog>` settles when you write `render`, `only` or `change` inline. Callback changes preserve replacement data, sorting and filters. Failed setup releases its listeners before retry.
 - **Console messages.** Tags that need options wait for the page to load before saying they are missing. A mistake in your own function is printed with the setup message, without `debug`.
-- The gzip budgets grow by 0.25 KiB for the collection script, styles and materials, now 6.25 KiB, and by 0.5 KiB for `elements.js`, now 40.5 KiB.
+- The gzip limits now allow 6.75 KiB for the collection script, styles and materials, 3.5 KiB for `progress.js`, and 41 KiB for `elements.js`. Both standalone scripts include the same save coordinator.
 - Added a recipe for [following another tab](https://github.com/dills122/playroom/blob/v0.16.3/docs/data-helpers.md#follow-another-tab) without losing edits and a note on [when `controller` is ready](https://github.com/dills122/playroom/blob/v0.16.3/docs/web-components.md#wait-for-the-controller).
 - **Upgrade notes**
-  - Since 0.16.2, `items.push(owl)` followed by setting `options` again with the same array and functions no longer updates a `<pr-catalog>`. Set `options` with a new array, or call `controller.replace([...items, owl])`.
+  - Since 0.16.1, setting `options` with the same references leaves a catalog unchanged. After `items.push(owl)`, call `controller.update()`. Alternatively, skip the push and use `controller.replace([...items, owl])`.
   - Setting a new `render` or `only` function on a `<pr-catalog>` keeps its controller and draws the list again. It calls `change` only if the results differ, and doesn't send another `pr-ready`.
   - If you added `[hidden] { display: none !important }` for `native.css`, or your own reset listener for a catalog, you can remove it.
 

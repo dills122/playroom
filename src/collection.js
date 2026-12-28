@@ -1,6 +1,7 @@
 // Optional, DOM-free on import. Use stable string or integer keys, never display order.
 ;(function (root) {
   'use strict'
+  const locked = require('./locked.cjs')
   function collection(
     ids,
     { owned = [], initial, key, notice, change, total, unit = '', rewards, stale = 'drop' } = {}
@@ -95,39 +96,9 @@
       paint()
       return changed
     }
-    async function locked(id, on) {
-      const locks = key && root.navigator?.locks
-      if (!locks) return set(id, on)
-      const name = 'playroom:' + key
-      const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
-      const before = raw
-      async function commit(waiting) {
-        // The lock manager and storage replication use different queues. A queued
-        // writer may receive the lock before the preceding commit reaches its tab.
-        if (waiting) {
-          try {
-            // A no-op, failed write or reset of an empty key sends no storage event.
-            const deadline = Date.now() + 1000
-            while (root.localStorage.getItem(key) === before && Date.now() < deadline)
-              await delay(16)
-          } catch { /* The ordinary write path reports storage errors. */ }
-        } else await delay(32)
-        once()
-        await delay(16)
-        return result
-      }
-      // A page on its way out cannot wait for its turn. Write once, now or as it leaves.
-      let result
-      const once = () => (result ??= set(id, on))
-      root.addEventListener?.('pagehide', once)
-      try {
-        return await locks.request(name, { ifAvailable: true }, lock =>
-          lock ? commit(false) : locks.request(name, () => commit(true))
-        )
-      } finally {
-        root.removeEventListener?.('pagehide', once)
-      }
-    }
+    // The public result means "changed". A no-op can still be safely saved.
+    const edit = (id, on) =>
+      locked(key || null, raw, () => root.localStorage.getItem(key), () => set(id, on), () => !pending.size)
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
       const on = has(id)
@@ -146,9 +117,9 @@
       add: (id) => set(id, true),
       remove: (id) => set(id, false),
       toggle: (id) => set(id),
-      addAsync: (id) => locked(id, true),
-      removeAsync: (id) => locked(id, false),
-      toggleAsync: (id) => locked(id),
+      addAsync: (id) => edit(id, true),
+      removeAsync: (id) => edit(id, false),
+      toggleAsync: (id) => edit(id),
       get size() {
         return owned.length
       },
@@ -237,15 +208,24 @@
       }))
       list.replaceChildren(...nodes)
       if (!old) return
-      const [before, after] = [old, tiles.find((tile) => tile.key === old.key)].map((tile) =>
-        tile?.roots.flatMap((el) => [el, ...el.querySelectorAll('*')])
-          .filter((el) => el.localName === active.localName)
-      )
-      // A tile that gained or lost a control could put focus on the wrong one.
-      if (after?.length !== before.length) return
+      const tile = tiles.find((candidate) => candidate.key === old.key)
+      if (!tile) return
+      // Reordering actions must never hand focus to the button at the old index.
+      const attr = ['id', 'data-action', 'name', 'aria-label'].find(key => active.getAttribute(key))
+      const identity = (el) => attr ? el.getAttribute(attr) : el.textContent.trim()
+      const action = identity(active)
+      if (!action) return
+      const matches = ({ roots }) =>
+        roots.flatMap((el) => [el, ...el.querySelectorAll('*')])
+          .filter((el) => el.localName === active.localName && identity(el) === action)
+      const targets = matches(tile)
+      if (targets.length !== 1 || matches(old).length !== 1) return
       focusing = true
-      after[before.indexOf(active)].focus({ preventScroll: true })
-      focusing = false
+      try {
+        targets[0].focus({ preventScroll: true })
+      } finally {
+        focusing = false
+      }
     }
     let previous
     function update(options = {}) {
@@ -319,7 +299,8 @@
     return {
       update,
       reset,
-      replace(next, options = previous) {
+      // A callback-only redraw reuses both the last source and the active query.
+      replace(next = items, options = previous) {
         items = next
         return update(options)
       },

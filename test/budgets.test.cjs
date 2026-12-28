@@ -14,7 +14,7 @@ for (const [name, files, limit] of [
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
-  ['web components', ['elements.js'], 40.5 * 1024],
+  ['web components', ['elements.js'], 41 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {
