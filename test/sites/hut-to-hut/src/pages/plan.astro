@@ -1,0 +1,33 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+import { gates } from '../lib/data.mjs'
+import { W, H } from '../lib/geo.mjs'
+---
+<Sheet title="Your route" page="plan" wide description="String nights together between the huts and see the walking, climbing and free bunks for each day.">
+  <h1 class="pr-heading">Your route</h1>
+  <noscript><p class="pr-notice" data-tone="warning">The route planner needs JavaScript. You can still read every trail and walking time on the <a href="./huts.html">hut pages</a>.</p></noscript>
+  <div class="pr-workspace planner needs-js" style="--pr-tool-width:23rem">
+    <div class="pr-stack">
+      <form class="pr-panel basics" id="basics" novalidate>
+        <div class="pr-field"><label for="start">First day</label><input class="pr-input" type="date" id="start" aria-describedby="start-error"><small class="pr-error" id="start-error" role="alert" hidden></small></div>
+        <div class="pr-field"><label for="people">Walkers</label><select class="pr-input" id="people">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option value={n}>{n}</option>)}</select></div>
+        <div class="pr-field span"><label for="gate">Start from</label><select class="pr-input" id="gate"><option value="">Choose a way in</option>{gates.map((g) => <option value={g.id}>{g.name} ({g.how.toLowerCase()})</option>)}</select></div>
+      </form>
+      <ol class="route" id="route" aria-label="Your days"></ol>
+      <section class="pr-window" id="choices" aria-labelledby="choices-title">
+        <h2 class="pr-window-title" id="choices-title">Where next?</h2>
+        <div class="pr-window-body" id="options"></div>
+      </section>
+      <div id="finish"></div>
+    </div>
+    <div class="pr-stack chart">
+      <figure class="sheet plan-map">
+        <svg viewBox={`0 0 ${W} ${H}`} id="map" role="img" aria-label="Your route on the map"><image href="./map.svg" width={W} height={H} /><g id="overlay"></g></svg>
+      </figure>
+      <dl class="totals" id="totals" aria-live="polite"></dl>
+      <figure class="profile" id="profile" hidden><figcaption>Height along the way</figcaption><svg viewBox="0 0 800 190" id="graph" role="img"></svg></figure>
+      <p class="pr-cluster"><button type="button" class="pr-button" data-tone="paper" id="clear" disabled>Clear the route</button></p>
+    </div>
+  </div>
+  <script>import '../scripts/plan.js'</script>
+</Sheet>

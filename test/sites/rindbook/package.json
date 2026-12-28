@@ -1,0 +1,25 @@
+{
+  "name": "rindbook",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite",
+    "playroom": "playroom check index.html src",
+    "test": "node check.cjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource-variable/sofia-sans-semi-condensed": "^6.0.0",
+    "@fontsource/saira-stencil-one": "^6.0.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "playroom-theme": "^0.16.3",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  },
+  "private": true,
+  "type": "module"
+}

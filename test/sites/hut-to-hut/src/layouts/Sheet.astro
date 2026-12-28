@@ -1,0 +1,66 @@
+---
+import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/studio.css'
+import 'playroom-theme/collection.css'
+import 'playroom-theme/path.css'
+import 'playroom-theme/scene.css'
+import '@fontsource/barlow/latin-400.css'
+import '@fontsource/barlow/latin-700.css'
+import '@fontsource/barlow-condensed/latin-600.css'
+import '@fontsource/barlow-condensed/latin-700.css'
+import '@fontsource/old-standard-tt/latin-400-italic.css'
+import '../styles/site.css'
+import display from '@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2?url'
+import body from '@fontsource/barlow/files/barlow-latin-400-normal.woff2?url'
+const { title, page, description, wide = false } = Astro.props
+const root = Astro.url.pathname.includes('/huts/') ? '../' : './'
+const nav = [
+  ['index', 'Map'], ['huts', 'Huts'], ['plan', 'Route', 'plan'], ['trips', 'Trips', 'trips'],
+  ['packing', 'Packing'], ['logbook', 'Logbook'], ['manners', 'Hut manners'],
+]
+---
+<!doctype html>
+<html lang="en-GB" data-root={root}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title === 'Hut to Hut' ? 'Hut to Hut: walk the High Varn' : title + ' · Hut to Hut'}</title>
+  <meta name="description" content={description}>
+  <meta name="theme-color" content="#1f4a3c">
+  <link rel="icon" href={root + 'icon.svg'} type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href={display} crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href={body} crossorigin>
+  <script is:inline>document.documentElement.classList.add('js')</script>
+</head>
+<body data-playroom="sheet" data-shape="square" data-surface="paper" data-depth="flat">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="pr-container masthead-in">
+      <a class="brand" href={root + 'index.html'}>
+        <svg viewBox="0 0 48 40" width="48" height="40" aria-hidden="true"><path fill="#fff" d="M0 0h48v40H0z"/><path fill="#c9381a" d="M0 0h48v11H0zM0 29h48v11H0z"/><path fill="none" stroke="#25302b" stroke-width="2" d="M1 1h46v38H1z"/><path fill="#25302b" d="M15 27v-7l9-7 9 7v7z"/></svg>
+        <span><strong>Hut to Hut</strong><small>The High Varn hut network</small></span>
+      </a>
+      <pr-nav>
+        <nav class="pr-nav" data-layout="scroll" aria-label="Main">
+          {nav.map(([id, label, count]) => (
+            <a href={root + id + '.html'} aria-current={page === id ? 'page' : page === 'hut' && id === 'huts' ? 'true' : undefined}>{label}{count && <span class="count" data-count={count} role="img" hidden></span>}</a>
+          ))}
+        </nav>
+      </pr-nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class:list={['pr-container', { wide }]}>
+    <p class="pr-notice" data-tone="warning" id="save-note" role="status" hidden></p>
+    <slot />
+  </main>
+  <footer class="foot">
+    <div class="pr-container foot-in">
+      <p><strong>A demonstration site.</strong> The High Varn, its huts and its wardens are invented. Routes, bookings, packing and logbook stay in this browser on this device. Nothing is sent and nobody is charged.</p>
+      <p class="sheetno">Sheet 14 · High Varn · contours every 50 m</p>
+    </div>
+  </footer>
+  <pr-toast class="pr-toast" role="status"></pr-toast>
+  <script>import '../scripts/shell.js'</script>
+</body>
+</html>

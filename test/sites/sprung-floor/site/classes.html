@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Classes · The Sprung Floor</title>
+  <meta name="description" content="Search and filter fourteen weekly dance classes.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="playroom/dist/playroom.css">
+  <link rel="stylesheet" href="playroom/dist/elements.css">
+  <link rel="stylesheet" href="playroom/dist/collection.css">
+  <link rel="stylesheet" href="playroom/dist/studio.css">
+  <link rel="stylesheet" href="playroom/dist/path.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="playroom/dist/elements.js"></script>
+  <script defer src="playroom/dist/collection.js"></script>
+  <script defer src="playroom/dist/progress.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/diagram.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/classes.js"></script>
+</head>
+<body data-playroom="shelf" data-depth="flat" data-shape="square" class="hall">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="pr-container bar">
+      <a class="brand" href="index.html">The Sprung Floor</a>
+      <nav class="pr-nav" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="classes.html" aria-current="page">Classes</a>
+        <a href="steps.html">Steps</a>
+        <a href="card.html">My card<span class="count" id="card-count" aria-hidden="true" hidden></span><span class="sr"></span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="pr-container" tabindex="-1">
+    <noscript><p class="pr-notice" data-tone="warning">Bookings and step practice need JavaScript. The hall is at 14 Tansy Row, and the doors open at six.</p></noscript>
+    <p class="pr-notice" data-tone="warning" id="storage" role="status" hidden></p>
+    <p class="pr-notice" data-tone="warning" id="star-storage" hidden>Stars can’t be saved in this browser. They last until you close the tab.</p>
+    <h1 class="pr-heading">Classes</h1>
+    <form class="pr-filter-bar" id="filters" role="search" aria-label="Classes" onsubmit="return false">
+      <label class="wide">Search<input class="pr-input" type="search" id="search" placeholder="Teacher, room, figure"></label>
+      <label>Dance<select class="pr-input" id="dance"><option value="">Any dance</option><option value="waltz">Waltz</option><option value="foxtrot">Foxtrot</option><option value="tango">Tango</option><option value="rumba">Rumba</option><option value="chacha">Cha-cha</option><option value="merengue">Merengue</option></select></label>
+      <label>Night<select class="pr-input" id="night"><option value="">Any night</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></label>
+      <label>Level<select class="pr-input" id="level"><option value="">Any level</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
+      <label>Sort<select class="pr-input" id="sort"><option value="">Best match</option><option value="price">Lowest price</option><option value="start">Earliest start</option><option value="name">Name</option></select></label>
+      <label class="pr-choice"><input type="checkbox" id="solo" value="yes">Come alone</label>
+      <label class="pr-choice"><input type="checkbox" id="only-starred">Starred</label>
+      <button type="reset" class="pr-button" data-tone="paper">Reset</button>
+    </form>
+    <p id="found" class="found" role="status" tabindex="-1"></p>
+    <ul class="pr-catalog" id="list" aria-label="Classes"></ul>
+    <div class="empty pr-stack" id="empty" hidden>
+      <p class="big">Nobody is dancing that.</p>
+      <p>Try another night, or drop a filter. New stars show up here as soon as you add them.</p>
+      <button type="button" class="pr-button" id="clear">Show every class</button>
+    </div>
+  </main>
+  <footer class="pr-container">
+    <p><b>The Sprung Floor</b>, 14 Tansy Row, above the old sail loft. A made-up hall for a demo site.</p>
+    <p>Bookings, stars and practice stay in this browser. Nothing is sent anywhere.</p>
+  </footer>
+  <pr-toast role="status"></pr-toast>
+</body>
+</html>

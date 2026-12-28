@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The moor · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<!--header-->
+<main id="main" class="pr-container" tabindex="-1">
+<div class="lead"><div><h1 class="pr-heading">Which hive are you opening?</h1><p>Seven colonies used to live up here. Six came through. Pick one to read its card or start an inspection.</p></div>
+<div class="pr-cluster tools"><button type="button" class="pr-button" data-tone="paper" id="plain" hidden>Show as a list</button><button type="button" class="pr-button" data-tone="paper" id="still">Pause the bees</button></div></div>
+<!--moorStart-->
+<nav class="pr-composition moor" id="moor" aria-label="Hives on the moor">
+<!--moor-->
+<div class="swarm" aria-hidden="true"></div>
+<!--spots-->
+</nav>
+<nav class="pr-directory" id="list" aria-label="Hives as a list" hidden></nav>
+<div class="pr-sidebar today">
+<section class="pr-window" aria-labelledby="next-title"><h2 class="pr-window-title" id="next-title">Next on the list</h2><div id="next" class="next"></div><p class="more"><a href="jobs.html">All jobs</a></p></section>
+<section class="pr-panel pr-stack" aria-labelledby="year-title"><h2 class="sub" id="year-title">So far</h2><div id="stats"></div></section>
+</div>
+</main>
+<!--footer-->
+<script type="module" src="/src/index.js"></script>
+</body>
+</html>

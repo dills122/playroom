@@ -1,0 +1,61 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+import { huts, places, leg, GRADES, hoursText, trails } from '../lib/data.mjs'
+import { W, H } from '../lib/geo.mjs'
+const trips = [
+  { id: 'lakes', name: 'Two lakes', from: 'varnbruck', nights: ['sennel', 'zwerchjoch', 'karrsee', 'stillwasser'], end: ['brennboden', 'untermoos'], who: 'A first hut trip. Two swims, one pass and no ladders.' },
+  { id: 'west', name: 'Round the Murgelstock', from: 'untermoos', nights: ['brennboden', 'stillwasser', 'karrsee', 'murgel'], end: ['untermoos'], who: 'No day over four hours, and you finish where you began.' },
+  { id: 'high', name: 'The high line', from: 'varnbruck', nights: ['sennel', 'zwerchjoch', 'karrsee', 'hohlicht', 'weissrand', 'auer', 'lindwurm'], end: ['ilgenau'], who: 'Seven nights and three blue trails. For parties who have done this before.' },
+].map((t) => {
+  const nights = [...t.nights, ...t.end.slice(0, -1)], to = t.end.at(-1)
+  const all = [t.from, ...nights, to]
+  const legs = all.slice(1).map((id, i) => leg(all[i], id))
+  if (legs.some((l) => !l)) throw new Error('Broken sample trip ' + t.id)
+  return { ...t, nights, to, km: Math.round(legs.reduce((n, l) => n + l.km, 0)), longest: Math.max(...legs.map((l) => l.hours)), grades: ['yellow', 'red', 'blue'].filter((g) => legs.some((l) => l.grade === g)) }
+})
+---
+<Sheet title="Hut to Hut" page="index" wide description="Plan a walk between twelve mountain huts in the High Varn, book bunks and pack for it.">
+  <div class="pr-sidebar home" data-mobile="first">
+    <section class="pr-stack intro">
+      <h1 class="pr-heading title">Walk all day. Sleep high. Walk&nbsp;on.</h1>
+      <p class="lede">Twelve huts, {trails.length} marked trails and three ways in. Pick a hut on the map, string a few nights together and book the bunks.</p>
+      <div class="pr-cluster">
+        <a class="pr-button" href="./plan.html">Plan a route</a>
+        <a class="pr-button" data-tone="paper" href="./huts.html">Compare the huts</a>
+      </div>
+      <a id="next-trip" class="pr-list-item next-trip" href="./trips.html" hidden></a>
+      <dl class="legend">
+        <div><dt><i class="sq"></i></dt><dd>Staffed hut</dd></div>
+        <div><dt><i class="sq open"></i></dt><dd>Unstaffed shelter</dd></div>
+        <div><dt><i class="dot"></i></dt><dd>Station or bus</dd></div>
+        {Object.entries(GRADES).map(([k, g]) => <div><dt><i class="line" data-grade={k}></i></dt><dd>{g.label} trail</dd></div>)}
+      </dl>
+    </section>
+    <div><pr-scene>
+      <nav class="pr-scene sheet" aria-label="Huts on the map">
+        <img src="./map.svg" onerror="this.parentNode.classList.add('broken')" width={W} height={H} alt="Topographic map of the High Varn: three snow peaks in the north, two lake basins in the middle and forest around the edges, with marked trails joining twelve huts.">
+        {huts.map((h) => (
+          <a class="pr-button pr-hotspot flag" data-tone="paper" href={`./huts/${h.id}.html`} style={`--pr-x:${h.x / W * 100}%;--pr-y:${h.y / H * 100}%`}>{h.name.replace(/ (Hut|Shelter|House|Bivouac)$/, '')}<small>{h.alt} m</small></a>
+        ))}
+      </nav>
+    </pr-scene></div>
+  </div>
+
+  <section class="pr-stack band">
+    <h2 class="pr-heading">Trips to borrow</h2>
+    <p>Take one as it is, or use it as a first draft. You can move, add and drop nights once it is on your route.</p>
+    <ul class="pr-collection borrow">
+      {trips.map((t) => (
+        <li class="pr-card pr-stack">
+          <h3>{t.name}</h3>
+          <p>{t.who}</p>
+          <p class="chain">{[t.from, ...t.nights, t.to].map((id) => places[id].name.replace(/ (Hut|Shelter|House|Bivouac)$/, '')).join(' → ')}</p>
+          <p class="pr-cluster small"><span>{t.nights.length} nights</span><span>{t.km} km</span><span>longest day {hoursText(t.longest)}</span>{t.grades.map((g) => <span class="way" data-grade={g}>{GRADES[g].label}</span>)}</p>
+          <button type="button" class="pr-button push" data-tone="secondary" data-trip={JSON.stringify({ from: t.from, nights: t.nights, to: t.to })} disabled>Use this trip</button>
+        </li>
+      ))}
+    </ul>
+    <noscript><p class="pr-notice" data-tone="hint">Planning and booking need JavaScript. The map, all twelve hut pages and the hut manners work without it.</p></noscript>
+  </section>
+  <script>import '../scripts/home.js'</script>
+</Sheet>

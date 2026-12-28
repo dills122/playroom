@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Sprung Floor · Social dancing for adults</title>
+  <meta name="description" content="Weekly waltz, foxtrot, tango, rumba, cha-cha and merengue classes. Book a place and practise the steps at home.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="playroom/dist/playroom.css">
+  <link rel="stylesheet" href="playroom/dist/elements.css">
+  <link rel="stylesheet" href="playroom/dist/collection.css">
+  <link rel="stylesheet" href="playroom/dist/studio.css">
+  <link rel="stylesheet" href="playroom/dist/path.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="playroom/dist/elements.js"></script>
+  <script defer src="playroom/dist/collection.js"></script>
+  <script defer src="playroom/dist/progress.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/diagram.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/home.js"></script>
+</head>
+<body data-playroom="shelf" data-depth="flat" data-shape="square" class="hall">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="pr-container bar">
+      <a class="brand" href="index.html">The Sprung Floor</a>
+      <nav class="pr-nav" aria-label="Main">
+        <a href="index.html" aria-current="page">Home</a>
+        <a href="classes.html">Classes</a>
+        <a href="steps.html">Steps</a>
+        <a href="card.html">My card<span class="count" id="card-count" aria-hidden="true" hidden></span><span class="sr"></span></a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="pr-container" tabindex="-1">
+    <noscript><p class="pr-notice" data-tone="warning">Bookings and step practice need JavaScript. The hall is at 14 Tansy Row, and the doors open at six.</p></noscript>
+    <p class="pr-notice" data-tone="warning" id="storage" role="status" hidden></p>
+    <p class="pr-notice" data-tone="warning" id="star-storage" hidden>Stars can’t be saved in this browser. They last until you close the tab.</p>
+    <section class="hero">
+      <div class="pitch">
+        <h1>Put your left foot here.</h1>
+        <p>Social dancing for grown-ups, seven nights a week, on a floor built to give a little. Fourteen classes and no mirrors unless you ask.</p>
+        <div class="pr-cluster">
+          <a class="pr-button" href="classes.html">Find a class</a>
+          <a class="on-dark" href="steps.html">Try the steps first</a>
+        </div>
+      </div>
+      <div class="hero-floor" id="hero-floor"></div>
+    </section>
+    <div class="pr-sidebar home">
+      <section aria-labelledby="next-title">
+        <h2 class="pr-heading" id="next-title">Next on the floor</h2>
+        <ul id="next" class="evenings"></ul>
+        <p><a href="classes.html">See the whole week</a></p>
+      </section>
+      <section id="yours" class="pr-panel yours" aria-label="Your dance card"></section>
+    </div>
+    <section aria-labelledby="dances-title">
+      <h2 class="pr-heading" id="dances-title">Six dances, one figure each</h2>
+      <p class="lede">Learn the basic at your kitchen counter. Then come and do it with somebody.</p>
+      <ul id="dances" class="dances"></ul>
+    </section>
+  </main>
+  <footer class="pr-container">
+    <p><b>The Sprung Floor</b>, 14 Tansy Row, above the old sail loft. A made-up hall for a demo site.</p>
+    <p>Bookings, stars and practice stay in this browser. Nothing is sent anywhere.</p>
+  </footer>
+  <pr-toast role="status"></pr-toast>
+</body>
+</html>

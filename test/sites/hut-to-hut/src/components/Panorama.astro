@@ -1,0 +1,61 @@
+---
+// The real skyline from each hut's door, worked out from the map.
+import { height, peaks, METRES } from '../lib/geo.mjs'
+const { hut } = Astro.props
+const w = 350, H = 200
+const near = [...peaks].sort((a, b) => Math.hypot(a.x - hut.x, a.y - hut.y) - Math.hypot(b.x - hut.x, b.y - hut.y))[0]
+const mid = Math.atan2(near.y - hut.y, near.x - hut.x)
+const eye = hut.alt + 30
+const bands = [[210, 430, '#a9bfc0'], [100, 210, '#7d9a94'], [40, 100, '#4f7566']]
+const crag = (x, k) => (Math.sin(x * 0.9 + k) + Math.sin(x * 0.37 + k * 3) * 1.6 + Math.sin(x * 1.7 + k * 7) * 0.7)
+const rows = bands.map(([a, b, fill], k) => {
+  const pts = []
+  for (let x = 0; x <= w; x += 5) {
+    const angle = mid + (x / w - 0.5) * 1.45
+    let top = -1, alt = 0
+    for (let r = a; r <= b; r += (b - a) / 12) {
+      const h0 = height(hut.x + Math.cos(angle) * r, hut.y + Math.sin(angle) * r)
+      const t = (h0 - eye) / (r * METRES)
+      if (t > top) { top = t; alt = h0 }
+    }
+    pts.push({ x, top, alt, rough: crag(x, k + hut.x) * Math.min(1, Math.max(0, (alt - 1700) / 900)) })
+  }
+  return { pts, fill, k }
+})
+// Fit the tallest summit under the top edge and lift distant ridges a little.
+const peak = Math.max(...rows.flatMap((r) => r.pts.map((p) => p.top)))
+const scale = 100 / Math.max(peak, 0.16)
+const layers = rows.map(({ pts, fill, k }) => {
+  const Y = (p) => 136 - k * 6 - Math.max(-0.05, p.top) * scale * [1, 0.86, 0.5][k] - p.rough * 1.5
+  const line = pts.map((p) => `${p.x} ${Y(p).toFixed(1)}`).join('L')
+  let snow = ''
+  if (k < 3) {
+    const cap = (p) => Math.max(0, (p.alt - 2480) / 700) * 40 * (0.55 + 0.9 * Math.abs(((p.x / 38 + k * 0.4) % 1) * 2 - 1))
+    snow = 'M' + line + 'L' + [...pts].reverse().map((p) => `${p.x} ${(Y(p) + cap(p)).toFixed(1)}`).join('L') + 'z'
+  }
+  return { d: `M0 ${H}L${line}L${w} ${H}z`, snow, fill }
+})
+const seed = [...hut.id].reduce((n, c) => n + c.charCodeAt(0), 0)
+const staffed = hut.features.includes('meals')
+const bw = staffed ? 46 + hut.bunks * 0.9 : 48, floors = hut.bunks > 45 ? 3 : staffed ? 2 : 1
+const bh = floors * 15 + 6, x0 = seed % 2 ? 215 : 60, y0 = 166
+const roof = staffed ? ['#41332a', '#5a4030', '#3a4a45'][seed % 3] : '#7e2010'
+const wall = staffed ? ['#e9dcc0', '#a97a50', '#c9c1b0'][seed % 3] : '#c9381a'
+const sky = ['#f2d9b8', '#e6e7d6', '#d6e6e6', '#f0cfb4'][seed % 4]
+const cols = Math.floor((bw - 10) / 14)
+---
+<svg viewBox={`0 0 ${w} ${H}`} width={w} height={H} aria-hidden="true" class="pano" preserveAspectRatio="xMidYMax slice">
+  <rect width={w} height={H} fill={sky} />
+  <circle cx={seed % 2 ? 78 : 275} cy="38" r="13" fill="#fff7e2" />
+  {layers.map((l) => <><path d={l.d} fill={l.fill} /><path d={l.snow} fill="#fffdf4" opacity=".92" /></>)}
+  <path d={`M0 ${172 - (seed % 9)}Q90 ${155 + (seed % 11)} 180 166T350 ${160 + (seed % 7)}V200H0z`} fill="#2f5947" />
+  <g transform={`translate(${x0} ${y0 - bh})`}>
+    <rect width={bw} height={bh + 8} fill={wall} />
+    <path d={`M-7 2L${bw * 0.5} ${-bw * 0.27}L${bw + 7} 2z`} fill={roof} />
+    {staffed && <rect x={bw * 0.72} y={-bw * 0.27} width="6" height="14" fill="#25302b" />}
+    {Array.from({ length: floors }).map((_, f) => Array.from({ length: cols }).map((_, c) => (
+      <g transform={`translate(${8 + c * 14} ${5 + f * 15})`}><rect width="6" height="8" fill="#25302b" />{staffed && <path d="M-3 0h3v8h-3zM6 0h3v8H6z" fill={c % 2 ? '#fff' : '#c9381a'} />}</g>
+    )))}
+  </g>
+  <path d={`M${x0 + bw + 18} ${y0 + 8}v-52`} stroke="#25302b" stroke-width="1.6" /><path d={`M${x0 + bw + 18} ${y0 - 44}h20v12h-20z`} fill="#c9381a" /><path d={`M${x0 + bw + 26} ${y0 - 44}v12M${x0 + bw + 18} ${y0 - 38}h20`} stroke="#fff" stroke-width="2.6" />
+</svg>
