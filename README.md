@@ -47,6 +47,7 @@ Open the [live workshop](https://dills122.github.io/playroom/), customize a pale
 | Style a layout | [Palettes and tokens](docs/theme-reference.md#choose-a-palette-and-settings), [layout primitives](docs/theme-reference.md#layout-primitives) and [components](docs/theme-reference.md#component-guide) |
 | Make an activity | [Scenes and reactions](docs/theme-reference.md#scenes-and-reactions), [saved progress](docs/design-recipes.md#activity-paths-and-saved-progress) and [printable keepsakes](docs/design-recipes.md#print-and-png-recipes) |
 | Try a complete example | [Story Spinner](https://dills122.github.io/playroom/example.html) or the [demo gallery](docs/gallery-and-development.md#take-a-look) |
+| Use a complete site | [Six sites](https://dills122.github.io/playroom/sites/) in plain HTML, React, Vue, Astro and Tailwind. [See their code](https://github.com/dills122/playroom/tree/main/test/sites) |
 
 ## Web Components and everyday controls in v0.16
 

@@ -1,6 +1,7 @@
 // Build six complete sites against this checkout's package, then use them like a visitor.
 //   npm run test:sites                 every site
 //   npm run test:sites -- rindbook     one or more by name
+//   npm run test:sites -- --publish    also copy each site that passes to sites/, which Pages serves
 import { execFile } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -11,7 +12,8 @@ import { promisify } from 'node:util'
 const run = promisify(execFile)
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../..')
 const all = readdirSync(here).filter((name) => existsSync(join(here, name, 'package.json')))
-const names = process.argv.slice(2)
+const publish = process.argv.includes('--publish')
+const names = process.argv.slice(2).filter((name) => name !== '--publish')
 const unknown = names.filter((name) => !all.includes(name))
 if (unknown.length) throw new Error(`Unknown site ${unknown.join(', ')}. Choose from ${all.join(', ')}`)
 
@@ -29,6 +31,11 @@ async function test(name) {
   cpSync(join(temp, 'package'), installed, { recursive: true })
   await step('npm', ['run', 'build'])
   const { stdout } = await step(process.execPath, ['check.cjs'])
+  if (publish) {
+    const live = join(root, 'sites', name)
+    rmSync(live, { recursive: true, force: true })
+    cpSync(join(cwd, 'site'), live, { recursive: true })
+  }
   return stdout.trim().split('\n').at(-1)
 }
 

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inspection · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/inspect-y_p2AAuQ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/ui-RRilQ21g.js">
+  <link rel="modulepreload" crossorigin href="./assets/playroom-DaH0FzxU.js">
+  <link rel="modulepreload" crossorigin href="./assets/art-CKY5JxPo.js">
+  <link rel="stylesheet" crossorigin href="./assets/ui-B7ni62D7.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="pr-container top-in">
+<a class="mark" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2l17.3 10v20L22 42 4.7 32V12z" fill="#f2b632" stroke="#2a1a3e" stroke-width="3"/><path d="M13 20h18M12 26h20" stroke="#2a1a3e" stroke-width="4"/><ellipse cx="22" cy="23" rx="10" ry="12" fill="none" stroke="#2a1a3e" stroke-width="3"/></svg><span>Harrowmoor <small>Bee Club</small></span></a>
+<nav class="pr-nav" data-layout="scroll" aria-label="Main"><a href="index.html">The moor</a><a href="jobs.html">Jobs <span id="badge" class="badge">&nbsp;</span></a><a href="honey.html">Honey shed</a><a href="guide.html">Field signs</a></nav>
+</div></header><div id="save-warning" class="pr-notice pr-container" data-tone="warning" role="status" hidden></div>
+<main id="main" class="pr-container" tabindex="-1">
+<nav class="pr-crumbs" aria-label="Breadcrumb"><a href="index.html">The moor</a><a id="back" href="index.html">Hive</a><span aria-current="page">Inspection</span></nav>
+<div id="missing" class="pr-notice pr-stack" data-tone="warning" hidden><h1 class="pr-heading">Nothing to inspect here</h1><p id="missing-text">Choose a hive from the moor first.</p><p><a class="pr-button" href="index.html">Back to the moor</a></p></div>
+<form id="walk" novalidate>
+<div class="walk-top"><p class="pr-label" id="which">&nbsp;</p><div class="pr-path" role="group" aria-label="Inspection steps" id="steps"><button type="button">Arrive</button><button type="button">Entrance</button><button type="button">Frames</button><button type="button">Queen</button><button type="button">Mites</button><button type="button">Close up</button></div></div>
+<div id="draft" class="pr-notice draft" data-tone="hint" hidden><span>We kept what you had filled in.</span> <button type="button" class="pr-button" data-tone="paper" id="fresh">Clear it and start fresh</button></div>
+<div class="walk">
+<div class="pr-stage walk-stage" data-variant="storybook"><div class="pr-screen scene" id="scene"></div>
+<section data-page="arrive"><h1 class="sub">Before you lift the lid</h1>
+<div class="fields"><label class="pr-field">Your name<input class="pr-input" name="by" autocomplete="name" maxlength="40"><span class="pr-error" data-for="by" id="e-by"></span></label>
+<label class="pr-field">Date<input class="pr-input" type="date" name="date"><span class="pr-error" data-for="date" id="e-date"></span></label></div>
+<fieldset><legend>Weather</legend><div class="pr-cluster"><label class="pr-choice"><input type="radio" name="weather" value="sun">Sunny</label><label class="pr-choice"><input type="radio" name="weather" value="cloud">Overcast</label><label class="pr-choice"><input type="radio" name="weather" value="breeze">Breezy</label><label class="pr-choice"><input type="radio" name="weather" value="rain">Rain</label></div><span class="pr-error" data-for="weather" id="e-weather"></span></fieldset></section>
+<section data-page="entrance" hidden><h1 class="sub">Stand to one side and watch the door</h1><fieldset><legend>Tick anything you see</legend><div class="pr-cluster" data-signs="Entrance"></div></fieldset></section>
+<section data-page="frames" hidden><h1 class="sub">What is on each frame?</h1><p>Choose a filling, then tap the frames it covers. Go by whatever takes up most of the frame.</p>
+<div class="fillings" id="fillings" role="group" aria-label="Filling"></div>
+<div class="pr-board rack" id="rack" role="group" aria-label="Ten frames, left to right"></div><p class="rack-sum" id="rack-sum" role="status"></p></section>
+<section data-page="queen" hidden><h1 class="sub">Is she at home?</h1><fieldset><legend>The queen</legend><div class="pr-stack tight"><label class="pr-choice"><input type="radio" name="queen" value="seen">Saw her</label><label class="pr-choice"><input type="radio" name="queen" value="eggs">Eggs, but no queen seen</label><label class="pr-choice"><input type="radio" name="queen" value="none">Neither queen nor eggs</label></div><span class="pr-error" data-for="queen" id="e-queen"></span></fieldset><fieldset><legend>On the comb</legend><div class="pr-cluster" data-signs="Comb"></div></fieldset></section>
+<section data-page="mites" hidden><h1 class="sub">Pull out the floor tray</h1><div class="fields"><label class="pr-field">Mites per day<input class="pr-input" type="number" name="mites" min="0" max="300" step="1" inputmode="numeric"><small>Count the tray, then divide by the days it was in.</small><span class="pr-error" data-for="mites" id="e-mites"></span></label>
+<label class="pr-field">How did they behave?<input class="pr-range" type="range" name="temper" min="1" max="5" step="1"><output id="temper"></output></label></div><fieldset><legend>Around the hive</legend><div class="pr-cluster" data-signs="Kit"></div></fieldset></section>
+<section data-page="close" hidden><h1 class="sub">Lid on. Read it back.</h1><dl id="review" class="review"></dl><label class="pr-field">Notes for the next person<textarea class="pr-input" name="notes" rows="3" maxlength="400"></textarea></label><div id="will" class="pr-stack tight"></div><p class="pr-error" id="save-error" role="alert"></p></section>
+<div class="pr-pager"><button type="button" class="pr-button" data-tone="paper" id="prev">Back</button><span id="where" class="pr-label"></span><button type="submit" class="pr-button" id="go">Next</button></div></div>
+<aside class="pr-stack walk-help" aria-label="Help from Marn"><div class="pr-character pr-guide"><img alt="Marn, a bearded keeper in a straw hat" id="marn" width="120" height="120"><p class="pr-speech" id="say"></p></div><button type="button" class="pr-button" data-tone="paper" id="hint">Ask Marn</button><div id="pocket"></div></aside>
+</div></form>
+</main>
+<footer class="foot"><div class="pr-container pr-cluster"><p>Harrowmoor Bee Club is made up. Records stay in this browser. Nobody else can see them.</p><button type="button" class="pr-button" data-tone="paper" id="start-over" disabled>Start over</button></div></footer>
+<pr-dialog id="reset"><dialog class="pr-dialog pr-stack" aria-labelledby="reset-title"><h2 class="pr-heading" id="reset-title">Start over?</h2><p>This wipes your inspections, jobs, honey and bookings on this device and brings back the starter records. You cannot undo it.</p><div class="pr-dialog-actions"><form method="dialog"><button class="pr-button" data-tone="paper">Keep my records</button></form><button type="button" class="pr-button" data-tone="danger" data-reset>Wipe and start over</button></div></dialog></pr-dialog>
+<pr-toast class="pr-toast" role="status"></pr-toast>
+</body>
+</html>

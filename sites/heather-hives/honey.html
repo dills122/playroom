@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honey shed · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+  <script type="module" crossorigin src="./assets/honey-CR_MIGac.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/ui-RRilQ21g.js">
+  <link rel="modulepreload" crossorigin href="./assets/playroom-DaH0FzxU.js">
+  <link rel="modulepreload" crossorigin href="./assets/table-DV9FqQls.js">
+  <link rel="modulepreload" crossorigin href="./assets/art-CKY5JxPo.js">
+  <link rel="stylesheet" crossorigin href="./assets/ui-B7ni62D7.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top"><div class="pr-container top-in">
+<a class="mark" href="index.html"><svg viewBox="0 0 44 44" aria-hidden="true"><path d="M22 2l17.3 10v20L22 42 4.7 32V12z" fill="#f2b632" stroke="#2a1a3e" stroke-width="3"/><path d="M13 20h18M12 26h20" stroke="#2a1a3e" stroke-width="4"/><ellipse cx="22" cy="23" rx="10" ry="12" fill="none" stroke="#2a1a3e" stroke-width="3"/></svg><span>Harrowmoor <small>Bee Club</small></span></a>
+<nav class="pr-nav" data-layout="scroll" aria-label="Main"><a href="index.html">The moor</a><a href="jobs.html">Jobs <span id="badge" class="badge">&nbsp;</span></a><a href="honey.html" aria-current="page">Honey shed</a><a href="guide.html">Field signs</a></nav>
+</div></header><div id="save-warning" class="pr-notice pr-container" data-tone="warning" role="status" hidden></div>
+<main id="main" class="pr-container" tabindex="-1">
+<div class="lead"><div><h1 class="pr-heading">Honey shed</h1><p>Weigh it in, book the extractor, print the labels.</p></div></div>
+<pr-tabs class="pr-tabs shed-tabs" role="tablist" aria-label="Honey shed"><button type="button" role="tab" id="t-shelf" aria-controls="shelf" aria-selected="true">The shelf</button><button type="button" role="tab" id="t-extractor" aria-controls="extractor">Extractor</button><button type="button" role="tab" id="t-labels" aria-controls="labels">Labels</button></pr-tabs>
+<section role="tabpanel" id="shelf" aria-labelledby="t-shelf"><div class="shelf" id="shelf-art"></div><div class="pr-sidebar shed-row"><div class="pr-stack"><h2 class="sub">Weighed in</h2><div id="log"></div></div>
+<form id="weigh" class="pr-panel pr-stack" novalidate><h2 class="sub" id="weigh-title">Weigh in a harvest</h2><label class="pr-field">Hive<select class="pr-input" name="hive"><option value="">Choose a hive</option><option value="ling">Ling</option><option value="bell">Bell</option><option value="bilberry">Bilberry</option><option value="gorse">Gorse</option><option value="bracken">Bracken</option><option value="curlew">Curlew</option></select><span class="pr-error" data-for="hive" id="e-hive"></span></label><label class="pr-field">Honey<select class="pr-input" name="kind"><option>Heather</option><option>Blossom</option><option>Mixed</option></select></label><label class="pr-field">Weight in kg<input class="pr-input" name="kg" inputmode="decimal" autocomplete="off"><span class="pr-error" data-for="kg" id="e-kg"></span></label><label class="pr-field">Date<input class="pr-input" type="date" name="date"><span class="pr-error" data-for="date" id="e-hdate"></span></label><div class="pr-cluster"><button class="pr-button" id="weigh-go">Put it on the shelf</button><button type="button" class="pr-button" data-tone="paper" id="weigh-stop" hidden>Cancel</button></div></form></div></section>
+<section role="tabpanel" id="extractor" aria-labelledby="t-extractor" hidden><p>There is one extractor between all of us. Pick a free slot in the next seven days.</p><div class="slots pr-board" id="slots" role="group" aria-label="Extractor slots"></div><h2 class="sub">Your bookings</h2><div id="mine"></div>
+<dialog class="pr-dialog" id="book" aria-labelledby="book-title"><form id="book-form" class="pr-stack" novalidate><h2 class="pr-heading" id="book-title">Book the extractor</h2><p id="book-when"></p><label class="pr-field">Your name<input class="pr-input" name="name" maxlength="40" autocomplete="name"><span class="pr-error" data-for="name" id="e-name"></span></label><div class="pr-dialog-actions"><button type="button" class="pr-button" data-tone="paper" data-close>Cancel</button><button class="pr-button">Book it</button></div></form></dialog></section>
+<section role="tabpanel" id="labels" aria-labelledby="t-labels" hidden><div class="pr-workspace"><form id="label-form" class="pr-panel pr-stack" novalidate><label class="pr-field">Hive<select class="pr-input" name="hive"><option value="ling">Ling</option><option value="bell">Bell</option><option value="bilberry">Bilberry</option><option value="gorse">Gorse</option><option value="bracken">Bracken</option><option value="curlew">Curlew</option></select></label><label class="pr-field">A few words<input class="pr-input" name="words" maxlength="44"><small id="left"></small></label><fieldset><legend>Jar</legend><div class="pr-cluster"><label class="pr-choice"><input type="radio" name="size" value="227">227 g</label><label class="pr-choice"><input type="radio" name="size" value="340">340 g</label><label class="pr-choice"><input type="radio" name="size" value="454">454 g</label></div></fieldset><fieldset><legend>Paper</legend><div class="pr-cluster"><label class="pr-choice"><input type="radio" name="finish" value="plain">Plain</label><label class="pr-choice"><input type="radio" name="finish" value="foil">Gold foil</label><label class="pr-choice"><input type="radio" name="finish" value="notebook">Notebook</label></div></fieldset></form><div class="pr-stack"><div class="pr-print-sheet" id="sheet"></div><p id="yield" role="status"></p><p><button type="button" class="pr-button" id="print">Print this label</button></p></div></div></section>
+</main>
+<footer class="foot"><div class="pr-container pr-cluster"><p>Harrowmoor Bee Club is made up. Records stay in this browser. Nobody else can see them.</p><button type="button" class="pr-button" data-tone="paper" id="start-over" disabled>Start over</button></div></footer>
+<pr-dialog id="reset"><dialog class="pr-dialog pr-stack" aria-labelledby="reset-title"><h2 class="pr-heading" id="reset-title">Start over?</h2><p>This wipes your inspections, jobs, honey and bookings on this device and brings back the starter records. You cannot undo it.</p><div class="pr-dialog-actions"><form method="dialog"><button class="pr-button" data-tone="paper">Keep my records</button></form><button type="button" class="pr-button" data-tone="danger" data-reset>Wipe and start over</button></div></dialog></pr-dialog>
+<pr-toast class="pr-toast" role="status"></pr-toast>
+</body>
+</html>
