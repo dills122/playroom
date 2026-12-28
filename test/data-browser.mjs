@@ -26,16 +26,29 @@ try {
   const a = await context.newPage()
   const b = await context.newPage()
   await Promise.all([a, b].map((page) => page.goto('http://localhost/index.html')))
+  // These synchronous staleness checks require the preceding write to be visible.
+  // Do not refresh a slot here. The original in-memory baseline must stay stale.
+  async function visible(from, to, key) {
+    const value = await from.evaluate((key) => localStorage.getItem(key), key)
+    await to.waitForFunction(([k, v]) => localStorage.getItem(k) === v, [key, value], {
+      polling: 10,
+      timeout: 5000,
+    })
+  }
   await a.evaluate(() => {
     shelf.add('shell')
     slot.data.shell++
     slot.save()
   })
+  await visible(a, b, 'notes')
+  await visible(a, b, 'items')
   await b.evaluate(() => {
     shelf.add('feather')
     slot.data.feather++
     slot.save()
   })
+  await visible(b, a, 'notes')
+  await visible(b, a, 'items')
   await a.reload()
   assert.deepEqual(
     await a.evaluate(() => [shelf.items, slot.data, document.querySelector('button').disabled]),
@@ -43,10 +56,14 @@ try {
   )
 
   await a.evaluate(() => shelf.remove('shell'))
+  await visible(a, b, 'items')
   await b.evaluate(() => shelf.add('leaf'))
+  await visible(b, a, 'items')
   assert.deepEqual(await b.evaluate(() => shelf.items), ['feather', 'leaf'])
   await a.evaluate(() => localStorage.removeItem('items'))
+  await visible(a, b, 'items')
   await b.evaluate(() => shelf.toggle('shell'))
+  await visible(b, a, 'items')
   assert.deepEqual(await b.evaluate(() => shelf.items), ['shell'])
   assert.equal(await b.evaluate(() => document.querySelector('button').disabled), true)
 
@@ -54,6 +71,7 @@ try {
     slot.data.name = 'Moon'
     slot.save()
   })
+  await visible(a, b, 'notes')
   assert.deepEqual(
     await b.evaluate(() => {
       slot.data.name = 'Sky'
@@ -63,6 +81,7 @@ try {
   )
   await b.evaluate(() => slot.refresh())
   await a.evaluate(() => slot.reset())
+  await visible(a, b, 'notes')
   assert.equal(
     await b.evaluate(() => {
       slot.data.shell++
