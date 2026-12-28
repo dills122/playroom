@@ -1,0 +1,746 @@
+// Paired checks for 0.16.3. Each "bug" fails on 0.16.2. Each "use" covers normal use beside it.
+// node test/stability.mjs [--firefox|--webkit] [folder to test]
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFileSync, existsSync, readdirSync } from 'node:fs'
+import { extname, join, resolve } from 'node:path'
+import { chromium, firefox, webkit } from 'playwright'
+
+const args = process.argv.slice(2)
+const engine = args.includes('--webkit') ? webkit : args.includes('--firefox') ? firefox : chromium
+const root = resolve(args.find((arg) => !arg.startsWith('--')) || '.')
+const types = { '.css': 'text/css', '.js': 'text/javascript', '.woff2': 'font/woff2' }
+const pages = new Map()
+// A picture that arrives when the test says so.
+const held = []
+// Saves need a real origin and real navigation. Everything else shares the server.
+const server = http.createServer((request, response) => {
+  const url = request.url.split('?')[0]
+  if (url === '/slow.svg')
+    return held.push(() => {
+      response.writeHead(200, { 'content-type': 'image/svg+xml' })
+      response.end('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180"><rect width="300" height="180"/></svg>')
+    })
+  const html = pages.get(url)
+  const file = join(root, url)
+  if (html === undefined && !(url.startsWith('/dist/') || url.startsWith('/fonts/')))
+    return response.writeHead(404).end()
+  if (html === undefined && !existsSync(file)) return response.writeHead(404).end()
+  response.writeHead(200, { 'content-type': html === undefined ? types[extname(file)] : 'text/html' })
+  response.end(html ?? readFileSync(file))
+})
+await new Promise((done) => server.listen(0, '127.0.0.1', done))
+const origin = 'http://127.0.0.1:' + server.address().port
+const browser = await engine.launch()
+const sheets = (...names) =>
+  names.map((name) => `<link rel="stylesheet" href="/dist/${name}.css">`).join('')
+const script = (name) => `<script src="/dist/${name}.js"></script>`
+const full = sheets('playroom', 'elements', 'studio', 'collection', 'composition', 'activities')
+let count = 0
+
+async function open(body, { width = 700, head = full, context: options, init, waitUntil } = {}) {
+  const context = await browser.newContext({ viewport: { width, height: 600 }, ...options })
+  const page = await context.newPage()
+  page.setDefaultTimeout(20000)
+  page.log = []
+  page.errors = []
+  page.on('console', (message) => page.log.push(message))
+  page.on('pageerror', (error) => page.errors.push(error.message))
+  if (init) await page.addInitScript(init)
+  const path = '/page' + ++count
+  pages.set(path, `<!doctype html><html lang="en"><title>Check</title>${head}<body data-playroom="shelf" style="margin:0">${body}`)
+  pages.set('/next', '<!doctype html><title>Next</title>')
+  await page.goto(origin + path, { waitUntil })
+  return page
+}
+// Two frames cover mutation observers, microtasks and a requestAnimationFrame callback.
+const settle = (page) =>
+  page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done)))))
+const stops = ['North gate', 'Pond', 'Star deck', 'Kitchen']
+  .map((name) => `<a class="pr-anchor pr-button" href="#x">${name}</a>`)
+  .join('')
+const art = '<div class="pr-center"><svg viewBox="0 0 300 180" width="100%"><rect width="300" height="180"/></svg></div>'
+const board = (style = '', inner = art + stops) =>
+  `<div style="padding:24px"><pr-composition id="board" class="pr-composition" style="${style}">${inner}</pr-composition></div><p id="below">Next</p>`
+const row = (name, votes) =>
+  `<tr><td>${name}</td><td class="n">${votes}</td><td><button aria-label="Vote for ${name}">+1</button><input aria-label="Note for ${name}" value="abcdef"></td></tr>`
+const table = `<pr-data><table class="pr-data"><thead><tr><th data-sort>Name</th><th data-sort="number"><button id="votes">Votes</button></th><th>Vote</th></tr></thead>
+  <tbody>${row('Finch', 3)}${row('Crane', 1)}${row('Robin', 2)}${row('Heron', 9)}</tbody></table></pr-data>`
+const voting = () => {
+  for (const button of document.querySelectorAll('td button'))
+    button.onclick = () => {
+      const cell = button.closest('tr').querySelector('.n')
+      cell.textContent = Number(cell.textContent) + 2
+    }
+}
+const ring = () => document.activeElement.matches(':focus-visible')
+const order = () => [...document.querySelectorAll('tbody tr')].map((tr) => tr.cells[0].textContent).join()
+const focused = () => {
+  const el = document.activeElement
+  return el.getAttribute('aria-label') ?? el.dataset.name ?? (el.id || el.localName)
+}
+const links = (current, badge = 0) =>
+  Array.from(
+    { length: 12 },
+    (_, i) => `<a href="#s${i}"${i === current ? ' aria-current="page"' : ''}>Section <b>${badge}</b></a>`
+  ).join('')
+const nav = (inner) => `<pr-nav><nav class="pr-nav" data-layout="scroll" aria-label="Sections">${inner}</nav></pr-nav>`
+const list = '<pr-catalog><ul class="pr-catalog"></ul></pr-catalog>'
+const filterForm = `<form id="filters"><input id="q" type="search" aria-label="Search">
+  <label><input id="wet" type="checkbox" value="Lake">Lake</label><button type="reset">Reset</button></form>`
+const animals = () => {
+  window.items = [
+    { id: 1, name: 'Otter', home: 'Lake' },
+    { id: 2, name: 'Fox', home: 'Woods' },
+    { id: 3, name: 'Frog', home: 'Lake' },
+  ]
+  window.draw = (item) => {
+    const li = document.createElement('li')
+    li.innerHTML = '<button>Open</button> <button>Save</button>'
+    li.children[0].dataset.name = 'Open ' + item.name
+    li.children[1].dataset.name = 'Save ' + item.name
+    li.dataset.item = item.name
+    return li
+  }
+  window.shown = () => [...document.querySelectorAll('li')].map((li) => li.dataset.item).join()
+}
+
+const checks = {
+  async 'P1 bug: a phone board that falls back to rows shows every button'() {
+    const page = await open(board('--pr-reserve-ratio:1.66') + script('elements'), { width: 390 })
+    await settle(page)
+    const report = await page.evaluate(() => {
+      const board = document.querySelector('#board')
+      const box = board.getBoundingClientRect()
+      return {
+        fallback: board.dataset.fallback,
+        overflow: getComputedStyle(board).overflowY,
+        inside: [...board.querySelectorAll('a')].filter((a) => a.getBoundingClientRect().bottom <= box.bottom + 1).length,
+        clear: document.querySelector('#below').getBoundingClientRect().top >= box.bottom,
+      }
+    })
+    assert.deepEqual(report, { fallback: 'width', overflow: 'visible', inside: 4, clear: true })
+    return page
+  },
+  async 'P1 bug: a board without a reserved height never clips shadows or focus rings'() {
+    const page = await open(board('', stops))
+    const overflow = () => page.evaluate(() => getComputedStyle(document.querySelector('#board')).overflow)
+    assert.equal(await overflow(), 'visible', 'before the script')
+    await page.setViewportSize({ width: 390, height: 600 })
+    await page.addScriptTag({ url: '/dist/elements.js' })
+    await settle(page)
+    assert.equal(await overflow(), 'visible', 'in rows')
+    return page
+  },
+  async 'P1 use: a wide reserved board holds its height until it is arranged'() {
+    // The rows are taller than the reserved height, so an unheld board would jump here.
+    const page = await open(board('--pr-reserve-ratio:1.65'))
+    const top = () => page.evaluate(() => document.querySelector('#below').getBoundingClientRect().top)
+    const before = await top()
+    await page.addScriptTag({ url: '/dist/elements.js' })
+    await settle(page)
+    assert.equal(await page.evaluate(() => document.querySelector('#board').hasAttribute('data-arranged')), true)
+    assert.ok(Math.abs((await top()) - before) <= 3, before + ' became ' + (await top()))
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#board')).overflow), 'visible')
+    return page
+  },
+  async 'P1 use: a reserved board shows every button when scripts are off'() {
+    const page = await open(board('--pr-reserve-ratio:1.66') + script('elements'), {
+      width: 390, context: { javaScriptEnabled: false },
+    })
+    const box = await page.locator('#board').boundingBox()
+    const last = await page.locator('#board a').last().boundingBox()
+    const below = await page.locator('#below').boundingBox()
+    assert.ok(last.y + last.height <= box.y + box.height + 1 && below.y >= box.y + box.height)
+    return page
+  },
+  async 'P1 use: a board with a slow picture holds still when wide and shows its buttons on a phone'() {
+    const slow = '<div class="pr-center"><img src="/slow.svg" width="300" height="180" alt="Map"></div>' + stops
+    // Record every state in turn. WebKit holds back animation frames until the page loads.
+    const record = `<script>window.seen = []
+      ;(function look() {
+        const board = document.querySelector('#board'), box = board.getBoundingClientRect()
+        const inside = [...board.querySelectorAll('a')].every((a) => a.getBoundingClientRect().bottom <= box.bottom + 1)
+        const state = board.dataset.fallback ?? (board.hasAttribute('data-arranged') ? 'arranged' : 'waiting')
+        if (window.seen.at(-1)?.state !== state) seen.push({ state, height: Math.round(box.height), inside })
+        setTimeout(look, 10)
+      })()</script>`
+    for (const [width, last] of [[700, 'arranged'], [390, 'width']]) {
+      // The load event waits for the picture, so do not wait for it here.
+      const page = await open(board('--pr-reserve-ratio:1.65', slow) + record + script('elements'), { width, waitUntil: 'commit' })
+      await page.waitForFunction(() => window.seen?.at(-1).state === 'image', null, { polling: 20 })
+      for (const send of held.splice(0)) send()
+      await page.waitForFunction((last) => seen.at(-1).state === last, last, { polling: 20 })
+      const seen = (await page.evaluate(() => seen)).filter(({ state }) => state !== 'waiting')
+      assert.equal(seen[0].state, 'image')
+      assert.ok(seen.every((step) => step.inside), JSON.stringify(seen))
+      const heights = seen.map((step) => step.height)
+      assert.ok(Math.max(...heights) - Math.min(...heights) <= 3, JSON.stringify(seen))
+      await page.context().close()
+    }
+  },
+  async 'P2 bug: saveAsync() and addAsync() on a link click are kept'() {
+    const page = await open('<a id="go" href="/next">Pond</a>' + script('progress') + script('collection'))
+    const path = new URL(page.url()).pathname
+    for (let i = 1; i <= 4; i++) {
+      await page.evaluate((i) => {
+        window.slot = Playroom.saveSlot('visits', { visits: 0 })
+        window.shelf = Playroom.collection([1, 2, 3, 4], { key: 'finds' })
+        document.querySelector('#go').onclick = () => {
+          slot.data.visits = i
+          slot.saveAsync()
+          shelf.addAsync(i)
+        }
+      }, i)
+      await page.click('#go')
+      await page.waitForURL('**/next')
+      assert.deepEqual(
+        await page.evaluate(() => [JSON.parse(localStorage.visits ?? '{}').visits, JSON.parse(localStorage.finds ?? '[]').length]),
+        [i, i]
+      )
+      await page.goto(origin + path)
+    }
+    return page
+  },
+  async 'P2 use: leaving writes each requested save once and nothing that was not requested'() {
+    const page = await open('<a id="go" href="/next">Pond</a>' + script('progress') + script('collection'))
+    const path = new URL(page.url()).pathname
+    const leave = async (work) => {
+      await page.evaluate(work)
+      await page.click('#go')
+      await page.waitForURL('**/next')
+      const saved = await page.evaluate(() => ({ ...localStorage }))
+      await page.goto(origin + path)
+      return saved
+    }
+    // A finished save leaves no listener behind. The later draft was never saved.
+    let saved = await leave(async () => {
+      const slot = Playroom.saveSlot('draft', { text: '' })
+      slot.data.text = 'kept'
+      window.first = await slot.saveAsync()
+      slot.data.text = 'not saved'
+    })
+    assert.equal(JSON.parse(saved.draft).text, 'kept')
+    // Two toggles still mean off, not on again.
+    saved = await leave(() => {
+      const shelf = Playroom.collection(['a', 'b'], { key: 'stars', initial: [] })
+      document.querySelector('#go').onclick = () => { shelf.toggleAsync('a'); shelf.toggleAsync('b'); shelf.toggleAsync('a') }
+    })
+    assert.deepEqual(JSON.parse(saved.stars), ['b'])
+    // Order is kept, so a reset after a save stays a reset.
+    saved = await leave(() => {
+      const slot = Playroom.saveSlot('draft', { text: '' })
+      document.querySelector('#go').onclick = () => { slot.data.text = 'late'; slot.saveAsync(); slot.resetAsync() }
+    })
+    assert.equal(saved.draft, undefined)
+    assert.deepEqual(page.errors, [])
+    return page
+  },
+  async 'Docs: the recipe for following another tab loses nothing'() {
+    // Run the published text itself, so the guide cannot drift from what works.
+    const guide = readFileSync(new URL('../docs/data-helpers.md', import.meta.url), 'utf8')
+    const [, recipe] = guide.match(/### Follow another tab[\s\S]*?```js\n([\s\S]*?)```/)
+    const a = await open(`<a id="go" href="/next">Leave</a>${script('progress')}<script>
+      const { saveSlot } = Playroom
+      let painted = ''
+      const paint = () => { painted = slot.data.claimed.slice().sort().join() }
+      ${recipe}</script>`)
+    const b = await a.context().newPage()
+    await b.goto(a.url())
+    const add = (page, name) =>
+      page.evaluate(async (name) => {
+        const results = []
+        for (let i = 0; i < 12; i++) results.push(await claim(name + i))
+        return results.every(Boolean)
+      }, name)
+    assert.deepEqual(await Promise.all([add(a, 'a'), add(b, 'b')]), [true, true])
+    const all = ['a', 'b'].flatMap((name) => Array.from({ length: 12 }, (_, i) => name + i)).sort().join()
+    // Both tabs end up showing every claim, without a reload.
+    for (const page of [a, b])
+      await page.waitForFunction((all) => painted === all, all, { polling: 20 })
+    // A claim made on the way out is kept too.
+    await b.evaluate(() => (document.querySelector('#go').onclick = () => claim('last')))
+    await b.click('#go')
+    await a.waitForFunction(() => painted.includes('last'), null, { polling: 20 })
+    return a
+  },
+  async 'P3 bug: keyboard focus stays on a button when its sorted row moves'() {
+    const page = await open(table + script('elements'))
+    await page.evaluate(voting)
+    await page.click('#votes')
+    await page.focus('[aria-label="Note for Crane"]')
+    // Safari reaches buttons with Option + Tab.
+    await page.keyboard.press(engine === webkit ? 'Alt+Shift+Tab' : 'Shift+Tab')
+    const before = await page.evaluate(ring)
+    for (let i = 0; i < 2; i++) {
+      await page.keyboard.press('Enter')
+      await settle(page)
+      assert.equal(await page.evaluate(focused), 'Vote for Crane')
+      assert.equal(await page.evaluate(ring), before, 'the focus ring')
+    }
+    assert.equal(await page.evaluate(order), 'Robin,Finch,Crane,Heron')
+    return page
+  },
+  async 'P3 use: sorting still orders every row, whichever row has focus'() {
+    const page = await open('<div style="height:900px"></div>' + table + '<div style="height:900px"></div>' + script('elements'))
+    await page.evaluate(voting)
+    for (const name of ['Finch', 'Crane', 'Robin', 'Heron']) {
+      await page.focus(`[aria-label="Note for ${name}"]`)
+      await page.evaluate((name) => document.querySelector(`[aria-label="Note for ${name}"]`).setSelectionRange(2, 4), name)
+      for (const [column, direction, want] of [
+        [1, 'ascending', 'Crane,Robin,Finch,Heron'],
+        [1, 'descending', 'Heron,Finch,Robin,Crane'],
+        [0, 'ascending', 'Crane,Finch,Heron,Robin'],
+      ]) {
+        const sorted = await page.evaluate(([c, d]) => document.querySelector('pr-data').controller.sort(c, d), [column, direction])
+        assert.equal(sorted, true)
+        assert.equal(await page.evaluate(order), want)
+        assert.equal(await page.evaluate(focused), 'Note for ' + name)
+      }
+      assert.deepEqual(await page.evaluate(() => [document.activeElement.selectionStart, document.activeElement.selectionEnd]), [2, 4])
+    }
+    // A mouse click moves the row without scrolling the page or drawing a focus ring.
+    await page.evaluate(() => document.querySelector('pr-data').controller.sort(1, 'ascending'))
+    // Fill the view with rows. Browsers may scroll to follow a row that moves.
+    await page.setViewportSize({ width: 700, height: 160 })
+    const y = await page.evaluate(() => {
+      document.querySelector('tbody tr').scrollIntoView({ block: 'start' })
+      return new Promise((done) => setTimeout(() => done(scrollY), 100))
+    })
+    assert.ok(y > 0)
+    await page.click('[aria-label="Vote for Crane"]')
+    await settle(page)
+    assert.equal(await page.evaluate(order), 'Robin,Crane,Finch,Heron')
+    assert.equal(await page.evaluate(() => scrollY), y, 'the page stays still')
+    assert.equal(await page.evaluate(ring), false, 'no ring after a click')
+    // Focus on the header, or outside the table, is left alone.
+    await page.focus('#votes')
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(focused), 'votes')
+    assert.equal(await page.evaluate(order), 'Heron,Crane,Finch,Robin')
+    return page
+  },
+  async 'P4 bug: a menu someone has scrolled stays put when a badge or the whole list redraws'() {
+    const page = await open(nav(links(0)) + script('elements'), { width: 390 })
+    await settle(page)
+    const left = () => page.evaluate(() => Math.round(document.querySelector('nav').scrollLeft))
+    await page.evaluate(() => (document.querySelector('nav').scrollLeft = 400))
+    const start = await left()
+    assert.ok(start > 300)
+    await page.evaluate(() => (document.querySelectorAll('nav b')[8].textContent = '9'))
+    await settle(page)
+    assert.equal(await left(), start, 'a badge changed')
+    await page.evaluate((html) => (document.querySelector('nav').innerHTML = html), links(0, 5))
+    await page.evaluate((x) => (document.querySelector('nav').scrollLeft = x), start)
+    await settle(page)
+    assert.equal(await left(), start, 'the same page was drawn again')
+    return page
+  },
+  async 'P4 use: the current page still comes into view when it changes or arrives late'() {
+    const page = await open(nav('') + script('elements'), { width: 390 })
+    const visible = () =>
+      page.evaluate(() => {
+        const nav = document.querySelector('nav').getBoundingClientRect()
+        const link = document.querySelector('[aria-current]').getBoundingClientRect()
+        return link.left >= nav.left - 1 && link.right <= nav.right + 1
+      })
+    const go = (n) =>
+      page.evaluate((n) => {
+        document.querySelector('[aria-current]')?.removeAttribute('aria-current')
+        document.querySelectorAll('nav a')[n].setAttribute('aria-current', 'page')
+      }, n)
+    await page.evaluate((html) => (document.querySelector('nav').innerHTML = html), links(11))
+    await settle(page)
+    assert.equal(await visible(), true, 'links added after setup')
+    for (const n of [0, 10, 5, 0, 11]) {
+      await go(n)
+      await settle(page)
+      assert.equal(await visible(), true, 'page ' + n)
+    }
+    // Going back to a page counts as a change, even after scrolling away from it.
+    await go(0)
+    await settle(page)
+    await go(11)
+    await settle(page)
+    assert.equal(await visible(), true)
+    await page.evaluate(() => {
+      const el = document.querySelector('pr-nav')
+      el.remove()
+      document.body.prepend(el)
+    })
+    await settle(page)
+    assert.equal(await visible(), true, 'after moving the menu')
+    return page
+  },
+  async 'P5 bug: options set by a later module script bring no warning'() {
+    const page = await open(
+      `${list}<pr-sequence><button>Next</button><output></output></pr-sequence>`,
+      {
+        head: `${full}<script defer src="/dist/elements.js"></script><script type="module">
+        window.failures = []
+        document.addEventListener('pr-error', (e) => failures.push(e.detail.error.message))
+        document.querySelector('pr-catalog').options = { items: [{ name: 'Owl' }],
+          render: (item) => Object.assign(document.createElement('li'), { textContent: item.name }) }
+        const part = document.querySelector('pr-sequence')
+        part.options = { items: ['Gate', 'Pond'], caption: part.querySelector('output') }</script>`,
+      }
+    )
+    await settle(page)
+    assert.deepEqual(page.log.map((m) => m.text()), [])
+    assert.deepEqual(await page.evaluate(() => failures), [])
+    assert.equal(await page.textContent('li'), 'Owl')
+    assert.equal(await page.textContent('output'), 'Gate')
+    return page
+  },
+  async 'P5 use: forgotten options are still reported once, and can be supplied later'() {
+    const page = await open(list + script('elements'), {
+      init: () => {
+        window.failures = []
+        window.starts = 0
+        document.addEventListener('pr-error', (e) => failures.push(e.detail.error.message))
+        document.addEventListener('pr-ready', (e) => e.target.localName === 'pr-catalog' && starts++)
+      },
+    })
+    await settle(page)
+    assert.equal(page.log.length, 1)
+    assert.match(page.log[0].text(), /pr-catalog Set options\.items/)
+    assert.equal((await page.evaluate(() => failures)).length, 1)
+    // After load there is nothing left to wait for.
+    await page.evaluate(() => document.body.append(document.createElement('pr-storyboard')))
+    await settle(page)
+    assert.equal(page.log.length, 2)
+    assert.match(page.log[1].text(), /pr-storyboard Provide options\.frames/)
+    await page.evaluate(() => {
+      document.querySelector('pr-catalog').options = { items: [{ name: 'Owl' }], render: (item) => item.name }
+    })
+    await settle(page)
+    assert.equal(await page.textContent('pr-catalog'), 'Owl')
+    assert.equal(await page.evaluate(() => starts), 1)
+    // Empty options are a mistake, not a page that is still loading.
+    const early = await open(`${list}<script>document.querySelector('pr-catalog').options = {}</script>`, {
+      head: full + '<script defer src="/dist/elements.js"></script>',
+    })
+    await settle(early)
+    assert.equal(early.log.length, 1)
+    await early.context().close()
+    return page
+  },
+  async 'P6 bug: a mistake in your own render function is named in the console'() {
+    const page = await open(list + script('elements'))
+    await page.evaluate(() => {
+      document.querySelector('pr-catalog').options = {
+        items: [{ name: 'Owl' }],
+        render: function drawBird(item) { return item.photo.alt },
+      }
+    })
+    await settle(page)
+    const last = page.log.at(-1)
+    const details = await Promise.all(
+      last.args().map((arg) => arg.evaluate((v) => (v instanceof Error ? v.message + ' ' + v.stack : String(v))))
+    )
+    assert.match(details[0], /^pr-catalog /)
+    assert.match(details.slice(1).join(), /undefined/)
+    assert.match(details.slice(1).join(), /drawBird/)
+    return page
+  },
+  async 'P6 use: pr-error keeps its message and cause, and working parts stay quiet'() {
+    const page = await open(`${list}${nav(links(0))}${table}<pr-tabs><button role="tab">A</button></pr-tabs>${script('elements')}`, {
+      init: () => {
+        window.failures = []
+        document.addEventListener('pr-error', (e) => failures.push([e.detail.error.message, e.detail.error.cause.message]))
+      },
+    })
+    await page.evaluate(() => {
+      document.querySelector('pr-catalog').options = { items: [], render: String }
+    })
+    await settle(page)
+    page.log.length = 0
+    await page.evaluate(() => {
+      window.failures.length = 0
+      document.querySelector('pr-catalog').options = { items: [1], render: () => { throw new Error('No owl today') } }
+    })
+    await settle(page)
+    assert.deepEqual(await page.evaluate(() => failures), [['pr-catalog No owl today', 'No owl today']])
+    assert.equal(page.log.length, 1)
+    return page
+  },
+  async 'P7 bug: a catalog settles when its functions, or its items, are written inline'() {
+    const page = await open(list + script('elements'))
+    await page.evaluate(animals)
+    for (const inline of ['render', 'only', 'items', 'predicates']) {
+      const renders = await page.evaluate(async (inline) => {
+        const el = document.querySelector('pr-catalog')
+        el.remove()
+        el.options = undefined
+        document.body.append(el)
+        let state, count = 0
+        // Like a React state setter: the same value means no new render.
+        const set = (value) => {
+          if (!Object.is(value, state)) { state = value; queueMicrotask(view) }
+        }
+        function view() {
+          if (++count > 60) return
+          el.options = {
+            items: inline === 'items' ? items.filter((item) => item.id < 3) : items,
+            render: inline === 'render' ? (item) => draw(item) : draw,
+            ...(inline === 'only' && { only: () => false }),
+            ...(inline === 'predicates' && { predicates: { home: (item, value) => item.home === value } }),
+            change: (found) => set(found),
+          }
+        }
+        view()
+        await new Promise((done) => setTimeout(done, 150))
+        return count
+      }, inline)
+      assert.ok(renders <= 3, inline + ' took ' + renders + ' renders')
+    }
+    return page
+  },
+  async 'P7 use: a new render function redraws, keeps the controller and reports new results'() {
+    const page = await open(filterForm + list + script('elements'))
+    await page.evaluate(animals)
+    const report = await page.evaluate(async () => {
+      const el = document.querySelector('pr-catalog'), q = document.querySelector('#q')
+      const frame = () => new Promise((done) => setTimeout(done, 20))
+      const label = (text) => (item) => Object.assign(document.createElement('li'), { textContent: text + item.name })
+      const text = () => [...el.querySelectorAll('li')].map((li) => li.textContent).join()
+      const calls = [], out = {}
+      const change = (found) => calls.push(found.length)
+      el.options = { items, search: q, render: label('a '), change }
+      await frame()
+      const controller = el.controller
+      q.value = 'o'
+      q.dispatchEvent(new Event('input'))
+      calls.length = 0
+      el.options = { items, search: q, render: label('b '), change }
+      await frame()
+      out.swapped = [text(), el.controller === controller, calls.length]
+      // The list picks up an item pushed into the same array, and says so.
+      items.push({ id: 4, name: 'Owl' })
+      el.options = { items, search: q, render: label('c '), change }
+      await frame()
+      out.pushed = [text(), calls.join()]
+      // The first value stays the default, however often the function is swapped.
+      controller.reset()
+      out.reset = [q.value, text()]
+      // A new array still sets up again.
+      el.options = { items: items.slice(0, 1), search: q, render: label('d '), change }
+      await frame()
+      out.replaced = [text(), el.controller !== controller]
+      // A broken function is reported, and a fixed one recovers.
+      const errors = []
+      el.addEventListener('pr-error', (e) => errors.push(e.detail.error.cause.message))
+      el.options = { ...el.options, render: () => { throw new Error('Broken') } }
+      await frame()
+      el.options = { ...el.options, render: label('e ') }
+      await frame()
+      out.recovered = [errors.join(), text(), !!el.controller]
+      return out
+    })
+    assert.deepEqual(report, {
+      swapped: ['b Otter,b Fox,b Frog', true, 0],
+      pushed: ['c Otter,c Fox,c Frog,c Owl', '4'],
+      reset: ['', 'c Otter,c Fox,c Frog,c Owl'],
+      replaced: ['d Otter', true],
+      recovered: ['Broken', 'e Otter', true],
+    })
+    assert.deepEqual(page.errors, [])
+    return page
+  },
+  async 'P8 bug: hidden works on every tag and class with native.css'() {
+    const catalog = JSON.parse(readFileSync(join(root, 'catalog.json'), 'utf8'))
+    const extras = readdirSync(join(root, 'dist'))
+      .filter((name) => name.endsWith('.css') && !['playroom.css', 'native.css'].includes(name))
+      .map((name) => name.slice(0, -4))
+    const tags = Object.keys(catalog.elements), classes = Object.keys(catalog.classes)
+    const page = await open(
+      `<main>${tags.map((tag) => `<${tag} hidden manual>x</${tag}>`).join('')}${classes.map((name) => `<div class="${name}" hidden>x</div>`).join('')}</main>
+       <nav class="pr-nav"><a hidden href="#a">A</a></nav><section data-playroom="midnight" class="pr-card" hidden>x</section>`,
+      { head: sheets('native', ...extras) }
+    )
+    const showing = () =>
+      page.evaluate(() =>
+        [...document.querySelectorAll('[hidden]')].filter((el) => getComputedStyle(el).display !== 'none').map((el) => el.className || el.localName)
+      )
+    assert.deepEqual(await showing(), [], 'before the script')
+    await page.addScriptTag({ url: '/dist/elements.js' })
+    await settle(page)
+    assert.deepEqual(await showing(), [], 'after the script')
+    return page
+  },
+  async 'P8 use: parts come back with their own layout and your own CSS still wins'() {
+    const page = await open(
+      `<pr-notice id="notice" hidden>Saved</pr-notice><pr-button id="button" hidden><button>Go</button></pr-button>
+       <div id="stack" class="pr-stack" hidden>x</div><div id="mine" class="drawer" hidden>x</div>
+       <div id="find" class="pr-card" hidden="until-found">Deep sea</div>${script('elements')}`,
+      { head: sheets('native', 'elements') + '<style>.drawer[hidden]{display:block;opacity:0}</style>' }
+    )
+    await settle(page)
+    const display = () =>
+      page.evaluate(() =>
+        Object.fromEntries(['notice', 'button', 'stack', 'mine'].map((id) => [id, getComputedStyle(document.getElementById(id)).display]))
+      )
+    assert.deepEqual(await display(), { notice: 'none', button: 'none', stack: 'none', mine: 'block' })
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#find')).display), 'none')
+    await page.evaluate(() => document.querySelectorAll('[hidden]').forEach((el) => (el.hidden = false)))
+    const shown = await display()
+    assert.equal(shown.button, 'contents')
+    assert.equal(shown.stack, 'flex')
+    assert.notEqual(shown.notice, 'none')
+    assert.equal(await page.locator('#button button').isVisible(), true)
+    return page
+  },
+  async 'P9 bug: a Reset button refreshes the results'() {
+    const page = await open(filterForm + list + script('elements'))
+    await page.evaluate(animals)
+    await page.evaluate(() => {
+      window.calls = 0
+      document.querySelector('pr-catalog').options = {
+        items, search: document.querySelector('#q'), filters: { home: document.querySelector('#wet') }, render: draw, change: () => calls++,
+      }
+    })
+    await page.fill('#q', 'o')
+    await page.check('#wet')
+    assert.equal(await page.evaluate(() => shown()), 'Otter,Frog')
+    await page.evaluate(() => (calls = 0))
+    await page.click('[type=reset]')
+    await page.waitForFunction(() => shown() === 'Otter,Fox,Frog')
+    await page.waitForTimeout(50)
+    assert.equal(await page.evaluate(() => calls), 1)
+    // form.reset() from a script takes the same path.
+    await page.fill('#q', 'fox')
+    await page.evaluate(() => document.querySelector('#filters').reset())
+    await page.waitForFunction(() => shown() === 'Otter,Fox,Frog')
+    return page
+  },
+  async 'P9 use: a reset you handle yourself, or one after cleanup, is left alone'() {
+    const page = await open(filterForm + '<ul id="list"></ul>' + script('collection'))
+    await page.evaluate(animals)
+    const report = await page.evaluate(async () => {
+      const q = document.querySelector('#q'), form = document.querySelector('#filters')
+      const wait = () => new Promise((done) => setTimeout(done, 30))
+      let calls = 0
+      const catalog = Playroom.catalog(items, { search: q, list: document.querySelector('#list'), render: draw, change: () => calls++ })
+      const type = (text) => { q.value = text; q.dispatchEvent(new Event('input')) }
+      type('fox')
+      calls = 0
+      form.onreset = (event) => { event.preventDefault(); catalog.reset() }
+      form.reset()
+      await wait()
+      const handled = [shown(), q.value, calls]
+      form.onreset = null
+      type('fox')
+      calls = 0
+      form.reset()
+      catalog.destroy()
+      await wait()
+      return { handled, destroyed: [shown(), calls] }
+    })
+    assert.deepEqual(report, { handled: ['Otter,Fox,Frog', '', 1], destroyed: ['Fox', 0] })
+    return page
+  },
+  async 'P9 bug: update() keeps keyboard focus on the same control of the same item'() {
+    const page = await open('<template id="t"><li><button data-field="name"></button></li></template><ul id="list"></ul>' + script('collection'))
+    await page.evaluate(animals)
+    const report = await page.evaluate(() => {
+      const list = document.querySelector('#list'), out = {}
+      const name = () => document.activeElement.dataset.name ?? document.activeElement.textContent.trim().slice(0, 20)
+      const catalog = Playroom.catalog(items, { list, render: draw })
+      catalog.update()
+      list.querySelector('[data-name="Save Fox"]').focus()
+      catalog.update()
+      out.same = name()
+      catalog.update({ order: '-name' })
+      out.moved = [name(), shown()]
+      catalog.replace(items.map((item) => ({ ...item })).reverse())
+      out.copies = name()
+      // A render function may return a fragment.
+      const parts = Playroom.catalog(items, { list, render: (item) => { const f = new DocumentFragment(); f.append(draw(item)); return f } })
+      parts.update()
+      list.querySelector('[data-name="Open Frog"]').focus()
+      parts.update({ order: 'name' })
+      out.fragment = name()
+      const cloned = Playroom.catalog(items, { list, template: document.querySelector('#t') })
+      cloned.update()
+      list.querySelectorAll('button')[1].focus()
+      cloned.update()
+      out.template = name()
+      return out
+    })
+    assert.deepEqual(report, {
+      same: 'Save Fox', moved: ['Save Fox', 'Otter,Frog,Fox'], copies: 'Save Fox', fragment: 'Open Frog', template: 'Fox',
+    })
+    return page
+  },
+  async 'P9 use: update() never moves focus to another item or steals it from elsewhere'() {
+    const page = await open(filterForm + '<div style="height:900px"></div><ul id="list"></ul><div style="height:900px"></div>' + script('collection'))
+    await page.evaluate(animals)
+    // Typing keeps focus and the caret in the search box.
+    await page.evaluate(() => {
+      window.catalog = Playroom.catalog(items, { search: document.querySelector('#q'), list: document.querySelector('#list'), render: draw })
+      catalog.update()
+    })
+    await page.click('#q')
+    await page.keyboard.type('fo')
+    assert.equal(await page.evaluate(focused), 'Search')
+    assert.equal(await page.evaluate(() => scrollY), 0)
+    await page.keyboard.type('x')
+    assert.equal(await page.evaluate(() => [document.querySelector('#q').value, shown()].join()), 'fox,Fox')
+    const report = await page.evaluate(() => {
+      const list = document.querySelector('#list'), out = {}
+      const get = (name) => list.querySelector(`[data-name="${name}"]`)
+      document.querySelector('#q').value = ''
+      catalog.update()
+      get('Save Fox').focus()
+      const y = scrollY
+      catalog.update()
+      out.scrolled = scrollY - y
+      catalog.update({ query: 'otter' })
+      out.gone = document.activeElement.localName
+      // The same tile with fewer controls must not hand focus to a different one.
+      let claimed = false
+      const claim = Playroom.catalog(items, { list, render: (item) => {
+        const li = draw(item)
+        if (claimed) li.children[0].remove()
+        return li
+      } })
+      claim.update()
+      get('Open Fox').focus()
+      claimed = true
+      claim.update()
+      out.fewer = document.activeElement.localName
+      // Redrawing from a focus handler must not loop.
+      let runs = 0
+      const busy = Playroom.catalog(items, { list, render: draw })
+      busy.update()
+      list.addEventListener('focusin', () => { if (++runs < 50) busy.update() })
+      get('Open Frog').focus()
+      out.bounded = runs < 10
+      return out
+    })
+    assert.deepEqual(report, { scrolled: 0, gone: 'body', fewer: 'body', bounded: true })
+    return page
+  },
+}
+
+let failed = 0
+const queue = Object.entries(checks)
+async function worker() {
+  for (let next = queue.shift(); next; next = queue.shift()) {
+    const [name, check] = next
+    let page
+    try {
+      page = await check()
+      console.log('ok    ' + name)
+    } catch (error) {
+      failed++
+      console.log('FAIL  ' + name + '\n      ' + error.message.split('\n').filter(Boolean).slice(0, 6).join('\n      '))
+    }
+    await page?.context().close()
+  }
+}
+await Promise.all([worker(), worker(), worker()])
+await browser.close()
+server.close()
+console.log(`${engine.name()}: ${Object.keys(checks).length - failed} of ${Object.keys(checks).length} stability checks passed`)
+if (failed) process.exitCode = 1

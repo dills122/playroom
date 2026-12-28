@@ -13,7 +13,8 @@ for (const [name, files, limit] of [
   ['art', ['art.js', 'art.css'], 4 * 1024],
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
-  ['web components', ['elements.js'], 40 * 1024],
+  // All 150 tags with their helpers. Individual imports stay much smaller.
+  ['web components', ['elements.js'], 40.5 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {

@@ -77,7 +77,7 @@ Check the boolean returned by `save()` or `await saveAsync()` before displaying 
 | `partial` | Independent edits were saved. The fields in `slot.conflicts` were held for review. Both save methods return `false`. |
 | `conflict` | Another writer edited the same field or cleared the slot. Keep a copy of the local draft. Let the user decide whether to call `slot.refresh()` to load the saved copy, then reapply the edits they want and save again. |
 
-A successful `refresh()` discards unsaved changes. A reset clears just this key and refuses to delete a newer save from another tab. Repaint dependent controls after either operation. Idle pages do not subscribe to storage changes automatically.
+A successful `refresh()` discards unsaved changes. A reset clears just this key and refuses to delete a newer save from another tab. Repaint dependent controls after either operation. Idle pages do not subscribe to storage changes automatically. To update them, see [Follow another tab](#follow-another-tab).
 
 ### Resolve a disagreement
 
@@ -99,6 +99,43 @@ Use `refresh()` to accept the stored copy and discard all unsaved edits. `keep()
 ### Coordinate two tabs
 
 Synchronous methods handle stale copies by reading before writing. A read followed by a write is still two operations. For overlapping writes use `saveAsync` and `resetAsync`, or `addAsync`, `removeAsync` and `toggleAsync` on keyed collections, **in every writer**. Await each operation before editing the draft again. These methods serialize operations per key with the Web Locks API when available. In contexts without Web Locks they fall back to the synchronous behavior. A queued writer checks for storage propagation after lock handoff. The wait is bounded because a no-op may never generate a storage event. Local storage has no cross-process transaction guarantee. Simultaneous writes from clients that skip the lock can still race. Comparisons use saved values, so a change and reversal between reads is indistinguishable from an unchanged record.
+
+If a visitor leaves while one of these methods is still waiting its turn, it writes as the page goes. This covers a save started by clicking a link. Drafts you never asked to save are not written.
+
+### Follow another tab
+
+Listen for `storage` to show another tab's changes without a reload. Don't call `refresh()` straight from the listener. It drops edits that are still being saved, with no warning. Wait until this tab has finished its own saves.
+
+```js
+const slot = saveSlot('umbrellas', { claimed: [] }, { sets: ['claimed'] })
+let saving = 0
+let behind = false
+
+async function claim(id) {
+  if (slot.data.claimed.includes(id)) return true
+  slot.data.claimed.push(id)
+  paint()
+  saving++
+  const saved = await slot.saveAsync()
+  saving--
+  if (behind) follow()
+  return saved
+}
+
+function follow() {
+  behind = saving > 0
+  // Keep a draft that is waiting for the visitor's decision.
+  if (behind || !['saved', 'empty'].includes(slot.status)) return
+  slot.refresh()
+  paint()
+}
+
+addEventListener('storage', (event) => {
+  if (event.key === 'umbrellas') follow()
+})
+```
+
+Start every save right after its edit, as `claim` does. `paint` is your own function that draws from `slot.data`.
 
 ## Filter a live list
 
@@ -124,3 +161,6 @@ games.replace(nextRows)
 A control value of `"2"` matches a player count of `2`, including numbers inside an array. Explicit `where` values stay typed, so `games.update({ where: { players: 2 } })` distinguishes the number from the string. A predicate runs for each row when its filter is active. It can inspect other fields to test a range. Empty controls and unchecked checkboxes skip the filter.
 
 `rankBy` prefers exact matches, then matches containing all search terms. Explicit ordering takes precedence, including `featured` for source order. `plurals` enables simple English suffix matching such as “taxis” and “taxi”. Both options are off by default. Pass a second query argument to `replace` to change the active query or `{}` to read the controls again. Call `destroy()` when removing the catalog.
+
+- **Reset.** A `<button type="reset">` in the same form as the controls clears them and refreshes the results. If you cancel the event to do more, call `games.reset()` yourself.
+- **Keyboard focus.** `update()` and `replace()` draw new tiles. Focus stays on the same control if its item is still listed and its tile has the same controls. Give items an `id` if you replace them with fresh copies. If an item leaves the list, choose where focus goes next. If a tile opens a dialog, close the dialog before calling `update()`, so the browser can return focus to the tile first.

@@ -195,13 +195,21 @@
               await delay(16)
           } catch { /* The ordinary write path reports storage errors. */ }
         } else await delay(32)
-        const result = write()
+        once()
         await delay(16)
         return result
       }
-      return locks.request(name, { ifAvailable: true }, lock =>
-        lock ? commit(false) : locks.request(name, () => commit(true))
-      )
+      // A page on its way out cannot wait for its turn. Write once, now or as it leaves.
+      let result
+      const once = () => (result ??= write())
+      root.addEventListener?.('pagehide', once)
+      try {
+        return await locks.request(name, { ifAvailable: true }, lock =>
+          lock ? commit(false) : locks.request(name, () => commit(true))
+        )
+      } finally {
+        root.removeEventListener?.('pagehide', once)
+      }
     }
     return {
       data,

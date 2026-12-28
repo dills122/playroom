@@ -9,10 +9,20 @@
     gap: var(--pr-gap);
     isolation: isolate;
   }
-  .pr-composition:not([data-arranged]) {
+  /* The reservation ends once the script picks a layout. Until a picture has loaded it is
+     a minimum, so the page holds still and rows can still grow to fit every control. */
+  .pr-composition:not([data-arranged], [data-fallback]:not([data-fallback='image'])) {
     aspect-ratio: var(--pr-reserve-ratio, auto);
-    /* Prevent flex min-content from stretching a reserved box. Links stay reachable. */
+  }
+  /* Scrolling keeps min-content from stretching an inline reservation. It would clip
+     shadows and focus rings, so use it only while a script can still take over. */
+  .pr-composition[style*='--pr-reserve-ratio']:not([data-arranged], [data-fallback]) {
     overflow: auto;
+  }
+  @media (scripting: none) {
+    .pr-composition[style*='--pr-reserve-ratio']:not([data-arranged], [data-fallback]) {
+      overflow: visible;
+    }
   }
   .pr-composition > .pr-center {
     flex-basis: 100%;

@@ -34,8 +34,14 @@ export function sortable(table, { locale, numeric = true } = {}) {
         return sign * (number ? Number(a.key) - Number(b.key) : compare(a.key, b.key))
       })
       const current = [...body.rows].filter((row) => row !== header)
-      if (rows.some(({ row }, i) => current[i] !== row))
+      if (rows.some(({ row }, i) => current[i] !== row)) {
+        // Moving a row drops its focus. Leaving that row in place would keep it, but then
+        // browsers scroll the page to follow the row.
+        const active = table.getRootNode().activeElement
+        const held = body.contains(active)
         for (const { row } of rows) body.append(row)
+        if (held) active.focus({ preventScroll: true })
+      }
     }
     for (const th of header.cells) th.removeAttribute('aria-sort')
     cell.setAttribute('aria-sort', direction)

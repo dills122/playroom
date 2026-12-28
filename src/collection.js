@@ -112,13 +112,21 @@
               await delay(16)
           } catch { /* The ordinary write path reports storage errors. */ }
         } else await delay(32)
-        const result = set(id, on)
+        once()
         await delay(16)
         return result
       }
-      return locks.request(name, { ifAvailable: true }, lock =>
-        lock ? commit(false) : locks.request(name, () => commit(true))
-      )
+      // A page on its way out cannot wait for its turn. Write once, now or as it leaves.
+      let result
+      const once = () => (result ??= set(id, on))
+      root.addEventListener?.('pagehide', once)
+      try {
+        return await locks.request(name, { ifAvailable: true }, lock =>
+          lock ? commit(false) : locks.request(name, () => commit(true))
+        )
+      } finally {
+        root.removeEventListener?.('pagehide', once)
+      }
     }
     // Reflect state without replacing an author's icon or changing the accessible name.
     function mark(button, id) {
@@ -195,7 +203,9 @@
     if (sort) fields.order = sort
     const defaults = new Map()
     const events = []
-    let visible = []
+    let visible = [], live = true
+    // Controls take their first values back after the reset event, unless a page cancels it.
+    const onReset = (event) => setTimeout(() => live && !event.defaultPrevented && update())
     for (const [name, field] of Object.entries(fields)) {
       defaults.set(field, read(field))
       const initial = params?.get(name)
@@ -206,8 +216,36 @@
         write(field, initial)
       const event = field === search ? 'input' : 'change'
       const apply = () => update()
+      const { form } = field
       field.addEventListener(event, apply)
-      events.push(() => field.removeEventListener(event, apply))
+      form?.addEventListener('reset', onReset)
+      events.push(() => {
+        live = false
+        field.removeEventListener(event, apply)
+        form?.removeEventListener('reset', onReset)
+      })
+    }
+    // New tiles replace the old ones. Keep focus on the same control of the same item.
+    let tiles = [], focusing
+    function draw(nodes) {
+      const active = !focusing && list.getRootNode().activeElement
+      const old = active && tiles.find((tile) => tile.roots.some((el) => el.contains(active)))
+      // A fragment empties on insertion, so note its children first.
+      tiles = nodes.map((node, i) => ({
+        key: visible[i]?.id ?? visible[i],
+        roots: node?.nodeType === 1 ? [node] : [...(node?.children ?? [])],
+      }))
+      list.replaceChildren(...nodes)
+      if (!old) return
+      const [before, after] = [old, tiles.find((tile) => tile.key === old.key)].map((tile) =>
+        tile?.roots.flatMap((el) => [el, ...el.querySelectorAll('*')])
+          .filter((el) => el.localName === active.localName)
+      )
+      // A tile that gained or lost a control could put focus on the wrong one.
+      if (after?.length !== before.length) return
+      focusing = true
+      after[before.indexOf(active)].focus({ preventScroll: true })
+      focusing = false
     }
     let previous
     function update(options = {}) {
@@ -259,8 +297,8 @@
         visible.sort((a, b) => score(b) - score(a))
       }
       if (list && (render || template))
-        list.replaceChildren(
-          ...visible.map((item) => {
+        draw(
+          visible.map((item) => {
             if (!template) return render(item)
             const entry = template.content.firstElementChild.cloneNode(true)
             for (const el of entry.querySelectorAll('[data-field]'))

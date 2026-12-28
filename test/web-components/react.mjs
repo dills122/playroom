@@ -54,6 +54,36 @@ const bundle = buildSync({
         <output>{count}</output>
       </section>
     }
+    // Everything is written inline, as in a first draft. Stop at 100 renders to bound a loop.
+    const birds=[{id:1,name:'Owl',night:true},{id:2,name:'Robin'},{id:3,name:'Nightjar',night:true}]
+    function Birds({fresh}){
+      const [found,setFound]=useState([])
+      const [mark,setMark]=useState('')
+      window.birdRenders++
+      if(window.birdRenders>100) return null
+      return <section>
+        <button id="mark" onClick={()=>setMark(m=>m+'!')}>Mark</button>
+        <pr-catalog options={{
+          items: fresh ? birds.filter(bird=>bird.night) : birds,
+          render: bird=>{
+            const li=document.createElement('li'), button=document.createElement('button')
+            button.textContent=bird.name+mark
+            button.onclick=()=>setMark(m=>m+'?')
+            li.append(button)
+            return li
+          },
+          change: list=>setFound(list)
+        }}><ul className="pr-catalog"></ul></pr-catalog>
+        <output>{found.length}</output>
+      </section>
+    }
+    window.startBirds=(fresh)=>{
+      window.birdRenders=0
+      const host=document.querySelector('#birds')
+      window.birdRoot?.unmount()
+      window.birdRoot=createRoot(host)
+      birdRoot.render(<StrictMode><Birds fresh={fresh}/></StrictMode>)
+    }
     // Transfer the fixture nodes through refs to preserve references in helper options.
     // React owns each live host and writes a fresh options object on every render.
     window.mountBindings=()=>{
@@ -84,7 +114,7 @@ for (const engine of [chromium, firefox, webkit]) {
       if (m.type() === 'error') errors.push(m.text().slice(0, 115))
     })
     p.setDefaultTimeout(8000)
-    await p.setContent('<div id="ssr">' + html + '</div><div id="tabs"></div>')
+    await p.setContent('<div id="ssr">' + html + '</div><div id="tabs"></div><div id="birds"></div>')
     await p.evaluate(() => {
       window.seen = []
       window.hydrationErrors = []
@@ -158,6 +188,29 @@ for (const engine of [chromium, firefox, webkit]) {
       })
     )
     if (!ok) process.exitCode = 1
+    for (const fresh of [false, true]) {
+      await p.evaluate((fresh) => startBirds(fresh), fresh)
+      await p.waitForTimeout(250)
+      const text = () => p.locator('#birds').innerText().then((s) => s.split(/\s+/).join(' ').trim())
+      const mounted = { renders: await p.evaluate(() => birdRenders), text: await text() }
+      // A new closure must reach the tiles, and redrawing them must keep the keyboard's place.
+      await p.click('#mark')
+      await p.waitForTimeout(80)
+      // Safari does not focus a clicked button, so look at focus after a key press only.
+      if (!fresh) {
+        await p.focus('#birds li:nth-child(2) button')
+        await p.keyboard.press('Enter')
+        await p.waitForTimeout(80)
+      }
+      const after = { renders: await p.evaluate(() => birdRenders), text: await text(), focus: fresh ? '' : await p.evaluate(() => document.activeElement.textContent) }
+      console.log(engine.name(), fresh ? 'inline items' : 'inline functions', mounted, after)
+      const want = fresh
+        ? ['Mark Owl Nightjar 2', 'Mark Owl! Nightjar! 2', '']
+        : ['Mark Owl Robin Nightjar 3', 'Mark Owl!? Robin!? Nightjar!? 3', 'Robin!?']
+      if (mounted.renders > 8 || after.renders > 20 || [mounted.text, after.text, after.focus].join('|') !== want.join('|'))
+        process.exitCode = 1
+    }
+    await p.evaluate(() => birdRoot.unmount())
     await p.evaluate(
       ({ factory, elements }) => {
         const active = Object.fromEntries(Object.entries(elements).filter(([, s]) => s.binding))

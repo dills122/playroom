@@ -33,3 +33,10 @@
     text-decoration: none;
   }
 }
+/* Components set their own display, so hidden needs the last word over them. Without
+   !important, a site's own unlayered rule can still show a hidden element. */
+@layer utilities {
+  :is([data-playroom], [data-playroom] *)[hidden]:not([hidden='until-found']) {
+    display: none;
+  }
+}

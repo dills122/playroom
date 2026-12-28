@@ -56,7 +56,6 @@ for (const engine of [chromium, firefox, webkit]) {
         select: style('select').display,
         tile: style('.pr-tile').borderTopColor,
         badge: style('.pr-badge').color,
-        top: document.querySelector('#below').getBoundingClientRect().top - document.querySelector('#board').getBoundingClientRect().top,
       }
     })
     assert.equal(metrics.card, 'block')
@@ -94,15 +93,20 @@ for (const engine of [chromium, firefox, webkit]) {
       const first = document.querySelector('nav a')
       first.setAttribute('aria-current', 'page')
       await settle()
-      const top = document.querySelector('#below').getBoundingClientRect().top - document.querySelector('#board').getBoundingClientRect().top
+      const board = document.querySelector('#board'), box = board.getBoundingClientRect()
+      // These links overlap at 390 px, so the board uses rows. It has to grow to show them.
+      const rows =
+        board.dataset.fallback === 'overlap' &&
+        [...board.querySelectorAll('a')].every((a) => a.getBoundingClientRect().bottom <= box.bottom + 1) &&
+        document.querySelector('#below').getBoundingClientRect().top >= box.bottom
       const heading = document.querySelector('pr-heading')
       const same =
         getComputedStyle(heading).fontSize === getComputedStyle(heading.firstElementChild).fontSize
       d.destroy()
-      return { right, top, left: first.getBoundingClientRect().left, same }
+      return { right, rows, left: first.getBoundingClientRect().left, same }
     })
     assert.ok(result.right <= 391 && result.left >= -1 && result.same, JSON.stringify(result))
-    assert.ok(Math.abs(metrics.top - result.top) < 2)
+    assert.ok(result.rows, 'a board in rows shows every link')
     await p.evaluate((parts) => {
       document.body.innerHTML =
         '<div style="width:800px">' +
