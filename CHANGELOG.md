@@ -11,6 +11,7 @@ This release only has fixes. There are no new components or options.
 - **Scrolling menus.** `pr-nav` moves only when the current page changes. A new badge number leaves it where the visitor scrolled it.
 - **Catalogs.** A Reset button in the same form refreshes the results. In React, `<pr-catalog>` settles when you write `render`, `only` or `change` inline.
 - **Console messages.** Tags that need options wait for the page to load before saying they are missing. A mistake in your own function is printed with the setup message, without `debug`.
+- The gzip budgets grow by 0.25 KiB for the collection script, styles and materials, now 6.25 KiB, and by 0.5 KiB for `elements.js`, now 40.5 KiB.
 - Added a recipe for [following another tab](https://github.com/dills122/playroom/blob/v0.16.3/docs/data-helpers.md#follow-another-tab) without losing edits and a note on [when `controller` is ready](https://github.com/dills122/playroom/blob/v0.16.3/docs/web-components.md#wait-for-the-controller).
 - **Upgrade notes**
   - Since 0.16.2, `items.push(owl)` followed by setting `options` again with the same array and functions no longer updates a `<pr-catalog>`. Set `options` with a new array, or call `controller.replace([...items, owl])`.
