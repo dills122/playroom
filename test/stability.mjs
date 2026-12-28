@@ -781,6 +781,35 @@ const checks = {
     return page
   },
 
+  async 'Catalog replacement cannot turn the next Enter press into a deletion'() {
+    const page = await open('<form><ul></ul></form>' + script('collection'))
+    await page.evaluate(() => {
+      const form = document.querySelector('form')
+      window.submissions = 0
+      form.addEventListener('submit', event => {
+        event.preventDefault()
+        window.submissions++
+      })
+      const catalog = Playroom.catalog([{ id: 1 }], {
+        list: form.querySelector('ul'),
+        render(item) {
+          const li = document.createElement('li')
+          li.innerHTML = item.remove
+            ? '<input type="submit" data-action="delete" value="Delete">'
+            : '<label><input type="checkbox"> Saved</label>'
+          return li
+        },
+      })
+      catalog.update()
+      form.querySelector('input').focus()
+      catalog.replace([{ id: 1, remove: true }])
+    })
+    const focused = await page.evaluate(() => document.activeElement === document.querySelector('[data-action="delete"]'))
+    await page.keyboard.press('Enter')
+    assert.deepEqual([focused, await page.evaluate(() => window.submissions)], [false, 0])
+    return page
+  },
+
   async 'Catalog keeps focus on a lone control whose label changes, but never on a different action'() {
     const page = await open('<ul></ul>' + script('collection'))
     const result = await page.evaluate(() => {
@@ -810,10 +839,18 @@ const checks = {
         // A stable name says this is another action.
         named: kept('<button data-action="open">Go</button>', '<button data-action="delete">Go</button>'),
         twins: kept(box + box, box + box),
+        // An input or button can change type even when its ID stays the same.
+        type: kept('<input id="x" type="checkbox">', '<input id="x" type="submit">'),
+        submit: kept('<button type="button">Go</button>', '<button type="submit">Go</button>'),
+        introduced: kept('<button>Open</button>', '<button data-action="delete">Open</button>'),
+        reused: kept('<button id="x" data-action="open">Go</button>', '<button id="x" data-action="delete">Go</button>'),
+        replaced: kept('<button>Open</button>', '<button>Delete</button>'),
+        relabeled: kept('<button data-action="star">Save</button>', '<button data-action="star">Undo</button>'),
       }
     })
     assert.deepEqual(result, {
       text: true, label: true, checkbox: true, beside: true, removed: false, named: false, twins: false,
+      type: false, submit: false, introduced: false, reused: false, replaced: false, relabeled: true,
     })
     return page
   },

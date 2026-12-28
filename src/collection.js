@@ -15,8 +15,8 @@
     )
       throw new TypeError('Expected unique string or integer IDs')
     // Use initial for imported/legacy lists. An explicitly owned array is shared by reference.
-    const restore = (values) => [...new Set(values.filter((id) => allowed.has(id)))]
-    if (initial !== undefined) owned = Array.isArray(initial) ? restore(initial) : []
+    const restore = (values) => new Set(values.filter((id) => allowed.has(id)))
+    if (initial !== undefined) owned = Array.isArray(initial) ? [...restore(initial)] : []
     const warn = () => {
       if (notice) notice.hidden = false
     }
@@ -34,7 +34,7 @@
         }
         const saved = latest === null ? [] : JSON.parse(latest)
         if (!Array.isArray(saved)) throw new TypeError()
-        const merged = new Set(restore(saved))
+        const merged = restore(saved)
         for (const [id, on] of pending) on ? merged.add(id) : merged.delete(id)
         owned.splice(0, owned.length, ...merged)
         raw = latest
@@ -47,9 +47,10 @@
     function readOwned() {
       const ok = sync()
       // A save slot can restore an older ID list into this same array after mount.
-      if (new Set(owned).size !== owned.length || owned.some((id) => !allowed.has(id))) {
+      const valid = restore(owned)
+      if (valid.size !== owned.length) {
         if (stale !== 'drop') throw new RangeError('Unknown or duplicate collection item')
-        owned.splice(0, owned.length, ...restore(owned))
+        owned.splice(0, owned.length, ...valid)
       }
       return ok
     }
@@ -209,20 +210,26 @@
       if (!old) return
       const tile = tiles.find((candidate) => candidate.key === old.key)
       if (!tile) return
-      // Reordering actions must never hand focus to the button at the old index.
-      const attr = ['id', 'data-action', 'name', 'aria-label'].find(key => active.getAttribute(key))
-      const identity = (el) => attr ? el.getAttribute(attr) : el.textContent.trim()
-      const action = identity(active)
-      const controls = ({ roots }) =>
-        roots.flatMap((el) => [el, ...el.querySelectorAll('*')])
-          .filter((el) => el.localName === active.localName)
-      const matches = (els) => els.filter((el) => action && identity(el) === action)
+      // A reused ID doesn't make a checkbox and a submit button the same action.
+      const keys = ['id', 'data-action', 'name', 'href', 'formaction', 'value']
+      const controls = ({ roots }) => roots.flatMap(el => [el, ...el.querySelectorAll('*')])
+        .filter(el => el.localName === active.localName && el.type === active.type &&
+          keys.every(key => el.getAttribute(key) === active.getAttribute(key)))
       let before = controls(old), targets = controls(tile)
-      // Labels change with state, as in Add and Added. A lone control is still the same one,
-      // unless it has a stable name that says otherwise.
-      if (matches(targets).length || before.length > 1 || (attr && attr !== 'aria-label'))
-        [before, targets] = [before, targets].map(matches)
-      if (targets.length !== 1 || before.length !== 1) return
+      if (!keys.some(key => active.getAttribute(key))) {
+        const text = el => el.textContent.trim()
+        if (before.length === 1 && targets.length === 1) {
+          // Allow a state suffix (Add → Added), not an unrelated action.
+          const a = text(active), b = text(targets[0])
+          if (a !== b && !(a && b && (a.startsWith(b) || b.startsWith(a)))) return
+        } else {
+          const label = el => el.ariaLabel || text(el)
+          const match = el => label(active) && label(el) === label(active)
+          before = before.filter(match)
+          targets = targets.filter(match)
+        }
+      }
+      if (before.length !== 1 || targets.length !== 1) return
       focusing = true
       try {
         targets[0].focus({ preventScroll: true })
@@ -396,6 +403,6 @@
       destroy: () => events.forEach((off) => off()),
     }
   }
-  if (typeof module === 'object' && module.exports) module.exports = { collection, catalog, inspector }
-  else root.Playroom = Object.assign(root.Playroom || {}, { collection, catalog, inspector })
+  // The standalone bundle also exposes these through globalThis.Playroom.
+  module.exports = { collection, catalog, inspector }
 })(globalThis)
