@@ -130,6 +130,28 @@ try {
     })
   )
   for (const record of records) assert.deepEqual(record, [1, 1, [0, 1], [0, 1]])
+  // A concurrent disagreement still saves both sets, with one writer alerted.
+  await Promise.all(
+    [a, b].map((p, i) =>
+      p.evaluate((i) => {
+        window.clock = Playroom.saveSlot('clock', { hour: 0, visited: [] }, { sets: ['visited'] })
+        clock.data.hour = i ? 3 : 5
+        clock.data.visited.push(i)
+      }, i)
+    )
+  )
+  const results = await Promise.all(
+    [a, b].map((p) =>
+      p.evaluate(async () => {
+        const ok = await clock.saveAsync()
+        return { ok, status: clock.status, held: clock.conflicts.hour }
+      })
+    )
+  )
+  const record = await reader.evaluate(() => JSON.parse(localStorage.getItem('clock')))
+  assert.deepEqual(record.visited.sort(), [0, 1])
+  assert.deepEqual(results.map((r) => r.status).sort(), ['partial', 'saved'])
+  assert.equal(results.find((r) => !r.ok).held, record.hour)
   // Both tabs start with the same baseline. Queue competing saves and additions.
   const commits = await Promise.all(
     [a, b].map((page, i) =>

@@ -22,16 +22,20 @@ export function sortable(table, { locale, numeric = true } = {}) {
     const number = cell.dataset.sort === 'number'
     const sign = direction === 'ascending' ? 1 : -1
     for (const body of table.tBodies) {
-      const rows = [...body.rows].filter((row) => row !== header).map((row) => {
-        const item = row.cells[index]
-        const key = (item?.dataset.sortValue ?? item?.textContent ?? '').trim()
-        return { row, key, empty: !key || (number && !Number.isFinite(Number(key))) }
-      })
+      const rows = [...body.rows]
+        .filter((row) => row !== header)
+        .map((row) => {
+          const item = row.cells[index]
+          const key = (item?.dataset.sortValue ?? item?.textContent ?? '').trim()
+          return { row, key, empty: !key || (number && !Number.isFinite(Number(key))) }
+        })
       rows.sort((a, b) => {
         if (a.empty || b.empty) return Number(a.empty) - Number(b.empty)
         return sign * (number ? Number(a.key) - Number(b.key) : compare(a.key, b.key))
       })
-      for (const { row } of rows) body.append(row)
+      const current = [...body.rows].filter((row) => row !== header)
+      if (rows.some(({ row }, i) => current[i] !== row))
+        for (const { row } of rows) body.append(row)
     }
     for (const th of header.cells) th.removeAttribute('aria-sort')
     cell.setAttribute('aria-sort', direction)
@@ -50,16 +54,34 @@ export function sortable(table, { locale, numeric = true } = {}) {
     }
     columns.set(cell.cellIndex, { cell, button, existing })
     button.setAttribute('data-pr-sort', '')
-    button.addEventListener('click', (event) => {
-      event.preventDefault()
-      sort(cell.cellIndex)
-    }, life)
+    button.addEventListener(
+      'click',
+      (event) => {
+        event.preventDefault()
+        sort(cell.cellIndex)
+      },
+      life
+    )
   }
 
+  // Reconcile inserts, filtered rows and edits. Already ordered rows need no DOM writes.
+  const watch = new MutationObserver(() => {
+    for (const [index, { cell }] of columns) {
+      const direction = cell.getAttribute('aria-sort')
+      if (direction && !sort(index, direction)) cell.removeAttribute('aria-sort')
+    }
+  })
+  watch.observe(table, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributeFilter: ['data-sort-value'],
+  })
   const binding = {
     sort,
     destroy() {
       if (life.signal.aborted) return
+      watch.disconnect()
       life.abort()
       bindings.delete(table)
       for (const { button, existing } of columns.values()) {

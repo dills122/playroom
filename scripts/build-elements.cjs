@@ -123,7 +123,7 @@ function signature(id, mod, fn) {
       directory: '{ board: HTMLElement; toggle: HTMLButtonElement }',
       sequence: type(0),
       actions: '{ commands?: ' + type(1) + ' } & ' + type(2),
-      catalog: '{ items: readonly object[] } & import("./collection.js").CatalogOptions<any>',
+      catalog: '{ items: readonly object[] } & import("./collection.js").CatalogOptions<any> & ({ template?: null; render?: (item: any) => Node | string } | { template: HTMLTemplateElement; render?: (item: any, entry: HTMLElement) => void })',
       favorite: '{ change?: (pressed: boolean, button: HTMLButtonElement) => void }',
       tabs: type(1) + ' & { active?: number }',
       match: 'Partial<' + type(1) + '>',
@@ -283,6 +283,9 @@ module.exports = function buildElements(catalog) {
       2
     ) + '\n'
   )
+  // Keep fallback display local to Playroom's own tags. Never reset unrelated components.
+  const hosts = Object.keys(elements).join(',')
+  write('dist/elements.css', '@layer base{:where(:is(' + hosts + '):not(:defined,[data-pr-host])){display:block}}\n')
   writeTypes(catalog, tags, types)
 }
 
@@ -321,6 +324,11 @@ ${tags.join('\n')}
 export type PlayroomTag = keyof PlayroomTags
 declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
+  interface HTMLElementEventMap {
+    'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
+    'pr-error': CustomEvent<{ error: unknown }>
+  }
 }
 export function definePlayroom(...names: PlayroomTag[]): void
 ${types.join('\n')}

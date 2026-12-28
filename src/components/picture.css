@@ -2,6 +2,7 @@
   :is(pr-picture, .pr-picture) {
     display: block;
     position: relative;
+    isolation: isolate;
     overflow: hidden;
   }
   :is(pr-picture, .pr-picture) img {
@@ -12,9 +13,11 @@
   :is(pr-picture, .pr-picture) > img[data-preview] {
     display: none;
   }
-  :is(pr-picture, .pr-picture)[data-image='loading'] > img[data-preview] {
+  :is(pr-picture, .pr-picture):is([data-image='loading'], [data-image='ready']) > img[data-preview] {
     display: block;
+    /* It stays underneath until the picture has faded in. */
     position: absolute;
+    z-index: -1;
     inset: 0;
     width: 100%;
     height: 100%;
@@ -25,9 +28,16 @@
   :is(pr-picture, .pr-picture)[data-image='loading'] img:not([data-preview]) {
     opacity: 0;
   }
+  /* Leave once the picture is in, so see-through art has nothing behind it. */
+  :is(pr-picture, .pr-picture)[data-image='ready'] > img[data-preview] {
+    opacity: 0;
+  }
   @media (prefers-reduced-motion: no-preference) {
     :is(pr-picture, .pr-picture)[data-image='ready'] img:not([data-preview]) {
       transition: opacity 0.18s;
+    }
+    :is(pr-picture, .pr-picture)[data-image='ready'] > img[data-preview] {
+      transition: opacity 0s 0.18s;
     }
   }
 }

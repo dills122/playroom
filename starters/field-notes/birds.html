@@ -5,10 +5,19 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Bird guide · Pond Club</title>
     <link rel="stylesheet" href="../../dist/native.css" />
+    <style>
+      body { margin: 0; min-height: 100vh; background: radial-gradient(#50897122 1px, transparent 1.5px) 0 0 / 16px 16px, var(--pr-canvas); }
+      .notebook { padding-block: clamp(1rem, 6vh, 4rem); width: min(92%, 42rem); margin: auto; }
+      .pr-window-title { margin: 0; padding: .7em; font-size: clamp(2rem, 7vw, 3.2rem); }
+      .pr-window-title::after { content: '✦'; color: var(--pr-gold); }
+      .pr-prose h2 { font-size: 1.75rem; }
+      .pr-prose { padding: clamp(1rem, 5vw, 2rem); }
+      footer { text-align: center; }
+    </style>
   </head>
   <body id="top" data-playroom="garden" data-density="comfortable">
-    <div class="pr-container pr-stack" style="--pr-container-width: 45rem">
-      <header class="pr-window">
+    <div class="notebook pr-stack">
+      <header class="pr-window" data-variant="floating">
         <h1 class="pr-window-title">Pond Club</h1>
         <nav class="pr-nav" aria-label="Notebook" data-layout="scroll">
           <a href="index.html">Field notes</a>
@@ -21,13 +30,15 @@
         </nav>
       </header>
       <main class="pr-card pr-prose">
+        <span class="pr-chip" data-tone="mint">02 · Bird guide</span>
         <h2>Who’s singing?</h2>
         <p>Listen for the rise and fall of each call. Can you hear two different birds?</p>
         <ul>
           <li>Draw a line for a long note.</li>
           <li>Use a dot for a short one.</li>
         </ul>
-        <a href="index.html">Return to the pond</a>
+        <p class="pr-panel"><strong>Try this rhythm</strong><br>Long, short, short. Draw it as a line and two dots. See if a friend can tap it back to you.</p>
+        <a class="pr-button" href="index.html">Return to the pond</a>
       </main>
       <footer>Made at Pond Club · <a href="#top">Back to top</a></footer>
     </div>

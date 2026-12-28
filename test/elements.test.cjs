@@ -65,6 +65,7 @@ test('copy imports and completions understand element and attribute syntax', () 
   const { completion } = require('../editor/vscode/context.js')
   assert.deepEqual(inspect('<pr-toast><pr-button>Save</pr-button></pr-toast>', catalog).styles, [
     'playroom.css',
+    'elements.css',
     'studio.css',
   ])
   assert.deepEqual(completion('<pr-to'), { kind: 'element', prefix: 'pr-to' })

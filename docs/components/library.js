@@ -257,7 +257,7 @@ const library = (() => {
       scenes,
       'nav',
       'menu navigation links',
-      'Use ordinary links to move between sections. Give the active location a distinct state.',
+      'Use ordinary links to move between sections. Use data-layout="scroll" to keep links on one line. The pr-nav element reveals the current page.',
       'Move through the links with Tab. Only one destination should be marked current.',
     ],
     [
@@ -838,7 +838,7 @@ const library = (() => {
       'sidebar',
       'Sidebar',
       'Give primary content the first position in reading order.',
-      'The sidebar follows the main content at narrow widths.',
+      'The sidebar normally follows the main content. Use data-mobile="first" with the sidebar first in the HTML to put it above the main content on phones.',
       'Journal',
       'Index',
     ],
@@ -1536,7 +1536,7 @@ const library = (() => {
     'data',
     'Table and pagination',
     'Let people read a long log one page at a time.',
-    'Keep column headings visible on every page and announce the current range.',
+    'Keep column headings visible and announce the range. Wrap wide tables in a labeled pr-data-scroll region.',
     'Page forward and back. Boundary buttons should be disabled.',
     '<table class="pr-data"><caption>Bird sightings</caption><thead><tr><th scope="col">Bird</th><th scope="col">Count</th></tr></thead><tbody><tr><td>Owl</td><td>2</td></tr><tr><td>Finch</td><td>8</td></tr><tr><td>Robin</td><td>5</td></tr><tr><td>Pigeon</td><td>9</td></tr></tbody></table>\n<nav aria-label="Pages" class="pr-pagination"><button>Back</button><output></output><button>Next</button></nav>',
     {

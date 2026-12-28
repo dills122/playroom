@@ -44,3 +44,26 @@ jobs:
       - run: npm run build
       - run: npx playwright install --with-deps webkit firefox
       - run: npm run test:engines
+
+  web-components:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm ci --ignore-scripts --prefix test/web-components/consumer
+      - run: node test/web-components/react.mjs test/web-components/consumer
+      - run: npm run test:components
+      - name: Check all tags before and after registration and with malformed content
+        run: |
+          for engine in chromium firefox webkit; do
+            node test/web-components/audit.mjs "$engine" . test-results/matrix --quick
+          done

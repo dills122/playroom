@@ -4,9 +4,13 @@ export function viewport(frame, { width = 1180 } = {}) {
     throw new TypeError('Viewport needs an iframe inside a container')
   const stage = frame.parentElement
   // Keep the measured box independent of its child, even without Playroom CSS.
+  const styled = frame.hasAttribute('style')
+  const stageStyled = stage.hasAttribute('style')
   const original = {}
   for (const key of ['width', 'height', 'top', 'transform', 'left', 'position', 'transformOrigin'])
     original[key] = frame.style[key]
+  const title = frame.getAttribute('title')
+  const src = frame.getAttribute('src')
   const position = stage.style.position
   const ratio = stage.style.aspectRatio
   const anchor = getComputedStyle(stage).position === 'static'
@@ -55,6 +59,14 @@ export function viewport(frame, { width = 1180 } = {}) {
       Object.assign(frame.style, original)
       if (anchor) stage.style.position = position
       if (auto) stage.style.aspectRatio = ratio
+      if (!styled && !frame.style.length) frame.removeAttribute('style')
+      if (!stageStyled && !stage.style.length) stage.removeAttribute('style')
+      if (stage.localName === 'pr-viewport') {
+        if (title === null) frame.removeAttribute('title')
+        else frame.title = title
+        if (src === null) frame.removeAttribute('src')
+        else if (src !== frame.getAttribute('src')) frame.setAttribute('src', src)
+      }
     },
   }
 }

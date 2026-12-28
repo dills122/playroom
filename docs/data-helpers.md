@@ -74,13 +74,31 @@ Check the boolean returned by `save()` or `await saveAsync()` before displaying 
 | --- | --- |
 | `memory` | Keep the tab open. Offer a retry after storage becomes available. |
 | `invalid` | Check the record and validator. On a broken initial read the seed stays available. An explicit save can replace that broken record. |
+| `partial` | Independent edits were saved. The fields in `slot.conflicts` were held for review. Both save methods return `false`. |
 | `conflict` | Another writer edited the same field or cleared the slot. Keep a copy of the local draft. Let the user decide whether to call `slot.refresh()` to load the saved copy, then reapply the edits they want and save again. |
 
 A successful `refresh()` discards unsaved changes. A reset clears just this key and refuses to delete a newer save from another tab. Repaint dependent controls after either operation. Idle pages do not subscribe to storage changes automatically.
 
+### Resolve a disagreement
+
+If one tab changes the hour to 3 and another changes it to 5, the second tab keeps its draft of 5. It can still save a name or add a visit to the pond. Read `slot.conflicts.hour` to show the other tab's 3. Give visitors a visible notice or use `onStatus`. Otherwise Playroom logs a warning on entering a conflict or partial save.
+
+```js
+const slot = Playroom.saveSlot('pond', {
+  hour: 0, name: '', visited: [], sort: 'name', run: { level: 1, score: 0 }
+}, { sets: ['visited'], latest: ['sort'], notice: document.querySelector('#status') })
+
+async function keepMyHour() {
+  slot.keep('hour')
+  return await slot.saveAsync()
+}
+```
+
+Use `refresh()` to accept the stored copy and discard all unsaved edits. `keep()` acknowledges only the reviewed value. A later edit by another tab can still conflict. Use `latest` for independent preferences where the last writer should win and `sets` for unordered ID lists. Keep fields that must change together in a single object, such as `run` above. The validator must accept the merged record before it can be saved. A cleared record stays cleared.
+
 ### Coordinate two tabs
 
-Synchronous methods handle stale copies by reading before writing. A read followed by a write is still two operations. For overlapping writes use `saveAsync` and `resetAsync`, or `addAsync`, `removeAsync` and `toggleAsync` on keyed collections, **in every writer**. Await each operation before editing the draft again. These methods serialize operations per key with the Web Locks API when available. In contexts without Web Locks they fall back to the synchronous behavior. Simultaneous writes from clients that skip the lock can still race. Comparisons use saved values, so a change and reversal between reads is indistinguishable from an unchanged record.
+Synchronous methods handle stale copies by reading before writing. A read followed by a write is still two operations. For overlapping writes use `saveAsync` and `resetAsync`, or `addAsync`, `removeAsync` and `toggleAsync` on keyed collections, **in every writer**. Await each operation before editing the draft again. These methods serialize operations per key with the Web Locks API when available. In contexts without Web Locks they fall back to the synchronous behavior. A queued writer checks for storage propagation after lock handoff. The wait is bounded because a no-op may never generate a storage event. Local storage has no cross-process transaction guarantee. Simultaneous writes from clients that skip the lock can still race. Comparisons use saved values, so a change and reversal between reads is indistinguishable from an unchanged record.
 
 ## Filter a live list
 

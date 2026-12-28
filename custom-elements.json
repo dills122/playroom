@@ -5681,7 +5681,7 @@
           "kind": "class",
           "name": "PlayroomNav",
           "tagName": "pr-nav",
-          "description": "Use ordinary links to move between sections. Give the active location a distinct state. Load playroom.css. Wrap a native child matching nav.",
+          "description": "Use ordinary links to move between sections. Use data-layout=\"scroll\" to keep links on one line. The pr-nav element reveals the current page. Load playroom.css. Wrap a native child matching nav.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"

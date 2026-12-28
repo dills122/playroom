@@ -22,18 +22,58 @@ export { activity } from '../showtime/activity.mjs'
 export { viewport } from '../showtime/viewport.mjs'
 export { viewer } from '../showtime/viewer.mjs'
 import { guide as bindGuide } from '../showtime/guide.mjs'
+// Restore only attributes and children these helpers own, keeping author node identity.
+function restore(nodes, names) {
+  const snapshots = Array.from(nodes, (node) => [node, names.map((key) => node.getAttribute(key))])
+  return () => {
+    for (const [node, values] of snapshots)
+      names.forEach((key, i) =>
+        values[i] === null ? node.removeAttribute(key) : node.setAttribute(key, values[i])
+      )
+  }
+}
+function cleanup(binding, undo) {
+  const destroy = binding.destroy?.bind(binding)
+  binding.destroy = () => {
+    destroy?.()
+    undo()
+  }
+  return binding
+}
 export function guide(node, options) {
   const output =
     node.querySelector('[data-feedback],.pr-feedback,output') || (!node.children.length && node)
-  if (output) return bindGuide(output, options)
+  if (!output) throw new TypeError('Add an output for the guide')
+  const undo = restore([output], ['data-feedback', 'role'])
+  const contents = [...output.childNodes]
+  return cleanup(bindGuide(output, options), () => {
+    undo()
+    output.replaceChildren(...contents)
+  })
 }
 
 export const scene = (node) => controls.scene(node)
 export const picker = (node, o) => controls.picker(node, o.active ?? 0, o.change)
 export const grid = (node, o) => controls.grid(node, o.columns || 1)
-export const path = (node, o) => progress.path(node, o)
+export function path(node, options) {
+  const contents = options.labels && [...node.childNodes]
+  const undo = restore(node.querySelectorAll('button'), [
+    'title',
+    'aria-label',
+    'aria-current',
+    'disabled',
+    'data-earned',
+  ])
+  return cleanup(progress.path(node, options), () => {
+    if (contents) node.replaceChildren(...contents)
+    undo()
+  })
+}
 export const routes = (node, o) => progress.pages(node, o)
-export const inspector = (node, o) => lists.inspector(node.querySelector('select') || node, o)
+export function inspector(node, options) {
+  const undo = restore(node.querySelectorAll('button'), ['aria-pressed'])
+  return cleanup(lists.inspector(node.querySelector('select') || node, options), undo)
+}
 export const atlas = (node, o) => bindAtlas(node, o.key || 'key', o.change)
 export const directory = (node, o) => bindDirectory(o.board, node, o.toggle)
 export const actions = (node, o) => bindActions(node, o.commands, o)
@@ -50,8 +90,13 @@ export function match(node, options) {
   })
 }
 export function catalog(node, { items, ...options }) {
-  if (!items) return
-  const list = lists.catalog(items, { list: node, ...options })
+  if (!items) throw new TypeError('Set options.items to an array before mounting the catalog')
+  const target = node.querySelector(':scope > ul, :scope > ol') || node
+  const root = options.list || target
+  const contents = [...root.childNodes]
+  const list = cleanup(lists.catalog(items, { list: target, ...options }), () => {
+    if (options.render || options.template) root.replaceChildren(...contents)
+  })
   list.update()
   return list
 }
@@ -59,7 +104,8 @@ export function tabs(node, { active, change }) {
   return bindTabs(node, { active, change })
 }
 export function toast(node, options) {
-  return toastQueue(node, options)
+  const contents = [...node.childNodes]
+  return cleanup(toastQueue(node, options), () => node.replaceChildren(...contents))
 }
 export function dialog(node) {
   if (node.localName !== 'dialog') return

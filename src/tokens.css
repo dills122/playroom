@@ -1,7 +1,6 @@
 /* Every scope starts from the shelf. A nested shelf resets its parent's palette. */
 @layer theme {
   :where([data-playroom]) {
-    color-scheme: light;
     --_letter-edge: var(--pr-ink);
     --pr-canvas: #fffaea;
     --pr-paper: #fffefa;
@@ -64,6 +63,10 @@
     --pr-card-rim: inset 0 0 transparent;
     --pr-light: 34%;
     --pr-shade: 45%;
+  }
+  /* Let custom palettes inherit the page's color scheme. */
+  :where([data-playroom]:is([data-playroom=''],[data-playroom='shelf'],[data-playroom='arcade'],[data-playroom='garden'],[data-playroom='bubblegum'],[data-playroom='electric'],[data-playroom='cosmic'])) {
+    color-scheme: light;
   }
 
   :where([data-playroom="arcade"]) {
@@ -244,5 +247,20 @@
     --pr-card-rim: var(--pr-bevel);
     --pr-finish: linear-gradient(108deg, #38557330, #fff6 31%, #31496633 48%, #fff7 70%, #27334929);
     --pr-bevel: inset 0 2px #fffd, inset 0 -2px #26354c55;
+  }
+
+  /* Keep Midnight articles legible when the printer omits backgrounds. */
+  @media print {
+    :where([data-playroom="midnight"]) {
+      color-scheme: light;
+      --pr-ink: #171727;
+      --pr-muted: #303448;
+      --pr-navy: #12152b;
+      --pr-paper: white;
+      --pr-canvas: white;
+      --pr-cream: white;
+      --pr-link-ink: #142e65;
+      --pr-counter-ink: #171727;
+    }
   }
 }

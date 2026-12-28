@@ -1,4 +1,5 @@
 // Use React from the isolated consumer without adding it to the theme's dependencies.
+import { createFixtures } from './fixtures.mjs'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
@@ -37,7 +38,13 @@ const bundle = buildSync({
     function Tabs(){
       const [count,setCount]=useState(0)
       const [epoch,setEpoch]=useState(0)
+      const [all,setAll]=useState(true)
       return <section>
+        <button id="filter" onClick={()=>setAll(!all)}>Filter</button>
+        <pr-data><table><thead><tr><th data-sort>Bird</th></tr></thead>
+          <tbody>{(all ? ['Robin','Owl'] : ['Robin','Owl','Crane']).map(name=>
+            <tr key={name}><td>{name}</td></tr>)}</tbody>
+        </table></pr-data>
         <pr-tabs role="tablist" options={{change:(index)=>{window.seen.push([index,epoch]);setCount(n=>Math.min(n+1,200))}}}>
           <button role="tab" aria-controls="a">One</button>
           <button role="tab" aria-controls="b">Two</button>
@@ -46,6 +53,19 @@ const bundle = buildSync({
         <button id="rerender" onClick={()=>setEpoch(e=>e+1)}>Render</button>
         <output>{count}</output>
       </section>
+    }
+    // Transfer the fixture nodes through refs to preserve references in helper options.
+    // React owns each live host and writes a fresh options object on every render.
+    window.mountBindings=()=>{
+      const sources=window.sources
+      const root=createRoot(document.querySelector('main'))
+      const refs=sources.map(source=>node=>{if(node)node.append(...source.childNodes)})
+      window.renderBindings=epoch=>root.render(sources.map((s,i)=>React.createElement(s.localName,{
+        key:s.localName,ref:refs[i],options:{...s.options, change:()=>{ window.epoch=epoch }},
+        'data-epoch':epoch
+      })))
+      window.clearBindings=()=>root.unmount()
+      renderBindings(0)
     }
     window.start=()=>createRoot(document.querySelector('#tabs')).render(<StrictMode><Tabs/></StrictMode>)
   `,
@@ -94,6 +114,11 @@ for (const engine of [chromium, firefox, webkit]) {
     await p.evaluate(() => start())
     await p.waitForFunction(() => seen.length > 0)
     await p.waitForTimeout(500)
+    await p.click('pr-data th button')
+    await p.click('#filter')
+    await p.waitForFunction(() => document.querySelector('tbody').textContent === 'CraneOwlRobin')
+    await p.click('#filter')
+    await p.waitForFunction(() => document.querySelector('tbody').textContent === 'OwlRobin')
     const first = await p.evaluate(() => seen.length)
     await p.click('#rerender')
     await p.waitForTimeout(120)
@@ -133,6 +158,52 @@ for (const engine of [chromium, firefox, webkit]) {
       })
     )
     if (!ok) process.exitCode = 1
+    await p.evaluate(
+      ({ factory, elements }) => {
+        const active = Object.fromEntries(Object.entries(elements).filter(([, s]) => s.binding))
+        // Construct in a detached document so preparation does not itself mount helpers.
+        const build = Function(
+          'document',
+          'return (' + factory + ')'
+        )(document.implementation.createHTMLDocument())
+        window.sources = build({ elements: active, preset: 'midnight', kind: 'valid' })
+        document.body.innerHTML = '<div id="first"></div><div id="second"></div><main></main>'
+        window.setupErrors = []
+        document.addEventListener('pr-error', (e) => setupErrors.push(e.detail.error.message))
+        mountBindings()
+      },
+      { factory: String(createFixtures), elements }
+    )
+    await p.waitForSelector('[data-epoch="0"]', { state: 'attached' })
+    await p.evaluate(() => {
+      window.live = [...document.querySelector('main').children].map((el) => [el, el.controller])
+      renderBindings(1)
+    })
+    await p.waitForSelector('[data-epoch="1"]', { state: 'attached' })
+    const result = await p.evaluate(() => {
+      const changed = live
+        .filter(([el, c]) => !c || el.controller !== c)
+        .map(([el]) => el.localName)
+      document.querySelector('pr-favorite button').click()
+      clearBindings()
+      return {
+        changed,
+        setupErrors,
+        epoch,
+        count: live.length,
+        retained: live.filter(([el]) => el.controller || el.control).length,
+      }
+    })
+    console.log(engine.name(), result)
+    if (
+      result.changed.length ||
+      result.setupErrors.length ||
+      result.retained ||
+      result.count !== 40 ||
+      result.epoch !== 1 ||
+      errors.length
+    )
+      process.exitCode = 1
   } finally {
     await browser.close()
   }

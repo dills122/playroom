@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.16.1",
+  "version": "0.16.2",
   "styles": [
     "activities.css",
     "art.css",
@@ -54,6 +54,7 @@
     "connected.css",
     "dialog.css",
     "direction.css",
+    "elements.css",
     "fonts.css",
     "layouts.css",
     "list-item.css",
@@ -1359,7 +1360,7 @@
     },
     "nav": {
       "title": "Navigation",
-      "description": "Use ordinary links to move between sections. Give the active location a distinct state.",
+      "description": "Use ordinary links to move between sections. Use data-layout=\"scroll\" to keep links on one line. The pr-nav element reveals the current page.",
       "css": [
         "playroom.css"
       ],
@@ -2809,6 +2810,7 @@
     "danger",
     "guide",
     "hint",
+    "info",
     "mint",
     "paper",
     "primary",

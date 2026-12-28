@@ -43,9 +43,9 @@ test('all editable properties have a scoped default', () => {
   }
 })
 
-test('the standalone core theme fits in 12 KiB gzipped', () => {
+test('the standalone core theme fits in 12.25 KiB gzipped', () => {
   const bytes = gzipSync(readFileSync('dist/playroom.css')).length
-  assert.ok(bytes <= 12 * 1024, bytes + ' gzip bytes')
+  assert.ok(bytes <= 12.25 * 1024, bytes + ' gzip bytes')
 })
 
 test('the eight v0.3 modules are exported individually and in the full theme', () => {

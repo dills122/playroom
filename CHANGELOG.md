@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.16.2 · Web Component reliability and field-level saves
+
+- [Explore all 150 tags](https://dills122.github.io/playroom/docs/elements/#reference) and run a copyable example for each of the 40 interactive elements. Examples show required options, controllers and native children. Misconfigured tags report a named warning and a `pr-error`.
+- **Loading and layout**. Add `playroom-theme/elements.css` after the base sheet for pre-registration display. Put the class on the element or native control for no-script styling. Pictures keep their preview through decoding and remove it behind transparent art. Orbs, stamps and light pads keep their own sizes on boards. A reserved board scrolls if its fallback content exceeds the reserved height.
+- **Saving**. A conflicting field stays in your draft while unrelated edits can be saved. Both `partial` and `conflict` return false. Check `slot.conflicts`, call `keep(field)` before saving your choice, or `refresh()` to accept storage. Group related values in an object. See the [save guide](https://github.com/dills122/playroom/blob/v0.16.2/docs/data-helpers.md).
+- Tables stay sorted through row changes, catalogs preserve plain lists, and scrolling navigation reveals the current page. Improved cleanup on disconnect, native heading and tab styles, word wrapping, prose spacing, select alignment, Midnight contrast and print colors. Custom palettes inherit the page’s color scheme.
+- Added catalog rendering and event types. The checker recognizes more literal class expressions, Vite roots, common property typos and element tones. The core CSS budget is now 12.25 KiB gzipped. The separate fallback sheet is under 0.75 KiB.
+
 ## 0.16.1 · Stable previews, tabs and saves
 
 - Fixed a page freeze when `pr-thread` observed its own SVG. Updates made by your callbacks still reach the component.

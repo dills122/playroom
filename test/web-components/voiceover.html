@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>The Night Desk · Playroom VoiceOver test</title>
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/studio.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/direction.css">
+  <script src="../../dist/elements.js"></script>
+  <style>
+    body { margin:0; line-height:1.5 }
+    .wrap { width:min(44rem, 100% - 2rem); margin-inline:auto }
+    main { padding-block:1.25rem 4rem }
+    .pr-banner { padding-block:1.6rem 1.9rem }
+    h1 { line-height:1; font-size:clamp(2.6rem,8vw,4.4rem) }
+    h2 { font-size:1.35rem }
+    .label { font-weight:700; letter-spacing:.09em; text-transform:uppercase; font-size:.85rem }
+    .intro { max-width:55ch; margin-block-start:.85rem; font-weight:700 }
+    summary { cursor:pointer; text-decoration:underline; text-underline-offset:.18em; padding:.55rem 0; font-weight:700 }
+    details > p { margin-block-end:.55em }
+    .station { border-top:2px dashed var(--pr-border); padding-top:.75rem; margin-top:1rem }
+    .station label { display:flex; gap:.65rem; align-items:center; flex-wrap:wrap }
+    .station select { flex:1 1 12rem; min-width:0 }
+    .pr-input { min-width:0; max-width:100% }
+    .pr-window-title { padding-block:.7rem }
+    :focus-visible { outline:3px solid var(--pr-focus); outline-offset:3px }
+    [role=tabpanel] { margin-top:.65rem; padding:.5rem }
+    .pr-window { overflow:visible }
+    .pr-window-title { border-radius:calc(var(--pr-radius) - var(--pr-stroke)) calc(var(--pr-radius) - var(--pr-stroke)) 0 0 }
+    .pr-data { width:100% }
+    textarea, #results { width:100%; padding:.75rem; background:var(--pr-surface); color:var(--pr-text); border:2px solid var(--pr-border); border-radius:.6rem }
+    select,button,input { min-height:44px }
+    .pr-stack { gap:1.15rem }
+  </style>
+</head>
+<body data-playroom="midnight">
+  <header class="pr-banner">
+    <div class="wrap">
+      <p class="label">Playroom · Listening test</p>
+      <h1 class="pr-display">The Night Desk</h1>
+      <p class="intro">Eight short tasks for VoiceOver. Work at your own pace. Nothing leaves this page.</p>
+    </div>
+  </header>
+  <main class="wrap pr-stack">
+    <section class="pr-card">
+      <h2 class="pr-heading">Before you start</h2>
+      <p>Use Safari on your Mac or iPhone. Start VoiceOver when you’re ready. Keep the sound on. This page never switches VoiceOver on or off.</p>
+      <details open><summary>How to test</summary>
+        <p>On Mac, use Control + Option with the arrow keys to explore, and Control + Option + Space to activate. For the tab test, try the plain arrow keys with Quick Nav off.</p>
+        <p>On iPhone, swipe left or right to explore and double-tap to activate. Try a second pass in landscape.</p>
+        <p>Move by headings to find each task. Open “What to listen for” after trying it. Judge the meaning, not the exact words. Mark each result and copy your notes before closing or reloading.</p>
+      </details>
+      <label class="pr-field">Palette
+        <select class="pr-input" id="palette">
+          <option value="midnight">Midnight</option><option value="shelf">Shelf</option>
+          <option value="arcade">Arcade</option><option value="garden">Garden</option>
+          <option value="bubblegum">Bubblegum</option><option value="electric">Electric</option>
+          <option value="cosmic">Cosmic</option>
+        </select>
+      </label>
+      <noscript>Enable JavaScript to try the interactive controls and record results.</noscript>
+    </section>
+    <section class="pr-window" id="tabs">
+      <h2 class="pr-window-title">1. Pick a shift</h2>
+      <div class="pr-window-body">
+        <p>Move from Dusk to Dawn, then read the shift note. On a keyboard, use the right arrow.</p>
+        <pr-tabs class="pr-tabs" role="tablist" aria-label="Shift">
+          <button id="dusk" role="tab" aria-controls="early">Dusk</button>
+          <button id="dawn" role="tab" aria-controls="late">Dawn</button>
+        </pr-tabs>
+        <p id="early" role="tabpanel" tabindex="0" aria-labelledby="dusk">Light the lanterns.</p>
+        <p id="late" role="tabpanel" tabindex="0" aria-labelledby="dawn" hidden>Count the swallows.</p>
+        <details><summary>What to listen for</summary><p>Dawn is a selected tab. Its panel says “Count the swallows.” The dusk note is out of the reading order.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="form">
+      <h2 class="pr-window-title">2. Name a star</h2>
+      <div class="pr-window-body">
+        <p>Try Save name with the field empty. Then enter “Nova” and save again.</p>
+        <form id="star" novalidate class="pr-stack">
+          <div class="pr-field"><label for="name">Star name</label>
+            <pr-input><input class="pr-input" id="name" required aria-describedby="problem" autocomplete="off"></pr-input>
+            <span id="problem"></span>
+          </div>
+          <pr-button><button class="pr-button" type="submit">Save name</button></pr-button>
+        </form>
+        <p id="saved" role="status"></p>
+        <details><summary>What to listen for</summary><p>The field has a name and is required. The empty submission returns focus to it with an error. A successful save announces the new name.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="toggle">
+      <h2 class="pr-window-title">3. Mark a favorite</h2>
+      <div class="pr-window-body">
+        <p>Activate the same button twice. Check the state each time.</p>
+        <pr-favorite><button class="pr-button" aria-pressed="false">Favorite moon</button></pr-favorite>
+        <details><summary>What to listen for</summary><p>The button keeps its name. The pressed state changes on the first activation and returns on the second.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="modal">
+      <h2 class="pr-window-title">4. Check a message</h2>
+      <div class="pr-window-body">
+        <p>Open the desk message, explore it, and dismiss it. Try Escape on a keyboard too.</p>
+        <pr-button><button id="open" class="pr-button">Open message</button></pr-button>
+        <pr-dialog><dialog class="pr-dialog" aria-labelledby="title" aria-describedby="message">
+          <h3 class="pr-heading" id="title">Weather report</h3>
+          <p id="message">Clear skies until midnight.</p>
+          <form method="dialog"><button class="pr-button" autofocus>Close message</button></form>
+        </dialog></pr-dialog>
+        <details><summary>What to listen for</summary><p>The dialog has a title and reachable message. The page behind it stays out of reach until you close it. Focus returns to Open message.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="toast">
+      <h2 class="pr-window-title">5. Undo a change</h2>
+      <div class="pr-window-body">
+        <p>Add a sighting. Wait a few seconds before finding Undo.</p>
+        <pr-button><button id="add" class="pr-button">Add sighting</button></pr-button>
+        <pr-toast role="status"></pr-toast>
+        <p id="total">Sightings recorded · 0</p>
+        <details><summary>What to listen for</summary><p>One sighting is announced without moving focus. Undo stays available. It removes the sighting and returns you to Add sighting.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="table">
+      <h2 class="pr-window-title">6. Sort the notebook</h2>
+      <div class="pr-window-body">
+        <p>Activate the Count heading. Read the first row, reverse the order, and read it again.</p>
+        <pr-data><table class="pr-data">
+          <caption>Bird sightings</caption>
+          <thead><tr><th scope="col">Bird</th><th scope="col" data-sort="number">Count</th></tr></thead>
+          <tbody><tr><th scope="row">Owl</th><td>12</td></tr><tr><th scope="row">Robin</th><td>2</td></tr></tbody>
+        </table></pr-data>
+        <details><summary>What to listen for</summary><p>Count is an actionable column heading. Robin comes first in ascending order. Owl comes first in descending order. The announced direction agrees with the rows.</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="drawer">
+      <h2 class="pr-window-title">7. Read a field note</h2>
+      <div class="pr-window-body pr-stack">
+        <button id="read" class="pr-button">Open field note</button>
+        <pr-drawer><dialog aria-labelledby="heading"><h2 id="heading"></h2><p data-body></p>
+          <form method="dialog"><button class="pr-button">Close note</button></form></dialog></pr-drawer>
+        <details><summary>What to listen for</summary><p>Do you hear the title and find the note? Does closing it return focus to Open field note?</p></details>
+      </div>
+    </section>
+    <section class="pr-window" id="pairs">
+      <h2 class="pr-window-title">8. Pair two moons</h2>
+      <div class="pr-window-body pr-stack">
+        <p>Choose both matching labels.</p>
+        <pr-match><button class="pr-button" data-pair="moon">Moon</button> <button class="pr-button" data-pair="moon">Luna</button></pr-match>
+        <details><summary>What to listen for</summary><p>Can you tell which item you selected and when the match is complete? Where does focus go?</p></details>
+      </div>
+    </section>
+    <section class="pr-card pr-stack">
+      <h2 class="pr-heading">Your listening notes</h2>
+      <p id="count">0 of 8 checked</p>
+      <label for="notes">Device, browser and anything unexpected</label>
+      <textarea id="notes" rows="4"></textarea>
+      <button class="pr-button" id="summary">Prepare report</button>
+      <div id="report" hidden><label for="results">Copy this report</label><textarea id="results" rows="12" readonly></textarea></div>
+    </section>
+  </main>
+  <script>
+    const $ = selector => document.querySelector(selector)
+    $('#palette').onchange=e=>document.body.dataset.playroom=e.target.value
+    $('#read').onclick=()=>$('pr-drawer').controller.show('Field note','The moon is rising.')
+    $('#open').onclick=()=>$('pr-dialog').controller.open()
+    $('#star').onsubmit=e=>{
+      e.preventDefault()
+      const field=$('#name'), name=field.value.trim()
+      field.setAttribute('aria-invalid',String(!name))
+      $('#problem').textContent=name?'':'Enter a name for your star.'
+      $('#saved').textContent=name?'Saved '+name+'.':''
+      if(!name)field.focus()
+    }
+    let total=0
+    function paint(){ $('#total').textContent='Sightings recorded · '+total }
+    $('#add').onclick=()=>{
+      total++
+      paint()
+      $('pr-toast').controller.push('Sighting added.',{action:{label:'Undo',run(){total--;paint()}}})
+    }
+    const tasks=[...document.querySelectorAll('.pr-window')]
+    for(const task of tasks){
+      const field=document.createElement('div')
+      field.className='station'
+      field.innerHTML='<label>Result for task '+(tasks.indexOf(task)+1)+'<select class="pr-input"><option>Untested</option><option>Passed</option><option>Issue</option><option>Unsure</option></select></label>'
+      field.onchange=()=>$('#count').textContent=tasks.filter(t=>t.querySelector('select').selectedIndex).length+' of 8 checked'
+      task.querySelector('.pr-window-body').append(field)
+    }
+    $('#summary').onclick=()=>{
+      $('#results').value=['Playroom 0.16.0 · VoiceOver · '+$('#palette').value,
+        ...tasks.map(t=>t.querySelector('h2').textContent+' — '+t.querySelector('select').value),
+        $('#notes').value].join('\n')
+      $('#report').hidden=false
+      $('#results').focus()
+      $('#results').select()
+    }
+  </script>
+</body>
+</html>

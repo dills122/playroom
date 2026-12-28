@@ -71,12 +71,12 @@ module.exports = function editorData(library) {
     ),
   ].sort()
   const utilities = new Set()
-  const tones = new Set()
+  const tones = new Set(['info']) // The default has no selector of its own.
   const sources = new Map()
   for (const name of [
     'playroom.css',
     ...styles.filter(
-      (s) => s !== 'native.css' && s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')
+      (s) => s !== 'elements.css' && s !== 'native.css' && s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')
     ),
   ]) {
     sources.set(name, selectors(paths['./' + name], name === 'playroom.css' ? utilities : null))

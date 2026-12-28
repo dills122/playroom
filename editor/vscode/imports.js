@@ -31,6 +31,7 @@ const PlayroomImports = (() => {
         continue
       }
       elements.add(tag)
+      if (catalog.styles?.includes('elements.css')) styles.add('elements.css')
       known.add(tag)
       styles.add(entry.style)
     }

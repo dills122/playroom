@@ -11,6 +11,15 @@ const observed = [
   'manual',
 ]
 
+const setupHints = {
+  'pr-directory': 'Provide options.board with .pr-anchor links and options.toggle.',
+  'pr-pattern': 'Provide options.items, start, screen and message.',
+  'pr-place': 'Provide options.items with an image inside each stamp button.',
+  'pr-sequence': 'Provide options.items as an array or a function that returns one.',
+  'pr-storyboard': 'Provide options.frames, image, caption, play, reset, strip and message.',
+  'pr-connected': 'Set options.project to an exported connected project.'
+}
+
 const onlyChange = (a, b) =>
   [...new Set([...Object.keys(a), ...Object.keys(b)])].every(
     (key) => key === 'change' || Object.is(a[key], b[key])
@@ -19,6 +28,17 @@ const onlyChange = (a, b) =>
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
   else if (typeof controller === 'function') controller()
+}
+
+function revealCurrent(nav) {
+  if (nav.dataset.layout !== 'scroll') return
+  const current = nav.querySelector(':scope > [aria-current]:not([aria-current="false"])')
+  if (!current) return
+  const link = current.getBoundingClientRect(),
+    box = nav.getBoundingClientRect()
+  const start = box.left + nav.clientLeft
+  nav.scrollLeft +=
+    link.left < start ? link.left - start : Math.max(0, link.right - start - nav.clientWidth)
 }
 
 export function register(tag, classNames, native, mount) {
@@ -72,6 +92,7 @@ export function register(tag, classNames, native, mount) {
     }
     connectedCallback() {
       this.#observer = new MutationObserver((changes) => {
+        if (tag === 'pr-nav' && this.#target) revealCurrent(this.#target)
         if (
           !this.#target ||
           !this.contains(this.#target) ||
@@ -90,7 +111,12 @@ export function register(tag, classNames, native, mount) {
         )
           this.#schedule()
       })
-      this.#observer.observe(this, { childList: true })
+      this.#observer.observe(
+        this,
+        tag === 'pr-nav'
+          ? { childList: true, subtree: true, attributeFilter: ['aria-current', 'data-layout'] }
+          : { childList: true }
+      )
       // A parser-created element may connect before its HTML children exist.
       if (this.ownerDocument.readyState === 'loading') {
         this.#ready = () => this.#schedule()
@@ -162,8 +188,13 @@ export function register(tag, classNames, native, mount) {
       const emit = (name, detail) =>
         this.dispatchEvent(new CustomEvent(name, { bubbles: true, composed: true, detail }))
       try {
-        if (native && !node.matches(native))
-          console.warn(tag + ' expects a native child matching ' + native)
+        if (native && !node.matches(native)) {
+          if (tag === 'pr-tabs' && node.querySelector(':scope > [role="tab"]')) {
+            this.#attrs.set('role', node.getAttribute('role'))
+            node.setAttribute('role', 'tablist')
+          } else throw new TypeError('Expected a native child matching ' + native)
+        }
+        if (tag === 'pr-nav') revealCurrent(node)
         if (mount && !this.hasAttribute('manual')) {
           const options = { ...this.#options }
           for (const key of ['active', 'columns', 'duration'])
@@ -180,8 +211,14 @@ export function register(tag, classNames, native, mount) {
         }
         emit('pr-ready', { control: node, controller: this.#controller })
       } catch (error) {
-        emit('pr-error', { error })
-        if (this.hasAttribute('debug')) console.warn(tag, error)
+        const message = /undefined|null is not|not a function|not iterable|Cannot read/i.test(
+          error.message
+        )
+          ? setupHints[tag] || 'Check the required children and options in the element directory.'
+          : error.message
+        const problem = new TypeError(tag + ' ' + message, { cause: error })
+        console.warn(problem.message, ...(this.hasAttribute('debug') ? [error] : []))
+        emit('pr-error', { error: problem })
       }
     }
   }

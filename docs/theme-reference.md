@@ -262,3 +262,58 @@ const stylesheet = PlayroomTheme.css(panel, "lemon")
 `configure` validates all supplied settings together. It leaves other settings in place. `attributes` returns the palette and nondefault settings for the HTML scope. The exported CSS is a snapshot of resolved palette colors, roles and dimensions. For this example, paste it after the imports and change the palette name in the copied attributes to `lemon`. Keep the other attributes to preserve the settings. The workshop uses the current palette name for both exports.
 
 `PlayroomTheme.presets`, `.axes`, `.colors`, `.roles` and `.dimensions` describe the available choices. `apply` replaces these inline overrides on the given scope each time. It accepts 3- or 6-digit hex colors and nonnegative dimensions in px, em or rem. For other CSS values, use the stylesheet directly.
+
+## Make your own dark palette
+
+Start with Midnight on a scope to retain its control highlights, outlines and dark native controls. Apply the overrides below after your base stylesheet. If you use a new palette name, set `color-scheme: dark` on that scope. Custom names inherit the page scheme. Keep mint, sky and rose light enough for dark text.
+
+```html
+<main data-playroom="midnight" class="lagoon">
+  <article class="pr-card pr-stack">
+    <h1 class="pr-heading">Night lagoon</h1>
+    <a href="#tides">Read the tide book</a>
+    <button class="pr-button">Log a sighting</button>
+  </article>
+</main>
+```
+
+```css
+.lagoon[data-playroom] {
+  color-scheme: dark;
+  --pr-canvas: #081d28;
+  --pr-paper: #113142;
+  --pr-cream: #163e52;
+  --pr-edge: #8daebb;
+  --pr-ink: #f1ffff;
+  --pr-muted: #bfd9df;
+  --pr-navy: #dbfbff;
+  --pr-blue: #165370;
+  --pr-gold: #ffe38e;
+  --pr-brown: #162233;
+  --pr-sky: #aae4ff;
+  --pr-mint: #92f6d8;
+  --pr-rose: #ffd1e0;
+  --pr-focus: #63ffec;
+  --pr-on-secondary: #fff;
+  --pr-accent: #174c50;
+  --pr-success: #9af4b4;
+  --pr-warning: #ffe18c;
+  --pr-danger: #ffb5c7;
+  --pr-on-danger: #33071c;
+  --pr-on-bright: #101b32;
+  --pr-counter-ink: var(--pr-gold);
+  --pr-link-ink: #98ecff;
+  --pr-shade-color: #ffba74;
+  --pr-focus-gap: var(--pr-canvas);
+  --pr-light: 6%;
+}
+```
+
+| Property | Check it on |
+| --- | --- |
+| `--pr-on-bright` | Text on light badges, chips and orbs |
+| `--pr-counter-ink` | Digits on dark readouts |
+| `--pr-link-ink` | Links, selected edges and checked choices |
+| `--pr-on-danger` | Text on destructive actions |
+| `--pr-shade-color` | Shading in raised controls |
+| `--pr-focus-gap` | The space between the keyboard focus ring and its control |

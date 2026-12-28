@@ -26,7 +26,7 @@ export interface PlayroomTags {
     "pr-caption": PlayroomElement<Empty, undefined>
     "pr-card": PlayroomElement<Empty, undefined>
     "pr-card-fan": PlayroomElement<Empty, undefined>
-    "pr-catalog": PlayroomElement<{ items: readonly object[] } & import("./collection.js").CatalogOptions<any>, ReturnType<typeof import("./collection.js").catalog>>
+    "pr-catalog": PlayroomElement<{ items: readonly object[] } & import("./collection.js").CatalogOptions<any> & ({ template?: null; render?: (item: any) => Node | string } | { template: HTMLTemplateElement; render?: (item: any, entry: HTMLElement) => void }), ReturnType<typeof import("./collection.js").catalog>>
     "pr-center": PlayroomElement<Empty, undefined>
     "pr-character": PlayroomElement<Empty, undefined>
     "pr-chip": PlayroomElement<Empty, undefined>
@@ -163,6 +163,11 @@ export interface PlayroomTags {
 export type PlayroomTag = keyof PlayroomTags
 declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
+  interface HTMLElementEventMap {
+    'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
+    'pr-error': CustomEvent<{ error: unknown }>
+  }
 }
 export function definePlayroom(...names: PlayroomTag[]): void
 export function defineActions(): CustomElementConstructor | undefined

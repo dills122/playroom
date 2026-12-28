@@ -100,7 +100,8 @@
     width: 21%;
     aspect-ratio: 1;
     border-radius: 50%;
-    border: 4px solid var(--pr-paper);
+    border: 4px solid var(--pr-surface-raised);
+    outline: 1px solid var(--pr-link-ink);
     box-shadow: 1px 3px 3px #29142288;
     object-fit: cover;
   }
@@ -120,7 +121,7 @@
     font: 700 var(--pr-orb-type, 2rem) 'Playroom Pixelify', monospace;
     background: radial-gradient(
       ellipse at 41% 16%,
-      var(--pr-paper),
+      var(--pr-mint),
       var(--pr-orb, var(--pr-gold)) 62%,
       var(--pr-rim, var(--pr-brown))
     );
@@ -129,7 +130,7 @@
   }
   .pr-button.pr-orb[aria-pressed='true'] {
     background: var(--pr-mint);
-    outline: 4px dashed var(--pr-paper);
+    outline: 4px dashed var(--pr-link-ink);
   }
   .pr-button.pr-orb:disabled {
     opacity: 0.32;
