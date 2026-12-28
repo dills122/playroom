@@ -1,0 +1,19 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+---
+<Sheet title="Your trips" page="trips" description="The bunks you have booked, with a pass to print for each trip.">
+  <h1 class="pr-heading">Your trips</h1>
+  <noscript><p class="pr-notice" data-tone="warning">Your trips are kept by this browser and need JavaScript to show.</p></noscript>
+  <div id="fresh" class="pr-notice" data-tone="success" tabindex="-1" hidden></div>
+  <div id="list" class="pr-stack passes"></div>
+  <pr-dialog id="cancel">
+    <dialog class="pr-dialog" aria-labelledby="cancel-title">
+      <form method="dialog" class="pr-stack">
+        <h2 class="pr-heading sub" id="cancel-title">Give these bunks back?</h2>
+        <p id="cancel-text"></p>
+        <div class="pr-dialog-actions"><button class="pr-button" data-tone="paper" value="keep">Keep the trip</button><button class="pr-button" data-tone="danger" value="cancel">Cancel the trip</button></div>
+      </form>
+    </dialog>
+  </pr-dialog>
+  <script>import '../scripts/trips.js'</script>
+</Sheet>

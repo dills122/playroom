@@ -10,3 +10,9 @@ node_modules/
 test-results/
 playwright-report/
 .hallmark/
+.astro/
+test/sites/*/shots/
+test/sites/*/site/
+!test/sites/sprung-floor/site/
+test/sites/sprung-floor/site/playroom/
+test/sites/*/.render-*/

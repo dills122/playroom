@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hive card · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<!--header-->
+<main id="main" class="pr-container" tabindex="-1">
+<nav class="pr-crumbs" aria-label="Breadcrumb"><a href="index.html">The moor</a><span id="crumb" aria-current="page">Hive</span></nav>
+<div id="missing" class="pr-notice pr-stack" data-tone="warning" hidden><h1 class="pr-heading">No hive by that name</h1><p>The link may be old. Every hive is on the moor.</p><p><a class="pr-button" href="index.html">Back to the moor</a></p></div>
+<div id="card" class="pr-stack">
+<div id="saved" class="pr-notice pr-reward" role="status" hidden></div>
+<div class="lead"><div><h1 class="pr-heading" id="name">&nbsp;</h1><p id="about">&nbsp;</p></div><div class="pr-cluster tools"><a class="pr-button" id="start">Start an inspection</a></div></div>
+<!--cutStart-->
+<div class="open-hive">
+<div class="pr-composition cut" id="cut" role="group" aria-label="Parts of the hive"><div class="pr-center" id="art"></div>
+<!--parts-->
+</div>
+<section class="pr-storybook part-note" aria-labelledby="part-title"><h2 class="sub" id="part-title">&nbsp;</h2><div id="part" class="pr-prose" aria-live="polite"></div></section>
+</div>
+<section aria-labelledby="todo-title" class="pr-stack"><h2 class="sub" id="todo-title">Waiting to be done</h2><div id="todo"></div></section>
+<section aria-labelledby="past-title" class="pr-stack"><h2 class="sub" id="past-title">Past inspections</h2><div id="past"></div></section>
+</div>
+</main>
+<!--footer-->
+<script type="module" src="/src/hive.js"></script>
+</body>
+</html>

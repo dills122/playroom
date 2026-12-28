@@ -1,0 +1,41 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+import { huts } from '../lib/data.mjs'
+---
+<Sheet title="Logbook" page="logbook" description="Write up the huts you have slept in and collect their stamps.">
+  <h1 class="pr-heading">Logbook</h1>
+  <p class="lede">One line for every night in a hut. Each new hut earns its stamp.</p>
+  <noscript><p class="pr-notice" data-tone="warning">The logbook needs JavaScript.</p></noscript>
+  <section class="stamps needs-js" aria-labelledby="stamps-title">
+    <div class="pr-cluster between"><h2 class="pr-heading sub" id="stamps-title">Hut stamps</h2><p><span id="count"></span></p></div>
+    <ul id="stamps">{huts.map((h) => <li data-hut={h.id}><a href={`./huts/${h.id}.html`}><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="30" cy="30" r="22" fill="none" stroke="currentColor" /><path fill="currentColor" d="M13 40l10-15 6 8 7-13 12 20z" /></svg><span>{h.name}</span><small></small></a></li>)}</ul>
+    <div class="pr-cluster" id="badges" role="group" aria-label="Badges">
+      <button type="button" class="pr-button" data-tone="secondary" data-unlock-count="3" disabled>Three huts badge</button>
+      <button type="button" class="pr-button" data-tone="secondary" data-unlock-count="6" disabled>Half the range badge</button>
+      <button type="button" class="pr-button" data-tone="secondary" data-unlock="*" disabled>Full traverse badge</button>
+    </div>
+  </section>
+  <div class="pr-workspace needs-js" style="--pr-tool-width:19rem">
+    <form class="pr-panel pr-stack" id="entry" novalidate>
+      <h2 class="pr-heading sub" id="form-title" tabindex="-1">Write an entry</h2>
+      <div class="pr-field"><label for="hut">Hut</label><select class="pr-input" id="hut" aria-describedby="hut-error"><option value="">Which hut?</option>{huts.map((h) => <option value={h.id}>{h.name}</option>)}</select><small class="pr-error" id="hut-error" role="alert" hidden></small></div>
+      <div class="pr-field"><label for="date">Night of</label><input class="pr-input" type="date" id="date" aria-describedby="date-error"><small class="pr-error" id="date-error" role="alert" hidden></small></div>
+      <div class="pr-field"><label for="weather">Weather</label><select class="pr-input" id="weather">{['Clear', 'Cloud', 'Rain', 'Fog', 'Snow', 'Thunder', 'Not noted'].map((w) => <option>{w}</option>)}</select></div>
+      <div class="pr-field"><label for="note">What happened? (optional)</label><textarea class="pr-input" id="note" rows="4" maxlength="280"></textarea></div>
+      <div class="pr-cluster"><button type="submit" class="pr-button" id="save-entry">Add entry</button><button type="button" class="pr-button" data-tone="paper" id="stop" hidden>Stop editing</button></div>
+    </form>
+    <div class="pr-stack">
+      <p class="pr-card" id="blank">No entries yet. Start with the last hut you slept in, even if it was years ago.</p>
+      <div class="pr-data-scroll" tabindex="0" role="region" aria-label="Your entries" id="book" hidden>
+        <pr-data><table class="pr-data">
+          <thead><tr><th data-sort>Night</th><th data-sort>Hut</th><th data-sort>Weather</th><th>Note</th><th><span class="sr">Actions</span></th></tr></thead><tbody id="rows"></tbody>
+        </table></pr-data>
+      </div>
+    </div>
+  </div>
+  <pr-dialog id="badge"><dialog class="pr-dialog" aria-labelledby="badge-title"><form method="dialog" class="pr-stack">
+    <div class="pr-award"><svg viewBox="0 0 60 60" width="110" height="110" aria-hidden="true"><circle cx="30" cy="30" r="28" fill="#c9381a" /><circle cx="30" cy="30" r="23" fill="none" stroke="#fff" stroke-width="1.5" /><path fill="#fff" d="M11 41l12-18 6 9 7-15 14 24z" /></svg><h2 class="pr-heading sub" id="badge-title"></h2><p id="badge-text"></p></div>
+    <div class="pr-dialog-actions"><button class="pr-button">Close</button></div>
+  </form></dialog></pr-dialog>
+  <script>import '../scripts/logbook.js'</script>
+</Sheet>

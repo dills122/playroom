@@ -1,0 +1,35 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+import { GRADES } from '../lib/data.mjs'
+---
+<Sheet title="Hut manners" page="manners" description="How a night in a High Varn hut works, from boots off to blankets folded.">
+  <h1 class="pr-heading">Hut manners</h1>
+  <div class="pr-sidebar" style="--pr-sidebar-width:19rem">
+    <article class="pr-prose">
+      <p class="lede">A hut is a shared house on a mountain. It works because sixty strangers agree on a few small things.</p>
+      <h2 id="arriving">Arriving</h2>
+      <p>Boots come off in the porch and stay there. Take a pair of felt slippers from the rack, find the warden and give the name on your pass. Bunks are held until 18:00. If you are running late and have signal, call the hut. A warden who has not heard from you will start looking.</p>
+      <h2 id="evening">The evening</h2>
+      <ol>
+        <li><strong>18:30, supper.</strong> One sitting. Clear your own table.</li>
+        <li><strong>20:00, tomorrow.</strong> The warden reads the forecast and the state of the trails. Go and listen.</li>
+        <li><strong>21:00, pack.</strong> Do it now. Nobody loves a rustling bag at four in the morning.</li>
+        <li><strong>22:00, lights out.</strong> The generator stops whether you are ready or not.</li>
+      </ol>
+      <h2 id="leaving">Leaving</h2>
+      <p>Fold two blankets, square, at the foot of the bunk. Write your next hut in the book by the door. Carry your rubbish down, including the apple core.</p>
+      <h2 id="shelters">Shelters without a warden</h2>
+      <p>Tornfluh and Auer look after themselves. Leave dry kindling for the next party, close the shutters and put the fee in the steel box. The door sticks at Tornfluh. Push low.</p>
+    </article>
+    <aside class="pr-stack">
+      <section class="pr-window"><h2 class="pr-window-title">Trail colours</h2><dl class="pr-window-body grades">{Object.entries(GRADES).map(([k, g]) => <div><dt><span class="way" data-grade={k}>{g.label}</span></dt><dd>{g.text}</dd></div>)}</dl></section>
+      <section class="pr-properties" aria-label="Common questions">
+        <details open><summary>Do I need a sleeping bag?</summary><p>No. Bring a sheet liner. Every bunk has two blankets and a pillow.</p></details>
+        <details><summary>Can my dog come?</summary><p>At huts marked “Dogs welcome”. Dogs sleep in the porch room with you, not in the dormitory.</p></details>
+        <details><summary>What if the weather turns?</summary><p>Stay where you are. No hut turns anyone out in a storm, full or not.</p></details>
+        <details><summary>How do I pay?</summary><p>In cash, to each warden, on the night. Prices are per person.</p></details>
+      </section>
+      <a class="pr-button" href="./plan.html">Plan a route</a>
+    </aside>
+  </div>
+</Sheet>

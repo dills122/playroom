@@ -1,0 +1,76 @@
+---
+import Sheet from '../../layouts/Sheet.astro'
+import Panorama from '../../components/Panorama.astro'
+import { huts, places, next, FEATURES, GRADES, season, money, hoursText, MEAL } from '../../lib/data.mjs'
+import { W, H } from '../../lib/geo.mjs'
+export const getStaticPaths = () => huts.map((hut) => ({ params: { id: hut.id }, props: { hut } }))
+const { hut } = Astro.props
+const legs = next(hut.id)
+const staffed = hut.features.includes('meals')
+const crop = [Math.min(Math.max(hut.x - 130, 0), W - 260), Math.min(Math.max(hut.y - 85, 0), H - 170)]
+---
+<Sheet title={hut.name} page="hut" description={hut.line}>
+  <nav class="pr-crumbs" aria-label="Breadcrumb"><a href="../index.html">Map</a><a href="../huts.html">Huts</a><span aria-current="page">{hut.name}</span></nav>
+  <div class="pr-sidebar hut" data-hut={hut.id} style="--pr-sidebar-width:20rem;--pr-content-min:26rem">
+    <div class="pr-stack">
+      <div class="hut-head">
+        <h1 class="pr-heading">{hut.name}</h1>
+        <pr-favorite><button type="button" class="pr-favorite needs-js" id="save" aria-label={`Save ${hut.name}`} aria-pressed="false">★</button></pr-favorite>
+      </div>
+      <p class="lede">{hut.line}</p>
+      <div class="hut-pano"><Panorama hut={hut} /></div>
+      <p>{hut.about}</p>
+      <p class="pr-notice" data-tone="hint"><strong>From the warden’s book.</strong> {hut.tip}</p>
+
+      <h2 class="pr-heading sub">Trails from the door</h2>
+      <div class="pr-data-scroll" tabindex="0" role="region" aria-label={`Trails from ${hut.name}`}>
+        <pr-data>
+          <table class="pr-data trails">
+            <thead><tr><th data-sort>To</th><th data-sort>Trail</th><th data-sort="number" aria-sort="ascending">Time</th><th data-sort="number">Climb</th><th data-sort="number">Descent</th><th data-sort="number">Distance</th></tr></thead>
+            <tbody>{legs.map((l) => (
+              <tr><th scope="row">{places[l.to].features ? <a href={`./${l.to}.html`}>{places[l.to].name}</a> : <span>{places[l.to].name} <span class="small">({places[l.to].how.split(' ')[0].toLowerCase()})</span></span>}</th>
+              <td><span class="way" data-grade={l.grade}>{GRADES[l.grade].label}</span></td><td data-sort-value={l.hours}>{hoursText(l.hours)}</td><td data-sort-value={l.up}>{l.up} m</td><td data-sort-value={l.down}>{l.down} m</td><td data-sort-value={l.km}>{l.km} km</td></tr>
+            ))}</tbody>
+          </table>
+        </pr-data>
+      </div>
+
+      <section class="needs-js pr-stack" aria-labelledby="bunks">
+        <h2 class="pr-heading sub" id="bunks">Free bunks</h2>
+        <div class="pr-filter-bar">
+          <label for="from">Two weeks from<input class="pr-input" type="date" id="from" aria-describedby="from-error"></label>
+          <label for="party">Party size<select class="pr-input" id="party">{[1, 2, 3, 4, 5, 6, 7, 8].map((n) => <option value={n} selected={n === 2}>{n}</option>)}</select></label>
+        </div>
+        <p class="pr-error" id="from-error" role="alert" hidden></p>
+        <ol class="nights" id="nights"></ol>
+      </section>
+
+      <section class="needs-js pr-stack" aria-labelledby="notes">
+        <h2 class="pr-heading sub" id="notes">Your notes from here</h2>
+        <div id="entries"></div>
+      </section>
+    </div>
+    <aside class="pr-stack">
+      <section class="pr-window needs-js" aria-labelledby="add-title">
+        <h2 class="pr-window-title" id="add-title">Add to your route</h2>
+        <div class="pr-window-body pr-stack" id="add"></div>
+      </section>
+      <div class="pr-card pr-stack facts">
+        <dl>
+          <div class="pr-stat"><dt>Altitude</dt><dd>{hut.alt} m</dd></div>
+          <div class="pr-stat"><dt>Bunks</dt><dd>{hut.bunks}</dd></div>
+          <div class="pr-stat"><dt>Season</dt><dd>{season(hut)}</dd></div>
+          <div class="pr-stat"><dt>Warden</dt><dd>{hut.warden}</dd></div>
+          <div class="pr-stat"><dt>Bunk</dt><dd>{money(hut.price)}</dd></div>
+          <div class="pr-stat"><dt>Supper</dt><dd>{staffed ? money(MEAL) : 'Cook your own'}</dd></div>
+        </dl>
+        <ul class="features">{Object.entries(FEATURES).map(([k, v]) => <li data-has={hut.features.includes(k) ? '' : undefined}>{hut.features.includes(k) ? '' : 'No '}{hut.features.includes(k) ? v : v[0].toLowerCase() + v.slice(1)}</li>)}</ul>
+      </div>
+      <a class="locator" href="../index.html" aria-label={`${hut.name} on the map`}>
+        <span style={`background-image:url(../map.svg);background-size:${W / 260 * 100}%;background-position:${crop[0] / (W - 260) * 100}% ${crop[1] / (H - 170) * 100}%`}><i style={`left:${(hut.x - crop[0]) / 260 * 100}%;top:${(hut.y - crop[1]) / 170 * 100}%`}></i></span>
+      </a>
+      <noscript><p class="pr-notice" data-tone="hint">Live bunk numbers and route planning need JavaScript.</p></noscript>
+    </aside>
+  </div>
+  <script>import '../../scripts/hut.js'</script>
+</Sheet>

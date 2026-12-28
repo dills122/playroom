@@ -135,6 +135,7 @@
     "test:wireframes": "node test/wireframes.mjs",
     "test:components": "node test/web-components/display.mjs && node test/web-components/viewport.mjs && node test/web-components/transitions.mjs && node test/web-components/examples.mjs && node test/web-components/actions.mjs && node test/web-components/listening.mjs",
     "test:pages": "node test/pages.mjs",
+    "test:sites": "node test/sites/run.mjs",
     "measure:connected": "node scripts/measure-connected.cjs",
     "measure:css": "node scripts/measure-css.cjs",
     "measure": "node scripts/measure-css.cjs",

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jobs · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<!--header-->
+<main id="main" class="pr-container" tabindex="-1">
+<div class="lead"><div><h1 class="pr-heading">Jobs on the moor</h1><p>Inspections add their own. You can add the rest.</p></div><div class="pr-cluster tools"><button type="button" class="pr-button" id="add">Add a job</button></div></div>
+<form id="filters" class="pr-filter-bar pr-panel" role="search" aria-label="Filter jobs"><label>Search<input class="pr-input" type="search" id="q" placeholder="Try “mites”"></label><label>Hive<select class="pr-input" id="f-hive"><option value="">Every hive</option><!--hiveOptions--></select></label><label>Kind<select class="pr-input" id="f-kind"><option value="">Any kind</option><!--kindOptions--></select></label><label>Show<select class="pr-input" id="f-state"><option value="open">To do</option><option value="done">Done</option><option value="">Both</option></select></label><label>Sort<select class="pr-input" id="f-sort"><option value="due">Soonest first</option><option value="-due">Latest first</option><option value="hiveName">By hive</option></select></label><button type="reset" class="pr-button" data-tone="paper">Clear</button></form>
+<p id="count" class="count" role="status"></p><ul id="jobs" class="jobs"></ul><div id="none" class="empty" hidden></div>
+<dialog class="pr-dialog" id="job" aria-labelledby="job-title"><form id="job-form" class="pr-stack" novalidate><h2 class="pr-heading" id="job-title">Add a job</h2><label class="pr-field">What needs doing?<input class="pr-input" name="title" maxlength="80"><span class="pr-error" data-for="title" id="e-title"></span></label><div class="fields"><label class="pr-field">Hive<select class="pr-input" name="hive"><!--hiveOptions--></select></label><label class="pr-field">Kind<select class="pr-input" name="kind"><!--kindOptions--></select></label><label class="pr-field">Due<input class="pr-input" type="date" name="due"><span class="pr-error" data-for="due" id="e-due"></span></label></div><div class="pr-dialog-actions"><button type="button" class="pr-button" data-tone="paper" data-close>Cancel</button><button class="pr-button">Save job</button></div></form></dialog>
+</main>
+<!--footer-->
+<script type="module" src="/src/jobs.js"></script>
+</body>
+</html>

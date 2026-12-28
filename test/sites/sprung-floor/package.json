@@ -1,0 +1,17 @@
+{
+  "name": "sprung-floor",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "sh sync-playroom.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/rozha-one": "^6.0.0",
+    "playroom-theme": "^0.16.3"
+  }
+}

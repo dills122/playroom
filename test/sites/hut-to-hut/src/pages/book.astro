@@ -1,0 +1,37 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+---
+<Sheet title="Book your bunks" page="book" description="Name your party, choose suppers and hold your bunks.">
+  <nav class="pr-crumbs" aria-label="Breadcrumb"><a href="./plan.html">Your route</a><span aria-current="page">Book</span></nav>
+  <h1 class="pr-heading">Book your bunks</h1>
+  <noscript><p class="pr-notice" data-tone="warning">Booking needs JavaScript.</p></noscript>
+  <div id="blocked" class="pr-notice pr-stack" data-tone="warning" hidden></div>
+  <div class="pr-sidebar needs-js" id="desk" style="--pr-sidebar-width:19rem" hidden>
+    <form id="booking" class="pr-stack" novalidate>
+      <div class="pr-path" role="group" aria-label="Booking steps" id="steps"><button type="button">Party</button><button type="button">Suppers</button><button type="button">Check</button></div>
+      <fieldset class="pr-card pr-stack" data-step>
+        <legend tabindex="-1">Who is walking?</legend>
+        <div class="pr-field"><label for="lead">Name for the warden’s list</label><input class="pr-input" id="lead" autocomplete="name" maxlength="60" aria-describedby="lead-hint lead-error"><small id="lead-hint">One name covers the whole party.</small><small class="pr-error" id="lead-error" role="alert" hidden></small></div>
+        <div class="pr-field"><label for="arrive">When do you expect to reach the first hut?</label><select class="pr-input" id="arrive" aria-describedby="arrive-error"><option value="">Choose a time</option><option>Before 14:00</option><option>14:00 to 16:00</option><option>16:00 to 18:00</option><option>After 18:00</option></select><small class="pr-error" id="arrive-error" role="alert" hidden></small></div>
+        <div class="pr-field"><label for="wish">Anything the wardens should know? (optional)</label><textarea class="pr-input" id="wish" rows="3" maxlength="240" placeholder="Allergies, a dog, a birthday"></textarea></div>
+      </fieldset>
+      <fieldset class="pr-card pr-stack" data-step hidden>
+        <legend tabindex="-1">Where do you want supper?</legend>
+        <p>Supper is one sitting at 18:30, with soup first. Unticked nights are for your own stove.</p>
+        <div id="suppers" class="pr-stack"></div>
+      </fieldset>
+      <fieldset class="pr-card pr-stack" data-step hidden>
+        <legend tabindex="-1">Check and confirm</legend>
+        <dl class="review" id="review"></dl>
+        <div><label class="pr-choice"><input type="checkbox" id="rules" aria-describedby="rules-error">We have read the hut manners and will be in by 18:00 or call ahead</label><small class="pr-error" id="rules-error" role="alert" hidden></small></div>
+        <p class="small"><a href="./manners.html" target="_blank" rel="noopener">Read the hut manners (opens in a new tab)</a></p>
+      </fieldset>
+      <div class="pr-cluster between"><button type="button" class="pr-button" data-tone="paper" id="back">Back</button><button type="submit" class="pr-button" id="forward">Next: suppers</button></div>
+    </form>
+    <aside class="pr-window">
+      <h2 class="pr-window-title">Your stay</h2>
+      <div class="pr-window-body pr-stack" id="summary"></div>
+    </aside>
+  </div>
+  <script>import '../scripts/book.js'</script>
+</Sheet>

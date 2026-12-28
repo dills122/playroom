@@ -1,0 +1,60 @@
+---
+import Sheet from '../layouts/Sheet.astro'
+import Panorama from '../components/Panorama.astro'
+import { huts, FEATURES, season, money } from '../lib/data.mjs'
+const areas = [...new Set(huts.map((h) => h.area))].sort()
+---
+<Sheet title="The huts" page="huts" description="All twelve huts in the High Varn. Filter by area, season, price and comforts.">
+  <h1 class="pr-heading">The huts</h1>
+  <form class="pr-filter-bar filters" id="filters" role="search" aria-label="Find a hut">
+    <label>Search<input class="pr-input" type="search" id="q" placeholder="lake, marmots"></label>
+    <label>Area<select class="pr-input" id="area"><option value="">Anywhere</option>{areas.map((a) => <option>{a}</option>)}</select></label>
+    <label>Open in<select class="pr-input" id="month"><option value="">Any month</option>{[['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October']].map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
+    <label>Must have<select class="pr-input" id="features"><option value="">Anything</option>{Object.entries(FEATURES).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
+    <label>Order<select class="pr-input" id="order"><option value="featured">North to south</option><option value="name">Name</option><option value="price">Cheapest bunk</option><option value="-alt">Highest</option><option value="-bunks">Most bunks</option></select></label>
+    <label class="pr-choice"><input type="checkbox" id="only">Only huts I saved</label>
+    <button class="pr-button" data-tone="paper" type="reset">Clear</button>
+  </form>
+  <div class="pr-cluster between">
+    <pr-tabs class="pr-tabs" role="tablist" aria-label="View">
+      <button type="button" role="tab" id="tab-cards" aria-controls="cards" aria-selected="true">Cards</button>
+      <button type="button" role="tab" id="tab-table" aria-controls="table">Table</button>
+    </pr-tabs>
+    <p role="status" id="total">{huts.length} of {huts.length}</p>
+  </div>
+  <section role="tabpanel" id="cards" aria-labelledby="tab-cards">
+    <pr-catalog>
+      <ul class="pr-catalog" id="shelf">
+        {huts.map((h) => (
+          <li class="pr-tile hutcard" data-id={h.id}>
+            <Panorama hut={h} />
+            <a class="cover" href={`./huts/${h.id}.html`}><strong>{h.name}</strong></a>
+            <span class="small">{h.area}, {h.alt} m</span>
+            <p>{h.line}</p>
+            <small class="pr-cluster push"><span>{h.bunks} bunks</span><span>{money(h.price)} a night</span><span>{season(h)}</span></small>
+            <pr-favorite><button type="button" class="pr-favorite needs-js" data-position="corner" data-action="save" aria-label={`Save ${h.name}`} aria-pressed="false">★</button></pr-favorite>
+          </li>
+        ))}
+      </ul>
+    </pr-catalog>
+    <div class="pr-notice pr-stack" data-tone="hint" id="none" hidden>
+      <p id="none-text">No hut matches all of that.</p>
+      <p><button type="button" class="pr-button" data-tone="secondary" id="clear-all">Show every hut</button></p>
+    </div>
+  </section>
+  <section role="tabpanel" id="table" aria-labelledby="tab-table" class="later">
+    <div class="pr-data-scroll" tabindex="0" role="region" aria-label="Huts compared">
+      <pr-data>
+        <table class="pr-data">
+          <thead><tr><th data-sort>Hut</th><th data-sort>Area</th><th data-sort="number">Altitude</th><th data-sort="number">Bunks</th><th data-sort="number">Bunk price</th><th data-sort>Season</th>{Object.values(FEATURES).map((f) => <th class="tick">{f}</th>)}</tr></thead>
+          <tbody>
+            {huts.map((h) => (
+              <tr data-id={h.id}><th scope="row"><a href={`./huts/${h.id}.html`}>{h.name}</a></th><td>{h.area}</td><td data-sort-value={h.alt}>{h.alt} m</td><td>{h.bunks}</td><td data-sort-value={h.price}>{money(h.price)}</td><td data-sort-value={h.open}>{season(h)}</td>{Object.keys(FEATURES).map((f) => <td class="tick">{h.features.includes(f) ? 'Yes' : '–'}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </pr-data>
+    </div>
+  </section>
+  <script>import '../scripts/huts.js'</script>
+</Sheet>

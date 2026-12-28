@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field signs · Harrowmoor Bee Club</title>
+<meta name="description" content="Hive records, jobs and honey for a small moorland bee club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Cpath d='M22 2l17 10v20L22 42 5 32V12z' fill='%23f2b632' stroke='%232a1a3e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/src/style.css">
+</head>
+<body data-playroom="heather" data-shape="rounded" data-surface="paper">
+<!--header-->
+<main id="main" class="pr-container" tabindex="-1">
+<div class="lead"><div><h1 class="pr-heading">What am I looking at?</h1><p>Sixteen things you may see at the hive. Pin the ones you forget. They will be beside you on every inspection.</p></div></div>
+<form id="filters" class="pr-filter-bar pr-panel" role="search" aria-label="Filter signs"><label>Search<input class="pr-input" type="search" id="q" placeholder="Try “white” or “smell”"></label><label>Where<select class="pr-input" id="f-where"><option value="">Anywhere</option><option>Comb</option><option>Entrance</option><option>Bees</option><option>Kit</option></select></label><label>How worried?<select class="pr-input" id="f-mood"><option value="">Any</option><option value="Good">Good sign</option><option value="Watch">Keep an eye</option><option value="Act">Act now</option></select></label><label class="pr-choice"><input type="checkbox" id="f-pins"> Pinned only</label><button type="reset" class="pr-button" data-tone="paper">Clear</button></form>
+<p id="count" class="count" role="status"></p><div id="signs" class="pr-catalog"></div><div id="none" class="empty" hidden></div>
+<dialog class="pr-dialog sign-dialog" id="sign" aria-labelledby="sign-title"></dialog>
+</main>
+<!--footer-->
+<script type="module" src="/src/guide.js"></script>
+</body>
+</html>

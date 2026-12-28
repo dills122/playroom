@@ -1,0 +1,144 @@
+@import "tailwindcss";
+@import "playroom-theme";
+@import "playroom-theme/elements.css";
+@import "playroom-theme/studio.css";
+@import "playroom-theme/collection.css";
+@import "@fontsource/saira-stencil-one/latin-400.css";
+@import "@fontsource-variable/sofia-sans-semi-condensed/wght.css";
+
+/* Whey, blue mould and annatto. */
+.rindbook[data-playroom] {
+  color-scheme: light;
+  --pr-canvas: #e3ebe6;
+  --pr-paper: #f8fbf8;
+  --pr-cream: #d3dfd9;
+  --pr-edge: #8aa19a;
+  --pr-ink: #14282d;
+  --pr-muted: #455c5e;
+  --pr-navy: #0f3540;
+  --pr-blue: #174853;
+  --pr-gold: #f5912b;
+  --pr-brown: #2a1508;
+  --pr-sky: #b9d8e0;
+  --pr-mint: #cbe29a;
+  --pr-rose: #f4b8a4;
+  --pr-focus: #b3300f;
+  --pr-accent: #dcecb9;
+  --pr-link-ink: #14566a;
+  --pr-display: "Saira Stencil One", "Arial Narrow", sans-serif;
+  --pr-body: "Sofia Sans Semi Condensed Variable", "Arial Narrow", sans-serif;
+  --pr-button-font: var(--pr-body);
+  --pr-type-size: 1.0625rem;
+  --pr-container-width: 80rem;
+  --pr-stroke: 2px;
+  --pr-backdrop: #0a1c22b8;
+  --pr-depth: 3px;
+  --stone: #17323a;
+  --stone-deep: #0e2329;
+  --plank: #a9743f;
+  --on-stone: #e6f1ec;
+}
+.rindbook[data-playroom="midnight"] {
+  color-scheme: dark;
+  --pr-canvas: #0b1a1d;
+  --pr-paper: #12272b;
+  --pr-cream: #1b373c;
+  --pr-edge: #5e807f;
+  --pr-ink: #eaf4ee;
+  --pr-muted: #aac3be;
+  --pr-navy: #f3ecd9;
+  --pr-blue: #1d4d58;
+  --pr-gold: #ff9f3f;
+  --pr-brown: #241105;
+  --pr-sky: #a9d8e4;
+  --pr-mint: #c5e67f;
+  --pr-rose: #ffbda6;
+  --pr-focus: #ffd34d;
+  --pr-accent: #2d4a2b;
+  --pr-link-ink: #9fdcea;
+  --pr-success: #a9e6a0;
+  --pr-warning: #ffc978;
+  --pr-danger: #ffab9c;
+  --pr-on-danger: #330d06;
+  --pr-on-bright: #0e2329;
+  --pr-shade-color: #ff8a1f;
+  --stone: #0f2125;
+  --stone-deep: #071316;
+  --plank: #7d532b;
+}
+
+@layer base {
+  ::selection { background: #f5912b; color: #2a1508; }
+}
+
+@layer components {
+  .pr-heading { font-weight: 400; letter-spacing: 0; }
+  .pr-window-title, .pr-chip, .pr-section-title { font-weight: 400; }
+  .pr-chip { font: 700 .875rem/1.15 var(--pr-body); }
+
+  /* A cave is a vaulted opening with four planks, six wheels to a plank. */
+  .vault {
+    color: var(--on-stone);
+    background: var(--stone);
+    border-radius: 50% 50% 0 0 / 5.5rem 5.5rem 0 0;
+    border: 6px solid var(--stone-deep);
+    border-bottom-width: 10px;
+  }
+  .plank { border-bottom: 7px solid var(--plank); }
+  .spot {
+    position: relative;
+    display: grid;
+    place-items: end center;
+    min-height: 2.75rem;
+    cursor: pointer;
+  }
+  .spot svg { width: min(100%, 3rem); height: auto; margin-bottom: -1px; }
+  .spot:hover svg { translate: 0 -3px; }
+  .spot:focus-visible { outline: 3px solid #ffd34d; outline-offset: -1px; z-index: 1; }
+  .spot[data-empty]::after { content: ""; width: 60%; height: 3px; background: #ffffff38; }
+  .spot[data-empty]:hover::after { background: #f5912b; }
+  .spot[data-due]::before {
+    content: "";
+    position: absolute;
+    inset: 0 2px auto auto;
+    width: .75rem;
+    height: .75rem;
+    z-index: 1;
+    border: 2px solid var(--stone-deep);
+    border-radius: 50%;
+    background: #ffd34d;
+  }
+  .spot[data-faded] svg { opacity: .28; }
+
+  .ledger th { white-space: nowrap; }
+  .ledger :is(td, th).num { text-align: end; }
+  .ledger tfoot { background: var(--pr-surface-raised); font-weight: 700; }
+  .ledger tfoot :is(td, th) { border-top: 2px solid var(--pr-navy); border-bottom: 0; }
+  /* Keep the wheel number in view while the rest of the row scrolls. */
+  @media (max-width: 64rem) {
+    .ledger tbody tr:nth-child(odd) { background: var(--pr-surface); }
+    .ledger :is(tbody th, thead th:first-child:not(:has(input)), thead th:has(input) + th) {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      background: inherit;
+    }
+  }
+  .ledger thead tr { background: inherit; }
+  /* Screen-reader text is absolutely positioned and would widen the page without this. */
+  .pr-data-scroll { position: relative; }
+  /* An inline-block marker is the only way to stop the link underline running under it. */
+  .pr-crumbs a::before { display: inline-block; }
+  [data-playroom="midnight"] .pr-button:not([aria-pressed="true"], [data-tone="danger"]) { border-color: color-mix(in srgb, var(--pr-edge) 70%, transparent); }
+  .link { color: var(--pr-link-ink); font-weight: 700; text-decoration: underline; text-underline-offset: .18em; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .spot svg { transition: translate 120ms; }
+}
+@media print {
+  .no-print, header, footer, .pr-toast { display: none !important; }
+}
+/* One data colour for measured values, tuned for each surface. */
+.rindbook[data-playroom] { --measured: #b85412; }
+.rindbook[data-playroom="midnight"] { --measured: #e8842c; }

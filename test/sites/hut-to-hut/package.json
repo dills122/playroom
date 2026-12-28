@@ -1,0 +1,17 @@
+{
+  "name": "hut-to-hut",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "check:playroom": "playroom check src",
+    "check": "node check.cjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@fontsource/old-standard-tt": "^6.0.1",
+    "astro": "^7.5.3",
+    "playroom-theme": "0.16.3"
+  }
+}
