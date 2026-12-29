@@ -11,6 +11,12 @@
 | [Hive Mind](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#hive) | Turn on **Wireframe** to see the hexagonal targets. Select a cell to redirect the dotted line. |
 | [Idea Tree](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) | Switch a branch from a curve to an elbow and try the tall layout. |
 
+## Test an illustrated map
+
+[Compare targets](research/layout-lab/targets.html) measures the controls of three running examples in paired frames. Choose Sector V and increase extra space to see the first pair that would overlap. Try the bedroom at 314 and 313 px to watch its picture turn into text links. The TV shows how its five buttons fit around a changing screen. These are CSS pixel measurements of the original frame. Rotated shapes can have overlapping bounding boxes even when the visible shapes are separate.
+
+[Choose a map](choosing-a-map.md) follows one door across six ways to position a link. [Moonlight Post](../starters/doorway/index.html) shows what happens after the visitor opens it.
+
 ## Editing
 
 Wide and tall frames have independent layer stacks. Match control keys between frames to preserve selection and focus. Edits affect the displayed frame. The slider name and value are shared. Each starter saves a draft in this browser when local storage is available. Use **Drafts** to recover a saved version. A shared link opens separately from your saved work. Use **Export → Project JSON** to keep a portable backup. **Open JSON** accepts the connected format. The [scene editor](research/layout-lab/index.html) still opens earlier Playroom scene files.

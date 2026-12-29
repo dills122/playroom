@@ -47,7 +47,8 @@ nav a[aria-current=page],.picker button,.kit,.alias button,.pr-button.save {back
 #return,.next {padding:6px 13px;color:white;background:linear-gradient(#ff7631,#fb4116 48%,#d12b0b 50%,#ea3110);text-shadow:1px 2px #771425;box-shadow:0 2px var(--black),inset 1px 2px #ffa96e,inset -2px -3px #861020}
 nav a:hover,#return:hover,.picker button:hover,.alias button:hover,.kit:hover,.pr-button:hover,.next:hover {background:#fff9bf;color:var(--black);text-shadow:none;transform:translateY(-1px)}
 nav a:active,button:active,a.next:active {translate:0 2px}
-.title {position:relative;justify-content:space-between;padding:4px 11px 16px}
+.title {position:relative;justify-content:space-between;padding:4px 11px 16px;flex-wrap:nowrap}
+pr-button {display:contents}
 h1 {
   display:table;transform:skew(-8deg) rotate(-2deg);font:normal clamp(38px,min(6.4vw,7.3svh),86px)/1.08 var(--title);
   color:#fffef1;text-transform:uppercase;letter-spacing:.025em;paint-order:stroke fill;
@@ -206,3 +207,11 @@ footer button[aria-pressed=true]:before {background:#b8ff46;box-shadow:0 0 6px #
   header,footer,.panel,.title {display:none}
   #output {margin:auto;transform:none;box-shadow:none;width:100%;max-width:70%}
 }
+
+/* The field guide is a complete, printable route without the equipment scripts. */
+html:not(.online) :is(.station,.report,.kit,footer button),
+.online .field-guide:not(:focus-within) {display:none}
+.field-guide {max-width:40rem;margin:auto;padding:1.4rem;background:#fff4cb;color:#151827;border:4px solid var(--black);font:700 18px/1.45 var(--pr-body)}
+.field-guide p {margin:1rem 0}
+.field-guide a {display:inline-block;text-decoration:underline;padding:10px 0}
+.field-guide a:focus-visible {outline-color:#151827}

@@ -138,6 +138,7 @@
     "test:components": "node test/web-components/display.mjs && node test/web-components/viewport.mjs && node test/web-components/transitions.mjs && node test/web-components/examples.mjs && node test/web-components/actions.mjs && node test/web-components/listening.mjs && node test/web-components/after-school.mjs",
     "test:pages": "node test/pages.mjs",
     "test:sites": "node test/sites/run.mjs",
+    "test:after-school": "node test/after-school.mjs",
     "test:worlds": "node test/worlds/run.mjs",
     "bench:worlds": "node scripts/bench-worlds.mjs",
     "test:studio-gallery": "node test/studio-gallery.mjs",

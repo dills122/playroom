@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Testing, One, Two, Moo • Nick.com</title>
 <link rel="stylesheet" href="../../dist/playroom.css">
+<link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
@@ -12,6 +13,7 @@
 <script defer src="nick.js"></script>
 <link rel="stylesheet" href="departments.css">
 <script defer src="departments.js"></script>
+<script defer src="../../dist/elements.js"></script>
 </head>
 <body class="inside" id="top">
 <svg class="sprite" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -119,7 +121,8 @@
     <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav>
+<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
 <main class="department">
     <article>
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <i>▶</i> <a href="shows.html">Shows</a> <i>▶</i> <a href="show-egg.html">Ham Radio</a> <i>▶</i> <b>Testing, One, Two, Moo</b></nav>
@@ -131,7 +134,7 @@
 <path fill="#fff562" d="M61 45H87V58H61Z"/><path d="M73 57l4-10"/><circle cx="70" cy="74" r="8" fill="#fff"/>
 <path d="M86 69V79" stroke-width="7"/></svg></div>
   </div>
-      <div class="toolbar"><a href="show-egg.html">◀ Ham Radio</a><button data-star="egg" class="save" aria-pressed="false">☆ Save to myNick</button></div>
+      <div class="toolbar"><a href="show-egg.html">◀ Ham Radio</a><pr-favorite><button data-star="egg" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
      <div class="copy story">
        <h2>The first caller refuses to hang up.</h2>
        <p>Ham’s first broadcast starts with a moo and stays that way for forty minutes. Egg traces the call to a pay phone outside. A cow has mistaken the receiver for a scratching post, and the whole neighborhood wants an encore.</p>
@@ -158,6 +161,6 @@
   </main>
   <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog>
+<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
 </body>
 </html>

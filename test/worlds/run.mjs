@@ -1,41 +1,8 @@
 // Exercise the public project path without depending on a developer server.
-import { createServer } from 'node:http'
-import { once } from 'node:events'
-import { readFile } from 'node:fs/promises'
-import { extname } from 'node:path'
+import { exampleServer } from './server.mjs'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-const types = {
-  '.html': 'text/html; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.js': 'text/javascript',
-  '.css': 'text/css',
-  '.woff2': 'font/woff2',
-  '.jpg': 'image/jpeg',
-  '.webp': 'image/webp',
-  '.png': 'image/png',
-}
-const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://127.0.0.1')
-  const path = pathname.slice('/playroom/'.length) + (pathname.endsWith('/') ? 'index.html' : '')
-  const type = types[extname(path)]
-  if (
-    pathname.startsWith('/playroom/') &&
-    type &&
-    /^[a-z0-9_./-]+$/i.test(path) &&
-    !path.includes('..')
-  ) {
-    try {
-      const content = await readFile(new URL('../../' + path, import.meta.url))
-      res.writeHead(200, { 'content-type': type }).end(content)
-      return
-    } catch {}
-  }
-  res.writeHead(404).end()
-})
-server.listen(0, '127.0.0.1')
-await once(server, 'listening')
-const base = 'http://127.0.0.1:' + server.address().port + '/playroom/'
+const {server,base} = await exampleServer()
 process.env.PLAYROOM_BASE = base
 try {
   const browser = await chromium.launch()

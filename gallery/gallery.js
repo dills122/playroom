@@ -223,8 +223,6 @@
           notes.textContent = 'Read the build notes ↗'
           study.append('An independent fan study. ', notes)
         }
-        if (item.collection === 'Worlds' || ['sector-v', 'barbie'].includes(item.id))
-          study.append(' This example uses a preview of the next layout helpers.')
         $('custom').textContent = item.name + ' · ' + item.features
         const matches = Object.entries(recipeIndex).filter(([, recipe]) =>
           recipe.sites.includes(item.id)

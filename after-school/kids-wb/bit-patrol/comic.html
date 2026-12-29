@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Bit Patrol • Low Battery comic • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -53,26 +55,28 @@
  <a href="../bit-patrol/comic.html" aria-current="page">Comic</a>
  <a href="../downloads.html#bit-patrol">Freebies</a>
 </nav>
- <article class="reader pr-storybook">
+ <pr-storybook><article class="reader pr-storybook">
   <div class="issue"><span>Bit Patrol &nbsp; ★ &nbsp; No. 02</span><a href="../bit-patrol/low-battery.html">Episode notes ►</a></div>
   <h1>Low Battery</h1>
   <figure class="comic-panel"><img class="" src="../bit-patrol/panel-1.svg" alt="" width="800" height="430"><figcaption><span>The entire city is out of power. I can fix it!</span></figcaption><b aria-hidden="true">1</b></figure>
   <figure class="comic-panel"><img class="" src="../bit-patrol/panel-2.svg" alt="" width="800" height="430"><figcaption><span>I found the problem. Somebody unplugged the sun.</span></figcaption><b aria-hidden="true">2</b></figure>
   <figure class="comic-panel"><img class="" src="../bit-patrol/panel-3.svg" alt="" width="800" height="430"><figcaption><span>One click and we’re back! Who wants toast?</span></figcaption><b aria-hidden="true">3</b></figure>
   <p class="end">THE END!</p>
- </article>
- <nav class="neighbors pr-pager" aria-label="More comics">
+ </article></pr-storybook>
+ <pr-pager><nav class="neighbors pr-pager" aria-label="More comics">
  <a href="../comics.html">◀ Comic rack</a><a href="../downloads.html#bit-patrol">Get the wallpaper</a>
  <a href="../boo-crew/comic.html"><small>Next comic ►</small>Scare School</a>
- </nav>
+ </nav></pr-pager>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

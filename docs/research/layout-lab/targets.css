@@ -1,0 +1,153 @@
+body[data-playroom] {
+  background: var(--pr-paper, #fff6da);
+  color: var(--pr-ink);
+  margin: 0;
+}
+main {
+  max-width: 1240px;
+  padding: 1.5rem clamp(0.8rem, 3vw, 2rem) 3rem;
+  margin: auto;
+  font: 650 1rem/1.45 var(--pr-body, Nunito, sans-serif);
+}
+nav,
+#presets,
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.2rem;
+}
+a {
+  color: var(--pr-link, #164190);
+  text-decoration: underline;
+}
+h1,
+h2 {
+  line-height: 1.15;
+  font-family: var(--pr-display, Fredoka, sans-serif);
+  font-weight: 700;
+}
+h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  margin-top: 1rem;
+}
+h2 {
+  font-size: 1.55rem;
+}
+p {
+  margin-block: 0.5rem 0.9rem;
+  max-width: 85ch;
+}
+.tools,
+.notes {
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.tools label:not(.pr-choice) {
+  flex: 1 1 15rem;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  min-width: 0;
+}
+.tools input[type='range'],
+select {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  accent-color: #185bac;
+}
+#presets {
+  width: min(100%, 44rem);
+  gap: 0.4rem;
+}
+#presets button {
+  font-weight: 850;
+  border: 2px solid;
+  border-radius: 1em;
+  padding: 0.4em 0.8em;
+  background: #fff6dd;
+  color: #17385f;
+  cursor: pointer;
+}
+#presets button[aria-pressed='true'],
+#presets button:hover {
+  background: #17385f;
+  color: white;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+figure {
+  margin: 0;
+  border: 3px solid #112951;
+  border-radius: 18px;
+  overflow: hidden;
+  background: repeating-linear-gradient(135deg, #183564, #183564 12px, #1d4076 12px, #1d4076 24px);
+}
+figcaption {
+  text-align: center;
+  padding: 0.4rem;
+  background: #112951;
+  color: #ffe57d;
+  font-weight: 900;
+}
+.screen {
+  position: relative;
+  margin: auto;
+  overflow: hidden;
+}
+iframe {
+  display: block;
+  pointer-events: none;
+  max-width: none;
+  border: 0;
+  transform-origin: top left;
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+}
+.overlay span {
+  position: absolute;
+  border: 2px solid #b4fffe;
+  box-shadow: 0 0 0 1px #003466;
+  background: rgb(47 221 250 / 19%);
+}
+.overlay .warn {
+  border-color: #fff04b;
+  box-shadow: 0 0 0 2px #8d102d;
+  background: rgb(255 47 77 / 30%);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+th,
+td {
+  padding: 0.45rem;
+  border-bottom: 1px solid #969083;
+}
+#issues {
+  max-height: 12em;
+  overflow: auto;
+  color: #8f1830;
+}
+@media (max-width: 710px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  th,
+  td {
+    font-size: 0.88rem;
+    padding: 0.3rem 0.15rem;
+    overflow-wrap: anywhere;
+  }
+  .tools {
+    gap: 0.45rem;
+  }
+}

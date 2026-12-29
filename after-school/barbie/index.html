@@ -6,12 +6,13 @@
   <meta name="theme-color" content="#dc006d">
   <title>Barbie • My Room</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="../../dist/connected.css">
   <link rel="stylesheet" href="room.css">
-  <script defer src="../../worlds/runtime/connected.js"></script>
-  <script defer src="../../worlds/runtime/worlds.js"></script>
+  <script defer src="../../dist/worlds.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="room.js"></script>
+  <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf">
   <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -93,7 +94,7 @@
       <div class="scene">
         <img src="bedroom.webp" width="1536" height="1024" alt="Barbie’s sunny Malibu bedroom with a diary on the bed, a boombox on the nightstand, an open closet and a fluffy kitten." fetchpriority="high">
         <svg class="decal" aria-hidden="true" hidden><use/></svg>
-        <div id="map" role="group" aria-label="Explore the picture"></div>
+        <pr-connected id="map" role="group" aria-label="Explore the picture"></pr-connected>
       </div>
       <nav aria-label="Explore by name">
         <button data-pr-open="portrait"><svg aria-hidden="true"><use href="#heart"/></svg>About me</button>
@@ -197,7 +198,7 @@
         <p>Mix and match a look for the boardwalk.</p>
         <div class="actions"><button id="change-top" class="pr-button">Change top</button><button id="change-skirt" class="pr-button">Change skirt</button></div>
         <p aria-live="polite" id="outfit-description"></p>
-        <a href="paper-pocket.html" class="more">Make a diary pocket in these colors ›</a>
+        <a href="paper-pocket.html" class="more" id="pocket-link">Make a diary pocket in these colors ›</a>
       </div>
     </dialog>
     <dialog id="kitty" aria-labelledby="kitty-title">

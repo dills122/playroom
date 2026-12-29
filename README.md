@@ -59,6 +59,10 @@ The [example gallery](https://dills122.github.io/playroom/gallery/) puts these s
 
 ## Interactive worlds in v0.17
 
+Start with [Moonlight Post](https://dills122.github.io/playroom/starters/doorway/). Open the same door three ways, follow a link to the mailroom and use Back. [Download the starter](https://dills122.github.io/playroom/docs/research/layout-lab/targets.html#starter) or [choose a map](docs/choosing-a-map.md) for your drawing.
+
+All 196 [After School pages](after-school/README.md) use Web Components. [Compare targets](https://dills122.github.io/playroom/docs/research/layout-lab/targets.html) in two states of the treehouse, bedroom and TV. Try the bedroom at 314 and 313 pixels.
+
 [Tour three illustrated sites](https://dills122.github.io/playroom/worlds/) or [edit eight linked planets](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#orbit?rooms=1). Choose **Link rooms**, edit a stop, select **Save link** and **Try site**. Export a working offline page or a ZIP with editable data.
 
 The optional [worlds helper](docs/interactive-worlds.md) adds room navigation, browser history, visit markers and a text directory. [Connected layouts](docs/connected.md) can now compare actions and keyboard order across frames, attach pictures to moving stops and preview placement fixes.

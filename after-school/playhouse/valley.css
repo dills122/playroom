@@ -132,3 +132,6 @@ footer { text-align:center; padding:1.6cqw 0 22px; font-weight:bold }
 .portal nav a, .links a { display:inline-flex; align-items:center; justify-content:center }
 .links a:hover { text-decoration:underline }
 .pr-hotspot { cursor:pointer }
+
+/* Local display rules must respect progressive enhancement and card choices. */
+.portal [hidden] { display:none !important }

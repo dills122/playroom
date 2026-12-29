@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Boo Crew • Key to Nowhere • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -58,7 +60,7 @@
   <div class="feature">
    <div class="picture">
     <figure class="still"><img class="" src="../boo-crew/still-2.svg" alt="" width="800" height="430"><figcaption>Misty finds a key with her name on it. Every lock opens onto the same broom closet.</figcaption></figure>
-    <div class="dial pr-controls"><span class="pr-readout pr-led">CH 03</span><a href="../boo-crew/index.html">Meet Misty <span aria-hidden="true">►</span></a></div>
+    <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 03</pr-readout><a href="../boo-crew/index.html">Meet Misty <span aria-hidden="true">►</span></a></pr-controls>
    </div>
    <div class="recap">
     <h2>In this episode</h2><p>Nobody at Scare School needs keys. Even the lunch lady floats through the pantry door. So why is there a heavy brass one waiting in Misty’s desk, and why is the broom closet getting bigger every time she visits?</p><p>Pip ties a ribbon to the handle and flies in. On the other side he finds thirty-seven lost umbrellas, a staircase pointing up and the faint sound of last year’s school play.</p>
@@ -67,20 +69,22 @@
   </div>
   <aside class="memo"><h2>Lost property</h2><p>Please identify your umbrella by the noise it makes. The purple one growls at strangers.</p></aside>
  </article>
- <nav class="pr-pager neighbors" aria-label="Browse episodes">
+ <pr-pager><nav class="pr-pager neighbors" aria-label="Browse episodes">
   <a href="../boo-crew/scare-school.html"><small>◀ Previous</small>Scare School</a>
   <a href="../boo-crew/index.html#episodes">All episodes</a>
   <a href="../boo-crew/rain-of-terror.html"><small>Next ►</small>Rain of Terror</a>
- </nav>
+ </nav></pr-pager>
  <aside class="cross"><img class="head" src="../reef-riff/portrait.svg" width="234" height="208" alt=""><span>Up next at 9:30 AM</span><a href="../reef-riff/message-in-a-bottle.html">Reef Riff • Message in a Bottle <span aria-hidden="true">►</span></a></aside>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

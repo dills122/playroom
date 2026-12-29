@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compare targets · Layout Lab · Playroom</title>
+    <link rel="icon" href="../../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../../dist/playroom.css" />
+    <link rel="stylesheet" href="targets.css" />
+    <script defer src="../../download.js"></script>
+    <script defer src="targets.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <nav>
+        <a href="index.html">← Layout Lab</a> <a href="connected.html">Edit a wireframe</a>
+        <a href="../../../after-school/index.html">After School!</a>
+      </nav>
+      <h1>Compare targets</h1>
+      <p>
+        One illustration can have two states. Do the same buttons still fit? Pick a site and try a
+        narrower screen.
+      </p>
+      <noscript>Enable JavaScript to measure the live pages.</noscript>
+      <section class="pr-card tools" aria-label="Compare settings">
+        <label
+          >Site
+          <select class="pr-input" id="site">
+            <option value="sector-v">Sector V Treehouse</option>
+            <option value="barbie">Barbie’s bedroom</option>
+            <option value="kids-wb">Kids’ WB TV</option>
+          </select>
+        </label>
+        <label
+          >Screen width <output for="width" id="size"></output>
+          <input id="width" type="range" min="280" max="1440" value="900" />
+        </label>
+        <label
+          >Extra space per edge <output for="pad" id="padding"></output>
+          <input id="pad" type="range" min="0" max="30" value="0" />
+        </label>
+        <div id="presets"></div>
+        <label class="pr-choice"><input id="boxes" type="checkbox" checked /> Show hit areas</label>
+      </section>
+      <p id="status" role="status">Loading both pages…</p>
+      <section class="pair" aria-label="Two views" id="views"></section>
+      <section class="pr-card notes">
+        <h2>Target sizes</h2>
+        <p id="guide"></p>
+        <ul id="issues"></ul>
+        <table>
+          <thead>
+            <tr>
+              <th>Control</th>
+              <th id="left"></th>
+              <th id="right"></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p>
+          Sizes are in CSS pixels on the original page. The previews scale to fit. We compare bounding
+          boxes, including any extra space you add. Rounded, tilted or clipped controls may have less
+          overlap than the boxes suggest.
+        </p>
+        <a id="visit">Try the full site ↗</a>
+      </section>
+      <section class="pr-card notes" id="starter">
+        <h2>Take a door home</h2>
+        <p>
+          In Moonlight Post, three doors lead to one letter. Compare a plain HTML disclosure, a Worlds
+          preview and a Web Component. The ZIP includes both pages, scripts, fonts and styles.
+        </p>
+        <div class="tools">
+          <a href="../../../starters/doorway/index.html">Open Moonlight Post</a>
+          <button id="download" class="pr-button" type="button">Download starter ZIP</button>
+        </div>
+        <p id="message" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

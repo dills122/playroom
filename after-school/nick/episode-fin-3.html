@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Board Meeting • Nick.com</title>
 <link rel="stylesheet" href="../../dist/playroom.css">
+<link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
@@ -12,6 +13,7 @@
 <script defer src="nick.js"></script>
 <link rel="stylesheet" href="departments.css">
 <script defer src="departments.js"></script>
+<script defer src="../../dist/elements.js"></script>
 </head>
 <body class="inside" id="top">
 <svg class="sprite" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -119,7 +121,8 @@
     <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav>
+<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
 <main class="department">
     <article>
       <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <i>▶</i> <a href="shows.html">Shows</a> <i>▶</i> <a href="show-fin.html">Fin & the Fins</a> <i>▶</i> <b>Board Meeting</b></nav>
@@ -130,7 +133,7 @@
 <path fill="#ff4536" d="M17 21L35 9 44 31 33 39ZM68 10L85 23 67 40 57 31ZM86 74L66 90 57 69 67 60ZM34 91L14 75 34 62 44 70Z"/>
 <path fill="none" stroke="#ffcabc" d="M25 22l8-6M74 20l4 4M73 72l7-4"/> </svg></div>
   </div>
-      <div class="toolbar"><a href="show-fin.html">◀ Fin & the Fins</a><button data-star="fin" class="save" aria-pressed="false">☆ Save to myNick</button></div>
+      <div class="toolbar"><a href="show-fin.html">◀ Fin & the Fins</a><pr-favorite><button data-star="fin" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
      <div class="copy story">
        <h2>Flop gets a seat on the town council.</h2>
        <p>When the mayor bans surfboards, Flop rolls into the town meeting on an ironing board and runs for office. Fin offers to manage her campaign in exchange for unlimited beach access. The only voter they haven’t convinced lives inside the ballot box.</p>
@@ -156,6 +159,6 @@
   </main>
   <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog>
+<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
 </body>
 </html>

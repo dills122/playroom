@@ -146,6 +146,7 @@ module.exports = function buildElements(catalog) {
     "import { register } from './src/elements/runtime.mjs'",
     "import * as api from './src/elements/bindings.mjs'",
   ]
+  const auto = [...entry]
   const names = [],
     tags = [],
     types = [],
@@ -197,7 +198,9 @@ module.exports = function buildElements(catalog) {
       ] || '') + cls
     const args = [literal, JSON.stringify(classes), JSON.stringify(native[id] || '')]
     if (bindings[id]) args.push('api.' + bind)
-    entry.push('export function define' + name + '() { return register(' + args.join(', ') + ') }')
+    const call = 'register(' + args.join(', ') + ')'
+    auto.push(call)
+    entry.push('export function define' + name + '() { return ' + call + ' }')
     const { options, controller } = signature(id, mod, fn)
     tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '>')
     types.push('export function define' + name + '(): CustomElementConstructor | undefined')
@@ -261,8 +264,8 @@ module.exports = function buildElements(catalog) {
   )
   for (const format of ['esm', 'iife']) {
     const esm = format === 'esm'
-    let contents = entry.join('\n')
-    if (!esm) contents = contents.replaceAll('export function', 'function') + '\ndefinePlayroom()'
+    // The classic script registers all tags immediately. Only ESM needs named factories.
+    const contents = (esm ? entry : auto).join('\n')
     buildSync({
       stdin: { contents, resolveDir: process.cwd() },
       bundle: true,

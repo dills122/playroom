@@ -6,10 +6,12 @@
 <meta name="theme-color" content="#3f2895">
 <title>Kids’ WB! • Saturday Morning</title>
 <link rel="stylesheet" href="../../dist/playroom.css">
+<link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/composition.css">
 <link rel="stylesheet" href="../../dist/stage.css">
 <link rel="stylesheet" href="saturday.css">
 <script defer src="saturday.js"></script>
+<script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <svg id="art" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -238,6 +240,7 @@
       </g>
     </svg>
   </h1>
+  <noscript><p class="offline">Turn on JavaScript to tune the TV or explore the shows below.</p></noscript>
   <nav id="faces" class="pr-composition" data-arranged aria-label="Choose a show"></nav>
   <section class="set" aria-label="Saturday morning TV">
     <svg class="case" viewBox="0 0 880 493" preserveAspectRatio="none" aria-hidden="true" stroke="#10093a" stroke-width="6" stroke-linejoin="round">
@@ -258,13 +261,13 @@
       <button data-mode="comic" style="--hue:#fe46ac;--deep:#bb156e;--angle:3deg"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 27Q-6 3 19 4 38 4 33 20 31 28 19 28L6 34 10 28Z"/><path d="M9 16h1m7 0h1m7 0h1"/></svg>Comics</button>
       <button data-mode="extras" style="--hue:#3ae8ff;--deep:#0886db;--angle:-6deg"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#star" transform="translate(18 18) scale(.48)" stroke-width="6"/></svg>Freebies</button>
     </nav>
-    <div class="console pr-controls" aria-label="Channel selector" role="group">
-      <div class="pr-grille"></div>
+    <pr-sequence id="channels" class="console pr-controls" aria-label="Channel selector" role="group">
+      <pr-grille class="pr-grille"></pr-grille>
       <button class="pr-tool-button" id="prev" aria-label="Previous show"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M30 4L16 15V4L2 16 16 28V17L30 28Z"/></svg></button>
       <output class="pr-readout pr-led" id="tuned"></output>
       <button class="pr-tool-button" id="next" aria-label="Next show"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 4L16 15V4L30 16 16 28V17L2 28Z"/></svg></button>
-      <div class="pr-grille"></div>
-    </div>
+      <pr-grille class="pr-grille"></pr-grille>
+    </pr-sequence>
     <div class="zaps" aria-hidden="true">✦</div>
   </section>
   <section class="saturday" aria-labelledby="schedule">

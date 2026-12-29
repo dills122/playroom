@@ -12,3 +12,11 @@ The second pass takes the Saturday lineup through October 15, 22 and 29, 2005. T
 The 31 inner pages use regular relative links, individual page titles and locally drawn images. Each show has a portrait button, an illustrated guide, three episode pages and a three-panel comic. Print styles fit a strip on one portrait sheet. The schedule links a show name to its profile and each title to its episode. The time on the episode page returns to its slot. Browser Back restores the channel and panel you left.
 
 Playroom’s composition anchors keep the crooked portrait tabs on the inner masthead. Its controls, readouts, pager and storybook parts tie together the navigation and comic reader. The art, CSS, HTML and downloads travel with the site. Keep the sibling Playroom folder beside it for the local library and fonts.
+
+## Playroom 0.17 Web Components
+
+Open the [TV](index.html) with the repository's `dist/` and `fonts/` in place. One `<pr-sequence>` runs the five-channel dial. Its previous and next buttons wrap without losing their SVG arrows. The LED is its position output. Portraits, guide rows and lineup buttons use the same controller's `select(index)`. The site decides which mode to keep and saves channel, mode and panel together in browser history.
+
+Try TV Guide with the keyboard, then choose Boo Crew. Focus lands on **Show page** and Tab reaches **Read the comic!**. External controls retain focus when tuning. Open an episode from any of the three schedules and use its airtime to return to the same slot. All 31 inner pages use `<pr-controls>`, with `<pr-readout>`, `<pr-pager>` and `<pr-storybook>` where applicable. Their native links and printed comics work without JavaScript.
+
+The cabinet exposed a layout tradeoff. At 700 and 701 pixels the keys change rows, but the channel arrows now keep a 44-pixel minimum target. The guide uses one text scale across the breakpoint. At 320 pixels its rows are still about 28 pixels tall. The full schedule offers a roomier alternative. A layout preview that reported the smallest live target and any overlap at each breakpoint would help catch these issues while positioning artwork.

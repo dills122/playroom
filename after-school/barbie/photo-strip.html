@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#db046c">
   <title>Four little snapshots • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="pages.css">
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
+  <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf" class="page-photo-strip">
   <a class="skip" href="#page">Skip to the page</a>
@@ -99,12 +101,12 @@
  <text data-title x="108" y="38" font-size="24" fill="white" text-anchor="middle">Best friends</text>
  <g transform="translate(17 55)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">1</text></g><g transform="translate(17 209)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">2</text></g><g transform="translate(17 363)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">3</text></g><g transform="translate(17 517)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">4</text></g>
  <text x="24" y="694" font-size="17" fill="white">SUMMER ’04</text><g data-decal transform="translate(153 655) rotate(-8 24 24)"></g></svg></div>
-     <div class="pr-stack controls">
+     <pr-stack class="pr-stack controls">
        <label for="caption">Your title</label>
        <input id="caption" type="text" maxlength="16" value="Best friends" autocomplete="off">
-       <div class="pr-cluster"><button id="colors" class="pr-button light">New colors</button><a href="index.html#drawer">Pick a sticker</a></div>
-       <div class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="photo-strip.svg">Save design</a></div>
-     </div>
+       <pr-sequence class="pr-cluster"><button id="colors" class="pr-button light">New colors</button><a href="index.html#drawer">Pick a sticker</a></pr-sequence>
+       <pr-cluster class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="photo-strip.svg">Save design</a></pr-cluster>
+     </pr-stack>
    </div>
    <div class="instructions">
      <h2>What you’ll need</h2><p>Plain paper, a pencil, markers and scissors.</p>
@@ -113,11 +115,11 @@
      <a class="pr-button " href="paper-pocket.html">Make a pocket to keep it in ›</a>
    </div>
  </article>
- <div class="also pr-cluster">Try these too! <a href="paper-pocket.html">Secret diary pocket</a> <a href="cd-cover.html">My mix CD cover</a></div>
+ <pr-cluster class="also pr-cluster">Try these too! <a href="paper-pocket.html">Secret diary pocket</a> <a href="cd-cover.html">My mix CD cover</a></pr-cluster>
     </main>
-    <footer class="pr-cluster">
+    <footer><pr-cluster class="pr-cluster">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </footer>
+    </pr-cluster></footer>
   </div>
 </body>
 </html>

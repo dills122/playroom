@@ -11,16 +11,20 @@ An unofficial study inspired by the [2001 Barbie bedroom](https://www.webdesignm
 
 ## Local use
 
-Open index.html or any interior page using the shared folder layout. Keep the repository’s dist, fonts and worlds/runtime folders in place. The pages use ordinary relative links. My room takes you home. Each of the six room dialogs also has a direct address, such as index.html#postcard. Hints reveals all eight interactive objects. Surprise me! gives priority to undiscovered ones.
+Open index.html or any interior page using the shared folder layout. Keep the repository’s `dist/` and `fonts/` folders in place. The pages use ordinary relative links. My room takes you home. Each of the six room dialogs also has a direct address, such as index.html#postcard. Hints reveals all eight interactive objects. Surprise me! gives priority to undiscovered ones.
 
-The stories, calendar and magazine are static HTML. The interactive room, customizations and exports use JavaScript. Current project titles, sticker and palette choices use this tab’s session storage. If the browser blocks that storage, cross-page choices can reset. No external requests, account, tracking or music.
+The stories, calendar and magazine are static HTML. The interactive room, customizations and exports use JavaScript. Current project titles, sticker and palette choices use this tab’s session storage. If a write fails, the closet warns you and the pocket link carries the two color numbers in its fragment. The printable checks both numbers before applying them. Other choices, including typed titles, stay in the current document if storage is blocked. No external requests, account, tracking or music.
 
-## Playroom
+## Web Components in v0.17
 
-Connected scales controls in the 1536 × 1024 illustration and detects overlap. Worlds opens the six dialogs. Two objects use standard page navigation. Playroom stacks and clusters arrange project controls, navigation, captions and sidebars. The buttons, Fredoka, Nunito and Pixelify are local to Playroom.
+All twelve pages load `dist/elements.css` and `dist/elements.js` alongside the theme. Explicit classes keep the layout readable before the components register. The diary, calendar and magazine still use plain links.
 
-A declarative page or dialog target for Connected would avoid wiring activate and replacing aria-pressed on refresh. The directory fallback can duplicate an authored menu. The site keeps the map measurable, hides it while the fallback is active and leaves the text menu available. That lets the map recover on resize.
+- [room.js](room.js) assigns a 1536 × 1024 project to `pr-connected.options`. The eight controls share keys with the menu. Two follow links. The other six open native dialogs through `dist/worlds.js`. The site owns the fragment history so a diary link can open the closet directly.
+- The picture has its own text menu. When Connected reports fallback, move focus to the matching menu item before hiding the duplicate directory. Hints gives focus to Surprise me. Keep the board measurable so it can recover. If the phone rotates while a dialog is open, check `map.controller.report.fallback` when it closes and use the menu if the browser lost the opener.
+- [pages.js](pages.js) gives the CD cover and photo strip a wrapping `pr-sequence` of palette pairs. `pr-stack` and `pr-cluster` arrange controls and page links. Try changing the label in the boombox, then returning to its cover with Back.
+
+Two integration details still live here. The room replaces the generated pressed state with appropriate dialog hints and relies on its text menu for native link behavior. The floating yellow labels use a renderer layer and a site-specific scale calculation to stay readable. A supported label attachment point would make that easier to maintain.
 
 ## Checks
 
-The 12 HTML documents and their destinations were checked on the local server and from disk in Chromium, WebKit and Firefox. Tests covered Back, dialog links, touch, keyboard, all eight surprises, titles and colors moving between pages, all four SVG downloads, and template dimensions in print emulation. Physical printing was not tested.
+The Web Component pass covered all 12 pages at 1250, 375 and 320 CSS pixels in Chromium, Firefox and WebKit, plus the room at 314, 313 and 280 pixels. Checks included the diary focus handoff, Hints, open dialogs, Back, printable colors with blocked storage, and palette wraparound. The static stories were also opened with scripts off. Physical printing was not tested.

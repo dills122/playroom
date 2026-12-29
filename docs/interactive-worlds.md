@@ -20,6 +20,12 @@ A world is a set of rooms on one page. Each room can contain ordinary HTML, an i
 
 The visitor preview only shows saved links. A destination ID entered directly in the inspector is a hook for your own site. Until it has a destination, the export echoes the ID. The editor warns about these before export.
 
+## Take a visitor to a second page
+
+Try [Moonlight Post](../starters/doorway/index.html) or [download the two-page starter](research/layout-lab/targets.html#starter). Follow the same route through a native disclosure, a Worlds preview or a Web Component. See the [walkthrough](../starters/doorway/README.md) and [dialog and Back recipe](web-components.md#preview-a-door-and-come-back).
+
+Use one history owner per interaction. Worlds can manage rooms in a single document. For a short preview leading to a different document, set `history: false` and keep Enter as an ordinary link. The browser handles navigation, modified clicks and Back. The page remembers which door to focus on return.
+
 ## Start with HTML
 
 ```html

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-playroom="arcade">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The mailroom · Moonlight Post</title>
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="../../dist/collection.js"></script>
+  <script defer src="letter.js"></script>
+</head>
+<body>
+  <main class="sky">
+    <header>
+      <p class="ticket">Moonlight Post <span aria-hidden="true">★</span> Incoming mail</p>
+      <h1>The mailroom</h1>
+    </header>
+    <article class="letter pr-card">
+      <img src="door.svg" width="105" height="107" alt="">
+      <h2>Dear Earth,</h2>
+      <p>I can see your porch light from up here. If you see a little glimmer by the Moon tonight, that’s me waving back.</p>
+      <p>With love,<br><strong>Pip, the night postmaster</strong></p>
+      <div id="actions" hidden>
+        <p id="status" role="status"></p>
+        <p id="notice" hidden>Storage is unavailable. Changes last only on this page. Allow storage and try again, or print the letter.</p>
+        <button class="pr-button" id="save">Save</button>
+        <button class="pr-button" id="remove">Remove</button>
+      </div>
+    </article>
+    <!-- Fragments remember the chosen route without requiring a server or script. -->
+    <nav id="back" aria-label="Return to the doors">
+      <a id="helper" href="index.html#door-helper">← Back to the Worlds door</a>
+      <a id="element" href="index.html#door-element">← Back to the Web Component door</a>
+      <a id="html" href="index.html#door-html">← Back to the HTML door</a>
+    </nav>
+  </main>
+</body>
+</html>

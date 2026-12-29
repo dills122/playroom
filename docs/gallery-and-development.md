@@ -11,7 +11,7 @@ Start in the [example gallery](https://dills122.github.io/playroom/gallery/) wit
 [![Playroom Demo Gallery with search, example previews and saved stars](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
 
 - **[After School!](https://dills122.github.io/playroom/after-school/)** collects six illustrated fan sites with 196 pages. [Preview all six](https://dills122.github.io/playroom/gallery/#?collection=After+School) or read the [tour and build notes](../after-school/README.md).
-- **[Interactive worlds](https://dills122.github.io/playroom/worlds/)** pairs three working websites with studies of the original layouts. Compare a planetarium, a curiosity cabinet and a TV. These examples preview the next layout helpers.
+- **[Interactive worlds](https://dills122.github.io/playroom/worlds/)** pairs three working websites with studies of the original layouts. Compare a planetarium, a curiosity cabinet and a TV. Each uses the [worlds helper](interactive-worlds.md) included with Playroom.
 - **[Complete sites](https://dills122.github.io/playroom/sites/)** shows six full projects in HTML, React, Astro, Vue, TypeScript and Vite. The gallery links to authored templates in `test/sites/`. For module-based sites, run a local HTTP server or choose the live site. The file-based gallery includes offline screenshots.
 - **[Pond Club](https://dills122.github.io/playroom/starters/field-notes/)** is a two-page CSS starter. **[Radio Club](https://dills122.github.io/playroom/docs/v0.12/)** demonstrates an illustrated radio with nine stations.
 - **[Wireframes](https://dills122.github.io/playroom/wireframes/#all)** offers 24 interactive sketches. Choose **Editable** to take a variation into Layout Lab.
@@ -44,6 +44,9 @@ npx playwright install chromium firefox webkit
 npm run test:browser
 npm run test:engines
 npm run test:pages
+npm run test:components
+npm run test:after-school
+npm run test:worlds
 ```
 
 GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [homepage](../index.html) and [theme workshop](../showcase/index.html) separately. The shared navigation lives in [site.js](site.js) and [site.css](site.css). Run `npm run build` to refresh public counts, version labels and the library assets. Include regenerated files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. A second job checks key layout, editor and interaction flows in Firefox and WebKit. Chromium also compares fixed scenes with stored visual references. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
@@ -55,6 +58,25 @@ To add a reference page, edit [library.js](https://github.com/dills122/playroom/
 When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. Run `npm run build` to rebuild the component index, counts and the links shown with scripts disabled. The browser suite checks the links, component index, filters and live previews. The gallery uses the source templates for framework projects and includes interior pages of the After School sites.
 
 ## Measure the rebuilds
+
+### After School in v0.17
+
+We rebuilt six [After School sites](../after-school/README.md) to exercise Web Components on the way into each activity and back. A Chromium crawl found 477 mounted tags across 196 pages. Of these, 169 had behavior controllers on 65 pages. The remaining tags supply presentation. With scripting off, ordinary links reached all 190 interior pages, up from 182.
+
+| Site | Pages | Mounted tags | Controllers | What required site code |
+| --- | ---: | ---: | ---: | --- |
+| Treehouse | 8 | 23 | 7 | Coordinating the room selection, the Enter link and returning from another document |
+| Bedroom | 12 | 33 | 3 | Moving focus from a picture into matching links and carrying colors into a printout |
+| Saturday TV | 32 | 99 | 1 | Keeping the schedule and program in sync with Back |
+| Nick | 52 | 154 | 154 | Synchronizing the saved list across tabs and searching only visible copy |
+| Valley | 58 | 132 | 2 | Switching day and night while keeping the stories and printable artwork usable offline |
+| Bureau | 34 | 36 | 2 | Keeping focus on the right case file and preserving a link to every original report |
+
+The changes added 1,444 bytes of custom JavaScript and 856 bytes of custom CSS across all six sites. We compared separate site-owned `.js` and `.css` files, gzipped individually, against the v0.16.6 baseline. HTML grew by 221,902 gzip bytes across all pages, mostly because the Valley now includes its drawings directly in the documents. These are totals for the whole exercise, separate from the shared library and assets.
+
+Use `npm run test:after-school` to repeat the crawl and exercise the six journeys. For static pages, [use the CSS classes directly](web-components.md#choose-an-entry-point) when the tag adds only a style. The examples deliberately load the full registration script to exercise upgrades and reuse the cached file across documents.
+
+### Earlier exercises
 
 [Compare the six Time Capsule sites and gallery](https://dills122.github.io/playroom/docs/v0.11/#comparison) at desktop, portrait phone and short landscape sizes. Run `npm run measure` with baseline commit `a33e698` available locally. Use `npm run compare` to refresh the [measurements](https://dills122.github.io/playroom/docs/v0.11/measurements.json) and tour after building.
 

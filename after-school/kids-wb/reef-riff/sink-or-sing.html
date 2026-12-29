@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Reef Riff • Sink or Sing • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -58,7 +60,7 @@
   <div class="feature">
    <div class="picture">
     <figure class="still"><img class="" src="../reef-riff/panel-1.svg" alt="" width="800" height="430"><figcaption>Riff swims out for his big solo. The drums are heading for the surface.</figcaption></figure>
-    <div class="dial pr-controls"><span class="pr-readout pr-led">CH 04</span><a href="../reef-riff/index.html">Meet Riff <span aria-hidden="true">►</span></a></div>
+    <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 04</pr-readout><a href="../reef-riff/index.html">Meet Riff <span aria-hidden="true">►</span></a></pr-controls>
    </div>
    <div class="recap">
     <h2>In this episode</h2><p>The house is packed. Eight arms are already waving in the front row. Then a bubble from the shipwreck gets caught under the drum kit and lifts it right through the roof. The band swims after it.</p><p>Riff stalls with a joke. Nobody laughs, but a row of clams snaps shut at precisely the same time. If he can get the front row to join in, he might have a rhythm section after all.</p>
@@ -67,20 +69,22 @@
   </div>
   <aside class="memo"><h2>Sound check</h2><p>Two clams for the backbeat, one for the echo. Keep the microphone at least a fin’s length from the snapping end.</p></aside>
  </article>
- <nav class="pr-pager neighbors" aria-label="Browse episodes">
+ <pr-pager><nav class="pr-pager neighbors" aria-label="Browse episodes">
   <a href="../reef-riff/the-big-catch.html"><small>◀ Previous</small>The Big Catch</a>
   <a href="../reef-riff/index.html#episodes">All episodes</a>
   <a href="../reef-riff/message-in-a-bottle.html"><small>Next ►</small>Message in a Bottle</a>
- </nav>
+ </nav></pr-pager>
  <aside class="cross"><img class="head" src="../planet-p/portrait.svg" width="234" height="208" alt=""><span>Up next at 10:00 AM</span><a href="../planet-p/earth-to-pico.html">Planet P • Earth to Pico <span aria-hidden="true">►</span></a></aside>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

@@ -145,3 +145,15 @@ header nav > *,aside a.tiny{text-align:center}
 #buzz svg{width:83px;display:block;transform:rotate(-11deg);margin:0 auto 3px;filter:drop-shadow(2px 3px white)}
 #panel a{display:block;margin:12px auto 0;color:#541485;text-decoration:underline}
 @media(max-width:640px){#buzz{grid-column:1/-1}#buzz a:first-of-type{display:flex;align-items:center;justify-content:center;gap:12px}#buzz svg{margin:0;width:60px}}
+
+/* The round star suits an icon. Leave room for the full label on this portal. */
+pr-favorite .pr-favorite{aspect-ratio:auto;width:auto;border-radius:6px}
+pr-favorite .save{padding:3px 7px;border:1px solid currentColor;box-shadow:0 1px currentColor}
+#save-notice{padding:9px 12px;background:#fff5ad;color:#39114f;font:bold 13px/1.4 Verdana,sans-serif}
+.shell>#save-notice{position:fixed;bottom:0;inset-inline:0;margin:auto;width:min(100%,830px);z-index:8;text-align:center;border:2px solid var(--ink)}
+@media (scripting:none){
+ #strip,.search,#poll,#favorites,.department [data-game],pr-favorite,.department .filters,
+ .launch,button[data-what],a[href$="#poll"],.toolbar:has(#found){display:none}
+ #wave{pointer-events:none}
+ .feature .tiny{display:block;padding:1em;text-align:center}
+}

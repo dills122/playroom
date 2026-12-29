@@ -70,13 +70,15 @@
     'Friday’s disguise meeting is now a surprise.',
     'The fish tank is not a water cooler. — Finn'
   ];
-  let memoIndex = 0;
-  const memo = document.getElementById('memo');
-  document.getElementById('next').addEventListener('click', () => {
-    memoIndex = (memoIndex + 1) % memos.length;
-    memo.textContent = memos[memoIndex];
-  });
+  const memosPanel = document.querySelector('pr-sequence');
+  const next = document.getElementById('next');
+  memosPanel.options = { items: memos, next, caption: document.getElementById('memo'), end: 'wrap' };
+  memosPanel.addEventListener('pr-ready', () => { next.hidden = false; });
 
+  const dossier = document.querySelector('pr-dialog');
+  dossier.addEventListener('pr-ready', () => {
+    document.querySelectorAll('footer [data-file]').forEach(button => { button.hidden = false; });
+  });
   const dialog = document.getElementById('dossier');
   const paper = document.getElementById('paper');
   const routes = document.getElementById('routes');
@@ -99,7 +101,7 @@
   }
 
   function report(art, alt, caption, paragraphs, note) {
-    return `<div class="pr-workspace report">
+    return `<pr-workspace class="pr-workspace report">
       <figure>
         <img src="${art}.svg" alt="${alt}" width="200" height="200">
         <figcaption>${caption}</figcaption>
@@ -108,7 +110,7 @@
         ${paragraphs.map(p => '<p>' + p + '</p>').join('')}
         <p class="note">${note}</p>
       </div>
-    </div>`;
+    </pr-workspace>`;
   }
 
   function desk(key) {
@@ -216,11 +218,11 @@
   }
 
   function openFile(key) {
-    if (key === 'home') return dialog.close();
+    if (key === 'home') return dossier.controller.close();
     if (names.includes(key)) desk(key);
     else files[key]();
     addOriginal(key);
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) dossier.controller.open();
     dialog.scrollTop = 0;
     document.getElementById('heading').focus({ preventScroll: true });
   }
@@ -228,7 +230,12 @@
   document.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.dataset.file) openFile(button.dataset.file);
+    if (button.dataset.file) {
+      // WebKit leaves focus on the previous control after a pointer click.
+      // Let the native dialog remember the opener even when the file changes.
+      if (!dialog.open) button.focus({ preventScroll: true });
+      openFile(button.dataset.file);
+    }
     if (button.dataset.exhibit !== undefined) {
       const index = Number(button.dataset.exhibit);
       locker(index);
@@ -240,8 +247,8 @@
       selected.focus({preventScroll: true});
     }
   });
-  document.getElementById('close').addEventListener('click', () => dialog.close());
+  document.getElementById('close').addEventListener('click', () => dossier.controller.close());
   dialog.addEventListener('click', event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) dossier.controller.close();
   });
 })();
