@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" fill="none" stroke="#1e1721" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+ <defs>
+  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#722332" stroke="none"/></pattern>
+ </defs>
+ <path fill="#d94e32" stroke="none" d="M0 0H300V120H0Z"/>
+ <path fill="#ff9451" stroke="none" d="M149 66L-18 21V0H7ZM149 66L60 0H95ZM149 66L126 0H147ZM149 66L170 0H195ZM149 66L237 0H290ZM149 66L300 24V48ZM149 66L300 73V101ZM149 66L266 120H213ZM149 66L171 120H151ZM149 66L113 120H82ZM149 66L27 120H0V105ZM149 66L0 76V56Z"/>
+ <path fill="url(#dots)" stroke="none" opacity=".56" d="M0 120V0H68L21 32L54 56L27 102ZM300 0H230L267 39L236 94L300 120Z"/>
+ <!-- The file -->
+ <g transform="rotate(-9 151 60)">
+   <path fill="#eba447" d="M52 128V22Q52 11 60 11H107L119 27H237V155Z"/>
+   <path fill="#fffce0" d="M67 36L225 21L238 147H67Z"/>
+   <path fill="#fbd373" d="M46 132L51 45Q51 37 63 37H245Q251 37 250 44L240 152Z"/>
+   <path d="M56 46H229" stroke="#fff0a9" stroke-width="4"/>
+   <path d="M78 34V59Q77 68 69 63L67 22Q70 13 81 19L83 55" stroke-width="5" stroke="#343431"/>
+   <path d="M77 34V58Q76 66 70 62L68 23Q70 15 80 20L82 54" stroke-width="2" stroke="#d8e2da"/>
+ </g>
+ <!-- Lost pastry -->
+ <g transform="rotate(-19 143 61)">
+  <ellipse cx="145" cy="74" rx="62" ry="39" stroke="none" fill="#88411c" opacity=".6"/>
+  <path fill="#c26528" fill-rule="evenodd" d="M82 54Q83 9 154 10Q211 13 211 61C211 121 88 123 82 66ZM128 53Q148 35 168 52Q156 67 128 53Z"/>
+  <path stroke="#ffa940" stroke-width="7" d="M88 57Q95 103 165 96Q194 92 204 70"/>
+  <path fill="#fa78a0" fill-rule="evenodd" d="M82 51Q82 11 144 8C185 5 215 28 210 54Q208 66 198 63Q191 62 189 76Q186 88 177 82Q164 72 159 82Q152 96 141 85Q133 75 126 82Q113 91 108 74Q107 69 100 70Q79 70 82 51ZM126 48C128 34 163 31 168 46C170 63 124 62 126 48Z"/>
+  <path fill="#9b4220" stroke-width="2" d="M127 49C127 34 162 32 167 46Q146 42 127 49Z"/>
+  <path d="M95 43Q106 20 140 17M154 16L162 17" stroke="#ffe0e2" stroke-width="6"/>
+  <g stroke-width="4">
+    <path d="M106 42L110 48M155 66L161 70M183 36L190 34M141 30L146 27" stroke="#fff7c7"/>
+    <path d="M124 25L127 30M107 61L113 59M169 22L174 27M180 55L188 55M137 69L130 66" stroke="#1c7285"/>
+    <path d="M114 33L119 35M146 72L150 67M181 61L177 69M199 47L193 44M156 24L153 30" stroke="#ffee50"/>
+  </g>
+ </g>
+ <g transform="rotate(-10 199 91)">
+   <path d="M132 75H264V109H132Z" fill="#fff5c5" stroke="#a33229" stroke-width="4"/>
+   <text x="198" y="101" text-anchor="middle" font-size="27" font-weight="900" font-family="Courier New, monospace" letter-spacing="1.5" fill="#ad2427" stroke="#ad2427" stroke-width="1.3">MISSING</text>
+ </g>
+ <path d="M60 32L48 18M49 40L31 35M71 28L67 11" stroke="#fff1c3" stroke-width="4"/>
+</svg>

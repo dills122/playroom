@@ -2,7 +2,7 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/showcase/)** · **[Browse 51 demos](https://dills122.github.io/playroom/gallery/)** · [Wireframes](https://dills122.github.io/playroom/wireframes/) · [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/showcase/)** · **[Browse 68 examples](https://dills122.github.io/playroom/gallery/)** · [Wireframes](https://dills122.github.io/playroom/wireframes/) · [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
 [![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
@@ -36,7 +36,15 @@ Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](doc
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/playroom.css">
 ```
 
-Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk.
+Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, the example gallery, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk. Five framework projects need HTTP for JavaScript modules. Their offline previews include screenshots and links to the live sites.
+
+## After School!
+
+[Open the album](https://dills122.github.io/playroom/after-school/) to try six fan sites inspired by the early 2000s. Open a treehouse door, follow a diary entry into the closet or tune in to Saturday TV. Each site has real pages, working links and [notes on the build](after-school/README.md).
+
+[![After School gallery featuring Kids Next Door, Barbie and Kids’ WB](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
+
+The [example gallery](https://dills122.github.io/playroom/gallery/) puts these six alongside interactive worlds, framework projects, games and learning activities. Find a component or a topic, preview it on four screen sizes, then open **How it’s built** for matching guides and source.
 
 ## Choose a starting point
 

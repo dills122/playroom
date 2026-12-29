@@ -1,5 +1,60 @@
-// One entry per runnable demo. The gallery works on file: URLs without a server.
+// One entry per example. Module-based projects have offline screenshot previews.
 const demos = [
+  [
+    'sector-v', 'Sector V Treehouse', 'After School', 'Shelf', 'Maps',
+    'Open room 2, take a mission and print your field file in the basement.',
+    'Codename Kids Next Door · Connected controls · Cutaway', undefined, 8,
+  ],
+  [
+    'barbie', 'Barbie’s Bedroom', 'After School', 'Shelf', 'Making',
+    'Follow the June 12 diary entry to the closet. Make a paper pocket in your outfit colors.',
+    'Picture links · Dialogs · Printable crafts', undefined, 12,
+  ],
+  [
+    'kids-wb', 'Kids’ WB! Saturday TV', 'After School', 'Electric', 'Stories',
+    'Tune the TV to Boo Crew. Find the 9 AM episode and read its comic strip.',
+    'Illustrated controls · Schedule · Storybook', undefined, 32,
+  ],
+  [
+    'nick', 'Nick.com', 'After School', 'Arcade', 'Games',
+    'Meet Fin, catch a wave and save his show to myNick.',
+    'Nickelodeon · Game catalog · Favorites · TV guide', undefined, 52,
+  ],
+  [
+    'playhouse', 'Playhouse Disney', 'After School', 'Bubblegum', 'Stories',
+    'Switch the valley to night, read Bear’s story and make a starry window.',
+    'Scene · Storybook · Pager', undefined, 58,
+  ],
+  [
+    'fffbi', 'FFFBI Headquarters', 'After School', 'Shelf', 'Mysteries',
+    'Choose the third F to meet Flo. Follow the chalk marks to solve the Ghost Train case.',
+    'Illustrated links · Evidence archive', undefined, 34,
+  ],
+  [
+    'plaza', 'Planetarium Plaza', 'Worlds', 'Cosmic', 'Maps',
+    'Fly around the ring with Pip, visit four rooms and fill your stamp book.',
+    'Orbit · Connected controls · Linked rooms',
+  ],
+  [
+    'cabinet', 'The Curious Cabinet', 'Worlds', 'Shelf', 'Making',
+    'Open the moon door and mix the markings on a moth.',
+    'Illustrated controls · Directory · Linked rooms',
+  ],
+  [
+    'channel-99', 'Channel 99', 'Worlds', 'Arcade', 'Stories',
+    'Change channels, choose an ending and find it again in the TV guide.',
+    'Picture buttons · Episode choices · Watch history',
+  ],
+  [
+    'radio-club', 'Radio Club', 'Adventure', 'Shelf', 'Stories',
+    'Tune in to nine stations, choose a story ending and make a sound effects tape.',
+    'Composition · Dial · Picture links',
+  ],
+  [
+    'field-notes', 'Pond Club', 'Starter', 'Garden', 'Science',
+    'Read the field notes, then open a bird guide built with ordinary links and CSS.',
+    'Native CSS · Prose · Navigation',
+  ],
   [
     'maplewood',
     'Maplewood Elementary',
@@ -472,19 +527,55 @@ const demos = [
     'Uncover a buried fossil one square at a time and identify it.',
     'Button grid · Choices · Progress',
   ],
-].map(([id, name, collection, palette, topic, action, features, year]) => {
+  [
+    'sprung-floor', 'The Sprung Floor', 'Complete sites', 'Shelf', 'Planning',
+    'Reserve a dance class and practice the footwork on a step chart.',
+    'Plain HTML · Booking · Step chart',
+  ],
+  [
+    'cone-six', 'Cone Six Club', 'Complete sites', 'Custom', 'Making',
+    'Mix a glaze, track a pot and book space in the kiln.',
+    'React 19 · Tailwind CSS · Glaze swatches',
+  ],
+  [
+    'hut-to-hut', 'Hut to Hut', 'Complete sites', 'Custom', 'Maps',
+    'Plan a route, book a mountain bunk and log the hike.',
+    'Astro · Trail map · Logbook',
+  ],
+  [
+    'gasworks-radio', 'Gasworks Radio', 'Complete sites', 'Custom', 'Planning',
+    'Explore a community radio station and send a request to the presenter.',
+    'Vue 3 · Schedule · Cross-tab requests',
+  ],
+  [
+    'rindbook', 'Rindbook', 'Complete sites', 'Custom', 'Planning',
+    'Weigh a wheel of cheese and pack an order from the cave ledger.',
+    'TypeScript · Tailwind CSS · Searchable ledger',
+  ],
+  [
+    'heather-hives', 'Harrowmoor Bee Club', 'Complete sites', 'Custom', 'Science',
+    'Visit a hive, record an inspection and finish the follow-up jobs.',
+    'Vite · Illustrated boards · Saved progress',
+  ],
+].map(([id, name, collection, palette, topic, action, features, year, pages]) => {
   const folder = {
+    'After School': 'after-school',
+    'Complete sites': 'sites',
+    Worlds: 'worlds',
+    Starter: 'starters',
     Activity: 'examples',
     'Web ring': 'web',
     Adventure: 'adventures',
     'Time capsule': 'capsule',
   }[collection]
   const path =
-    id === 'web'
+    id === 'radio-club'
+      ? 'docs/v0.12/index.html'
+      : id === 'web'
       ? 'web/index.html'
       : id === 'story'
       ? 'example.html'
       : folder + '/' + id + '/index.html'
-  return { id, name, collection, palette, topic, action, features, year, path }
+  return { id, name, collection, palette, topic, action, features, year, pages, path }
 })
 if (typeof module === 'object') module.exports = demos

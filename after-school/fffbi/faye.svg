@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#0b171c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <linearGradient id="office" x2=".25" y2="1">
+    <stop stop-color="#8ab6a5"/><stop offset="1" stop-color="#285258"/>
+  </linearGradient>
+  <linearGradient id="brass" x2=".3" y2="1">
+    <stop stop-color="#fff3a1"/><stop offset=".5" stop-color="#ffdb67"/><stop offset="1" stop-color="#f8b933"/>
+  </linearGradient>
+  <path id="initial" fill-rule="evenodd" d="M9 27H105L108 69H91L86 48H56V90H72L75 77H90V123H75L72 110H56V152L76 155V173H9V155L24 152V48L9 45Z"/>
+  <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6" stroke="none" fill="#081f2d">
+    <circle r="1.05" cx="1" cy="1"/><circle r="1.05" cx="4" cy="4"/>
+  </pattern>
+</defs>
+<path fill="url(#office)" stroke="none" d="M0 0H200V200H0Z"/>
+<!-- Venetian blinds -->
+<g transform="rotate(-12 100 100)" fill="#d5edc6" stroke="#19454a" stroke-width="3" opacity=".52">
+  <path d="M-20-16H224L217-7H-26ZM-20 9H224L217 18H-26ZM-20 34H224L217 43H-26ZM-20 59H224L217 68H-26ZM-20 84H224L217 93H-26ZM-20 109H224L217 118H-26ZM-20 134H224L217 143H-26ZM-20 159H224L217 168H-26ZM-20 184H224L217 193H-26ZM-20 209H224L217 218H-26Z"/>
+  <path d="M41-40V224M48-40V224"/>
+</g>
+<path fill="url(#screen)" stroke="none" opacity=".4" d="M0 92L200 12V201H0Z"/>
+<!-- Field coat, scarf and ears -->
+<path fill="#b8804e" d="M78 212Q79 164 119 159L199 128L231 180V214Z"/>
+<path fill="#ffdc94" d="M155 209L199 122L206 156L185 171L203 179Z"/>
+<path fill="#ea4939" d="M113 129L186 142Q173 188 132 190L126 214L110 210L117 182L101 160Z"/>
+<path d="M129 171Q167 168 179 147M116 180L132 190" stroke="#942231"/>
+<path fill="#f18533" d="M102 80Q84 52 89 3Q122 15 137 51L159 40Q180 8 210-5L197 78L207 121L185 120L202 133L141 159L108 134Z"/>
+<path fill="#3a2224" d="M89 3L114 20L89 32ZM173 23L209-5L203 33Z"/>
+<path fill="#ffc186" d="M110 62L99 25L123 58M169 55L193 22L185 59"/>
+<path fill="#b8481d" stroke="none" d="M185 75L198 56L195 80L204 119L176 116L198 134L144 159L135 136Z"/>
+<path fill="#f18533" d="M157 56L138 35L140 47L116 37L124 55"/>
+<!-- White cheek tufts -->
+<path fill="#ffefcc" d="M194 97L210 104L197 113L212 118L183 137L190 141L133 161L92 137L74 102Q101 104 123 113Q150 128 194 97Z"/>
+<path fill="#d79562" stroke="none" d="M135 156L154 142L145 144L180 133L176 139Z"/>
+<path fill="#fffce0" stroke="none" d="M140 130L182 112L172 120L189 117L170 125L181 124L146 136Z"/>
+<path fill="#f18533" stroke="none" d="M106 78L142 93L117 125L85 108Z"/>
+<path d="M102 136Q131 149 155 127M150 125L159 131"/>
+<path fill="#0b171c" d="M89 108Q96 104 114 112Q119 116 106 126L99 131Q88 121 89 108Z"/>
+<path d="M97 111L106 113" stroke="white" stroke-width="2.5"/>
+<!-- Cat-eye specs -->
+<path fill="#fff9d4" d="M117 88Q124 74 168 73Q154 114 131 109Q118 107 117 88Z"/>
+<path fill="#0b171c" d="M136 91Q138 105 130 105Q122 106 124 91Z"/>
+<circle cx="132" cy="96" r="2.5" fill="white" stroke="none"/>
+<path fill="#e07b47" d="M116 89Q135 69 165 77L171 69L159 88L120 93Z"/>
+<path d="M120 90L155 88L167 80L155 90L170 87" stroke-width="3.2"/>
+<path d="M121 68Q134 56 148 65" stroke-width="4.2"/>
+<path fill="none" stroke="#162029" stroke-width="7.8" d="M111 87Q114 76 130 75L182 67L177 79Q163 79 159 95Q148 122 126 112Q114 106 111 87ZM111 87L90 85"/>
+<path d="M116 80L131 75L178 68" stroke="#ad2540" stroke-width="3"/>
+<circle cx="171" cy="74" r="2" stroke="none" fill="#ffdc77"/>
+<circle cx="190" cy="103" r="6.5" fill="#ffca42"/>
+
+<g stroke-linejoin="miter">
+  <use href="#initial" stroke-width="6" fill="#0b171c" x="4" y="5"/>
+  <use href="#initial" fill="url(#brass)" stroke-width="4"/>
+</g>
+
+<!-- Leather glove -->
+<path fill="#3b3038" d="M80 202Q83 177 69 162L62 136Q57 128 51 139L52 151Q36 148 38 158Q32 163 39 170Q35 179 51 184L58 208"/>
+<path d="M49 151L60 156M38 158L53 163M39 170L50 173"/>
+<path fill="#facd81" d="M40 210L43 188L84 177L96 211Z"/>
+<circle cx="74" cy="192" r="4" fill="#884725"/>
+</svg>

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="208" viewBox="-117 -100 234 208" ><title>Pico</title><defs><g id="pico" stroke="#1f1041" stroke-width="5" stroke-linejoin="round">
+  <path fill="#b6e628" d="M-70-35L-119-55-90 0-104 20-52 30M66-40L109-68 96-3 114 2 58 32"></path>
+  <path fill="#bef63a" d="M-78-15Q-73-71-12-73 79-80 78-4L70 45 14 81-43 68Q-78 46-78-15Z"></path>
+  <ellipse cx="-43" cy="-14" rx="30" ry="38" fill="#fff"></ellipse>
+  <ellipse cx="38" cy="-20" rx="31" ry="38" fill="#fff"></ellipse>
+  <ellipse cx="-4" cy="-54" rx="28" ry="33" fill="#fff"></ellipse>
+  <path stroke-width="16" stroke-linecap="round" d="M-40-23v13M28-26v11M-7-51v12"></path>
+  <path d="M-22 35Q-6 49 28 21L16 42 0 50-12 48Z" fill="#fafcf8"></path>
+  <path d="M-6 42l1 13 13-1 1-19" fill="white" stroke-width="3"></path>
+ </g></defs><use href="#pico"/></svg>

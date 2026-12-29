@@ -40,6 +40,7 @@
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
+  let followedLink = false
   // One history entry per preview session. Replacing it on Next keeps Back
   // tied to the exact list that opened it, even after changing preview size.
   let restoring = true
@@ -55,16 +56,22 @@
     try {
       const url = location.pathname + location.search + (hash ? '#' + hash : '')
       if (opened) history.pushState({ playroomPreview: true }, '', url)
-      else history.replaceState(history.state, '', url)
+      else history.replaceState(!selected && history.state?.playroomPreview ? null : history.state, '', url)
     } catch {}
   }
   function updateSaved() {
     $('saved').textContent = '★ Saved (' + starred.size + ')'
-    $('quickSaved').textContent = onlySaved ? 'All demos' : $('saved').textContent
+    $('quickSaved').textContent = onlySaved ? 'All examples' : $('saved').textContent
   }
+  // Module-based sites need HTTP. Keep the downloaded gallery useful from disk.
+  const staticPreview = (site) =>
+    location.protocol === 'file:' && site.collection === 'Complete sites' && site.id !== 'sprung-floor'
+  const liveURL = (site) => staticPreview(site)
+    ? 'https://dills122.github.io/playroom/' + site.path
+    : '../' + site.path
   const card = Playroom.previewCard({
     image: (d) => 'previews/' + d.id + '.webp',
-    url: (d) => '../' + d.path,
+    url: liveURL,
     starred,
     show,
     change(d, star) {
@@ -113,6 +120,12 @@
       template: $('entry'),
       render(d, node) {
         card(d, node)
+        if (staticPreview(d)) {
+          const launch = node.querySelector('[data-actions] a')
+          launch.textContent = 'Open online ↗'
+          launch.setAttribute('aria-label', 'Open online › ' + d.name)
+        }
+        if (d.pages) node.querySelector('[data-field="palette"]').textContent = d.pages + ' pages'
         const parts = node.querySelector('[data-parts]')
         parts.setAttribute('aria-label', 'How it’s built · ' + d.name)
         parts.onclick = () => {
@@ -134,14 +147,14 @@
         $('quickTotal').textContent = $('total').textContent
         $('apply').textContent = 'Show ' + matches.length + (matches.length === 1 ? ' demo' : ' demos')
         $('shelf').firstChild.nodeValue = onlySaved
-          ? 'Saved demos '
+          ? 'Saved examples '
           : $('collection').selectedIndex
           ? $('collection').selectedOptions[0].text + ' '
           : 'All examples '
         $('empty').querySelector('span').textContent =
           onlySaved && !starred.size
-            ? 'Star a demo to keep it here.'
-            : 'No demos match those filters.'
+            ? 'Star an example to keep it here.'
+            : 'No examples match those filters.'
         $('surprise').disabled = !filtered.length
         const term = $('search').value.trim().toLowerCase()
         const guideMatches = term
@@ -181,13 +194,37 @@
     })
   const reel = Playroom.viewer(viewer, {
     items: () => filtered,
-    url: (d) => '../' + d.path,
+    url: (d) => staticPreview(d) ? 'offline.html#' + d.id : liveURL(d),
     change(item) {
       const opened = !!item && !selected
       selected = item
       inspect(false)
       if (item) {
-        $('source').href = 'https://github.com/dills122/playroom/blob/main/' + item.path
+        // A site can have its own pages. Once it navigates, Back may belong
+        // to the iframe instead of the gallery. The viewer replaces this
+        // frame on each selection, so keep the navigation flag for the session.
+        if (opened) followedLink = false
+        let loaded = false
+        $('demo').addEventListener('load', () => {
+          if (loaded) followedLink = true
+          loaded = true
+        })
+        $('launch').href = liveURL(item)
+        const complete = item.collection === 'Complete sites'
+        const fan = item.collection === 'After School'
+        const repo = 'https://github.com/dills122/playroom/'
+        $('source').href = repo + (complete ? 'tree/main/test/sites/' + item.id : 'blob/main/' + item.path)
+        const study = $('study')
+        study.hidden = !fan && item.collection !== 'Worlds'
+        study.replaceChildren()
+        if (fan) {
+          const notes = document.createElement('a')
+          notes.href = repo + 'blob/main/after-school/' + item.id + '/NOTES.md'
+          notes.textContent = 'Read the build notes ↗'
+          study.append('An independent fan study. ', notes)
+        }
+        if (item.collection === 'Worlds' || ['sector-v', 'barbie'].includes(item.id))
+          study.append(' This example uses a preview of the next layout helpers.')
         $('custom').textContent = item.name + ' · ' + item.features
         const matches = Object.entries(recipeIndex).filter(([, recipe]) =>
           recipe.sites.includes(item.id)
@@ -198,7 +235,7 @@
         )
         $('partsList').replaceChildren(...matches.map(([id, r]) => guideLink(id, r)))
       }
-      if (!item && history.state?.playroomPreview && !restoring) history.back()
+      if (!item && history.state?.playroomPreview && !restoring && !followedLink) history.back()
       else address(opened)
     },
   })

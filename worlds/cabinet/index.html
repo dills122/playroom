@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="en" data-playroom="shelf">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Curious Cabinet</title>
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/connected.css">
+  <link rel="stylesheet" href="cabinet.css">
+  <script defer src="../runtime/connected.js"></script>
+  <script defer src="../runtime/worlds.js"></script>
+  <script defer src="cabinet.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" class="paints">
+  <defs>
+    <linearGradient id="brass" x2=".2" y2="1">
+      <stop stop-color="#fff8ac"/><stop offset=".27" stop-color="#ffc349"/><stop offset=".56" stop-color="#cb6d22"/><stop offset=".77" stop-color="#ffdc6b"/><stop offset="1" stop-color="#b25121"/>
+    </linearGradient>
+    <linearGradient id="lemon" x2=".1" y2="1"><stop stop-color="#fffecd"/><stop offset=".65" stop-color="#ffe165"/><stop offset="1" stop-color="#ffab23"/></linearGradient>
+    <radialGradient id="glass" cx=".39" cy=".28" r=".77"><stop stop-color="#befff4"/><stop offset=".64" stop-color="#43c7cd"/><stop offset="1" stop-color="#196395"/></radialGradient>
+    <radialGradient id="berry" cx=".36" cy=".27" r=".66"><stop stop-color="#ffb670"/><stop offset=".64" stop-color="#ff6a51"/><stop offset="1" stop-color="#cf3446"/></radialGradient>
+    <radialGradient id="night" cx=".5" cy=".38" r=".61"><stop stop-color="#694eaf"/><stop offset=".75" stop-color="#35378a"/><stop offset="1" stop-color="#19194a"/></radialGradient>
+    <linearGradient id="pane" x2="0" y2="1"><stop stop-color="#7395ec"/><stop offset=".58" stop-color="#3853b1"/><stop offset="1" stop-color="#303286"/></linearGradient>
+    <g id="bolt" stroke="#62292a" stroke-width="1.5">
+      <circle r="6" fill="url(#brass)"/><path d="M-3 2L3 -2"/>
+    </g>
+    <g id="star" fill="#ffea80" stroke="none">
+      <path d="M0-12Q1-2 9 0Q1 2 0 12Q-1 2-9 0Q-1-2 0-12"/>
+    </g>
+    <g id="leaf" fill="#81c753" stroke="#214144" stroke-width="3">
+      <path d="M0 0Q-6-43 24-45Q40-24 0 0Z"/>
+      <path d="M2-4L19-34" fill="none" stroke="#3d843d"/>
+      <path d="M6-25Q10-37 18-39" fill="none" stroke="#e4f673"/>
+    </g>
+    <g id="bloom" stroke="#672530" stroke-width="2">
+      <path fill="url(#berry)" d="M-8-8Q0-28 8-8Q30-5 10 6Q8 26 0 11Q-16 25-10 5Q-27-6-8-8Z"/>
+      <circle r="6" fill="url(#lemon)"/>
+    </g>
+    <g id="wing" stroke="#311d37" stroke-width="4">
+      <path fill="var(--silk,#ff9e38)" d="M4 9C-3 43 57 72 53 17C76-5 84-39 53-38C20-37 7-16 0-4Z"/>
+      <path fill="#ffed95" d="M1-2Q21-28 59-34Q63-10 31 6Q13 7 1-2ZM6 12Q24 18 44 8Q48 37 28 36Q14 30 6 12Z" stroke-width="3"/>
+      <path d="M4 0Q42 18 67-23M22 5L29 36M21-10L56-30" fill="none" stroke-width="2.5"/>
+      <circle fill="var(--dots,#119794)" cx="35" cy="-12" r="11"/>
+      <circle cx="35" cy="-12" r="4" stroke="none" fill="#fff9cd"/>
+      <path fill="var(--dots,#119794)" d="M25 21Q37 9 39 24Q38 35 25 21Z" stroke-width="2"/>
+      <path d="M59-14L66-22M54-6L59-10M44 35L46 31" fill="none" stroke-width="4" stroke="#fffacd"/>
+    </g>
+    <g id="moth" stroke="#311d37" stroke-width="4">
+      <use href="#wing"/><use href="#wing" transform="scale(-1 1)"/>
+      <path d="M0 -9Q-1 -35 -22 -35M0-9Q1-35 22-35" fill="none"/>
+      <circle cx="-22" cy="-35" r="3" fill="#f38c3f"/><circle cx="22" cy="-35" r="3" fill="#f38c3f"/>
+      <ellipse cy="11" ry="22" rx="8" fill="#713638"/>
+      <path d="M-6 14H6M-5 23H5" stroke="#ffbd49"/>
+      <circle cy="-4" r="13" fill="#472139"/>
+      <path d="M-5-8V-5M5-8V-5" stroke="#fff"/>
+    </g>
+    <g id="moon" stroke="#321d43" stroke-width="4">
+      <path d="M25-66A71 71 0 1 0 65 31C-13 68 -45-34 25-66Z" fill="url(#lemon)"/>
+      <path d="M-60-5Q-56-46-10-58" fill="none" stroke="#fffdeb" stroke-width="6"/>
+      <path d="M-55 10Q-39 26-24 12M-52-5Q-46-13-37-7" fill="none"/>
+      <ellipse cx="-54" cy="4" rx="10" ry="6" fill="#ff9772" stroke="none"/>
+    </g>
+    <g id="tentacles" fill="none">
+      <path d="M-35 6C-51 24-75 32-81 7M40 6Q77 43 86-5M-30 20C-82 28-64 76-48 51M23 22C72 20 79 69 54 56M-17 20Q-41 76-12 69M12 27Q24 80 38 57"/>
+    </g>
+    <g id="inkling" stroke="#492238" stroke-width="4">
+      <use href="#tentacles" stroke-width="24"/>
+      <use href="#tentacles" stroke="var(--inkling,#ee4657)" stroke-width="16"/>
+      <path d="M-34 22C-88-24-36-84 8-72C63-62 67-12 35 21Q1 49-34 22Z" fill="var(--inkling,url(#berry))"/>
+      <path d="M-43-35Q-35-53-17-57" stroke="#fff9c4" stroke-width="7" fill="none"/>
+      <ellipse cx="-23" cy="-6" rx="8" ry="12" fill="#351a31"/><ellipse cx="23" cy="-6" rx="8" ry="12" fill="#351a31"/>
+      <path d="M-25-11v2M21-11v2" stroke="white" stroke-width="5"/>
+      <path d="M-8 0Q-2 10 7 0" fill="none"/>
+      <path d="M-38 9l10 2M38 9l-10 2" stroke="#ffa98d" stroke-width="7"/>
+    </g>
+    <g id="envelope" stroke="#53232b" stroke-width="3">
+      <rect x="-44" y="-26" width="88" height="55" rx="5" fill="#ffe8ad"/>
+      <path fill="#fff7dd" d="M-40 -24L-3 5Q0 8 4 5L41-24Z"/>
+      <path stroke="#a4653b" stroke-width="2" d="M-41 26L-14 2M41 26L14 2"/>
+      <circle r="12" cy="4" fill="url(#berry)"/><path d="M-5 3L-1 7L6 1" stroke="#ffffbe" fill="none"/>
+    </g>
+    <g id="pull" stroke="#481a23" stroke-width="4">
+      <ellipse rx="32" ry="16" cy="4" fill="url(#brass)"/>
+      <ellipse rx="19" ry="15" cy="-2" fill="url(#lemon)"/>
+      <path d="M-10-7Q-8-11-2-11" stroke="white"/>
+    </g>
+  </defs>
+</svg>
+
+<main id="museum">
+  <section id="cabinet" data-pr-room aria-label="Cabinet">
+    <div class="furniture">
+      <h1>
+        <svg viewBox="0 0 620 167" role="img" aria-label="The Curious Cabinet">
+          <defs><path id="arch" d="M52 142Q304 78 568 142"/></defs>
+          <path d="M32 159Q-22 117 29 89Q5 38 79 51C168 54 152 16 257 22Q310-18 364 22C464 13 466 57 542 51Q611 40 591 89Q641 121 588 159Z" fill="#9e4329" stroke-width="7"/>
+          <path d="M33 153Q-11 119 40 94Q22 52 85 61C165 62 172 25 260 32Q310-4 360 32C459 25 447 62 544 61Q597 55 580 94Q629 121 588 153Z" fill="url(#brass)"/>
+          <path d="M49 145Q14 119 52 101Q36 71 87 70C168 74 177 38 261 43Q311 9 357 43C444 40 467 78 537 70Q581 69 570 100Q608 118 576 145Z" fill="#236269"/>
+          <path d="M57 140Q307 62 563 140" fill="none" stroke="#4e231e" stroke-width="18"/>
+          <use href="#star" x="237" y="57"/><use href="#star" x="387" y="57"/>
+          <use href="#star" x="44" y="119"/><use href="#star" x="576" y="119"/>
+          <text x="310" y="59" font-size="31" text-anchor="middle" class="gold">The</text>
+          <text font-size="70" class="gold"><textPath href="#arch" startOffset="50%" text-anchor="middle" textLength="494" lengthAdjust="spacingAndGlyphs">Curious Cabinet</textPath></text>
+        </svg>
+      </h1>
+      <div class="collection">
+        <div class="pieces">
+          <span data-piece="cat" data-wide="23 20 181 124" data-tall="11 2 160 110" aria-label="Pet the cat">
+            <svg viewBox="0 0 180 124">
+              <path fill="#fba243" d="M97 115Q-20 142 14 57Q26 30 75 46Q151 32 161 98L156 115Z"/>
+              <path d="M30 64L49 94L42 52M58 49L74 85L73 49" fill="#bc4c30" stroke="none"/>
+              <path d="M56 98Q40 81 19 92C-1 104-7 160 37 165Q52 159 36 145Q20 134 33 119L68 116" fill="#f89a3d"/>
+              <path d="M11 129L24 133M13 145L26 146M28 97L35 114" stroke="#bb4828" stroke-width="8"/>
+              <g class="ears">
+                <path d="M61 79L73 24Q75 17 106 44Q119 38 130 42Q162 8 165 21L171 77Q175 117 110 113Q56 112 61 79Z" fill="#ffab4b"/>
+                <path d="M73 53L78 32L94 47M142 45L158 28L161 55" fill="#f67a6a" stroke-width="2"/>
+                <path d="M102 46L115 69L124 44" stroke="none" fill="#bf4428"/>
+                <path d="M77 95Q76 74 115 84Q156 70 157 94Q145 110 113 110Q83 109 77 95Z" fill="#fff5d8" stroke="none"/>
+                <path class="shut" d="M79 73Q88 85 98 74M129 73Q138 85 148 72" fill="none"/>
+                <path class="awake" d="M88 68V76M139 68V76" stroke-width="9"/>
+                <path d="M102 92Q109 99 114 90Q121 99 127 92M110 85L114 88L119 85ZM82 89L52 86M81 96L53 100M151 88L178 82M151 96L178 99" fill="none" stroke-width="3"/>
+              </g>
+              <path d="M90 111Q69 101 63 117Q62 134 93 129Q100 119 90 111ZM151 109Q126 107 125 119Q125 135 155 129Q166 116 151 109Z" fill="#fff1cd"/>
+              <g class="awake"><path d="M54 28C14 14 32-5 42 6C47-10 72 4 54 28Z" fill="#ff617a"/></g>
+            </svg>
+          </span>
+          <span data-piece="plant" data-wide="811 8 157 135" data-tall="436 0 126 108" aria-label="Water the plant">
+            <svg viewBox="0 0 156 134">
+              <use href="#leaf" transform="translate(80 82) rotate(-93) scale(1.25)"/>
+              <use href="#leaf" transform="translate(80 82) rotate(14) scale(1.45)"/>
+              <use href="#leaf" transform="translate(80 82) rotate(-48) scale(1.6)"/>
+              <use href="#leaf" transform="translate(80 82) rotate(-8) scale(1.14)"/>
+              <path fill="url(#glass)" d="M34 76L48 132H113L124 76Z"/>
+              <path d="M35 92L123 92L119 104L108 117L94 103L80 117L65 103L54 117L41 107Z" fill="#ffda70" stroke="#30564b" stroke-width="2"/>
+              <rect x="29" y="68" width="101" height="21" rx="6" fill="#80e4be"/>
+              <use href="#leaf" transform="translate(54 66) rotate(-152)"/>
+              <use href="#leaf" transform="translate(33 83) rotate(-177) scale(.72)"/>
+              <use href="#leaf" transform="translate(115 60) rotate(100)"/>
+              <g class="awake">
+                <use href="#bloom" x="106" y="20"/><use href="#bloom" x="36" y="44"/>
+                <use href="#bloom" x="65" y="43"/><use href="#bloom" x="123" y="69"/>
+              </g>
+            </svg>
+          </span>
+          <a href="#jar" data-piece="jar" data-wide="78 167 252 245" data-tall="31 236 244 236" aria-label="Moth Jar">
+            <svg viewBox="0 0 252 245" preserveAspectRatio="none">
+              <path d="M6 208L30 176H222L246 208V239H6Z" fill="#9c452b"/>
+              <path d="M17 192L32 49H63L47 195Z" fill="#be4553"/>
+              <path d="M31 64L58 67M27 77L57 80M19 170L47 173" stroke="#ffd464" stroke-width="5"/>
+              <path d="M191 193L167 41L201 35L222 189Z" fill="#578663"/>
+              <path d="M176 55L200 50M178 66L203 61M199 173L214 170" stroke="#f2de6c"/>
+              <path d="M223 193L209 68L229 64L241 192Z" fill="#c96a3c"/>
+              <path d="M116 46Q95 17 126 14Q157 17 136 46Z" fill="url(#brass)"/>
+              <path d="M48 189V111C48 13 202 10 202 111V189Z" fill="url(#glass)" stroke-width="5"/>
+              <path d="M55 149Q99 166 122 184Q151 155 194 156L197 186H56Z" fill="#319e7c" stroke="none"/>
+              <use href="#leaf" transform="translate(67 187) rotate(-41) scale(.63)"/>
+              <use href="#leaf" transform="translate(177 191) rotate(-4) scale(.77)"/>
+              <use href="#bloom" x="91" y="175"/><use href="#bloom" x="152" y="180"/>
+              <use href="#moth" transform="translate(125 113) rotate(-12) scale(.92)"/>
+              <path d="M63 90Q66 69 99 54M59 102L59 123M190 114V140" stroke="#fffef0" stroke-width="7" opacity=".86" fill="none"/>
+              <rect x="32" y="182" width="187" height="37" rx="9" fill="url(#brass)"/>
+              <rect x="40" y="190" width="172" height="44" rx="8" fill="#fff4c3"/>
+              <use href="#bolt" x="52" y="211"/><use href="#bolt" x="200" y="211"/>
+              <text x="126" y="222" class="tag">Moth Jar</text>
+            </svg>
+          </a>
+          <a href="#moon-door" data-piece="door" data-wide="347 167 305 384" data-tall="289 236 256 305" aria-label="Moon Door">
+            <svg viewBox="0 0 305 384" preserveAspectRatio="none">
+              <path d="M7 376V120C7-33 298-33 298 120V376Z" stroke-width="7" fill="url(#pane)"/>
+              <path d="M32 345V125C32-6 273-6 273 125V345Z" fill="url(#brass)" stroke-width="5"/>
+              <path d="M44 337V131C44 6 261 6 261 131V337Z" fill="url(#night)"/>
+              <path d="M62 207V131C62 29 244 29 244 131V207" fill="none" stroke="#aea9ff" stroke-width="2" stroke-dasharray="4 11"/>
+              <path d="M17 356V145Q9 45 109 28" fill="none" stroke="#92cdff" stroke-width="5"/>
+              <path d="M107 325Q113 290 86 276Q155 225 214 277Q191 301 202 325" fill="#54509a"/>
+              <use href="#moon" transform="translate(153 153) rotate(-10) scale(1.05)"/>
+              <use href="#star" x="188" y="96"/><use href="#star" x="218" y="139"/>
+              <use href="#star" x="159" y="154"/><use href="#star" x="136" y="62"/>
+              <use href="#star" x="86" y="222"/><use href="#star" x="213" y="217"/>
+              <path d="M2 116H41L52 132L41 148H2ZM2 279H41L52 295L41 311H2Z" fill="url(#brass)"/>
+              <use href="#bolt" x="27" y="132"/><use href="#bolt" x="27" y="295"/>
+              <path d="M34 249Q153 224 271 249L261 272L270 296Q148 274 33 296L46 270Z" fill="#ffecb0"/>
+              <text x="153" y="272" class="tag" style="font-size:36px">Moon Door</text>
+              <circle fill="url(#brass)" cx="153" cy="326" r="24"/>
+              <path d="M150 324A6 6 1 1 1 156 324L159 336H147Z"/>
+              <circle cx="270" cy="194" r="22" fill="#8b4132"/>
+              <circle cx="265" cy="189" r="18" fill="url(#brass)"/>
+              <ellipse cx="260" cy="181" rx="6" ry="3" fill="#fffaca" stroke="none"/>
+              <path d="M77 355Q108 327 123 362Q137 344 153 363Q173 343 185 361Q200 327 229 355Q188 369 153 364Q118 369 77 355Z" fill="#ffc755" stroke-width="3"/>
+            </svg>
+          </a>
+          <a href="#tank" data-piece="tank" data-wide="669 307 253 244" data-tall="289 553 256 231" aria-label="Ink Tank">
+            <svg viewBox="0 0 253 244" preserveAspectRatio="none">
+              <circle cx="126" cy="115" r="106" fill="url(#brass)" stroke-width="5"/>
+              <circle cx="126" cy="115" r="88" fill="url(#glass)"/>
+              <use href="#bolt" x="126" y="18"/><use href="#bolt" x="193" y="46"/><use href="#bolt" x="57" y="47"/>
+              <use href="#bolt" x="29" y="120"/><use href="#bolt" x="222" y="120"/>
+              <use href="#bolt" x="56" y="182"/><use href="#bolt" x="195" y="182"/>
+              <g stroke="#d9fff7" stroke-width="3" fill="none"><circle cx="183" cy="83" r="6"/><circle cx="172" cy="60" r="9"/><circle cx="72" cy="87" r="5"/></g>
+              <use href="#inkling" transform="translate(124 118) rotate(10) scale(.81)"/>
+              <path d="M55 90Q64 58 96 47M107 44L122 42M181 163L190 151" fill="none" stroke="white" stroke-width="7"/>
+              <rect x="42" y="189" width="168" height="44" rx="8" fill="#fff4c3"/>
+              <use href="#bolt" x="54" y="211"/><use href="#bolt" x="198" y="211"/>
+              <text x="126" y="221" class="tag">Ink Tank</text>
+            </svg>
+          </a>
+          <a href="#post" data-piece="mail" data-wide="78 429 252 122" data-tall="31 484 244 142" aria-label="Lost Mail">
+            <svg viewBox="0 0 252 122" preserveAspectRatio="none">
+              <rect x="27" y="12" width="199" height="50" rx="6" fill="url(#brass)"/>
+              <rect x="36" y="18" width="181" height="38" rx="5" fill="#fff2b8" stroke-width="2"/>
+              <text x="119" y="47" class="tag">Lost Mail</text>
+              <use href="#envelope" transform="translate(210 73) rotate(15) scale(.76)"/>
+              <use href="#pull" x="125" y="87"/>
+              <use href="#star" x="45" y="84"/>
+            </svg>
+          </a>
+          <span data-piece="trick" data-wide="669 167 253 123" data-tall="31 639 244 145" aria-label="Pull the forbidden drawer">
+            <svg viewBox="0 0 253 123" preserveAspectRatio="none">
+              <g class="shut">
+                <path fill="#ffe892" d="M22 22L225 9L231 55L199 60L26 69Z"/>
+                <use href="#bolt" x="34" y="44"/><use href="#bolt" x="217" y="32"/>
+                <text x="125" y="48" class="tag" transform="rotate(-4 125 48)">Don’t pull!</text>
+                <use href="#pull" x="126" y="89"/>
+              </g>
+              <g class="awake">
+                <path d="M2 101V5H251V101Z" fill="#351528"/>
+                <path d="M16 76L11 46M22 63L38 38M225 64L237 42M206 53L213 34" stroke-width="7" stroke="#ffab30"/>
+                <path d="M0 78H253V122H0Z" fill="#dd4a33"/>
+                <g class="frog">
+                  <path d="M56 75Q42 49 71 21C59-31 115-21 114 12L136 12C132-29 198-32 183 24Q218 39 198 76Z" fill="#97de44"/>
+                  <circle cx="93" cy="6" r="17" fill="white"/><circle cx="160" cy="6" r="17" fill="white"/>
+                  <circle cx="96" cy="10" r="6"/><circle cx="157" cy="10" r="6"/>
+                  <path d="M79 39Q121 60 176 39Q127 99 79 39Z" fill="#7e2744"/>
+                  <path d="M106 59Q147 45 145 78C156 118 92 106 112 64Z" fill="#ff6880"/>
+                </g>
+              </g>
+            </svg>
+          </span>
+        </div>
+        <div id="layout"></div>
+      </div>
+    </div>
+    <p class="whisper" role="status">Open a door or pull a drawer!</p>
+  </section>
+  <section id="jar" class="room" data-pr-room aria-label="Moth Jar">
+    <h2>Moth Jar</h2>
+    <p>Give a garden moth a new coat.</p>
+    <div class="vignette">
+      <svg viewBox="0 0 500 280" aria-hidden="true">
+        <use href="#leaf" transform="translate(22 272) rotate(-28) scale(3.5)"/>
+        <use href="#leaf" transform="translate(470 271) rotate(-61) scale(2.5)"/>
+        <use href="#leaf" transform="translate(36 278) rotate(19) scale(2.6)"/>
+        <use href="#leaf" transform="translate(356 269) rotate(31) scale(3)"/>
+        <use href="#bloom" transform="translate(55 236) scale(2)"/>
+        <use href="#bloom" transform="translate(453 236) scale(2.6)"/>
+        <use href="#star" x="42" y="92"/><use href="#star" x="425" y="37"/>
+        <g transform="translate(250 136) scale(2.6)"><use class="flutter" href="#moth"/></g>
+      </svg>
+    </div>
+    <fieldset>
+      <legend>Wings</legend>
+      <label><input type="radio" name="silk" value="sun" checked> Sun</label>
+      <label><input type="radio" name="silk" value="rose"> Rose</label>
+      <label><input type="radio" name="silk" value="ice"> Ice</label>
+    </fieldset>
+    <fieldset>
+      <legend>Spots</legend>
+      <label><input type="radio" name="spots" value="mint" checked> Mint</label>
+      <label><input type="radio" name="spots" value="plum"> Plum</label>
+      <label><input type="radio" name="spots" value="red"> Red</label>
+    </fieldset>
+    <a class="pr-button" href="#cabinet" data-pr-go="cabinet">Close the jar</a>
+  </section>
+
+  <section id="moon-door" class="room" data-pr-room aria-label="Moon Door">
+    <h2>Moon Door</h2>
+    <p>Join the stars to find three friends.</p>
+    <div class="vignette">
+      <svg viewBox="0 0 500 280" role="img" aria-label="A moon surrounded by stars in the shapes of a cat, a fish and a moth">
+        <defs>
+          <path id="kitten" d="M52 51L84 76L124 68L146 34L159 97L149 128L113 144L76 134L54 108Z"/>
+          <path id="fish" d="M309 208L354 166L408 176L444 216L477 193L467 250L444 216L381 241L342 233Z"/>
+          <path id="butterfly" d="M372 83L328 33L285 46L304 96L344 100L325 127L354 145L372 83L423 42L463 60L437 102L399 103L411 136L380 149Z"/>
+          <marker id="point" markerWidth="20" markerHeight="20" refX="10" refY="10" markerUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="5" fill="#ffe96e" stroke="none"/>
+          </marker>
+        </defs>
+        <use href="#moon" transform="translate(203 188) scale(.95)"/>
+        <g fill="none" stroke-width="3" stroke="transparent" marker-start="url(#point)" marker-mid="url(#point)">
+          <use href="#kitten" class="kitten"/>
+          <use href="#fish" class="fish"/>
+          <use href="#butterfly" class="butterfly"/>
+        </g>
+        <use href="#star" x="209" y="72"/><use href="#star" x="80" y="238"/>
+        <use href="#star" x="330" y="70"/><use href="#star" x="286" y="210"/>
+        <use href="#star" x="411" y="99"/><use href="#star" x="122" y="204"/>
+        <use href="#star" x="256" y="153"/><use href="#star" x="471" y="146"/>
+      </svg>
+    </div>
+    <fieldset>
+      <legend>Light up</legend>
+      <label><input type="checkbox" value="cat"> Cat</label>
+      <label><input type="checkbox" value="fish"> Fish</label>
+      <label><input type="checkbox" value="moth"> Moth</label>
+    </fieldset>
+    <a class="pr-button" href="#cabinet" data-pr-go="cabinet">Close the door</a>
+  </section>
+
+  <section id="tank" class="room" data-pr-room aria-label="Ink Tank">
+    <h2>Ink Tank</h2>
+    <p>Pick an ink for Pippin. Then give the water a stir!</p>
+    <div class="vignette">
+      <svg viewBox="0 0 500 280" aria-hidden="true">
+        <path d="M0 210Q134 263 286 218T500 235V280H0Z" stroke="#288e9a" fill="#75cebc"/>
+        <path d="M0 262Q139 214 275 251T510 214V280H0Z" fill="#f8d878" stroke="#a96b47"/>
+        <g stroke="#2e7774" fill="#80cb48">
+          <path d="M33 252Q-6 175 39 84C2 175 88 183 33 252ZM442 240Q394 134 459 107Q423 156 442 240Z"/>
+          <path d="M54 252C42 182 123 164 79 113Q152 136 54 252ZM455 243Q515 174 468 68Q471 141 449 175Z"/>
+        </g>
+        <g class="puffs" stroke="none">
+          <circle cx="210" cy="148" r="90"/><circle cx="120" cy="144" r="49"/><circle cx="283" cy="89" r="65"/>
+          <circle cx="338" cy="138" r="72"/><circle cx="268" cy="157" r="93"/><circle cx="354" cy="164" r="49"/>
+        </g>
+        <g transform="translate(243 135) scale(1.36)"><use class="float" href="#inkling"/></g>
+        <g fill="#b2ffff44" stroke="#e4fffb" stroke-width="3">
+          <circle cx="105" cy="70" r="17"/><circle cx="66" cy="57" r="9"/>
+          <circle cx="377" cy="95" r="18"/><circle cx="406" cy="62" r="11"/><circle cx="380" cy="26" r="7"/>
+        </g>
+      </svg>
+    </div>
+    <fieldset>
+      <legend>Ink</legend>
+      <label><input type="radio" name="ink" value="coral" checked> Coral</label>
+      <label><input type="radio" name="ink" value="grape"> Grape</label>
+      <label><input type="radio" name="ink" value="lime"> Lime</label>
+    </fieldset>
+    <label class="stir"><input type="checkbox" value="stir"> Stir the water</label>
+    <a class="pr-button" href="#cabinet" data-pr-go="cabinet">Close the tank</a>
+  </section>
+
+  <section id="post" class="room" data-pr-room aria-label="Lost Mail">
+    <h2>Lost Mail</h2>
+    <p>Three letters with no address. Who sent them?</p>
+    <fieldset class="letters">
+      <legend>Open a letter</legend>
+      <label><input type="radio" name="letter" value="one" checked> No. 1</label>
+      <label><input type="radio" name="letter" value="two"> No. 2</label>
+      <label><input type="radio" name="letter" value="three"> No. 3</label>
+    </fieldset>
+    <div class="note" aria-live="polite">
+      <article class="one">
+        <svg viewBox="-80 -60 160 120" aria-hidden="true"><use href="#moth"/></svg>
+        <p>Dear Moon,</p>
+        <p>Could you stay still tonight? Every time I get close, you’re in a different window.</p>
+        <p>Love, Pip the moth</p>
+      </article>
+      <article class="two">
+        <svg viewBox="-104 -93 208 186" aria-hidden="true"><use href="#inkling"/></svg>
+        <p>Dear Sock Thief,</p>
+        <p>I counted again. Two socks make a pair. Three pairs still leave me two cold feet!</p>
+        <p>Yours, Pippin</p>
+      </article>
+      <article class="three">
+        <svg viewBox="-80 -85 160 170" aria-hidden="true"><use href="#moon"/></svg>
+        <p>Dear Marmalade,</p>
+        <p>Please move your tail. I’m trying to shine through the window. A little moth is looking for me.</p>
+        <p>Yours, the Moon</p>
+      </article>
+    </div>
+    <a class="pr-button" href="#cabinet" data-pr-go="cabinet">Close the drawer</a>
+  </section>
+  <footer>
+    <nav data-pr-directory aria-label="Find a room"></nav>
+    <a href="../">More worlds</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#0b171c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <linearGradient id="office" x2=".25" y2="1">
+    <stop stop-color="#75bfb6"/><stop offset="1" stop-color="#18525e"/>
+  </linearGradient>
+  <linearGradient id="brass" x2=".3" y2="1">
+    <stop stop-color="#fff3a1"/><stop offset=".5" stop-color="#ffdb67"/><stop offset="1" stop-color="#f8b933"/>
+  </linearGradient>
+  <path id="initial" fill-rule="evenodd" d="M9 27H105L108 69H91L86 48H56V90H72L75 77H90V123H75L72 110H56V152L76 155V173H9V155L24 152V48L9 45Z"/>
+  <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6" stroke="none" fill="#081f2d">
+    <circle r="1.05" cx="1" cy="1"/><circle r="1.05" cx="4" cy="4"/>
+  </pattern>
+</defs>
+<path fill="url(#office)" stroke="none" d="M0 0H200V200H0Z"/>
+<!-- Tank glass and sonar -->
+<g stroke="#184751" stroke-width="2" opacity=".65">
+  <circle cx="28" cy="145" r="90"/><circle cx="28" cy="145" r="69"/><circle cx="28" cy="145" r="48"/>
+  <path d="M-6 145H134M28 37V208M28 145L103 67"/>
+  <path fill="#c1fee3" opacity=".4" d="M28 145L90 81Q103 94 115 123Z"/>
+</g>
+<path fill="url(#screen)" stroke="none" opacity=".4" d="M0 72L119 0H0ZM0 90L158 0H200L0 129Z"/>
+<g stroke="#cff5da" stroke-width="2.2">
+  <circle cx="38" cy="12" r="6"/><circle cx="22" cy="19" r="2"/><circle cx="80" cy="78" r="5"/>
+  <circle cx="8" cy="93" r="9"/><circle cx="58" cy="191" r="8"/><circle cx="77" cy="177" r="3"/>
+</g>
+<!-- Suit and dorsal fin -->
+<path fill="#245465" d="M140 56Q137 18 191-11L188 50Z"/>
+<path fill="#659fb2" stroke="none" d="M146 38Q153 18 185 0L170 18Z"/>
+<path fill="#192d42" d="M74 210Q89 150 169 128Q212 139 226 199L223 218Z"/>
+<path fill="#fff4d4" d="M93 163L147 149L119 216Z"/>
+<path fill="#e94e36" d="M91 210L105 186L97 169L120 165L119 181L109 187L108 210Z"/>
+<path fill="#3e5760" d="M114 209L152 136L184 158L160 168L168 180Z"/>
+<path fill="url(#screen)" stroke="none" d="M134 206L197 168L212 212Z"/>
+<!-- Shark -->
+<path fill="#6bbcd2" d="M218 117Q201 170 132 166Q95 163 89 139L95 112Q65 105 57 81C48 53 87 47 119 45Q162 5 210 37Z"/>
+<path fill="#31839d" stroke="none" d="M188 31Q208 80 158 124L189 144L211 130L221 40Z"/>
+<path fill="#d6ffff" stroke="none" d="M65 65Q83 48 122 49L134 39Q162 22 190 32Q160 30 139 48L119 55Q84 55 65 65Z"/>
+<path fill="#eeeed1" stroke="none" d="M74 97Q93 106 140 106L117 114Q160 124 186 107Q181 139 205 134Q181 165 134 164Q85 160 92 125L97 111Z"/>
+<path fill="#10252e" d="M64 96Q112 121 166 98Q154 139 102 142L90 112Z"/>
+<path fill="#fffce1" stroke-width="2.5" d="M88 105L102 126L109 110L122 129L130 109L143 122L146 105L154 113L165 99Q121 117 88 105Z"/>
+<path fill="#fffce1" stroke-width="2" d="M99 139L109 128L118 139L129 128L133 135L144 124L148 127Q127 143 99 143Z"/>
+<path d="M156 93Q166 93 171 102M124 151L138 147"/>
+<ellipse cx="102" cy="87" rx="4" ry="2.4" fill="#0b171c" stroke="none" transform="rotate(-14 102 87)"/>
+<path fill="#fffce6" d="M120 67Q118 93 141 87Q157 82 154 55Z"/>
+<ellipse cx="132" cy="73" rx="5.5" ry="9" fill="#0b171c"/>
+<circle cx="134" cy="70" r="2.7" fill="#fff" stroke="none"/>
+<path fill="#0b171c" d="M110 55L126 62L167 44L163 54L125 69Z"/>
+<path d="M171 66L166 75M176 71L171 82" stroke="#215b6d" stroke-width="2.5"/>
+<!-- Receiver and coiled lead -->
+<path d="M194 68Q186 20 159 20" stroke-width="10"/>
+<path d="M192 60Q185 23 162 20" stroke-width="3" stroke="#959d92"/>
+<ellipse cx="196" cy="88" rx="18" ry="26" fill="#313f47"/>
+<ellipse cx="200" cy="88" rx="13" ry="22" fill="#5d7c80"/>
+<path d="M198 75L196 81M192 115Q178 138 197 146Q207 148 197 149Q180 150 190 154Q205 160 195 160Q177 158 188 166Q211 179 197 193" stroke-width="3"/>
+
+<g stroke-linejoin="miter">
+  <use href="#initial" stroke-width="6" fill="#0b171c" x="4" y="5"/>
+  <use href="#initial" fill="url(#brass)" stroke-width="4"/>
+</g>
+
+<!-- Finn's fin -->
+<path fill="#62aabf" d="M95 202Q103 179 70 157C53 145 41 143 46 163Q49 187 71 208"/>
+<path d="M53 153Q57 171 70 182" stroke="#a9e1df" stroke-width="5"/>
+<path fill="#1f4658" d="M58 208L94 183L110 210Z"/>
+<path fill="#fffae0" d="M59 204L51 197L89 176L94 185Z"/>
+</svg>

@@ -4,6 +4,7 @@ const { recipeFiles } = require('../showcase/recipes.js')
 const library = require('../docs/components/library.js')
 const catalog = require('./editor-data.cjs')(library)
 const demos = require('../gallery/catalog.js')
+const sourceFor = require('./example-markup.cjs')
 const { version } = require('../package.json')
 const files = new Set(['LICENSE', 'dist/Tailwind-LICENSE.txt'])
 const index = {}
@@ -46,7 +47,7 @@ for (const [id, entry] of Object.entries(library)) {
   index[id] = { title, terms: [aliases, searches[id], ...owned, ...classes, ...(variants || [])].join(' '), sites: [] }
 }
 for (const demo of demos) {
-  const source = fs.readFileSync(demo.path, 'utf8')
+  const source = sourceFor(demo)
   for (const [id, entry] of Object.entries(index)) {
     const matches =
       id === 'thread'

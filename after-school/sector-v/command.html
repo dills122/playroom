@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" data-playroom="arcade"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>Command center · Sector V</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/playroom.css"><link rel="stylesheet" href="../../dist/stage.css">
+<link rel="stylesheet" href="station.css"><link rel="stylesheet" href="transit.css">
+<script src="transit.js"></script><script defer src="file.js"></script><script defer src="art.js"></script><script defer src="station.js"></script></head>
+<body data-page="command"><div class="terminal">
+<header><a id="return" data-trip href="index.html?room=command">◀ Treehouse</a><nav aria-label="Rooms"><a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout" ><b>1</b> <span>Lookout</span></a>
+<a data-trip href="command.html" data-room="command" aria-label="Command center" aria-current="page"><b>2</b> <span>Command</span></a>
+<a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters" ><b>3</b> <span>Crew</span></a>
+<a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar" ><b>4</b> <span>Hangar</span></a>
+<a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop" ><b>5</b> <span>Workshop</span></a>
+<a data-trip href="base.html" data-room="base" aria-label="Secret basement" ><b>6</b> <span>Field file</span></a></nav></header>
+<main><div class="title"><h1>Command center</h1><a class="kit" data-trip href="base.html">Field file <span></span> ▶</a></div>
+<section class="station"><div class="view"><figure class="pr-stage glass" id="illustration"></figure><div class="picker"><button data-step="-1"  aria-label="Previous mission">◀</button><span class="dial-label"></span><button data-step="1"  aria-label="Next mission">▶</button></div></div><div class="panel"><p class="eyebrow">Pick an operation</p><div aria-live="polite" aria-atomic="true"><h2 id="name"></h2><p class="readout"></p><p class="description"></p></div><a data-trip class="read" href="briefing.html">Read full briefing →</a><button id="save" class="pr-button save">Take this mission</button><p role="status" id="notice"></p><a data-trip class="next" href="bunks.html">Next · Crew quarters ▶</a></div></section></main>
+<footer><a href="command.html" data-trip class="brand">Sector <b>V</b> &nbsp; / &nbsp; HQ</a><button id="motion" aria-pressed="true">Motion on</button><button id="sound" aria-pressed="false">Sound off</button></footer>
+<noscript>The equipment needs JavaScript. Use the links above to return to the treehouse.</noscript></div></body></html>

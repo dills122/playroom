@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#0b171c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <linearGradient id="office" x2=".25" y2="1">
+    <stop stop-color="#60a498"/><stop offset="1" stop-color="#304e58"/>
+  </linearGradient>
+  <linearGradient id="brass" x2=".3" y2="1">
+    <stop stop-color="#fff3a1"/><stop offset=".5" stop-color="#ffdb67"/><stop offset="1" stop-color="#f8b933"/>
+  </linearGradient>
+  <path id="initial" fill-rule="evenodd" d="M11 27H90V45L69 48V152L90 155V173H11V155L34 152V48L11 45Z"/>
+  <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6" stroke="none" fill="#081f2d">
+    <circle r="1.05" cx="1" cy="1"/><circle r="1.05" cx="4" cy="4"/>
+  </pattern>
+</defs>
+<path fill="url(#office)" stroke="none" d="M0 0H200V200H0Z"/>
+<!-- Radio room -->
+<g fill="#223941" stroke="#245358" stroke-width="2">
+  <rect x="-7" y="12" width="130" height="50" rx="4"/>
+  <rect x="-7" y="72" width="109" height="50" rx="4"/>
+  <rect x="-7" y="132" width="130" height="55" rx="4"/>
+  <path stroke="#88ce9a" d="M-5 96H9L13 90L16 105L24 83L31 110L36 96H58L64 84L71 108L77 82L83 114L88 96H115"/>
+  <path d="M4 25H97M4 35H97M4 45H97M8 175L20 149H70" stroke="#669693" stroke-width="4"/>
+  <circle cx="16" cy="147" r="5" fill="#f3724a"/>
+</g>
+<path fill="url(#screen)" stroke="none" opacity=".5" d="M11 0H200V105Z"/>
+<!-- Jacket -->
+<path fill="#434357" d="M71 214Q64 157 130 144L209 126L226 212Z"/>
+<path fill="#e7e5c4" d="M94 152L111 207L171 140Z"/>
+<path fill="#8e3a63" d="M97 167L131 163L126 176L114 182L115 207H95L107 182Z"/>
+<path fill="#676179" d="M113 206L174 137L196 147L176 161L185 171Z"/>
+<!-- Chameleon -->
+<path fill="#efae36" d="M118 77L107 40L125 45L124 22L141 33L150 7L163 25L179 5L183 22L206 8L201 45Z"/>
+<path fill="#96c953" d="M207 109Q194 141 155 157Q135 169 106 159Q82 155 72 135C52 119 55 87 101 81Q117 35 173 26L209 13Z"/>
+<path fill="#558d44" stroke="none" d="M168 29L200 21L183 65L194 59L174 90L197 77L175 125L167 118L145 153L192 137L218 79L205 16Z"/>
+<path fill="#d5e984" stroke="none" d="M121 65Q132 46 163 35L145 57L158 48L147 74Z"/>
+<path d="M77 136Q120 149 163 121Q157 164 124 160Q91 159 77 136Z" stroke="none" fill="#e5efab"/>
+<path d="M72 132Q124 153 164 116M158 112L169 120M106 152L121 154" />
+<path stroke="#618e3d" stroke-width="6" d="M88 119H89M99 126H100M99 113H100M108 118H109M160 136H161"/>
+<path d="M92 92L85 99"/>
+<!-- Big swiveling eye -->
+<circle cx="135" cy="86" r="39" fill="#73a946"/>
+<circle cx="130" cy="83" r="32" fill="#c5e76c" stroke-width="2.4"/>
+<circle cx="124" cy="84" r="24" fill="#fff9cd"/>
+<circle cx="117" cy="88" r="12" fill="#1c3540"/>
+<circle cx="115" cy="89" r="6" fill="#0b171c"/>
+<circle cx="121" cy="82" r="4" fill="#fff" stroke="none"/>
+<path d="M100 59Q119 39 152 53" stroke-width="6"/>
+<path d="M135 64L147 71" stroke="#fff" stroke-width="4"/>
+<!-- Headset -->
+<path d="M133 34Q138 8 161 13Q184 18 191 68" stroke-width="13"/>
+<path d="M133 34Q138 8 161 13Q184 18 191 68" stroke="#a8a89c" stroke-width="4"/>
+<ellipse cx="192" cy="85" rx="22" ry="33" fill="#30424b"/>
+<ellipse cx="201" cy="85" rx="16" ry="27" fill="#9dabb0"/>
+<path d="M195 70L191 79M196 87L191 98"/>
+<path d="M185 109Q186 140 148 146" stroke-width="6"/>
+<rect x="128" y="137" width="28" height="17" rx="8" fill="#263338" transform="rotate(-21 142 146)"/>
+<path d="M134 147L140 144" stroke="#8ca0a4" stroke-width="3"/>
+
+<g stroke-linejoin="miter">
+  <use href="#initial" stroke-width="6" fill="#0b171c" x="4" y="5"/>
+  <use href="#initial" fill="url(#brass)" stroke-width="4"/>
+</g>
+
+<!-- Curled tail -->
+<path d="M107 225Q110 186 62 175Q12 165 16 131C20 105 64 106 68 128Q72 149 49 151Q33 151 36 136Q38 129 46 133Q38 144 51 141C71 135 41 108 29 132Q23 153 62 155Q129 155 131 212Z" fill="#8dc84f"/>
+<path d="M40 163L46 157L46 166M61 170L67 158L73 174M87 173L96 164L99 185" fill="#50833c" stroke="#50833c"/>
+<path d="M22 141Q19 124 34 120" stroke="#dbf881" stroke-width="4"/>
+</svg>

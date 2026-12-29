@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#212332" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <path id="chip" d="M-10 3L-4-9L6-8L12 1L9 8L-6 9Z" fill="#edab48"/>
+  </defs>
+  <path fill="#6a978f" stroke="none" d="M0 0H200V200H0Z"/>
+  <path d="M0 94L91 20L176 91L86 168ZM91 20L65 0H114ZM176 91L200 70V111ZM86 168L120 200H51Z" stroke="none" fill="#a0c3af"/>
+  <path d="M14 142L186 46" stroke="#fdffce" stroke-dasharray="7 10" fill="none"/>
+  <path fill="#e8648a" d="M77 132Q72 124 90 110L94 93L105 98Q130 81 139 93Q146 110 122 114Q109 112 104 130L98 125Z"/>
+  <path d="M96 112L100 108M116 102L123 99" stroke="#ffc8af"/>
+  <use href="#chip" transform="translate(44 146) rotate(36)"/>
+  <use href="#chip" transform="translate(68 110) rotate(-9) scale(.8)"/>
+  <use href="#chip" transform="translate(149 69) scale(.85)"/>
+  <use href="#chip" transform="translate(167 48) scale(.68)"/>
+  <use href="#chip" transform="translate(190 56) scale(.4)"/>
+  <g fill="#ffcb48">
+    <circle cx="54" cy="128" r="3"/><circle cx="130" cy="79" r="5"/><circle cx="106" cy="138" r="4"/>
+  </g>
+  <path fill="#ffdf69" d="M128 171L142 117H177L192 171Z"/>
+  <path fill="#ecad36" d="M177 117L192 171H204Z"/>
+  <path d="M146 157L158 132L169 157M150 149H164" fill="none" stroke-width="5"/>
+</svg>

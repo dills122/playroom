@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 750" stroke="#1d3144" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <pattern id="hatch" width="9" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M1 0v12" stroke-width="2" opacity=".4"/>
+    </pattern>
+    <pattern id="bark" width="48" height="78" patternUnits="userSpaceOnUse">
+      <rect width="48" height="78" fill="#e3b579" stroke="none"/>
+      <path d="M13 17l-4 18 4 13-3 9M34 51l3 20m-11-46 2-20M18 62v6" stroke-width="2" opacity=".5"/>
+    </pattern>
+    <path id="leaf" d="M-16 10q-20-29 3-26 13-18 23-2 21-6 10 17" stroke-width="3"/>
+    <path id="sprig" d="M-13 3q4-18 15-3 12-18 18-7m-17 16 11-4" stroke-width="2.4"/>
+    <g id="puff">
+      <path d="M-104 22C-148-1-120-58-75-53Q-71-92-40-77C-15-127 56-102 56-65Q95-68 102-28C147-9 137 68 71 56Q46 93 17 69Q-14 110-43 69Q-84 91-87 53Q-109 58-104 22Z" fill="#bad3a1"/>
+      <path d="M-104 22Q-75 42-68 13Q-39 56 0 14Q53 48 70 2Q102 10 118-18Q148 67 71 56Q46 93 17 69Q-14 110-43 69Q-84 91-87 53Q-109 58-104 22Z" stroke="none" fill="#84aba0"/>
+      <path d="M-91 31l4 14m-11-9 5 13m10-20 6 11M47 67l23-21m-10 18 14-16m4 7 8-10M-91-22q0-20 27-21m-11-10 14 4" stroke-width="2"/>
+      <use href="#sprig" x="-46" y="-48"/><use href="#sprig" x="27" y="-27"/>
+      <use href="#sprig" x="-33" y="52"/>
+    </g>
+    <g id="house" stroke-width="2.5" fill="#fcfaed">
+      <path d="M-61 0v-47l27-24h65l33 25V0M-69-44l34-32h70l34 32H-69Zm11-6h113m-81-24 28 29M34-79v-11h10v23"/>
+      <path d="M-50-10v-21h15v21zM-24-10v-21h15v21zm29-2v-19h45v19zm0-12h45M5-18h45"/>
+    </g>
+    <g id="bolts" stroke-width="2">
+      <circle cx="0" cy="0" r="3"/><circle cx="17" cy="0" r="3"/><circle cx="34" cy="0" r="3"/>
+    </g>
+  </defs>
+  <!-- The street stays put while the walls are lifted off. -->
+  <g opacity=".52" stroke-width="2.5">
+    <path d="M20 687l91 4 95-4 114 2m267-2 146 3 139-4M58 700h125m543-1 99 2M135 719l78-1m463-7 88 4M26 145l46-1m131-93 61 1m-77 7h48m489 8 97 1m-105 9h39M40 458h36m707 50 79 1"/>
+    <use href="#house" transform="translate(204 687) scale(1.15)"/><use href="#house" transform="translate(750 687) scale(.94)"/>
+    <use href="#house" transform="translate(91 688) scale(.66)"/>
+    <path d="M24 675q15-28 35 3m187-7q21-31 46 0m349 9q10-52 46-11m94 9q26-47 45-11 21-19 42 2M697 597V472h29v132m-37-113 44-1m-40 43h35M694 543h34M695 554h32m-32 11h32m-32 12h34m-33 10h30"/>
+    <path d="M257 117q22-17 35 3 19-45 48-14m-113 31 75-3m342-36q29-44 63-13 13-7 31 11m-71 16h109M83 532q-12 27-35 5m17-9h33M796 452q10-10 18 3 23-20 32 8m-71 4 65 1"/>
+    <path d="M128 184l14 15 9-24m-52 32 12 7 8-17M709 141q14-7 21 3 4-15 17-15"/>
+  </g>
+  <g>
+    <use href="#puff" transform="translate(450 254) scale(1.65 1.35)"/>
+    <use href="#puff" transform="translate(259 265) rotate(-18) scale(1.2 1.1)"/>
+    <use href="#puff" transform="translate(588 235) scale(1.12)"/>
+    <use href="#puff" transform="translate(665 419) rotate(-19) scale(1.17 .97)"/>
+    <use href="#puff" transform="translate(499 405) rotate(5) scale(1.35 1.16)"/>
+    <use href="#puff" transform="translate(278 400) rotate(-4) scale(1.3)"/>
+    <use href="#puff" transform="translate(195 391) scale(.89 .61)"/>
+    <use href="#puff" transform="translate(378 483) scale(.95 .84)"/>
+    <use href="#puff" transform="translate(576 470) scale(.8)"/>
+  </g>
+  <!-- Forks, lift, branches, cables -->
+  <path d="M361 658Q426 547 382 474L252 354l56-22 95 56 20-198 60-4 9 194q58-73 137-97l-30 61-91 98q-13 45-2 71l77-58 42 8-103 99q-12 39 32 105Z" fill="url(#bark)"/>
+  <path d="M360 658q107-42 60-168l25 31q-9-71-34-92l-76-45-42-45-34 18 123 120q39 57-22 181zm121-136q-7-65 22-104l63-67 37-8-93 101-4 69z" fill="url(#hatch)" stroke="none"/>
+  <path d="M403 444l27 37-5-14m36 81q16 29-6 59m27-68 2 29m12-84 9-52m-9 128 47-36m-147 53 7-25M259 284C127 490 702 542 762 267M158 351q34 55 107 37M290 349q32 134 116 150m148-173q42 46 122-5" stroke-width="3"/>
+  <path d="M457 379v222m21-222v222M457 393h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21m-21 15h21" stroke-width="3"/>
+  <path d="M374 551q-70 1-87 93m82-81q-49 1-75 79M586 468l126-8 2 10-111 20m-2-6 71-18m-100 47 54-15m-83 34 98-42" fill="#e6bb82"/>
+  <path d="M675 470q-7 77 3 111m-8-98 11-4m-13-4 14-3m-10 12 10-1m-12 88h12m-10 4h10" stroke-width="3"/>
+  <g transform="translate(678 599) rotate(-11)">
+    <ellipse rx="26" ry="33" fill="#1d3144"/><ellipse rx="13" ry="20" fill="#fcf8eb"/>
+    <path d="m-23-12 7-4m-8 13 8-5m-8 15 7-4m-5 14 7-7m0 14 6-7M6 26l8-8" stroke="#fcf8eb" stroke-width="2"/>
+  </g>
+  <!-- A visible run of homemade plumbing -->
+  <path d="M730 323v34q0 22-22 22h-76l-27 35H497v65" stroke-width="21"/>
+  <path d="M730 323v34q0 22-22 22h-76l-27 35H497v65" stroke-width="13" stroke="#d7e6de"/>
+  <path d="M719 343h22m-22 6h22m-41 21v19m-6-19v19m-44-19v19m-6-19v19m-53 16v18m-6-18v18m-63-18v18m-6-18v18m-30 29h22m-22 6h22" stroke-width="3"/>
+  <!-- A lookout dish above the water tank -->
+  <path fill="#fdf8df" d="M445 108l28-58 14 13-8 52zm5-25 37-6M425 18q-3 76 86 44Z"/>
+  <path d="M466 40l12-27m-7 3 12 5m-36 7 39 21m7 5 4 2m-81-27 11 31 21 12" stroke-width="3"/>
+  <circle cx="478" cy="12" r="6" fill="#c74332"/>
+  <path d="M517 126l23-88m-23 15 48 12m-49-2 46 13m-44-32 15 3m13 34 13 3" stroke-width="3"/>
+  <!-- Exterior struts and plank walks stay up in both drawings. -->
+  <g fill="#e5bc82">
+    <path d="M297 366l-74-7-14-34-10-3 9 45 95 21m281-91 37 5 9-13 6 10-32 39-25 1M224 373q-21 94 64 141l9-19q-66-33-58-117"/>
+    <path d="M303 369l108 83 8-14-86-71M570 363l-51 69 42-25 25-41M188 545l125 67 22-9-91-57m91 0 42 48 28-7-41-46"/>
+    <path d="M347 195l68 57 13-20-57-40m170-1-55 57 17 6 57-62M568 330l49 1 1 12-51 3"/>
+  </g>
+  <g stroke-width="2"><use href="#bolts" transform="translate(339 387) rotate(36)"/><use href="#bolts" transform="translate(262 576) rotate(27)"/><path d="M308 366l4 20m276-78-2 31m10-36 1 31m10-25 1 25M254 361l-1 12m14-14-2 18"/></g>
+  <path d="M138 504q-15 37-5 124m-1-28 11-5m-19-14 8 18m0-78-8 6m8-15-8 6m2 70q-9 9 1 15" stroke-width="3"/>
+  <!-- Tiny neighborhood house, undisturbed upper storey. -->
+  <path d="M278 670v-50h-32l76-57 46-1 15 12 27-11 9 12 44-7 5 14 58-8 33-10 61 49-24 2v63L275 688Z" fill="#faedca"/>
+  <path d="M245 622l71-60 52-1 4 11 22-11 18 9 19-7 27 9 22-11 25 8 24-13 8 11 23-3 67 51-225 10-80-41-50 43Z" fill="#cd7254"/>
+  <path d="M243 622l74-64 86 67-10 7-72-54-67 54z" fill="#fff6d9"/>
+  <path d="M287 625l33-31 37 31v68h-71zm9 66v-45h29v46m-6-21h1M325 614v14h-13v-14zm204 10h44v31h-44zM552 625v29m-23-14h44M260 694l26-7m289 7h63" fill="#f6edd0"/>
+  <g stroke-width="2.2"><path d="M361 572l59 46m-37-40 51 37m43-28 23 25m26-31 28 26m-135-32 18 16m89-16 20 15m-106-12 19 16M270 702l-24 6m352-3 49-4M271 677l-17-8m12 10-22 1m353-5 19-18m-6 22 17-10"/></g>
+  <path d="M109 381q-29 16-57 7m6-8-10 7 9 8M771 380q17 6 30-5m-1 10 6-13-15 1M788 546q-22 1-53-44m-3 11-1-14 15 5" stroke="#b1372d" stroke-width="3"/>
+  <!-- Lookout and its timber gallery. -->
+  <path d="M372 179v-27c1-83 153-103 166-6v35z" fill="#a9c4c5"/>
+  <path d="M369 160q79-18 169-4l2 27-171 4z" fill="#b94234"/>
+  <path d="M388 125q11-28 54-34m-34 25 12-8M471 90q37 8 44 37" stroke-width="3"/>
+  <path d="M350 188l203-8v13l-202 9z" fill="#d6a76c"/>
+  <path d="M351 191l-1-32 20-2m172-7 15 2-4 28m-168 17 2-10m144 5-2-10" stroke-width="3"/>
+  <!-- The bow of a salvaged ship. -->
+  <g>
+    <path d="M189 267l-8-153m-9 7 18-2M112 281l76-105 66 86m-115-69 82-7m-34 19-25 42" stroke-width="3"/>
+    <path d="M182 126q-32-2-74 12l23 9-20 16 72-7Z" fill="#c2412d"/>
+    <path d="M169 132l-18 18m-4-14 20 11" stroke-width="5" stroke="#fff8de"/>
+    <path d="M148 283l7-57 81-8 12 56z" fill="#fdf6d8"/>
+    <path d="M146 229l-1-12 98-9 1 11z" fill="#c86544"/>
+    <path d="M169 255l1-19 18-2v18zm35-4-1-19 19-1 3 18z" fill="#75a9bc"/>
+    <path d="M42 253q94 20 232 3l-8 96q-164 37-197-50z" fill="#b64935"/>
+    <path d="M42 253q94 20 232 3l-3 35q-106 12-200 0Z" fill="#fff6d8"/>
+    <path d="M51 252l-7-32q28 19 99 19M74 258l-5-29m30 33-4-26m30 26-3-23M243 239l43-7-8 23" stroke-width="3"/>
+    <path d="M87 311l26 36 34 8 77 2-88-19z" fill="url(#hatch)" stroke="none"/>
+    <path d="M55 270h18m-5 4-9 8m114 65 44 1m-13-6 45-1" stroke-width="2.3"/>
+  </g>
+  <!-- The shuttle is locked into the branch. -->
+  <path d="M623 245l-15-78 44 6 58 50m-74 66-36 57 81-12 60-50" fill="#cdd8d1"/>
+  <path d="M616 226l-36 5-3 29 40 8m1 6-40 6 4 28 46-3" fill="#849a9b"/>
+  <path d="M610 215c69-5 138-2 184 13 27 8 63 33 63 47-3 24-127 39-243 40z" fill="#fcf5dc"/>
+  <path d="M615 300q144 1 242-25-8 35-243 40zm223-47-17 30 36-8Z" fill="#324d63"/>
+  <path d="M750 225l33 6 19 23-50-3zm42 12 19 8 10 11h-11z" fill="#72979d"/>
+  <path d="M665 321l17 1 43 26h72l-55-50-61 4" fill="#f5eedb"/>
+  <path d="M750 305l44 42-22 1-46-40M619 274h128m-118-98 27 37" stroke-width="3"/>
+  <path d="M611 185l4 14 59 5-10-12z" fill="#ca5d4d"/>
+  <use href="#bolts" x="763" y="266"/>
+  <!-- The central briefing cabin. -->
+  <path d="M324 276l-28-21 46-8 56-21 108 2 71 33-16 13-5 82-234 7Z" fill="#d38759"/>
+  <path d="M292 264l7-13 96-35 105 4 81 38v11l-87-33-97-2z" fill="#b94430"/>
+  <path d="M312 351l266-5 2 17-269 9z" fill="#dbaa63"/>
+  <path d="M303 351v-41l22 4m238-12 15-4v48M314 310l1 43m251-51 1 44M364 367l2-11m16 9 3-13m138 6 2-7" stroke-width="3"/>
+  <use href="#bolts" x="425" y="358"/>
+  <!-- Garage hangs below a loading crane. -->
+  <path d="M131 485l-38-85-41 17 41-32 93 77m-99-39 15-18m-31-14 20 20m-42 7 4 74" fill="#ebc465"/>
+  <path d="M51 490q-6 14 8 21 12 8-2 14-15 4-16-6"/>
+  <path d="M166 458l22-18 141-20 44 14-4 104-193 10Z" fill="#92adb3"/>
+  <path d="M160 456l-3-14 162-34 59 20-3 12-56-16z" fill="#dcaf6a"/>
+  <path d="M154 541l227-9-3 17-226 9z" fill="#d8a55a"/>
+  <path d="M339 436l2 95m10-81 1 55m-15 9 24-3m-11-47 14 4m-189 76 3 10m-11-7 2 8m161-12 32-2" stroke-width="2.5"/>
+  <!-- Dormer and garage under the trunk. -->
+  <path d="M354 640l206-12 1 71-208 2Z" fill="#f4e0af"/>
+  <path d="M348 635l221-14 3 15-223 13z" fill="#b85438"/>
+</svg>

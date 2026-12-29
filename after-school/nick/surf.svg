@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 670 248">
+<defs>
+  <linearGradient id="sky" x2=".9" y2=".6"><stop stop-color="#2020ae"/><stop offset=".6" stop-color="#0669da"/><stop offset="1" stop-color="#00d4f5"/></linearGradient>
+  <pattern id="dots" patternUnits="userSpaceOnUse" width="7" height="7"><circle r="1.25" cx="3" cy="3" fill="#fff" opacity=".27"/></pattern>
+</defs>
+<rect width="670" height="248" fill="url(#sky)"/>
+<path fill="#4ee4ff" opacity=".42" d="M420 126L230 0H300ZM420 126L0 86V30ZM420 126L0 197V161ZM420 126L110 248H188ZM420 126L534 0H599ZM420 126L670 27V65ZM420 126L670 179V215Z"/>
+<rect width="670" height="248" fill="url(#dots)"/>
+<g fill="#fff"><path d="M0 32L33 26L0 11M291 52L346 8L312 53M333 64L366 48L361 56M390 55L354 0L373 0M510 87L589 21L575 47M554 93L628 83L620 70M310 146L338 142L296 172"/>
+<path d="M50 146L55 161L68 166L54 169L48 179L45 165L30 160L45 158ZM320 106L326 117L341 120L325 124L318 137L316 124L301 117L313 117ZM546 24L552 33L565 37L550 39L544 54L541 40L526 33L541 33Z"/></g>
+</svg>

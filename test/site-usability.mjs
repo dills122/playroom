@@ -1,3 +1,4 @@
+import demos from '../gallery/catalog.js'
 import assert from 'node:assert/strict'
 import { pathToFileURL } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
@@ -167,7 +168,7 @@ for (const engine of engines) {
     await page.click('#filters [type=reset]')
     assert.equal(await page.inputValue('#order'), 'featured')
     assert.equal(await page.inputValue('#collection'), '')
-    assert.equal(await page.locator('.entry').count(), 51)
+    assert.equal(await page.locator('.entry').count(), demos.length)
     await page.fill('#search', 'maps')
     const matches = await page.locator('.entry').count()
     assert.ok(matches > 0)

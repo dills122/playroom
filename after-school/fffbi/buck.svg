@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none" stroke="#0b171c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+  <linearGradient id="office" x2=".25" y2="1">
+    <stop stop-color="#80bbae"/><stop offset="1" stop-color="#234951"/>
+  </linearGradient>
+  <linearGradient id="brass" x2=".3" y2="1">
+    <stop stop-color="#fff3a1"/><stop offset=".5" stop-color="#ffdb67"/><stop offset="1" stop-color="#f8b933"/>
+  </linearGradient>
+  <path id="initial" fill-rule="evenodd" d="M8 27H64C96 27 110 41 110 64Q110 87 89 95Q115 101 115 130C115 160 94 173 64 173H8V155L22 152V48L8 45ZM54 47V87H62Q80 87 80 66Q80 47 63 47ZM54 106V153H65Q84 153 84 129Q84 106 64 106Z"/>
+  <pattern id="screen" patternUnits="userSpaceOnUse" width="6" height="6" stroke="none" fill="#081f2d">
+    <circle r="1.05" cx="1" cy="1"/><circle r="1.05" cx="4" cy="4"/>
+  </pattern>
+</defs>
+<path fill="url(#office)" stroke="none" d="M0 0H200V200H0Z"/>
+<!-- Lab tiles and flask -->
+<g stroke="#284f57" opacity=".52" stroke-width="2">
+  <path d="M0 31H200M0 68H200M0 105H200M0 142H200M0 179H200M28 0V200M65 0V200M102 0V200M139 0V200M176 0V200"/>
+  <path d="M0 142H185L181 149H0" fill="#233746"/>
+</g>
+<path fill="url(#screen)" stroke="none" opacity=".48" d="M0 100L180 0H200V200H0Z"/>
+<path fill="#66aabb" d="M58 118L76 84V45L92 43V82L109 118Z"/>
+<!-- Lab coat -->
+<path fill="#deecdc" d="M65 209Q105 159 156 132L198 141L229 207Z"/>
+<path fill="#3b7278" d="M127 169L186 157L143 216Z"/>
+<path fill="#a3bdba" d="M135 208L190 147L205 169L184 177L194 190Z"/>
+<path fill="#fcc243" d="M125 178L147 179L146 190L140 193L143 208H118L133 191Z"/>
+<!-- Ears, tufts, head -->
+<circle cx="110" cy="43" r="22" fill="#915139"/>
+<path fill="#ad5c34" d="M95 120Q82 26 126 31L119 14L139 21L145 4L156 21L179 11L173 28Q217 41 210 112Q225 173 164 178L148 185L142 177L124 178L99 144Z"/>
+<path fill="#78412d" stroke="none" d="M198 60L197 101Q205 160 124 154L135 176L145 173L149 181L169 174L208 161L216 88Z"/>
+<path d="M119 39L131 36L127 29L142 31L146 21L149 31L159 27" stroke="#e89e53" stroke-width="5"/>
+<circle cx="196" cy="45" r="21" fill="#bb7347"/>
+<circle cx="198" cy="46" r="10" fill="#6b382e"/>
+<!-- Eyes and goggles -->
+<path fill="#fff8dc" d="M100 65Q112 47 128 66L131 102L100 98ZM140 68C148 37 185 58 174 87Q168 108 143 99Z"/>
+<ellipse cx="150" cy="82" rx="6" ry="11" fill="#0b171c"/>
+<ellipse cx="121" cy="83" rx="4" ry="8" fill="#0b171c"/>
+<path d="M142 51Q154 36 172 48M112 50L128 55" stroke-width="5"/>
+<path d="M135 76L129 76M184 72L211 65" stroke-width="9"/>
+<g stroke-width="6" fill="#67e8ed" fill-opacity=".2">
+  <path d="M94 63L126 62Q133 62 130 92L126 103L90 99Z"/>
+  <path d="M138 63L187 58Q194 91 179 100L143 105Q134 103 138 63Z"/>
+</g>
+<path d="M165 73L173 65M162 89L181 69M110 76L115 69" stroke="#fff" stroke-width="4"/>
+<circle cx="150" cy="78" r="2.8" stroke="none" fill="#fff"/>
+<!-- Muzzle and teeth -->
+<path fill="#392325" d="M104 116L176 118Q170 168 129 163L100 150Z"/>
+<path fill="#e05d53" d="M117 159Q140 136 156 154Q138 169 117 159Z"/>
+<path fill="#fffdef" d="M108 115L153 115L143 156L105 152Z"/>
+<path d="M129 121L125 153" stroke-width="2.6"/>
+<path fill="#f6c382" d="M132 108C169 81 195 126 162 134Q147 143 132 127Q117 143 93 124L95 109Z"/>
+<path fill="#0b171c" d="M107 100Q111 91 139 96Q152 99 142 110L130 118Q111 111 107 100Z"/>
+<path stroke="white" d="M117 100L129 99"/>
+<path d="M169 117L203 99M173 124L201 119M169 129L197 139" stroke-width="2.6"/>
+<path d="M151 115L153 115M161 121L162 121M150 125H151"/>
+
+<g stroke-linejoin="miter">
+  <use href="#initial" stroke-width="6" fill="#0b171c" x="4" y="5"/>
+  <use href="#initial" fill="url(#brass)" stroke-width="4"/>
+</g>
+
+<!-- Test tube -->
+<g transform="rotate(-26 64 171)">
+  <path fill="#b0eeeb" d="M57 121H81V182Q79 198 69 198Q57 198 57 182Z"/>
+  <path fill="#a4e127" stroke-width="2.6" d="M57 150Q62 145 69 151T81 150V186Q79 198 69 198Q57 198 57 182Z"/>
+  <rect x="53" y="116" width="32" height="10" rx="3" fill="#e0ffff"/>
+  <path d="M63 133V170" stroke="white" stroke-width="3"/>
+  <circle fill="#faff78" cx="74" cy="160" r="3" stroke="none"/>
+</g>
+<path fill="#904f38" d="M112 208L99 174Q90 159 72 162Q56 165 61 173Q53 177 61 183Q54 190 68 194L81 207Z"/>
+<path d="M61 173L75 171M61 183L78 180" stroke-width="3"/>
+</svg>

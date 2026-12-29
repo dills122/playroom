@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-playroom="shelf">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FFFBI · The Fin, Fur and Feather Bureau of Investigation</title>
+  <meta name="description" content="Meet five animal investigators and open the FFFBI Case Archives, from the missing doughnut to a ghost train.">
+  <link rel="icon" href="finn.svg">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/composition.css">
+  <link rel="stylesheet" href="bureau.css">
+  <script defer src="bureau.js"></script>
+</head>
+<body>
+<main class="pr-world">
+  <header data-region="masthead" class="mast pr-container">
+    <h1>The Fin, Fur and Feather <span>Bureau of Investigation</span></h1>
+    <p>Fighting crime on land, at sea <span>and occasionally during lunch.</span></p>
+  </header>
+  <nav data-region="stage" class="switchboard" aria-label="Visit an agent’s desk">
+    <div class="pr-container pr-composition" data-arranged>
+      <a class="pr-anchor pr-object" style="--pr-x:10%" href="agents/finn.html" aria-label="Agent Finn, Dive Team">
+        <img src="finn.svg" width="200" height="200" alt="">
+        <strong>Finn</strong><span>Dive Team</span>
+      </a>
+      <a class="pr-anchor pr-object" style="--pr-x:30%" href="agents/faye.html" aria-label="Agent Faye, Field Ops">
+        <img src="faye.svg" width="200" height="200" alt="">
+        <strong>Faye</strong><span>Field Ops</span>
+      </a>
+      <a class="pr-anchor pr-object" style="--pr-x:50%" href="agents/flo.html" aria-label="Agent Flo, Surveillance">
+        <img src="flo.svg" width="200" height="200" alt="">
+        <strong>Flo</strong><span>Surveillance</span>
+      </a>
+      <a class="pr-anchor pr-object" style="--pr-x:70%" href="agents/buck.html" aria-label="Agent Buck, Crime Lab">
+        <img src="buck.svg" width="200" height="200" alt="">
+        <strong>Buck</strong><span>Crime Lab</span>
+      </a>
+      <a class="pr-anchor pr-object" style="--pr-x:90%" href="agents/izzy.html" aria-label="Agent Izzy, Wiretap">
+        <img src="izzy.svg" width="200" height="200" alt="">
+        <strong>Izzy</strong><span>Wiretap</span>
+      </a>
+    </div>
+  </nav>
+  <section data-region="rail" class="pr-container pr-collection stories" aria-label="Case file 042">
+    <a class="story" href="cases/042.html">
+      <img src="missing.svg" width="300" height="120" alt="">
+      <span><strong>The Missing Doughnut</strong>Someone stole the Chief’s breakfast. Open case #042.</span>
+    </a>
+    <a class="story" href="evidence.html">
+      <img src="evidence.svg" width="300" height="120" alt="">
+      <span><strong>Evidence Locker</strong>Inspect the crumbs, the cup and one odd little dent.</span>
+    </a>
+    <a class="story" href="hotline.html">
+      <img src="hotline.svg" width="300" height="120" alt="">
+      <span><strong>Chief’s Hotline</strong>Pick up! The Chief has left three urgent messages.</span>
+    </a>
+  </section>
+  <aside data-region="readout" class="pr-cluster pr-container memo" aria-label="Office memos">
+    <svg width="34" height="27" viewBox="0 0 40 32" aria-hidden="true" stroke="#0c2026" stroke-width="2.4" stroke-linejoin="round">
+      <path fill="#13272a" d="M6 18L10 30L15 29L13 19Z"/>
+      <path fill="#e99235" d="M2 13L13 12L26 2L29 24L14 20L3 22Z"/>
+      <path fill="#ffdb71" d="M11 12L25 2L28 26L13 20Z"/>
+      <path fill="none" d="M31 8L35 3M33 13L40 12M33 18L39 21" stroke="#ffda66"/>
+    </svg>
+    <div><b>Office memo</b> <span id="memo" aria-live="polite">Please stop faxing sandwiches. The cheese jams.</span></div>
+    <button id="next" aria-label="Next office memo" title="Next office memo">Next <span aria-hidden="true">»</span></button>
+  </aside>
+  <footer data-region="footer" class="pr-stack">
+    <nav class="pr-cluster" aria-label="Bureau information">
+      <a class="archive-home" href="archive.html">Case Archives »</a>
+      <a href="agents.html">Agent Directory</a>
+      <button aria-haspopup="dialog" data-file="case">Quick Reports</button>
+      <button aria-haspopup="dialog" data-file="about">About the Bureau</button>
+      <button aria-haspopup="dialog" data-file="help">Help</button>
+    </nav>
+    <p>FFFBI &nbsp;·&nbsp; HEADQUARTERS &nbsp;·&nbsp; 2004</p>
+  </footer>
+</main>
+<dialog id="dossier" aria-labelledby="heading">
+  <div class="folder">
+    <div class="folder-tab">FFFBI &nbsp;/&nbsp; <span id="tab">042</span></div>
+    <button id="close" aria-label="Close file" autofocus>×</button>
+    <article class="paper" id="paper"></article>
+    <nav id="routes" class="pr-cluster" aria-label="File navigation"></nav>
+  </div>
+</dialog>
+</body>
+</html>

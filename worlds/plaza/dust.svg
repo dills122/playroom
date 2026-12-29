@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="510" height="387" viewBox="0 0 510 387">
+  <defs>
+    <path id="flash" d="M0 -18Q1 -1 12 0Q1 1 0 18Q-1 1 -12 0Q-1 -1 0 -18"/>
+    <path id="dots" stroke-linecap="round" stroke="white" stroke-width="2" d="M8 50h0M41 126h0M24 117h0M185 79h0M96 61h0M120 97h0M155 110h0M171 31h0M137 35h0M158 82h0M70 87h0M46 4h0M215 145h0M33 56h0M80 151h0M99 172h0M181 160h0"/>
+    <filter id="speckle">
+      <feTurbulence type="fractalNoise" baseFrequency=".79" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+  </defs>
+  <rect width="100%" height="100%" opacity=".12" filter="url(#speckle)"/>
+  <g fill="#91f9ff">
+    <use href="#flash" transform="translate(83 91)"/>
+    <use href="#flash" transform="translate(437 23) scale(.49)"/>
+    <use href="#flash" transform="translate(248 284) scale(.32)"/>
+    <circle cx="456" cy="251" r="3"/>
+    <circle cx="126" cy="221" r="2"/>
+  </g>
+  <g fill="#fffbb3">
+    <use href="#flash" transform="translate(152 310) scale(.5)"/>
+    <use href="#flash" transform="translate(298 137) scale(.78)"/>
+    <circle cx="246" cy="79" r="2.8"/>
+    <circle cx="62" cy="302" r="2.4"/><circle cx="319" cy="328" r="2"/>
+  </g>
+  <g opacity=".61">
+    <use href="#dots"/><use href="#dots" transform="translate(482 210) rotate(178)"/>
+    <use href="#dots" transform="translate(64 196) scale(.85)"/>
+    <use href="#dots" transform="translate(288 169) scale(1 1.15)"/>
+  </g>
+</svg>

@@ -86,3 +86,30 @@ footer strong{margin-right:auto}
   .links{grid-template-columns:1fr}
   .canvas{max-width:210px}
 }
+
+/* A strip of snapshots from the six After School sites. */
+.afterschool {padding:1.9rem 0 2rem;border-bottom:2px solid #decca2}
+.afterschool .row {justify-content:space-between}
+.afterschool h2 a {color:#183e76;text-decoration:none}
+.afterschool h2 b {color:#b42f25}
+.afterschool p {font-weight:700;margin:.45rem 0 1rem}
+.afterschool .more {display:inline-flex;align-items:center;color:var(--home-blue);font-weight:800;text-decoration:underline;text-underline-offset:.18em;min-height:36px}
+.snapshots {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1rem;padding-top:.6rem}
+.snapshots a {
+  position:relative;background:#fff;padding:.36rem .36rem .56rem;
+  font:700 clamp(.95rem,1.44vw,1.15rem)/1.15 var(--pr-display);
+  text-decoration:none;color:var(--home-ink);
+  text-align:center;transform:rotate(-2deg);
+  box-shadow:0 2px 4px #38244838;border:1px solid #b5ab98
+}
+.snapshots a:nth-child(even) {transform:rotate(2deg)}
+.snapshots a::before {
+  content:'';position:absolute;top:-.45rem;left:33%;width:34%;height:1rem;
+  background:repeating-linear-gradient(90deg,#ffffff52 0 2px,transparent 2px 5px),var(--tape);
+  transform:rotate(-5deg);opacity:.93
+}
+.snapshots img {width:100%;aspect-ratio:1.38;height:auto;object-fit:cover;display:block;margin-bottom:.56rem}
+.snapshots a:focus-visible,.snapshots a:hover {z-index:1;transform:translateY(-4px);box-shadow:0 6px 9px #36204450}
+.afterschool a:hover{text-decoration:underline;text-underline-offset:.18em}
+@media(max-width:62rem){.snapshots{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6rem 1.1rem}}
+@media(max-width:36rem){.snapshots{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem .78rem}.afterschool .row{gap:.1rem}.afterschool p{margin-top:.3rem}}

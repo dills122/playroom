@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="155" height="155" viewBox="0 0 155 155">
+  <g fill="#fff" opacity=".24">
+    <path id="f" d="M29 23C17 1 48 1 41 23C61 7 70 37 47 34C67 51 36 64 35 40C30 63 2 48 22 34C0 38 8 10 29 23ZM35 24a7 7 0 1 0 .01 0" fill-rule="evenodd"/>
+    <use href="#f" transform="translate(77 77) rotate(24 35 34)"/>
+    <path d="M110 15Q110 32 95 33Q110 33 110 50Q111 33 125 33Q111 32 110 15M35 95Q35 111 20 112Q35 112 35 129Q36 112 51 112Q36 111 35 95"/>
+    <circle cx="74" cy="74" r="5"/><circle cx="148" cy="148" r="4"/>
+  </g>
+</svg>

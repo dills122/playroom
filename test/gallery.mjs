@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import sourceFor from '../scripts/example-markup.cjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const demos = require('../gallery/catalog.js')
@@ -8,7 +8,7 @@ export async function gallery(page, open, audit) {
   await page.click('#demoLink')
   await page.waitForURL('**/gallery/index.html#?component=scene')
   const count = async (n) => assert.equal(await page.locator('.entry').count(), n)
-  await count(3)
+  await count(5)
   await page.click('#filters [type=reset]')
   await count(demos.length)
   const loadPreviews = () =>
@@ -32,16 +32,17 @@ export async function gallery(page, open, audit) {
   await count(demos.length)
   await audit('Demo gallery')
   assert.equal(new Set(demos.map((d) => d.path)).size, demos.length)
+  const offline = (d) => d.collection === 'Complete sites' && d.id !== 'sprung-floor'
   const paths = await page
     .locator('.actions a')
     .evaluateAll((links) => links.map((a) => a.getAttribute('href')))
   assert.deepEqual(
     paths,
-    demos.map((d) => '../' + d.path)
+    demos.map((d) => offline(d) ? 'https://dills122.github.io/playroom/' + d.path : '../' + d.path)
   )
   const components = await page.evaluate(() => componentsByDemo)
   for (const demo of demos) {
-    const html = readFileSync(new URL('../' + demo.path, import.meta.url), 'utf8')
+    const html = sourceFor(demo)
     for (const [key, [, ids]] of Object.entries(components)) {
       const found =
         key === 'thread'
@@ -59,8 +60,20 @@ export async function gallery(page, open, audit) {
     }
   }
   if (process.env.CAPTURE) await page.screenshot({ path: 'docs/gallery.png' })
+  assert.deepEqual(demos.slice(0, 6).map(d => d.collection), Array(6).fill('After School'))
+  await page.selectOption('#collection', 'After School')
+  await count(6)
+  assert.equal(await page.innerText('.entry:first-child [data-field="palette"]'), '8 pages')
+  await loadPreviews()
+  await page.reload()
+  await count(6)
+  await page.click('#filters [type=reset]')
+  await page.fill('#search', 'React 19')
+  await count(1)
+  assert.equal(await page.innerText('.entry h3'), 'Cone Six Club')
+  await page.click('#filters [type=reset]')
   await page.fill('#search', 'pr-swatch')
-  await count(2)
+  await count(4)
   await page.selectOption('#collection', 'Activity')
   await count(1)
   await page.click('.star')
@@ -73,7 +86,7 @@ export async function gallery(page, open, audit) {
   await page.click('#empty button')
   await count(demos.length)
   await page.selectOption('#component', 'scene')
-  await count(3)
+  await count(5)
   await page.selectOption('#palette', 'Shelf')
   await count(1)
   await page.click('#surprise')
@@ -113,7 +126,7 @@ export async function gallery(page, open, audit) {
   await page.waitForFunction(() => !location.hash)
   await page.reload()
   await page.selectOption('#order', 'name')
-  assert.equal(await page.innerText('.entry:first-child h3'), 'Blink-O-Matic')
+  assert.equal(await page.innerText('.entry:first-child h3'), 'Barbie’s Bedroom')
   await page.selectOption('#order', 'featured')
   await page.click('.entry:first-child .preview')
   for (const [i, d] of demos.entries()) {
@@ -122,10 +135,12 @@ export async function gallery(page, open, audit) {
     assert.equal(await page.innerText('#title'), d.name)
     assert.equal(
       await page.getAttribute('#source', 'href'),
-      'https://github.com/dills122/playroom/blob/main/' + d.path
+      'https://github.com/dills122/playroom/' + (d.collection === 'Complete sites'
+        ? 'tree/main/test/sites/' + d.id : 'blob/main/' + d.path)
     )
     assert.ok(await page.locator('#partsList a').count(), d.name + ' has component recipes')
-    assert.ok((await page.getAttribute('#demo', 'src')).endsWith('/' + d.path))
+    const preview = offline(d) ? '/offline.html#' + d.id : '/' + d.path
+    assert.ok((await page.getAttribute('#demo', 'src')).endsWith(preview), d.path)
     assert.ok((await page.getAttribute('#launch', 'href')).endsWith('/' + d.path))
   }
   await page.click('#next')
@@ -159,6 +174,7 @@ export async function gallery(page, open, audit) {
   await page.click('#complete')
   await page.waitForLoadState('domcontentloaded')
   assert.equal(await page.locator('#sites li').count(), 6)
+  await loadPreviews()
   await page.click('#demos')
   await page.waitForURL('**/gallery/index.html#?search=maple')
   await count(1)
@@ -178,6 +194,9 @@ export async function gallery(page, open, audit) {
   assert.equal(await focused.getAttribute('data-key'), key)
   assert.ok((await focused.boundingBox()).y > 48)
   await page.setViewportSize(desktop)
+  // Restoring the desktop grid starts another row of lazy requests. Let them
+  // decode before the browser suite navigates away and cancels those files.
+  await loadPreviews()
   console.log(
     'Gallery filters, ' +
       demos.length +

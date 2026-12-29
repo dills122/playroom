@@ -1,0 +1,182 @@
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { margin: 0; min-height: 100%; color: var(--pr-cream) }
+body {
+  font: 700 1rem/1.4 var(--pr-body);
+  background: url(cellar.svg) center/82px, radial-gradient(ellipse at 50% 38%,#57b0a3,#236770 62%,#123448) fixed;
+}
+.paints { position: absolute }
+main { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; align-items: center }
+section { outline: none }
+#cabinet { width: 100%; display: grid; justify-items: center }
+.furniture { position: relative; width: min(100%,max(370px, (100svh - 102px) * 1.548),1450px) }
+.furniture:has([data-arranged])::before {
+  content: ''; position: absolute; inset: 18.11% 3.2% 1.7%; background: url(case.svg) center/100% 100%;
+  filter: drop-shadow(0 14px 7px #0d112988);
+}
+h1 { position: relative; width: min(90%, 650px); margin: auto }
+.furniture:has([data-arranged]) h1 { position: absolute; width: 61.4%; top: 0; left: 19.3%; pointer-events: none; z-index: 2 }
+h1 svg, #museum svg.painting, .pieces svg, .vignette svg {
+  display: block; width: 100%; height: 100%; overflow: visible; stroke: #3b1a22; stroke-width: 4;
+  fill: #3b1a22; stroke-linejoin: round; stroke-linecap: round; font: 700 1rem/1 var(--pr-display);
+}
+#museum svg.painting { position: absolute; inset: 0; z-index: -1 }
+.gold { fill: url(#lemon); stroke: #401923; stroke-width: 10; paint-order: stroke; filter: drop-shadow(0 4px #bf5124) }
+.tag { fill: #4b2024; stroke: none; font-size: 30px; text-anchor: middle }
+.pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 580px; margin: auto; align-items: center; gap: 8px }
+.pieces span { display: none }
+.pieces > a { padding: 5%; background: #763729 }
+#layout .pr-drawing-layer { --blue: #fff58c; isolation: isolate }
+#layout .pr-drawing-layer:not([data-layer=cat],[data-layer=plant]) {
+  border-radius: 12px;
+  box-shadow: 0 4px #ffc57599, 0 0 0 5px #361421, inset 3px 5px #fff7bc66, inset -4px -6px #1d071a52;
+}
+#layout [data-layer=mail] { background: linear-gradient(150deg,#77dbac,#138d85 57%,#11666c) }
+#layout [data-layer=trick] { background: linear-gradient(150deg,#ff8a45,#d53939 57%,#991f34) }
+#layout [data-layer=jar] { background: radial-gradient(#ac6333,#461626 78%) }
+#layout [data-layer=door] { background: #381c2b }
+#layout [data-layer=tank] { background: linear-gradient(135deg,#58dccb,#218586,#15576b) }
+#layout .pr-drawing-layer:focus-within { z-index: 10 }
+#layout .pr-drawing-layer:is(:hover,:focus-within) { filter: brightness(1.13) drop-shadow(0 0 6px #ffed8a) }
+#layout .pr-drawing-layer:is(:hover,:focus-within) .painting { translate: 0 -3px }
+#layout .pr-drawing-layer:active .painting { translate: 0 2px }
+#layout .pr-hit-ring { stroke: #fff8a4; filter: drop-shadow(0 0 4px #292050) }
+.awake, .on .shut { display: none }
+.on .awake { display: inline }
+.whisper { margin: 0 0 6px; padding: 2px 1rem; font: 700 clamp(1rem,2.6vw,1.25rem)/1.35 var(--pr-display); text-align: center; color: #fff4be; text-shadow: 0 2px 1px #061c35 }
+footer, nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: center }
+footer { gap: 0 .5rem; margin-top: 2px; padding: 3px 0; width: 100%; background: #092837a6; border-block: 1px solid #c2ffdf52 }
+footer a { display: flex; align-items: center; min-height: 44px; padding: 4px .65rem; font: 700 1.08rem/1 var(--pr-display); color: #fff7cb; text-underline-offset: .25em }
+footer a[data-pr-visited] { color: #87f0d6 }
+footer a:is(:hover,[aria-current]) { color: #ffdf52; text-decoration-thickness: 3px }
+footer a:focus-visible, .pieces a:focus-visible { outline: 3px solid var(--pr-gold) }
+@media (orientation: portrait) {
+  .furniture { width: min(100%, max(270px, (100svh - 142px) * .633)) }
+  .furniture:has([data-arranged])::before { inset: 18.24% .35% 1.54% }
+  .furniture:has([data-arranged]) h1 { width: 97%; left: 1.5%; top: 7.3% }
+}
+@media (max-width: 619px) {
+  footer:has(nav a) { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 }
+  nav { display: contents }
+  footer a { justify-content: center; text-align: center }
+  footer a { padding-inline: .38rem; font-size: 1rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .painting, .pr-drawing-layer { transition: filter .17s, translate .17s }
+  .on .awake { animation: pop .33s ease-out; transform-origin: center }
+  @keyframes pop { from { scale: .6 } 66% { scale: 1.12 } to { scale: 1 } }
+}
+
+/* The controls in the four compartments stay usable without the navigator. */
+.room {
+  width: min(95%, 700px); text-align: center; margin: auto; padding: 1rem 0 1.5rem; color: #fffad5;
+  font-size: clamp(1rem, 2.1vw, 1.25rem); text-wrap: balance;
+}
+.room h2 {
+  margin: 0; font: 700 clamp(2.5rem, 8svh, 4.5rem)/1.17 var(--pr-display); color: var(--pr-gold);
+  -webkit-text-stroke: .13em #46202a; paint-order: stroke; filter: drop-shadow(0 4px #ab4829);
+}
+.room > p { margin: .52rem auto 1rem; text-shadow: 0 2px #123448 }
+.vignette {
+  width: min(96%, 76svh); margin: .85rem auto; aspect-ratio: 500/280;
+  background: radial-gradient(ellipse at center, #d2ffac, #51b0a8 60%, #236770);
+  overflow: hidden; border-radius: 55% 55% 15% 15% / 30% 30% 22% 22%;
+  box-shadow: inset 0 0 0 6px #3b1925, inset 0 6px 36px #30102799, 0 0 0 5px #ffc855, 0 0 0 9px #39141a, 0 9px 0 8px #833221;
+  border: 6px solid #753a33;
+}
+.vignette svg { padding: 0; overflow: hidden }
+#moon-door .vignette { background: radial-gradient(ellipse at 38% 78%, #6655c0,#26226b 55%,#12173d) }
+#tank .vignette { background: linear-gradient(#81ece5,#1aa2ca 55%,#335293) }
+.room fieldset, .stir {
+  display: flex; justify-content: center; align-items: center; flex-wrap: wrap;
+  margin: .8rem 0; gap: .45rem; padding: 0; border: none;
+}
+.room .vignette + fieldset { margin-top: 1.7rem }
+.room legend {
+  display: block; padding: 0; font-family: var(--pr-display); margin: 0 auto .32em;
+  text-shadow: 0 2px #092837;
+}
+.room label {
+  border-radius: .6em; cursor: pointer; padding: .35rem .68rem; display: inline-flex; align-items: center; gap: .3rem;
+  border: 3px solid #471627; background: #ffefc3; color: #4d2031; box-shadow: inset 0 3px white, 0 3px #6c2a23;
+  min-height: 44px; font-family: var(--pr-display);
+}
+.room label:is(:hover,:has(:checked)) { background: #ffcc57; box-shadow: inset 0 3px #ffac45, 0 2px #471627 }
+.room label:has(:focus-visible) { outline: 3px solid white; outline-offset: 3px }
+.room input { width: 1.1rem; height: 1.1rem; cursor: pointer; margin: 0; accent-color: #561c43 }
+.room .stir { display: flex; width: fit-content; margin-inline: auto }
+.room .pr-button { margin-top: .55rem }
+#jar:has([value=rose]:checked) { --silk: #fc5b87 }
+#jar:has([value=ice]:checked) { --silk: #72e3ff }
+#jar:has([value=plum]:checked) { --dots: #8753db }
+#jar:has([value=red]:checked) { --dots: #ed413f }
+#moon-door:has([value=cat]:checked) .kitten,
+#moon-door:has([value=fish]:checked) .fish,
+#moon-door:has([value=moth]:checked) .butterfly {
+  stroke: #ffe986; filter: drop-shadow(0 0 7px #ffed7f);
+}
+#tank { --inkling: #ff695c }
+#tank:has([value=grape]:checked) { --inkling: #ad70ff }
+#tank:has([value=lime]:checked) { --inkling: #aae646 }
+.puffs { opacity: 0; fill: var(--inkling); transform-origin: center; scale: .5 }
+#tank:has([value=stir]:checked) .puffs { opacity: .8; scale: 1.35 }
+.note {
+  max-width: 480px; width: 94%; margin: 1.7rem auto 1.2rem; border: 3px solid #582b28;
+  background: repeating-linear-gradient(transparent 0 calc(1.5em - 1px),#8dbaad8c calc(1.5em - 1px) 1.5em), #fff5c9;
+  line-height: 1.5; color: #523023; box-shadow: 0 6px #e4b777,0 10px #572833;
+  padding: 1.5em 1.3em; text-align: left; rotate: -2deg;
+}
+.note svg {
+  padding: 6px; border: 2px dashed #af7245; background: #ffe394;
+  width: 26%; float: right; margin: .15rem 0 .2rem .4rem; rotate: 10deg; stroke-linecap: round;
+}
+.note p { margin: 0 }
+.note p:last-child { margin-top: 1.5em; font-family: var(--pr-display) }
+.note article { display: none; min-height: 9em }
+#post:has([value=one]:checked) .one, #post:has([value=two]:checked) .two, #post:has([value=three]:checked) .three { display: block }
+@media (max-width: 405px) {
+  .room label { padding-inline: .45rem }
+  footer a { font-size: .92rem }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .room article { animation: open .27s ease-out }
+  @keyframes open { from { opacity: .45; translate: 0 8px; rotate: 4deg } }
+  .room .flutter { animation: wings 3.2s ease-in-out 1 }
+  @keyframes wings { 50% { transform: scale(.9, 1) rotate(-4deg) } }
+  .room .float { animation: bob 3.8s ease-in-out 1 }
+  @keyframes bob { 50% { transform: translateY(-6px) rotate(5deg) } }
+  .puffs { transition: scale .44s, opacity .36s }
+}
+
+@media (max-height: 700px) {
+  .room { padding: .36rem 0 1rem }
+  .room > p, .room fieldset { margin-block: .36rem }
+  .room .vignette + fieldset { margin-top: 1.25rem }
+  .room .pr-button { margin-top: .2rem }
+  .room legend { margin-bottom: .2rem }
+  .vignette { width: min(94%, 66svh) }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .room h2 { font-size: 2rem }
+  .room .vignette { width: 45svh }
+  .room > p { font-size: .94rem }
+  .room label { font-size: .92rem }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  main { flex-flow: row; justify-content: space-between; padding-inline: .6rem }
+  footer { flex: 0 0 118px; width: auto; border-radius: 18px; gap: 0 }
+  footer:has(nav a) { display: flex }
+  footer a { font-size: .94rem; padding-inline: .2rem }
+  nav { flex-direction: column }
+  #cabinet { width: calc(100% - 124px) }
+  .furniture { width: min(100%, max(366px, (100svh - 38px) * 1.548)) }
+  .whisper { margin-bottom: 0; font-size: 1rem }
+  .room { width: calc(100% - 134px); font-size: .95rem }
+  .room h2 { font-size: 2.25rem }
+  .room .vignette { width: 44%; float: left; margin-inline: 2% }
+  .room label { padding-inline: .28rem; font-size: .9rem }
+  .room label input { width: .88rem; height: .88rem }
+  .room .vignette + fieldset { margin-top: .7rem }
+  .note { margin-block: .75rem; font-size: .88rem }
+  .note svg { width: 18% }
+}

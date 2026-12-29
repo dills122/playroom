@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 120" stroke="#101e2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" stroke="none" fill="#091327" opacity=".3"/></pattern>
+ <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 15V0H15" stroke="#558089" stroke-width="1.4" opacity=".45"/></pattern>
+ <path id="star" d="M0-8Q0 0 7 0Q0 0 0 8Q0 0-7 0Q0 0 0-8" stroke="none" fill="#fff4a1"/>
+</defs>
+
+<path fill="#f88c37" stroke="none" d="M0 0H300V120H0Z"/>
+<circle cx="123" cy="67" r="68" fill="#ffe78a" stroke="none"/>
+<path fill="url(#dots)" stroke="none" d="M0 0H54V73H0ZM187 0H300V90H233Z"/>
+<path fill="#44b1be" d="M-5 81Q5 60 31 74Q62 81 93 70Q153 61 196 74T305 59V127H-5Z"/>
+<g transform="translate(148 -3) rotate(9)"><g id="flag">
+  <path d="M8 7L23 95" stroke="#1b2530" stroke-width="7"/>
+  <path d="M8 7L23 95" stroke="#b0803e" stroke-width="2"/>
+  <path fill="#eb3e35" d="M9 10Q33-1 47 10Q61 17 85 1L91 39Q68 52 49 43Q35 35 14 48Z"/>
+  <path d="M34 15L56 16L45 36" stroke="#fff9ce" stroke-width="7" stroke-linecap="square"/>
+</g></g>
+<g transform="translate(53 -6) scale(1.05)"><g id="duck">
+  <path fill="#f7a016" d="M41 66Q24 36 45 21C65 5 100 13 97 44Q97 63 84 68Q105 74 141 53C152 97 124 114 76 113Q27 113 33 81Z"/>
+  <path fill="#ffdc31" stroke="none" d="M44 66Q29 37 49 21Q59 13 74 17Q96 21 93 49Q89 66 74 71Q108 82 139 58Q132 100 77 103Q46 105 35 83Z"/>
+  <path d="M55 30Q62 22 75 26" stroke="#fff59b" stroke-width="6"/>
+  <path d="M60 44Q56 60 42 52Q36 59 19 52Q16 63 38 67Q26 70 29 73Q48 81 64 61Z" fill="#f56b25"/>
+  <path d="M36 65L51 64" stroke-width="2.6"/>
+  <ellipse cx="62" cy="43" rx="6" ry="8" fill="#111b28"/>
+  <circle cx="64" cy="41" r="2.6" fill="white" stroke="none"/>
+  <path d="M67 91Q65 73 91 81Q110 87 126 74Q115 97 88 99L92 94L77 98" fill="#ffc52c" stroke-width="3"/>
+</g></g>
+<path fill="#ddfff3" d="M-5 95L57 103Q40 90 69 99Q85 116 120 110Q170 105 196 91L219 72L212 88Q232 77 254 83Q219 88 226 97L280 94L221 106L198 104L175 112L206 118H85L68 112L15 116Z" stroke-width="2.5"/>
+<path d="M38 82L21 80M61 87L47 85M245 67L307 60M261 79L294 73M230 111L267 108" stroke="#fff8ca"/>
+<path d="M8 30H52M38 17H74M11 42H34M261 33H294" stroke="#fff8ca" stroke-width="5"/>
+
+</svg>
