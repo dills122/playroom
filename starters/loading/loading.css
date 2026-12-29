@@ -19,7 +19,7 @@ nav { justify-content: space-between; }
 #placeholder {
   position: absolute;
   inset: 0;
-  --pr-surface-inset: url("preview.svg") center / cover;
+  background: var(--pr-surface-inset) url("preview.svg") center / cover;
   border-radius: 0;
 }
 #beach [data-image=error] { padding: 1rem; }
