@@ -355,3 +355,9 @@ footer {
   #quick {gap:.35rem}
   .shelves a {font-size:.89rem}
 }
+
+@media (max-width: 560px) {
+  .shelves { gap: 0; justify-content: space-between }
+  .shelves a { padding-inline:.26rem; text-align:center; font-size:.85rem; gap:.2rem }
+  .shelves a span { padding-inline:.3rem; min-width:0 }
+}

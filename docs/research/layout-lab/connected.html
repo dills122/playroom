@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="../../site.css" />
     <script defer src="../../site.js"></script>
     <script defer src="../../../dist/connected.js"></script>
+    <script defer src="../../../dist/worlds.js"></script>
     <script defer src="../../../wireframes/starters.js"></script>
     <script defer src="bundle.js"></script>
     <script defer src="../../download.js"></script>
@@ -33,6 +34,7 @@
       <div class="row">
         <button id="drafts" aria-haspopup="dialog">Drafts</button>
         <button id="open">Open JSON</button><input id="import" type="file" accept=".json" hidden />
+        <button id="buildSite" aria-haspopup="dialog">Link rooms</button>
         <button id="save" class="gold">Export ↓</button>
       </div>
     </header>
@@ -124,6 +126,7 @@
           <div id="matrix"></div>
         </div>
         <div id="issues"></div>
+        <div id="parity" aria-live="polite"></div>
         <p id="variantNote" class="note" hidden></p>
       </section>
       <p class="note">
@@ -155,12 +158,42 @@
         <button id="draftExport">Export current project</button>
       </div>
     </dialog>
+    <dialog id="roomBox" aria-labelledby="roomHeading">
+      <div class="bar"><h2 id="roomHeading">Link rooms</h2><form method="dialog"><button>Close</button></form></div>
+      <p>Choose a sign, then decide what opens when someone presses it. Use the same destination ID on other signs to share a room.</p>
+      <label>Sign in this layout<select id="linkSign"></select></label>
+      <div class="pair">
+        <label>Open a<select id="linkKind"><option value="room">Room</option><option value="dialog">Pop-up window</option><option value="link">Web page</option></select></label>
+        <label>Room or link ID<input id="linkId" maxlength="80" /></label>
+      </div>
+      <label>Title<input id="linkTitle" maxlength="200" /></label>
+      <label id="copyField">What’s inside<textarea id="linkText" rows="3" maxlength="10000"></textarea></label>
+      <label id="nextField">Next stop<select id="linkNext"></select></label>
+      <label id="urlField" hidden>Page address<input id="linkHref" placeholder="about.html or https://…" maxlength="2048" /></label>
+      <label class="matchBoth"><input type="checkbox" id="linkBoth" /> Link the matching sign in both layouts</label>
+      <p id="linkStatus" role="status"></p>
+      <div class="row">
+        <button id="linkApply" class="gold">Save link</button><button id="unlink">Unlink</button>
+        <button id="trySite">Try site</button>
+      </div>
+      <p>Try site opens your last saved links. Use Export for a standalone page or a ZIP with local files.</p>
+    </dialog>
+    <dialog id="sitePreview" aria-label="Try your site">
+      <div class="bar"><h2>Try your site</h2><form method="dialog"><button>Back to links</button></form></div>
+      <iframe title="Working website preview" sandbox="allow-scripts"></iframe>
+    </dialog>
+    <dialog id="moveBox" aria-label="Preview a move">
+      <div class="bar"><h2>Preview a move</h2><form method="dialog"><button>Cancel</button></form></div>
+      <div id="moveStage"></div><p id="moveInfo"></p>
+      <button class="gold" id="applyMove">Apply move</button>
+    </dialog>
     <dialog id="downloads" aria-labelledby="dlTitle">
       <div class="bar">
         <h2 id="dlTitle">Take your layout</h2>
         <form method="dialog"><button>Close</button></form>
       </div>
-      <p>Save both layouts, the current slider position and selection.</p>
+      <p>Save both layouts, the current slider position, selection and room links.</p>
+      <p id="unlinked"></p>
       <label>Project name<input id="title" maxlength="64" /></label>
       <label
         >Export behavior<select id="mode">

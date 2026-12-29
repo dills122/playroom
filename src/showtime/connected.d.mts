@@ -35,6 +35,8 @@ export interface Layer extends Partial<Record<Property, number>> {
   hidden?: boolean
   parent?: string
   track?: string
+  follow?: string
+  action?: string
   from?: string
   to?: string
   fromPort?: Pair
@@ -73,6 +75,7 @@ export interface ConnectedProject {
   parameter: string
   value: number
   selected?: string | null
+  destinations?: import('./worlds.mjs').Destination[]
   wide: Frame
   tall?: Frame
 }
@@ -125,7 +128,9 @@ export interface ConnectedOptions {
   variant?: Variant
   mode?: 'interactive' | 'presentation'
   breakpoint?: number
-  change?: (report: ConnectedReport & { fallback: boolean }) => void
+  change?: (
+    report: ConnectedReport & { fallback: boolean; fallbackReasons: ConnectedReport['issues'] }
+  ) => void
   obstacles?: Obstacles
   activate?: (key: string, layer: ResolvedControl) => void
   decorate?: (button: HTMLButtonElement, layer: ResolvedControl) => void
@@ -167,10 +172,39 @@ export function connected(
   project: ConnectedProject,
   options?: ConnectedOptions
 ): {
-  readonly report: ConnectedReport & { fallback: boolean }
+  readonly report: ConnectedReport & {
+    fallback: boolean
+    fallbackReasons: ConnectedReport['issues']
+  }
   set(value: number): void
   select(key?: string | null): void
   refresh(): void
   update(next: ConnectedProject, variant?: Variant): void
   destroy(): void
 }
+
+export type SharedField =
+  | 'label'
+  | 'action'
+  | 'destination'
+  | 'description'
+  | 'badge'
+  | 'caption'
+  | 'follow'
+  | 'track'
+  | 'parent'
+export function auditFrames(
+  project: ConnectedProject,
+  options?: { destinations?: Iterable<string> }
+): ReturnType<typeof compareFrames> & {
+  changes: { key: string; fields: ('label' | 'action' | 'destination')[] }[]
+  missing: { variant: Variant; key: string; destination: string }[]
+  order: Record<Variant, string[]>
+  orderChanged: boolean
+}
+export function copyLayerFields(
+  project: ConnectedProject,
+  from: Variant,
+  key: string,
+  fields: SharedField[]
+): ConnectedProject

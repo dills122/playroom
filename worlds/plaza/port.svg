@@ -1,0 +1,46 @@
+<svg viewBox="0 0 800 390" xmlns="http://www.w3.org/2000/svg" stroke="#171345" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="land" x2="0" y2="1">
+      <stop stop-color="#4371ae"/><stop offset="1" stop-color="#292050"/>
+    </linearGradient>
+    <linearGradient id="steel" x2="0" y2="1">
+      <stop stop-color="#ffdda0"/><stop offset=".26" stop-color="#ff9477"/><stop offset="1" stop-color="#a04c71"/>
+    </linearGradient>
+    <pattern id="tape" width="40" height="20" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)">
+      <rect width="40" height="20" fill="#412560" stroke="none"/>
+      <rect width="19" height="20" fill="#ffd24e" stroke="none"/>
+    </pattern>
+    <path id="lamp" d="M-5 0v-37h10v37Z" fill="#8a95e8"/>
+    <g id="mast">
+      <use href="#lamp"/>
+      <circle cy="-41" r="11" fill="#ff603e"/>
+      <circle cy="-44" cx="-3" r="4" fill="#fff" stroke="none"/>
+    </g>
+  </defs>
+  <path fill="#a762bd" d="M0 262L110 192L198 247L280 213L345 244L524 169L605 246L688 205L800 265V369H0Z"/>
+  <path fill="#563da0" d="M0 290L75 252L207 274L421 199L614 253L685 201L800 239V388H0Z"/>
+  <g transform="translate(601 240)">
+    <path d="M-23 28V-35H17V28ZM18 28v-80h37v80Z" fill="#665fba"/>
+    <path d="M-12 -22h18M-12 -7h18M32 -38h13M32 -22h13M32 -6h13" stroke-width="6" stroke="#ffd24b"/>
+    <path d="M-7 -37v-49m44 34v-20"/>
+    <circle cx="-7" cy="-86" r="5" fill="#ff5858" stroke="none"/>
+  </g>
+  <path d="M5 314Q346 177 795 306V395H0Z" fill="url(#land)"/>
+  <path d="M313 252L0 355M475 245L800 322M523 252L737 283M381 249L229 388M445 245L647 390M58 313Q339 226 734 314" stroke-width="3" stroke="#816cd2" fill="none"/>
+  <g transform="translate(176 48)">
+    <path d="M15 0v47m50 0V26" fill="none"/>
+    <path fill="#dc4977" d="M5 48L-11 253H8L21 51M61 51L80 236H99L77 48"/>
+    <path d="M14 82L75 145L3 208L93 247M69 82L8 145L88 208L-8 247" fill="none" stroke="#37265d" stroke-width="12"/>
+    <path d="M14 82L75 145L3 208L93 247M69 82L8 145L88 208L-8 247" fill="none" stroke="#f57a7b" stroke-width="5"/>
+    <path fill="url(#steel)" d="M-6 41h94v31H-6ZM-12 119h106v17H-12ZM-16 181h114v16H-16Z"/>
+    <path d="M6 55h68" stroke-width="10" stroke-dasharray="9 11"/>
+    <circle cx="15" r="8" fill="#fff368"/>
+  </g>
+  <use href="#mast" transform="translate(133 308)"/>
+  <use href="#mast" transform="translate(684 301)"/>
+  <path d="M189 299Q189 338 400 335Q611 334 611 297V332Q599 376 400 370Q189 367 189 332Z" fill="url(#tape)"/>
+  <ellipse cx="400" cy="299" rx="211" ry="40" fill="url(#steel)"/>
+  <ellipse cx="400" cy="294" rx="188" ry="32" fill="#7594ed"/>
+  <ellipse cx="400" cy="294" rx="140" ry="21" fill="#414a99" stroke-width="7" stroke="#fff6cb"/>
+  <path d="M248 309l19 -5M553 309l-21 -5M248 280l19 5M553 280l-21 5" stroke="#fff371" stroke-width="6"/>
+</svg>

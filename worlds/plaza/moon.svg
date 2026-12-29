@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+    <radialGradient id="sky" cx=".32" cy=".27" r=".73">
+      <stop stop-color="#fffde9"/><stop offset=".46" stop-color="#e9f8ff"/>
+      <stop offset=".78" stop-color="#b0c9f6"/><stop offset=".97" stop-color="#7a8cdd"/>
+      <stop offset="1" stop-color="#c4e8ff"/>
+    </radialGradient>
+    <linearGradient id="pit" x2=".34" y2="1">
+      <stop stop-color="#7487ce"/><stop offset=".57" stop-color="#acbbee"/><stop offset="1" stop-color="#d1defe"/>
+    </linearGradient>
+    <g id="crater">
+      <ellipse rx="18" ry="13.5" cy="2.5" fill="#fff" opacity=".8"/>
+      <ellipse rx="18" ry="13.5" fill="url(#pit)"/>
+      <path d="M-14 1Q-12 -10 4 -9" fill="none" stroke="#5864bf" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <circle cx="100" cy="100" r="97" stroke="#22144b" stroke-width="6" fill="url(#sky)"/>
+  <path d="M19 64Q47 8 111 11M130 14l6 3" fill="none" stroke="white" stroke-linecap="round" stroke-width="6"/>
+  <path d="M40 149Q145 158 164 50Q209 102 155 160Q102 207 40 149" fill="#5251a7" opacity=".16"/>
+  <use href="#crater" transform="translate(58 54) rotate(-36) scale(1.45)"/>
+  <use href="#crater" transform="translate(103 28) scale(.78 .5)"/>
+  <use href="#crater" transform="translate(169 77) rotate(63) scale(1.37 .88)"/>
+  <use href="#crater" transform="translate(140 90) scale(.5)"/>
+  <use href="#crater" transform="translate(71 130) rotate(22) scale(1.15 1.3)"/>
+  <use href="#crater" transform="translate(36 113) scale(.38)"/>
+  <use href="#crater" transform="translate(146 145) rotate(-40) scale(.73)"/>
+  <use href="#crater" transform="translate(107 171) scale(.81 .29)"/>
+  <use href="#crater" transform="translate(112 68) rotate(25) scale(.22)"/>
+  <use href="#crater" transform="translate(95 94) scale(.38)"/>
+  <g fill="#7d8dce">
+    <circle cx="79" cy="80" r="3"/><circle cx="64" cy="85" r="2"/>
+    <circle cx="45" cy="153" r="4"/><circle cx="38" cy="140" r="2"/>
+    <circle cx="126" cy="139" r="3"/><circle cx="142" cy="47" r="3"/>
+    <circle cx="161" cy="117" r="5"/>
+  </g>
+</svg>

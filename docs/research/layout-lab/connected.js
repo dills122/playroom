@@ -8,7 +8,9 @@
     validateConnected,
     inspectRange,
     findFreeSpace,
-    compareFrames,
+    auditFrames,
+    copyLayerFields,
+    validateDestinations,
     screenToScene,
     moveLayer,
   } = Playroom
@@ -64,6 +66,18 @@
   const draftKey = () => 'playroom.wireframe.v1.' + key
   const unsaved = new Set()
   let session, incoming, linkState
+  const reserved = ['drawing', 'home', 'project', 'destination', 'licenses', 'map']
+  function validateSite(next) {
+    validateConnected(next)
+    const routes = validateDestinations(next.destinations ?? [], reserved)
+    if (
+      routes.some(
+        (r) => r.kind === 'activity' || (r.next && reserved.includes(r.next) && r.next !== 'home')
+      )
+    )
+      throw Error('Use rooms, windows or page links in the editor.')
+    return next
+  }
   function readDraft(raw) {
     if (raw === null) return null
     const d = JSON.parse(raw)
@@ -74,7 +88,7 @@
       typeof d.source !== 'string'
     )
       throw Error('Invalid draft')
-    validateConnected(d.project)
+    validateSite(d.project)
     return d
   }
   function readSession() {
@@ -123,7 +137,8 @@
   let pendingField
   function editingField(event) {
     pendingField = event.target
-    if (!session.preview && !session.damaged && !session.disabled) status('Editing · changes pending')
+    if (!session.preview && !session.damaged && !session.disabled)
+      status('Editing · changes pending')
   }
   function commitPendingField() {
     if (pendingField?.isConnected) pendingField.dispatchEvent(new Event('change'))
@@ -171,6 +186,45 @@
     drafts.set(key, session)
     const options = new URLSearchParams(query)
     incoming = fresh()
+    if (key === 'orbit' && options.get('rooms') === '1') {
+      // Only the linked variation has content. Existing drafts stay protected.
+      const stops = [
+        ['Launch pad', 'Look for the little star between the moons. Ready for your first mission?'],
+        ['Moon lab', 'A tiny rock floats past the window. Sketch it on a piece of paper.'],
+        [
+          'Radio room',
+          'Mission control is listening. Try tapping out a message in dots and dashes.',
+        ],
+        ['Photo booth', 'Make a face for the telescope. Draw what someone on Mars would see.'],
+        ['Space mail', 'Write a postcard to your future self. What did you see on the Moon?'],
+        ['Star studio', 'Connect five stars to draw a new constellation. What would you call it?'],
+        ['Flight club', 'You made it! Choose a call sign and design a badge.'],
+        [
+          'Ship log',
+          'Your first trip is complete. Edit these rooms in Link rooms to tell your own story.',
+        ],
+      ]
+      incoming.project.destinations = stops.map(([title, text], i) => ({
+        kind: 'room',
+        id: 'stop-' + i,
+        title,
+        text,
+        ...(i < stops.length - 1 ? { next: 'stop-' + (i + 1) } : {}),
+      }))
+      for (const f of [incoming.project.wide, incoming.project.tall])
+        for (const layer of f.layers) {
+          const stop = incoming.project.destinations[Number(layer.key.match(/^planet(\d+)$/)?.[1])]
+          if (!stop) continue
+          if (layer.caption === layer.label) layer.caption = stop.title
+          if (layer.captionX > layer.width / 2) {
+            // These signs have a small icon inside the left third.
+            layer.captionX = layer.width * 0.64
+            layer.fontSize = Math.min(layer.fontSize, (layer.width * 1.04) / stop.title.length)
+          }
+          layer.label = stop.title
+          layer.destination = stop.id
+        }
+    }
     if (['wide', 'tall'].includes(options.get('variant'))) incoming.variant = options.get('variant')
     if (/^(100|[0-9]{1,2})$/.test(options.get('value')))
       incoming.project.value = Number(options.get('value'))
@@ -289,7 +343,7 @@
     const before = snapshot()
     try {
       fn()
-      validateConnected(project)
+      validateSite(project)
       if (new Blob([JSON.stringify(project, null, 2)]).size > 8000000)
         throw Error('Keep the drawing under 8 MB. Try a smaller picture.')
       remember(before)
@@ -520,7 +574,7 @@
     reader.onerror = () => message('Could not open this picture.')
     reader.readAsDataURL(file)
   }
-  function clearSpace() {
+  function clearSpace(preview = false) {
     stop()
     const { samples } = inspectRange(frame(), { selected: project.selected })
     const move = findFreeSpace(samples, picked, {
@@ -530,18 +584,60 @@
     if (!move)
       return message('No nearby space stays clear. Try a smaller shape or move it by hand.')
     if (!move.dx && !move.dy) return message('Already clear across all 101 slider positions.')
-    edit(() =>
-      Object.assign(
-        layer(),
-        moveLayer(
-          layer(),
-          samples[0].layers.find((n) => n.key === picked),
-          move.dx,
-          move.dy
-        )
-      )
+    const result = moveLayer(
+      layer(),
+      samples[0].layers.find((n) => n.key === picked),
+      move.dx,
+      move.dy
     )
-    message('Moved in ' + variant + ' only. Clear across all 101 slider positions. Undo to return.')
+    const candidate = { ...frame(), layers: layers().map((n) => (n.key === picked ? result : n)) }
+    const affected = new Set([
+      picked,
+      ...layers()
+        .filter((n) => n.follow === picked)
+        .map((n) => n.key),
+    ])
+    const conflict = inspectRange(candidate).issues.find(
+      (i) =>
+        ['outside', 'obstructed', 'overlap'].includes(i.code) && i.keys.some((k) => affected.has(k))
+    )
+    if (conflict) return message('The attached art would still collide. Move it separately first.')
+    const apply = () => {
+      edit(() => Object.assign(layer(), result))
+      message(
+        'Moved in ' + variant + ' only. Clear across all 101 slider positions. Undo to return.'
+      )
+    }
+    if (!preview) return apply()
+    const stage = $('moveStage')
+    $('moveBox').showModal()
+    stage.style.width =
+      Math.min(
+        stage.parentElement.clientWidth - 40,
+        (innerHeight * 0.55 * candidate.width) / candidate.height
+      ) + 'px'
+    const view = connected(
+      stage,
+      { ...project, selected: picked, [variant]: candidate },
+      { mode: 'presentation', variant }
+    )
+    $('moveInfo').textContent =
+      layer().label +
+      ' · move ' +
+      move.dx +
+      ' across and ' +
+      move.dy +
+      ' down in the ' +
+      variant +
+      ' drawing. Checked at all 101 slider positions.'
+    $('moveBox').onclose = () => {
+      view.destroy()
+      stage.replaceChildren()
+    }
+    $('applyMove').onclick = () => {
+      $('moveBox').close()
+      apply()
+    }
   }
   $('add').onchange = (e) => {
     const type = e.target.value.toLowerCase()
@@ -569,9 +665,12 @@
     pick(picked, true)
   }
   function inspector() {
-    const l = layer(), fields = $('fields')
+    const l = layer(),
+      fields = $('fields')
     // Rebuilding a layer after a change should preserve any tools the user opened.
-    const expanded = new Set([...fields.querySelectorAll('details[open]')].map(d => d.dataset.group))
+    const expanded = new Set(
+      [...fields.querySelectorAll('details[open]')].map((d) => d.dataset.group)
+    )
     const sections = new Map()
     function section(name, help) {
       const details = el('details')
@@ -604,8 +703,9 @@
       if (!choices) field.oninput = editingField
       field.onchange = () => {
         pendingField = null
-        edit(() => apply(field.type === 'number' ? field.valueAsNumber : field.value),
-          { keepFields: !choices })
+        edit(() => apply(field.type === 'number' ? field.valueAsNumber : field.value), {
+          keepFields: !choices,
+        })
       }
       wrap.append(field)
       return wrap
@@ -659,20 +759,32 @@
       )
     }
     if (target(l) || l.obstacle) {
-      const clear = button('Find free space', clearSpace)
+      const clear = button('Find free space', () => clearSpace())
       clear.disabled = !resolved(picked)
       clear.className = 'gold find-space'
-      out.append(clear)
+      const preview = button('Preview move', () => clearSpace(true))
+      preview.disabled = clear.disabled
+      pair(clear, preview)
       if (target(l)) {
         out = section('Label & action')
         pair(list('Badge', 'badge'), list('Destination ID', 'destination'))
-        out.append(el('p', 'Give the action a name, like games. Your site can use this ID when someone clicks the sign.', 'field-help'))
+        out.append(button('Link a room…', () => linkRooms(l.key)))
+        out.append(
+          el(
+            'p',
+            'Link a room for a working export, or set an ID for your own site code.',
+            'field-help'
+          )
+        )
         out.append(list('Description', 'description'))
         if (l.type === 'art') out.append(list('Caption', 'caption'))
       }
       const others = layers().filter((n) => n !== l && (target(n) || n.obstacle))
       if (others.length || l.allowOverlap?.length)
-        out = section('Overlap', 'Choose a neighbor that this layer can cover without triggering a fit warning.')
+        out = section(
+          'Overlap',
+          'Choose a neighbor that this layer can cover without triggering a fit warning.'
+        )
       if (others.length)
         out.append(
           input(
@@ -749,9 +861,46 @@
         el('p', 'Drag either yellow end to another control, or enter a socket position in percent.')
       )
     } else {
-      const canFollow = tracks.length && ['control', 'joint', 'art'].includes(l.type)
+      if (l.type === 'art' && !l.track) {
+        out = section(
+          'Attach to a layer',
+          'Move with another layer. X and Y become offsets from its center.'
+        )
+        const anchors = layers().filter(
+          (n) =>
+            n !== l &&
+            !n.follow &&
+            n.parent === l.parent &&
+            ['control', 'art', 'joint'].includes(n.type)
+        )
+        out.append(
+          input(
+            'Follow layer',
+            l.follow || '',
+            (v) => {
+              const current = resolved(l.key)
+              if (v) {
+                l.follow = v
+                l.x = 0
+                l.y = 0
+              } else {
+                delete l.follow
+                if (current) {
+                  l.x = current.x
+                  l.y = current.y
+                }
+              }
+            },
+            [['No attachment', ''], ...anchors.map((n) => [n.label, n.key])]
+          )
+        )
+      }
+      const canFollow = !l.follow && tracks.length && ['control', 'joint', 'art'].includes(l.type)
       if ((groups.length && !l.track) || canFollow)
-        out = section('Groups & tracks', 'A group moves its layers together. A track places a layer along a path.')
+        out = section(
+          'Groups & tracks',
+          'A group moves its layers together. A track places a layer along a path.'
+        )
       if (groups.length && !l.track)
         out.append(list('Parent group', 'parent', [['Canvas', ''], ...groups]))
       if (canFollow)
@@ -875,6 +1024,26 @@
         [['Choose…', ''], ...coords.filter((k) => !l.bind?.[k])]
       )
     )
+    const other = variant === 'wide' ? 'tall' : 'wide'
+    const twin = project[other]?.layers.find((n) => n.key === l.key && n.type === l.type)
+    if (twin) {
+      out = section(
+        'Copy to ' + other,
+        'Update only these fields on the matching layer. Each drawing keeps its own position.'
+      )
+      const share = (label, fields) =>
+        out.append(
+          button(label, () => {
+            edit(() => {
+              project = copyLayerFields(project, variant, l.key, fields)
+            })
+          })
+        )
+      share('Copy name', ['label'])
+      if (target(l)) share('Copy action', ['action', 'destination'])
+      if (l.type === 'art' || l.track || l.parent)
+        share('Copy attachments', ['parent', 'track', 'follow'])
+    }
     fields.append(...sections.values())
   }
 
@@ -943,7 +1112,7 @@
           paint()
           message(
             l.destination
-              ? l.label + ' → ' + l.destination + ' · Your site handles the destination.'
+              ? l.label + ' → ' + l.destination + ' · Use Link rooms to edit and try your site.'
               : l.label + ' selected.'
           )
         },
@@ -1028,7 +1197,50 @@
     // Different sets are intentional in some starters. Flag them apart from fit errors.
     const note = $('variantNote')
     const differences = []
-    const comparison = compareFrames(project)
+    const comparison = auditFrames(project, {
+      destinations: ['home', ...(project.destinations || []).map((d) => d.id)],
+    })
+    const parity = $('parity')
+    parity.replaceChildren()
+    for (const change of comparison.changes) {
+      const name = find(change.key)?.label || change.key
+      parity.append(
+        el(
+          'p',
+          name +
+            ' · Different ' +
+            change.fields.join(', ') +
+            ' in wide and tall. Use Copy to in the inspector to match them.'
+        )
+      )
+    }
+    for (const entry of comparison.missing)
+      parity.append(
+        el(
+          'p',
+          entry.variant +
+            ' · ' +
+            entry.destination +
+            ' needs a room link or a handler on your site.'
+        )
+      )
+    if (comparison.orderChanged)
+      parity.append(
+        el(
+          'p',
+          'Keyboard order differs. Wide · ' +
+            comparison.order.wide.join(' → ') +
+            ' / Tall · ' +
+            comparison.order.tall.join(' → ')
+        )
+      )
+    if (issues.some((i) => ['under-44px', 'overlap', 'obstructed', 'outside'].includes(i.code)))
+      parity.append(
+        el(
+          'p',
+          'Interactive export uses a list at the flagged positions so every sign stays usable.'
+        )
+      )
     for (const v of ['wide', 'tall']) {
       const keys = comparison[v + 'Only']
       if (keys.length)
@@ -1194,7 +1406,7 @@
     if (!file) return
     try {
       if (file.size > 8000000) throw Error('Choose a project under 8 MB.')
-      const next = validateConnected(JSON.parse(await file.text()))
+      const next = validateSite(JSON.parse(await file.text()))
       if (session.saved) session.preview = true
       edit(() => {
         project = next
@@ -1209,6 +1421,13 @@
   $('save').onclick = () => {
     stop()
     $('title').value = project.title
+    const missing = auditFrames(project, {
+      destinations: ['home', ...(project.destinations || []).map((d) => d.id)],
+    }).missing
+    $('unlinked').textContent = missing.length
+      ? 'These IDs still need Link rooms or your own handler: ' +
+        [...new Set(missing.map((m) => m.destination))].join(', ')
+      : ''
     $('downloads').showModal()
   }
   $('title').oninput = editingField
@@ -1219,12 +1438,143 @@
     else describeDraft()
     e.target.value = project.title
   }
+  const sign = () => find($('linkSign').value)
+  const otherLayer = (layer) =>
+    project[variant === 'wide' ? 'tall' : 'wide']?.layers.find(
+      (n) => n.key === layer.key && target(n)
+    )
+  function linkFields() {
+    const kind = $('linkKind').value
+    $('urlField').hidden = kind !== 'link'
+    $('nextField').hidden = kind !== 'room'
+    $('copyField').hidden = kind === 'link'
+  }
+  function fillRoom() {
+    const layer = sign(),
+      routes = project.destinations || []
+    const route = routes.find((n) => n.id === $('linkId').value.trim())
+    $('linkKind').value = route?.kind || 'room'
+    $('linkTitle').value = route?.title || layer.label
+    $('linkText').value = route?.text || ''
+    $('linkHref').value = route?.href || ''
+    $('linkNext').replaceChildren(
+      new Option('Back to the main drawing', ''),
+      ...routes.filter((n) => n !== route).map((n) => new Option(n.title, n.id))
+    )
+    $('linkNext').value = route?.next || ''
+    $('linkStatus').textContent = route
+      ? 'Editing this destination changes every sign linked to it.'
+      : ''
+    linkFields()
+  }
+  function selectSign() {
+    const layer = sign(),
+      twin = otherLayer(layer)
+    $('linkId').value = layer.destination || 'room-' + layer.key
+    $('linkBoth').disabled =
+      !twin || isLockedIn(twin, project[variant === 'wide' ? 'tall' : 'wide'])
+    $('linkBoth').checked =
+      !$('linkBoth').disabled && (!twin.destination || twin.destination === layer.destination)
+    $('unlink').disabled = !layer.destination
+    fillRoom()
+  }
+  function isLockedIn(layer, f) {
+    for (let l = layer; l; l = f.layers.find((n) => n.key === l.parent)) if (l.locked) return true
+    return false
+  }
+  function linkRooms(key) {
+    stop()
+    const signs = layers().filter((n) => target(n) && !isLocked(n) && resolved(n.key))
+    if (!signs.length) return message('Add or unlock a clickable layer first.')
+    $('linkSign').replaceChildren(...signs.map((n) => new Option(n.label, n.key)))
+    if (signs.some((n) => n.key === key)) $('linkSign').value = key
+    selectSign()
+    $('roomBox').showModal()
+  }
+  $('linkKind').onchange = linkFields
+  $('linkId').onchange = () => {
+    const id = $('linkId').value.trim()
+    // A new ID renames or forks a room. Keep the title, copy and next stop.
+    if (project.destinations?.some((n) => n.id === id)) fillRoom()
+    else $('linkStatus').textContent = 'New destination. Save link to keep these details.'
+  }
+  $('linkSign').onchange = selectSign
+  $('buildSite').onclick = () => linkRooms(picked)
+  function updateLink(remove) {
+    const layer = sign(),
+      twin = otherLayer(layer)
+    const id = $('linkId').value.trim(),
+      kind = $('linkKind').value
+    const route = { id, kind, title: $('linkTitle').value.trim() }
+    if (kind === 'link') route.href = $('linkHref').value.trim()
+    else route.text = $('linkText').value.trim()
+    if (kind === 'room' && $('linkNext').value) route.next = $('linkNext').value
+    let entries = [...(project.destinations || [])]
+    if (!remove) {
+      const index = entries.findIndex((d) => d.id === id)
+      if (index < 0) entries.push(route)
+      else entries[index] = route
+    }
+    const chosen = [layer]
+    if ($('linkBoth').checked && twin) chosen.push(twin)
+    const previous = new Set(chosen.map((n) => n.destination))
+    const used = new Set(
+      [...(project.tall?.layers || []), ...project.wide.layers]
+        .filter((n) => !chosen.includes(n))
+        .map((n) => n.destination)
+    )
+    if (!remove) used.add(id)
+    entries = entries
+      .filter((d) => !previous.has(d.id) || used.has(d.id))
+      .map((d) => {
+        if (d.next && previous.has(d.next) && !used.has(d.next)) {
+          const copy = { ...d }
+          if (!remove && d.id !== id) copy.next = id
+          else delete copy.next
+          return copy
+        }
+        return d
+      })
+    try {
+      validateSite({ ...project, destinations: entries })
+    } catch (error) {
+      $('linkStatus').textContent =
+        'Check the title, ID and page address. IDs start with a letter and use letters, numbers, dashes or underscores. ' +
+        error.message
+      return
+    }
+    edit(() => {
+      project.destinations = entries
+      for (const n of chosen) {
+        if (remove) delete n.destination
+        else n.destination = id
+      }
+    })
+    selectSign()
+    $('linkStatus').textContent = remove
+      ? 'Link removed.'
+      : 'Saved ' + route.title + ' in ' + (chosen.length > 1 ? 'both layouts.' : variant + '.')
+  }
+  $('linkApply').onclick = () => updateLink(false)
+  $('unlink').onclick = () => updateLink(true)
+  const previewFrame = $('sitePreview').querySelector('iframe')
+  $('trySite').onclick = () => {
+    previewFrame.srcdoc = html(true)
+    $('sitePreview').showModal()
+  }
+  $('sitePreview').onclose = () => previewFrame.removeAttribute('srcdoc')
   function launch() {
     const p = JSON.parse(document.getElementById('project').textContent)
     const board = document.getElementById('drawing'),
-      box = document.querySelector('main'),
+      box = document.getElementById('home'),
       dial = document.querySelector('input')
     document.title = p.title
+    const world =
+      p.destinations?.length &&
+      Playroom.worlds(document.querySelector('main'), {
+        id: 'export-' + p.title,
+        destinations: p.destinations,
+      })
     document.querySelector('span').textContent = p.parameter
     dial.value = p.value
     let selected = p.selected,
@@ -1233,6 +1583,7 @@
     function fit() {
       const w = box.clientWidth,
         h = box.clientHeight
+      if (!w || !h) return
       const next = p.tall && w / h < 1.06 ? 'tall' : 'wide',
         f = p[next]
       board.style.width = Math.floor(Math.min(w, (h * f.width) / f.height)) + 'px'
@@ -1242,6 +1593,7 @@
           variant: next,
           activate(k, l) {
             selected = k
+            if (world && l.destination && world.go(l.destination)) return
             const status = document.getElementById('destination')
             status.textContent = l.destination ? l.label + ' → ' + l.destination : ''
             status.hidden = !l.destination
@@ -1251,7 +1603,7 @@
       else controller.refresh()
       variant = next
     }
-    dial.oninput = () => controller.set(+dial.value)
+    dial.oninput = () => controller?.set(+dial.value)
     fit()
     new ResizeObserver(fit).observe(box)
   }
@@ -1260,6 +1612,7 @@
   function html(offline) {
     const font = 'fonts/fredoka-700.woff2',
       js = 'dist/connected.js',
+      worlds = 'dist/worlds.js',
       css = 'dist/connected.css'
     return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Playroom</title>
@@ -1269,11 +1622,25 @@ ${offline ? '<style>' + text(css) + '</style>' : '<link rel="stylesheet" href="'
       offline ? 'data:font/woff2;base64,' + LabBundle[font] : font
     })}
 body{height:100dvh;margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;grid-auto-rows:auto;color:#203653;font:700 18px Fredoka,sans-serif}
-main{display:flex;overflow:auto}#drawing{margin:auto;flex:none}label{display:flex;justify-content:center;gap:12px;padding:14px;background:#ebf3ff}input{width:min(46vw,320px)}
+main{display:grid;grid-template: minmax(0,1fr) auto / minmax(0,1fr);min-height:0}
+main:has(#home[hidden]){background:repeating-conic-gradient(from 0turn at 50% 100%,#fff1 0deg 8deg,transparent 8deg 16deg),radial-gradient(ellipse at 50% 100%,#598fda,#173675)}
+[data-pr-room]{grid-row:1;box-sizing:border-box}
+#map{grid-row:2;box-sizing:border-box;background:#fff5d7;border-top:3px solid #203653}
+#map a[aria-current]{background:#203653;color:white}
+#map [data-pr-visited]:not([aria-current])::before{content:"★ ";color:#7e3400}
+[hidden]{display:none!important}#home{display:flex;overflow:auto}#map:empty{display:none}
+#map{text-align:center;padding:6px;max-height:22dvh;overflow:auto}:is(#map,[data-pr-generated]) :is(a,button){display:inline-block;color:#154978;background:#ffdf7a;padding:10px 14px;border:2px solid #203653;border-radius:14px;font:inherit;margin:3px}
+[data-pr-generated]{align-self:center;max-height:85%;overflow:auto;overflow-wrap:anywhere;margin:auto;width:min(90%,560px);padding:clamp(14px,4vw,32px);border:3px solid;border-radius:24px;background:#fff9df;box-shadow:0 6px #203653}
+dialog::backdrop{background:#193455bb}p{white-space:pre-wrap;font:500 1.16rem/1.6 system-ui,sans-serif}
+[data-pr-generated] h2{margin:0 auto .35em;font-size:clamp(1.5rem,4vw,2.3rem)}
+[data-pr-generated] h2::before{content:"✦ ";color:#af4700}
+[data-pr-generated] :focus-visible,#map :focus-visible {outline:4px solid #1648ac;outline-offset:1px}
+main:has(#home[hidden])~label{display:none}
+#drawing{margin:auto;flex:none}label{display:flex;justify-content:center;gap:12px;padding:14px;background:#ebf3ff}input{width:min(46vw,320px)}
 </style>
 <body data-mode="${
       $('mode').value
-    }"><main><div id="drawing"></div></main><div role="status" id="destination" hidden style="text-align:center;overflow-wrap:anywhere"></div><label><span></span><input type="range" min="0" max="100"></label>
+    }"><main><section id="home" aria-label="Main drawing" data-pr-room><div id="drawing"></div></section><nav id="map" aria-label="Site directory" data-pr-directory></nav></main><div role="status" id="destination" hidden style="text-align:center;overflow-wrap:anywhere"></div><label><span></span><input type="range" min="0" max="100"></label>
 ${
   offline
     ? '<script type="text/plain" id="licenses">' +
@@ -1288,6 +1655,13 @@ ${
       '\\u003c'
     )}</script>
 ${offline ? '<script>' + text(js) + '</script>' : '<script src="' + js + '"></script>'}
+${
+  project.destinations?.length
+    ? offline
+      ? '<script>' + text(worlds) + '</script>'
+      : '<script src="' + worlds + '"></script>'
+    : ''
+}
 <script>(${launch.toString()})()</script></body></html>`
   }
   function saveFile(contents, name, type) {
@@ -1314,6 +1688,7 @@ ${offline ? '<script>' + text(js) + '</script>' : '<script src="' + js + '"></sc
       'LICENSE',
     ])
       files[name] = bytes(name)
+    if (project.destinations?.length) files['dist/worlds.js'] = bytes('dist/worlds.js')
     downloadZip(files, key + '-starter.zip')
   }
   addEventListener('hashchange', () => chooseStarter(location.hash.slice(1)))

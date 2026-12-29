@@ -1,0 +1,42 @@
+<svg viewBox="0 0 800 390" xmlns="http://www.w3.org/2000/svg" stroke="#191049" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#ffcd8c"/><stop offset=".31" stop-color="#e987d0"/><stop offset=".74" stop-color="#6166ce"/><stop offset="1" stop-color="#242977"/>
+    </linearGradient>
+    <linearGradient id="dome" x2="1" y2=".42">
+      <stop stop-color="#fff8d1"/><stop offset=".53" stop-color="#ec988f"/><stop offset="1" stop-color="#8b4183"/>
+    </linearGradient>
+    <path id="pine" d="M0 0L0 -44M-20 -37L-8 -62L-15 -60L-4 -86L-11 -84L0 -112L10 -85L5 -86L15 -63L10 -63L23 -35Z" fill="#231555"/>
+    <g id="grove">
+      <use href="#pine" transform="translate(-36 8) scale(.8)"/>
+      <use href="#pine" transform="translate(8)"/>
+      <use href="#pine" transform="translate(52 2) scale(1.25)"/>
+      <use href="#pine" transform="translate(75 12) scale(.72)"/>
+    </g>
+  </defs>
+  <path d="M0 208L220 214L329 249L434 211L471 217L531 175L715 160L800 222V390H0Z" fill="#9553a8"/>
+  <path d="M0 243L256 202L322 241L348 237L383 258L531 208L632 167L800 200V390H0Z" fill="#503791"/>
+  <path d="M0 251H800V390H0Z" fill="url(#water)"/>
+  <g fill="none" stroke-width="4">
+    <path d="M164 262H499M533 267H625M372 275H485M265 283H316M365 295H418M452 295H477M395 313H446M386 330H410" stroke="#fff6ae"/>
+    <path d="M204 287h61m34 9h42m-93 20h112m78 -31h48m59 -15h29m-95 31h78m-166 39h60m-112 11h59" stroke="#714bb8"/>
+    <path d="M321 327h39m85 -5h73m-95 24h24m-43 14h61" stroke="#ada1fa"/>
+  </g>
+  <g transform="translate(240 228)">
+    <path d="M-48 0v-46a48 48 0 0 1 96 0V0Z" fill="url(#dome)"/>
+    <path d="M-25 -47Q-21 -93 1 -94Q19 -93 22 -47Z" fill="#543974"/>
+    <g transform="translate(0 -64) rotate(-28)">
+      <rect x="-8" y="-14" width="79" height="28" fill="#ffd969"/>
+      <rect x="53" y="-19" width="21" height="38" rx="4" fill="url(#dome)"/>
+    </g>
+    <rect x="-53" y="-49" width="106" height="14" rx="3" fill="#854b99"/>
+    <path d="M-29 -18H28" stroke="#fff2a1" stroke-dasharray="8 15" stroke-width="13"/>
+  </g>
+  <use href="#grove" transform="translate(92 236)"/>
+  <path d="M0 206L97 217L230 211L305 226L332 267L255 263L179 274L0 258Z" fill="#312670"/>
+  <use href="#grove" transform="translate(680 290) scale(1.2)"/>
+  <use href="#grove" transform="translate(569 293) scale(.55)"/>
+  <path d="M800 238L721 254L569 285L477 361L436 391H800Z" fill="#221450"/>
+  <path d="M0 232L164 271L211 325L306 331L387 390H0Z" fill="#1c1249"/>
+  <path d="M124 273l31 8l14 16M237 339l72 8M618 288l-42 8l-31 24M492 371l61 -12l-1 19" stroke="#6547b3" fill="none"/>
+</svg>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Planetarium Plaza</title>
+    <link rel="stylesheet" href="../../dist/playroom.css">
+    <link rel="stylesheet" href="../../dist/connected.css">
+    <link rel="stylesheet" href="plaza.css">
+    <script defer src="../../dist/connected.js"></script>
+    <script defer src="../../dist/worlds.js"></script>
+    <script defer src="plaza.js"></script>
+  </head>
+  <body data-playroom="cosmic">
+    <main>
+      <header>
+        <a class="escape" href="../">← More worlds</a>
+        <nav data-pr-directory aria-label="Room links"></nav>
+        <button class="help" data-pr-open="guide" aria-haspopup="dialog">Meet Pip!</button>
+      </header>
+
+      <section id="plaza" data-pr-room aria-label="Plaza">
+        <div id="system">
+          <div id="orbit"></div>
+          <h1>
+            <img src="pip.svg" alt="">
+            <svg viewBox="0 0 600 230" role="img" aria-label="Planetarium Plaza">
+              <defs>
+                <linearGradient id="rays" x2="0" y2="1">
+                  <stop stop-color="#ffffc5"/><stop offset=".61" stop-color="#ffe347"/>
+                  <stop offset="1" stop-color="#ffb621"/>
+                </linearGradient>
+                <linearGradient id="plum" x2="0" y2="1">
+                  <stop stop-color="#ff91ba"/><stop offset=".32" stop-color="#f6357e"/>
+                  <stop offset="1" stop-color="#ae1665"/>
+                </linearGradient>
+                <path id="arch" d="M13 114 Q283 43 587 90"/>
+                <text id="title" font-size="94" letter-spacing="-1" fill="url(#rays)">
+                  <textPath href="#arch" startOffset="50%" text-anchor="middle" textLength="553" lengthAdjust="spacingAndGlyphs">Planetarium</textPath>
+                </text>
+              </defs>
+              <g stroke="#221048" stroke-linejoin="round">
+                <path d="M170 151L86 138L109 170L92 207L185 199L207 177L437 170L510 167L484 132L494 102L408 123Z" fill="#b31063" stroke-width="8"/>
+                <path d="M157 111Q300 104 432 83L455 172Q295 207 144 194Z" fill="url(#plum)" stroke-width="9"/>
+                <path d="M160 182Q307 189 441 161" fill="none" stroke="#ff78b0" stroke-width="4"/>
+                <text fill="white" transform="rotate(-4 300 140)" font-size="84" letter-spacing="2" x="300" y="167" text-anchor="middle" stroke="#751153" stroke-width="9" paint-order="stroke fill">PLAZA</text>
+                <use href="#title" stroke-width="23" y="10"/>
+                <use href="#title" stroke-width="21"/>
+                <use href="#title" stroke="#df5b18" stroke-width="6" y="5"/>
+                <use href="#title" stroke="none"/>
+              </g>
+            </svg>
+          </h1>
+        </div>
+        <nav class="plain" aria-label="Explore the plaza">
+          <a href="#moon" data-pr-go="moon"><img src="moon.svg" alt="">Moon Lab</a>
+          <a href="#rocket" data-pr-go="rocket"><img src="rocket.svg" alt="">Rocket Port</a>
+          <a href="#stars" data-pr-go="stars"><img src="star.svg" alt="">Star Studio</a>
+          <a href="#comet" data-pr-go="comet"><img src="comet.svg" alt="">Comet Cove</a>
+        </nav>
+      </section>
+
+      <section id="moon" class="room" data-pr-room aria-label="Moon Lab">
+        <h2 class="pr-display">Moon Lab</h2>
+        <p>The Sun lights half the Moon. How much can we see?</p>
+        <div class="theater">
+          <svg viewBox="0 0 400 340" role="img" aria-label="Moon with a shadow on the left">
+            <g fill="#161046" stroke="#211248">
+              <circle cx="200" cy="170" r="167" stroke-width="5"/>
+              <circle cx="200" cy="170" r="159" fill="none" stroke="#a2eeff" stroke-width="7" stroke-dasharray="2 11.15"/>
+              <path d="M37 167h8m310 0h8M200 7v8m0 310v8" stroke="#ffed84" stroke-width="5"/>
+            </g>
+            <circle cx="200" cy="170" r="151" fill="#11124b" stroke="#aed9ff" stroke-width="6"/>
+            <image href="moon.svg" x="48" y="18" width="304" height="304"/>
+            <path id="shadow" fill="#131245" opacity=".86" d="M200 22A148 148 0 0 0 200 318Z"/>
+          </svg>
+        </div>
+        <div class="deck">
+          <label for="phase">Moon phase</label>
+          <input id="phase" type="range" min="0" max="8" value="2">
+          <output for="phase">First quarter</output>
+        </div>
+        <a class="return" href="#plaza" data-pr-go="plaza">← Back to the plaza</a>
+      </section>
+
+      <section id="rocket" class="room" data-pr-room aria-label="Rocket Port">
+        <h2 class="pr-display">Rocket Port</h2>
+        <p><span class="instruction">Pick a paint color for Pip’s ship. </span>Ready for liftoff?</p>
+        <div class="theater">
+          <div id="launchpad">
+            <img class="land" src="port.svg" alt="">
+            <div id="ship"><img src="rocket.svg" alt="Rocket"></div>
+          </div>
+        </div>
+        <div class="deck">
+          <label>Paint
+            <select class="pr-input" id="paint">
+              <option value="0">Cherry</option>
+              <option value="55">Mango</option>
+              <option value="145">Mint</option>
+              <option value="270">Grape</option>
+            </select>
+          </label>
+          <button class="pr-button" id="launch">Launch!</button>
+        </div>
+        <a class="return" href="#plaza" data-pr-go="plaza">← Back to the plaza</a>
+      </section>
+
+      <section id="stars" class="room" data-pr-room aria-label="Star Studio">
+        <h2 class="pr-display">Star Studio</h2>
+        <p><span class="instruction">Pick stars to draw a constellation. </span>What shape do you see?</p>
+        <div class="theater">
+          <div id="sky">
+            <svg viewBox="0 0 400 300" aria-hidden="true">
+              <polyline fill="none" stroke="#a3fff7" stroke-width="4"/>
+              <g class="plain-sky" fill="#fff59a">
+                <path d="M92 177L154 63L295 86L253 215H130L92 177" fill="none" stroke="#a3fff7" stroke-width="4"/>
+                <circle cx="92" cy="177" r="11"/><circle cx="154" cy="63" r="11"/>
+                <circle cx="295" cy="86" r="11"/><circle cx="253" cy="215" r="11"/><circle cx="130" cy="215" r="11"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="deck">
+          <output id="count">0 stars</output>
+          <button class="pr-button" id="undo" disabled>Undo</button>
+          <button class="pr-button" id="clear" disabled>Clear</button>
+        </div>
+        <a class="return" href="#plaza" data-pr-go="plaza">← Back to the plaza</a>
+      </section>
+
+      <section id="comet" class="room" data-pr-room aria-label="Comet Cove">
+        <h2 class="pr-display">Comet Cove</h2>
+        <p>Comets grow tails near the Sun.<span class="instruction"> Can you make this one glow?</span></p>
+        <div class="theater">
+          <div id="cove">
+            <img class="land" src="cove.svg" alt="">
+            <div id="visitor"><img src="comet.svg" alt="Ice comet with a fiery tail"></div>
+          </div>
+        </div>
+        <div class="deck">
+          <label for="glow">Glow</label>
+          <input id="glow" type="range" min="0" max="100" value="35">
+          <button class="pr-button" id="fly">Fly by!</button>
+        </div>
+        <a class="return" href="#plaza" data-pr-go="plaza">← Back to the plaza</a>
+      </section>
+
+      <dialog id="guide" aria-label="Meet Pip">
+        <img src="pip.svg" alt="A tawny owl in a space helmet">
+        <h2 class="pr-heading">Hi! I’m Pip.</h2>
+        <p>Pick any picture in my orbit. Each room you visit adds a stamp to your book. Can you collect all four?</p>
+        <button class="pr-button" data-pr-close>Off we go!</button>
+      </dialog>
+      <dialog id="poll" aria-label="Space Poll">
+        <h2 class="pr-heading">Space Poll</h2>
+        <p>Which stop gets your gold star?</p>
+        <div class="choices"></div>
+        <p role="status">Your pick stays on this device.</p>
+        <button class="pr-button" data-pr-close>Close</button>
+      </dialog>
+      <dialog id="book" aria-label="My Stamps">
+        <h2 class="pr-heading">My Stamps</h2>
+        <p></p>
+        <div class="choices"></div>
+        <button class="pr-button" data-pr-close>Close</button>
+      </dialog>
+    </main>
+  </body>
+</html>

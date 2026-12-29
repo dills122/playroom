@@ -79,7 +79,7 @@ export function validateConnected(p) {
         )
       for (const k of ['svg', 'decoration', 'caption', 'path', 'dash'])
         if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 500000, l.key + ' ' + k)
-      for (const k of ['badge', 'description', 'destination'])
+      for (const k of ['badge', 'description', 'destination', 'action'])
         if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 2048, l.key + ' ' + k)
       if (l.allowOverlap != null)
         check(
@@ -122,6 +122,19 @@ export function validateConnected(p) {
       for (let i = 0; node.parent; i++) {
         node = by.get(node.parent)
         check(node?.type === 'group' && i < 12, l.key + ' parent or cycle')
+      }
+      if (l.follow != null) {
+        const anchor = by.get(l.follow)
+        check(
+          l.type === 'art' &&
+            !l.track &&
+            anchor &&
+            ['control', 'art', 'joint'].includes(anchor.type) &&
+            anchor !== l &&
+            !anchor.follow &&
+            anchor.parent === l.parent,
+          l.key + ' attachment'
+        )
       }
       if (l.track)
         check(
@@ -289,6 +302,9 @@ export function resolveConnected(frame, value, selected, scale = 1, obstacles = 
     l.space = parent(l)
     l.hidden ||= by.get(l.parent)?.hidden
   }
+  // Attachments share their anchor's local space. Resolve them after tracks
+  // so a caption can follow a moving stop without becoming another stop.
+  for (const l of layers) if (l.follow) l.hidden ||= by.get(l.follow)?.hidden
   const visible = layers.filter((l) => !l.hidden)
   for (const t of layers.filter((l) => l.type === 'track')) {
     const stops = layers.filter((l) => l.track === t.key)
@@ -320,6 +336,12 @@ export function resolveConnected(frame, value, selected, scale = 1, obstacles = 
       s.y += positions[i].y + t.dy
     })
     t.matrix = t.space.translate(t.dx, t.dy)
+  }
+  for (const l of visible) {
+    if (!l.follow) continue
+    const anchor = by.get(l.follow)
+    l.x += anchor.x + anchor.dx
+    l.y += anchor.y + anchor.dy
   }
   const controls = visible.filter(isTarget)
   const reserved = visible.filter((l) => l.type === 'art' && l.obstacle && !isTarget(l))
@@ -487,9 +509,10 @@ export function connected(root, project, options = {}) {
       selected = report.controls[0].key
       report = resolveConnected(frame, value, selected, scale, options.obstacles)
     }
-    const fallback =
-      options.mode !== 'presentation' &&
-      report.issues.some((i) => ['under-44px', 'overlap', 'obstructed', 'outside'].includes(i.code))
+    report.fallbackReasons = report.issues.filter((i) =>
+      ['under-44px', 'overlap', 'obstructed', 'outside'].includes(i.code)
+    )
+    const fallback = options.mode !== 'presentation' && report.fallbackReasons.length > 0
     report.fallback = fallback
     root.toggleAttribute('data-directory', fallback)
     root.setAttribute('data-arranged', '')
@@ -607,14 +630,17 @@ export function connected(root, project, options = {}) {
           text.setAttribute('y', l.captionY ?? h / 2)
           text.setAttribute('text-anchor', 'middle')
           text.setAttribute('dominant-baseline', 'central')
+          // Offset captions leave a gutter for a pictogram. Preserve it when
+          // an author replaces the short starter label with a longer room name.
+          const available = Math.max(1, 2 * Math.min(cx, w - badgeSize - cx))
           text.setAttribute(
             'font-size',
-            Math.min(l.fontSize || 24, ((w - badgeSize) * 1.68) / Math.max(1, caption.length))
+            Math.min(l.fontSize || 24, (available * 1.68) / Math.max(1, caption.length))
           )
           text.setAttribute('class', l.readout ? 'pr-readout' : 'pr-caption')
           text.textContent = caption
           svg.append(text)
-          if (badge) fitText(text, 2 * Math.min(cx, w - badgeSize - cx) - 6)
+          if (badge || l.captionX != null) fitText(text, available - 6)
         }
         if (badge) {
           const x = w - badgeSize * 0.65,
@@ -752,7 +778,7 @@ export function compareFrames(project) {
     const by = new Map(frame.layers.map((l) => [l.key, l]))
     return frame.layers
       .filter((l) => {
-        if (!isTarget(l)) return false
+        if (!isTarget(l) || by.get(l.follow)?.hidden) return false
         for (let n = l; n; n = by.get(n.parent)) if (n.hidden) return false
         return true
       })
@@ -826,4 +852,77 @@ export function findFreeSpace(input, key, { step = 4, rings = 32 } = {}) {
   grid.sort(([a, b], [c, d]) => a * a + b * b - c * c - d * d)
   for (const [dx, dy] of grid) if (fits(dx, dy)) return { dx, dy }
   return null
+}
+
+// Keep compareFrames' original shape. Semantic parity is a separate, opt-in
+// check because the host may intentionally give each arrangement its own copy.
+export function auditFrames(project, { destinations } = {}) {
+  const result = compareFrames(project)
+  const allowed = destinations == null ? null : new Set(destinations)
+  const shared = new Set(result.shared)
+  const changes = [],
+    missing = [],
+    order = {}
+  for (const variant of ['wide', 'tall']) {
+    const layers = (project[variant] || project.wide).layers
+    const visible = layers.filter(
+      (l) => shared.has(l.key) || result[variant + 'Only'].includes(l.key)
+    )
+    order[variant] = visible.filter((l) => shared.has(l.key)).map((l) => l.key)
+    for (const l of visible) {
+      if (allowed && l.destination && !allowed.has(l.destination) && project[variant])
+        missing.push({ variant, key: l.key, destination: l.destination })
+      if (variant === 'wide' && shared.has(l.key)) {
+        const other = (project.tall || project.wide).layers.find((n) => n.key === l.key)
+        const fields = ['label', 'action', 'destination'].filter(
+          (k) => (l[k] || '') !== (other[k] || '')
+        )
+        if (fields.length) changes.push({ key: l.key, fields })
+      }
+    }
+  }
+  return {
+    ...result,
+    changes,
+    missing,
+    order,
+    orderChanged: order.wide.join() !== order.tall.join(),
+  }
+}
+
+// Copy only explicitly chosen fields. Geometry, bindings and layer order
+// belong to the target frame. Incompatible attachments fail atomically.
+export function copyLayerFields(project, from, key, fields) {
+  validateConnected(project)
+  check(project.tall && ['wide', 'tall'].includes(from) && Array.isArray(fields), 'copy')
+  const to = from === 'wide' ? 'tall' : 'wide'
+  const source = project[from].layers.find((l) => l.key === key)
+  const target = project[to].layers.find((l) => l.key === key)
+  check(source && target && source.type === target.type, 'matching layers')
+  const next = { ...target }
+  for (let node = target; node; node = project[to].layers.find((l) => l.key === node.parent))
+    check(!node.locked, 'locked ' + node.key)
+  for (const field of fields) {
+    check(
+      [
+        'label',
+        'action',
+        'destination',
+        'description',
+        'badge',
+        'caption',
+        'follow',
+        'track',
+        'parent',
+      ].includes(field),
+      'copy field'
+    )
+    if (field === 'label' && target.caption === target.label) next.caption = source.label
+    if (source[field] === undefined) delete next[field]
+    else next[field] = source[field]
+  }
+  return validateConnected({
+    ...project,
+    [to]: { ...project[to], layers: project[to].layers.map((l) => (l === target ? next : l)) },
+  })
 }

@@ -86,3 +86,7 @@ footer strong{margin-right:auto}
   .links{grid-template-columns:1fr}
   .canvas{max-width:210px}
 }
+
+.collection .world-link {display:block; padding:.6rem .9rem; margin:.5rem 0 1.2rem; background:#fff2bd; color:#153b6a; border:2px solid #984d18; border-radius:1rem; text-decoration:none}
+.collection .world-link strong {font:700 1.15rem var(--pr-display);margin-right:.4rem}
+.collection .world-link:hover strong {text-decoration:underline}

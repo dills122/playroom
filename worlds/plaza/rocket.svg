@@ -1,0 +1,31 @@
+<svg viewBox="0 0 180 220" xmlns="http://www.w3.org/2000/svg" stroke="#1c1144" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="hull">
+      <stop stop-color="#7e9be8"/><stop offset=".18" stop-color="#d1f9ff"/>
+      <stop offset=".34" stop-color="white"/><stop offset=".64" stop-color="#def4ff"/>
+      <stop offset=".96" stop-color="#5c6dc4"/><stop offset="1" stop-color="#b3edff"/>
+    </linearGradient>
+    <linearGradient id="red">
+      <stop stop-color="#ff5235"/><stop offset=".33" stop-color="#ff9061"/>
+      <stop offset=".65" stop-color="#ef2648"/><stop offset="1" stop-color="#a81749"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".32" y2="1">
+      <stop stop-color="#2331a4"/><stop offset=".6" stop-color="#2368d6"/><stop offset="1" stop-color="#49fbff"/>
+    </linearGradient>
+    <path id="fin" d="M53 112Q6 126 24 207Q43 166 64 169Z"/>
+  </defs>
+  <g fill="url(#red)">
+    <use href="#fin"/><use href="#fin" transform="translate(180 0) scale(-1 1)"/>
+  </g>
+  <path d="M33 145q4 -13 15 -17M149 145q-4 -13 -16 -17" fill="none" stroke="#ffce86" stroke-width="4"/>
+  <path d="M65 178l-6 22q32 7 62 0l-6 -22" fill="#7160bc"/>
+  <path d="M90 5Q20 63 62 183Q90 187 118 183Q160 63 90 5Z" fill="url(#hull)"/>
+  <path d="M90 5Q63 28 56 58Q91 51 124 58Q114 24 90 5Z" fill="url(#red)"/>
+  <path d="M89 15q-11 10 -17 24" fill="none" stroke="#fff0cb"/>
+  <circle cx="90" cy="98" r="29" fill="#f8a527"/>
+  <circle cx="90" cy="98" r="22" stroke-width="4" fill="url(#glass)"/>
+  <path d="M76 96q1 -10 13 -12M98 109l1 -1" stroke="#fff" fill="none"/>
+  <path d="M54 148q34 6 72 0l-4 19q-33 6 -64 0Z" fill="url(#red)" stroke-width="4"/>
+  <path d="M90 143Q72 151 90 213Q108 151 90 143Z" fill="#fc3b4b" stroke-width="4"/>
+  <path d="M60 137h62" stroke-dasharray="1 10" stroke-width="3"/>
+</svg>

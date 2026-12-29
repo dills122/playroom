@@ -27,7 +27,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, elements, attributes and stylesheet imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes and stylesheet imports. Defaults to this directory.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -76,17 +76,43 @@ const properties = [
   ]),
 ]
 const blank = (value) => value.replace(/[^\n]/g, ' ')
+const factory = (tag) =>
+  'define' + tag.slice(3).replace(/(^|-)([a-z])/g, (_, dash, ch) => ch.toUpperCase())
+const factories = new Map(Object.keys(catalog.elements).map((tag) => [factory(tag), tag]))
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8')
   const refs = [],
     uses = [],
-    own = new Set()
+    own = new Set(),
+    registrations = new Set()
   function script(source) {
     const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, blank)
     for (const [, spec] of code.matchAll(
       /\b(?:import\s*(?:\(\s*)?|from\s*|require\s*\(\s*)['"]([^'"\n]+)['"]/g
     ))
       refs.push(spec)
+    // A named import is inert until it is called. Inspect literal calls only.
+    const imports = new Map()
+    for (const match of code.matchAll(
+      /\bimport\s*\{([^{}]+)\}\s*from\s*['"][^'"]*\/elements(?:\.mjs)?['"]/g
+    )) {
+      for (const part of match[1].split(',')) {
+        const [name, alias = name] = part.trim().split(/\s+as\s+/)
+        if (factories.has(name) || name === 'definePlayroom') imports.set(alias, name)
+      }
+    }
+    const calls = code.replace(/(["'\x60])(?:\\.|(?!\1)[^\\])*\1|\/\/[^\n]*/g, blank)
+    for (const call of calls.matchAll(/\b([$\w]+)\s*\(/g)) {
+      const name = imports.get(call[1]) || call[1]
+      if (factories.has(name)) registrations.add(factories.get(name))
+      if (name !== 'definePlayroom') continue
+      const start = call.index + call[0].length,
+        end = calls.indexOf(')', start)
+      if (end < 0) continue
+      const args = code.slice(start, end)
+      if (!args.trim()) registrations.add('*')
+      else for (const [, tag] of args.matchAll(/['"](pr-[\w-]+)['"]/g)) registrations.add(tag)
+    }
     return code
   }
   function variables(source, offset = 0) {
@@ -130,7 +156,7 @@ function parse(file) {
         /\s([:\w-]+)\s*=\s*(?:\{\s*(["'`])([^"'`{}]*)\2\s*\}|(["'])(.*?)\4|([^\s"'`<>=\{\}]+))/gs
       )) {
         const val = attr[3] ?? attr[5] ?? attr[6]
-        if (/[{}]/.test(val)) continue
+        if (/[{}]/.test(val) && !(attr[1] === 'options' && attr[4])) continue
         attrs.set(attr[1].toLowerCase(), {
           val,
           pos: tag.index + attr.index + attr[0].lastIndexOf(val),
@@ -145,7 +171,47 @@ function parse(file) {
       if (name === 'script' && attrs.has('src')) refs.push(attrs.get('src').val)
       let themed = name.startsWith('pr-')
       const look = attrs.get('data-look')?.val
-      if (themed) uses.push({ kind: 'elements', name, pos: tag.index + 1, look })
+      if (themed) {
+        // Runtime snapshots can include upgraded hosts but omit their original scripts.
+        const upgraded = ['wrap', 'block'].includes(attrs.get('data-pr-host')?.val)
+        uses.push({ kind: 'elements', name, pos: tag.index + 1, look, upgraded })
+        const meta = catalog.elements[name]
+        if (meta) {
+          for (const field of ['columns', 'active', 'duration']) {
+            if (!meta.attributes.includes(field) || !attrs.has(field)) continue
+            const { val, pos } = attrs.get(field),
+              value = Number(val)
+            const valid =
+              val.trim() &&
+              Number.isFinite(value) &&
+              value >= 0 &&
+              (field === 'duration' ||
+                (Number.isInteger(value) && (field !== 'columns' || value > 0)))
+            if (!valid)
+              uses.push({
+                kind: 'configuration',
+                name,
+                pos,
+                reason:
+                  field +
+                  ' must be ' +
+                  (field === 'columns'
+                    ? 'a positive integer'
+                    : field === 'duration'
+                    ? 'a non-negative duration'
+                    : 'a non-negative index') +
+                  '.',
+              })
+          }
+          if (attrs.has('options'))
+            uses.push({
+              kind: 'configuration',
+              name,
+              pos: attrs.get('options').pos,
+              reason: 'Set .options as a JavaScript property instead of a string attribute.',
+            })
+        }
+      }
       if (attrs.has('style')) variables(attrs.get('style').val, attrs.get('style').pos)
       // Read only standalone strings in class expressions, without evaluating the expression.
       for (const field of tag[0].matchAll(
@@ -191,10 +257,10 @@ function parse(file) {
           attr === 'data-playroom'
             ? catalog.presets
             : attr === 'data-tone' || (name.startsWith('pr-') && attr === 'tone')
-              ? catalog.tones
-              : attr === 'data-material'
-                ? materials
-                : attr.startsWith('data-') && attrs.has('data-playroom') && axes[attr.slice(5)]
+            ? catalog.tones
+            : attr === 'data-material'
+            ? materials
+            : attr.startsWith('data-') && attrs.has('data-playroom') && axes[attr.slice(5)]
         if (Array.isArray(values) && val) uses.push({ kind: attr, name: val, pos, values })
       }
     }
@@ -206,11 +272,12 @@ function parse(file) {
     if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
     markup(text)
   }
-  return { file, text, refs, uses, own }
+  return { file, text, refs, uses, own, registrations }
 }
 
 function checkUse(use, styles, custom) {
   const { kind, name, values } = use
+  if (kind === 'configuration') return name + ' · ' + use.reason
   if (values) {
     if (custom.has(kind + '=' + name)) return
     if (!values.includes(name)) {
@@ -327,6 +394,7 @@ function run(inputs) {
     for (const ref of node.refs) {
       const spec = ref.split(/[?#]/)[0]
       if (!spec) continue
+      if (/(?:^|\/)elements\.js$/.test(spec)) node.registrations.add('*')
       const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
       if (style) node.styles.add(style)
       if (style === 'world.css') node.styles.add('activities.css')
@@ -356,16 +424,30 @@ function run(inputs) {
   function inspect(entries) {
     const nodes = new Set(entries)
     const styles = new Set(),
-      custom = new Set()
+      custom = new Set(),
+      registered = new Set()
     for (const node of nodes) {
       reached.add(node)
       for (const dep of node.deps) nodes.add(dep)
       for (const style of node.styles) styles.add(style)
+      for (const tag of node.registrations) registered.add(tag)
       for (const name of node.own) custom.add(name)
     }
     for (const node of nodes)
       for (const use of node.uses) {
-        const message = checkUse(use, styles, custom)
+        let message = checkUse(use, styles, custom)
+        if (
+          !message &&
+          use.kind === 'elements' &&
+          !use.upgraded &&
+          !registered.has('*') &&
+          !registered.has(use.name)
+        )
+          message =
+            use.name +
+            ' has no visible registration. Call ' +
+            factory(use.name) +
+            '() from playroom-theme/elements or load elements.js.'
         if (!message) continue
         const before = node.text.slice(0, use.pos)
         const line = before.split('\n').length

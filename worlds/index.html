@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interactive worlds · Playroom</title>
+    <meta
+      name="description"
+      content="Try three illustrated websites where the picture is the menu. Compare their layouts with six children's websites from 1999 to 2006."
+    />
+    <link rel="icon" href="../showcase/star.svg" />
+    <link rel="stylesheet" href="../dist/playroom.css" />
+    <link rel="stylesheet" href="../docs/site.css" />
+    <link rel="stylesheet" href="worlds.css" />
+    <script defer src="../docs/site.js"></script>
+    <script defer src="../docs/research/where-links-live/sources.js"></script>
+    <script defer src="../docs/research/where-links-live/drawings.js"></script>
+    <script defer src="studies.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <div data-pr-site="examples"></div>
+    <header>
+      <div class="orbit">
+        <svg aria-hidden="true" viewBox="0 0 1100 210" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <path id="spark" d="M0-21 Q1-4 15 0 Q2 2 0 21 Q-2 3-15 0 Q-1-3 0-21" fill="#fff8c3" />
+            <linearGradient id="ball" x2=".3" y2="1">
+              <stop stop-color="#fff5a3" />
+              <stop offset=".5" stop-color="#ff9b45" />
+              <stop offset="1" stop-color="#ee5378" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-12 130Q15 168 88 116T150 112T122 97Q106 45 243 27M856 191Q965 170 1024 107T1150 78"
+            fill="none"
+            stroke="#99ddff"
+            stroke-width="3"
+            stroke-dasharray="7 9"
+            stroke-linecap="round"
+          />
+          <g transform="translate(135 94) rotate(-23)" stroke="#102850" stroke-width="5">
+            <ellipse rx="87" ry="19" fill="none" stroke="#5feedb" stroke-width="10" />
+            <circle r="52" fill="url(#ball)" />
+            <path d="M-87 0A87 19 0 0 0 87 0" fill="none" stroke="#102850" stroke-width="16" />
+            <path d="M-87 0A87 19 0 0 0 87 0" fill="none" stroke="#5feedb" stroke-width="8" />
+            <path
+              d="M-32-20Q-26-34-11-37"
+              fill="none"
+              stroke="white"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </g>
+          <use href="#spark" x="57" y="46" />
+          <use href="#spark" x="218" y="143" />
+          <use href="#spark" x="975" y="123" />
+          <use href="#spark" x="1035" y="44" />
+        </svg>
+        <img src="plaza/pip.svg" alt="" width="146" height="146" />
+      </div>
+      <h1>Interactive worlds</h1>
+      <p>What if the picture was the menu?</p>
+    </header>
+    <nav class="shelf" aria-label="Example collections">
+      <a href="../gallery/index.html">Demos</a>
+      <a href="../sites/index.html">Complete sites</a>
+      <a aria-current="page" href="index.html">Worlds</a>
+    </nav>
+    <main>
+      <div class="intro">
+        <p>
+          Three original sites inspired by the kids’ web of 1999–2006. <br />Open one to play, or
+          compare it with its layout studies.
+        </p>
+        <div role="group" aria-label="Compare designs" hidden>
+          <button aria-pressed="true" data-mode="site">Sites</button>
+          <button aria-pressed="false" data-mode="study">Layout studies</button>
+        </div>
+      </div>
+      <div class="collection">
+        <article data-studies="oval arthur">
+          <a class="screen" href="plaza/index.html"
+            ><img alt="Visit Planetarium Plaza" width="1200" height="750" src="plaza.jpg"
+          /></a>
+          <h2>Planetarium Plaza</h2>
+          <p>
+            Fly around the oval with Pip. Visit four rooms, cast a vote and fill your stamp book.
+          </p>
+          <div class="lesson">
+            A tilted ring keeps the center free for a big logo. On phones, the planets move into two
+            arcs.
+          </div>
+          <a class="pr-button" data-tone="gold" href="plaza/index.html">Enter the plaza →</a>
+        </article>
+        <article data-studies="desk animals">
+          <a class="screen" href="cabinet/index.html"
+            ><img alt="Visit The Curious Cabinet" width="1200" height="750" src="cabinet.jpg"
+          /></a>
+          <h2>The Curious Cabinet</h2>
+          <p>
+            Open the moon door, mix moth markings or find out why that drawer says “Don’t pull!”
+          </p>
+          <div class="lesson">
+            Illustrated objects stand in for links. A strip of names gives you another way in.
+          </div>
+          <a class="pr-button" data-tone="gold" href="cabinet/index.html">Open the cabinet →</a>
+        </article>
+        <article data-studies="cyber race">
+          <a class="screen" href="channel-99/index.html"
+            ><img alt="Visit Channel 99" width="1200" height="750" src="channel-99.jpg"
+          /></a>
+          <h2>Channel 99</h2>
+          <p>
+            Surf three channels and choose how each episode ends. The TV guide remembers what you
+            watched.
+          </p>
+          <div class="lesson">
+            A stack of picture buttons sits beside a live screen. Turn the layout upright and the
+            buttons slide underneath.
+          </div>
+          <a class="pr-button" data-tone="gold" href="channel-99/index.html">Tune in →</a>
+        </article>
+      </div>
+      <aside>
+        <img src="plaza/rocket.svg" alt="" width="84" height="84" />
+        <div>
+          <h2>Build your own little world</h2>
+          <p>
+            Start with eight linked planets. Choose <strong>Link rooms</strong> to change a stop,
+            then try the site or save it as an offline page.
+          </p>
+        </div>
+        <a class="pr-button" href="../docs/research/layout-lab/connected.html#orbit?rooms=1"
+          >Open Layout Lab →</a
+        >
+      </aside>
+      <footer>
+        <a href="../docs/research/where-links-live/index.html">See all 25 layout studies</a> ·
+        <a href="../docs/research/kids-web-atlas/index.html">Browse the 50-site archive</a>
+      </footer>
+    </main>
+  </body>
+</html>
