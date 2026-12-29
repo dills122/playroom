@@ -2,6 +2,7 @@
 
 ## 0.18.0 · Connected controls and page restoration
 
+- **Building with Web Components.** [Build a trail guide](docs/web-components.md#restore-a-picker-and-sequence-together) combines a map, a picker and Previous/Next. Download the HTML page or copy the markup, CSS and JS module for Tailwind. Search and editor links point to working tag examples. The import finder can generate registrations for the tags you paste.
 - **Pictures and menus.** [Connected layouts](docs/connected.md) can pair controls with a persistent directory by key. Mirror real links and dialog commands, position labels or an action from the resolved target, and use the shared screen frame inset.
 - **Lifecycle.** A failed Connected mount releases its menu listeners. Focus follows the active picture target into view when a short screen switches to the directory. Synchronous registration during parsing preserves restored choices.
 - **Controls.** [Picker and sequence](docs/choices.md) support keyed selection and silent restoration respectively. Picker callbacks receive the activation event. The elements entry exports `whenReady` for coordinating interactive hosts.

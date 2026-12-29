@@ -81,6 +81,7 @@ jobs:
       - run: npm run test:components
       - run: npm run test:rebind
       - run: npm run test:field
+      - run: npm run test:build-path
       - run: npm run test:after-school -- --npm
       - name: Check all tags before and after registration and with malformed content
         run: |

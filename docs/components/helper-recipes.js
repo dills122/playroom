@@ -27,6 +27,219 @@ function addHelperRecipes(add, all) {
     })
   }
 
+  // Each of these examples is also the full-page export. Keep setup local to its markup.
+  const elements = ['elements.css', 'elements.js']
+  const mapped = ['connected.css', ...elements]
+  example(
+    'Illustrated worlds',
+    'connected',
+    'Connected map',
+    'pr-connected picture menu hotspots directory key pair a picture with a menu',
+    'Pair a picture with a text menu. Use the same key for a location in both views.',
+    'Change a button label or move it in the menu. The picture uses its key and coordinates, so the two views stay together.',
+    'Choose Pond on the map, then Gate in the menu. Both sets of buttons should mark the same place.',
+    mapped,
+    `<div class="pr-stack">
+  <pr-connected id="park" role="group" aria-label="Park map"></pr-connected>
+  <div class="pr-nav" id="places" role="group" aria-label="Choose a place">
+    <button type="button" data-key="gate" data-x="94" data-y="58">Gate</button>
+    <button type="button" data-key="pond" data-x="290" data-y="98">Pond</button>
+  </div>
+  <output id="place">Gate</output>
+</div>`,
+    function parkMap() {
+      const menu = document.querySelector('#places')
+      const layers = Array.from(menu.children, button => ({
+        type: 'control', key: button.dataset.key, label: button.textContent,
+        x: Number(button.dataset.x), y: Number(button.dataset.y),
+        width: 148, height: 82, radius: 36,
+      }))
+      document.querySelector('#park').options = {
+        project: {
+          format: 'playroom-connected', version: 1, title: 'Park', parameter: 'Time',
+          value: 0, selected: 'gate', wide: { width: 384, height: 156, layers },
+        },
+        directory: { root: menu },
+        activate(key, layer) {
+          document.querySelector('#place').textContent = layer.label
+        },
+      }
+    }
+  )
+
+  example(
+    'Form controls',
+    'picker',
+    'Button picker',
+    'pr-picker choose one day night pressed button group selectKey restore choice',
+    'Choose one of a few visible buttons. Restore a saved choice by key, even if the buttons change order.',
+    'A press calls change, including a repeat press. Calling selectKey updates the pressed button silently. Render any text you own when restoring.',
+    'Choose Night and then Day. Try Tab and Space. The field note should follow the pressed button.',
+    elements,
+    `<div class="pr-stack">
+  <pr-picker id="shift" class="pr-nav" role="group" aria-label="Time of day">
+    <button type="button" data-key="day">Day</button>
+    <button type="button" data-key="night">Night</button>
+  </pr-picker>
+  <output id="clue">Look for a dragonfly.</output>
+</div>`,
+    function shiftPicker() {
+      const clues = { day: 'Look for a dragonfly.', night: 'Listen for a frog.' }
+      document.querySelector('#shift').options = {
+        change(index, button) {
+          document.querySelector('#clue').textContent = clues[button.dataset.key]
+        },
+      }
+    }
+  )
+
+  example(
+    games,
+    'sequence',
+    'Step through a sequence',
+    'pr-sequence previous next steps counter slideshow captions restore silent',
+    'Step through a list with Previous and Next. Keep the caption, counter and end buttons in sync.',
+    'Use end: "wrap" to cycle. To restore the second stop without calling change, use controller.select(1, { silent: true }).',
+    'Advance to the third stop and back. At each end, the button pointing past the list is disabled.',
+    elements,
+    `<pr-sequence class="pr-stack" id="walk">
+  <output class="pr-heading">Start at the gate.</output>
+  <div class="pr-cluster">
+    <button class="pr-button" type="button" data-back>Previous</button>
+    <span data-count></span>
+    <button class="pr-button" type="button" data-next>Next</button>
+  </div>
+</pr-sequence>`,
+    function walkSequence() {
+      const walk = document.querySelector('#walk')
+      walk.options = {
+        items: ['Start at the gate.', 'Follow the stream.', 'Finish at the pond.'],
+        caption: walk.querySelector('output'),
+        position: walk.querySelector('[data-count]'),
+        previous: walk.querySelector('[data-back]'),
+        next: walk.querySelector('[data-next]'),
+      }
+    }
+  )
+
+  example(
+    scenes,
+    'trail-guide',
+    'Build a trail guide',
+    'combine components build a site whenReady multiple controls browser back history restore state deep link map and menu',
+    'Connect a map, time picker and walking route. Each stop has one key, one position and two clues. A shared link opens the same stop at the same time of day.',
+    'Change a stop in the HTML list. Its name, map button, menu and walking order come from that list. Keep each id unique and stable so saved links keep working.',
+    'Choose Pond, switch to Night and press Next. Use Back to return to Pond at night. Download the HTML ZIP, edit a clue and reload.',
+    mapped,
+    `<section class="pr-card pr-stack" id="trail">
+  <h2 class="pr-heading">Pond Club nature trail</h2>
+  <div class="pr-stack" id="tour" hidden>
+    <pr-picker class="pr-nav" role="group" aria-label="Time of day">
+      <button type="button" data-key="day">Day</button>
+      <button type="button" data-key="night">Night</button>
+    </pr-picker>
+    <pr-connected role="group" aria-label="Trail map"></pr-connected>
+    <div class="pr-nav" id="stops" role="group" aria-label="Trail stops"></div>
+    <pr-sequence class="pr-stack">
+      <output class="pr-panel"></output>
+      <div class="pr-cluster">
+        <button type="button" class="pr-button" data-back>Previous</button>
+        <span data-count></span>
+        <button type="button" class="pr-button" data-next>Next</button>
+      </div>
+    </pr-sequence>
+  </div>
+  <details open>
+    <summary>All field notes · day and night</summary>
+    <ol class="pr-stack">
+      <li id="gate" data-x="68" data-y="120">
+        <strong>Gate</strong>
+        <p>Look for butterfly wings.</p><p>Watch for moths by the lamp.</p>
+      </li>
+      <li id="pond" data-x="202" data-y="52">
+        <strong>Pond</strong>
+        <p>Spot a turtle on a log.</p><p>Listen for tree frogs.</p>
+      </li>
+      <li id="oak" data-x="336" data-y="120">
+        <strong>Oak</strong>
+        <p>Find an acorn cap.</p><p>Listen for a hoot.</p>
+      </li>
+    </ol>
+  </details>
+</section>`,
+    function natureTrail() {
+      const trail = document.querySelector('#trail')
+      const map = trail.querySelector('pr-connected')
+      const time = trail.querySelector('pr-picker')
+      const walk = trail.querySelector('pr-sequence')
+      const menu = trail.querySelector('#stops')
+      const notes = Array.from(trail.querySelectorAll('li'))
+      const keys = notes.map(note => note.id)
+      const layers = notes.map(note => {
+        const label = note.querySelector('strong').textContent
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.key = note.id
+        button.textContent = label
+        menu.append(button)
+        return {
+          type: 'control', key: note.id, label, radius: 34, width: 118, height: 78,
+          x: Number(note.dataset.x), y: Number(note.dataset.y),
+        }
+      })
+      for (let i = 1; i < keys.length; i++) {
+        layers.unshift({ type: 'connector', key: 'path-' + i, label: 'Path',
+          kind: 'curve', from: keys[i - 1], to: keys[i] })
+      }
+
+      // Only user actions add a browser history entry.
+      function visit(key, shift) {
+        location.hash = 'trail/' + key + '/' + shift
+      }
+      const shift = () => time.querySelector('[aria-pressed="true"]').dataset.key
+      map.options = {
+        project: {
+          format: 'playroom-connected', version: 1, title: 'Trail', parameter: 'Time',
+          value: 0, wide: { width: 404, height: 174, layers },
+        },
+        directory: { root: menu },
+        activate: key => visit(key, shift()),
+      }
+      time.options = { change: (_, button) => visit(keys[walk.controller.index], button.dataset.key) }
+      walk.options = {
+        items: keys, initial: false,
+        previous: walk.querySelector('[data-back]'), next: walk.querySelector('[data-next]'),
+        position: walk.querySelector('[data-count]'),
+        change: key => visit(key, shift()),
+      }
+
+      // The address is the single source of truth for a fresh visit, Back and Forward.
+      function restore() {
+        const [, key, saved] = location.hash.match(/^#trail\/([\w-]+)\/(day|night)$/) || []
+        const index = Math.max(0, keys.indexOf(key))
+        const note = notes[index]
+        const night = saved === 'night'
+        time.controller.selectKey(night ? 'night' : 'day')
+        map.controller.select(note.id)
+        walk.controller.select(index, { silent: true })
+        walk.querySelector('output').textContent = note.querySelector('strong').textContent +
+          ' · ' + note.querySelectorAll('p')[night ? 1 : 0].textContent
+      }
+      function start() {
+        Playroom.whenReady([map, time, walk], () => {
+          trail.querySelector('#tour').hidden = false
+          trail.querySelector('details').open = false
+          restore()
+          window.addEventListener('hashchange', restore)
+        })
+      }
+      // A deferred elements.js may still be loading. Leave the notes readable until it arrives.
+      if (typeof Playroom !== 'undefined' && Playroom.whenReady) start()
+      else map.addEventListener('pr-ready', start, { once: true })
+    }
+  )
+
+
   example(
     games,
     'pattern',

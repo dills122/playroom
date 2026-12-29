@@ -74,6 +74,18 @@ const bindings = {
   drawer: [],
   question: ['question'],
 }
+// Some controllers have their own live tag example and a related design guide.
+// Describe the tag in editors, even when the design guide covers a different pattern.
+const descriptions = {
+  activity: 'Start or replay an activity and keep scheduled work tied to the current session.',
+  connect: 'Draw lines between existing targets on a board. Use pr-connected for a complete map project.',
+  direction: 'Position the same controls in different wide and tall layouts.',
+  grid: 'Move between buttons with the arrow keys. Set columns to match the grid.',
+  route: 'Let visitors complete stops in order. Use pr-routes for navigation between pages.',
+  routes: 'Switch pages with links that match the data-page keys.',
+  'scene-dial': 'Choose a station and point the dial to the active button.',
+  viewport: 'Resize a preview iframe while keeping its page loaded.',
+}
 const additional = {
   'scene-dial': ['dial-hand'],
   select: ['select', 'pr-input'],
@@ -173,6 +185,7 @@ module.exports = function buildElements(catalog) {
         route: 'activities.css',
         viewport: 'playroom.css',
         sequence: 'playroom.css',
+        picker: 'playroom.css',
         grid: 'playroom.css',
         routes: 'playroom.css',
         question: 'playroom.css',
@@ -194,6 +207,7 @@ module.exports = function buildElements(catalog) {
       native: native[id] || '',
       attributes: attrs,
       ...(bindings[id] ? { binding: bind } : {}),
+      ...(descriptions[id] ? { description: descriptions[id] } : {}),
     }
     const literal = JSON.stringify(tag)
     names.push(literal + ': define' + name)
@@ -210,7 +224,7 @@ module.exports = function buildElements(catalog) {
     tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '>')
     types.push('export function define' + name + '(): CustomElementConstructor | undefined')
     const description =
-      info.description +
+      (elements[tag].description || info.description) +
       ' Load ' +
       style +
       '.' +

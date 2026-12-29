@@ -32,7 +32,7 @@
   function catalog() {
     const input = $('find').value.trim().toLowerCase()
     const markup = input.includes('<') ? PlayroomImports.inspect(input, kit.catalog) : null
-    const query = (markup?.classes[0] || input)
+    const query = (markup?.elements[0] || markup?.classes[0] || input)
       .replace(/^\.(?=pr-)/, '')
       .replace(/^<(pr-[\w-]+)>?$/, '$1')
       .replace(/\s+/g, ' ')
@@ -42,6 +42,18 @@
       kit.catalog.elements[query]?.guide ||
       new Map(
         Object.entries({
+          whenready: 'trail-guide',
+          'playroom.whenready': 'trail-guide',
+          'connect components': 'trail-guide',
+          'combine components': 'trail-guide',
+          'browser back': 'trail-guide',
+          connected: 'connected',
+          sequence: 'sequence',
+          picker: 'picker',
+          'pair a picture with a menu': 'connected',
+          'map and menu': 'connected',
+          'day night': 'picker',
+          'previous next': 'sequence',
           react: 'tabs',
           typescript: 'tabs',
           menu: 'command',
@@ -115,7 +127,9 @@
       }
     }
     // Keep exact titles and pasted class names ahead of broader site suggestions.
-    const preferRecipe = owner || groups.get('Best matches').some((id) => exact(id))
+    const spec = kit.catalog.elements[query]
+    const liveTag = spec?.binding && query !== 'pr-' + spec.guide && !input.startsWith('.')
+    const preferRecipe = !liveTag && (owner || groups.get('Best matches').some((id) => exact(id)))
     if (!preferRecipe) shortcuts()
     for (const [name, ids] of groups) {
       if (!ids.length) continue
@@ -218,6 +232,10 @@ ${indent(html, 6)}
   frame.onload = () => {
     const doc = frame.contentDocument
     if (!doc?.querySelector('main')) return
+    if (current.id === 'trail-guide' && current.stop) {
+      frame.contentWindow.location.replace('about:srcdoc#trail/' + current.stop)
+      current.stop = ''
+    }
     watcher?.disconnect()
     watcher = new ResizeObserver(() => {
       const h = doc.querySelector('main').getBoundingClientRect().height
@@ -231,10 +249,12 @@ ${indent(html, 6)}
   }
   function source() {
     const tw = mode === 'tailwind'
+    const authored = current.files.includes('elements.js') && current.html.includes('<pr-')
+    const split = tw && authored && current.entry.bind
     const element = view === 'element' ? toolsForGuide.element(current, root) : ''
     const hasModule = current.files.some((f) => f.endsWith('.js')) || current.entry.bind
     const hasElement =
-      kit.catalog.elements['pr-' + (current.id === 'get-started' ? 'select' : current.id)]
+      authored || kit.catalog.elements['pr-' + (current.id === 'get-started' ? 'select' : current.id)]
     if (
       (!tw && view === 'css') ||
       (view === 'module' && (!tw || !hasModule)) ||
@@ -255,35 +275,40 @@ ${indent(html, 6)}
       view === 'page' ? (tw
         ? 'Use this as index.html with the dist/ and fonts/ folders from the Tailwind ZIP.'
         : 'Save as index.html. Styles and scripts load from jsDelivr. For offline use, download the HTML ZIP.') :
+      split ? 'Paste this markup in your page. Copy CSS entry and JS module into your project, then load the module after the markup.' :
+      authored ? 'Paste this snippet into the body. Use Copy head tags below to load its styles and script, or download the HTML ZIP for an offline page.' :
       'Paste into your HTML. Load the required files listed below before using the example.'
     $('copy').textContent =
-      view === 'snippet' ? 'Copy snippet' : view === 'css' ? 'Copy CSS' : 'Copy full page'
+      view === 'snippet' ? (split ? 'Copy markup' : 'Copy snippet') : view === 'css' ? 'Copy CSS' : 'Copy full page'
     $('starter').textContent = tw ? 'Download Tailwind ZIP ↓' : 'Download HTML ZIP ↓'
     $('startHelp').textContent = tw
       ? 'Extract the ZIP and open index.html. To rebuild after editing, run npm install and then npm run build inside the extracted folder.'
       : 'Extract the ZIP and open index.html. Edit that file to change the options. Keep dist/ and fonts/ together.'
     $('save').textContent = tw ? 'Tailwind ZIP ↓' : 'HTML ZIP ↓'
+    $('downloadExample').textContent = tw ? 'Download Tailwind ZIP ↓' : 'Download HTML ZIP ↓'
     $('output').parentElement.dataset.snippet =
       view === 'css' ? 'css' : view === 'module' ? 'javascript' : 'html'
     $('output').textContent =
       view === 'snippet'
-        ? `<section data-playroom="${current.palette}">\n${indent(current.html, 2)}\n</section>`
+        ? `<section data-playroom="${current.palette}">\n${indent(split ? current.entry.render($('variant').value) : current.html, 2)}\n</section>`
         : view === 'css'
           ? '@import "tailwindcss";\n' + PlayroomImports.css(current.files)
           : page(tw ? 'dist/' : root)
     if (view === 'module' || view === 'element') {
       const module = view === 'module'
       $('output').textContent = module
-        ? toolsForGuide.modules(current.files, current.entry.bind)
+        ? toolsForGuide.modules(current.files, current.entry.bind, current.html)
         : element
       $('instructions').textContent = module
-        ? 'Import from the npm package in your JavaScript entry. Use the snippet without its inline script and run this module after the HTML loads.'
+        ? split ? 'Use this module with the markup and CSS entry. It registers just the elements in the example.'
+        : 'Import from the npm package in your JavaScript entry. Use the snippet without its inline script and run this module after the HTML loads.'
         : 'Paste into HTML. This standalone example includes styles and registration from jsDelivr. Keep the native controls inside the tags.'
       $('copy').textContent = module ? 'Copy module' : 'Copy component'
     }
+    for (const a of $('buildPath').querySelectorAll('a')) a.href = link(a.dataset.step)
     if ($('markup').value) $('markup').oninput()
     $('output').parentElement.scrollTop = 0
-    $('codeTitle').textContent = view === 'element' ? 'Web Component · CDN HTML'
+    $('codeTitle').textContent = split && view === 'snippet' ? 'HTML markup · npm' : view === 'element' ? 'Web Component · CDN HTML'
       : view === 'module' ? 'JavaScript module · npm'
       : view === 'css' ? 'Tailwind CSS · npm'
       : view === 'page' ? (tw ? 'Full page · local files' : 'Full page · CDN')
@@ -291,7 +316,7 @@ ${indent(html, 6)}
     $('quickCopy').textContent = $('copy').textContent
   }
   const encode = (text) => new TextEncoder().encode(text)
-  $('starter').onclick = $('save').onclick = () => {
+  $('downloadExample').onclick = $('starter').onclick = $('save').onclick = () => {
     const files = { 'index.html': encode(page('dist/')) }
     const required = current.files.map((f) => 'dist/' + f)
     for (const [file, bytes] of Object.entries(kit.files)) {
@@ -346,13 +371,15 @@ ${indent(html, 6)}
     )
     frame.title = entry.title + ' preview'
     const preview = page('../../dist/', true)
+    if (!reset && current.id === 'trail-guide' && frame.srcdoc !== preview)
+      current.stop = frame.contentWindow.location.hash.split('#trail/')[1]
     if (reset || frame.srcdoc !== preview) frame.srcdoc = preview
     $('canvas').dataset.playroom = palette
-    $('editRoute').href =
+    $('editRoute').href = current.id === 'connected' ? '../research/layout-lab/targets.html' :
       '../research/layout-lab/index.html' + (current.id === 'orb' ? '#orb?' + opts : '')
     $('needed').replaceChildren()
-    $('copyImports').textContent =
-      mode === 'tailwind' ? 'Copy CSS imports' : 'Copy stylesheet links'
+    $('copyImports').textContent = mode === 'tailwind' ? 'Copy CSS imports' :
+      files.includes('elements.js') ? 'Copy head tags' : 'Copy stylesheet links'
     for (const [title, ext] of [
       ['Styles', '.css'],
       ['Scripts', '.js'],
@@ -361,6 +388,11 @@ ${indent(html, 6)}
         b = document.createElement('b')
       b.textContent = title + ' '
       p.append(b)
+      if (ext === '.js' && mode === 'tailwind' && files.includes('elements.js')) {
+        p.append('See JS module for named imports from playroom-theme/elements')
+        $('needed').append(p)
+        continue
+      }
       for (const file of files.filter((f) => f.endsWith(ext))) {
         const c = document.createElement('code')
         c.textContent =
@@ -381,7 +413,8 @@ ${indent(html, 6)}
     if (location.hash !== current.hash) history.pushState(null, '', current.hash)
   }
   function open() {
-    const [name, params] = location.hash.slice(1).split('?')
+    const [requested, params] = location.hash.slice(1).split('?')
+    const name = kit.catalog.elements[requested]?.guide || requested
     const opts = new URLSearchParams(params)
     const setup = name === 'get-started'
     const id = setup || Object.hasOwn(library, name) ? name : ''
@@ -410,11 +443,15 @@ ${indent(html, 6)}
     const key = setup ? 'select' : id
     const entry = library[key]
     current = { id, entry, files: recipeFiles(key, entry) }
+    const stop = opts.get('stop')
+    if (id === 'trail-guide' && /^[a-z][\w-]{0,63}\/(day|night)$/.test(stop)) current.stop = stop
+    $('downloadExample').hidden = id !== 'trail-guide'
     if (types.includes(opts.get('type'))) mode = opts.get('type')
     $('title').textContent = setup ? 'Get started' : entry.title
     document.title = $('title').textContent + ' · Playroom'
     $('group').textContent = setup
       ? 'Playroom ' + kit.version
+      : id === 'trail-guide' ? 'Worked example  /  Three Web Components'
       : entry.group +
         '  /  ' +
         (entry.group === 'Art direction'
@@ -439,9 +476,10 @@ ${indent(html, 6)}
     choices($('size'), sizes, opts.get('size'))
     const placement = entry.group === 'Art direction'
     $('sizes').hidden = id !== 'orb'
-    $('lab').hidden = id !== 'orb' && !placement
-    $('editRoute').textContent = placement ? 'Open Layout Lab ›' : 'Edit route in Lab ›'
-    $('lab').querySelector('span').textContent = placement
+    $('lab').hidden = id !== 'orb' && id !== 'connected' && !placement
+    $('editRoute').textContent = id === 'connected' ? 'Compare targets ›' : placement ? 'Open Layout Lab ›' : 'Edit route in Lab ›'
+    $('lab').querySelector('span').textContent = id === 'connected'
+      ? 'See how six real sites handle narrow screens and keyboard focus.' : placement
       ? 'Choose a starter to try these controls on your own artwork.'
       : 'Move the stops, test widths and export a layout.'
     $('stillField').hidden = id !== 'object'
@@ -465,7 +503,25 @@ ${indent(html, 6)}
       )
         nav.scrollTop = active.offsetTop - nav.clientHeight / 2
     }
-    const sites = recipeIndex[key].sites
+    const route = ['connected', 'picker', 'sequence', 'trail-guide']
+    const steps = $('buildPath')
+    steps.hidden = !route.includes(id)
+    steps.replaceChildren()
+    if (!steps.hidden) {
+      for (const step of route) {
+        const a = document.createElement('a')
+        a.dataset.step = step
+        a.href = link(step)
+        a.textContent = library[step].title
+        if (step === id) a.setAttribute('aria-current', 'page')
+        steps.append(a)
+      }
+    }
+    // Show sites that really use all three parts, without labeling them as trail guides.
+    const sites = id === 'trail-guide'
+      ? recipeIndex.connected.sites.filter(site =>
+          recipeIndex.picker.sites.includes(site) && recipeIndex.sequence.sites.includes(site))
+      : recipeIndex[key].sites
     $('examples').replaceChildren()
     for (const demo of demos.filter((d) => sites.includes(d.id)).slice(0, 4)) {
       const a = document.createElement('a'),
@@ -477,6 +533,8 @@ ${indent(html, 6)}
       $('examples').append(a)
     }
     $('related').hidden = !sites.length
+    $('related').querySelector('h2').textContent = id === 'trail-guide'
+      ? 'Sites that use all three controls' : 'In real sites'
     const mapped = componentsByDemo[key]
     $('more').href = '../../gallery/index.html' + (mapped ? '#?component=' + key : '')
     $('more').textContent = mapped
@@ -532,10 +590,12 @@ ${indent(html, 6)}
       mode === 'tailwind'
         ? PlayroomImports.css(current.files)
         : current.files
-            .filter((f) => f.endsWith('.css'))
-            .map((f) => '<link rel="stylesheet" href="' + root + f + '">')
+            .filter((f) => f.endsWith('.css') || f === 'elements.js')
+            .map((f) => f === 'elements.js' ? '<script defer src="' + root + f + '"></script>' :
+              '<link rel="stylesheet" href="' + root + f + '">')
             .join('\n')
     )
+  $('copyRegistration').onclick = () => copy($('foundJS').textContent)
   $('copyFound').onclick = () => copy($('foundCSS').textContent)
   $('markup').oninput = () => {
     const result = PlayroomImports.inspect($('markup').value, kit.catalog)
@@ -550,6 +610,8 @@ ${indent(html, 6)}
             ? ['<script defer src="' + root + 'elements.js"></script>']
             : []),
         ].join('\n')
+    $('foundJS').textContent = tw ? PlayroomImports.registration(result.elements) : ''
+    $('registration').hidden = !$('foundJS').textContent
     $('foundCSS').parentElement.hidden = !result.imports
     $('copyFound').disabled = !result.imports
     const matches = result.classes.map((name) => {
@@ -559,14 +621,18 @@ ${indent(html, 6)}
     $('found').textContent = [
       matches.length ? 'Matched ' + matches.join(', ') + '.' : 'No Playroom classes found.',
       tw && result.elements.length
-        ? 'Register tags with definePlayroom from playroom-theme/elements.'
+        ? 'Copy CSS imports and register the tags below.'
         : '',
       result.unknown.length
         ? 'Unrecognized classes include ' + result.unknown.join(', ') + '.'
         : '',
     ].join(' ')
   }
-  $('share').onclick = () => copy(location.href.split('#')[0] + current.hash)
+  $('share').onclick = () => {
+    const link = location.href.split('#')[0] + current.hash
+    const route = current.id === 'trail-guide' && frame.contentWindow.location.hash.match(/^#trail\/(.+)$/)
+    copy(route ? link + '&stop=' + encodeURIComponent(route[1]) : link)
+  }
   addEventListener('hashchange', () => {
     open()
     window.scrollTo(0, 0)

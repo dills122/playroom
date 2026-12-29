@@ -104,6 +104,15 @@ The preview is optional. Supply a small asset. Playroom waits for the real image
 
 ### Restore a picker and sequence together
 
+[Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) combines the [picker](https://dills122.github.io/playroom/docs/components/#picker) and [sequence](https://dills122.github.io/playroom/docs/components/#sequence) with a [map](connected.md#pair-a-picture-with-a-menu). Try switching to Night at the pond, advancing one stop, then going Back. All three controls should agree on the place and time.
+
+- **Edit the example.** Download the HTML ZIP, extract it and open `index.html`. In the list, change `<strong>Oak</strong>` to `<strong>Pine</strong>` and edit its two clues. Leave `id="oak"` alone. Reload `index.html#trail/oak/night`. The new name appears in both views and the old link still works.
+- **Use your own project.** In Plain HTML, paste the head tags and the snippet. In Tailwind 4, copy the CSS entry, markup and JS module. The module registers the three tags. Load it after the markup and register each tag just once.
+- **Keep one record of the visit.** A button press changes the address. The same restore function handles the first visit, Back and Forward. Use `selectKey` on the picker, `select` on the map and `select(index, { silent: true })` on the sequence so restoring never adds another history entry.
+- **Let slow scripts catch up.** A deferred script can arrive after the inline example runs. Wait for `pr-ready` if Playroom is still loading. Once the library is available, `whenReady` waits for all three controllers. Keep the original list readable until then.
+
+See the [source](components/helper-recipes.js) and [fresh project test](../test/build-path.mjs).
+
 In this smaller version of [Saturday TV](../after-school/kids-wb/saturday.js), a picker chooses a comic and a sequence turns its pages. Keep the links visible if the site script or Playroom fails to load. `manual` lets you set options before registration and hold off binding until both hosts are configured.
 
 ```html

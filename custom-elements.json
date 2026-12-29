@@ -87,7 +87,7 @@
           "kind": "class",
           "name": "PlayroomActivity",
           "tagName": "pr-activity",
-          "description": "Frame a single changing activity. For a multi-step story, add a Storybook. Load stage.css.",
+          "description": "Start or replay an activity and keep scheduled work tied to the current session. Load stage.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -2017,7 +2017,7 @@
           "kind": "class",
           "name": "PlayroomConnect",
           "tagName": "pr-connect",
-          "description": "Turn an illustration into a single action. For multiple places to explore inside one image, choose Scene. Load activities.css.",
+          "description": "Draw lines between existing targets on a board. Use pr-connected for a complete map project. Load activities.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -2095,7 +2095,7 @@
           "kind": "class",
           "name": "PlayroomConnected",
           "tagName": "pr-connected",
-          "description": "Arrange a masthead, stage and tools around one activity while preserving the reading order. Load connected.css.",
+          "description": "Pair a picture with a text menu. Use the same key for a location in both views. Load connected.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -3377,7 +3377,7 @@
           "kind": "class",
           "name": "PlayroomDirection",
           "tagName": "pr-direction",
-          "description": "Keep the same links as a menu flows between two hand-drawn layouts. Load direction.css.",
+          "description": "Position the same controls in different wide and tall layouts. Load direction.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -3455,7 +3455,7 @@
           "kind": "class",
           "name": "PlayroomDirectory",
           "tagName": "pr-directory",
-          "description": "Arrange a masthead, stage and tools around one activity while preserving the reading order. Load world.css.",
+          "description": "Offer a text version of a picture menu without duplicating its actions. Load world.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -4233,7 +4233,7 @@
           "kind": "class",
           "name": "PlayroomGrid",
           "tagName": "pr-grid",
-          "description": "Use a two-dimensional grid when the relative positions of choices matter. Load playroom.css.",
+          "description": "Move between buttons with the arrow keys. Set columns to match the grid. Load playroom.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -6608,7 +6608,7 @@
           "kind": "class",
           "name": "PlayroomPicker",
           "tagName": "pr-picker",
-          "description": "Let visitors select several independent things. Use radios if only one answer is valid. Load playroom.css.",
+          "description": "Choose one of a few visible buttons. Restore a saved choice by key, even if the buttons change order. Load playroom.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -8057,7 +8057,7 @@
           "kind": "class",
           "name": "PlayroomRoute",
           "tagName": "pr-route",
-          "description": "Turn an illustration into a single action. For multiple places to explore inside one image, choose Scene. Load activities.css.",
+          "description": "Let visitors complete stops in order. Use pr-routes for navigation between pages. Load activities.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -8135,7 +8135,7 @@
           "kind": "class",
           "name": "PlayroomRoutes",
           "tagName": "pr-routes",
-          "description": "Use a path to show completed steps that people can revisit. Load playroom.css.",
+          "description": "Switch pages with links that match the data-page keys. Load playroom.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -8363,7 +8363,7 @@
           "kind": "class",
           "name": "PlayroomSceneDial",
           "tagName": "pr-scene-dial",
-          "description": "Point a needle to the active station while keeping native buttons. Load art.css.",
+          "description": "Choose a station and point the dial to the active button. Load art.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -8748,7 +8748,7 @@
           "kind": "class",
           "name": "PlayroomSequence",
           "tagName": "pr-sequence",
-          "description": "Move through a short, ordered series. Load playroom.css.",
+          "description": "Step through a list with Previous and Next. Keep the caption, counter and end buttons in sync. Load playroom.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -10961,7 +10961,7 @@
           "kind": "class",
           "name": "PlayroomViewport",
           "tagName": "pr-viewport",
-          "description": "Show a trusted page at different widths without losing its state. Load playroom.css. Wrap a native child matching iframe.",
+          "description": "Resize a preview iframe while keeping its page loaded. Load playroom.css. Wrap a native child matching iframe.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"

@@ -19,6 +19,8 @@
 
 ## Pair a picture with a menu
 
+[Try a working map](https://dills122.github.io/playroom/docs/components/#connected) for a complete project with two buttons. [Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) adds a picker, a sequence and browser history. To work offline, open `docs/components/index.html#trail-guide` from a checkout and choose **Download HTML ZIP**.
+
 Keep the text route in the HTML. Give each item a unique `data-key` matching a control in the project. A picture and its directory can use different reading orders.
 
 ```html
@@ -136,46 +138,6 @@ const obstacles = (frame, value) => [
 ```
 
 External obstacles appear in `report.obstacles` and have no rendered node. An intersection with reserved space produces `obstructed`. Two targets produce `overlap`. A deliberate exception such as `allowOverlap: ['flag']` on a control suppresses checks for that pair only. Verify both actions remain accessible. Drawing order still determines which button receives a pointer.
-
-## Pair a picture with a menu
-
-Keep the text route in the HTML. Give each item a unique `data-key` matching a control in the project. A picture and its directory can use different reading orders.
-
-```html
-<nav id="rooms" aria-label="Rooms">
-  <button type="button" data-key="studio">Open the studio</button>
-  <button type="button" data-key="loft">Open the loft</button>
-</nav>
-<div class="pr-composition" data-arranged>
-  <pr-connected id="map"></pr-connected>
-  <a id="enter" class="pr-anchor pr-button" hidden>Enter</a>
-</div>
-```
-
-With the elements bundle, the base, Connected and composition stylesheets, and an existing project containing both controls, set the options before upgrade.
-
-```js
-const enter = document.querySelector('#enter')
-const destinations = new Map([['studio', 'studio.html'], ['loft', 'loft.html']])
-document.querySelector('#map').options = {
-  project,
-  directory: { root: document.querySelector('#rooms') },
-  attachments: [{ element: enter, offsetY: 0.3 }],
-  activate(key) {
-    if (!destinations.has(key)) return
-    enter.href = destinations.get(key)
-    enter.hidden = false
-  }
-}
-```
-
-**Choosing a room.** The default directory mode mirrors `aria-pressed` on buttons. Both inputs call `activate` on each press. Use `controller.select('')` to clear without another activation. Hover and keyboard focus set `data-partner` on corresponding items. When the picture falls back, focus follows the key to the matching menu item. After changing the directory itself, call `controller.refresh()`.
-
-**Following a link.** For a permanent directory of anchors and dialog buttons, use `directory: { root: nav, mode: 'commands' }`. Picture links mirror the authored anchors so visitors can open them in a new tab. Buttons forward activation to the matching command. The site owns its destinations. See [the bedroom](../after-school/barbie/room.js).
-
-**Labels and attached controls.** Use `hints: overlay` to create decorative `span[data-spot]` labels inside a positioned, pointer-transparent overlay. An attachment writes `--pr-x` and `--pr-y` relative to the picture. Offsets are fractions of the target box from its center. Add `key` to follow a fixed target. Without a target or in fallback, `connected.css` hides the attachment via `data-pr-detached`. Attachments do not reserve space in the collision solver. The [treehouse](../after-school/sector-v/field.css) moves Enter onto clear ground with a container query. Inspect both placements in [Compare targets](research/layout-lab/targets.html).
-
-When the map sits over a `pr-screen`, give the overlay `data-region="overlay" data-inset="screen"` and set `--pr-screen-edge` on their common parent. Both layers use the same edge width, initially 5px.
 
 ## Editing helpers
 

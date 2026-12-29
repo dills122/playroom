@@ -78,6 +78,7 @@
           <div id="families"></div>
           <div class="cross-links">
             <a href="#get-started">Download a starter ›</a>
+            <a href="#trail-guide">Build a trail guide ›</a>
             <a href="../../gallery/index.html">Browse all examples ›</a>
             <a href="../../gallery/index.html#?collection=After+School">Explore the After School sites ›</a>
             <a href="../../wireframes/index.html#all">Browse wireframes ›</a>
@@ -124,6 +125,7 @@
           <div class="quick">
             <button type="button" class="pr-button" id="quickCopy">Copy snippet</button>
             <button type="button" class="quiet" id="showCode">Show code ↓</button>
+            <button type="button" id="downloadExample" class="quiet" hidden>Download HTML ZIP ↓</button>
             <button id="share" class="quiet" type="button">Copy link</button>
           </div>
           <section class="bench" aria-label="Live example">
@@ -139,6 +141,7 @@
             <div id="canvas"><iframe id="example" title="Working example"></iframe></div>
             <div id="tip"></div>
           </section>
+          <nav class="family-links" id="buildPath" aria-label="Build a trail guide" hidden></nav>
           <div id="lab" hidden>
             <a class="pr-button" href="../research/layout-lab/index.html" id="editRoute"
               >Edit route in Lab ›</a
@@ -167,12 +170,17 @@
               <button type="button" id="copyImports" class="quiet">Copy imports</button>
             </div>
             <details id="finder">
-              <summary>Find CSS imports from your markup</summary>
+              <summary>Find imports from your markup</summary>
               <label for="markup">Paste class names or HTML. Everything stays in this tab.</label>
               <textarea id="markup" rows="3" spellcheck="false" placeholder="pr-tile pr-ribbon pr-spotlight-title"></textarea>
               <p id="found" role="status"></p>
               <pre data-snippet="css" data-copy-button="copyFound" hidden><code id="foundCSS"></code></pre>
               <button id="copyFound" type="button" class="quiet" disabled>Copy matched imports</button>
+              <div id="registration" hidden>
+                <p>In your JavaScript entry, register these tags once. Skip this step if you copied the example’s JS module.</p>
+                <pre data-snippet="javascript" data-copy-button="copyRegistration"><code id="foundJS"></code></pre>
+                <button id="copyRegistration" type="button" class="quiet">Copy registration</button>
+              </div>
               <p>Matches literal classes and Web Components. Check the guide for optional scripts and materials.</p>
             </details>
             <details id="dictionary">

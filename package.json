@@ -139,6 +139,7 @@
     "test:pages": "node test/pages.mjs",
     "test:sites": "node test/sites/run.mjs",
     "test:rebind": "node test/after-school-consumer/sequence-refresh.mjs && node test/after-school-consumer/composition-recovery.mjs && node test/composition-rebind.mjs",
+    "test:build-path": "node test/build-path.mjs",
     "test:field": "node test/ready-parser.mjs && node test/partners18.mjs && node test/catalog18.mjs && node test/catalog18.mjs --firefox && node test/catalog18.mjs --webkit && node test/targets18.mjs chromium firefox webkit",
     "test:after-school": "node test/after-school.mjs",
     "test:worlds": "node test/worlds/run.mjs",
