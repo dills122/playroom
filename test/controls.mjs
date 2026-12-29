@@ -200,6 +200,9 @@ try {
   }
   await collection.selectOption('Time capsule')
   assert.equal(await page.locator('#cards .entry').count(), 12)
+  // The filtered gallery may still be loading previews. Leave its document
+  // before testing native selects without gallery styles or pending requests.
+  await page.goto('about:blank')
   await page.setContent(
     '<body data-playroom="garden"><form><select dir="rtl" class="pr-input" name="fruit"><option>Apple</option><option>Pear</option></select><select class="pr-input" multiple><option>Orange</option></select><select size="2" class="pr-input"></select><select class="pr-input" disabled></select></form></body>'
   )
