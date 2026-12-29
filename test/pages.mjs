@@ -71,6 +71,7 @@ try {
     // A hash-only jump does not make a new HTTP request. Test every permalink cold.
     if (path.startsWith('docs/components/')) await page.goto('about:blank')
     const response = await page.goto(new URL(path, site).href)
+    assert.ok(response, 'Expected a document navigation to ' + path + ', landed on ' + page.url())
     assert.equal(response.status(), 200, path)
     if (path.startsWith('docs/components/')) {
       const key = path.split('#')[1].split('?')[0]
@@ -124,6 +125,10 @@ try {
   await page.click('#widths button:nth-child(2)')
   assert.equal(await demo.locator('body').evaluate(() => innerWidth), 375)
   await page.click('#close')
+  // The dialog's queued close event clears the frame and traverses history.
+  // Wait for the original listing before starting an unrelated navigation.
+  await page.waitForURL(new URL('gallery/', site).href)
+  assert.equal(await page.getAttribute('#demo', 'src'), null)
   console.log('Workshop, gallery, scene filters and interactive phone preview passed')
   await open('docs/research/layout-lab/')
   await page.click('a[href="../../../wireframes/index.html#all"]')
