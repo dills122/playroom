@@ -28,6 +28,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:pages
+      - run: npm run test:worlds
 
   browser-engines:
     runs-on: ubuntu-latest

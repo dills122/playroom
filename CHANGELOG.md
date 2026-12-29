@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.17.0 · Interactive worlds
+
+- **Linked sites.** [Link rooms in Layout Lab](docs/research/layout-lab/connected.html#orbit?rooms=1), preview the visitor experience and take it home as offline HTML or a ZIP. The optional [worlds module](docs/interactive-worlds.md) connects sections, native dialogs, activities and pages with text navigation, browser history, focus restoration and optional visit memory.
+- **Responsive layouts.** Compare labels, actions, destinations and keyboard order with `auditFrames()`. Copy selected properties between layouts, attach artwork to moving layers and preview placement repairs across the slider. Existing `compareFrames()` and destination callbacks keep their behavior.
+- **Examples.** Explore [Planetarium Plaza, The Curious Cabinet and Channel 99](worlds/index.html). Compare the layouts with six historical studies. Corrected the missing oval in the Generation Girl diagram.
+- **Developer tools.** [Playroom check](docs/check.md) now reports missing literal registrations and common invalid Web Component settings. Existing checks may start reporting previously unnoticed problems. Use `npm run bench:worlds` to measure the built modules and all six starters locally.
+- **Layout Lab.** The [editing guide](docs/connected.md#editing) explains local drafts, recovery, shared links and the current visibility and lock controls.
+- **Studio compatibility.** The optional offline check now exercises both starter and freehand projects, additional pages with drawings and linked art that uses the destination name as its label.
+
 ## 0.16.6 · Illustrated controls and saved filters
 
 - Connected reports the selected control after activation and keeps neighboring markers intact during redraws.

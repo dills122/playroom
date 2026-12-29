@@ -40,8 +40,18 @@ The [developer tools guide](developer-tools.md) shows how to find imports and ed
 - Likely palette misspellings and density, shape, surface, typography and depth values on `data-playroom` scopes. Tone and material checks apply on Playroom markup, including `tone` on elements. The checker flags close misspellings of `--pr-` properties. The checker accepts custom selector names found in linked or inline CSS.
 - Common Tailwind utilities such as spacing, sizing, alignment and responsive visibility when a page uses `playroom.css` or `native.css`. The first includes a fixed utility set. The second includes none. Importing Tailwind disables these utility checks. Tailwind decides what to generate during your build.
 
+## Web Component checks in 0.17
+
+If a page uses `<pr-button>`, give it a registration. The checker understands a linked `elements.js`, a call to `definePlayroom()`, a literal list such as `definePlayroom('pr-button', 'pr-card')`, and named factories like `defineButton()`. It follows linked local modules and named import aliases. Merely importing a factory does not register the element. Rendered snapshots marked with the runtime’s `data-pr-host` already show evidence of registration.
+
+- Use a positive whole number for `pr-grid` columns.
+- Use a non-negative index for active tabs or pickers and a non-negative number for toast duration.
+- Assign objects as JavaScript properties, such as `shelf.options = { items }`. A literal `options="…"` attribute only passes text.
+
+Dynamic factories, framework bootstraps, conditional calls, server-rendered HTML and external bundles may be invisible to a static scan. Treat a missing registration as a prompt to inspect the entry point.
+
 ## Where static checks stop
 
 HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph are checked together so framework routes can share layout styles. Run the command separately in each app in a monorepo.
 
-Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, check element registration or validate every combination of component options. Check the rendered page too.
+Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, prove that a registration ran or validate every combination of component options. Check the rendered page too.

@@ -1,4 +1,4 @@
-# Connected layouts · v0.14
+# Connected layouts · v0.17
 
 [Open Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
 
@@ -13,9 +13,9 @@
 
 ## Editing
 
-Wide and tall frames have independent layer stacks. Match control keys between frames to preserve selection and focus. Edits affect the displayed frame. The slider name and value are shared. Each starter keeps its draft until you leave the tab. Use **Export → Project JSON** before reloading. **Open JSON** accepts the connected format. The [scene editor](research/layout-lab/index.html) still opens earlier Playroom scene files.
+Wide and tall frames have independent layer stacks. Match control keys between frames to preserve selection and focus. Edits affect the displayed frame. The slider name and value are shared. Each starter saves a draft in this browser when local storage is available. Use **Drafts** to recover a saved version. A shared link opens separately from your saved work. Use **Export → Project JSON** to keep a portable backup. **Open JSON** accepts the connected format. The [scene editor](research/layout-lab/index.html) still opens earlier Playroom scene files.
 
-- In Layers, use the dot to toggle visibility and the diamond to lock a layer. Select a control to move it or type its offsets. Arrows reorder siblings. Earlier layers draw underneath later layers. Reordering track members also changes their order on the track.
+- In Layers, use the eye to toggle visibility and the padlock to lock a layer. Select a control to move it or type its offsets. Arrows reorder siblings. Earlier layers draw underneath later layers. Reordering track members also changes their order on the track.
 - Add a group, then choose it as the parent of a free layer. Set a pivot, rotation, mirrors and independent scales. Track members share the track’s parent. Detach a control with **Free placement** before assigning it elsewhere.
 - Add a joint for a shared branch point. Use **From** and **To** on a connector to choose controls, groups, artwork or joints. Port coordinates are percentages within the target. Drag a yellow endpoint to attach it to a control.
 - **Slider links** sets the property values at 0 and 100. A descending range reverses motion. Press **Play** to scrub back and forth. The exported page starts at the saved value and never autoplays.
@@ -23,6 +23,30 @@ Wide and tall frames have independent layer stacks. Match control keys between f
 - Fit checks also list controls visible in only one layout. For example, Clockwork has an extra gear button in wide mode. If that button leads to a page, make sure people using the tall layout have another way to reach it.
 
 **Offline HTML** embeds the rendering code, data, font and license text. **Starter ZIP** keeps the files separate and includes a copy of the project JSON. Re-export after editing the project. The HTML contains its own data for local use without a server. Artwork stays separate from the MIT library, as described in [ASSETS.md](../ASSETS.md).
+
+## Link rooms and compare layouts
+
+[Build an eight-room site](research/layout-lab/connected.html#orbit?rooms=1) or read the [worlds API and export walkthrough](interactive-worlds.md). Use **Link rooms** to edit each stop and **Try site** to try the visitor view. Next stops can open a room, a native pop-up or a web page.
+
+```js
+import { auditFrames, copyLayerFields } from 'playroom-theme/connected'
+
+const report = auditFrames(project, { destinations: ['home', 'moon', 'library'] })
+console.table(report.changes)
+console.table(report.missing)
+if (report.orderChanged) console.log(report.order.wide, report.order.tall)
+
+// Planet Play has planet0 in both frames.
+const next = copyLayerFields(project, 'wide', 'planet0', ['label', 'destination'])
+```
+
+`compareFrames` still lists keys. `auditFrames` also compares visible controls by label, action and destination. The optional list of destination IDs checks availability. The order check compares the keyboard sequence of shared keys, leaving one-layout controls in their own report. Different orders can be intentional. `action` is an optional name for host behavior. The engine never evaluates it as code.
+
+In the inspector, **Copy to tall** or **Copy to wide** selectively copies names, actions or attachments. This returns a new project and leaves the source unchanged. Locked targets and invalid attachments fail before the new layout is applied.
+
+To carry an illustration along a curve, place a control or joint on a trail and set an art layer’s `follow` to its key. A follower shares the anchor’s parent and adds its own local X and Y offsets. It can be clickable or reserve space. It follows the center without adding an extra stop to the track. Hide the anchor to hide its follower. Use a group for shared rotation or scaling. An attachment cannot itself be an anchor.
+
+The live controller exposes `report.fallbackReasons` with issue codes and layer keys. Interactive mode changes to a list for overlap, obstruction, outside bounds or a target under 44 px. Presentation mode keeps the drawing and reports the same reasons. Choose **Preview move** for a proposed placement before applying it. The editor checks all 101 slider positions and rejects a move that leaves attached art in conflict.
 
 ## Interactive pictures
 
@@ -55,7 +79,7 @@ const board = connected(document.querySelector('#map'), project, {
 })
 ```
 
-Both controls and pictures accept `badge`, `description` and `destination`. The destination is an opaque ID. The host chooses which IDs have routes. Lab and offline exports display the selected ID. The `decorate` callback runs on every render, so set properties there and use `activate` for events. A button keeps its identity when the key and layer type stay the same. Keep decoration work small.
+Both controls and pictures accept `badge`, `description` and `destination`. The destination is an opaque ID. The host chooses which IDs have routes. Choose **Link rooms** in Layout Lab to give it content. An unassigned ID still displays its name in the export. The `decorate` callback runs on every render, so set properties there and use `activate` for events. A button keeps its identity when the key and layer type stay the same. Keep decoration work small.
 
 An overlay rendered outside the drawing can still participate in checks. Supply `obstacles` as an array of rectangles or shaped layers with unique keys, or a function of the current frame and slider value. Use center coordinates in drawing units. The same option works in `inspectRange` and as the fifth argument of `resolveConnected`. Call `board.refresh()` after the overlay moves.
 
@@ -91,7 +115,7 @@ if (shift && (shift.dx || shift.dy)) {
 
 ### Verification
 
-Run `node test/wireframes.mjs --full` for 24 wireframes at four sizes and 101 positions. With a trusted local Studio checkout, `node test/studio-gallery.mjs /path/to/playroom-studio` loads the six gallery projects offline, checks picture destinations and compares host overlays with native picture layers. It tries repairs in memory and leaves the original projects alone. The public browser suite includes a partial overlap and a collision that occurs only at slider value 17.
+Run `node test/wireframes.mjs --full` for 24 wireframes at four sizes and 101 positions. With a trusted local Studio checkout, `node test/studio-gallery.mjs /path/to/playroom-studio` loads the Studio 0.2 gallery offline (six starters and six freehand projects, including drawings on inner pages), checks picture destinations and compares host overlays with native picture layers. It tries repairs in memory and leaves the original projects alone. The public browser suite includes a partial overlap and a collision that occurs only at slider value 17.
 
 The optional connected browser script and CSS together measure 11,541 gzip bytes in v0.14.0, up from 9,583 in v0.13.1. Their combined budget is 12 KiB. Pages using only the core theme load neither file.
 

@@ -66,3 +66,54 @@ test('picture roles, link metadata and visible frame keys', () => {
     assert.throws(() => validateConnected(bad), TypeError)
   }
 })
+test('responsive checks report semantic differences, unavailable destinations and keyboard order separately', () => {
+  const { auditFrames, copyLayerFields, compareFrames } = require('../dist/connected.js')
+  const project = structuredClone(projects.orbit)
+  const wide = project.wide.layers.find((l) => l.key === 'planet0')
+  const tall = project.tall.layers.find((l) => l.key === 'planet0')
+  wide.destination = 'club'
+  Object.assign(tall, { label: 'Elsewhere', destination: 'game', action: 'show' })
+  project.tall.layers.reverse()
+  const audit = auditFrames(project, { destinations: ['club'] })
+  assert.ok(compareFrames(project).shared.includes(wide.key))
+  assert.deepEqual(audit.changes, [{ key: wide.key, fields: ['label', 'action', 'destination'] }])
+  assert.equal(audit.orderChanged, true)
+  assert.deepEqual(audit.missing, [{ key: wide.key, variant: 'tall', destination: 'game' }])
+  const copied = copyLayerFields(project, 'wide', wide.key, ['label', 'destination'])
+  const changed = copied.tall.layers.find((l) => l.key === wide.key)
+  assert.deepEqual(
+    [changed.label, changed.destination, changed.action, changed.x],
+    [wide.label, 'club', 'show', tall.x]
+  )
+  assert.equal(tall.destination, 'game')
+  assert.throws(() => copyLayerFields(project, 'wide', wide.key, ['x']), /copy field/)
+  tall.locked = true
+  assert.throws(() => copyLayerFields(project, 'wide', wide.key, ['label']), /locked/)
+})
+test('copying attachments is atomic and validates anchors', () => {
+  const { copyLayerFields } = require('../dist/connected.js')
+  const p = structuredClone(projects.gears)
+  const a = { type: 'art', key: 'patch', label: 'Patch' }
+  p.wide.layers.push({ ...a })
+  p.tall.layers.push(a)
+  p.wide.layers.push({ type: 'joint', key: 'wideAnchor', label: 'Wide anchor' })
+  p.wide.layers.find((l) => l.key === 'patch').follow = 'wideAnchor'
+  validateConnected(p)
+  assert.throws(() => copyLayerFields(p, 'wide', a.key, ['follow']), /attachment/)
+  assert.equal(a.follow, undefined)
+  a.follow = a.key
+  assert.throws(() => validateConnected(p), /attachment/)
+})
+test('world destination validation rejects missing rooms, malformed links and duplicate routes', () => {
+  const { validateDestinations } = require('../dist/worlds.js')
+  const room = { id: 'dock', kind: 'room', title: 'Dock', next: 'home' }
+  assert.throws(() => validateDestinations([room]), /missing/)
+  assert.throws(() => validateDestinations([room, room], ['home']), /duplicate/)
+  for (const href of ['javascript:void(0)', 'data:text/plain,hello', ''])
+    assert.throws(
+      () => validateDestinations([{ id: 'link', title: 'Link', kind: 'link', href }]),
+      /link/
+    )
+  for (const href of ['https://example.org/', '../page.html'])
+    validateDestinations([{ id: 'page', title: 'Page', kind: 'link', href }])
+})

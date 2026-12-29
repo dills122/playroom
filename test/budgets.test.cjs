@@ -9,6 +9,7 @@ for (const [name, files, limit] of [
   ['direction', ['direction.js', 'direction.css'], 15 * 1024],
   // Includes the optional picture renderer and range-based editing utilities.
   ['connected', ['connected.js', 'connected.css'], 12 * 1024],
+  ['worlds', ['worlds.js'], 4 * 1024],
   ['world', ['world.js', 'world.css'], 8 * 1024],
   ['art', ['art.js', 'art.css'], 4 * 1024],
   ['reset-free', ['native.css'], 6.5 * 1024],

@@ -34,7 +34,7 @@ try {
   const manifestTags = require('playroom-theme/custom-elements.json').modules[0].declarations
   assert.deepEqual(manifestTags.map(entry => entry.tagName), Object.keys(catalog.elements))
   // Exercise the installed command and both Node module styles outside this repository.
-  writeFileSync(join(dir, 'consumer.html'), '<link rel="stylesheet" href="native.css"><pr-button><button>Try</button></pr-button>')
+  writeFileSync(join(dir, 'consumer.html'), '<link rel="stylesheet" href="native.css"><script defer src="elements.js"></script><pr-button><button>Try</button></pr-button>')
   execFileSync(process.execPath, [join(installed, pkg.bin.playroom), 'check', 'consumer.html'], {cwd:dir})
   execFileSync(process.execPath, ['--input-type=module','-e',`
     import { definePlayroom } from 'playroom-theme/elements'
@@ -71,13 +71,14 @@ try {
     assert.equal(typeof require('playroom-theme/showtime.js')[name], 'function')
   }
   for (const [entry, names] of Object.entries({
-    connected: ['connected','resolveConnected','validateConnected','screenToScene','findFreeSpace','compareFrames','inspectRange','moveLayer'],
+    connected: ['connected','resolveConnected','validateConnected','screenToScene','findFreeSpace','compareFrames','auditFrames','copyLayerFields','inspectRange','moveLayer'],
     direction: ['direction', 'movable', 'drawer', 'fitScreen'],
     art: ['archedTitle', 'thread', 'sceneDial', 'turnPage'],
     studio: ['splitPane', 'commands', 'tabs', 'toastQueue'],
     atlas: ['atlas'],
     viewer: ['viewer', 'previewCard'],
     activities: ['connect', 'route', 'match'],
+    worlds: ['worlds', 'validateDestinations'],
     world: [
       'connect',
       'history',
