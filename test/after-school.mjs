@@ -2,6 +2,7 @@
 import { readdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
+import { sectorV, sectorDependencies } from './sector-v.mjs'
 import { exampleServer } from './worlds/server.mjs'
 
 const { server, base } = await exampleServer()
@@ -397,6 +398,8 @@ try {
     console.log('Testing', engine.name())
     const browser = await engine.launch()
     try {
+      await sectorV(browser, base)
+      if (engine === chromium) await sectorDependencies(browser, base)
       await journeys(browser)
       await paired(browser)
       await doorway(browser)

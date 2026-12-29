@@ -65,6 +65,7 @@ const Transit = (() => {
   const panels=[...gate.children];
   const cancel=document.createElement('button');
   cancel.type='button';
+  cancel.className='pr-button';
   cancel.textContent='Cancel trip';
   cancel.hidden=true;
   gate.append(cancel);

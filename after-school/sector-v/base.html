@@ -1,26 +1,70 @@
 <!doctype html>
-<html lang="en" data-playroom="arcade"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Secret basement · Sector V</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../dist/playroom.css">
-  <link rel="stylesheet" href="../../dist/elements.css"><link rel="stylesheet" href="../../dist/stage.css">
-<link rel="stylesheet" href="station.css"><link rel="stylesheet" href="transit.css">
-<script src="transit.js"></script><script defer src="file.js"></script><script defer src="art.js"></script><script defer src="station.js"></script>
+<html lang="en" data-playroom="shelf" data-density="compact" data-surface="glossy" data-shape="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Secret basement · Sector V</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
+  <link rel="stylesheet" href="sector.css">
+  <link rel="stylesheet" href="station.css">
+  <link rel="stylesheet" href="transit.css">
+  <script src="transit.js"></script>
+  <script defer src="file.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="station.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
-<body data-page="base"><div class="terminal">
-<header><a id="return" data-trip href="index.html?room=base">◀ Treehouse</a><nav aria-label="Rooms"><a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout" ><b>1</b> <span>Lookout</span></a>
-<a data-trip href="command.html" data-room="command" aria-label="Command center" ><b>2</b> <span>Command</span></a>
-<a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters" ><b>3</b> <span>Crew</span></a>
-<a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar" ><b>4</b> <span>Hangar</span></a>
-<a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop" ><b>5</b> <span>Workshop</span></a>
-<a data-trip href="base.html" data-room="base" aria-label="Secret basement" aria-current="page"><b>6</b> <span>Field file</span></a></nav></header>
-<main><pr-cluster class="title pr-cluster"><h1>Secret basement</h1><a class="kit" data-trip href="base.html">Field file <span></span> ▶</a></pr-cluster>
-<article class="field-guide">
-  <h2>Field file checklist</h2>
-  <p>Check your mission, meeting spot, agent ID, vehicle and gadget. Circle the item your team needs first and decide who will carry it. Keep the plan folded inside your badge.</p>
-  <a href="briefing.html">Read the briefing again ▶</a>
-</article>
-<section class="station dossier"><figure id="output" aria-label="Illustrated field file"></figure><div class="panel"><p class="eyebrow">Records office</p><h2 id="complete"></h2><p class="desk-tip">Select a line to change your file.</p><div class="edits"></div><pr-button><button id="fill" class="pr-button save">Fill empty slots</button></pr-button><div class="export"><pr-button><button id="download" class="pr-button save">Save SVG</button></pr-button><pr-button><button id="print" class="pr-button secondary">Print file</button></pr-button></div><p role="status" id="notice"></p></div></section></main>
-<footer><a href="command.html" data-trip class="brand">Sector <b>V</b> &nbsp; / &nbsp; HQ</a><button id="motion" aria-pressed="true">Motion on</button><button id="sound" aria-pressed="false">Sound off</button></footer>
-</div></body></html>
+<body data-page="base">
+<main class="terminal pr-container p-3">
+  <pr-world class="pr-world" data-arrangement="theater">
+    <header data-region="masthead" class="pr-window" data-variant="floating">
+      <nav class="pr-nav" aria-label="Rooms">
+        <a id="return" data-trip href="index.html?room=base">◀ Treehouse</a>
+        <a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout"><b>1</b>&nbsp;<span>Lookout</span></a>
+        <a data-trip href="command.html" data-room="command" aria-label="Command center"><b>2</b>&nbsp;<span>Command</span></a>
+        <a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters"><b>3</b>&nbsp;<span>Crew</span></a>
+        <a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar"><b>4</b>&nbsp;<span>Hangar</span></a>
+        <a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop"><b>5</b>&nbsp;<span>Workshop</span></a>
+        <a data-trip href="base.html" data-room="base" aria-label="Secret basement" aria-current="page"><b>6</b>&nbsp;<span>Field file</span></a>
+      </nav>
+    </header>
+    <pr-cluster class="pr-cluster title justify-between" data-region="rail">
+      <h1 class="pr-display">Secret basement</h1>
+      <a class="pr-button kit" data-trip href="base.html">Field file <span></span> ▶</a>
+    </pr-cluster>
+    <div data-region="stage">
+      <article class="field-guide pr-card pr-prose">
+        <h2 class="pr-heading">Field file checklist</h2>
+        <p>Check your mission, meeting spot, agent ID, vehicle and gadget. Circle the item your team needs first and decide who will carry it. Keep the plan folded inside your badge.</p>
+        <a href="briefing.html">Read the briefing again ▶</a>
+      </article>
+      <section class="station dossier pr-sidebar">
+        <figure class="pr-card" id="output" aria-label="Illustrated field file"></figure>
+        <pr-window class="pr-window panel" data-variant="floating">
+          <h2 class="pr-window-title" id="complete"></h2>
+          <div class="pr-window-body pr-stack">
+            <progress class="pr-progress w-full" aria-label="Field file packed" max="5" value="0"></progress>
+            <p>Choose a room to edit your file.</p>
+            <div class="edits"></div>
+            <pr-button><button id="fill" class="pr-button w-full">Fill empty slots</button></pr-button>
+            <pr-controls class="pr-controls export">
+              <button id="download" class="pr-button">Save SVG</button>
+              <button id="print" class="pr-button" data-tone="paper">Print file</button>
+            </pr-controls>
+            <p role="status" id="notice"></p>
+          </div>
+        </pr-window>
+      </section>
+    </div>
+    <footer class="pr-controls" data-region="footer">
+      <button class="pr-button" data-tone="paper" type="button" id="motion" aria-pressed="true">Motion on</button>
+      <button class="pr-button" data-tone="paper" type="button" id="sound" aria-pressed="false">Sound off</button>
+    </footer>
+  </pr-world>
+</main>
+</body>
+</html>

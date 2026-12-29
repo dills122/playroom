@@ -1,26 +1,81 @@
 <!doctype html>
-<html lang="en" data-playroom="arcade"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>2×4 workshop · Sector V</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../dist/playroom.css">
-  <link rel="stylesheet" href="../../dist/elements.css"><link rel="stylesheet" href="../../dist/stage.css">
-<link rel="stylesheet" href="station.css"><link rel="stylesheet" href="transit.css">
-<script src="transit.js"></script><script defer src="file.js"></script><script defer src="art.js"></script><script defer src="station.js"></script>
+<html lang="en" data-playroom="shelf" data-density="compact" data-surface="glossy" data-shape="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>2×4 workshop · Sector V</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
+  <link rel="stylesheet" href="sector.css">
+  <link rel="stylesheet" href="station.css">
+  <link rel="stylesheet" href="transit.css">
+  <script src="transit.js"></script>
+  <script defer src="file.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="station.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
-<body data-page="workshop"><div class="terminal">
-<header><a id="return" data-trip href="index.html?room=workshop">◀ Treehouse</a><nav aria-label="Rooms"><a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout" ><b>1</b> <span>Lookout</span></a>
-<a data-trip href="command.html" data-room="command" aria-label="Command center" ><b>2</b> <span>Command</span></a>
-<a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters" ><b>3</b> <span>Crew</span></a>
-<a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar" ><b>4</b> <span>Hangar</span></a>
-<a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop" aria-current="page"><b>5</b> <span>Workshop</span></a>
-<a data-trip href="base.html" data-room="base" aria-label="Secret basement" ><b>6</b> <span>Field file</span></a></nav></header>
-<main><pr-cluster class="title pr-cluster"><h1>2×4 workshop</h1><a class="kit" data-trip href="base.html">Field file <span></span> ▶</a></pr-cluster>
-<article class="field-guide">
-  <h2>Nine possible gadgets</h2>
-  <p>Choose a plunger, taffy line or flashing beacon. Power it with a leaf blower, a bicycle crank or a pickle battery. Sketch the combination on the back of your badge.</p>
-  <a href="base.html">Check your field file ▶</a>
-</article>
-<section class="station"><div class="view"><figure class="pr-stage glass" id="illustration"></figure><pr-sequence class="picker"><button data-step="-1"  aria-label="Previous tool">◀</button><span class="dial-label"></span><button data-step="1"  aria-label="Next tool">▶</button></pr-sequence><pr-sequence class="picker"><button data-step="-1" data-motor aria-label="Previous motor">◀</button><span class="dial-label"></span><button data-step="1" data-motor aria-label="Next motor">▶</button></pr-sequence></div><div class="panel"><p class="eyebrow">Build a gadget</p><div aria-live="polite" aria-atomic="true"><h2 id="name"></h2><p class="readout"></p><p class="description"></p></div><pr-button><button id="save" class="pr-button save">Pack this gadget</button></pr-button><p role="status" id="notice"></p><a data-trip class="next" href="base.html">Open field file ▶</a></div></section></main>
-<footer><a href="command.html" data-trip class="brand">Sector <b>V</b> &nbsp; / &nbsp; HQ</a><button id="motion" aria-pressed="true">Motion on</button><button id="sound" aria-pressed="false">Sound off</button></footer>
-</div></body></html>
+<body data-page="workshop">
+<main class="terminal pr-container p-3">
+  <pr-world class="pr-world" data-arrangement="theater">
+    <header data-region="masthead" class="pr-window" data-variant="floating">
+      <nav class="pr-nav" aria-label="Rooms">
+        <a id="return" data-trip href="index.html?room=workshop">◀ Treehouse</a>
+        <a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout"><b>1</b>&nbsp;<span>Lookout</span></a>
+        <a data-trip href="command.html" data-room="command" aria-label="Command center"><b>2</b>&nbsp;<span>Command</span></a>
+        <a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters"><b>3</b>&nbsp;<span>Crew</span></a>
+        <a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar"><b>4</b>&nbsp;<span>Hangar</span></a>
+        <a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop" aria-current="page"><b>5</b>&nbsp;<span>Workshop</span></a>
+        <a data-trip href="base.html" data-room="base" aria-label="Secret basement"><b>6</b>&nbsp;<span>Field file</span></a>
+      </nav>
+    </header>
+    <pr-cluster class="pr-cluster title justify-between" data-region="rail">
+      <h1 class="pr-display">2×4 workshop</h1>
+      <a class="pr-button kit" data-trip href="base.html">Field file <span></span> ▶</a>
+    </pr-cluster>
+    <div data-region="stage">
+      <article class="field-guide pr-card pr-prose">
+        <h2 class="pr-heading">Nine possible gadgets</h2>
+        <p>Choose a plunger, taffy line or flashing beacon. Power it with a leaf blower, a bicycle crank or a pickle battery. Sketch the combination on the back of your badge.</p>
+        <a href="base.html">Check your field file ▶</a>
+      </article>
+      <section class="station pr-sidebar">
+        <pr-stage class="pr-stage pr-stack" data-variant="laboratory">
+          <figure class="pr-screen" id="illustration"></figure>
+          <pr-sequence class="pr-pager" role="group" aria-label="Choose tool">
+            <button class="pr-button" data-step="-1" aria-label="Previous tool">◀</button>
+            <span class="pr-readout grow p-2 dial-label"></span>
+            <button class="pr-button" data-step="1" aria-label="Next tool">▶</button>
+          </pr-sequence>
+          <pr-sequence class="pr-pager" role="group" aria-label="Choose motor">
+            <button class="pr-button" data-step="-1" data-motor aria-label="Previous motor">◀</button>
+            <span class="pr-readout grow p-2 dial-label"></span>
+            <button class="pr-button" data-step="1" aria-label="Next motor">▶</button>
+          </pr-sequence>
+        </pr-stage>
+        <pr-window class="pr-window panel" data-variant="floating">
+          <p class="pr-window-title">Build a gadget</p>
+          <div class="pr-window-body pr-stack">
+            <div aria-live="polite" aria-atomic="true" class="pr-stack">
+              <h2 id="name" class="pr-heading"></h2>
+              <strong class="readout"></strong>
+              <p class="description"></p>
+            </div>
+            <pr-button><button id="save" class="pr-button w-full">Pack this gadget</button></pr-button>
+            <p role="status" id="notice"></p>
+            <a data-trip class="pr-button next" data-tone="secondary" href="base.html">Open field file ▶</a>
+          </div>
+        </pr-window>
+      </section>
+    </div>
+    <footer class="pr-controls" data-region="footer">
+      <button class="pr-button" data-tone="paper" type="button" id="motion" aria-pressed="true">Motion on</button>
+      <button class="pr-button" data-tone="paper" type="button" id="sound" aria-pressed="false">Sound off</button>
+    </footer>
+  </pr-world>
+</main>
+</body>
+</html>

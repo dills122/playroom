@@ -1,26 +1,81 @@
 <!doctype html>
-<html lang="en" data-playroom="arcade"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Crew quarters · Sector V</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="../../dist/playroom.css">
-  <link rel="stylesheet" href="../../dist/elements.css"><link rel="stylesheet" href="../../dist/stage.css">
-<link rel="stylesheet" href="station.css"><link rel="stylesheet" href="transit.css">
-<script src="transit.js"></script><script defer src="file.js"></script><script defer src="art.js"></script><script defer src="station.js"></script>
+<html lang="en" data-playroom="shelf" data-density="compact" data-surface="glossy" data-shape="soft">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Crew quarters · Sector V</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
+  <link rel="stylesheet" href="sector.css">
+  <link rel="stylesheet" href="station.css">
+  <link rel="stylesheet" href="transit.css">
+  <script src="transit.js"></script>
+  <script defer src="file.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="station.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
-<body data-page="bunks"><div class="terminal">
-<header><a id="return" data-trip href="index.html?room=bunks">◀ Treehouse</a><nav aria-label="Rooms"><a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout" ><b>1</b> <span>Lookout</span></a>
-<a data-trip href="command.html" data-room="command" aria-label="Command center" ><b>2</b> <span>Command</span></a>
-<a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters" aria-current="page"><b>3</b> <span>Crew</span></a>
-<a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar" ><b>4</b> <span>Hangar</span></a>
-<a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop" ><b>5</b> <span>Workshop</span></a>
-<a data-trip href="base.html" data-room="base" aria-label="Secret basement" ><b>6</b> <span>Field file</span></a></nav></header>
-<main><pr-cluster class="title pr-cluster"><h1>Crew quarters</h1><a class="kit" data-trip href="base.html">Field file <span></span> ▶</a></pr-cluster>
-<article class="field-guide">
-  <h2>Make a paper ID</h2>
-  <p>Fold a scrap of paper into a badge. Give yourself a made-up code name and draw a patch on the front. A bolt, glider, star, diamond or crown will do.</p>
-  <a href="hangar.html">Choose your ride ▶</a>
-</article>
-<section class="station"><div class="view"><figure class="pr-stage glass" id="illustration"></figure><pr-sequence class="picker"><button data-step="-1"  aria-label="Previous patch">◀</button><span class="dial-label"></span><button data-step="1"  aria-label="Next patch">▶</button></pr-sequence></div><div class="panel"><p class="eyebrow">Make an operative ID</p><div aria-live="polite" aria-atomic="true"><h2 id="name"></h2><p class="readout"></p><p class="description"></p></div><label for="alias">Make up a code name</label><div class="alias"><input id="alias" maxlength="14" autocomplete="off" spellcheck="false" placeholder="AGENT PICKLE"><button id="roll">Shuffle</button></div><pr-button><button id="save" class="pr-button save">Issue my ID</button></pr-button><p role="status" id="notice"></p><a data-trip class="next" href="hangar.html">Next · Hangar ▶</a></div></section></main>
-<footer><a href="command.html" data-trip class="brand">Sector <b>V</b> &nbsp; / &nbsp; HQ</a><button id="motion" aria-pressed="true">Motion on</button><button id="sound" aria-pressed="false">Sound off</button></footer>
-</div></body></html>
+<body data-page="bunks">
+<main class="terminal pr-container p-3">
+  <pr-world class="pr-world" data-arrangement="theater">
+    <header data-region="masthead" class="pr-window" data-variant="floating">
+      <nav class="pr-nav" aria-label="Rooms">
+        <a id="return" data-trip href="index.html?room=bunks">◀ Treehouse</a>
+        <a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout"><b>1</b>&nbsp;<span>Lookout</span></a>
+        <a data-trip href="command.html" data-room="command" aria-label="Command center"><b>2</b>&nbsp;<span>Command</span></a>
+        <a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters" aria-current="page"><b>3</b>&nbsp;<span>Crew</span></a>
+        <a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar"><b>4</b>&nbsp;<span>Hangar</span></a>
+        <a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop"><b>5</b>&nbsp;<span>Workshop</span></a>
+        <a data-trip href="base.html" data-room="base" aria-label="Secret basement"><b>6</b>&nbsp;<span>Field file</span></a>
+      </nav>
+    </header>
+    <pr-cluster class="pr-cluster title justify-between" data-region="rail">
+      <h1 class="pr-display">Crew quarters</h1>
+      <a class="pr-button kit" data-trip href="base.html">Field file <span></span> ▶</a>
+    </pr-cluster>
+    <div data-region="stage">
+      <article class="field-guide pr-card pr-prose">
+        <h2 class="pr-heading">Make a paper ID</h2>
+        <p>Fold a scrap of paper into a badge. Give yourself a made-up code name and draw a patch on the front. A bolt, glider, star, diamond or crown will do.</p>
+        <a href="hangar.html">Choose your ride ▶</a>
+      </article>
+      <section class="station pr-sidebar">
+        <pr-stage class="pr-stage pr-stack" data-variant="laboratory">
+          <figure class="pr-screen" id="illustration"></figure>
+          <pr-sequence class="pr-pager" role="group" aria-label="Choose patch">
+            <button class="pr-button" data-step="-1" aria-label="Previous patch">◀</button>
+            <span class="pr-readout grow p-2 dial-label"></span>
+            <button class="pr-button" data-step="1" aria-label="Next patch">▶</button>
+          </pr-sequence>
+        </pr-stage>
+        <pr-window class="pr-window panel" data-variant="floating">
+          <p class="pr-window-title">Make an operative ID</p>
+          <div class="pr-window-body pr-stack">
+            <div aria-live="polite" aria-atomic="true" class="pr-stack">
+              <h2 id="name" class="pr-heading"></h2>
+              <strong class="readout"></strong>
+              <p class="description"></p>
+            </div>
+            <label class="font-bold" for="alias">Make up a code name</label>
+            <pr-cluster class="pr-cluster">
+              <input class="pr-input flex-1" id="alias" maxlength="14" autocomplete="off" spellcheck="false" placeholder="AGENT PICKLE">
+              <button class="pr-button" data-tone="paper" id="roll">Shuffle</button>
+            </pr-cluster>
+            <pr-button><button id="save" class="pr-button w-full">Issue my ID</button></pr-button>
+            <p role="status" id="notice"></p>
+            <a data-trip class="pr-button next" data-tone="secondary" href="hangar.html">Next · Hangar ▶</a>
+          </div>
+        </pr-window>
+      </section>
+    </div>
+    <footer class="pr-controls" data-region="footer">
+      <button class="pr-button" data-tone="paper" type="button" id="motion" aria-pressed="true">Motion on</button>
+      <button class="pr-button" data-tone="paper" type="button" id="sound" aria-pressed="false">Sound off</button>
+    </footer>
+  </pr-world>
+</main>
+</body>
+</html>

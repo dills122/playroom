@@ -13,7 +13,7 @@ const find = selector => document.querySelector(selector);
 const menu = find('.rooms');
 const board = find('#pins');
 const doors = [...document.querySelectorAll('.door')];
-const switches = document.querySelectorAll('[data-view]');
+const lever = find('.lever');
 let selected = '';
 let interior = false;
 const clickStop = Transit.snap;
@@ -24,7 +24,8 @@ const showMenu = () => {
   const r = byKey(selected);
   const open = r && isOpen(r.key);
   find('.memo h2').textContent = r ? r.label : 'Base online';
-  find('.memo p').textContent = r ? r.note : 'Open a room, then hit Enter to go inside. Collect your field file in the basement.';
+  find('.memo p').textContent = r ? (open ? r.note : 'Select the room again to reopen it.') :
+    'Pick a room and choose Enter. Collect your field file in the basement.';
   for (const link of [enter,flag]) {
     link.hidden = !open;
     if (!open) {
@@ -37,8 +38,6 @@ const showMenu = () => {
     link.setAttribute('aria-label','Enter '+r.label);
   }
   if (open) {
-    flag.style.left = ((r.left+r.width*.50)/9)+'%';
-    flag.style.top = ((r.top+r.height*(r.key==='base' ? .82 : .87))/7.5)+'%';
     enter.textContent='Enter '+r.label+' ▶';
   }
   const params = new URLSearchParams();
@@ -69,11 +68,20 @@ function drive(single, sweep) {
 function view(inside) {
   interior = inside;
   drive('',true);
-  switches.forEach(button => button.setAttribute('aria-pressed', String((button.dataset.view === 'inside') === inside)));
   showMenu();
 }
 
-switches.forEach(button=>button.addEventListener('click',()=>view(button.dataset.view==='inside')));
+function mountPickers() {
+  lever.options = {
+    active: Number(interior),
+    change: index => view(index === 1),
+  };
+  menu.options = {
+    active: rooms.findIndex(room => room.key === selected),
+    change: index => choose(rooms[index].key),
+  };
+}
+
 function highlight(key) {
   for (const el of document.querySelectorAll('[data-room], [data-layer]')) {
     el.classList.toggle('lit', (el.dataset.room || el.dataset.layer) === key);
@@ -86,9 +94,7 @@ function choose(key) {
   // A picture press has already selected its room. The index and Escape haven't.
   const layout = board.controller;
   if (layout && layout.report.selected !== selected) layout.select(selected);
-  for (const button of menu.children) {
-    button.setAttribute('aria-pressed', String(button.dataset.room === selected));
-  }
+  menu.controller?.(rooms.findIndex(room => room.key === selected));
   highlight('');
   showMenu();
 }
@@ -105,15 +111,33 @@ for (const {key,label,number} of rooms) {
   item.setAttribute('aria-pressed','false');
   const n=document.createElement('b');
   n.textContent=number;
-  item.append(n, label);
-  item.addEventListener('click',()=>choose(key));
+  const name=document.createElement('span');
+  name.textContent=label;
+  item.append(n, name);
+  item.className='pr-button';
+  item.dataset.tone='paper';
+  n.className='pr-chip';
   pair(item,key);
   menu.append(item);
 }
+// Use the resolved layer, so a moved control carries the entry link with it.
+function positionEnter({controls, selected, width, height}) {
+  const layer = controls.find(control => control.key === selected);
+  if (!layer) return;
+  const y = layer.center.y + layer.height * (layer.key === 'base' ? .32 : .37);
+  flag.style.setProperty('--pr-x', (100 * layer.center.x / width) + '%');
+  flag.style.setProperty('--pr-y', (100 * y / height) + '%');
+}
+
 function setupMap() {
-  board.addEventListener('pr-ready',()=>{
-    document.documentElement.classList.add('online');
-  },{once:true});
+  const controls = [board, lever, menu];
+  for (const element of controls) {
+    element.addEventListener('pr-ready', () => {
+      if (controls.every(control => control.controller)) {
+        document.documentElement.classList.add('online');
+      }
+    }, { once:true });
+  }
   const wide = {
     width:900, height:750,
     layers:rooms.map(({key,label,number,left,top,width,height})=>({
@@ -126,18 +150,19 @@ function setupMap() {
       format:'playroom-connected', version:1, title:'Sector V', parameter:'View', value:0,
       selected:selected || undefined, wide
     },
-    mode:'presentation',
-    activate:choose,
-    decorate(button,{key,active}) {
+    mode: 'presentation',
+    activate: choose,
+    change: positionEnter,
+    decorate(button,{key}) {
       const layer=button.parentElement;
       if (!layer.querySelector('b')) {
         const pin = document.createElement('b');
+        pin.className='pr-chip';
         pin.setAttribute('aria-hidden','true');
         pin.textContent = byKey(key).number;
         button.after(pin);
         pair(button,key);
       }
-      layer.classList.toggle('picked',!!active);
     },
   };
 }
@@ -149,5 +174,6 @@ if (start.has('cutaway')) view(true);
 if (byKey(start.get('room'))) choose(start.get('room'));
 if (start.has('closed')) view(false);
 setupMap();
+mountPickers();
 showMenu();
 addEventListener('pageshow',event=>{ if(event.persisted){ Sector.sync();showMenu() } });
