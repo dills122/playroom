@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.6/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.6/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.6/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.6/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.6/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -382,6 +382,7 @@ const story = sequence({
 })
 ```
 
+- **Illustrated Next buttons** keep their child elements. Use `<button><img src="arrow.svg" alt=""><span data-pr-label>Next</span></button>` for a changing text label. For a fixed icon alone, give the button an accessible name.
 - **sequence** takes an array, DOM collection or getter. Set `initial` to a zero-based index or `false` for deferred display. Supply `change(item, index)`, `format(number, total)`, `last` for the final button label, and `end` as `'wrap'`, `'replay'` or a function. Use `index`, `select(i)`, `previous()`, `next()` or `reset()`. Save an index with an existing save slot if needed.
 - **activity** accepts `(root, { start, play, focus, change, replay })`. Pass the start button, play function, focus element or getter, state callback and optional replay label. Panels with `data-state-view="ready instructions"` show in either named state. Call `start()`, `pause()`, `resume()`, `finish(result)`, `reset()` or `set('retry')`. Use `delay(fn, ms)` and `frame(fn)` for tasks the helper can suspend and cancel. The application owns its clock and any other timers.
 - **guide** accepts `(output, { welcome, hints, hint, repeat, portrait, poses })`. Supply a list of clues, optional hint and repeat buttons, a portrait image and a map of feedback states to image URLs. Use `say(text)` to start a new instruction, `hint()` to progress, `repeat()`, `say(text, 'partial')` or `celebrate(text)` to respond.

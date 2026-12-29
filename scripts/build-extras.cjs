@@ -97,16 +97,19 @@ for (const name of ['collection', 'progress']) {
 
 // The full build supports both script tags and require(). Keep the browser namespace shared.
 buildSync({
-  entryPoints: ['src/showtime/index.mjs'],
+  // Publish the module namespace directly, without a second interop copy.
+  stdin: {
+    contents: "import * as api from './src/showtime/index.mjs'; publish(api)",
+    resolveDir: process.cwd(),
+  },
   bundle: true,
   minify: true,
   target: 'es2020',
   format: 'iife',
-  globalName: 'api',
   outfile: 'dist/showtime.js',
-  banner: { js: '(function(){' },
+  banner: { js: '(function(publish){' },
   footer: {
-    js: 'if(typeof module==="object"&&module.exports)module.exports=api;else Object.assign(globalThis.Playroom ||= {},api);})();',
+    js: '})(api=>{if(typeof module==="object"&&module.exports)module.exports=api;else Object.assign(globalThis.Playroom ||= {},api)});',
   },
 })
 // Single-purpose scripts skip the CommonJS interop wrapper.

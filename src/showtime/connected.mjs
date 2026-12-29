@@ -510,15 +510,16 @@ export function connected(root, project, options = {}) {
       let node = nodes.get(l.key)
       const button = isTarget(l)
       const key = l.key
-      if (!node || node.button !== button || node.kind !== l.type) {
+      if (!node || !!node.button !== button || node.kind !== l.type) {
         node?.remove()
         node = document.createElement('div')
         node.className = 'pr-drawing-layer'
         node.dataset.layer = l.key
-        node.button = button
         node.kind = l.type
         const svg = svgEl('svg')
         svg.setAttribute('aria-hidden', 'true')
+        // Decorators can place markers on either side of the generated control.
+        node.drawing = svg
         node.append(svg)
         if (button) {
           const b = document.createElement('button')
@@ -526,18 +527,20 @@ export function connected(root, project, options = {}) {
           b.dataset.key = l.key
           b.className = 'pr-hit'
           b.onclick = () => {
-            const current = report.controls.find((c) => c.key === key)
-            if (!current) return
+            if (nodes.get(key) !== node) return
             select(key)
-            options.activate?.(key, current)
+            // A synchronous change handler can replace the layer or destroy the board.
+            if (nodes.get(key) !== node || report.selected !== key) return
+            options.activate?.(key, report.controls.find((c) => c.key === key))
           }
+          node.button = b
           node.append(b)
         }
         nodes.set(l.key, node)
       }
       if (canvas.children[index] !== node) canvas.insertBefore(node, canvas.children[index] || null)
       index++
-      const svg = node.firstChild
+      const svg = node.drawing
       node.toggleAttribute('data-active', !!l.active)
       if (l.d) {
         place(node, l.matrix || new DOMMatrix())
@@ -638,7 +641,7 @@ export function connected(root, project, options = {}) {
         if (button || l.obstacle) pathNode(svg, l.outline, button ? 'pr-hit-ring' : 'pr-reserve')
       }
       if (button) {
-        const b = node.lastChild
+        const b = node.button
         b.setAttribute('aria-label', l.label)
         b.setAttribute('aria-pressed', String(!!l.active))
         for (const [name, v] of [
@@ -666,8 +669,8 @@ export function connected(root, project, options = {}) {
       }
     if (focus)
       (
-        nodes.get(focus)?.querySelector('button') ||
-        nodes.get(selected)?.querySelector('button') ||
+        nodes.get(focus)?.button ||
+        nodes.get(selected)?.button ||
         canvas.querySelector('button')
       )?.focus({ preventScroll: true })
     options.change?.(report)

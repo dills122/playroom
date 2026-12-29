@@ -5,6 +5,7 @@ export function atlas(root, key, visit) {
   const events = new AbortController(),
     opts = { signal: events.signal }
   const labels = pins.map((b) => b.textContent)
+  const suffixes = []
   // A server that knows the picture's size can mark the scene ready before it loads.
   const served = root.hasAttribute('data-ready')
   let frame = 0
@@ -43,7 +44,7 @@ export function atlas(root, key, visit) {
     }
   }
   function queue() {
-    if (!frame) frame = requestAnimationFrame(refresh)
+    if (!events.signal.aborted && !frame) frame = requestAnimationFrame(refresh)
   }
   pins.forEach((b, i) => {
     const [x, y] = b.dataset.at?.split(',') || []
@@ -59,8 +60,9 @@ export function atlas(root, key, visit) {
     image.addEventListener('load', queue, opts)
     image.addEventListener('error', queue, opts)
   }
-  const text = new MutationObserver(queue)
-  text.observe(root, { characterData: true, childList: true, subtree: true })
+  const changes = new MutationObserver(queue)
+  // Visibility changes affect collisions. Ignore our own layout attributes.
+  changes.observe(root, { characterData: true, childList: true, subtree: true, attributeFilter: ['hidden'] })
   document.fonts?.addEventListener('loadingdone', queue, opts)
   queue()
   return {
@@ -71,7 +73,12 @@ export function atlas(root, key, visit) {
       pins.forEach((b, i) => {
         const won = ids.includes(i)
         b.toggleAttribute('data-earned', won)
-        if (suffix) b.textContent = labels[i] + (won ? suffix : '')
+        // Keep the link's existing artwork, labels and listeners intact.
+        if (won && suffix) {
+          const mark = (suffixes[i] ??= b.ownerDocument.createTextNode(suffix))
+          if (mark.data !== suffix) mark.data = suffix
+          if (mark.parentNode !== b) b.append(mark)
+        } else suffixes[i]?.remove()
         if (marks?.[i]) {
           marks[i].toggleAttribute('data-earned', won)
           marks[i].textContent = won ? symbols?.[i] || '★' : '?'
@@ -81,9 +88,10 @@ export function atlas(root, key, visit) {
     },
     destroy() {
       resize.disconnect()
-      text.disconnect()
+      changes.disconnect()
       events.abort()
       cancelAnimationFrame(frame)
+      suffixes.forEach((mark) => mark.remove())
       if (!served) root.removeAttribute('data-ready')
       root.removeAttribute('data-crowded')
     },

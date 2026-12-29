@@ -1,5 +1,12 @@
 # Playroom changelog
 
+## 0.16.6 · Illustrated controls and saved filters
+
+- Connected reports the selected control after activation and keeps neighboring markers intact during redraws.
+- Atlas rechecks collisions when pins become hidden or visible. Adding or removing a visit suffix preserves the artwork inside a pin.
+- Sequence preserves nested artwork on Next. Use a text-only `data-pr-label` child to update the label on an illustrated button.
+- Catalog restores an explicit empty filter or search from the URL while retaining defaults for missing and invalid selections. These fixes also apply to the corresponding Web Components.
+
 ## 0.16.5 · Preview history and a new way to explore Playroom
 
 - **Preview history.** Closing a preview in an ordinary iframe preserves the browser’s Forward entry. Reopening a viewer quickly no longer lets a delayed close clear the new preview. Existing calls to `viewer()` and `viewport()` work without changes.

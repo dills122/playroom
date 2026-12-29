@@ -185,10 +185,10 @@
     for (const [name, field] of Object.entries(fields)) {
       defaults.set(field, read(field))
       const initial = params?.get(name)
-      // An explicit empty URL value turns off a checked-by-default filter.
+      // Missing parameters preserve defaults. An empty value can clear a field.
       if (isBox(field)) {
         if (initial === '' || initial === field.value) write(field, initial)
-      } else if (initial && (!field.options || [...field.options].some((o) => o.value === initial)))
+      } else if (initial != null && (!field.options || [...field.options].some((o) => o.value === initial)))
         write(field, initial)
       const event = field === search ? 'input' : 'change'
       const apply = () => update()
