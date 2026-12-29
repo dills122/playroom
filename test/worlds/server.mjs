@@ -3,7 +3,9 @@ import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
-export async function exampleServer() {
+const repo = new URL('../../', import.meta.url)
+
+export async function exampleServer(theme = repo) {
   const types = {
     '.html': 'text/html; charset=utf-8',
     '.svg': 'image/svg+xml',
@@ -27,7 +29,9 @@ export async function exampleServer() {
       !path.includes('..')
     ) {
       try {
-        const content = await readFile(new URL('../../' + path, import.meta.url))
+        // A missing file in the consumer must fail, even if it exists in the repo.
+        const root = /^(dist|fonts)\//.test(path) ? theme : repo
+        const content = await readFile(new URL('./' + path, root))
         res.writeHead(200, { 'content-type': type }).end(content)
         return
       } catch {}

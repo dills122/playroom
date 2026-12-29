@@ -17,12 +17,12 @@ These six fan sites explore a design idea from the early 2000s. A room, a TV or 
 
 | Site | Where the behavior lives | What to test |
 | --- | --- | --- |
-| Sector V | `pr-connected` and `pr-sequence` | Open a room, cancel entry with Escape and try again. Go Back from the next page. |
-| Bedroom | `pr-connected`, Worlds and the page links | Focus the diary and go from 314 to 313 px. The matching text link takes focus. |
-| Saturday TV | `pr-sequence` | Wrap around the channels. Visit next week’s schedule, go Back twice and choose a program. |
+| Sector V | `pr-connected`, `pr-picker` and `pr-sequence` | Open a room, cancel entry with Escape and try again. Go Back from the next page. |
+| Bedroom | `pr-connected`, Worlds, `pr-picker`, `pr-grid` and `pr-sequence` | Focus the diary and go from 314 to 313 px. The matching text link takes focus. |
+| Saturday TV | `pr-direction`, `pr-picker` and `pr-sequence` | Wrap around the channels. Visit next week’s schedule, go Back twice and choose a program. |
 | Nick | `pr-catalog`, `pr-favorite`, `pr-dialog` and `pr-sequence` | Save Fin on the show page. Remove it in myNick in a second tab. |
-| Valley | `pr-sequence` | Turn day into night. Read four pages of the story and open the printable activity. |
-| Bureau | `pr-dialog` and `pr-sequence` | Change memos, close a report with Escape and follow the chalk to the solution. |
+| Valley | `pr-composition`, `pr-guide`, `pr-picker` and `pr-sequence` | Turn day into night. Read four pages of the story and open the printable activity. |
+| Bureau | `pr-composition`, `pr-dialog`, `pr-tabs` and `pr-sequence` | Change memos, close a report with Escape and follow the chalk to the solution. |
 
 Use [Compare targets](../docs/research/layout-lab/targets.html) to check two views side by side. [Choose a map](../docs/choosing-a-map.md) explains how to position one door six ways. [Moonlight Post](../starters/doorway/index.html) is the smaller version to copy.
 
@@ -33,6 +33,10 @@ Run `npm run test:after-school` from the repository root after building Playroom
 For an image with destinations, start with a [scene](https://dills122.github.io/playroom/docs/components/#scene) and ordinary links. Use a [composition](https://dills122.github.io/playroom/docs/components/#composition) when several drawings form the navigation. The Valley and the Bureau show both approaches. Open **How it’s built** in the gallery for the components used throughout each site.
 
 The [treehouse sketch](https://dills122.github.io/playroom/after-school/sector-v-sketch/) lets you compare an early plan with the finished drawing. Try [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/) to place your own controls.
+
+## Test the published package
+
+[Read the six field reports](../docs/research/after-school-field-test/README.md) for before and after measurements, source links and the problems still handled by each site. The [isolated consumer](../test/after-school-consumer/README.md) runs the same browser journeys using the pinned npm files. Every page has to demonstrate a real layout change when the package styles are removed.
 
 ## Running locally
 

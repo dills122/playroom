@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../../dist/playroom.css">
 <link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
+<link rel="stylesheet" href="../../dist/stage.css">
+<link rel="stylesheet" href="../../dist/studio.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
 <script defer src="lineup.js"></script>
@@ -100,7 +102,7 @@
   <symbol id="joy" viewBox="0 0 24 16"><path fill="currentColor" d="M4 2Q8-1 10 2H14Q20-2 22 6L24 14Q21 18 17 11H7Q3 18 0 14L2 5Z"/><path stroke="#adff19" stroke-width="2" d="M4 6H10M7 3V9M15 7H17M18 5H20"/></symbol>
 </defs>
 </svg>
-<div class="shell">
+<div class="shell pr-container pr-stage" data-variant="studio">
 <header>
   <div class="logo"><a href="index.html" aria-label="Nick.com home">
     <svg viewBox="0 0 170 90" aria-hidden="true">
@@ -109,7 +111,7 @@
       <g transform="rotate(-8 80 49) skewX(-8)" fill="#fff" font-family="var(--pr-display)" letter-spacing="-1" stroke="#fe7100" stroke-width="5" paint-order="stroke fill"><text x="31" y="56" font-size="37">Nick</text><text x="100" y="56" font-size="21">.com</text></g>
     </svg>
   </a></div>
-  <nav aria-label="Main">
+  <nav class="pr-nav" aria-label="Main">
     <a href="index.html" data-mode="all">All Nick</a>
     <a href="games.html" data-mode="game">Games</a>
     <a href="shows.html" aria-current="page" data-mode="show">Shows</a>
@@ -117,15 +119,28 @@
     <a href="index.html#poll">Poll</a>
     <a href="mynick.html" data-mode="my">myNick</a>
   </nav>
-  <div class="search"><button data-what="surprise">▶ Surprise me!</button>
-    <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
+  <div class="search pr-cluster"><button data-what="surprise">▶ Surprise me!</button>
+    <form class="pr-cluster" role="search" action="search.html"><input class="pr-input" name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
-<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
-<main class="department">
+<pr-sequence><nav class="pr-controls" id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button>
+  <div id="faces" class="pr-catalog" data-layout="strip">
+    <a href="show-fin.html" title="Fin &amp; the Fins" aria-label="Fin &amp; the Fins" style="--t:#f05d9f" data-id="fin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg></a>
+    <a href="show-toast.html" title="Totally Toast" aria-label="Totally Toast" style="--t:#53efff" data-id="toast"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#toast"/></svg></a>
+    <a href="show-pip.html" title="Pond Patrol" aria-label="Pond Patrol" style="--t:#fa8330" data-id="pip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pip"/></svg></a>
+    <a href="show-rock.html" title="Star Power" aria-label="Star Power" style="--t:#ae88ff" data-id="rock"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#rock"/></svg></a>
+    <a href="show-egg.html" title="Ham Radio" aria-label="Ham Radio" style="--t:#aaff35" data-id="egg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#egg"/></svg></a>
+    <a href="show-luna.html" title="Luna’s Locker" aria-label="Luna’s Locker" style="--t:#60dbff" data-id="luna"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luna"/></svg></a>
+    <a href="show-bot.html" title="Bolt Brothers" aria-label="Bolt Brothers" style="--t:#fe965c" data-id="bot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bot"/></svg></a>
+    <a href="show-zap.html" title="Zap After Dark" aria-label="Zap After Dark" style="--t:#fcfa33" data-id="zap"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#zap"/></svg></a>
+    <a href="show-mint.html" title="King of Cool" aria-label="King of Cool" style="--t:#ff6dbe" data-id="mint"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mint"/></svg></a>
+  </div>
+  <span class="sr-only" id="first-face" aria-live="polite"></span>
+  <button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p class="pr-notice" data-tone="hint" id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
+<main class="department pr-sidebar" data-side="start">
     <article>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <i>▶</i> <a href="shows.html">Shows</a> <i>▶</i> <a href="show-luna.html">Luna’s Locker</a> <i>▶</i> <b>City on Lockdown</b></nav>
+      <nav class="crumbs pr-crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <a href="shows.html">Shows</a> <a href="show-luna.html">Luna’s Locker</a> <b>City on Lockdown</b></nav>
       <div class="banner" style="--sky:#4335a6;--light:#07bde4">
    <div class="flag"><span>Luna’s Locker • Episode 02</span><h1>City on Lockdown</h1></div>
    <div class="stamp"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg><svg class="prop" aria-hidden="true" viewBox="0 0 100 100" fill="#fff" stroke="#1b1237" stroke-linejoin="round" stroke-width="4" stroke-linecap="round"><path fill="#00cec9" d="M15 12L80 5 86 88 15 96Z"/>
@@ -134,33 +149,33 @@
 <path fill="#ff3990" d="M17 12L57 25 57 92 15 96Z"/>
 <path d="M25 29L48 34M25 36L47 41M26 44L47 48M49 59V66"/><circle cx="50" cy="68" r="8" fill="#e2ffff"/></svg></div>
   </div>
-      <div class="toolbar"><a href="show-luna.html">◀ Luna’s Locker</a><pr-favorite><button data-star="luna" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
-     <div class="copy story">
+      <div class="toolbar pr-cluster"><a href="show-luna.html">◀ Luna’s Locker</a><pr-favorite><button data-star="luna" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+     <div class="pr-window-body copy story pr-prose">
        <h2>A forgotten number traps the school bus.</h2>
        <p>Luna changes her combination right before gym and promptly forgets it. Inside, a bus full of tourists is due to leave for the water fountain. The mayor flashes a clue through the vents using the headlights of twelve very small taxis.</p>
-       <div class="note"><svg class="prop" aria-hidden="true" viewBox="0 0 100 100" fill="#fff" stroke="#1b1237" stroke-linejoin="round" stroke-width="4" stroke-linecap="round"><path fill="#00cec9" d="M15 12L80 5 86 88 15 96Z"/>
+       <div class="note pr-cluster"><svg class="prop" aria-hidden="true" viewBox="0 0 100 100" fill="#fff" stroke="#1b1237" stroke-linejoin="round" stroke-width="4" stroke-linecap="round"><path fill="#00cec9" d="M15 12L80 5 86 88 15 96Z"/>
 <path fill="#213256" d="M28 20L69 17 73 78 28 85Z"/>
 <path fill="#ffce34" d="M29 83V54H39V38H48V61H56V44H66V71H75V78Z"/>
 <path fill="#ff3990" d="M17 12L57 25 57 92 15 96Z"/>
 <path d="M25 29L48 34M25 36L47 41M26 44L47 48M49 59V66"/><circle cx="50" cy="68" r="8" fill="#e2ffff"/></svg><div><b>Freeze frame!</b> The taxi lights read the same from either end of the street.</div></div>
        <h2>On Nick this week</h2>
-       <div class="times"><a href="tv.html#slot-luna">Tue 12/7 • 5:30 PM</a><a href="tv-fri.html#slot-luna">Fri 12/10 • 3:30 PM</a> <small>Eastern • 30 min</small></div>
-       <a class="tip" href="locker-map.html"><b>Nick Buzz!</b> Lost in locker 707 ▶</a>
-       <div class="replay"><button class="pr-button play" data-id="luna" data-game>Play Locker Shock ▶</button> <a href="show-luna.html">Full episode guide ▶</a></div>
+       <div class="times pr-cluster"><a href="tv.html#slot-luna">Tue 12/7 • 5:30 PM</a><a href="tv-fri.html#slot-luna">Fri 12/10 • 3:30 PM</a> <small>Eastern • 30 min</small></div>
+       <a class="tip pr-notice" data-tone="hint" href="locker-map.html"><b>Nick Buzz!</b> Lost in locker 707 ▶</a>
+       <div class="replay pr-cluster"><button class="pr-button play" data-id="luna" data-game>Play Locker Shock ▶</button> <a href="show-luna.html">Full episode guide ▶</a></div>
      </div>
-     <nav class="pager" aria-label="More episodes"><a href="episode-luna-1.html">◀ Welcome to Seven-Oh-Seven</a><a href="episode-luna-3.html">The Great Pencil Rush ▶</a></nav>
+     <nav class="pager pr-pager" aria-label="More episodes"><a href="episode-luna-1.html">◀ Welcome to Seven-Oh-Seven</a><a href="episode-luna-3.html">The Great Pencil Rush ▶</a></nav>
     </article>
-    <aside><section class="rail"><h2>Luna HQ</h2>
- <a href="show-luna.html">About the show</a>
- <a  href="episode-luna-1.html">1. Welcome to Seven-Oh-Seven</a><a aria-current="page" href="episode-luna-2.html">2. City on Lockdown</a><a  href="episode-luna-3.html">3. The Great Pencil Rush</a>
- </section><section class="rail"><h2>More to do</h2>
- <a href="games.html#game-luna">Play Locker Shock</a>
- <a href="tv.html#slot-luna">TV Times</a>
- <a href="mynick.html">★ myNick</a>
- <a href="index.html#poll">Take the poll!</a></section><section class="extra"><h2>Nick Buzz</h2><a href="locker-map.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg><b>Lost in locker 707 ▶</b></a><p>A local’s tour of the smallest city in the east hall. Watch out for the gym socks.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
+    <aside class="pr-collection"><section class="rail"><h2 class="pr-section-title">Luna HQ</h2>
+ <a class="pr-list-item" href="show-luna.html">About the show</a>
+ <a class="pr-list-item" href="episode-luna-1.html">1. Welcome to Seven-Oh-Seven</a><a class="pr-list-item" aria-current="page" href="episode-luna-2.html">2. City on Lockdown</a><a class="pr-list-item" href="episode-luna-3.html">3. The Great Pencil Rush</a>
+ </section><section class="rail"><h2 class="pr-section-title">More to do</h2>
+ <a class="pr-list-item" href="games.html#game-luna">Play Locker Shock</a>
+ <a class="pr-list-item" href="tv.html#slot-luna">TV Times</a>
+ <a class="pr-list-item" href="mynick.html">★ myNick</a>
+ <a class="pr-list-item" href="index.html#poll">Take the poll!</a></section><section class="extra"><h2 class="pr-section-title">Nick Buzz</h2><a href="locker-map.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg><b>Lost in locker 707 ▶</b></a><p>A local’s tour of the smallest city in the east hall. Watch out for the gym socks.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
   </main>
-  <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
+  <footer class="pr-cluster"><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
+<pr-dialog><dialog class="pr-dialog" aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 class="pr-section-title" id="headline"></h2><div id="panel" class="pr-window-body"></div></dialog></pr-dialog>
 </body>
 </html>

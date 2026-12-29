@@ -1,11 +1,26 @@
 // Exercise the same public Web Component journeys under a GitHub Pages prefix in all engines.
-import { readdir } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
 import { sectorV, sectorDependencies } from './sector-v.mjs'
+import { layoutImpact } from './after-school-consumer/layout.mjs'
 import { exampleServer } from './worlds/server.mjs'
 
-const { server, base } = await exampleServer()
+const options = process.argv.slice(2)
+const engines = [chromium, firefox, webkit]
+const requested = options.filter((arg) => arg !== '--npm')
+for (const arg of requested) assert.ok(engines.some((e) => e.name() === arg), 'Unknown engine ' + arg)
+let theme
+if (options.includes('--npm')) {
+  const consumer = new URL('./after-school-consumer/', import.meta.url)
+  theme = new URL('node_modules/playroom-theme/', consumer)
+  const manifest = async (root) => JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
+  const installed = await manifest(theme)
+  assert.equal(installed.name, 'playroom-theme')
+  assert.equal(installed.version, (await manifest(consumer)).dependencies['playroom-theme'])
+  console.log('Serving dist/ and fonts/ only from npm playroom-theme@' + installed.version)
+}
+const { server, base } = await exampleServer(theme)
 const album = base + 'after-school/'
 const size = (width) => ({ width, height: 768 })
 const storageOff = () => {
@@ -226,6 +241,7 @@ async function paired(browser) {
 // Reuse the no-script crawl for registration so the two inventories cannot drift.
 async function pages(browser) {
   const files = []
+  const layouts = {}
   const errors = []
   let total = 0,
     interactive = 0
@@ -288,6 +304,9 @@ async function pages(browser) {
             assert.ok(result.tags > 0, file + ' has no Web Components')
             assert.deepEqual(result.errors, [], file)
             assert.deepEqual(result.missing, [], file)
+            const [impact] = await p.evaluate(layoutImpact)
+            assert.ok(impact, file + ' has no visible layout that depends on Playroom')
+            layouts[impact.layout] = (layouts[impact.layout] || 0) + 1
             total += result.tags
             interactive += result.controllers
           } else links.set(file, result.destinations)
@@ -317,7 +336,8 @@ async function pages(browser) {
     total,
     'elements mounted,',
     interactive,
-    'active controllers.'
+    'active controllers. First affected layout per page',
+    layouts
   )
 }
 
@@ -393,8 +413,8 @@ async function doorway(browser) {
 }
 
 try {
-  for (const engine of [chromium, firefox, webkit]) {
-    if (process.argv[2] && process.argv[2] !== engine.name()) continue
+  for (const engine of engines) {
+    if (requested.length && !requested.includes(engine.name())) continue
     console.log('Testing', engine.name())
     const browser = await engine.launch()
     try {

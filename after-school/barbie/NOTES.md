@@ -15,16 +15,15 @@ Open index.html or any interior page using the shared folder layout. Keep the re
 
 The stories, calendar and magazine are static HTML. The interactive room, customizations and exports use JavaScript. Current project titles, sticker and palette choices use this tab’s session storage. If a write fails, the closet warns you and the pocket link carries the two color numbers in its fragment. The printable checks both numbers before applying them. Other choices, including typed titles, stay in the current document if storage is blocked. No external requests, account, tracking or music.
 
-## Web Components in v0.17
+## What Playroom does
 
-All twelve pages load `dist/elements.css` and `dist/elements.js` alongside the theme. Explicit classes keep the layout readable before the components register. The diary, calendar and magazine still use plain links.
+Use the public files from `playroom-theme@0.17.0` with `dist/` and `fonts/` side by side. All twelve pages use the theme, World regions, stage styles and Web Components. The interior pages keep native links and explicit layout classes so they can be read before upgrade or with scripts disabled. The static room offers Magazine, Calendar, My diary, Print shop and Mailbag. A printable pattern is still available with the browser’s Print command.
 
-- [room.js](room.js) assigns a 1536 × 1024 project to `pr-connected.options`. The eight controls share keys with the menu. Two follow links. The other six open native dialogs through `dist/worlds.js`. The site owns the fragment history so a diary link can open the closet directly.
-- The picture has its own text menu. When Connected reports fallback, move focus to the matching menu item before hiding the duplicate directory. Hints gives focus to Surprise me. Keep the board measurable so it can recover. If the phone rotates while a dialog is open, check `map.controller.report.fallback` when it closes and use the menu if the browser lost the opener.
-- [pages.js](pages.js) gives the CD cover and photo strip a wrapping `pr-sequence` of palette pairs. `pr-stack` and `pr-cluster` arrange controls and page links. Try changing the label in the boombox, then returning to its cover with Back.
+- [The room](index.html) layers a Connected project over the 1536 × 1024 illustration with a World overlay. [Room logic](room.js) positions the labels from the resolved centers and bounds. Worlds opens the six native dialogs. The site owns discovery order, direct fragments and Back. The menu takes focus from the matching picture button before the map hides. Hints transfers focus to Surprise me!
+- Use arrow keys in the sticker drawer and Space or Enter to choose. A grid moves focus and a picker manages pressed state. Sequences turn the postcard, change the kitten’s response, choose the shirt and skirt, and cycle the CD and photo palettes.
+- [The June diary](june-12.html) uses a sidebar, stacks and pager. The [calendar](calendar.html) combines a seven-column collection and an agenda. [The print shop](projects.html) uses a collection, followed by a workspace and a floating window in each project. [summer.css](summer.css) defines the common color, type and control settings.
+- [Keepsakes](keepsakes.js) uses Playroom’s `saveSlot` with a guarded session storage adapter. This version uses one record called `barbie.summer-04.crafts`. Earlier experimental storage keys are separate. [Project logic](pages.js) applies those choices, measures labels and prepares printable SVGs.
 
-Two integration details still live here. The room replaces the generated pressed state with appropriate dialog hints and relies on its text menu for native link behavior. The floating yellow labels use a renderer layer and a site-specific scale calculation to stay readable. A supported label attachment point would make that easier to maintain.
+## Field checks
 
-## Checks
-
-The Web Component pass covered all 12 pages at 1250, 375 and 320 CSS pixels in Chromium, Firefox and WebKit, plus the room at 314, 313 and 280 pixels. Checks included the diary focus handoff, Hints, open dialogs, Back, printable colors with blocked storage, and palette wraparound. The static stories were also opened with scripts off. Physical printing was not tested.
+See the [field report](../../docs/research/after-school-field-test/barbie.md) for the npm comparison, blocked assets, exact browser checks and remaining gaps. The shared [after-school journey](../../test/after-school.mjs) checks the bedroom focus handoff, diary link and outfit transfer with storage blocked. The field test used headless browsers, including print emulation in Chromium. Physical printing and screen reader use remain untested.

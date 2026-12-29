@@ -3,30 +3,29 @@ const keepsakes = (() => {
   const colors = [['pink','#ff80cd'],['turquoise','#56dedd'],['lilac','#c797fc'],['lemon','#ffe853']]
   const palettes = [['#d82d84','#ffb1d7'],['#6f4dcc','#d7b4ff'],['#007e83','#67f4ea'],['#c74b0a','#ffd340']]
   const stickers = ['flower','sticker','heart','star','paw','cd']
-  const key = 'barbie.summer-04.'
-  const temporary = new Map()
-  function read(name,fallback){
-    if(temporary.has(name)) return temporary.get(name)
-    try { return sessionStorage.getItem(key+name) ?? fallback }
-    catch { return fallback }
+  // Access storage inside the adapter. Reading the property itself can throw.
+  const storage = {
+    getItem:key => sessionStorage.getItem(key),
+    setItem:(key,value) => sessionStorage.setItem(key,value),
+    removeItem:key => sessionStorage.removeItem(key)
   }
-  function write(name,value){
-    try {
-      sessionStorage.setItem(key+name,String(value))
-      temporary.delete(name)
-      return true
-    } catch {
-      temporary.set(name,String(value))
-      return false
-    }
+  const titles = ['cd-title','photo-strip-title','paper-pocket-title']
+  const seed = {top:0, skirt:1, cd:0, 'photo-strip':0, sticker:'', ...Object.fromEntries(titles.map(key=>[key,null]))}
+  const slot = window.Playroom?.saveSlot?.('barbie.summer-04.crafts',seed,{
+    storage,
+    validate:data => ['top','skirt','cd','photo-strip'].every(k=>[0,1,2,3].includes(data[k])) &&
+      (!data.sticker || stickers.includes(data.sticker)) &&
+      titles.every(k=>data[k]===null || (typeof data[k]==='string' && data[k].length<=16))
+  })
+  const data = slot?.data ?? seed
+  function write(key,value){
+    data[key] = value
+    return slot?.save() ?? false
   }
-  function color(name,fallback=0){
-    const value = Number(read(name,fallback))
-    return [0,1,2,3].includes(value) ? value : fallback
+  const saved = () => slot?.status==='saved' || slot?.status==='empty'
+  // A successful refresh discards drafts. Keep a failed write in this document.
+  function refresh(){
+    if(saved()) slot.refresh()
   }
-  function sticker(){
-    const value = read('sticker','')
-    return stickers.includes(value) ? value : ''
-  }
-  return {colors,palettes,read,write,color,sticker}
+  return {colors,palettes,data,write,saved,refresh}
 })()

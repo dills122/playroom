@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../../dist/playroom.css">
 <link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
+<link rel="stylesheet" href="../../dist/stage.css">
+<link rel="stylesheet" href="../../dist/studio.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
 <script defer src="lineup.js"></script>
@@ -100,7 +102,7 @@
   <symbol id="joy" viewBox="0 0 24 16"><path fill="currentColor" d="M4 2Q8-1 10 2H14Q20-2 22 6L24 14Q21 18 17 11H7Q3 18 0 14L2 5Z"/><path stroke="#adff19" stroke-width="2" d="M4 6H10M7 3V9M15 7H17M18 5H20"/></symbol>
 </defs>
 </svg>
-<div class="shell">
+<div class="shell pr-container pr-stage" data-variant="studio">
 <header>
   <div class="logo"><a href="index.html" aria-label="Nick.com home">
     <svg viewBox="0 0 170 90" aria-hidden="true">
@@ -109,7 +111,7 @@
       <g transform="rotate(-8 80 49) skewX(-8)" fill="#fff" font-family="var(--pr-display)" letter-spacing="-1" stroke="#fe7100" stroke-width="5" paint-order="stroke fill"><text x="31" y="56" font-size="37">Nick</text><text x="100" y="56" font-size="21">.com</text></g>
     </svg>
   </a></div>
-  <nav aria-label="Main">
+  <nav class="pr-nav" aria-label="Main">
     <a href="index.html" data-mode="all">All Nick</a>
     <a href="games.html" data-mode="game">Games</a>
     <a href="shows.html" aria-current="page" data-mode="show">Shows</a>
@@ -117,15 +119,28 @@
     <a href="index.html#poll">Poll</a>
     <a href="mynick.html" data-mode="my">myNick</a>
   </nav>
-  <div class="search"><button data-what="surprise">▶ Surprise me!</button>
-    <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
+  <div class="search pr-cluster"><button data-what="surprise">▶ Surprise me!</button>
+    <form class="pr-cluster" role="search" action="search.html"><input class="pr-input" name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
-<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
-<main class="department">
+<pr-sequence><nav class="pr-controls" id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button>
+  <div id="faces" class="pr-catalog" data-layout="strip">
+    <a href="show-fin.html" title="Fin &amp; the Fins" aria-label="Fin &amp; the Fins" style="--t:#f05d9f" data-id="fin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg></a>
+    <a href="show-toast.html" title="Totally Toast" aria-label="Totally Toast" style="--t:#53efff" data-id="toast"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#toast"/></svg></a>
+    <a href="show-pip.html" title="Pond Patrol" aria-label="Pond Patrol" style="--t:#fa8330" data-id="pip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pip"/></svg></a>
+    <a href="show-rock.html" title="Star Power" aria-label="Star Power" style="--t:#ae88ff" data-id="rock"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#rock"/></svg></a>
+    <a href="show-egg.html" title="Ham Radio" aria-label="Ham Radio" style="--t:#aaff35" data-id="egg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#egg"/></svg></a>
+    <a href="show-luna.html" title="Luna’s Locker" aria-label="Luna’s Locker" style="--t:#60dbff" data-id="luna"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luna"/></svg></a>
+    <a href="show-bot.html" title="Bolt Brothers" aria-label="Bolt Brothers" style="--t:#fe965c" data-id="bot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bot"/></svg></a>
+    <a href="show-zap.html" title="Zap After Dark" aria-label="Zap After Dark" style="--t:#fcfa33" data-id="zap"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#zap"/></svg></a>
+    <a href="show-mint.html" title="King of Cool" aria-label="King of Cool" style="--t:#ff6dbe" data-id="mint"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mint"/></svg></a>
+  </div>
+  <span class="sr-only" id="first-face" aria-live="polite"></span>
+  <button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p class="pr-notice" data-tone="hint" id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
+<main class="department pr-sidebar" data-side="start">
     <article>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <i>▶</i> <a href="shows.html">Shows</a> <i>▶</i> <b>Pond Patrol</b></nav>
+      <nav class="crumbs pr-crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <a href="shows.html">Shows</a> <b>Pond Patrol</b></nav>
       <div class="banner" style="--sky:#02644e;--light:#83cc19">
    <div class="flag"><span>Show HQ • Pip</span><h1>Pond Patrol</h1></div>
    <div class="stamp"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#pip"/></svg><svg class="prop" aria-hidden="true" viewBox="0 0 100 100" fill="#fff" stroke="#1b1237" stroke-linejoin="round" stroke-width="4" stroke-linecap="round"><path d="M13 80Q48 110 82 59M18 63L7 81M33 78L24 94M57 79L63 95M70 68L91 77" fill="none"/>
@@ -134,29 +149,29 @@
 <ellipse cx="67" cy="31" rx="17" ry="22" fill="#ff4a73"/><ellipse cx="82" cy="46" rx="15" ry="20" fill="#ff4a73"/>
 <path d="M71 27v7m14 7v8" stroke-width="7"/><path d="M21 55l14 15M31 54l14 16" stroke="#ffda21"/> </svg></div>
   </div>
-      <div class="toolbar"><a href="tv.html#slot-pip">Tue 12/7 • 4:00 PM</a><pr-favorite><button data-star="pip" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
-    <div class="copy">
-     <div class="bio">
+      <div class="toolbar pr-cluster"><a href="tv.html#slot-pip">Tue 12/7 • 4:00 PM</a><pr-favorite><button data-star="pip" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+    <div class="pr-window-body copy">
+     <div class="bio pr-sidebar">
        <section><h2>Meet Pip</h2><p>Somebody has to stop the ducks from double parking. Pip does it in a homemade uniform, with one foot on a lily pad and one eye on lunch. His best pal Dot keeps the pond’s case files in a waterproof shoe.</p><p><b>Little secret</b> • Pip got the badge from a bottle of grape fizz. The number under the cap says he won a bicycle.</p></section>
-       <dl><dt>Home turf</dt><dd>Lily Pad 12</dd><dt>Prized possession</dt><dd>A badge made from a bottle cap</dd><dt>Biggest headache</dt><dd>A tongue with a mind of its own</dd></dl>
+       <dl class="pr-card"><dt>Home turf</dt><dd>Lily Pad 12</dd><dt>Prized possession</dt><dd>A badge made from a bottle cap</dd><dt>Biggest headache</dt><dd>A tongue with a mind of its own</dd></dl>
      </div>
-     <a class="tip" href="pond-beat.html"><b>Nick Buzz!</b> One day on Pond Patrol ▶</a>
+     <a class="tip pr-notice" data-tone="hint" href="pond-beat.html"><b>Nick Buzz!</b> One day on Pond Patrol ▶</a>
      <h2>Episode guide</h2>
-     <ol class="eps"><li><a href="episode-pip-1.html"><i>01</i><span><b>Quackdown ▶</b>A duck parks on the chief’s lily pad.</span></a></li><li><a href="episode-pip-2.html"><i>02</i><span><b>The Fly Pie File ▶</b>Six flies vanish before the picnic.</span></a></li><li><a href="episode-pip-3.html"><i>03</i><span><b>Badge of Bubbles ▶</b>Pip’s bottle cap turns out to be a winner.</span></a></li></ol>
-     <div class="replay"><button class="pr-button play" data-id="pip" data-game>Play Fly Pie ▶</button><a href="games.html#game-pip">How to play ▶</a></div>
-    </div><nav class="pager" aria-label="Other shows"><a href="show-toast.html">◀ Totally Toast</a><a href="show-rock.html">Star Power ▶</a></nav>
+     <ol class="eps"><li><a class="pr-list-item" href="episode-pip-1.html"><i>01</i><span><b>Quackdown ▶</b>A duck parks on the chief’s lily pad.</span></a></li><li><a class="pr-list-item" href="episode-pip-2.html"><i>02</i><span><b>The Fly Pie File ▶</b>Six flies vanish before the picnic.</span></a></li><li><a class="pr-list-item" href="episode-pip-3.html"><i>03</i><span><b>Badge of Bubbles ▶</b>Pip’s bottle cap turns out to be a winner.</span></a></li></ol>
+     <div class="replay pr-cluster"><button class="pr-button play" data-id="pip" data-game>Play Fly Pie ▶</button><a href="games.html#game-pip">How to play ▶</a></div>
+    </div><nav class="pager pr-pager" aria-label="Other shows"><a href="show-toast.html">◀ Totally Toast</a><a href="show-rock.html">Star Power ▶</a></nav>
     </article>
-    <aside><section class="rail"><h2>Pip HQ</h2>
- <a href="show-pip.html">About the show</a>
- <a  href="episode-pip-1.html">1. Quackdown</a><a  href="episode-pip-2.html">2. The Fly Pie File</a><a  href="episode-pip-3.html">3. Badge of Bubbles</a>
- </section><section class="rail"><h2>More to do</h2>
- <a href="games.html#game-pip">Play Fly Pie</a>
- <a href="tv.html#slot-pip">TV Times</a>
- <a href="mynick.html">★ myNick</a>
- <a href="index.html#poll">Take the poll!</a></section><section class="extra"><h2>Nick Buzz</h2><a href="pond-beat.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#pip"/></svg><b>One day on Pond Patrol ▶</b></a><p>We rode along with Officer Pip. We should have packed dry socks.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
+    <aside class="pr-collection"><section class="rail"><h2 class="pr-section-title">Pip HQ</h2>
+ <a class="pr-list-item" href="show-pip.html">About the show</a>
+ <a class="pr-list-item" href="episode-pip-1.html">1. Quackdown</a><a class="pr-list-item" href="episode-pip-2.html">2. The Fly Pie File</a><a class="pr-list-item" href="episode-pip-3.html">3. Badge of Bubbles</a>
+ </section><section class="rail"><h2 class="pr-section-title">More to do</h2>
+ <a class="pr-list-item" href="games.html#game-pip">Play Fly Pie</a>
+ <a class="pr-list-item" href="tv.html#slot-pip">TV Times</a>
+ <a class="pr-list-item" href="mynick.html">★ myNick</a>
+ <a class="pr-list-item" href="index.html#poll">Take the poll!</a></section><section class="extra"><h2 class="pr-section-title">Nick Buzz</h2><a href="pond-beat.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#pip"/></svg><b>One day on Pond Patrol ▶</b></a><p>We rode along with Officer Pip. We should have packed dry socks.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
   </main>
-  <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
+  <footer class="pr-cluster"><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
+<pr-dialog><dialog class="pr-dialog" aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 class="pr-section-title" id="headline"></h2><div id="panel" class="pr-window-body"></div></dialog></pr-dialog>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+  "name": "playroom-after-school-consumer",
+  "private": true,
+  "dependencies": {
+    "playroom-theme": "0.17.0"
+  },
+  "scripts": {
+    "check": "playroom check ../../after-school",
+    "test": "cd ../.. && node test/after-school.mjs --npm"
+  }
+}

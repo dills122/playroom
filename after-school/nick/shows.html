@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../../dist/playroom.css">
 <link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
+<link rel="stylesheet" href="../../dist/stage.css">
+<link rel="stylesheet" href="../../dist/studio.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
 <script defer src="lineup.js"></script>
@@ -100,7 +102,7 @@
   <symbol id="joy" viewBox="0 0 24 16"><path fill="currentColor" d="M4 2Q8-1 10 2H14Q20-2 22 6L24 14Q21 18 17 11H7Q3 18 0 14L2 5Z"/><path stroke="#adff19" stroke-width="2" d="M4 6H10M7 3V9M15 7H17M18 5H20"/></symbol>
 </defs>
 </svg>
-<div class="shell">
+<div class="shell pr-container pr-stage" data-variant="studio">
 <header>
   <div class="logo"><a href="index.html" aria-label="Nick.com home">
     <svg viewBox="0 0 170 90" aria-hidden="true">
@@ -109,7 +111,7 @@
       <g transform="rotate(-8 80 49) skewX(-8)" fill="#fff" font-family="var(--pr-display)" letter-spacing="-1" stroke="#fe7100" stroke-width="5" paint-order="stroke fill"><text x="31" y="56" font-size="37">Nick</text><text x="100" y="56" font-size="21">.com</text></g>
     </svg>
   </a></div>
-  <nav aria-label="Main">
+  <nav class="pr-nav" aria-label="Main">
     <a href="index.html" data-mode="all">All Nick</a>
     <a href="games.html" data-mode="game">Games</a>
     <a href="shows.html" aria-current="page" data-mode="show">Shows</a>
@@ -117,15 +119,28 @@
     <a href="index.html#poll">Poll</a>
     <a href="mynick.html" data-mode="my">myNick</a>
   </nav>
-  <div class="search"><button data-what="surprise">▶ Surprise me!</button>
-    <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
+  <div class="search pr-cluster"><button data-what="surprise">▶ Surprise me!</button>
+    <form class="pr-cluster" role="search" action="search.html"><input class="pr-input" name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
-<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
-<main class="department">
+<pr-sequence><nav class="pr-controls" id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button>
+  <div id="faces" class="pr-catalog" data-layout="strip">
+    <a href="show-fin.html" title="Fin &amp; the Fins" aria-label="Fin &amp; the Fins" style="--t:#f05d9f" data-id="fin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg></a>
+    <a href="show-toast.html" title="Totally Toast" aria-label="Totally Toast" style="--t:#53efff" data-id="toast"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#toast"/></svg></a>
+    <a href="show-pip.html" title="Pond Patrol" aria-label="Pond Patrol" style="--t:#fa8330" data-id="pip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pip"/></svg></a>
+    <a href="show-rock.html" title="Star Power" aria-label="Star Power" style="--t:#ae88ff" data-id="rock"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#rock"/></svg></a>
+    <a href="show-egg.html" title="Ham Radio" aria-label="Ham Radio" style="--t:#aaff35" data-id="egg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#egg"/></svg></a>
+    <a href="show-luna.html" title="Luna’s Locker" aria-label="Luna’s Locker" style="--t:#60dbff" data-id="luna"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luna"/></svg></a>
+    <a href="show-bot.html" title="Bolt Brothers" aria-label="Bolt Brothers" style="--t:#fe965c" data-id="bot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bot"/></svg></a>
+    <a href="show-zap.html" title="Zap After Dark" aria-label="Zap After Dark" style="--t:#fcfa33" data-id="zap"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#zap"/></svg></a>
+    <a href="show-mint.html" title="King of Cool" aria-label="King of Cool" style="--t:#ff6dbe" data-id="mint"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mint"/></svg></a>
+  </div>
+  <span class="sr-only" id="first-face" aria-live="polite"></span>
+  <button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p class="pr-notice" data-tone="hint" id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
+<main class="department pr-sidebar" data-side="start">
     <article>
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <i>▶</i> <b>Show central</b></nav>
+      <nav class="crumbs pr-crumbs" aria-label="Breadcrumb"><a href="index.html">All Nick</a> <b>Show central</b></nav>
       <div class="banner" style="--sky:#4335a6;--light:#07bde4">
    <div class="flag"><span>9 shows • 27 episodes</span><h1>Show central</h1></div>
    <div class="stamp"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg><svg class="prop" aria-hidden="true" viewBox="0 0 100 100" fill="#fff" stroke="#1b1237" stroke-linejoin="round" stroke-width="4" stroke-linecap="round"><path d="M16 6L48 34 72 7M25 83L18 95M72 83L80 95" fill="none" stroke-width="7"/>
@@ -134,63 +149,63 @@
 <path fill="#bfff00" d="M23 62L31 42 41 55 56 39 49 55 62 53 48 68 34 59Z" stroke="none"/>
 <circle fill="#fafd45" cx="81" cy="41" r="6"/><circle fill="white" cx="81" cy="58" r="6"/><path d="M78 72h9"/></svg></div>
   </div>
-      <div class="toolbar">Pick a show for the inside scoop! <a href="tv.html">TV Times ▶</a></div><pr-catalog id="directory" class="pr-catalog" ><div class="item" data-show="fin">
-  <h2><a href="show-fin.html">Fin & the Fins ▶</a></h2>
-  <a class="tile" href="show-fin.html"><i class="hex" style="--t:#f05d9f"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#fin"/></svg></i><span>A surf cat who’s allergic to water. Great plan, Fin.<b>Meet Fin ▶</b></span></a>
-  <div class="utilities"><a href="episode-fin-2.html">Tue 3:00 PM</a><pr-favorite><button data-star="fin" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+      <div class="toolbar pr-cluster">Pick a show for the inside scoop! <a href="tv.html">TV Times ▶</a></div><pr-catalog id="directory" class="pr-catalog" ><div class="item pr-collectible" data-variant="listing" data-show="fin">
+  <h2 class="pr-window-title"><a href="show-fin.html">Fin & the Fins ▶</a></h2>
+  <a class="tile pr-cluster" href="show-fin.html"><i class="hex" style="--t:#f05d9f"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#fin"/></svg></i><span>A surf cat who’s allergic to water. Great plan, Fin.<b>Meet Fin ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-fin-2.html">Tue 3:00 PM</a><pr-favorite><button data-star="fin" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="toast">
-  <h2><a href="show-toast.html">Totally Toast ▶</a></h2>
-  <a class="tile" href="show-toast.html"><i class="hex" style="--t:#53efff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#toast"/></svg></i><span>A slice of toast gets a job at the butter factory.<b>Meet Toast ▶</b></span></a>
-  <div class="utilities"><a href="episode-toast-2.html">Tue 3:30 PM</a><pr-favorite><button data-star="toast" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="toast">
+  <h2 class="pr-window-title"><a href="show-toast.html">Totally Toast ▶</a></h2>
+  <a class="tile pr-cluster" href="show-toast.html"><i class="hex" style="--t:#53efff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#toast"/></svg></i><span>A slice of toast gets a job at the butter factory.<b>Meet Toast ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-toast-2.html">Tue 3:30 PM</a><pr-favorite><button data-star="toast" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="pip">
-  <h2><a href="show-pip.html">Pond Patrol ▶</a></h2>
-  <a class="tile" href="show-pip.html"><i class="hex" style="--t:#fa8330"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#pip"/></svg></i><span>Pip patrols the pond with a flyswatter and a very big tongue.<b>Meet Pip ▶</b></span></a>
-  <div class="utilities"><a href="episode-pip-2.html">Tue 4:00 PM</a><pr-favorite><button data-star="pip" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="pip">
+  <h2 class="pr-window-title"><a href="show-pip.html">Pond Patrol ▶</a></h2>
+  <a class="tile pr-cluster" href="show-pip.html"><i class="hex" style="--t:#fa8330"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#pip"/></svg></i><span>Pip patrols the pond with a flyswatter and a very big tongue.<b>Meet Pip ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-pip-2.html">Tue 4:00 PM</a><pr-favorite><button data-star="pip" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="rock">
-  <h2><a href="show-rock.html">Star Power ▶</a></h2>
-  <a class="tile" href="show-rock.html"><i class="hex" style="--t:#ae88ff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#rock"/></svg></i><span>Rock wants to be a pop star. His band wants him to take lessons.<b>Meet Rock ▶</b></span></a>
-  <div class="utilities"><a href="episode-rock-2.html">Tue 4:30 PM</a><pr-favorite><button data-star="rock" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="rock">
+  <h2 class="pr-window-title"><a href="show-rock.html">Star Power ▶</a></h2>
+  <a class="tile pr-cluster" href="show-rock.html"><i class="hex" style="--t:#ae88ff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#rock"/></svg></i><span>Rock wants to be a pop star. His band wants him to take lessons.<b>Meet Rock ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-rock-2.html">Tue 4:30 PM</a><pr-favorite><button data-star="rock" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="egg">
-  <h2><a href="show-egg.html">Ham Radio ▶</a></h2>
-  <a class="tile" href="show-egg.html"><i class="hex" style="--t:#aaff35"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#egg"/></svg></i><span>Nobody knows why a pig has a talk show. Nobody can turn it off.<b>Meet Ham ▶</b></span></a>
-  <div class="utilities"><a href="episode-egg-2.html">Tue 5:00 PM</a><pr-favorite><button data-star="egg" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="egg">
+  <h2 class="pr-window-title"><a href="show-egg.html">Ham Radio ▶</a></h2>
+  <a class="tile pr-cluster" href="show-egg.html"><i class="hex" style="--t:#aaff35"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#egg"/></svg></i><span>Nobody knows why a pig has a talk show. Nobody can turn it off.<b>Meet Ham ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-egg-2.html">Tue 5:00 PM</a><pr-favorite><button data-star="egg" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="luna">
-  <h2><a href="show-luna.html">Luna’s Locker ▶</a></h2>
-  <a class="tile" href="show-luna.html"><i class="hex" style="--t:#60dbff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg></i><span>Luna finds a tiny city in her school locker. Rent is two pencils.<b>Meet Luna ▶</b></span></a>
-  <div class="utilities"><a href="episode-luna-2.html">Tue 5:30 PM</a><pr-favorite><button data-star="luna" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="luna">
+  <h2 class="pr-window-title"><a href="show-luna.html">Luna’s Locker ▶</a></h2>
+  <a class="tile pr-cluster" href="show-luna.html"><i class="hex" style="--t:#60dbff"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#luna"/></svg></i><span>Luna finds a tiny city in her school locker. Rent is two pencils.<b>Meet Luna ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-luna-2.html">Tue 5:30 PM</a><pr-favorite><button data-star="luna" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="bot">
-  <h2><a href="show-bot.html">Bolt Brothers ▶</a></h2>
-  <a class="tile" href="show-bot.html"><i class="hex" style="--t:#fe965c"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#bot"/></svg></i><span>Two tin cans and one working brain between them.<b>Meet Bit & Bop ▶</b></span></a>
-  <div class="utilities"><a href="episode-bot-2.html">Tue 6:00 PM</a><pr-favorite><button data-star="bot" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="bot">
+  <h2 class="pr-window-title"><a href="show-bot.html">Bolt Brothers ▶</a></h2>
+  <a class="tile pr-cluster" href="show-bot.html"><i class="hex" style="--t:#fe965c"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#bot"/></svg></i><span>Two tin cans and one working brain between them.<b>Meet Bit & Bop ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-bot-2.html">Tue 6:00 PM</a><pr-favorite><button data-star="bot" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="zap">
-  <h2><a href="show-zap.html">Zap After Dark ▶</a></h2>
-  <a class="tile" href="show-zap.html"><i class="hex" style="--t:#fcfa33"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#zap"/></svg></i><span>A ghost is spooked by the family that moved into his closet.<b>Meet Zap ▶</b></span></a>
-  <div class="utilities"><a href="episode-zap-2.html">Tue 6:30 PM</a><pr-favorite><button data-star="zap" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="zap">
+  <h2 class="pr-window-title"><a href="show-zap.html">Zap After Dark ▶</a></h2>
+  <a class="tile pr-cluster" href="show-zap.html"><i class="hex" style="--t:#fcfa33"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#zap"/></svg></i><span>A ghost is spooked by the family that moved into his closet.<b>Meet Zap ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-zap-2.html">Tue 6:30 PM</a><pr-favorite><button data-star="zap" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div>
-<div class="item" data-show="mint">
-  <h2><a href="show-mint.html">King of Cool ▶</a></h2>
-  <a class="tile" href="show-mint.html"><i class="hex" style="--t:#ff6dbe"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#mint"/></svg></i><span>Mint has the fanciest crown in the freezer aisle.<b>Meet Mint ▶</b></span></a>
-  <div class="utilities"><a href="episode-mint-2.html">Tue 7:00 PM</a><pr-favorite><button data-star="mint" class="save" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
+<div class="item pr-collectible" data-variant="listing" data-show="mint">
+  <h2 class="pr-window-title"><a href="show-mint.html">King of Cool ▶</a></h2>
+  <a class="tile pr-cluster" href="show-mint.html"><i class="hex" style="--t:#ff6dbe"><svg class="face" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#mint"/></svg></i><span>Mint has the fanciest crown in the freezer aisle.<b>Meet Mint ▶</b></span></a>
+  <div class="utilities pr-cluster"><a href="episode-mint-2.html">Tue 7:00 PM</a><pr-favorite><button data-star="mint" class="save pr-favorite" aria-pressed="false">☆ Save to myNick</button></pr-favorite></div>
 </div></pr-catalog>
     </article>
-    <aside><section class="rail"><h2>Nick links</h2>
- <a href="shows.html">Show directory</a>
- <a href="search.html">Search all of Nick</a>
- <a href="games.html">Games arcade</a>
- <a href="tv.html">TV Times</a>
- <a href="buzz.html">Nick Buzz</a>
- <a href="mynick.html">★ myNick</a>
- <a href="index.html#poll">Take the poll!</a></section><section class="extra"><h2>Nick Buzz</h2><a href="fin-interview.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#fin"/></svg><b>Why is the ocean green? ▶</b></a><p>Fin spills the beans on pickle goo, his sisters and that famous red swimsuit.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
+    <aside class="pr-collection"><section class="rail"><h2 class="pr-section-title">Nick links</h2>
+ <a class="pr-list-item" href="shows.html">Show directory</a>
+ <a class="pr-list-item" href="search.html">Search all of Nick</a>
+ <a class="pr-list-item" href="games.html">Games arcade</a>
+ <a class="pr-list-item" href="tv.html">TV Times</a>
+ <a class="pr-list-item" href="buzz.html">Nick Buzz</a>
+ <a class="pr-list-item" href="mynick.html">★ myNick</a>
+ <a class="pr-list-item" href="index.html#poll">Take the poll!</a></section><section class="extra"><h2 class="pr-section-title">Nick Buzz</h2><a href="fin-interview.html"><svg class="portrait" viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#fin"/></svg><b>Why is the ocean green? ▶</b></a><p>Fin spills the beans on pickle goo, his sisters and that famous red swimsuit.</p><a class="tiny" href="buzz.html">All stories ▶</a></section></aside>
   </main>
-  <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
+  <footer class="pr-cluster"><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
+<pr-dialog><dialog class="pr-dialog" aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 class="pr-section-title" id="headline"></h2><div id="panel" class="pr-window-body"></div></dialog></pr-dialog>
 </body>
 </html>

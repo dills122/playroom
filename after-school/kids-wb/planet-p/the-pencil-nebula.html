@@ -9,14 +9,18 @@
 <link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
+<link rel="stylesheet" href="../../../dist/direction.css">
+<link rel="stylesheet" href="../../../dist/world.css">
+<link rel="stylesheet" href="../../../dist/collection.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../portraits.js"></script>
 <script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
-<div class="network" style="--channel:#ff739e">
+<div class="network pr-container pr-world" style="--channel:#ff739e">
 
-<header class="mast">
+<header class="mast" data-region="masthead">
  <a href="../index.html" class="brand" aria-label="Kids’ WB! TV home"><svg class="inks" width="0" height="0" aria-hidden="true"><defs><linearGradient id="shield" x2=".35" y2=".9"><stop stop-color="#d0a3ff"></stop><stop offset=".55" stop-color="#8544db"></stop><stop offset="1" stop-color="#491c90"></stop></linearGradient><linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fffcb2"></stop><stop offset=".42" stop-color="#ffea16"></stop><stop offset="1" stop-color="#ff941c"></stop></linearGradient></defs></svg><svg viewBox="0 0 224 194" aria-hidden="true" stroke-linejoin="round" stroke="#100d36" stroke-width="6">
       <path fill="#332478" d="M40 35L115 8 195 42 174 136 110 187 35 136Z"></path>
       <path fill="url(#shield)" d="M38 43L112 2 193 42Q191 127 102 179 27 136 38 43Z"></path>
@@ -29,37 +33,37 @@
        <text x="111" y="136" text-anchor="middle" stroke-width="8" paint-order="stroke" font-size="68" font-style="italic" fill="#fff" font-family="var(--pr-display)" letter-spacing="-3">KIDS’!</text>
       </g>
     </svg></a>
- <div class="mast-menu">
-  <a class="tune" href="../index.html"><span>◀</span> TV home</a>
-  <nav class="pr-composition cast" data-arranged aria-label="Show pages">
-   <a class="pr-anchor" title="Jet Cat" style="--tint:#00c4ff;--pr-x:10%;--pr-y:47%;--pr-tilt:-7deg" href="../jet-cat/index.html" aria-label="Jet Cat" ><img class="head" src="../jet-cat/portrait.svg" width="234" height="208" alt=""></a>
-   <a class="pr-anchor" title="Bit Patrol" style="--tint:#ffad28;--pr-x:30%;--pr-y:51%;--pr-tilt:4deg" href="../bit-patrol/index.html" aria-label="Bit Patrol" ><img class="head" src="../bit-patrol/portrait.svg" width="234" height="208" alt=""></a>
-   <a class="pr-anchor" title="Boo Crew" style="--tint:#c785ff;--pr-x:50%;--pr-y:47%;--pr-tilt:-4deg" href="../boo-crew/index.html" aria-label="Boo Crew" ><img class="head" src="../boo-crew/portrait.svg" width="234" height="208" alt=""></a>
-   <a class="pr-anchor" title="Reef Riff" style="--tint:#62e5be;--pr-x:70%;--pr-y:51%;--pr-tilt:6deg" href="../reef-riff/index.html" aria-label="Reef Riff" ><img class="head" src="../reef-riff/portrait.svg" width="234" height="208" alt=""></a>
-   <a class="pr-anchor" title="Planet P" style="--tint:#ff739e;--pr-x:90%;--pr-y:47%;--pr-tilt:-6deg" href="../planet-p/index.html" aria-label="Planet P" aria-current="true"><img class="head" src="../planet-p/portrait.svg" width="234" height="208" alt=""></a>
-  </nav>
+ <div class="mast-menu pr-cluster">
+  <a class="tune pr-cluster" href="../index.html"><span>◀</span> TV home</a>
+  <pr-direction class="pr-composition cast" role="navigation" aria-label="Show pages">
+   <a class="pr-anchor" title="Jet Cat" data-key="jet-cat" style="--tint:#00c4ff" href="../jet-cat/index.html" aria-label="Jet Cat" ><img class="head" src="../jet-cat/portrait.svg" width="234" height="208" alt=""></a>
+   <a class="pr-anchor" title="Bit Patrol" data-key="bit-patrol" style="--tint:#ffad28" href="../bit-patrol/index.html" aria-label="Bit Patrol" ><img class="head" src="../bit-patrol/portrait.svg" width="234" height="208" alt=""></a>
+   <a class="pr-anchor" title="Boo Crew" data-key="boo-crew" style="--tint:#c785ff" href="../boo-crew/index.html" aria-label="Boo Crew" ><img class="head" src="../boo-crew/portrait.svg" width="234" height="208" alt=""></a>
+   <a class="pr-anchor" title="Reef Riff" data-key="reef-riff" style="--tint:#62e5be" href="../reef-riff/index.html" aria-label="Reef Riff" ><img class="head" src="../reef-riff/portrait.svg" width="234" height="208" alt=""></a>
+   <a class="pr-anchor" title="Planet P" data-key="planet-p" style="--tint:#ff739e" href="../planet-p/index.html" aria-label="Planet P" aria-current="true"><img class="head" src="../planet-p/portrait.svg" width="234" height="208" alt=""></a>
+  </pr-direction>
   <div class="station" aria-hidden="true">SATURDAY<br><em>MORNING!</em></div>
  </div>
- <nav class="departments" aria-label="Departments">
+ <nav class="departments pr-collection" aria-label="Departments">
  <a href="../shows.html" aria-current="true">Shows</a>
  <a href="../schedule.html" >Schedule</a>
  <a href="../comics.html" >Comics</a>
  <a href="../downloads.html" >Downloads</a>
  </nav>
 </header>
-<main id="main">
+<main id="main" class="pr-stage" data-region="stage">
 
- <nav class="trail pr-controls" aria-label="Planet P pages">
+ <nav class="trail pr-nav" aria-label="Planet P pages">
  <a href="../planet-p/index.html">Planet P</a>
  <a href="../planet-p/index.html#episodes">Episode guide</a>
  <a href="../planet-p/comic.html" >Comic</a>
  <a href="../downloads.html#planet-p">Freebies</a>
 </nav>
  <article class="episode">
-  <div class="episode-title"><strong>Episode 02</strong><h1>The Pencil Nebula</h1><a class="air" href="../schedule-22.html#planet-p">Saturday, Oct. 22 · 10:00 AM</a></div>
-  <div class="feature">
+  <div class="episode-title pr-cluster"><strong class="pr-chip">Episode 02</strong><h1>The Pencil Nebula</h1><a class="air" href="../schedule-22.html#planet-p">Saturday, Oct. 22 · 10:00 AM</a></div>
+  <div class="feature pr-inspector" data-layout="split">
    <div class="picture">
-    <figure class="still"><img class="" src="../planet-p/still-2.svg" alt="" width="800" height="430"><figcaption>A trail of yellow shavings leads Pico into the jaws of a pencil sharpener.</figcaption></figure>
+    <figure class="still pr-frame"><img class="" src="../planet-p/still-2.svg" alt="" width="800" height="430"><figcaption>A trail of yellow shavings leads Pico into the jaws of a pencil sharpener.</figcaption></figure>
     <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 05</pr-readout><a href="../planet-p/index.html">Meet Pico <span aria-hidden="true">►</span></a></pr-controls>
    </div>
    <div class="recap">
@@ -67,16 +71,16 @@
     <a class="pr-button jump pink" href="../planet-p/comic.html">Read Planet P comics <span aria-hidden="true">►</span></a>
    </div>
   </div>
-  <aside class="memo"><h2>Flight recorder</h2><p>Do not park on the pink moon. Every time it rolls over, a little more of the map disappears.</p></aside>
+  <aside class="memo pr-card pr-cluster"><h2>Flight recorder</h2><p>Do not park on the pink moon. Every time it rolls over, a little more of the map disappears.</p></aside>
  </article>
  <pr-pager><nav class="pr-pager neighbors" aria-label="Browse episodes">
   <a href="../planet-p/earth-to-pico.html"><small>◀ Previous</small>Earth to Pico</a>
   <a href="../planet-p/index.html#episodes">All episodes</a>
   <a href="../planet-p/attack-of-the-gumballs.html"><small>Next ►</small>Attack of the Gumballs</a>
  </nav></pr-pager>
- <aside class="cross"><img class="head" src="../jet-cat/portrait.svg" width="234" height="208" alt=""><span>Start the morning with</span><a href="../jet-cat/return-to-squirrel.html">Jet Cat • Return to Squirrel <span aria-hidden="true">►</span></a></aside>
+ <aside class="cross pr-cluster"><img class="head" src="../jet-cat/portrait.svg" width="234" height="208" alt=""><span>Start the morning with</span><a href="../jet-cat/return-to-squirrel.html">Jet Cat • Return to Squirrel <span aria-hidden="true">►</span></a></aside>
 </main>
-<footer>
+<footer data-region="footer">
 <pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>

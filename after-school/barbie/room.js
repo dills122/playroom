@@ -3,6 +3,7 @@
   const root = document.querySelector('main')
   const map = get('map')
   const hints = get('hints')
+  if(!window.Playroom?.worlds) return
   const world = Playroom.worlds(root, { history: false })
   const menu = new Map([...root.querySelectorAll('nav > *')].map(item => {
     if(item.dataset.prOpen) item.setAttribute('aria-haspopup','dialog')
@@ -34,7 +35,7 @@
     dialog.addEventListener('close',()=>{
       // The opener can disappear while the dialog is open on a rotating phone.
       const focusLost = document.activeElement === document.body || dialog.contains(document.activeElement)
-      if(!dialog.open && focusLost && map.controller?.report.fallback)
+      if(!dialog.open && focusLost && map.classList.contains('menu-only'))
         menu.get(dialog.id)?.focus()
       if(location.hash !== '#'+dialog.id || dialog.open) return
       if(history.state?.fromRoom) history.back()
@@ -65,6 +66,15 @@
     key, x, y, width, height, shape, type:'control', destination:key,
     label:menu.get(key).textContent, bare:true, caption:''
   }))
+  // The world puts a transparent layer directly over the picture. The labels
+  // share the resolved control centers but remain outside the clipped buttons.
+  const labels = new Map(layers.map(({key,label})=>{
+    const tag = document.createElement('span')
+    tag.textContent = label
+    tag.dataset.spot = key
+    root.querySelector('.labels').append(tag)
+    return [key,tag]
+  }))
   map.options = {
     project:{
       format:'playroom-connected', version:1, title:'My room', parameter:'Light', value:0,
@@ -74,9 +84,15 @@
     decorate(button, layer){
       button.removeAttribute('aria-pressed')
       if(!menu.get(layer.key).dataset.page) button.setAttribute('aria-haspopup','dialog')
-      button.parentElement.dataset.title = layer.label
+      const tag = labels.get(layer.key)
+      button.onpointerenter = e => tag.classList.toggle('hover',e.pointerType === 'mouse')
+      button.onpointerleave = () => tag.classList.remove('hover')
+      button.onfocus = () => tag.classList.toggle('focused',button.matches(':focus-visible'))
+      button.onblur = () => tag.classList.remove('focused')
     },
-    change({fallback,width}) {
+    change({fallback,width,height,controls}) {
+      // Without world.css the overlay would start below the picture.
+      fallback ||= getComputedStyle(get('room')).display !== 'grid'
       // Move focus before hiding either control. Keep the board measurable on resize.
       const focused = document.activeElement
       if(fallback){
@@ -85,10 +101,14 @@
       }
       map.classList.toggle('menu-only', fallback)
       hints.hidden = fallback
-      // Keep the captions readable even when the map is scaled to phone size.
-      if(!fallback) map.style.setProperty('--caption-size', Math.max(31, 12 * width / map.clientWidth)+'px')
+      for(const {key,center,box} of controls){
+        const label = labels.get(key)
+        label.style.left = 100 * center.x / width + '%'
+        label.style.top = 100 * (center.y + .78 * (box.bottom - center.y)) / height + '%'
+      }
     }
   }
+  map.addEventListener('pr-ready', () => get('room').classList.add('interactive'))
   hints.onclick = () => {
     const show = map.classList.toggle('show')
     hints.setAttribute('aria-pressed', String(show))
@@ -99,59 +119,76 @@
     visit(choices[Math.floor(Math.random()*choices.length)])
   }
 
+  // Configure hosts before elements.js upgrades the document.
+  function cycle(id, items, options){
+    const next = get(id)
+    const host = next.closest('pr-sequence')
+    host.options = {items, next, end:'wrap', ...options}
+    return host
+  }
   const front = get('postcard').querySelector('img')
-  function flip(toBack){
-    front.hidden = toBack
-    get('note').hidden = !toBack
-    get('picnic').hidden = !toBack
-    get('flip').textContent = toBack ? 'See front' : 'Flip it over'
-  }
-  get('flip').onclick = () => flip(!front.hidden)
-  get('postcard').onclose = () => flip(false)
-
-  const stickers = [...get('stickers').querySelectorAll('button')]
-  function decorateDiary(choice){
-    const symbol = choice?.querySelector('use').getAttribute('href').slice(1) || ''
-    keepsakes.write('sticker',symbol)
-    for(const item of stickers) item.setAttribute('aria-pressed', String(item === choice))
-    for(const decal of root.querySelectorAll('.decal')){
-      decal.toggleAttribute('hidden', !choice)
-      if(choice) decal.querySelector('use').setAttribute('href', choice.querySelector('use').getAttribute('href'))
+  const card = cycle('flip',[false,true],{
+    last:'See front',
+    change(back){
+      front.hidden = back
+      get('note').hidden = get('picnic').hidden = !back
     }
-    get('peel').disabled = !choice
+  })
+  get('postcard').onclose = () => card.controller.reset()
+
+  const drawer = get('stickers')
+  const stickers = [...drawer.querySelectorAll('button')]
+  function decorateDiary(choice){
+    const href = choice?.querySelector('use').getAttribute('href')
+    for(const decal of root.querySelectorAll('.decal')){
+      decal.toggleAttribute('hidden', !href)
+      if(href) decal.querySelector('use').setAttribute('href',href)
+    }
+    get('peel').disabled = !href
   }
-  for(const item of stickers) item.onclick = () => decorateDiary(item)
+  drawer.options = {
+    active:-1,
+    change(index,choice){
+      keepsakes.write('sticker',choice.querySelector('use').getAttribute('href').slice(1))
+      decorateDiary(choice)
+    }
+  }
   get('peel').onclick = () => {
-    const previous = get('stickers').querySelector('[aria-pressed="true"]')
+    const previous = drawer.querySelector('[aria-pressed="true"]')
+    drawer.controller(-1)
+    keepsakes.write('sticker','')
     decorateDiary(null)
     previous?.focus()
   }
 
-  const messages = ['Purrrr! One more time?', 'She’s making biscuits on my best sweater.', 'Zzz… she’s out like a light!']
-  let scratch = 0
-  get('pet').onclick = () => {
-    get('purr').textContent = messages[scratch++ % messages.length]
-    get('pet').textContent = scratch % messages.length ? 'Scratch her ears' : 'Wake her gently'
-  }
+  const purr = get('purr')
+  const cat = cycle('pet',[purr.textContent,'Purrrr! One more time?', 'She’s making biscuits on my best sweater.', 'Zzz… she’s out like a light!'],{
+    caption:purr, last:'Wake her gently', end:()=>cat.controller.select(1)
+  })
 
   const { colors, palettes } = keepsakes
-  let top = 0, skirt = 1
-  function dress(){
-    const savedTop = keepsakes.write('top',top)
-    const savedSkirt = keepsakes.write('skirt',skirt)
-    const saved = savedTop && savedSkirt
-    // Only the two palette indexes travel with this link. No names or typed text.
+  function dress(saved){
+    const {top,skirt} = keepsakes.data
+    // Only palette numbers travel with this link. No names or typed text.
     get('pocket-link').href = 'paper-pocket.html' + (saved ? '' : '#outfit='+top+','+skirt)
     get('top').setAttribute('fill',colors[top][1])
     get('skirt').setAttribute('fill',colors[skirt][1])
     get('outfit-description').textContent = 'A ' + colors[top][0] + ' top with a ' + colors[skirt][0] + ' skirt.' +
       (saved ? '' : ' This tab can’t save colors. The pocket link carries them instead.')
   }
-  get('change-top').onclick = () => {top = (top+1)%colors.length; dress()}
-  get('change-skirt').onclick = () => {skirt = (skirt+1)%colors.length; dress()}
+  function paletteCycle(button,key,items,repaint){
+    return cycle(button,items,{
+      initial:keepsakes.data[key],
+      change(_,index){
+        if(index !== keepsakes.data[key]) repaint(keepsakes.write(key,index))
+      }
+    })
+  }
+  const topCycle = paletteCycle('change-top','top',colors,dress)
+  const skirtCycle = paletteCycle('change-skirt','skirt',colors,dress)
 
   const disc = get('label')
-  let palette = 0
+  const cdCycle = paletteCycle('recolor','cd',palettes,updateLabel)
   for(let i=0;i<12;i++){
     const petal = document.createElementNS(disc.namespaceURI,'path')
     petal.setAttribute('d','M180 180Q111 9 180 8Q249 9 180 180')
@@ -160,8 +197,7 @@
   }
   function updateLabel(){
     const title = get('cd-name').value.trim() || 'My Mix'
-    keepsakes.write('cd-title',get('cd-name').value)
-    keepsakes.write('cd',palette)
+    const palette = keepsakes.data.cd
     get('cd-title').textContent = title
     get('cd-title').setAttribute('font-size', Math.min(30, 243/(title.length*.8)))
     disc.querySelector('path').setAttribute('fill',palettes[palette][0])
@@ -169,19 +205,26 @@
     const svg = new XMLSerializer().serializeToString(disc)
     get('save').href = 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)
   }
-  get('cd-name').oninput = updateLabel
-  get('recolor').onclick = () => {palette = (palette+1)%palettes.length; updateLabel()}
-  function refreshRoom(event){
-    if(event.persisted) map.controller?.refresh()
-    const badge = keepsakes.sticker()
-    decorateDiary(stickers.find(item => item.querySelector('use').getAttribute('href') === '#'+badge))
-    top = keepsakes.color('top')
-    skirt = keepsakes.color('skirt',1)
-    dress()
-    palette = keepsakes.color('cd')
-    get('cd-name').value = keepsakes.read('cd-title','Malibu Mix').slice(0,16)
+  get('cd-name').oninput = () => {
+    keepsakes.write('cd-title',get('cd-name').value)
+    updateLabel()
+  }
+  window.addEventListener('pageshow',event=>{
+    if(!map.controller) return
+    if(event.persisted){
+      keepsakes.refresh()
+      map.controller.refresh()
+    }
+    const data = keepsakes.data
+    const i = stickers.findIndex(item => item.querySelector('use').getAttribute('href') === '#'+data.sticker)
+    drawer.controller(i)
+    decorateDiary(stickers[i])
+    topCycle.controller.select(data.top)
+    skirtCycle.controller.select(data.skirt)
+    dress(keepsakes.saved())
+    cdCycle.controller.select(data.cd)
+    get('cd-name').value = data['cd-title'] ?? 'Malibu Mix'
     updateLabel()
     restore()
-  }
-  window.addEventListener('pageshow',refreshRoom)
+  })
 })()

@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#db046c">
   <title>Four little snapshots • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -63,8 +67,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,27 +87,29 @@
       <span class="wordmark">Print Shop!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html" aria-current="location"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <article class="workshop peach" data-pattern="photo-strip">
+ <article class="workshop pr-stack peach" data-pattern="photo-strip">
    <div class="craft-heading"><div class="tag">Draw it!</div><h1>Four little snapshots</h1><p>Can you tell a whole story in four pictures? Here’s the strip Teresa and I made after our trip to the pier.</p></div>
-   <div class="bench">
+   <pr-workspace class="pr-workspace">
+   <div class="bench pr-window" data-variant="floating">
      <div class="preview"><svg class="pattern" data-project="photo-strip" overflow="hidden" xmlns="http://www.w3.org/2000/svg" width="54mm" height="180mm" viewBox="0 0 216 720" font-family="Trebuchet MS,sans-serif" font-weight="bold" role="img" aria-label="Four little snapshots template">
  <rect width="216" height="720" rx="8" fill="#c82a83" data-ink="dark"/>
  <rect x="6" y="6" width="204" height="708" rx="6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 6"/>
  <text data-title x="108" y="38" font-size="24" fill="white" text-anchor="middle">Best friends</text>
  <g transform="translate(17 55)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">1</text></g><g transform="translate(17 209)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">2</text></g><g transform="translate(17 363)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">3</text></g><g transform="translate(17 517)"><rect width="182" height="141" rx="6" fill="white"/><circle cx="16" cy="16" r="11" fill="#ffb1d7" data-ink="pale"/><text x="16" y="21" text-anchor="middle" font-size="14" fill="#67235d">4</text></g>
  <text x="24" y="694" font-size="17" fill="white">SUMMER ’04</text><g data-decal transform="translate(153 655) rotate(-8 24 24)"></g></svg></div>
+     <p class="paper-tip pr-caption">Use your browser’s Print command to print this pattern at actual size.</p>
      <pr-stack class="pr-stack controls">
        <label for="caption">Your title</label>
-       <input id="caption" type="text" maxlength="16" value="Best friends" autocomplete="off">
+       <input class="pr-input" id="caption" type="text" maxlength="16" value="Best friends" autocomplete="off">
        <pr-sequence class="pr-cluster"><button id="colors" class="pr-button light">New colors</button><a href="index.html#drawer">Pick a sticker</a></pr-sequence>
        <pr-cluster class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="photo-strip.svg">Save design</a></pr-cluster>
      </pr-stack>
@@ -114,12 +120,13 @@
      <p class="sidenote"><svg class="icon " aria-hidden="true"><use href="#book"/></svg> <a href="june-04.html">Read my June 4 diary entry</a></p>
      <a class="pr-button " href="paper-pocket.html">Make a pocket to keep it in ›</a>
    </div>
+   </pr-workspace>
  </article>
  <pr-cluster class="also pr-cluster">Try these too! <a href="paper-pocket.html">Secret diary pocket</a> <a href="cd-cover.html">My mix CD cover</a></pr-cluster>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer"><pr-cluster class="pr-cluster">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
     </pr-cluster></footer>
-  </div>
+  </pr-world>
 </body>
 </html>

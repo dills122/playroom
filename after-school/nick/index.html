@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="../../dist/playroom.css">
 <link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
+<link rel="stylesheet" href="../../dist/stage.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
 <script defer src="lineup.js"></script>
@@ -123,7 +124,7 @@
   <symbol id="joy" viewBox="0 0 24 16"><path fill="currentColor" d="M4 2Q8-1 10 2H14Q20-2 22 6L24 14Q21 18 17 11H7Q3 18 0 14L2 5Z"/><path stroke="#adff19" stroke-width="2" d="M4 6H10M7 3V9M15 7H17M18 5H20"/></symbol>
 </defs>
 </svg>
-<div class="shell">
+<div class="shell pr-container pr-stage" data-variant="studio">
 <header>
   <div class="logo"><a href="index.html" aria-label="Nick.com home">
     <svg viewBox="0 0 170 90" aria-hidden="true">
@@ -132,7 +133,7 @@
       <g transform="rotate(-8 80 49) skewX(-8)" fill="#fff" font-family="var(--pr-display)" letter-spacing="-1" stroke="#fe7100" stroke-width="5" paint-order="stroke fill"><text x="31" y="56" font-size="37">Nick</text><text x="100" y="56" font-size="21">.com</text></g>
     </svg>
   </a></div>
-  <nav aria-label="Main">
+  <nav class="pr-nav" aria-label="Main">
     <a href="index.html" data-mode="all" aria-current="page">All Nick</a>
     <a href="games.html" data-mode="game">Games</a>
     <a href="shows.html" data-mode="show">Shows</a>
@@ -140,13 +141,27 @@
     <button data-what="poll" aria-controls="poll">Poll</button>
     <a href="mynick.html" data-mode="my">myNick</a>
   </nav>
-  <div class="search"><button data-what="surprise">▶ Surprise me!</button>
-    <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
+  <div class="search pr-cluster"><button data-what="surprise">▶ Surprise me!</button>
+    <form class="pr-cluster" role="search" action="search.html"><input class="pr-input" name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
-<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
-<main aria-label="All Nick">
+<pr-sequence><nav class="pr-controls" id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button>
+  <div id="faces" class="pr-catalog" data-layout="strip">
+    <a href="show-fin.html" title="Fin &amp; the Fins" aria-label="Fin &amp; the Fins" style="--t:#f05d9f" data-id="fin"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg></a>
+    <a href="show-toast.html" title="Totally Toast" aria-label="Totally Toast" style="--t:#53efff" data-id="toast"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#toast"/></svg></a>
+    <a href="show-pip.html" title="Pond Patrol" aria-label="Pond Patrol" style="--t:#fa8330" data-id="pip"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pip"/></svg></a>
+    <a href="show-rock.html" title="Star Power" aria-label="Star Power" style="--t:#ae88ff" data-id="rock"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#rock"/></svg></a>
+    <a href="show-egg.html" title="Ham Radio" aria-label="Ham Radio" style="--t:#aaff35" data-id="egg"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#egg"/></svg></a>
+    <a href="show-luna.html" title="Luna’s Locker" aria-label="Luna’s Locker" style="--t:#60dbff" data-id="luna"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luna"/></svg></a>
+    <a href="show-bot.html" title="Bolt Brothers" aria-label="Bolt Brothers" style="--t:#fe965c" data-id="bot"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bot"/></svg></a>
+    <a href="show-zap.html" title="Zap After Dark" aria-label="Zap After Dark" style="--t:#fcfa33" data-id="zap"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#zap"/></svg></a>
+    <a href="show-mint.html" title="King of Cool" aria-label="King of Cool" style="--t:#ff6dbe" data-id="mint"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mint"/></svg></a>
+  </div>
+  <span class="sr-only" id="first-face" aria-live="polite"></span>
+  <button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p class="pr-notice" data-tone="hint" id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
+<main aria-label="All Nick" class="pr-sidebar" data-side="start">
+<div class="pr-stack">
 <section class="feature">
   <noscript><a class="tiny" href="shows.html">See all nine shows and their episodes ▶</a></noscript>
   <button id="wave" data-id="fin" data-game aria-label="Play Slime Surf!" disabled>
@@ -157,14 +172,35 @@
     <span class="bigtype"><i>SLIME</i><i>SURF!</i></span><span class="launch">PLAY NOW ▶</span>
   </button>
 </section>
-<aside>
-  <section id="times"><h2>On Nick today</h2><div id="tonight"></div><a class="tiny" href="tv.html">Full schedule ▶</a></section>
-  <section id="poll"><h2>Quick poll!</h2>
+<section id="list" aria-label="Nick shows and games">
+  <div class="pr-cluster" id="status" hidden><b aria-live="polite"></b><button class="tiny" data-mode="all">Show all ×</button></div>
+  <pr-catalog id="catalog" class="pr-catalog">
+    <a class="entry pr-tile" href="show-fin.html" data-id="fin"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#f05d9f"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg></i><small><b>Fin &amp; the Fins</b>A surf cat who’s allergic to water. Great plan, Fin.</small></span></a>
+    <a class="entry pr-tile" href="show-toast.html" data-id="toast"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#53efff"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#toast"/></svg></i><small><b>Totally Toast</b>A slice of toast gets a job at the butter factory.</small></span></a>
+    <a class="entry pr-tile" href="show-pip.html" data-id="pip"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#fa8330"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#pip"/></svg></i><small><b>Pond Patrol</b>Pip patrols the pond with a flyswatter and a very big tongue.</small></span></a>
+    <a class="entry pr-tile" href="show-rock.html" data-id="rock"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#ae88ff"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#rock"/></svg></i><small><b>Star Power</b>Rock wants to be a pop star. His band wants him to take lessons.</small></span></a>
+    <a class="entry pr-tile" href="show-egg.html" data-id="egg"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#aaff35"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#egg"/></svg></i><small><b>Ham Radio</b>Nobody knows why a pig has a talk show. Nobody can turn it off.</small></span></a>
+    <a class="entry pr-tile" href="show-luna.html" data-id="luna"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#60dbff"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#luna"/></svg></i><small><b>Luna’s Locker</b>Luna finds a tiny city in her school locker. Rent is two pencils.</small></span></a>
+    <a class="entry pr-tile" href="show-bot.html" data-id="bot"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#fe965c"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#bot"/></svg></i><small><b>Bolt Brothers</b>Two tin cans and one working brain between them.</small></span></a>
+    <a class="entry pr-tile" href="show-zap.html" data-id="zap"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#fcfa33"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#zap"/></svg></i><small><b>Zap After Dark</b>A ghost is spooked by the family that moved into his closet.</small></span></a>
+    <a class="entry pr-tile" href="show-mint.html" data-id="mint"><strong class="pr-window-title">★ SHOWS<em>▶ MEET THE STAR</em></strong><span class="pr-cluster"><i class="hex" style="--t:#ff6dbe"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#mint"/></svg></i><small><b>King of Cool</b>Mint has the fanciest crown in the freezer aisle.</small></span></a>
+  </pr-catalog>
+  <p hidden id="empty">No matching shows. Hit Go! to search episodes and Nick Buzz too.</p>
+</section>
+</div>
+<aside class="pr-collection">
+  <section id="times"><h2 class="pr-section-title">On Nick today</h2><div id="tonight">
+    <a class="pr-list-item" href="episode-fin-2.html"><span><small>3:00 PM</small>Fin &amp; the Fins</span></a>
+    <a class="pr-list-item" href="episode-toast-2.html"><span><small>3:30 PM</small>Totally Toast</span></a>
+    <a class="pr-list-item" href="episode-pip-2.html"><span><small>4:00 PM</small>Pond Patrol</span></a>
+    <a class="pr-list-item" href="episode-rock-2.html"><span><small>4:30 PM</small>Star Power</span></a>
+  </div><a class="tiny" href="tv.html">Full schedule ▶</a></section>
+  <section id="poll"><h2 class="pr-section-title">Quick poll!</h2>
     <form><fieldset><legend>What should we fill the wave pool with?</legend>
-      <label><input type="radio" name="vote" value="jelly" required> Blue raspberry jelly</label>
-      <label><input type="radio" name="vote" value="cheese"> Nacho cheese</label>
-      <label><input type="radio" name="vote" value="slime"> Extra thick slime</label>
-      <label><input type="radio" name="vote" value="float"> Root beer floats</label>
+      <label class="pr-choice"><input type="radio" name="vote" value="jelly" required> Blue raspberry jelly</label>
+      <label class="pr-choice"><input type="radio" name="vote" value="cheese"> Nacho cheese</label>
+      <label class="pr-choice"><input type="radio" name="vote" value="slime"> Extra thick slime</label>
+      <label class="pr-choice"><input type="radio" name="vote" value="float"> Root beer floats</label>
     </fieldset><button class="pr-button">Vote!</button></form>
     <div id="results" hidden>
       <p id="pick">You picked <b></b></p>
@@ -178,20 +214,15 @@
       <button class="pr-button" type="button" aria-describedby="pick">Change vote</button>
     </div>
   </section>
-  <section id="favorites"><h2>myNick</h2><p id="saved"></p><a href="mynick.html" class="tiny">My favorites ▶</a></section>
-  <section id="buzz"><h2>Nick Buzz!</h2>
+  <section id="favorites"><h2 class="pr-section-title">myNick</h2><p id="saved"></p><a href="mynick.html" class="tiny">My favorites ▶</a></section>
+  <section id="buzz"><h2 class="pr-section-title">Nick Buzz!</h2>
     <a href="fin-interview.html"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#fin"/></svg>Why is the ocean green?</a>
     <a href="buzz.html" class="tiny">More stories ▶</a>
   </section>
 </aside>
-<section id="list" aria-label="Nick shows and games">
-  <div id="status" hidden><b aria-live="polite"></b><button class="tiny" data-mode="all">Show all ×</button></div>
-  <pr-catalog id="catalog" class="pr-catalog"></pr-catalog>
-  <p hidden id="empty"></p>
-</section>
 </main>
-<footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
+<footer class="pr-cluster"><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
+<pr-dialog><dialog class="pr-dialog" aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 class="pr-section-title" id="headline"></h2><div id="panel" class="pr-window-body"></div></dialog></pr-dialog>
 </body>
 </html>

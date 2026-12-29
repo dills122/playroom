@@ -1,22 +1,20 @@
 # Saturday morning on Kids’ WB!
 
-The [2005 Kids’ WB screenshot](https://www.webdesignmuseum.org/uploaded/fullscreen/2005/kids-wb-2005.png) inspired the crooked indigo cabinet, portrait tabs and side keys. A five-slot lineup keeps the television big enough to read. The shows, schedule, drawings and comics are original to this fan study.
+The [2005 reference](https://www.webdesignmuseum.org/uploaded/fullscreen/2005/kids-wb-2005.png) inspired the crooked indigo television, five portrait tabs and side keys. The shows, characters and October programming are fictional.
 
-Try Jet Cat’s delivery route, tune to Boo Crew in TV Guide, then open Freebies and pick a face to save its 1600 × 860 SVG. Changing portraits keeps Comics or Freebies open. The lineup always returns to the show’s title screen.
+## Try the network
 
-Playroom positions the five tilted portrait buttons with `pr-composition` and `pr-anchor`. The stage stylesheet supplies the screen, control layout, LED readout, grilles and channel buttons. These parts fit inside the hand-drawn SVG cabinet. The trickiest part was keeping the side keys within reach on phones. Custom CSS moves them below the set and gives the guide more vertical space. An option to move anchored controls into a row when space runs out would help with similar illustrated layouts.
-## The TV opens onto a network
+1. Open [Saturday TV](index.html) and select the ghost. Choose TV Guide with Enter. The selected show has focus. Press Enter again for **Show page**, or use Tab to reach the in-TV strip.
+2. On [Boo Crew](boo-crew/index.html), open the episode guide and [Rain of Terror](boo-crew/rain-of-terror.html). Its airtime returns to [the October 29 slot](schedule-29.html#boo-crew). A show name opens a profile. An episode title opens its story.
+3. Choose [Comics](comics.html) for a printable strip or [Downloads](downloads.html) for a wallpaper and buddy icon. On the TV, changing portraits keeps Comics or Freebies open. The lower lineup always returns to a title screen.
 
-The second pass takes the Saturday lineup through October 15, 22 and 29, 2005. The programming is fictional. Choose **Show page** to meet the cast or follow the links below the TV to [All shows](shows.html), [Schedule](schedule.html), [Comic rack](comics.html) or [Downloads](downloads.html).
+## Package and site
 
-The 31 inner pages use regular relative links, individual page titles and locally drawn images. Each show has a portrait button, an illustrated guide, three episode pages and a three-panel comic. Print styles fit a strip on one portrait sheet. The schedule links a show name to its profile and each title to its episode. The time on the episode page returns to its slot. Browser Back restores the channel and panel you left.
+Use the public `dist/` and `fonts/` directories from `playroom-theme@0.17.0` side by side, two levels above this folder’s index. The [field report](../../docs/research/after-school-field-test/kids-wb.md) describes the clean npm test.
 
-Playroom’s composition anchors keep the crooked portrait tabs on the inner masthead. Its controls, readouts, pager and storybook parts tie together the navigation and comic reader. The art, CSS, HTML and downloads travel with the site. Keep the sibling Playroom folder beside it for the local library and fonts.
+- [Portraits](portraits.js) sets a shallow trail on all 32 pages. Playroom measures the five tilted buttons or native links, chooses positions and can return them to normal flow.
+- The [TV](saturday.js) connects four pickers and two sequences. Playroom updates pressed states, channel and panel positions, the speech bubble and the last button label. The site chooses focus, remembers the mode in browser history and loads the same SVG images used on the [inner pages](shows.html).
+- The cabinet shape, TV screen coordinates, physical key faces and the side-to-bottom switch at 700 px are local. At 320 px the channel arrows are 44 px high and the in-TV listings are about 28 px high. The [full guide](schedule.html) offers larger rows.
+- The [network styles](network.css) configure Playroom world regions, stages, collection grids, split inspectors, lists, cards, navigation and storybook pages. All 31 inner pages retain regular links without scripts. The home fallback shows Jet Cat with a link and the four departments.
 
-## Playroom 0.17 Web Components
-
-Open the [TV](index.html) with the repository's `dist/` and `fonts/` in place. One `<pr-sequence>` runs the five-channel dial. Its previous and next buttons wrap without losing their SVG arrows. The LED is its position output. Portraits, guide rows and lineup buttons use the same controller's `select(index)`. The site decides which mode to keep and saves channel, mode and panel together in browser history.
-
-Try TV Guide with the keyboard, then choose Boo Crew. Focus lands on **Show page** and Tab reaches **Read the comic!**. External controls retain focus when tuning. Open an episode from any of the three schedules and use its airtime to return to the same slot. All 31 inner pages use `<pr-controls>`, with `<pr-readout>`, `<pr-pager>` and `<pr-storybook>` where applicable. Their native links and printed comics work without JavaScript.
-
-The cabinet exposed a layout tradeoff. At 700 and 701 pixels the keys change rows, but the channel arrows now keep a 44-pixel minimum target. The guide uses one text scale across the breakpoint. At 320 pixels its rows are still about 28 pixels tall. The full schedule offers a roomier alternative. A layout preview that reported the smallest live target and any overlap at each breakpoint would help catch these issues while positioning artwork.
+The [shared journeys](../../test/after-school.mjs) cover tuning, Back, focus and navigation. To check the package boundary, block `dist/collection.css` and reload All shows at 1024 px. Its two columns become an ordinary stack. Block `dist/elements.js` on the TV and use the Schedule link under the poster.

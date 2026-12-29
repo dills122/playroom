@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#db046c">
   <title>My furry alarm clock • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -63,8 +67,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,17 +87,17 @@
       <span class="wordmark">My Diary!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html" aria-current="location"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <pr-cluster class="dates pr-cluster" role="group" aria-label="June diary entries"><a href="june-04.html" >June 4</a><a href="june-12.html" >June 12</a><a href="june-17.html" aria-current="page">June 17</a><a href="june-26.html" >June 26</a></pr-cluster>
- <div class="book mint">
+ <div class="dates pr-nav" role="group" aria-label="June diary entries"><a href="june-04.html" >June 4</a><a href="june-12.html" >June 12</a><a href="june-17.html" aria-current="page">June 17</a><a href="june-26.html" >June 26</a></div>
+ <div class="book pr-sidebar mint">
    <article class="story">
     <time datetime="2004-06-17">Thursday, June 17, 2004</time>
     <h1>My furry alarm clock</h1>
@@ -105,18 +109,18 @@
       <p>I wrote her a little job description for the fridge. Wake me up. Leave the pictures alone. Most important of all, save me half the pillow. So far she’s agreed to exactly one of those things.</p>
       <p class="signed">Love, Barbie ♡</p>
     </div>
-    <pr-cluster class="turns pr-cluster"><a class="pr-button " href="june-12.html">‹ June 12</a><span>3 of 4</span><a class="pr-button " href="june-26.html">June 26 ›</a></pr-cluster>
+    <pr-pager class="turns pr-pager"><a class="pr-button " href="june-12.html">‹ June 12</a><span>3 of 4</span><a class="pr-button " href="june-26.html">June 26 ›</a></pr-pager>
    </article>
-   <aside class="scraps">
-     <div class="mementos"><figure class="print kitty"><div class="snapshot" role="img" aria-label="Marshmallow in her pink bow"></div><figcaption>Caught in the act!</figcaption></figure><div class="clock"><strong>8:36</strong><small>AM ♡</small></div><a class="my-decal" href="index.html#drawer" aria-label="Choose a diary sticker"><svg class="diecut" aria-hidden="true"><use href="#paw"/></svg></a></div>
+   <aside class="scraps pr-stack">
+     <div class="mementos pr-stack"><figure class="print kitty"><div class="snapshot" role="img" aria-label="Marshmallow in her pink bow"></div><figcaption>Caught in the act!</figcaption></figure><div class="clock"><strong>8:36</strong><small>AM ♡</small></div><a class="my-decal" href="index.html#drawer" aria-label="Choose a diary sticker"><svg class="diecut" aria-hidden="true"><use href="#paw"/></svg></a></div>
      <div class="ps"><strong>P.S.</strong> She got her own question in the mailbag this week. I helped with the typing.<br><a href="index.html#kitty">Scratch her ears ›</a></div>
      <a class="pr-button next" href="letters.html">Read our mail ›</a>
    </aside>
  </div>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer"><pr-cluster class="pr-cluster">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
     </pr-cluster></footer>
-  </div>
+  </pr-world>
 </body>
 </html>

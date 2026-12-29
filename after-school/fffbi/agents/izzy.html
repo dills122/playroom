@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="../../../dist/playroom.css">
   <link rel="stylesheet" href="../../../dist/elements.css">
   <link rel="stylesheet" href="../../../dist/world.css">
+  <link rel="stylesheet" href="../../../dist/stage.css">
+  <link rel="stylesheet" href="../../../dist/studio.css">
   <link rel="stylesheet" href="../bureau.css">
   <link rel="stylesheet" href="../archive.css">
   <script defer src="../../../dist/elements.js"></script>
@@ -17,37 +19,37 @@
 <a class="skip" href="#document">Skip to file</a>
 <header class="letterhead">
   <div class="pr-container pr-cluster">
-    <a href="../index.html" class="badge-home" aria-label="FFFBI headquarters"><span class="mini"><img src="../finn.svg" alt="" width="200" height="200"><img src="../faye.svg" alt="" width="200" height="200"><img src="../flo.svg" alt="" width="200" height="200"><img src="../buck.svg" alt="" width="200" height="200"><img src="../izzy.svg" alt="" width="200" height="200"></span><span class="agency">Fin, Fur and Feather<br>Bureau of Investigation</span></a>
-    <nav class="pr-cluster" aria-label="Main"><a href="../index.html">HQ</a><a href="../archive.html">Case Archives</a><a href="../agents.html" aria-current="location">Agents</a><a href="../evidence.html">Evidence</a><a href="../hotline.html">Hotline</a></nav>
+    <a href="../index.html" class="badge-home pr-cluster" aria-label="FFFBI headquarters"><span class="mini pr-cluster"><img src="../finn.svg" alt="" width="200" height="200"><img src="../faye.svg" alt="" width="200" height="200"><img src="../flo.svg" alt="" width="200" height="200"><img src="../buck.svg" alt="" width="200" height="200"><img src="../izzy.svg" alt="" width="200" height="200"></span><span class="agency">Fin, Fur and Feather<br>Bureau of Investigation</span></a>
+    <nav class="pr-nav" aria-label="Main"><a href="../index.html">HQ</a><a href="../archive.html">Case Archives</a><a href="../agents.html" aria-current="location">Agents</a><a href="../evidence.html">Evidence</a><a href="../hotline.html">Hotline</a></nav>
   </div>
 </header>
 <div class="pr-container inner">
-  <nav class="crumbs" aria-label="You are here"><span><a href="../index.html">Headquarters</a> &nbsp;›&nbsp; <a href="../agents.html">Agents</a> &nbsp;›&nbsp; Izzy</span></nav>
+  <nav class="pr-cluster crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="../index.html">Headquarters</a><a href="../agents.html">Agents</a><span>Izzy</span></span></nav>
   <pr-world class="pr-world" data-arrangement="desktop">
-    <main id="document" tabindex="-1" data-region="stage" class="folder">
+    <main id="document" tabindex="-1" data-region="stage" class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI / Personnel</div>
-      <article class="paper">
-        <header>
-          <div><div class="ref">Wiretap • Extension 25</div><h1>Agent Izzy</h1></div>
+      <article class="pr-card paper">
+        <header class="pr-cluster">
+          <div><div class="pr-label ref">Wiretap • Extension 25</div><h1>Agent Izzy</h1></div>
           <span class="stamp">On duty</span>
         </header>
-        <div class="story-text bio"><figure class="snapshot"><img src="../izzy.svg" alt="Izzy the chameleon" width="200" height="200"><figcaption>Chameleon • ID 25</figcaption></figure>
+        <div class="pr-prose story-text bio"><figure class="snapshot"><img src="../izzy.svg" alt="Izzy the chameleon" width="200" height="200"><figcaption>Chameleon • ID 25</figcaption></figure>
       <h2>Sound desk operator</h2><p>The Chief interviewed Izzy for twenty minutes before realizing he had been talking to the coat rack. Izzy was taking notes on the lampshade.</p>
 <p>Every odd sound in the city eventually reaches his desk. He keeps a cabinet of labeled tapes, from “Aardvark, anxious” to “Zipper, stuck.” His best lead once came from the squeak of a bicycle seat.</p>
 <p>He wears a bright yellow tie on meeting days so the others can find him.</p></div>
       <section class="extra"><h2>Field kit</h2><p>Headphones, cassette recorder, spare batteries and striped wallpaper.</p><p class="note">“Write down the quiet sounds between the loud ones. That’s where I found the bicycle.” — Izzy</p></section>
-      <section class="extra"><h2>Signed by Izzy</h2><div class="file-links"><a href="../reports/042-izzy.html"><small>#042 · Report</small> A bump on the line</a><a href="../reports/041-izzy.html"><small>#041 · Report</small> Listen between whistles</a></div></section>
+      <section class="extra"><h2>Signed by Izzy</h2><div class="pr-stack file-links"><a href="../reports/042-izzy.html"><small>#042 · Report</small> A bump on the line</a><a href="../reports/041-izzy.html"><small>#041 · Report</small> Listen between whistles</a></div></section>
       </article>
       <nav class="pr-cluster file-actions" aria-label="Continue reading"><a href="../agents.html">Agents</a><a href="../agents/finn.html" class="pr-button" rel="next">Meet Finn »</a></nav>
     </main>
-    <aside data-region="rail" class="pr-stack index-rail"><section class="rail-block"><h2>Agent Directory</h2><a href="../agents/finn.html" class="address" ><img src="../finn.svg" alt="" width="200" height="200"><span>Finn<small>Dive Team</small></span></a>
-<a href="../agents/faye.html" class="address" ><img src="../faye.svg" alt="" width="200" height="200"><span>Faye<small>Field Ops</small></span></a>
-<a href="../agents/flo.html" class="address" ><img src="../flo.svg" alt="" width="200" height="200"><span>Flo<small>Surveillance</small></span></a>
-<a href="../agents/buck.html" class="address" ><img src="../buck.svg" alt="" width="200" height="200"><span>Buck<small>Crime Lab</small></span></a>
-<a href="../agents/izzy.html" class="address" aria-current="page"><img src="../izzy.svg" alt="" width="200" height="200"><span>Izzy<small>Wiretap</small></span></a></section><section class="rail-block"><h2>Case Archives</h2>
-<a href="../cases/042.html"><span>#042</span> The Missing Doughnut</a>
-<a href="../cases/041.html"><span>#041</span> The Ghost Train</a>
-<a href="../cases/040.html"><span>#040</span> The Upstream Ducks</a>
+    <aside data-region="rail" class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Agent Directory</h2><a class="pr-list-item address" href="../agents/finn.html"><img src="../finn.svg" alt="" width="200" height="200"><span>Finn<small>Dive Team</small></span></a>
+<a class="pr-list-item address" href="../agents/faye.html"><img src="../faye.svg" alt="" width="200" height="200"><span>Faye<small>Field Ops</small></span></a>
+<a class="pr-list-item address" href="../agents/flo.html"><img src="../flo.svg" alt="" width="200" height="200"><span>Flo<small>Surveillance</small></span></a>
+<a class="pr-list-item address" href="../agents/buck.html"><img src="../buck.svg" alt="" width="200" height="200"><span>Buck<small>Crime Lab</small></span></a>
+<a class="pr-list-item address" href="../agents/izzy.html" aria-current="page"><img src="../izzy.svg" alt="" width="200" height="200"><span>Izzy<small>Wiretap</small></span></a></section><section class="pr-window rail-block"><h2 class="pr-window-title">Case Archives</h2>
+<a class="pr-list-item" href="../cases/042.html"><span><span>#042</span> The Missing Doughnut</span></a>
+<a class="pr-list-item" href="../cases/041.html"><span><span>#041</span> The Ghost Train</span></a>
+<a class="pr-list-item" href="../cases/040.html"><span><span>#040</span> The Upstream Ducks</span></a>
 </section></aside>
   </pr-world>
   <footer class="pr-stack">

@@ -9,21 +9,20 @@
   --pr-container-width: 960px;
   --pr-world-gap: 0;
   --pr-control-size: 44px;
+  --pr-text: #fffdf0;
+  --pr-primary: #ffdb61;
+  --pr-on-primary: #262116;
+  --pr-brown: #46351f;
+  --pr-button-size: 1rem;
+  --pr-button-font: var(--pr-body);
+  --pr-depth: 3px;
+  --pr-button-radius: 4px;
+  --pr-control-pad: 7px 14px;
   --ice: #a3cebf;
-  --ink: #071112;
 }
-body {
-  background: var(--pr-canvas);
-  color: #fffdf0;
-  text-align: center;
-  font: 16px/1.2 var(--pr-body);
-  min-width: 0;
-  margin: 0;
-}
-h1, h2, h3, p { margin: 0 }
-:where(button:not(.pr-button)) { color: inherit; font: inherit; cursor: pointer; background: none; border: 0; padding: 0; touch-action: manipulation }
-button:focus-visible { outline: 3px solid var(--pr-focus); outline-offset: 3px }
-img { display: block; width: 100%; height: auto }
+body { line-height: 1.2; text-align: center }
+:where(button:not(.pr-button), a):focus-visible { outline: 3px solid var(--pr-focus); outline-offset: 3px }
+:where(button:enabled) { cursor: pointer }
 .mast { padding: 21px 5px 20px; max-width: 100% }
 h1 {
   font: 700 clamp(19px, 3.26vw, 32px)/1.14 var(--pr-display);
@@ -41,7 +40,12 @@ h1 {
   background: #050c0d;
   border-block: 3px solid #194042;
 }
-.switchboard .pr-composition { --pr-y: 50%; --pr-ratio: 4.16 }
+.switchboard pr-composition {
+  --pr-gap: 1.45%;
+  --pr-y: 50%;
+  --pr-ratio: 4;
+  --pr-reserve-ratio: var(--pr-ratio);
+}
 .switchboard .pr-anchor { width: 18.55%; border-radius: 10%; font-size: clamp(14px,2vw,20px); line-height: 1 }
 .switchboard img { border-radius: 10.5% }
 .switchboard strong {
@@ -69,8 +73,8 @@ h1 {
   margin-top: 25px;
   align-items: start;
 }
-.story { text-align: left; font: 16px/1.14 var(--pr-body) }
-.story img { box-shadow: 2px 3px #16383b }
+.story { --pr-tool-width: 100%; --pr-content-min: 100%; --pr-gap: 0; text-align: left; font: 16px/1.14 var(--pr-body) }
+.story img { width: 100%; box-shadow: 2px 3px #16383b }
 .story strong {
   display: block;
   color: var(--pr-gold);
@@ -81,7 +85,7 @@ h1 {
   font-size: 1.1em;
   letter-spacing: -.025em;
 }
-.story:is(:hover,:focus-visible) strong, footer button:hover, .memo button:hover { color: white }
+.story:is(:hover,:focus-visible) strong, footer button:hover { color: white }
 .story:is(:hover,:focus-visible) img { outline: 2px solid var(--pr-gold); filter: brightness(1.1) }
 .memo {
   width: min(90%, 830px);
@@ -97,15 +101,16 @@ h1 {
 .memo div { flex: 0 1 63ch }
 .memo b { font-family: var(--pr-display); font-variant: small-caps; color: var(--pr-gold); font-size: 18px; margin-right: 6px }
 .memo svg, .memo button { flex: none }
-.memo button { font-weight: bold; color: var(--pr-gold); text-decoration: underline; min-width: 44px; min-height: 44px }
+.memo button { --pr-button-size: .92em; --pr-control-pad: .3em .55em; --pr-depth: 2px }
 footer { --pr-gap: 0; color: #b9d6cd; padding-bottom: 11px; font-size: 13px; font-weight: bold }
-footer nav { justify-content: center; --pr-cluster-gap: 0 }
-footer button { text-decoration: underline; padding: 10px 13px; min-width: 44px; min-height: 44px }
+footer nav { justify-content: center }
+main footer nav { --pr-cluster-gap: 0 }
+main footer :is(button,a) { text-decoration: underline; padding: 10px 13px; min-width: 44px; min-height: 44px }
 footer p { font-size: 11px; letter-spacing: .13em; color: var(--ice) }
 @media (max-width: 890px) {
   .stories { width: 93%; --pr-gap: 24px }
   .story { font-size: 15px }
-  .switchboard .pr-composition { --pr-ratio: 4 }
+  .switchboard pr-composition { --pr-ratio: 3.84 }
   .memo { width: 93%; font-size: 14px }
 }
 @media (max-width: 710px) {
@@ -116,74 +121,68 @@ footer p { font-size: 11px; letter-spacing: .13em; color: var(--ice) }
   .mast p::before, .mast p::after { display: none }
   .switchboard { padding: 20px 5px 18px }
   .switchboard span { display: none }
-  .switchboard .pr-composition { --pr-ratio: 4.05 }
+  .switchboard pr-composition { --pr-reserve-ratio: auto }
   .switchboard .pr-anchor { font-size: clamp(13px,3.7vw,19px) }
   .switchboard img { border-radius: 13% }
   .stories { width: min(92%, 545px); --pr-item-min: 100%; --pr-gap: 21px; margin-top: 23px }
-  .story { display: grid; grid-template-columns: 39% 1fr; gap: 14px; align-items: center; font-size: 15px }
+  .story { --pr-tool-width: 39%; --pr-content-min: 46%; --pr-gap: 14px; align-items: center; font-size: 15px }
   .story strong { margin-top: 0; font-size: 16px }
   .story img { aspect-ratio: 1.85; object-fit: cover; width: 100% }
   .memo { padding: 10px 2px; margin-block: 24px 11px; font-size: 14px; width: min(92%,545px) }
   .memo div { flex: 1 }
   .memo b { display: block; margin-bottom: 2px; font-size: 16px }
-  footer button { padding-inline: 9px; min-height: 44px }
+  main footer :is(button,a) { padding-inline: 9px }
 }
 @media (max-width: 515px) {
   .mast p span { display: block }
-  .story { font-size: 14px; grid-template-columns: 36% 1fr; gap: 11px }
+  .story { font-size: 14px; --pr-tool-width: 36%; --pr-gap: 11px }
   .story img { aspect-ratio: 1.68 }
   .story strong { font-size: 15px }
   .story:first-child img { object-position: 68% center }
   .memo svg { width: 27px }
-  footer button { font-size: 12px; padding-inline: 7px }
+  main footer :is(button,a) { font-size: 12px; padding-inline: 7px }
 }
 @media (max-width: 380px) {
-  .switchboard .pr-composition { --pr-ratio: 3.78 }
-  .story { font-size: 13px; grid-template-columns: 34% 1fr }
+  .story { font-size: 13px; --pr-tool-width: 34% }
   .story strong { font-size: 14px }
   .story img { aspect-ratio: 1.55 }
   .story:first-child img { object-position: 76% center }
-  footer button { padding-inline: 5px }
+  main footer :is(button,a) { padding-inline: 5px }
 }
 
 /* Case folders */
 html:has(dialog[open]) { overflow: hidden }
 #dossier {
-  --pr-focus: #803225;
-  --pr-primary: #ffdb61;
-  --pr-on-primary: #262116;
-  --pr-brown: #46351f;
-  --pr-button-size: 1rem;
-  --pr-button-font: var(--pr-body);
-  --pr-depth: 3px;
-  --pr-button-radius: 4px;
-  --pr-control-pad: 7px 14px;
+  --pr-dialog-width: 736px;
+  --pr-backdrop: #001416cd;
+  --pr-pad: 48px 8px 24px;
   --pr-cluster-gap: 10px;
   --pr-gap: 20px;
   --pr-tool-width: 31%;
-  --pr-content-min: 51%;
-  color: #252526;
-  background: transparent;
-  border: none;
-  width: min(736px, 100%);
-  margin: auto;
-  max-width: 100%;
-  max-height: 100%;
+  --pr-content-min: 16rem;
+  --pr-stroke: 0px;
+  --pr-surface: transparent;
+  --pr-depth: 0px;
+  --pr-navy: transparent;
   max-height: 100dvh;
-  padding: 48px 15px 24px;
   text-align: left;
-  font: 16px/1.4 var(--pr-body);
-  overscroll-behavior: contain;
+  line-height: 1.4;
 }
-#dossier::backdrop { background: #001416cd }
 .folder {
   position: relative;
-  padding: 23px 24px 18px;
-  background: linear-gradient(107deg, #f0c976 0, #ffde91 50%, #eab95c);
-  border: 2px solid #423219;
-  border-radius: 2px 11px 6px 5px;
-  box-shadow: inset 0 -4px #d49e4d, inset 0 3px #ffebad, 5px 8px #0005;
+  --pr-stroke: 1px;
+  --pr-radius: 2px 11px 6px 5px;
+  --pr-pad: 23px clamp(12px,2.4vw,24px) 18px;
+  --pr-navy: #46351f;
+  --pr-border: #423219;
+  --pr-depth: 4px;
+  --pr-surface: linear-gradient(107deg, #f0c976, #ffde91 50%, #eab95c);
+  --pr-bevel: inset 0 -4px #d49e4d, inset 0 3px #ffebad;
+  --pr-text: #282621;
+  --pr-focus: #9b291e;
+  --pr-link-ink: #145156;
 }
+.folder .pr-button { --pr-stroke: 2px; --pr-depth: 3px }
 .folder-tab {
   position: absolute;
   top: -36px;
@@ -200,35 +199,35 @@ html:has(dialog[open]) { overflow: hidden }
 }
 #close {
   position: absolute;
-  top: -22px; right: 10px;
+  top: -22px;
+  right: 10px;
   z-index: 1;
-  background: #ae3122;
-  color: white;
-  font: bold 29px/1 Arial, sans-serif;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid #3b2014;
-  box-shadow: 0 2px #4e2318, inset 0 2px #ed6046;
+  --pr-button-radius: 50%;
+  --pr-button-font: Arial, sans-serif;
+  --pr-button-size: 29px;
+  --pr-control-pad: 0;
+  --pr-on-bright: #3b2014;
+  --pr-danger: #ae3122;
+  --pr-bevel: inset 0 2px #ed6046;
 }
-#close:hover { background: #87261d }
-#close:focus-visible { outline-color: white; box-shadow: 0 0 0 7px #592015 }
 .paper {
   position: relative;
-  background: linear-gradient(102deg,#fff9e7,#fffdf1 54%,#fff8df);
-  padding: 24px 28px 29px;
-  box-shadow: 0 1px 3px #694b22aa, 4px 4px #f9f0d2, 5px 5px 2px #79441a91, -4px 7px #fffbdf, -5px 8px 2px #694b2266;
+  --pr-pad: 24px 26px;
+  --pr-radius: 0px;
+  --pr-stroke: 0px;
+  --pr-finish: linear-gradient(102deg,#fff9e7,#fffdf1 54%,#fff8df);
+  --pr-surface: #fffdf1;
+  --pr-card-rim: 0 1px 3px #694b22aa, 4px 4px #f9f0d2, 5px 5px 2px #79441a91, -4px 7px #fffbdf;
+  --pr-depth: 5px;
 }
 .paper header {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  --pr-cluster-gap: 10px;
   border-bottom: 4px double #46433d;
-  margin-bottom: 26px;
+  margin-bottom: 20px;
   padding-bottom: 11px;
 }
-.ref { font-weight: bold; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #405853 }
+.ref { letter-spacing: .05em; color: #405853 }
 h2 { font: bold 30px/1.15 var(--pr-display); margin: 4px 0 0; outline: none }
 .stamp {
   display: inline-block;
@@ -266,45 +265,49 @@ h2 { font: bold 30px/1.15 var(--pr-display); margin: 4px 0 0; outline: none }
   left: 28%;
   transform: rotate(9deg);
 }
-.report figure img { aspect-ratio: 1; object-fit: cover }
+.paper figure img { width: 100% }
+.report figure img:not([src="hotline.svg"]) { aspect-ratio: 1; object-fit: cover }
 .report figure img[src="missing.svg"] { aspect-ratio: 1.65; object-position: 68% center }
 figcaption { font-size: 17px; padding-top: 7px; line-height: 1.1 }
-#routes { justify-content: flex-start; padding-top: 25px; gap: 9px 19px }
-#routes .pr-button { margin-left: auto }
-.plain { min-height: 44px; color: #392c1d; font-weight: bold; text-decoration: underline; text-underline-offset: 3px }
-.plain:hover { color: #932213 }
-.exhibits { justify-content: center; margin: -10px 0 26px }
-.exhibits button {
-  font-size: 15px;
-  font-weight: bold;
-  background: #ffedb7;
-  border: 1px solid #826134;
-  border-bottom-width: 3px;
-  min-height: 44px;
-  padding: 6px 13px;
-}
-.exhibits button[aria-pressed=true] { color: #fff8df; background: #1f5052; border-color: #15353b }
-.exhibits button:hover { text-decoration: underline }
-.directory { --pr-gap: 2px }
-.directory button {
-  display: grid;
-  grid-template-columns: 48px 1fr 1fr auto;
+.file-actions { padding-top: 25px; --pr-cluster-gap: 10px 18px; font-size: 15px }
+.file-actions .pr-button { margin-left: auto }
+.file-actions :is(a,button):not(.pr-button) {
+  min-height: var(--pr-control-size);
+  display: inline-flex;
   align-items: center;
-  column-gap: 14px;
-  min-height: 54px;
-  text-align: left;
-  border-bottom: 1px dashed #ac9e80;
-  padding: 3px 5px 5px;
+  font-weight: bold;
+  color: #392c1d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.directory button:hover { background: #ffe6a4 }
+.plain:enabled:hover { color: #932213 }
+.plain:disabled { opacity: .55; text-decoration: none }
+.exhibits {
+  --pr-text: #392c1d;
+  --pr-surface-raised: #ffedb7;
+  --pr-secondary: #1f5052;
+  --pr-on-secondary: #fff8df;
+  --pr-radius: 3px;
+  justify-content: center;
+  margin: -6px 0 24px;
+}
+.exhibits button { box-shadow: 0 2px #826134, inset 0 0 0 1px #826134 }
+.exhibits button:hover { text-decoration: underline }
+.directory {
+  --pr-gap: 0;
+  --pr-surface-raised: #ffe6a4;
+  --pr-link-ink: #205156;
+  --pr-border: #ac9e80;
+  --pr-cluster-gap: 6px;
+  --pr-control-size: 48px;
+}
 .directory img { border-radius: 10% }
-.directory strong { color: #205156; text-decoration: underline }
-.directory small { font-weight: bold }
+.directory strong { text-decoration: underline }
 @media (max-width: 640px) {
-  #dossier { padding: 43px 10px 16px; font-size: 15px; --pr-tool-width: 30%; --pr-gap: 16px; --pr-button-size: 14px; --pr-control-pad: 5px 9px }
-  .folder { padding: 18px 13px 13px }
-  .paper { padding: 20px 16px }
-  .paper header { padding-bottom: 10px; margin-bottom: 18px; flex-wrap: wrap; gap: 6px }
+  #dossier { --pr-pad: 43px 1px 16px; font-size: 15px; --pr-tool-width: 30%; --pr-gap: 16px; --pr-button-size: 14px; --pr-control-pad: 5px 9px }
+  .folder { --pr-pad: 18px 13px 13px }
+  .paper { --pr-pad: 20px 16px }
+  .paper header { padding-bottom: 10px; margin-bottom: 18px; --pr-cluster-gap: 6px }
   h2 { font-size: 24px }
   .ref { font-size: 11px }
   .stamp { font-size: 12px; padding: 3px 6px; transform: rotate(-3deg) }
@@ -312,47 +315,35 @@ figcaption { font-size: 17px; padding-top: 7px; line-height: 1.1 }
   .paper figure::before { height: 15px; top: -7px }
   .note { font-size: 19px }
   figcaption { font-size: 15px }
-  #routes { gap: 2px 14px; padding-top: 20px; font-size: 14px }
-  .exhibits { --pr-cluster-gap: 5px; margin: -5px 0 20px }
-  .exhibits button { font-size: 13px; padding: 3px 6px }
-  .directory button { grid-template-columns: 44px 1fr auto; gap: 0 9px }
-  .directory img, .directory small { grid-row: 1/3 }
-  .directory small { grid-column: 3 }
-  .directory span { font-size: 13px }
+  .file-actions { --pr-cluster-gap: 2px 14px; padding-top: 20px; font-size: 14px }
+  .exhibits { font-size: 13px; margin: -5px 0 20px }
+  .directory { font-size: 14px }
 }
 @media (max-width: 510px) {
-  .paper .pr-workspace { flex-direction: column; align-items: center; justify-content: center; --pr-tool-width: 100%; --pr-gap: 12px }
-  .paper figure { width: 122px; flex-basis: auto }
-  .paper figure:has(img[src="missing.svg"]), .paper .calls figure { width: 170px }
+  .report { justify-content: center; --pr-tool-width: 122px; --pr-content-min: 100%; --pr-gap: 12px }
+  .report:has(img[width="300"]) { --pr-tool-width: 170px }
+  .report figure { max-width: var(--pr-tool-width) }
   .paper header { display: block }
   .paper .stamp { position: absolute; top: -11px; right: 40px; background: #fff7de; mix-blend-mode: normal }
   .folder-tab { font-size: 14px; top: -32px; padding-inline: 15px }
   #close { right: 4px; top: -30px }
-  .report figure img { aspect-ratio: 1 }
   .copy { --pr-gap: 10px }
-  #routes { justify-content: center }
-  #routes .pr-button { margin-left: 0 }
-  #routes:has(:nth-child(3)) .pr-button { flex-basis: 100% }
+  .file-actions { justify-content: center }
+  .file-actions .pr-button { margin-left: 0 }
+  .file-actions:has(:nth-child(3)) .pr-button { flex-basis: 100% }
 }
 @media (max-width: 390px) {
-  #routes { font-size: 13px; gap: 0 12px }
-  .exhibits button { font-size: 12px; padding: 3px 4px }
-  .paper { padding-inline: 11px }
+  .file-actions { font-size: 13px; --pr-cluster-gap: 0 12px }
+  .exhibits { font-size: 12px }
+  .exhibits button { padding-inline: .36em }
+  .paper { --pr-pad: 18px 11px }
 }
 
-
-/* Headquarters links go to real documents. Quick Reports keeps the desk copies. */
-body:not(.records) main a { color: inherit; text-decoration: none }
-body:not(.records) main a:focus-visible { outline: 3px solid var(--pr-gold); outline-offset: 3px }
-body:not(.records) footer a { padding: 10px 13px; min-height: 44px; display: inline-flex; align-items: center; text-decoration: underline }
-body:not(.records) footer a.archive-home { color: var(--pr-gold) }
-body:not(.records) footer a:hover { color: white }
-.paper a.full-copy { display: inline-block; padding-top: 8px; color: #194f54; text-decoration: underline; font: bold 14px/1.35 var(--pr-body) }
+main footer a { display: inline-flex; align-items: center }
+main footer .archive-home { color: var(--pr-gold) }
+main footer a:hover { color: white }
+.paper a.full-copy { display: inline-block; padding-top: 8px; color: var(--pr-link-ink); text-decoration: underline; font: bold 14px/1.35 var(--pr-body) }
 .paper a.full-copy:hover { color: #972a23 }
 @media (max-width: 710px) {
-  body:not(.records) footer a { padding-inline: 8px; font-size: 13px }
-  body:not(.records) footer nav { max-width: 375px; margin: auto }
-}
-@media (max-width: 360px) {
-  body:not(.records) footer a { font-size: 12px }
+  main footer nav { max-width: 375px; margin: auto }
 }
