@@ -24,6 +24,9 @@ async function exercise(browser) {
   const p = await browser.newPage()
   const errors = []
   p.on('pageerror', err => errors.push(err.message))
+  p.on('response', response => {
+    if (response.status() >= 400) errors.push(response.status() + ' ' + response.url())
+  })
   p.setDefaultTimeout(7000)
   await p.goto(url)
   const ready = () => p.waitForSelector('pr-picture[data-image=ready]')
@@ -34,6 +37,9 @@ async function exercise(browser) {
   await p.locator('#slow').press('Enter')
   assert.equal(await p.getAttribute('#beach', 'aria-busy'), 'true')
   assert.ok(await p.isVisible('#placeholder'))
+  // The skeleton lives in dist/studio.css, but this drawing belongs to the site.
+  const background = await p.locator('#placeholder').evaluate(el => getComputedStyle(el).backgroundImage)
+  assert.ok(background.includes(new URL('preview.svg', url).href), background)
   await p.locator('input[value=crab]').press('Space')
   await progress(1)
   await p.locator('#fail').press('Enter')
