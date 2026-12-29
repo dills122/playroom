@@ -1,21 +1,13 @@
 const $ = s => document.querySelector(s)
 const find = id => shows.find(s=>s.id===id)
 const dialog = $('dialog')
-const art = s => '<svg viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#'+s.id+'"/></svg>'
+const art = s => '<img src="art/'+s.id+'.svg" alt="">'
 const thumb = s => '<i class="hex" style="--t:'+s.color+'">'+art(s)+'</i>'
 const key = 'nick-favorites-04'
 const notice = $('#save-notice')
 const shelf = Playroom.collection(shows.map(s=>s.id),{
   key, notice, total:$('#saved-count'), unit:'saved'
 })
-
-// Only the printed copy should match. Keep IDs, links and quiz answers out of search.
-function searchIndex(records, fields){
-  const source = new Map(records.map(record=>[
-    Object.fromEntries(fields.map(field=>[field,record[field]])), record
-  ]))
-  return {items:[...source.keys()], original:item=>source.get(item)}
-}
 
 function refresh(){
   if($('#saved')) $('#saved').textContent = shelf.size ? '★ '+shelf.size+' of 9 shows saved.' : 'Pick a face above and save a favorite show!'
@@ -41,25 +33,18 @@ $('pr-sequence').options={
 }
 
 const search = $('input[type=search]')
-// Back may restore an input or select after the element's initial draw, without an input event.
-function restoreCatalog(catalog,field){
-  let rendered
-  catalog.addEventListener('pr-change',event=>{
-    if(event.target===catalog) rendered=field.value
-  })
-  window.addEventListener('pageshow',()=>setTimeout(()=>{
-    if(rendered!==field.value) catalog.controller?.update()
-  }))
-}
 if($('#catalog')){
   $('pr-dialog').addEventListener('pr-ready',()=>{ $('#wave').disabled=false },{once:true})
   const catalog=$('#catalog')
   const links=new Map([...catalog.children].map(a=>[a.dataset.id,a]))
-  const index=searchIndex(shows,['name','blurb','title','info'])
   catalog.options={
-    items:index.items, search, rankBy:'name', empty:$('#empty'),
-    render(item){
-      const s=index.original(item)
+    items:shows,
+    search,
+    searchFields:['name','blurb','title','info'],
+    rankBy:'name',
+    restoreOnShow:true,
+    empty:$('#empty'),
+    render(s){
       if(search.value || ['egg','zap','mint'].includes(s.id)) return links.get(s.id)
       const card=document.createElement('button')
       card.className='entry pr-tile'
@@ -78,7 +63,6 @@ if($('#catalog')){
     catalog.controller.reset()
     search.focus()
   }
-  restoreCatalog(catalog,search)
 }
 function pop(title,html){
   $('#headline').textContent=title
@@ -90,7 +74,7 @@ function pop(title,html){
   else $('dialog form button').focus()
 }
 function profile(s){
-  pop(s.name,thumb(s)+'<b>'+s.time+' on Nick</b><p>'+s.blurb+'</p><button class="pr-button" data-game data-id="'+s.id+'">Play '+s.title+'</button><pr-favorite><button class="save pr-favorite" data-star="'+s.id+'"></button></pr-favorite><a href="show-'+s.id+'.html">Show HQ &amp; episode guide ▶</a>')
+  pop(s.name,thumb(s)+'<b>'+s.time+' on Nick</b><p>'+s.blurb+'</p><button class="pr-button" data-game data-id="'+s.id+'">Play '+s.title+'</button><pr-favorite variant="label"><button class="save" data-star="'+s.id+'"></button></pr-favorite><a href="show-'+s.id+'.html">Show HQ &amp; episode guide ▶</a>')
   refresh()
 }
 const button = (label,attr) => '<button class="pr-button" '+attr+'>'+label+'</button>'

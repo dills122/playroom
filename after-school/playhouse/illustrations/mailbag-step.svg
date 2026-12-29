@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 205" stroke-linejoin="round" stroke-linecap="round">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#147ee3"/><stop offset="0.5" stop-color="#51c6fe"/><stop offset="1" stop-color="#b7f6ff"/></linearGradient><linearGradient id="fluff" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#c9edff"/></linearGradient><linearGradient id="stripe" x2="0" y2="1"><stop offset="0" stop-color="#ff7582"/><stop offset="0.3333333333333333" stop-color="#fc244e"/><stop offset="0.6666666666666666" stop-color="#d5044a"/><stop offset="1" stop-color="#a60646"/></linearGradient><g id="cloud"><path fill="url(#fluff)" stroke="#a5defd" stroke-width="2" d="M-58 12C-96 0 -69 -37 -40 -25C-38 -54 3 -50 8 -29C21 -52 55 -44 54 -21C87 -19 77 17 53 14C44 34 19 32 8 23C-7 41 -32 30 -36 20Q-51 24 -58 12Z"/><path fill="none" stroke="#b2dbff" stroke-width="3" d="M-41 -24C-17 -16 -37 4 -47 -7M11 -28C-4 -10 18 2 25 -12M54 -20C51 -4 35 -8 41 -17M-35 20C-42 1 -21 -3 -20 10"/></g></defs>
+<rect width="500" height="205" fill="url(#sky)"/><use href="#cloud" transform="translate(75 48) rotate(0) scale(0.69)"/><use href="#cloud" transform="translate(384 75) rotate(0) scale(0.9)"/><g stroke="#653a78" stroke-width="3">
+ <path d="M102 12H219V192H102Z" fill="#ffe664"/>
+ <path d="M102 109H219V192H102Z" fill="#ffb448"/>
+ <path d="M102 109H219M102 27H219" stroke="#aa4616" stroke-dasharray="7 7"/>
+ <path d="M156 174Q61 105 155 48L141 31L199 33L179 83L169 66Q92 106 170 161Z" fill="url(#stripe)"/>
+ <path d="M240 97H271V82L308 108L271 134V119H240Z" fill="#fff"/>
+ <path d="M332 49H449V154H332Z" fill="#ffdf41"/>
+ <path d="M332 70H449V154H332Z" fill="#ffa536"/></g>
+</svg>

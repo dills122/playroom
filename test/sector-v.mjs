@@ -65,6 +65,25 @@ export async function sectorV(browser, site) {
           assert.ok(Math.abs(initial.top-current.top) < 2, 'Map moved on selection at ' + width)
           await page.keyboard.press('Escape')
           assert.equal((await controls()).active, '')
+          for (const key of rooms) {
+            await page.locator('[data-room=' + key + ']').click()
+            const hit = page.locator('#pins [data-key=' + key + ']')
+            await hit.scrollIntoViewIfNeeded()
+            const overlaps = await hit.evaluate(button => {
+              const rect = button.getBoundingClientRect()
+              const link = document.querySelector('.enter-pin').getBoundingClientRect()
+              const center = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2)
+              const others = [...document.querySelectorAll('#pins [data-key]')].filter(el => {
+                const r = el.getBoundingClientRect()
+                return button !== el && r.left < link.right && r.right > link.left &&
+                  r.top < link.bottom && r.bottom > link.top
+              }).map(el => el.dataset.key)
+              return [button.contains(center), link.height >= 44, others]
+            })
+            assert.deepEqual(overlaps, [true, true, []], key + ' at ' + width + 'px')
+            await hit.click()
+            assert.equal((await controls()).active, '', 'second click closes ' + key)
+          }
         }
       }
     }
@@ -132,7 +151,7 @@ export async function sectorDependencies(browser, site) {
             layout: style('.rooms, .station').display,
             face: style('.rooms button, #save').backgroundImage,
             pins: document.querySelectorAll('#pins button').length,
-            active: [...document.querySelectorAll('pr-picker, pr-sequence')].filter(c => c.controller).length,
+            active: [...document.querySelectorAll('pr-connected, pr-picker, pr-sequence')].filter(c => c.controller).length,
             fallback: document.querySelector('.field-guide').getBoundingClientRect().height > 0,
           }
         })

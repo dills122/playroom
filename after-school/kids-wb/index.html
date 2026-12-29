@@ -49,7 +49,7 @@
   <pr-picker id="portraits" data-region="masthead" role="group" aria-label="Choose a show">
     <pr-direction id="faces" class="pr-composition"></pr-direction>
   </pr-picker>
-  <section class="set" data-region="stage" aria-label="Saturday morning TV">
+  <section class="set pr-illustration" data-region="stage" aria-label="Saturday morning TV">
     <svg class="case" viewBox="0 0 880 493" preserveAspectRatio="none" aria-hidden="true" stroke="#10093a" stroke-width="6" stroke-linejoin="round">
       <path d="M9 9L777 22 862 70 822 454 749 483 61 489 32 450Z" fill="#181149"/>
       <path d="M7 6L790 24 842 57 806 443 747 480 40 463Z" fill="url(#metal)"/>
@@ -68,8 +68,8 @@
         <pr-picker id="listings" class="pr-stack" role="group" aria-label="Tune to a show"></pr-picker>
       </div>
       <pr-sequence id="strip" hidden>
-        <img class="poster" alt="">
-        <div class="on-screen">
+        <img class="poster" src="jet-cat/panel-1.svg" loading="lazy" alt="">
+        <div class="on-screen pr-stack">
           <h2 class="tag"><a id="issue"><span></span> • <span id="page"></span></a></h2>
           <p id="speech" class="caption"></p>
           <button class="action pr-button" data-turn>Next panel ►</button>
@@ -77,10 +77,10 @@
       </pr-sequence>
     </section>
     <pr-picker id="keys" class="pr-controls" data-axis="vertical" role="group" aria-label="TV controls">
-      <button data-mode="show" style="--hue:#ffe51a;--deep:#e67f02;--angle:5deg"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 2L18 10 27 2M3 10H33V32H3Z"/><path d="M10 16H26V26H10Z" fill="#152050"/></svg>Shows</button>
-      <button data-mode="guide" style="--hue:#96ee31;--deep:#478c07;--angle:-3deg"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><path d="M18 7V18L27 23"/></svg>TV Guide</button>
-      <button data-mode="comic" style="--hue:#fe46ac;--deep:#bb156e;--angle:3deg"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 27Q-6 3 19 4 38 4 33 20 31 28 19 28L6 34 10 28Z"/><path d="M9 16h1m7 0h1m7 0h1"/></svg>Comics</button>
-      <button data-mode="extras" style="--hue:#3ae8ff;--deep:#0886db;--angle:-6deg"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#star" transform="translate(18 18) scale(.48)" stroke-width="6"/></svg>Freebies</button>
+      <button class="pr-button pr-sign" data-mode="show" style="--pr-primary:#ffe51a;--pr-shade-color:#e67f02;--pr-tilt:5deg"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M11 2L18 10 27 2M3 10H33V32H3Z"/><path d="M10 16H26V26H10Z" fill="#152050"/></svg>Shows</button>
+      <button class="pr-button pr-sign" data-mode="guide" style="--pr-primary:#96ee31;--pr-shade-color:#478c07;--pr-tilt:-3deg"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15"/><path d="M18 7V18L27 23"/></svg>TV Guide</button>
+      <button class="pr-button pr-sign" data-mode="comic" style="--pr-primary:#fe46ac;--pr-shade-color:#bb156e;--pr-tilt:3deg"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M5 27Q-6 3 19 4 38 4 33 20 31 28 19 28L6 34 10 28Z"/><path d="M9 16h1m7 0h1m7 0h1"/></svg>Comics</button>
+      <button class="pr-button pr-sign" data-mode="extras" style="--pr-primary:#3ae8ff;--pr-shade-color:#0886db;--pr-tilt:-6deg"><svg viewBox="0 0 36 36" aria-hidden="true"><use href="#star" transform="translate(18 18) scale(.48)" stroke-width="6"/></svg>Freebies</button>
     </pr-picker>
     <pr-sequence id="channels" class="console pr-controls" aria-label="Channel selector" role="group">
       <pr-grille class="pr-grille"></pr-grille>
@@ -92,7 +92,7 @@
     <div class="zaps" aria-hidden="true">✦</div>
   </section>
   <section class="saturday pr-cluster" data-region="dock" aria-labelledby="schedule">
-    <h2 id="schedule">SATURDAY<br><strong>LINEUP!</strong></h2>
+    <h2 id="schedule" class="pr-marquee">SATURDAY<br><strong>LINEUP!</strong></h2>
     <pr-picker id="lineup" class="pr-collection" role="group" aria-label="Saturday lineup"></pr-picker>
   </section>
   <nav class="network-links pr-nav" data-region="readout" aria-label="Explore Kids’ WB!">

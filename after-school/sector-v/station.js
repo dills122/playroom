@@ -215,11 +215,9 @@
   }
   // Keep the paper route available if registration fails or a dial cannot mount.
   const dials=[...$$('pr-sequence')];
-  function ready() {
-    if(dials.every(dial=>dial.controller)) document.documentElement.classList.add('online');
-  }
-  for(const dial of dials)dial.addEventListener('pr-ready',ready,{once:true});
   boot();
-  ready();
+  const show = () => document.documentElement.classList.add('online');
+  if (!dials.length) show();
+  else document.addEventListener('DOMContentLoaded', () => window.Playroom?.whenReady?.(dials, show));
   addEventListener('pageshow',event=>{if(event.persisted) {Sector.sync();boot()}});
 })();

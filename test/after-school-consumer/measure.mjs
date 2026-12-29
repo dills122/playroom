@@ -1,7 +1,7 @@
 // From the repo root, run node test/after-school-consumer/measure.mjs [previous-tag].
 // Compare raw author files and use the same minifier on both sets as a formatting check.
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync } from 'node:fs'
+import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { transformSync } from 'esbuild'
 
 const before = process.argv[2] || 'v0.17.0'
@@ -36,9 +36,15 @@ for (const id of sites) {
   const dir = 'after-school/' + id + '/'
   const old = git('ls-tree', '-r', '--name-only', tag, '--', dir).trim().split('\n')
   const current = readdirSync(dir, { recursive: true })
+  // Keep reusable artwork separate so extracting inline SVG cannot masquerade as a library gain.
+  const art = /\.(svg|avif|webp|png|jpe?g|gif|mp3|wav|woff2?)$/i
+  const previousAssets = git('ls-tree', '-rl', tag, '--', dir).split('\n')
+    .filter(line => art.test(line)).reduce((n, line) => n + Number(line.split(/\s+/)[3]), 0)
+  const currentAssets = current.filter(file => art.test(file))
+    .reduce((n, file) => n + statSync(dir + file).size, 0)
   results[id] = {
-    before: measure(old, (file) => git('show', tag + ':' + file)),
-    after: measure(current, (file) => readFileSync(dir + file, 'utf8')),
+    before: { ...measure(old, (file) => git('show', tag + ':' + file)), assets: previousAssets },
+    after: { ...measure(current, (file) => readFileSync(dir + file, 'utf8')), assets: currentAssets },
   }
 }
 console.log(JSON.stringify({ tag, results }, null, 2))

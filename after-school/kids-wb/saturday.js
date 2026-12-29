@@ -14,27 +14,30 @@ const shows = [
 const $ = id => document.getElementById(id)
 const screen = $('screen')
 const program = screen.querySelector('.program')
-const channels = $('channels'), strip = $('strip')
-const modes = [...$('keys').children].map(key => key.dataset.mode)
-const saved = history.state?.tv
-let channel = shows[saved?.channel] ? saved.channel : 0
-let mode = modes.includes(saved?.mode) ? saved.mode : 'show'
-let panel = shows[channel].story[saved?.panel] ? saved.panel : 0
+const channels = $('channels')
+const strip = $('strip')
+const keys = $('keys')
+const tuners = [$('portraits'), $('lineup'), $('listings')]
+const modes = [...keys.children].map(key => key.dataset.mode)
+let mode = 'show'
+
+const airtime = s => `<time>${s.time} AM</time>`
 const face = s => `<img src="${s.slug}/portrait.svg" alt="">`
 $('faces').innerHTML = shows.map((s,i) => `<button class="pr-anchor" data-key="${s.slug}" style="--tint:${s.color}" title="${s.name}" aria-label="${s.name}" data-show="${i}">${face(s)}</button>`).join('')
-$('lineup').innerHTML = shows.map((s,i) => `<button data-show="${i}" style="--tint:${s.color}"><time>${s.time} AM</time>${s.name}</button>`).join('')
-$('listings').innerHTML = shows.map((s,i) => `<button data-show="${i}" style="--tint:${s.color}"><time>${s.time} AM</time>${face(s)}<span>${s.name}</span><small>${s.episode}</small></button>`).join('')
+$('lineup').innerHTML = shows.map((s,i) => `<button data-show="${i}" style="--tint:${s.color}">${airtime(s)}${s.name}</button>`).join('')
+$('listings').innerHTML = shows.map((s,i) => `<button data-show="${i}" style="--tint:${s.color}">${airtime(s)}${face(s)}<span>${s.name}</span><small>${s.episode}</small></button>`).join('')
 
-function remember(text) {
+function remember(text, panel = 0) {
   $('update').textContent = text
-  history.replaceState({tv:{channel,mode,panel}}, '')
+  history.replaceState({ tv: { channel: channels.controller.index, mode, panel } }, '')
 }
 
-function drawTV(focus = false) {
+function drawTV(focus = false, panel = 0) {
+  const channel = channels.controller.index
   const s = shows[channel]
-  const tune = `SATURDAY • ${s.time} AM`
-  for (const id of ['portraits','lineup','listings']) $(id).controller(channel)
-  $('keys').controller(modes.indexOf(mode))
+  const poster = `<img class="poster" src="${s.slug}/wallpaper.svg" alt="">`
+  for (const tuner of tuners) tuner.controller.select(channel)
+  keys.controller.select(modes.indexOf(mode))
   screen.querySelector('.guide').hidden = mode !== 'guide'
   strip.hidden = mode !== 'comic'
   program.hidden = mode === 'guide' || mode === 'comic'
@@ -45,7 +48,8 @@ function drawTV(focus = false) {
   } else if (mode === 'guide') {
     remember('Saturday TV Guide')
   } else if (mode === 'show') {
-    program.innerHTML = `<img class="poster" src="${s.slug}/wallpaper.svg" alt=""><div class="on-screen show">
+    const tune = `SATURDAY • ${s.time} AM`
+    program.innerHTML = `${poster}<div class="on-screen pr-stack show">
       <h2 class="tag"><span class="sr-only">${s.name} </span>${tune}</h2>
       <div class="screen-links pr-cluster">
         <a class="action pr-button" href="${s.slug}/index.html" aria-label="${s.name} show page">Show page ►</a>
@@ -53,7 +57,7 @@ function drawTV(focus = false) {
       </div></div>`
     remember(s.name+' '+tune)
   } else {
-    program.innerHTML = `<img class="poster" src="${s.slug}/wallpaper.svg" alt=""><div class="on-screen">
+    program.innerHTML = `${poster}<div class="on-screen pr-stack">
       <h2 class="tag"><a href="downloads.html#${s.slug}">MORE FREEBIES ►</a></h2>
       <p class="caption">${s.name} for your desktop! Pick a face above for more.</p>
       <a class="action pr-button" download="${s.id}.svg" href="${s.slug}/wallpaper.svg">Save picture ↓</a></div>`
@@ -67,16 +71,12 @@ function drawTV(focus = false) {
 }
 function switchMode(next, focus) {
   mode = next
-  panel = 0
   drawTV(focus)
 }
 $('portraits').options = { change: i => channels.controller.select(i) }
 $('lineup').options = { change(i) { mode = 'show'; channels.controller.select(i) } }
 $('listings').options = { change(i) { channels.controller.select(i); program.querySelector('.action').focus() } }
-// The picker passes the chosen button, not its activation event.
-let focusScreen
-$('keys').addEventListener('click', e => { focusScreen = e.detail === 0 }, true)
-$('keys').options = { change: (_, key) => switchMode(key.dataset.mode, focusScreen) }
+keys.options = { change: (_, key, event) => switchMode(key.dataset.mode, event.detail === 0) }
 program.addEventListener('click', e => {
   if (e.target.closest('[data-open]')) switchMode('comic', true)
 })
@@ -84,34 +84,31 @@ channels.options = {
   items: shows, end: 'wrap', initial: false,
   previous: $('prev'), next: $('next'), position: $('tuned'),
   format: number => 'CH 0'+number,
-  change(_, index) {
-    channel = index
-    if (ready) {
-      panel = 0
-      if (mode === 'guide') mode = 'show'
-    }
+  change() {
+    if (mode === 'guide') mode = 'show'
     drawTV()
   }
 }
 strip.options = {
-  items: () => shows[channel].story, initial: false,
+  items: () => shows[channels.controller.index].story, initial: false,
   next: strip.querySelector('button'), position: $('page'), caption: $('speech'),
   format: (n, total) => n+'/'+total,
   last: 'Back to show', end: () => switchMode('show', true),
   change(line, index) {
-    panel = index
-    strip.querySelector('img').src = shows[channel].slug+'/panel-'+(index+1)+'.svg'
-    remember(shows[channel].name+' '+shows[channel].episode+' '+line)
+    const show = shows[channels.controller.index]
+    strip.querySelector('img').src = show.slug+'/panel-'+(index+1)+'.svg'
+    remember(show.name+' '+show.episode+' '+line, index)
   }
 }
 
-// Component upgrade order is independent of source order.
-let ready = false
-const inputs = [channels, strip, $('portraits'), $('keys'), $('lineup'), $('listings')]
-document.addEventListener('pr-ready', function start() {
-  if (!inputs.every(host => host.controller)) return
-  document.removeEventListener('pr-ready', start)
-  document.querySelector('main').classList.add('live')
-  channels.controller.select(channel)
-  ready = true
+// Restore the dial without treating Back as a fresh tune.
+document.addEventListener('DOMContentLoaded', () => {
+  window.Playroom?.whenReady?.([channels, strip, keys, ...tuners], () => {
+    const saved = history.state?.tv
+    const index = shows[saved?.channel] ? saved.channel : 0
+    if (modes.includes(saved?.mode)) mode = saved.mode
+    channels.controller.select(index, { silent: true })
+    drawTV(false, shows[index].story[saved?.panel] ? saved.panel : 0)
+    document.querySelector('main').classList.add('live')
+  })
 })

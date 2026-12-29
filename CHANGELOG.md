@@ -1,5 +1,15 @@
 # Playroom changelog
 
+## 0.18.0 · Connected controls and page restoration
+
+- **Pictures and menus.** [Connected layouts](docs/connected.md) can pair controls with a persistent directory by key. Mirror real links and dialog commands, position labels or an action from the resolved target, and use the shared screen frame inset.
+- **Lifecycle.** A failed Connected mount releases its menu listeners. Focus follows the active picture target into view when a short screen switches to the directory. Synchronous registration during parsing preserves restored choices.
+- **Controls.** [Picker and sequence](docs/choices.md) support keyed selection and silent restoration respectively. Picker callbacks receive the activation event. The elements entry exports `whenReady` for coordinating interactive hosts.
+- **Catalog.** [Choose searchable fields](docs/catalog-options.md), opt into reconciling browser-restored values and use labeled favorite buttons. Existing matching and selection defaults remain available.
+- **Printing.** Use `data-pr-print` with `stage.css` to print a nested article or craft sheet while keeping its illustrations.
+- **Size.** The optional all-elements bundle grows by about 1.8 KB gzip versus 0.17.0. The standalone base stylesheet stays the same size. See the [field measurements](docs/research/after-school-018/README.md) for individual imports.
+- **Examples.** All six [After School sites](after-school/README.md) exercise the updated package. [Compare targets](docs/research/layout-lab/targets.html) shows how their controls fit and respond to resizing.
+
 ## 0.17.1 · Reliable labels and responsive layouts
 
 - Sequence buttons recover their original text when refreshed or reconnected after the last item. Illustrated labels retain their icons and author edits survive teardown.

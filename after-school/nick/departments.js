@@ -8,6 +8,7 @@ if (directory) {
   directory.options={
     items:records, saved:shelf, only:()=>mine, empty:mine?$('#none'):null,
     filters:category?{type:category}:{},
+    restoreOnShow:!!category,
     render:record=>record.el,
     change(items) {
       if(category) $('#game-count').textContent=items.length+(items.length===1?' game':' games')
@@ -24,7 +25,6 @@ if (directory) {
     target.scrollIntoView({block:'center'})
   }
   if(category) {
-    restoreCatalog(directory,category)
     category.addEventListener('change',()=>{
       if(location.hash && location.protocol!=='file:') history.replaceState(null,'',location.pathname)
     })
@@ -46,13 +46,16 @@ if (directory) {
   if(category) directory.addEventListener('pr-ready',revealGame,{once:true})
 }
 if($('#records')){
-  const index=searchIndex(JSON.parse($('#records').textContent),['name','section','info'])
   search.value=new URLSearchParams(location.search).get('q') || ''
   const topics=$('#results-list')
   topics.options={
-    items:index.items, search, rankBy:'name', empty:$('#no-matches'),
-    render(item){
-      const record=index.original(item)
+    items:JSON.parse($('#records').textContent),
+    search,
+    searchFields:['name','section','info'],
+    rankBy:'name',
+    restoreOnShow:true,
+    empty:$('#no-matches'),
+    render(record){
       const a=document.createElement('a')
       a.className='hit pr-tile'
       a.dataset.layout='horizontal'
@@ -64,5 +67,4 @@ if($('#records')){
       $('#found').textContent=items.length+(items.length===1?' result':' results')+(search.value?' for “'+search.value+'”':'')
     }
   }
-  restoreCatalog(topics,search)
 }

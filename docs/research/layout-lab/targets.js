@@ -3,21 +3,22 @@ const byId = (id) => document.getElementById(id)
 const sites = {
   'sector-v': {
     captions: ['Exterior', 'Cutaway'],
-    selector: '#pins [data-key]',
-    presets: [320, 390, 768, 1024],
+    board: '#pins',
+    selector: '#pins .pr-hit[data-key]',
+    art: '.paper',
+    attachment: '.enter-pin',
+    secondURL: '?room=base&cutaway=1',
+    presets: [320, 390, 768, 1024, 1280],
     guide:
-      'The flaps move. The six room targets stay in place. Increase extra space to see which neighbors would touch first.',
-    second(doc) {
-      // Show the final pose without playing sounds or changing a visitor’s preferences.
-      doc.querySelectorAll('.door').forEach((el) => el.classList.add('open'))
-      doc
-        .querySelectorAll('[data-view]')
-        .forEach((el) => el.setAttribute('aria-pressed', el.dataset.view === 'inside'))
-    },
+      'Try Attachment at 1280 px and change rooms. At 320 px Enter moves to the lawn to keep the rooms clear. Increase extra space to see which rooms would touch first.',
   },
   barbie: {
     captions: ['Bedroom', 'Hints'],
-    selector: '#map [data-key]',
+    board: '#map',
+    selector: '#map .pr-hit[data-key]',
+    menu: 'nav [data-page],nav [data-pr-open],nav [data-key]',
+    art: '.scene',
+    attachment: '[data-spot]',
     presets: [313, 314, 390, 1024],
     guide:
       'Compare 314 and 313 pixels. When targets get too small, the same eight destinations are available by name below the picture.',
@@ -27,12 +28,48 @@ const sites = {
   },
   'kids-wb': {
     captions: ['On air', 'TV guide'],
+    board: '#faces',
     selector: '#faces [data-show]',
     presets: [320, 390, 700, 701, 1024],
     guide:
       'Compare 700 and 701 pixels. The five channel buttons stay above the TV as the schedule moves. A tilted button can extend past its painted edge.',
     second(doc) {
       doc.querySelector('[data-mode=guide]').click()
+    },
+  },
+  playhouse: {
+    captions: ['Day', 'Night'],
+    board: 'pr-composition',
+    selector: 'pr-composition [data-visit]',
+    art: '.pr-scene',
+    presets: [290, 320, 390, 768, 1024],
+    guide:
+      'Try 290 and 320 pixels. The buildings become links in a list when the valley runs out of room.',
+    second(doc) {
+      doc.querySelector('[data-visit="sun"]').click()
+    },
+  },
+  fffbi: {
+    captions: ['First memo', 'Second memo'],
+    board: 'pr-composition',
+    selector: '.switchboard .pr-anchor',
+    presets: [320, 390, 680, 720, 1024],
+    guide:
+      'The five desks share a row. Compare the width of the switchboard with the screen width as you change memos.',
+    second(doc) {
+      doc.querySelector('#next').click()
+    },
+  },
+  nick: {
+    captions: ['First shows', 'Next shows'],
+    board: '#faces',
+    selector: '#faces a[data-id]',
+    strip: true,
+    presets: [320, 640, 641, 780, 781],
+    guide:
+      'The strip rotates by one place. Compare which links enter and leave the keyboard order at 640 and 780 pixels.',
+    second(doc) {
+      doc.querySelector('[data-shift="1"]').click()
     },
   },
 }
@@ -65,7 +102,7 @@ async function createView(index, site, url) {
   frame.width = width.value
   frame.height = height
   const loaded = new Promise((resolve) => (frame.onload = resolve))
-  frame.src = url
+  frame.src = url + (index ? site.secondURL || '' : '')
   screen.append(frame)
   const overlay = element('div', screen)
   overlay.className = 'overlay'
@@ -81,30 +118,120 @@ async function createView(index, site, url) {
   await doc.fonts.ready
   await nextFrame()
   if (!frame.isConnected) return
-  if (index) site.second(doc)
-  // The host can enter directory mode after its own ResizeObserver runs.
-  const board = doc.querySelector('pr-connected')
-  if (board) {
+  if (index) site.second?.(doc)
+  // A controller can switch layouts after the parent frame has resized.
+  const board = doc.querySelector(site.board)
+  if (!board) throw new Error('Missing target group')
+  if (!site.strip) {
     new MutationObserver(resize).observe(board, {
       attributes: true,
-      attributeFilter: ['class', 'data-directory'],
+      attributeFilter: ['class', 'data-directory', 'data-fallback'],
     })
     board.addEventListener('pr-change', resize)
   }
-  return { figure, screen, frame, overlay, doc, caption, index }
+  const art = site.art && doc.querySelector(site.art)
+  if (art) new ResizeObserver(resize).observe(art)
+  const facts = element('div', figure)
+  facts.className = 'facts'
+  return { figure, screen, frame, overlay, doc, caption, index, board, art, facts }
+}
+
+const px = (n) => Number(n.toFixed(2)) + ' px'
+const dimensions = (box) => Math.round(box.width) + ' × ' + Math.round(box.height)
+const position = (box) => '(' + Math.round(box.x) + ', ' + Math.round(box.y) + ')'
+const visible = (node) =>
+  node &&
+  node.getClientRects().length &&
+  node.ownerDocument.defaultView.getComputedStyle(node).visibility === 'visible'
+
+function artwork({ art, board, frame }) {
+  if (!visible(art) || (current.art === '.pr-scene' && !visible(board.querySelector('#landscape'))))
+    return
+  const rect = art.getBoundingClientRect()
+  const style = frame.contentWindow.getComputedStyle(art)
+  const inset = ['Top', 'Right', 'Bottom', 'Left'].map(
+    (edge) => parseFloat(style['border' + edge + 'Width']) + parseFloat(style['padding' + edge])
+  )
+  const [top, right, bottom, left] = inset
+  const content = {
+    x: rect.x + left,
+    y: rect.y + top,
+    width: rect.width - left - right,
+    height: rect.height - top - bottom,
+  }
+  return { rect, content, inset }
+}
+
+function diagnostics(board, boxes, list) {
+  const report = board.controller?.report
+  const reasons = report?.fallbackReasons || []
+  const facts = []
+  const names = new Map(boxes.map((box) => [box.key, box.name]))
+  const reason = board.dataset.fallback || report?.reason
+  if (current.strip) facts.push('Show strip · No layout report')
+  else if (!board.controller) facts.push('Layout report unavailable')
+  else if (reasons.length) {
+    const messages = reasons.map(
+      ({ code, keys }) =>
+        keys.map((key) => names.get(key) || key).join(' + ') +
+        ' · ' +
+        (code === 'under-44px' ? 'below 44 px' : code)
+    )
+    facts.push((list ? 'Directory' : 'Presentation mode') + ' — ' + messages.join(', '))
+  } else if (reason) {
+    const min = board.options?.minWidth
+    const why =
+      reason === 'width' && min
+        ? board.clientWidth + ' px wide, needs ' + min + ' px'
+        : {
+            edge: 'a target crosses the safe edge',
+            overlap: 'targets overlap',
+            image: 'waiting for artwork',
+          }[reason] || reason
+    facts.push('In flow — ' + why)
+    if (report?.conflicts?.length) {
+      facts.push(
+        report.conflicts
+          .map((pair) => pair.map((i) => names.get(report.keys[i]) || i).join(' + '))
+          .join(', ')
+      )
+    }
+  } else
+    facts.push(
+      list ? 'Directory · No reason reported' : 'Arranged · ' + board.clientWidth + ' px wide'
+    )
+  // Connected tests the projected picture even when only the text menu is visible.
+  const controls = report?.controls
+  if (controls?.length) {
+    const limit = controls.reduce((a, b) => (a.targetSize <= b.targetSize ? a : b))
+    const size = (limit.targetSize * board.clientWidth) / report.width
+    facts.push('Limiting picture target · ' + limit.label + ' · ' + px(size) + ' (44 px minimum)')
+  }
+  if (boxes.length && (!controls || list)) {
+    const side = (box) => Math.min(box.width, box.height)
+    const smallest = boxes.reduce((a, b) => (side(a) <= side(b) ? a : b))
+    facts.push('Smallest visible box · ' + smallest.name + ' · ' + dimensions(smallest) + ' px')
+  }
+  return facts
 }
 
 function inspect(view, margin) {
-  const { doc, screen, frame, figure, overlay, caption, index } = view
+  const { doc, screen, frame, figure, overlay, caption, index, board, facts } = view
   const w = frame.contentWindow.innerWidth
-  const useList = !!doc.querySelector('#map.menu-only')
-  const list = useList || !!doc.querySelector('#pins[data-directory]')
-  const nodes = [
-    ...doc.querySelectorAll(useList ? 'nav [data-page],nav [data-pr-open]' : current.selector),
-  ]
+  const list = board.matches('.menu-only,[data-directory],[data-fallback]')
+  const nodes = [...doc.querySelectorAll((list && current.menu) || current.selector)].filter(
+    (el) => visible(el) && el.tabIndex >= 0 && !el.matches(':disabled') && !el.closest('[inert]')
+  )
   const boxes = nodes.map((node) => {
     const { left: x, top: y, width, height } = node.getBoundingClientRect()
-    const key = node.dataset.key ?? node.dataset.page ?? node.dataset.prOpen ?? node.dataset.show
+    const key =
+      node.dataset.key ??
+      node.dataset.page ??
+      node.dataset.prOpen ??
+      node.dataset.visit ??
+      node.dataset.id ??
+      node.getAttribute('href') ??
+      node.dataset.show
     const name = node.getAttribute('aria-label') || node.textContent.trim() || key
     return { key, name, x, y, width, height, right: x + width, bottom: y + height }
   })
@@ -114,11 +241,27 @@ function inspect(view, margin) {
     issues.add(message)
     marked.add(box.key)
   }
+  const art = artwork(view)
+  const lines = diagnostics(board, boxes, list)
+  const follow = byId('target').value
+  const attachment =
+    index &&
+    current.attachment &&
+    !list &&
+    [...doc.querySelectorAll(current.attachment)].find(
+      (el) => visible(el) && (el.dataset.spot || board.controller?.report?.selected) === follow
+    )
+  const active = !list && art && board.getBoundingClientRect()
+  const mismatch =
+    active &&
+    ['x', 'y', 'width', 'height'].some((prop) => Math.abs(active[prop] - art.content[prop]) > 1)
   const scale = Math.min(1, figure.clientWidth / w, 510 / height)
   frame.style.transform = 'scale(' + scale + ')'
   screen.style.width = w * scale + 'px'
   screen.style.height = height * scale + 'px'
-  caption.textContent = current.captions[index] + (list ? ' · Text list' : ' · Picture')
+  const fallback = current.menu || current.art ? 'Text list' : 'In flow'
+  const mode = current.strip ? 'Show strip' : list ? fallback : 'Picture'
+  caption.textContent = current.captions[index] + ' · ' + mode
   // A scrollable page can have a perfectly valid target below the first screen.
   const pageHeight = Math.max(height, doc.documentElement.scrollHeight)
   for (const [i, a] of boxes.entries()) {
@@ -144,24 +287,56 @@ function inspect(view, margin) {
       }
     }
   }
-  overlay.hidden = !byId('boxes').checked
   overlay.replaceChildren()
-  for (const a of boxes) {
+  function mark(a, style, extra = 0) {
     const span = element('span', overlay)
-    if (marked.has(a.key)) span.className = 'warn'
+    span.className = style
     Object.assign(span.style, {
-      left: (a.x - margin) * scale + 'px',
-      top: (a.y - margin) * scale + 'px',
-      width: (a.width + margin * 2) * scale + 'px',
-      height: (a.height + margin * 2) * scale + 'px',
+      left: (a.x - extra) * scale + 'px',
+      top: (a.y - extra) * scale + 'px',
+      width: (a.width + extra * 2) * scale + 'px',
+      height: (a.height + extra * 2) * scale + 'px',
     })
+    return span
   }
-  return { boxes, issues, list }
+  if (art) {
+    const inset =
+      new Set(art.inset).size === 1 ? px(art.inset[0]) : art.inset.join(' / ') + ' px (T/R/B/L)'
+    lines.push(
+      'Art · ' + dimensions(art.content) + ' px at ' + position(art.content) + ' · Inset ' + inset
+    )
+    if (mismatch) {
+      issues.add('The target frame differs from the art by more than 1 px.')
+      lines.push('Target frame · ' + dimensions(active) + ' px at ' + position(active))
+    }
+    if (byId('frame').checked) {
+      mark(art.rect, 'border-box')
+      mark(art.content, 'art-box')
+      if (mismatch) mark(active, 'active-box')
+    }
+  }
+  for (const [i, box] of boxes.entries()) {
+    if (byId('boxes').checked) mark(box, marked.has(box.key) ? 'warn' : 'hit', margin)
+    if (byId('numbers').checked) mark(box, 'number').textContent = i + 1
+  }
+  if (attachment && byId('attachment').checked) {
+    const rect = attachment.getBoundingClientRect()
+    mark(rect, 'attached')
+    lines.push(
+      attachment.textContent.trim() + ' · ' + dimensions(rect) + ' px at ' + position(rect)
+    )
+  }
+  facts.replaceChildren()
+  for (const line of lines) element('p', facts, line)
+  return { boxes, issues, mode, art, attachment, summary: list ? lines[0] : '' }
 }
 
 function measure() {
   if (!frames.length) return
   const [a, b] = frames.map((view) => inspect(view, Number(pad.value)))
+  byId('frame').disabled = !a.art && !b.art
+  byId('attachment').disabled = !b.attachment
+  byId('pick').hidden = !b.attachment || !byId('attachment').checked
   const issues = byId('issues')
   const table = document.querySelector('tbody')
   table.replaceChildren()
@@ -182,22 +357,33 @@ function measure() {
       second = find(b.boxes, key)
     const name = (first || second).name
     element('th', row, name).scope = 'row'
-    for (const box of [first, second]) {
-      element('td', row, box ? Math.round(box.width) + ' × ' + Math.round(box.height) : 'Missing')
+    for (const [box, view] of [
+      [first, a],
+      [second, b],
+    ]) {
+      const number = byId('numbers').checked ? '#' + (view.boxes.indexOf(box) + 1) + ' · ' : ''
+      const cell = element(
+        'td',
+        row,
+        box ? number + dimensions(box) : current.strip ? 'Off strip' : 'Missing'
+      )
+      if (box) element('small', cell, position(box))
     }
+    if (current.strip) continue
     if (!first || !second) element('li', issues, name + ' is missing from one view.')
     else if (['x', 'y', 'width', 'height'].some((prop) => Math.abs(first[prop] - second[prop]) > 1))
       element('li', issues, name + ' changes position or size between views.')
   }
   const count = issues.childElementCount
   statusLine.textContent = keys.size
-    ? (a.list ? 'Text list' : 'Picture') +
+    ? (a.mode === b.mode ? a.mode : a.mode + ' / ' + b.mode) +
       ' · ' +
-      keys.size +
-      ' targets · ' +
+      (a.summary ? a.summary + ' · ' : '') +
+      (current.strip ? a.boxes.length + ' targets per view' : keys.size + ' targets') +
+      ' · ' +
       (count ? count + ' checks to review below' : 'No box conflicts') +
       (Number(pad.value) ? ' with simulated spacing.' : ' at actual size.')
-    : 'Waiting for targets…'
+    : 'No visible keyboard controls in these views.'
 }
 
 function resize() {
@@ -205,7 +391,13 @@ function resize() {
   byId('padding').textContent = pad.value + ' px'
   for (const button of byId('presets').children)
     button.setAttribute('aria-pressed', String(button.value === width.value))
-  for (const { frame } of frames) if (frame.width !== width.value) frame.width = width.value
+  for (const { frame, board } of frames) {
+    if (frame.width === width.value) continue
+    frame.width = width.value
+    // WebKit can suspend animation frames in an offscreen preview. Resolve this
+    // width before pairing its measurements with the controller's report.
+    board.controller?.refresh?.()
+  }
   cancelAnimationFrame(tick)
   tick = requestAnimationFrame(() => {
     tick = requestAnimationFrame(measure)
@@ -217,6 +409,8 @@ async function load() {
   const site = (current = sites[id])
   const url = '../../../after-school/' + id + '/index.html'
   frames = []
+  byId('frame').disabled = byId('attachment').disabled = byId('pick').hidden = true
+  byId('target').replaceChildren()
   views.replaceChildren()
   byId('presets').replaceChildren()
   byId('issues').replaceChildren()
@@ -239,6 +433,14 @@ async function load() {
     const pair = await Promise.all([0, 1].map((index) => createView(index, site, url)))
     if (token !== generation) return
     frames = pair
+    const report = pair[1].board.controller?.report
+    if (site.attachment && report?.controls?.length) {
+      for (const control of report.controls)
+        element('option', byId('target'), control.label).value = control.key
+      byId('target').value =
+        report.selected ||
+        report.controls.reduce((a, b) => (a.targetSize <= b.targetSize ? a : b)).key
+    }
     resize()
   } catch {
     if (token === generation)
@@ -247,7 +449,16 @@ async function load() {
   }
 }
 byId('site').onchange = load
-for (const control of [width, pad, byId('boxes')]) control.oninput = resize
+byId('target').onchange = () => {
+  const { doc, board } = frames[1]
+  if (current.secondURL && board.controller.report.selected !== byId('target').value)
+    doc
+      .querySelector(current.selector + '[data-key="' + CSS.escape(byId('target').value) + '"]')
+      ?.click()
+  resize()
+}
+for (const control of [width, pad, ...document.querySelectorAll('.switches input')])
+  control.oninput = resize
 new ResizeObserver(resize).observe(views)
 load()
 

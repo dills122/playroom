@@ -18,7 +18,7 @@ export function sequence({
   const label = target?.textContent
   let written
   let index = -1
-  function select(i = 0) {
+  function select(i = 0, options) {
     const data = list(),
       n = data.length
     if (n && (!Number.isInteger(i) || i < 0 || i >= n)) return
@@ -35,7 +35,7 @@ export function sequence({
     }
     if (position) position.textContent = format(index + 1, n)
     if (caption) caption.textContent = data[index]?.textContent?.trim() ?? data[index] ?? ''
-    if (n) change?.(data[index], index)
+    if (n && !options?.silent) change?.(data[index], index)
   }
   function forward() {
     if (index < 0) return

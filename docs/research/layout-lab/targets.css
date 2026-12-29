@@ -43,7 +43,7 @@ p {
   padding: 1rem;
   margin: 1rem 0;
 }
-.tools label:not(.pr-choice) {
+.tools label:not(.pr-choice, [hidden]) {
   flex: 1 1 15rem;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -58,8 +58,24 @@ select {
   accent-color: #185bac;
 }
 #presets {
-  width: min(100%, 44rem);
   gap: 0.4rem;
+}
+.switches {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+}
+.switches label:has(:disabled) {
+  color: #635e54;
+  cursor: default;
+}
+.switches input {
+  accent-color: #185bac;
+}
+#status {
+  color: #154783;
+  font-weight: 900;
 }
 #presets button {
   font-weight: 850;
@@ -81,11 +97,28 @@ select {
   gap: 1rem;
 }
 figure {
+  display: flex;
+  flex-direction: column;
   margin: 0;
   border: 3px solid #112951;
   border-radius: 18px;
   overflow: hidden;
   background: repeating-linear-gradient(135deg, #183564, #183564 12px, #1d4076 12px, #1d4076 24px);
+}
+.facts {
+  flex: 1;
+  padding: 0.55rem 0.9rem;
+  color: #f8f5ef;
+  background: #112951;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+.facts p {
+  margin: 0.1rem 0;
+}
+.facts p:first-child {
+  color: #9ff3ff;
+  font-weight: 900;
 }
 figcaption {
   text-align: center;
@@ -96,7 +129,7 @@ figcaption {
 }
 .screen {
   position: relative;
-  margin: auto;
+  margin-inline: auto;
   overflow: hidden;
 }
 iframe {
@@ -111,10 +144,42 @@ iframe {
   inset: 0;
 }
 .overlay span {
+  box-sizing: border-box;
   position: absolute;
   border: 2px solid #b4fffe;
   box-shadow: 0 0 0 1px #003466;
   background: rgb(47 221 250 / 19%);
+}
+.overlay .number {
+  display: grid;
+  place-items: center;
+  color: white;
+  font: 900 1.1rem/1 var(--pr-display);
+  -webkit-text-stroke: 4px #112951;
+  paint-order: stroke fill;
+  border: 0;
+  box-shadow: none;
+  background: transparent;
+}
+.overlay :is(.border-box, .art-box, .attached) {
+  background: transparent;
+  border-color: white;
+  box-shadow: 0 0 0 1px #112951;
+}
+.overlay .art-box {
+  border: 2px dashed #ffe456;
+}
+.overlay .active-box {
+  border: 2px dotted #f73aba;
+  background: transparent;
+}
+.overlay .attached {
+  border-color: #fff04b;
+  outline: 2px solid #b1156b;
+  border-radius: 0.3rem;
+}
+td small {
+  display: block;
 }
 .overlay .warn {
   border-color: #fff04b;

@@ -71,7 +71,7 @@
     <button hidden class="pr-button" id="next" aria-label="Next office memo" title="Next office memo">Next <span aria-hidden="true">»</span></button>
   </pr-sequence>
   <footer data-region="footer" class="pr-stack">
-    <nav class="pr-cluster" aria-label="Bureau information">
+    <nav class="pr-nav" aria-label="Bureau information">
       <a class="archive-home" href="archive.html">Case Archives »</a>
       <a href="agents.html">Agent Directory</a>
       <button hidden aria-haspopup="dialog" data-file="case">Quick Reports</button>
@@ -85,11 +85,11 @@
   <dialog class="pr-dialog" id="dossier" aria-label="Quick Reports">
     <div class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI &nbsp;/&nbsp; <span id="tab"></span></div>
-      <button class="pr-button" data-tone="danger" id="close" data-file="home" aria-label="Close file">×</button>
+      <button class="pr-tool-button" id="close" data-file="home" aria-label="Close file">×</button>
 
       <section id="case" data-sheet="Case #042" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Incident report • 08:05</div>
               <h2 id="title-case" tabindex="-1">The Missing Doughnut</h2>
@@ -109,16 +109,16 @@
             </div>
           </pr-workspace>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="evidence">Evidence</button>
-          <button class="plain" data-file="final">Final report</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="evidence">Evidence</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
           <button class="pr-button" data-file="finn">Finn’s desk »</button>
         </nav>
       </section>
 
       <section id="evidence" data-sheet="Exhibits" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Property of FFFBI</div>
               <h2 id="title-evidence" tabindex="-1">Evidence Locker</h2>
@@ -168,16 +168,16 @@
             </pr-workspace>
           </div>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="case">Case file</button>
-          <button class="plain" data-file="final">Final report</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
           <button class="pr-button" id="witness" data-file="faye">Faye’s desk »</button>
         </nav>
       </section>
 
       <pr-sequence manual id="desks" data-sheet="Desk" hidden>
         <article class="pr-card paper" data-agent="finn" hidden>
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Dive Team • 08:12</div>
               <h2 id="title-finn" tabindex="-1">Agent Finn</h2>
@@ -198,7 +198,7 @@
           </pr-workspace>
         </article>
         <article class="pr-card paper" data-agent="faye" hidden>
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Field Ops • 08:18</div>
               <h2 id="title-faye" tabindex="-1">Agent Faye</h2>
@@ -219,7 +219,7 @@
           </pr-workspace>
         </article>
         <article class="pr-card paper" data-agent="flo" hidden>
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Surveillance • 08:23</div>
               <h2 id="title-flo" tabindex="-1">Agent Flo</h2>
@@ -240,7 +240,7 @@
           </pr-workspace>
         </article>
         <article class="pr-card paper" data-agent="buck" hidden>
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Crime Lab • 08:31</div>
               <h2 id="title-buck" tabindex="-1">Agent Buck</h2>
@@ -261,7 +261,7 @@
           </pr-workspace>
         </article>
         <article class="pr-card paper" data-agent="izzy" hidden>
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Wiretap • 08:40</div>
               <h2 id="title-izzy" tabindex="-1">Agent Izzy</h2>
@@ -281,17 +281,17 @@
             </div>
           </pr-workspace>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="case">Case file</button>
-          <button class="plain" data-file="directory">All desks</button>
-          <button id="previous-desk" class="plain">« Previous</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="directory">All desks</button>
+          <button id="previous-desk" class="pr-button" data-tone="paper">« Previous</button>
           <button class="pr-button" id="next-desk">Next desk »</button>
         </nav>
       </pr-sequence>
 
       <section id="directory" data-sheet="Personnel" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Headquarters • Internal use</div>
               <h2 id="title-directory" tabindex="-1">Agent Directory</h2>
@@ -307,15 +307,15 @@
             <button class="pr-list-item" data-file="izzy"><img src="izzy.svg" alt="" width="48" height="48"><span><strong>Agent Izzy</strong> · Ext. 25<br>Wiretap</span></button>
           </div>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="home">Back to HQ</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="home">Back to HQ</button>
           <button class="pr-button" data-file="case">Open case #042 »</button>
         </nav>
       </section>
 
       <section id="hotline" data-sheet="Line 01" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Case #042 • Voicemail transcript</div>
               <h2 id="title-hotline" tabindex="-1">Chief’s Hotline</h2>
@@ -335,16 +335,16 @@
             </div>
           </pr-workspace>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="case">Case file</button>
-          <button class="plain" data-file="final">Final report</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
           <button class="pr-button" data-file="izzy">Izzy’s desk »</button>
         </nav>
       </section>
 
       <section id="final" data-sheet="Case #042" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Final report • 08:46</div>
               <h2 id="title-final" tabindex="-1">The hole truth</h2>
@@ -364,16 +364,16 @@
             </div>
           </pr-workspace>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="case">Case file</button>
-          <button class="plain" data-file="directory">All desks</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="directory">All desks</button>
           <button class="pr-button" data-file="home">Back to HQ »</button>
         </nav>
       </section>
 
       <section id="about" data-sheet="Office" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Headquarters • Est. before breakfast</div>
               <h2 id="title-about" tabindex="-1">About the Bureau</h2>
@@ -387,15 +387,15 @@
             <p class="note">Our motto — No clue too small. No lunch too early.</p>
           </div>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="directory">Agent Directory</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="directory">Agent Directory</button>
           <button class="pr-button" data-file="case">Open case #042 »</button>
         </nav>
       </section>
 
       <section id="help" data-sheet="Help" hidden>
         <article class="pr-card paper">
-          <header class="pr-cluster">
+          <header class="pr-dialog-header">
             <div>
               <div class="pr-label ref">Desk manual • Page 1 of 1</div>
               <h2 id="title-help" tabindex="-1">Finding your way</h2>
@@ -409,9 +409,9 @@
             <p>Use Back to retrace your steps. Tab moves between links and Enter opens them. Use the arrow keys to compare exhibits. Esc or × closes a desk copy.</p>
           </div>
         </article>
-        <nav class="pr-cluster file-actions" aria-label="File navigation">
-          <button class="plain" data-file="directory">Agent Directory</button>
-          <button class="plain" data-file="hotline">Phone log</button>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="directory">Agent Directory</button>
+          <button class="pr-button" data-tone="paper" data-file="hotline">Phone log</button>
           <button class="pr-button" data-file="case">Open case #042 »</button>
         </nav>
       </section>

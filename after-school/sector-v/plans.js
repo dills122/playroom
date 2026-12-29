@@ -71,44 +71,19 @@ function view(inside) {
   showMenu();
 }
 
-function mountPickers() {
-  lever.options = {
-    active: Number(interior),
-    change: index => view(index === 1),
-  };
-  menu.options = {
-    active: rooms.findIndex(room => room.key === selected),
-    change: index => choose(rooms[index].key),
-  };
-}
-
-function highlight(key) {
-  for (const el of document.querySelectorAll('[data-room], [data-layer]')) {
-    el.classList.toggle('lit', (el.dataset.room || el.dataset.layer) === key);
-  }
-}
 function choose(key) {
   const wasOpen = isOpen(key);
   selected = key && key === selected && wasOpen ? '' : key;
   if (!interior) drive(selected, false);
-  // A picture press has already selected its room. The index and Escape haven't.
+  // The board owns the list too. Only Escape and a repeat press need to clear it.
   const layout = board.controller;
   if (layout && layout.report.selected !== selected) layout.select(selected);
-  menu.controller?.(rooms.findIndex(room => room.key === selected));
-  highlight('');
   showMenu();
-}
-function pair(button,key) {
-  button.onpointerenter=()=>highlight(key);
-  button.onpointerleave=()=>highlight('');
-  button.onfocus=()=>highlight(key);
-  button.onblur=()=>highlight('');
 }
 for (const {key,label,number} of rooms) {
   const item = document.createElement('button');
   item.type='button';
-  item.dataset.room=key;
-  item.setAttribute('aria-pressed','false');
+  item.dataset.room=item.dataset.key=key;
   const n=document.createElement('b');
   n.textContent=number;
   const name=document.createElement('span');
@@ -117,27 +92,10 @@ for (const {key,label,number} of rooms) {
   item.className='pr-button';
   item.dataset.tone='paper';
   n.className='pr-chip';
-  pair(item,key);
   menu.append(item);
 }
-// Use the resolved layer, so a moved control carries the entry link with it.
-function positionEnter({controls, selected, width, height}) {
-  const layer = controls.find(control => control.key === selected);
-  if (!layer) return;
-  const y = layer.center.y + layer.height * (layer.key === 'base' ? .32 : .37);
-  flag.style.setProperty('--pr-x', (100 * layer.center.x / width) + '%');
-  flag.style.setProperty('--pr-y', (100 * y / height) + '%');
-}
-
 function setupMap() {
-  const controls = [board, lever, menu];
-  for (const element of controls) {
-    element.addEventListener('pr-ready', () => {
-      if (controls.every(control => control.controller)) {
-        document.documentElement.classList.add('online');
-      }
-    }, { once:true });
-  }
+  lever.options = { active: Number(interior), change: index => view(index === 1) };
   const wide = {
     width:900, height:750,
     layers:rooms.map(({key,label,number,left,top,width,height})=>({
@@ -152,7 +110,8 @@ function setupMap() {
     },
     mode: 'presentation',
     activate: choose,
-    change: positionEnter,
+    directory: { root: menu },
+    attachments: [{ element: flag, offsetY: .3 }],
     decorate(button,{key}) {
       const layer=button.parentElement;
       if (!layer.querySelector('b')) {
@@ -161,7 +120,6 @@ function setupMap() {
         pin.setAttribute('aria-hidden','true');
         pin.textContent = byKey(key).number;
         button.after(pin);
-        pair(button,key);
       }
     },
   };
@@ -174,6 +132,8 @@ if (start.has('cutaway')) view(true);
 if (byKey(start.get('room'))) choose(start.get('room'));
 if (start.has('closed')) view(false);
 setupMap();
-mountPickers();
+document.addEventListener('DOMContentLoaded', () => {
+  window.Playroom?.whenReady?.([board, lever], () => document.documentElement.classList.add('online'));
+});
 showMenu();
 addEventListener('pageshow',event=>{ if(event.persisted){ Sector.sync();showMenu() } });

@@ -120,10 +120,10 @@ In this smaller version of [Saturday TV](../after-school/kids-wb/saturday.js), a
 </div>
 ```
 
-Run this module after the markup. A child’s `pr-ready` bubbles, and a manual host can report ready without a controller. Check the event target and both controllers before restoring.
+Run this module after the markup. `whenReady` calls its callback once when every interactive host has a controller, including those already mounted. It ignores events from descendants. Use the returned function to cancel a pending wait, or pass `{ signal }` as a third argument. A manual or disabled host waits until you enable it. Keep the static route visible until setup succeeds.
 
 ```js
-import { definePlayroom } from 'playroom-theme/elements'
+import { definePlayroom, whenReady } from 'playroom-theme/elements'
 
 const reader = document.querySelector('#reader')
 const picker = reader.querySelector('pr-picker')
@@ -131,7 +131,6 @@ const strip = reader.querySelector('pr-sequence')
 const comics = [['Owl wakes.', 'The moon rises.'], ['Fox runs.', 'Fox rests.']]
 const saved = history.state?.reader
 let comic = Number.isInteger(saved?.comic) && comics[saved.comic] ? saved.comic : 0
-let restoring = true
 
 picker.options = {
   change(index) {
@@ -143,35 +142,43 @@ strip.options = {
   items: () => comics[comic], initial: false, end: 'wrap',
   caption: strip.querySelector('p'), next: strip.querySelector('button'),
   change(_, panel) {
-    if (restoring) return
     try {
       history.replaceState({ ...history.state, reader: { comic, panel } }, '')
     } catch { /* Reading still works if the browser blocks saving. */ }
   }
 }
-function start(event) {
-  if (event.target !== picker && event.target !== strip) return
-  if (!picker.controller || !strip.controller) return
-  reader.removeEventListener('pr-ready', start)
-  picker.controller(comic)
+whenReady([picker, strip], () => {
+  picker.controller.select(comic)
   const panel = saved?.panel
-  strip.controller.select(Number.isInteger(panel) && comics[comic][panel] ? panel : 0)
-  restoring = false
+  const index = Number.isInteger(panel) && comics[comic][panel] ? panel : 0
+  strip.controller.select(index, { silent: true })
   reader.hidden = false
-}
-reader.addEventListener('pr-ready', start)
+})
 definePlayroom('pr-picker', 'pr-sequence')
 for (const host of [picker, strip]) host.removeAttribute('manual')
 ```
 
-Saving to the current history entry is optional. Keep draft writes behind the same guard. Here “notify” means calling `change` and emitting `pr-change` for a nonempty list.
+Saving to the current history entry is optional. Silent selection updates the sequence caption and buttons without writing to history. Here “notify” means calling `change` and emitting `pr-change` for a nonempty list.
 
 | Action | Picker | Sequence |
 | --- | --- | --- |
 | Mount | Sets `aria-pressed` silently from `active` (default 0). | Selects and notifies before `pr-ready` unless `initial: false`. |
 | Repeat | Pressing the selected button notifies again. | Each enabled Next press advances or follows `end`. Selecting the current index again notifies. |
 | Reset | Call `controller(0)` to select silently. | `controller.reset()` selects index 0 and notifies. |
-| Browser Back | On a fresh load, restore the comic silently. | Restore its panel once with writes paused. A cached page can keep both live controls without another `pr-ready`. |
+| Browser Back | On a fresh load, restore the comic silently. | Use `select(index, { silent: true })`. A cached page can keep both live controls without another `pr-ready`. |
+
+See [the full picker and sequence behavior table](choices.md) for selection by key, keyboard activation and the original callable picker API.
+
+### On a static site
+
+Load the classic bundle before your setup script. Both run after parsing and in the order shown.
+
+```html
+<script defer src="./dist/elements.js"></script>
+<script defer src="./reader.js"></script>
+```
+
+In `reader.js`, use the same example above, omit the import and `definePlayroom` call, and use `Playroom.whenReady` in place of `whenReady`. The bundle registers all the tags. Set options before releasing the manual hosts. See [Saturday TV](../after-school/kids-wb/saturday.js) for a complete static site.
 
 ## Preview a door and come back
 

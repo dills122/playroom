@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#1b1237" stroke-linejoin="round" stroke-width="3.5">
+<defs>
+  <g id="eyes" stroke="#1b122d" stroke-width="3" fill="white">
+    <ellipse cx="39" cy="47" rx="13" ry="18" transform="rotate(-13 39 47)"/>
+    <ellipse cx="62" cy="44" rx="13" ry="20" transform="rotate(14 62 44)"/>
+    <g stroke="none" fill="#19152d"><ellipse cx="44" cy="48" rx="5.5" ry="9"/><ellipse cx="60" cy="47" rx="6" ry="10"/></g>
+    <g stroke="none"><circle cx="46" cy="44" r="2"/><circle cx="62" cy="43" r="2.6"/></g>
+  </g>
+  <g id="smile" fill="#310f30" stroke="#1d1225" stroke-width="2.4">
+    <path d="M28 66Q46 77 75 61Q66 87 52 87Q38 88 28 66Z"/>
+    <path fill="#ff4c72" d="M42 83Q46 74 54 78Q60 73 64 80Q56 91 42 83Z"/>
+    <path fill="#fff" d="M34 69L40 77L43 70M58 69L67 75L68 65"/>
+  </g>
+</defs>
+  <g id="luna">
+    <path d="M6 52Q3 3 45 11Q80-7 88 37L99 88L84 76L77 98L49 74L31 98L28 80L3 93Z" fill="#d01959"/>
+    <path d="M12 34Q40-2 83 34L82 62Q81 83 50 89Q19 83 12 34Z" fill="#b87049"/>
+    <use href="#eyes"/><use href="#smile" transform="translate(12 12) scale(.8)"/>
+    <path d="M8 51Q-4 15 39 9Q65-2 89 31Q59 35 51 20Q53 34 23 37L26 27Z" fill="#fc4788"/>
+    <path d="M55 22L63 9L72 17L80 3L87 13L71 27Z" fill="yellow"/>
+  </g>
+</svg>

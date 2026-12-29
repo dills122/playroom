@@ -26,11 +26,9 @@ h1 span{transform:rotate(-3deg);text-shadow:0 3px #aa045f;-webkit-text-stroke:5p
 .paper-links{padding:8px}
 .page .more{display:block;margin:13px auto -7px;font:700 16px/1.3 var(--pr-body);color:#9b0d68;text-decoration:underline;text-underline-offset:3px}
 .page .more:hover{color:#56208a}
-.tools svg,nav svg{width:30px;height:30px;color:white;flex:none}
-/* The same world grid cell holds the picture and its independently measured map.
-   Inset the overlay by pr-screen's 5px frame on each side. */
+.tools svg{width:30px;height:30px;color:white;flex:none}
 .scene{--pr-navy:white;max-width:100%;height:auto;box-shadow:0 0 0 3px #bd1065}
-.hotspots{position:relative;align-self:stretch;margin:5px;container-type:inline-size}
+.hotspots{position:relative;align-self:stretch;container-type:inline-size}
 #map,.labels{position:absolute;inset:0}
 #map{--blue:#fff}
 .hotspots :is(.decal,.labels){pointer-events:none}
@@ -41,11 +39,12 @@ h1 span{transform:rotate(-3deg);text-shadow:0 3px #aa045f;-webkit-text-stroke:5p
   padding:.25em .55em;border-radius:1em;border:max(1px,.26cqw) solid #e9117d;
   box-shadow:0 0 0 max(1px,.25cqw) white,0 .2em .1em .15em #89134e55;
 }
-#map.show + .labels span,.labels span:is(.focused,.hover){display:block}
+#map.show + .labels span,.labels span[data-partner]{display:block}
 #map.menu-only,#map.menu-only + .labels{visibility:hidden}
 nav{--pr-type-size:clamp(14px,1.84cqw,19px);--pr-nav-tab:#ffc6e3;--pr-nav-active:#fffa9b;padding:10px 0 2px}
 nav.pr-nav > :is(button,a){flex-direction:column;gap:2px;--pr-control-pad:3px 0;border-radius:16px;box-shadow:0 3px 0 #b50863;white-space:nowrap}
-nav svg{color:#ff5594;transform:rotate(-9deg);height:28px;width:28px}
+nav [data-partner]{background-color:var(--pr-nav-active)}
+nav svg{flex:none;color:#ff5594;transform:rotate(-9deg);height:28px;width:28px}
 dialog{
   --pr-dialog-width:450px;--pr-surface:#fff3fa;--pr-backdrop:#51043580;
   --pr-pad:0px;--pr-radius:26px;--pr-navy:#ed1682;--pr-text:#77104b;
@@ -88,9 +87,7 @@ h2{margin:0;padding:14px 50px 14px 13px;background:linear-gradient(#fa5fad,#e600
 .decal{color:#ff61b0;pointer-events:none}
 .hotspots .decal{position:absolute;left:41.8%;top:74.5%;width:6%;transform:rotate(-18deg) skewX(7deg)}
 @media(max-width:780px){
-  .brand{margin-left:-10px}
-  .tools,.actions{--pr-cluster-gap:8px}
-  .tools .pr-button{font-size:15px;padding-right:8px}
+  .actions{--pr-cluster-gap:8px}
   nav{gap:4px}
 }
 @media(max-width:640px){
@@ -98,8 +95,7 @@ h2{margin:0;padding:14px 50px 14px 13px;background:linear-gradient(#fa5fad,#e600
   main{width:95vw}
   #room{padding:0 4px 7px}
   header{flex-direction:column;min-height:0;padding:5px 0 14px}
-  h1{font-size:clamp(25px,7vw,38px)}
-  .brand{width:44vw;margin:-10px 8px 0 -6px}
+  .brand{margin:-10px 8px 0 -6px}
   nav{--pr-type-size:17px;gap:7px}
   nav.pr-nav > :is(button,a){flex-basis:45%;gap:6px;flex-direction:row}
   nav svg{height:30px;width:30px}
@@ -136,7 +132,6 @@ h2{margin:0;padding:14px 50px 14px 13px;background:linear-gradient(#fa5fad,#e600
   .brand{width:44vw}
   h1{font-size:clamp(25px,7vw,38px)}
   .tools .pr-button{padding-inline:clamp(5px,2.4vw,11px);font-size:clamp(14px,4.2vw,17px)}
-  .tools .pr-button svg{display:none}
 }
 @media(min-width:440px) and (max-width:640px){
   .tools .pr-button svg{display:block}

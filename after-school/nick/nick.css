@@ -31,6 +31,7 @@ html[data-playroom]{
 }
 body{min-height:100vh;background:radial-gradient(circle at 5px 5px,#bec6df 1.3px,transparent 2px) 0 0/12px 12px,radial-gradient(circle at 20px 10px,#b6bdd7 4px,transparent 5px) 0 0/43px 36px;padding:16px 0}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+img[src^="art/"]{aspect-ratio:1}
 button,a{cursor:pointer}
 :is(header,aside,footer,#strip,.department,.entry,.hit) :focus-visible,.entry:focus-visible,.hit:focus-visible{outline-offset:-3px;position:relative;z-index:5}
 .shell{--pr-stroke:3px;--pr-radius:10px;--pr-depth:5px;--pr-pad:0px;overflow:clip}
@@ -56,10 +57,9 @@ header nav > *[aria-current],header nav > *:hover,.search button:hover,.tiny:hov
 #strip>button{color:#bdff00;font-size:24px;-webkit-text-stroke:1.5px #111;filter:drop-shadow(1px 2px gray);width:30px}
 #faces{--pr-columns:9;--pr-narrow-columns:9;flex:1;padding-block:0}
 #faces a{height:49px;overflow:hidden;border:2px solid var(--pr-text);box-shadow:2px 2px #565264,-1px -1px white;border-radius:4px;background:linear-gradient(130deg,white -20%,var(--t) 72%)}
-#faces svg,.entry .hex svg{stroke:#1b1237;stroke-width:3.5;stroke-linejoin:round}
 #faces a:hover{border-color:#ff7600;transform:rotate(-6deg)}
-#faces a svg{height:140%;margin:-11px auto 0;transform:rotate(-9deg)}
-#faces a:nth-child(even) svg{transform:rotate(12deg)}
+#faces img{object-fit:contain;height:140%;margin:-11px auto 0;transform:rotate(-9deg)}
+#faces a:nth-child(even) img{transform:rotate(12deg)}
 /* Source order stays feature, listings, rail when the sidebar wraps. */
 main{--pr-sidebar-width:max(155px,19.5%);--pr-content-min:480px;align-items:stretch}
 aside{--pr-item-min:100%;align-content:start;border-right:4px solid #111;background:linear-gradient(95deg,#bcc3db,#f6f8ff)}
@@ -108,9 +108,9 @@ pr-catalog{--pr-item-min:50%;--pr-stroke:0px;--pr-radius:0px;--pr-pad:0px;--pr-c
 .entry b{display:block;font-size:16px;margin-bottom:3px}
 .entry small{font-size:12px}
 .hex{display:grid;place-items:center;flex:0 0 74px;aspect-ratio:1.15;position:relative;filter:drop-shadow(1px 4px #15152942)}
-.hex::before,.hex svg{position:absolute;clip-path:polygon(0 50%,24% 0,76% 0,100% 50%,76% 100%,24% 100%)}
+.hex::before,.hex img{position:absolute;clip-path:polygon(0 50%,24% 0,76% 0,100% 50%,76% 100%,24% 100%)}
 .hex::before{content:"";inset:0;background:var(--pr-text)}
-.hex svg{width:92%;height:92%;background:repeating-conic-gradient(#fff7 0deg 12deg,transparent 12deg 25deg),var(--t)}
+.hex img{object-fit:contain;width:92%;height:92%;background:repeating-conic-gradient(#fff7 0deg 12deg,transparent 12deg 25deg),var(--t)}
 #status,#empty{background:#fff5ad;padding:13px}
 footer{--pr-cluster-gap:10px;flex-wrap:nowrap;background:var(--bursts),var(--strip);border-top:3px solid #111;font-size:11px;padding:5px 8px}
 footer a{display:flex;align-items:center}
@@ -124,7 +124,7 @@ dialog h2{--pr-radius:0px;font-size:19px;padding:5px 9px}
 #panel p{margin:8px auto}
 .water{position:relative;background:linear-gradient(#0eaad6 50%,#dfff64 50%,#74d409);height:115px;border:2px solid #110c23}
 .water span{position:absolute;width:28%;height:100%;transform:translateX(-50%);display:grid;align-items:center}
-.water svg{max-height:100px}
+.water img{width:100%;max-height:100px;object-fit:contain}
 .lanes{--pr-cluster-gap:6px;--pr-primary:#bcff21;--pr-control-pad:7px 0;margin-top:8px}
 .lanes button{flex:1;flex-direction:column}
 .lanes b{font-size:20px}
@@ -150,7 +150,7 @@ dialog h2{--pr-radius:0px;font-size:19px;padding:5px 9px}
  .search button{font-size:12px;min-height:32px}
  #faces{--pr-narrow-columns:5}
  #faces a:nth-child(n+6){display:none}
- #faces a svg{width:100%;height:55px;margin:0}
+ #faces img{width:100%;height:55px;margin:0}
  #strip{padding:5px;--pr-cluster-gap:3px}
  aside{--pr-item-min:50%;border:0;border-bottom:2px solid #111}
  aside section+section{border-left:2px solid #111}
@@ -166,13 +166,9 @@ dialog h2{--pr-radius:0px;font-size:19px;padding:5px 9px}
 .logo a,#faces a,#tonight a,aside a.tiny,a.entry{color:inherit;text-decoration:none}
 aside a.tiny{text-align:center}
 #buzz a:first-of-type{background:repeating-conic-gradient(from 20deg at 50% 42%,#ffe70d 0 14deg,#ffab05 14deg 25deg);display:block;text-align:center;padding:5px 8px 10px;color:#27123c;font-weight:bold}
-#buzz svg{width:83px;display:block;transform:rotate(-11deg);margin:0 auto 3px;filter:drop-shadow(2px 3px white)}
+#buzz img{width:83px;transform:rotate(-11deg);margin:0 auto 3px;filter:drop-shadow(2px 3px white)}
 #panel a{display:block;margin:12px auto 0;color:#541485;text-decoration:underline}
-@media(max-width:640px){#buzz a:first-of-type{display:flex;align-items:center;justify-content:center;gap:12px}#buzz svg{margin:0;width:60px}}
-/* The registered favorite styles a round star. Our visible text needs a wider face. */
-pr-favorite .pr-favorite{aspect-ratio:auto;width:auto;border-radius:6px}
-pr-favorite .save{padding:3px 7px;border-width:1px;font:bold 12px Verdana,sans-serif;color:var(--pr-link-ink);min-height:var(--pr-control-size)}
-pr-favorite .save[aria-pressed=true]{color:#71204b}
+@media(max-width:640px){#buzz a:first-of-type{display:flex;align-items:center;justify-content:center;gap:12px}#buzz img{margin:0;width:60px}}
 #save-notice{--pr-gap:9px;--pr-surface-raised:#fff5ad;--pr-stroke:2px;font:bold 13px/1.4 Verdana,sans-serif}
 .shell>#save-notice{position:fixed;bottom:0;inset-inline:0;margin:auto;width:min(100%,830px);z-index:8;text-align:center}
 /* Keep links, including the strip, when registration or scripting is unavailable. */

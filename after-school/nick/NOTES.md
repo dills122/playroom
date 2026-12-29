@@ -12,14 +12,14 @@
 
 ## How to run it
 
-Keep the 52 HTML documents together. The folder sits two levels below the matching `dist/` and `fonts/` directories from `playroom-theme@0.17.0`. Use one local HTTP origin for shared favorites. File URL storage varies by browser.
+Keep the 52 HTML documents and their `art/` folder together. The folder sits two levels below the matching `dist/` and `fonts/` directories from `playroom-theme@0.18.0`. Use one local HTTP origin for shared favorites. File URL storage varies by browser.
 
 | Part | Playroom | Nick |
 | --- | --- | --- |
 | [Frame](nick.css) | Container, studio stage, sidebar, collections, wrapping toolbars, navigation and controls | 844px case, silver and lime palette, logo, starbursts and compact sizes |
 | [Portrait strip](index.html#strip) | Strip grid and wrapping sequence with an announced first show | Nine native links, 49px crop and the visible subset |
 | [Departments](departments.css) | Breadcrumbs, pager, prose, list rows, cards, notices and listing tiles | Show banners, props, numbered episodes, callouts and schedule columns |
-| [Lists](departments.js) | Catalog mounting, search, filter, reset, empty states and saved-only mode | Searchable text, direct game targets, history reconciliation and where focus lands after removal |
-| [Activities and favorites](nick.js) | Native dialog controller, pressed state, collection persistence, count and write warning | Wave artwork, poll, puzzles, labels and cross-tab refresh |
+| [Lists](departments.js) | Catalog search fields, browser-restored inputs, filters, reset, empty states and saved-only mode | Editorial field choices, direct game targets and where focus lands after removal |
+| [Activities and favorites](nick.js) | Native dialog controller, labeled favorites, collection persistence, count and write warning | Wave artwork, poll, puzzles, button copy and cross-tab refresh |
 
-The portrait links, homepage show cards, listings, schedule and articles work with scripts off. JavaScript enables the activities, search, filters, poll and saves. To see which package files drive the layout, read the [field test](../../docs/research/after-school-field-test/nick.md).
+The portrait links, homepage show cards, listings, schedule and articles work with scripts off. JavaScript enables the activities, search, filters, poll and saves. See the [0.18 browser checks](../../docs/research/after-school-018/nick.md) and the [original layout field test](../../docs/research/after-school-field-test/nick.md).

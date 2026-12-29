@@ -1,7 +1,7 @@
 /* Nick departments, December 2004 */
 .department{line-height:1.45}
-.department a:where(:not(.pr-list-item,.pr-tile,.days a,.tiny,.tile,.who,.what,.item h2 a)){color:var(--pr-link-ink);text-decoration:underline;font-weight:bold}
-.department a:where(:not(.pr-list-item,.pr-tile,.days a,.tiny,.tile,.who,.what,.item h2 a)):hover{color:#9d1542}
+.department :where(a:not([class], .days a, .item h2 a), a.tip, a.jump){color:var(--pr-link-ink);text-decoration:underline;font-weight:bold}
+.department :where(a:not([class], .days a, .item h2 a), a.tip, a.jump):hover{color:#9d1542}
 .toolbar,.utilities,.times,.watch,.replay{justify-content:space-between}
 .crumbs{--pr-cluster-gap:4px 8px;padding:3px 10px;font:bold 11px Verdana,sans-serif;background:var(--metal);border-bottom:2px solid var(--pr-text)}
 .crumbs a,.toolbar a,.times a,.pager a,.watch a,.replay a{display:inline-flex;align-items:center;min-height:28px}
@@ -10,7 +10,7 @@
 .flag span{display:inline-block;font:700 clamp(11px,2.2cqw,15px)/1.3 var(--pr-display);padding:3px 9px;background:#ebff28;transform:rotate(-3deg);border:2px solid;box-shadow:2px 2px var(--pr-text);text-transform:uppercase}
 .flag h1{color:white;margin-top:1.6cqw;font:italic 700 clamp(23px,7.1cqw,48px)/1 var(--pr-display);letter-spacing:-.02em;text-wrap:balance;transform:rotate(-3deg);-webkit-text-stroke:.93cqw #17112b;paint-order:stroke fill;filter:drop-shadow(0 .75cqw #17112b);overflow-wrap:anywhere}
 .stamp{width:33%;height:23cqw;position:relative}
-.stamp svg{position:absolute;filter:drop-shadow(2px 3px var(--pr-text)) drop-shadow(-2px -2px white)}
+.stamp img{position:absolute;filter:drop-shadow(2px 3px var(--pr-text)) drop-shadow(-2px -2px white)}
 .stamp .portrait{width:65%;top:4%;right:29%;transform:rotate(-9deg)}
 .stamp .prop{width:46%;bottom:2%;right:1%;transform:rotate(14deg)}
 .toolbar,.pager{font-size:12px;padding:4px 12px;background:var(--strip);border-bottom:2px solid var(--pr-text);font-weight:bold}
@@ -21,7 +21,7 @@
 .rail{--pr-cluster-gap:8px}
 .rail a[aria-current]{background:#ffea63}
 .extra>a:first-of-type{display:block;padding:8px;font-size:12px;text-align:center;background:linear-gradient(135deg,#ffe868,#ff9e33)}
-.extra .portrait{display:block;width:78px;margin:0 auto;transform:rotate(-12deg)}
+.extra .portrait{width:78px;margin:0 auto;transform:rotate(-12deg)}
 .extra p{font-size:12px;padding:8px}
 .copy:not(.story) p{margin:8px 0 14px}
 .copy h2{font:700 19px/1.2 var(--pr-display);padding-bottom:4px;border-bottom:2px dotted #9982bc;color:#3e177d}
@@ -56,7 +56,7 @@
 .item:target,.slot:target{outline:4px solid #a71c62;outline-offset:-4px;background:#fff29a;scroll-margin:55px}
 .times,.watch{background:#f0f1ff;padding:5px 10px;font-size:12px;margin-bottom:14px}
 .note{font-size:13px;background:#fff9b6;border:2px dashed #ff8612;margin:10px 0 18px}
-.note svg{width:72px;flex-shrink:0;transform:rotate(-10deg)}
+.note img{width:72px;flex-shrink:0;transform:rotate(-10deg)}
 .note b{font-size:17px}
 .story{--pr-prose-width:100%;font-size:14px;line-height:1.55}
 .story .lead{font:bold 17px/1.35 Verdana,sans-serif;margin-top:0}
@@ -105,7 +105,7 @@
  .slot>span{grid-row:1/3;padding:5px 2px}
  .slot .who{border:0;padding:4px 6px 0}
  .slot .what{padding:4px 7px 8px}
- .note svg{width:52px}
+ .note img{width:52px}
  .item h2 a{padding-block:5px}
  .headline{font-size:12px;--pr-cluster-gap:10px}
  .headline b{font-size:17px}

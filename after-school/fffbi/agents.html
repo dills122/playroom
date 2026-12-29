@@ -8,7 +8,6 @@
   <link rel="icon" href="finn.svg">
   <link rel="stylesheet" href="../../dist/playroom.css">
   <link rel="stylesheet" href="../../dist/elements.css">
-  <link rel="stylesheet" href="../../dist/world.css">
   <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/studio.css">
   <link rel="stylesheet" href="bureau.css">
@@ -24,9 +23,9 @@
   </div>
 </header>
 <div class="pr-container inner">
-  <nav class="pr-cluster crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="index.html">Headquarters</a><span>Agent Directory</span></span></nav>
-  <pr-world class="pr-world" data-arrangement="desktop">
-    <main id="document" tabindex="-1" data-region="stage" class="pr-stage folder" data-variant="studio">
+  <nav class="pr-pager crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="index.html">Headquarters</a><span>Agent Directory</span></span></nav>
+  <pr-sidebar class="pr-sidebar" data-side="start">
+    <main id="document" tabindex="-1" class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI / Personnel</div>
       <article class="pr-card paper">
         <header class="pr-cluster">
@@ -35,16 +34,16 @@
         </header>
         <div class="pr-stack listings"><a href="agents/finn.html" class="pr-list-item archive-row profile-row"><img src="finn.svg" alt="" width="200" height="200"><span><small>Ext. 21 • Dive Team</small><strong>Agent Finn »</strong>Underwater investigator · Shark</span></a><a href="agents/faye.html" class="pr-list-item archive-row profile-row"><img src="faye.svg" alt="" width="200" height="200"><span><small>Ext. 22 • Field Ops</small><strong>Agent Faye »</strong>Tracker and interviewer · Fox</span></a><a href="agents/flo.html" class="pr-list-item archive-row profile-row"><img src="flo.svg" alt="" width="200" height="200"><span><small>Ext. 23 • Surveillance</small><strong>Agent Flo »</strong>Night watch and photography · Owl</span></a><a href="agents/buck.html" class="pr-list-item archive-row profile-row"><img src="buck.svg" alt="" width="200" height="200"><span><small>Ext. 24 • Crime Lab</small><strong>Agent Buck »</strong>Examiner of tiny things · Beaver</span></a><a href="agents/izzy.html" class="pr-list-item archive-row profile-row"><img src="izzy.svg" alt="" width="200" height="200"><span><small>Ext. 25 • Wiretap</small><strong>Agent Izzy »</strong>Sound desk operator · Chameleon</span></a></div>
       </article>
-      <nav class="pr-cluster file-actions" aria-label="Continue reading"><a href="archive.html">Case Archives</a><a href="agents/finn.html" class="pr-button" rel="next">Meet Finn »</a></nav>
+      <nav class="pr-controls file-actions" aria-label="Continue reading"><a class="pr-button" data-tone="paper" href="archive.html">Case Archives</a><a href="agents/finn.html" class="pr-button" rel="next">Meet Finn »</a></nav>
     </main>
-    <aside data-region="rail" class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Case Archives</h2>
+    <aside class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Case Archives</h2>
 <a class="pr-list-item" href="cases/042.html"><span><span>#042</span> The Missing Doughnut</span></a>
 <a class="pr-list-item" href="cases/041.html"><span><span>#041</span> The Ghost Train</span></a>
 <a class="pr-list-item" href="cases/040.html"><span><span>#040</span> The Upstream Ducks</span></a>
-</section><section class="pr-window rail-block"><h2 class="pr-window-title">Switchboard</h2><a class="pr-list-item" href="hotline.html"><span>Chief’s Hotline</span></a><a class="pr-list-item" href="evidence.html"><span>Evidence Locker</span></a></section></aside>
-  </pr-world>
+</section><section class="pr-window rail-block"><h2 class="pr-window-title">Switchboard</h2><a class="pr-list-item" href="hotline.html">Chief’s Hotline</a><a class="pr-list-item" href="evidence.html">Evidence Locker</a></section></aside>
+  </pr-sidebar>
   <footer class="pr-stack">
-    <nav class="pr-cluster" aria-label="Bureau information"><a href="index.html">HQ</a><a href="archive.html">Case Archives</a><a href="agents.html">Agents</a><a href="evidence.html">Evidence</a><a href="hotline.html">Hotline</a></nav>
+    <nav class="pr-nav" aria-label="Bureau information"><a href="index.html">HQ</a><a href="archive.html">Case Archives</a><a href="agents.html">Agents</a><a href="evidence.html">Evidence</a><a href="hotline.html">Hotline</a></nav>
     <p>FFFBI &nbsp;·&nbsp; HEADQUARTERS &nbsp;·&nbsp; 2004</p>
   </footer>
 </div>

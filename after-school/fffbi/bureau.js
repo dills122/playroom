@@ -17,7 +17,6 @@
     ],
     next: get('next'), caption: get('memo'), end: 'wrap'
   }
-  memo.addEventListener('pr-ready', () => { get('next').hidden = false })
   // Keep data-dependent hosts manual if this setup script fails to arrive.
   memo.removeAttribute('manual')
 
@@ -69,12 +68,14 @@
     read(current, current.dataset.sheet)
   }
 
-  // pr-ready bubbles from workspaces too. Only enable the dialog when all its
-  // interactive parts are mounted. The five portrait links never depend on them.
-  dossier.addEventListener('pr-ready', () => {
-    if (dossier.controller && desks.controller && exhibits.controller)
+  // The memo can work even if the evidence locker cannot open.
+  document.addEventListener('DOMContentLoaded', () => {
+    window.Playroom?.whenReady?.([memo], () => { get('next').hidden = false })
+    window.Playroom?.whenReady?.([dossier, desks, exhibits], () => {
       document.querySelectorAll('footer [data-file]').forEach(button => { button.hidden = false })
+    })
   })
+
   document.addEventListener('click', event => {
     if (event.target === dialog) return dossier.controller.close()
     const button = event.target.closest('button[data-file]')

@@ -8588,6 +8588,9 @@
             },
             {
               "name": "--pr-screen-scale"
+            },
+            {
+              "name": "--pr-screen-edge"
             }
           ]
         },

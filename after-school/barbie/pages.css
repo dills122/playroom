@@ -24,7 +24,6 @@ nav{--pr-type-size:18px;padding:0 9px}
 nav.pr-nav > a{border-radius:19px 19px 0 0;border-bottom:0;box-shadow:0 -3px #a8095c66}
 main{--pr-pad:0px;--pr-surface-raised:#fff7fb;--pr-radius:14px;border-color:white;box-shadow:0 0 0 3px #bc096a}
 footer{padding:11px 2px;color:#fff;font-size:15px}
-footer pr-cluster{justify-content:center}
 footer a{color:white;text-shadow:0 1px 2px #6c0034}
 footer a:hover{color:#fff8a1}
 .print{position:relative;width:222px;background:#fffeff;padding:10px 10px 4px;text-align:center;transform:rotate(-6deg);box-shadow:0 3px 9px #5c256c45;flex-shrink:0}
@@ -144,8 +143,7 @@ footer a:hover{color:#fff8a1}
 .controls{--pr-gap:10px;padding:12px 15px 20px;text-align:center}
 .controls label{font:700 20px var(--bubble)}
 .controls input{width:100%;--pr-type-size:18px;text-align:center}
-.controls .pr-cluster,.also{justify-content:center}
-.controls .pr-cluster a:not(.pr-button){padding:9px 0}
+.controls a:not(.pr-button){padding:9px 0}
 .controls .pr-button{padding-inline:13px}
 .craft-heading{text-align:center}
 .craft-heading p{margin-top:10px}

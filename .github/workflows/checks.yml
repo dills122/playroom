@@ -80,7 +80,8 @@ jobs:
       - run: node test/web-components/react.mjs test/web-components/consumer
       - run: npm run test:components
       - run: npm run test:rebind
-      - run: npm run test:after-school
+      - run: npm run test:field
+      - run: npm run test:after-school -- --npm
       - name: Check all tags before and after registration and with malformed content
         run: |
           for engine in chromium firefox webkit; do

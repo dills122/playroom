@@ -8,7 +8,6 @@
   <link rel="icon" href="finn.svg">
   <link rel="stylesheet" href="../../dist/playroom.css">
   <link rel="stylesheet" href="../../dist/elements.css">
-  <link rel="stylesheet" href="../../dist/world.css">
   <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/studio.css">
   <link rel="stylesheet" href="bureau.css">
@@ -24,9 +23,9 @@
   </div>
 </header>
 <div class="pr-container inner">
-  <nav class="pr-cluster crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="index.html">Headquarters</a><span>Evidence Locker</span></span></nav>
-  <pr-world class="pr-world" data-arrangement="desktop">
-    <main id="document" tabindex="-1" data-region="stage" class="pr-stage folder" data-variant="studio">
+  <nav class="pr-pager crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="index.html">Headquarters</a><span>Evidence Locker</span></span></nav>
+  <pr-sidebar class="pr-sidebar" data-side="start">
+    <main id="document" tabindex="-1" class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI / Exhibits</div>
       <article class="pr-card paper">
         <header class="pr-cluster">
@@ -35,9 +34,9 @@
         </header>
         <section class="extra"><h2><a href="cases/042.html">#042 · The Missing Doughnut</a></h2><div class="pr-collection specimens"><a class="pr-stack" href="exhibits/042-crumbs.html"><img src="crumbs.svg" alt="" width="200" height="200"><small>Exhibit A</small><strong>The crumb trail</strong></a><a class="pr-stack" href="exhibits/042-cup.html"><img src="cup.svg" alt="" width="200" height="200"><small>Exhibit B</small><strong>The Chief’s cup</strong></a><a class="pr-stack" href="exhibits/042-dent.html"><img src="dent.svg" alt="" width="200" height="200"><small>Exhibit C</small><strong>A dent in the napkin</strong></a></div></section><section class="extra"><h2><a href="cases/041.html">#041 · The Ghost Train</a></h2><div class="pr-collection specimens"><a class="pr-stack" href="exhibits/041-chalk.html"><img src="rails.svg" alt="" width="200" height="200"><small>Exhibit A</small><strong>Two chalk stripes</strong></a><a class="pr-stack" href="exhibits/041-feather.html"><img src="feather.svg" alt="" width="200" height="200"><small>Exhibit B</small><strong>The booth feather</strong></a></div></section><section class="extra"><h2><a href="cases/040.html">#040 · The Upstream Ducks</a></h2><div class="pr-collection specimens"><a class="pr-stack" href="exhibits/040-pennant.html"><img src="flag.svg" alt="" width="200" height="200"><small>Exhibit A</small><strong>Number seven’s flag</strong></a><a class="pr-stack" href="exhibits/040-test.html"><img src="experiment.svg" alt="" width="200" height="200"><small>Exhibit B</small><strong>The two-duck test</strong></a></div></section>
       </article>
-      <nav class="pr-cluster file-actions" aria-label="Continue reading"><a href="archive.html">Case Archives</a><a href="hotline.html" class="pr-button" rel="next">Chief’s Hotline »</a></nav>
+      <nav class="pr-controls file-actions" aria-label="Continue reading"><a class="pr-button" data-tone="paper" href="archive.html">Case Archives</a><a href="hotline.html" class="pr-button" rel="next">Chief’s Hotline »</a></nav>
     </main>
-    <aside data-region="rail" class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Case Archives</h2>
+    <aside class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Case Archives</h2>
 <a class="pr-list-item" href="cases/042.html"><span><span>#042</span> The Missing Doughnut</span></a>
 <a class="pr-list-item" href="cases/041.html"><span><span>#041</span> The Ghost Train</span></a>
 <a class="pr-list-item" href="cases/040.html"><span><span>#040</span> The Upstream Ducks</span></a>
@@ -46,9 +45,9 @@
 <a class="pr-list-item address" href="agents/flo.html"><img src="flo.svg" alt="" width="200" height="200"><span>Flo<small>Surveillance</small></span></a>
 <a class="pr-list-item address" href="agents/buck.html"><img src="buck.svg" alt="" width="200" height="200"><span>Buck<small>Crime Lab</small></span></a>
 <a class="pr-list-item address" href="agents/izzy.html"><img src="izzy.svg" alt="" width="200" height="200"><span>Izzy<small>Wiretap</small></span></a></section></aside>
-  </pr-world>
+  </pr-sidebar>
   <footer class="pr-stack">
-    <nav class="pr-cluster" aria-label="Bureau information"><a href="index.html">HQ</a><a href="archive.html">Case Archives</a><a href="agents.html">Agents</a><a href="evidence.html">Evidence</a><a href="hotline.html">Hotline</a></nav>
+    <nav class="pr-nav" aria-label="Bureau information"><a href="index.html">HQ</a><a href="archive.html">Case Archives</a><a href="agents.html">Agents</a><a href="evidence.html">Evidence</a><a href="hotline.html">Hotline</a></nav>
     <p>FFFBI &nbsp;·&nbsp; HEADQUARTERS &nbsp;·&nbsp; 2004</p>
   </footer>
 </div>

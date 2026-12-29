@@ -1,6 +1,7 @@
 (() => {
   const get = id => document.getElementById(id)
   const form = document.querySelector('[data-pattern]')
+  const cycle = form?.querySelector('pr-sequence')
   const state = keepsakes
   const decal = document.querySelector('.my-decal use')
   const fallback = decal?.getAttribute('href')
@@ -22,8 +23,7 @@
       const id = svg.dataset.project
       const key = id==='cd-cover' ? 'cd' : id
       const palette = state.data[key] ?? 0
-      const cycle = form?.querySelector('pr-sequence')?.controller
-      if(cycle && cycle.index !== palette) cycle.select(palette)
+      cycle?.controller?.select(palette,{silent:true})
       const [dark,pale] = state.palettes[palette]
       const outfit = id==='paper-pocket' && /^#outfit=([0-3]),([0-3])$/.exec(location.hash)
       const top = outfit ? Number(outfit[1]) : state.data.top
@@ -61,23 +61,23 @@
       state.write(key+'-title',get('caption').value)
       render()
     }
-    const cycle = form.querySelector('pr-sequence')
     if(cycle) cycle.options = {
-      items:state.palettes, initial:state.data[key] ?? 0, next:get('colors'), end:'wrap',
-      change([dark,pale],index){
-        if(index===state.data[key]) return
+      items:state.palettes, initial:false, next:get('colors'), end:'wrap',
+      change(_,index){
         state.write(key,index)
-        form.querySelector('[data-ink="dark"]').setAttribute('fill',dark)
-        for(const dot of form.querySelectorAll('[data-ink="pale"]'))dot.setAttribute('fill',pale)
-        render()
+        refresh()
       }
     }
     get('print').onclick = () => window.print()
   }
-  refresh()
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(cycle && window.Playroom?.whenReady) Playroom.whenReady([cycle],refresh)
+    else refresh()
+  })
   if(form?.dataset.pattern==='paper-pocket') window.addEventListener('hashchange',refresh)
   window.addEventListener('pageshow',event=>{
-    if(event.persisted) state.refresh()
+    if(!event.persisted) return
+    state.refresh()
     refresh()
   })
 })()

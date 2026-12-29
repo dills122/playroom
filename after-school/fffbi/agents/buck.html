@@ -8,7 +8,6 @@
   <link rel="icon" href="../finn.svg">
   <link rel="stylesheet" href="../../../dist/playroom.css">
   <link rel="stylesheet" href="../../../dist/elements.css">
-  <link rel="stylesheet" href="../../../dist/world.css">
   <link rel="stylesheet" href="../../../dist/stage.css">
   <link rel="stylesheet" href="../../../dist/studio.css">
   <link rel="stylesheet" href="../bureau.css">
@@ -24,9 +23,9 @@
   </div>
 </header>
 <div class="pr-container inner">
-  <nav class="pr-cluster crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="../index.html">Headquarters</a><a href="../agents.html">Agents</a><span>Buck</span></span></nav>
-  <pr-world class="pr-world" data-arrangement="desktop">
-    <main id="document" tabindex="-1" data-region="stage" class="pr-stage folder" data-variant="studio">
+  <nav class="pr-pager crumbs" aria-label="You are here"><span class="pr-crumbs"><a href="../index.html">Headquarters</a><a href="../agents.html">Agents</a><span>Buck</span></span></nav>
+  <pr-sidebar class="pr-sidebar" data-side="start">
+    <main id="document" tabindex="-1" class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI / Personnel</div>
       <article class="pr-card paper">
         <header class="pr-cluster">
@@ -38,11 +37,11 @@
 <p>A good day at the lab starts with two identical objects. Buck changes one thing about one of them and writes down what happens. He is particularly fond of experiments involving biscuits.</p>
 <p>His last expense claim was denied because he used the ruler to build a dam before anyone could check the measurements.</p></div>
       <section class="extra"><h2>Field kit</h2><p>Calipers, plaster powder, tweezers and one emergency plank.</p><p class="note">“Keep one sample untouched. Otherwise what will you compare the other one with?” — Buck</p></section>
-      <section class="extra"><h2>Signed by Buck</h2><div class="pr-stack file-links"><a href="../exhibits/042-dent.html"><small>#042 · Exhibit C</small> A dent in the napkin</a><a href="../reports/042-buck.html"><small>#042 · Report</small> An extremely close fit</a><a href="../exhibits/040-test.html"><small>#040 · Exhibit B</small> The two-duck test</a><a href="../reports/040-buck.html"><small>#040 · Report</small> A very small sail</a></div></section>
+      <section class="extra"><h2>Signed by Buck</h2><div class="file-links"><a class="pr-list-item" href="../exhibits/042-dent.html"><small>#042 · Exhibit C</small> A dent in the napkin</a><a class="pr-list-item" href="../reports/042-buck.html"><small>#042 · Report</small> An extremely close fit</a><a class="pr-list-item" href="../exhibits/040-test.html"><small>#040 · Exhibit B</small> The two-duck test</a><a class="pr-list-item" href="../reports/040-buck.html"><small>#040 · Report</small> A very small sail</a></div></section>
       </article>
-      <nav class="pr-cluster file-actions" aria-label="Continue reading"><a href="../agents.html">Agents</a><a href="../agents/izzy.html" class="pr-button" rel="next">Meet Izzy »</a></nav>
+      <nav class="pr-controls file-actions" aria-label="Continue reading"><a class="pr-button" data-tone="paper" href="../agents.html">Agents</a><a href="../agents/izzy.html" class="pr-button" rel="next">Meet Izzy »</a></nav>
     </main>
-    <aside data-region="rail" class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Agent Directory</h2><a class="pr-list-item address" href="../agents/finn.html"><img src="../finn.svg" alt="" width="200" height="200"><span>Finn<small>Dive Team</small></span></a>
+    <aside class="pr-collection index-rail"><section class="pr-window rail-block"><h2 class="pr-window-title">Agent Directory</h2><a class="pr-list-item address" href="../agents/finn.html"><img src="../finn.svg" alt="" width="200" height="200"><span>Finn<small>Dive Team</small></span></a>
 <a class="pr-list-item address" href="../agents/faye.html"><img src="../faye.svg" alt="" width="200" height="200"><span>Faye<small>Field Ops</small></span></a>
 <a class="pr-list-item address" href="../agents/flo.html"><img src="../flo.svg" alt="" width="200" height="200"><span>Flo<small>Surveillance</small></span></a>
 <a class="pr-list-item address" href="../agents/buck.html" aria-current="page"><img src="../buck.svg" alt="" width="200" height="200"><span>Buck<small>Crime Lab</small></span></a>
@@ -51,9 +50,9 @@
 <a class="pr-list-item" href="../cases/041.html"><span><span>#041</span> The Ghost Train</span></a>
 <a class="pr-list-item" href="../cases/040.html"><span><span>#040</span> The Upstream Ducks</span></a>
 </section></aside>
-  </pr-world>
+  </pr-sidebar>
   <footer class="pr-stack">
-    <nav class="pr-cluster" aria-label="Bureau information"><a href="../index.html">HQ</a><a href="../archive.html">Case Archives</a><a href="../agents.html">Agents</a><a href="../evidence.html">Evidence</a><a href="../hotline.html">Hotline</a></nav>
+    <nav class="pr-nav" aria-label="Bureau information"><a href="../index.html">HQ</a><a href="../archive.html">Case Archives</a><a href="../agents.html">Agents</a><a href="../evidence.html">Evidence</a><a href="../hotline.html">Hotline</a></nav>
     <p>FFFBI &nbsp;·&nbsp; HEADQUARTERS &nbsp;·&nbsp; 2004</p>
   </footer>
 </div>

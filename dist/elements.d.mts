@@ -169,6 +169,7 @@ declare global {
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
+export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
 export function definePlayroom(...names: PlayroomTag[]): void
 export function defineActions(): CustomElementConstructor | undefined
 export function defineActivity(): CustomElementConstructor | undefined

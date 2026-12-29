@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.17.1",
+  "version": "0.18.0",
   "styles": [
     "activities.css",
     "art.css",
@@ -538,6 +538,9 @@
     ],
     "--pr-segments": [
       "scene.css"
+    ],
+    "--pr-screen-edge": [
+      "stage.css"
     ],
     "--pr-world-gap": [
       "world.css"

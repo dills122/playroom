@@ -10,11 +10,11 @@ The [2005 reference](https://www.webdesignmuseum.org/uploaded/fullscreen/2005/ki
 
 ## Package and site
 
-Use the public `dist/` and `fonts/` directories from `playroom-theme@0.17.0` side by side, two levels above this folder’s index. The [field report](../../docs/research/after-school-field-test/kids-wb.md) describes the clean npm test.
+Use the public `dist/` and `fonts/` directories from `playroom-theme@0.18.0` side by side, two levels above this folder’s index. The [0.18 field report](../../docs/research/after-school-018/kids-wb.md) compares this version with the [original npm field test](../../docs/research/after-school-field-test/kids-wb.md).
 
 - [Portraits](portraits.js) sets a shallow trail on all 32 pages. Playroom measures the five tilted buttons or native links, chooses positions and can return them to normal flow.
-- The [TV](saturday.js) connects four pickers and two sequences. Playroom updates pressed states, channel and panel positions, the speech bubble and the last button label. The site chooses focus, remembers the mode in browser history and loads the same SVG images used on the [inner pages](shows.html).
-- The cabinet shape, TV screen coordinates, physical key faces and the side-to-bottom switch at 700 px are local. At 320 px the channel arrows are 44 px high and the in-TV listings are about 28 px high. The [full guide](schedule.html) offers larger rows.
+- The [TV](saturday.js) connects four pickers and two sequences. Playroom updates pressed states, channel and panel positions, the speech bubble and the last button label. The site gets the native click from Picker, chooses focus, restores the channel silently with Playroom.whenReady after Back and loads the same SVG images used on the [inner pages](shows.html).
+- The cabinet shape, TV screen coordinates, key colors and placement and the side-to-bottom switch at 700 px are local. At 320 px the channel arrows are 44 px high and the in-TV listings are about 28 px high. The [full guide](schedule.html) offers larger rows.
 - The [network styles](network.css) configure Playroom world regions, stages, collection grids, split inspectors, lists, cards, navigation and storybook pages. All 31 inner pages retain regular links without scripts. The home fallback shows Jet Cat with a link and the four departments.
 
 The [shared journeys](../../test/after-school.mjs) cover tuning, Back, focus and navigation. To check the package boundary, block `dist/collection.css` and reload All shows at 1024 px. Its two columns become an ordinary stack. Block `dist/elements.js` on the TV and use the Schedule link under the poster.

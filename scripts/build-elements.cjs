@@ -146,7 +146,12 @@ module.exports = function buildElements(catalog) {
     "import { register } from './src/elements/runtime.mjs'",
     "import * as api from './src/elements/bindings.mjs'",
   ]
-  const auto = [...entry]
+  const auto = [
+    ...entry,
+    "import { whenReady } from './src/elements/ready.mjs'",
+    "globalThis.Playroom = Object.assign(globalThis.Playroom || {}, { whenReady })",
+  ]
+  entry.push("export { whenReady } from './src/elements/ready.mjs'")
   const names = [],
     tags = [],
     types = [],
@@ -333,6 +338,7 @@ declare global {
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
+export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
 export function definePlayroom(...names: PlayroomTag[]): void
 ${types.join('\n')}
 `

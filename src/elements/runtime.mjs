@@ -172,14 +172,11 @@ export function register(tag, classNames, native, mount) {
           ? { childList: true, subtree: true, attributeFilter: ['aria-current', 'data-layout'] }
           : { childList: true }
       )
-      // A parser-created element may connect before its HTML children exist.
-      if (this.ownerDocument.readyState === 'loading') {
-        this.#ready = () => this.#schedule()
-        this.ownerDocument.addEventListener('DOMContentLoaded', this.#ready, { once: true })
-      } else this.#schedule()
+      this.#schedule()
     }
     disconnectedCallback() {
       this.ownerDocument.removeEventListener('DOMContentLoaded', this.#ready)
+      this.#ready = undefined
       removeEventListener('load', this.#late)
       this.#observer?.disconnect()
       this.#page = undefined
@@ -190,7 +187,16 @@ export function register(tag, classNames, native, mount) {
       else this.#schedule()
     }
     #schedule() {
-      if (!this.isConnected || this.#queued) return
+      if (!this.isConnected || this.#queued || this.#ready) return
+      // Pre-upgrade options, attributes and parsed children must share one initial mount.
+      if (this.ownerDocument.readyState === 'loading') {
+        this.#ready = () => {
+          this.#ready = undefined
+          this.#schedule()
+        }
+        this.ownerDocument.addEventListener('DOMContentLoaded', this.#ready, { once: true })
+        return
+      }
       this.#queued = true
       queueMicrotask(() => {
         this.#queued = false

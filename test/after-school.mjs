@@ -16,14 +16,12 @@ let theme
 if (options.includes('--npm')) {
   const consumer = process.env.PLAYROOM_CONSUMER
     ? pathToFileURL(resolve(process.env.PLAYROOM_CONSUMER) + '/')
-    : new URL('./after-school-consumer/', import.meta.url)
+    : (await import('./after-school-consumer/install.mjs')).install()
   theme = new URL('node_modules/playroom-theme/', consumer)
   const manifest = async (root) => JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
   const installed = await manifest(theme)
   assert.equal(installed.name, 'playroom-theme')
-  const expected = process.env.PLAYROOM_CONSUMER
-    ? (await manifest(new URL('../', import.meta.url))).version
-    : (await manifest(consumer)).dependencies['playroom-theme']
+  const expected = (await manifest(new URL('../', import.meta.url))).version
   assert.equal(installed.version, expected)
   console.log('Serving dist/ and fonts/ only from npm playroom-theme@' + installed.version)
 }
@@ -83,7 +81,7 @@ async function journeys(browser) {
   await p.waitForSelector('.enter-pin')
   await p.keyboard.press('Escape')
   assert.equal(await p.isVisible('.enter-pin'), false)
-  await click('[data-key=command]')
+  await click('#pins [data-key=command]')
   await click('.enter-pin', 'command.html')
   await controller('pr-sequence')
   const link = () => p.getAttribute('.read', 'href')
@@ -100,8 +98,12 @@ async function journeys(browser) {
   await click('#hints')
   await p.waitForSelector('#map.show')
   await p.focus('#map [data-key=diary]')
-  await p.setViewportSize(size(313))
+  await p.setViewportSize({ width:313, height:320 })
   await focus('nav [data-page=diary]')
+  await p.waitForFunction(() => {
+    const rect = document.activeElement.getBoundingClientRect()
+    return rect.top >= 0 && rect.bottom <= innerHeight
+  })
   await p.setViewportSize(size(390))
   await click('nav [data-page=planner]', 'calendar.html')
   await click('.month a[href="june-12.html"]', 'june-12.html')

@@ -7,8 +7,8 @@
   line-height: 1.4;
   text-align: left;
 }
-.records :where(.crumbs, .paper, footer) a:not([class]) { text-decoration: underline; text-underline-offset: 2px; font-weight: bold; color: var(--pr-link-ink) }
-.records :where(.crumbs, .paper, footer) a:not([class]):hover { color: white }
+.records :where(.crumbs, .paper) a:not([class]) { text-decoration: underline; text-underline-offset: 2px; font-weight: bold; color: var(--pr-link-ink) }
+.records :where(.crumbs, .paper) a:not([class]):hover { color: white }
 .skip { color: var(--pr-gold); position: absolute; top: -100px; left: 0; background: #101e26; padding: 12px; z-index: 2 }
 .skip:focus { top: 0 }
 .letterhead { background: #050c0d; border-bottom: 3px solid #1a4243; padding: 14px 20px }
@@ -17,21 +17,18 @@
 .mini { --pr-cluster-gap: 3px }
 .mini img { width: 42px; height: 42px; border-radius: 12% }
 .agency { font: bold small-caps 17px/1.08 var(--pr-display) }
-.letterhead nav {
-  --pr-secondary: transparent;
-  --pr-on-secondary: var(--pr-gold);
-  --pr-nav-active: #173c3d;
-  --pr-nav-ink: #fffdeb;
-  --pr-control-pad: 4px .55em;
-}
-.letterhead nav a { text-decoration: underline; text-underline-offset: 3px }
 .letterhead nav a[aria-current] { text-decoration-style: double }
 .inner { width: min(var(--pr-container-width), 95%) }
-.crumbs { --pr-cluster-gap: 0 .65em; justify-content: space-between; margin: 13px 0 18px; font-size: 14px; color: #f0f2df; font-weight: bold }
+.crumbs { --pr-cluster-gap: 0 .65em; margin: 13px 0 18px; font-size: 14px; color: #f0f2df; font-weight: bold }
 .page-number { white-space: nowrap; color: #c5e7d9 }
 .page-number a { margin-left: 10px }
 .crumbs a { display: inline-block; padding-block: 6px }
-.records .pr-world { column-gap: 24px; align-items: start }
+/* Put the index on the left only when both it and the report fit. */
+pr-sidebar {
+  --pr-sidebar-width: 14.75rem;
+  --pr-content-min: 26rem;
+  --pr-gap: clamp(16px, 2.4vw, 24px);
+}
 .index-rail {
   --pr-gap: 18px;
   --pr-item-min: 15rem;
@@ -71,14 +68,18 @@
 .paper .note { margin: 16px 0 0; font-size: 20px }
 .extra { margin-top: 20px; padding-top: 14px; border-top: 1px dashed #aa9163 }
 .paper header+.extra { border: 0; padding-top: 0 }
-.file-links { --pr-gap: 0 }
-.file-links a { padding-block: 7px; font-size: 15px; display: block }
-.file-links small { color: #693d25; display: inline-block; min-width: 150px; margin-right: .5em; font-weight: bold; font-size: 14px }
-.listings { --pr-gap: 0 }
+.paper .pr-list-item {
+  --pr-cluster-gap: 7px;
+  --pr-surface-raised: #ffedbd;
+  --pr-border: #aa9163;
+}
+.file-links small { min-width: 10em; font-size: .9em; color: #693d25 }
+.file-links a, .messages a { font-size: .94em; text-decoration: underline }
+.listings, .messages { --pr-gap: 0 }
 .archive-row {
   --pr-tool-width: 39%;
   --pr-content-min: 15rem;
-  --pr-gap: 21px;
+  --pr-gap: clamp(10px, 2vw, 21px);
   padding-block: 17px;
   align-items: center;
 }
@@ -90,33 +91,25 @@
 .archive-row img[src$="missing.svg"] { object-position: 70% center }
 .archive-row span { font: 15px/1.27 var(--pr-body); color: #302923 }
 .archive-row small, .specimens small { display: block; color: #79422e; text-transform: uppercase; font-size: 12px; font-weight: bold; letter-spacing: .06em }
-.archive-row strong { font: 700 21px/1.2 var(--pr-display); display: block; color: #145156; text-decoration: underline; text-underline-offset: 2px; margin: 4px 0 6px }
+.archive-row strong { text-wrap: balance; font: 700 21px/1.2 var(--pr-display); display: block; color: #145156; text-decoration: underline; text-underline-offset: 2px; margin: 4px 0 6px }
 .archive-row:hover strong { color: #972a23 }
 .archive-row:hover img { outline: 2px solid #972a23 }
-.profile-row { --pr-control-size: 82px; --pr-surface-raised: #ffedbd; --pr-border: #aa9163; padding-block: 11px; font-weight: normal }
+.paper .profile-row { --pr-control-size: clamp(66px, 13vw, 82px); --pr-cluster-gap: 12px; font-weight: normal }
 .profile-row img { aspect-ratio: 1; border-radius: 9% }
 .specimens { --pr-item-min: 28%; --pr-gap: 18px; align-items: start }
 .specimens a { --pr-gap: 6px; color: var(--pr-link-ink); text-decoration: underline; font-size: 15px; line-height: 1.1 }
 .specimens img { box-shadow: 2px 3px #71482e44; border: 4px solid white; width: min(100%,147px); margin-bottom: 3px }
 .specimens a:hover img { outline: 2px solid #972a23 }
-.messages { --pr-gap: 0 }
 .messages section { border-top: 1px dashed #aa9163; padding: 12px 0 6px }
 .messages h2 { margin-bottom: 5px; font-size: 18px }
-.messages a { display: inline-block; padding: 7px 0; font-size: 15px }
-.records footer { --pr-link-ink: #c2e6d8; text-align: center; padding: 21px 0 18px; --pr-gap: 2px; --pr-cluster-gap: 16px }
-.records footer a { min-height: var(--pr-control-size); display: inline-flex; align-items: center }
-@media (max-width: 41.999rem) {
-  .index-rail { margin-top: 24px; --pr-gap: 14px }
-}
+.records footer { padding-block: 21px 18px }
 @media (max-width:960px) {
   .letterhead>.pr-container { justify-content: center; gap: 8px 30px }
   .letterhead { padding: 10px 8px 5px }
   .agency { display: none }
-  .records .pr-world { column-gap: 16px }
   .records .paper { --pr-pad: 19px }
   .records .paper header { --pr-cluster-gap: 8px }
   .records .stamp { font-size: 13px; padding: 3px 6px }
-  .records .archive-row { --pr-gap: 16px }
   .paper .story-text figure { margin-right: 18px }
 }
 @media (max-width: 775px) {
@@ -130,8 +123,8 @@
   .records .folder-tab { top: -35px; font-size: 15px }
 }
 @media (max-width: 550px) {
-  .records { font-size: 15px; --pr-button-size: 14px; --pr-control-pad: 6px 9px }
-  .letterhead nav { --pr-type-size: 14px; --pr-control-pad: 4px .4em }
+  .records { font-size: 15px }
+  .letterhead nav { --pr-type-size: 14px }
   .mini img { width: 33px; height: 33px }
   .agency { font-size: 13px }
   .letterhead .badge-home { --pr-cluster-gap: 10px }
@@ -144,22 +137,14 @@
   .paper .story-text .wideshot { width: min(94%,270px); margin: 12px auto 20px; float: none }
   .paper .byline { font-size: 14px; margin: 0 0 12px }
   .paper .note { font-size: 18px }
-  .records .archive-row { --pr-gap: 10px; --pr-tool-width: 100% }
   .archive-row:not(.profile-row) img { aspect-ratio: 2.5 }
   .archive-row strong { font-size: 20px }
-  .paper .profile-row { --pr-control-size: 66px; --pr-cluster-gap: 10px }
   .profile-row small { font-size: 11px }
-  .file-links small { display: block; font-size: 13px }
-  .file-links a, .messages a { min-height: 42px }
-  .file-actions { justify-content: center }
-  .file-actions .pr-button { flex-basis: 100%; margin: 2px auto 4px }
   .specimens { --pr-gap: 13px; --pr-item-min: 40% }
   .specimens a { font-size: 14px }
-  .records footer { --pr-cluster-gap: 12px }
 }
 @media(max-width:390px) {
-  .letterhead nav { --pr-type-size: 12px; --pr-control-pad: 4px .25em }
-  .records footer { --pr-cluster-gap: 7px; font-size: 12px }
+  .letterhead nav { --pr-type-size: 12px }
   .agency { display: none }
   .mini img { width: 39px; height: 39px }
   .records .folder-tab { font-size: 14px; top: -32px }
@@ -167,4 +152,20 @@
   .paper h1 { font-size: 23px }
   .paper .story-text figure { width: 41% }
   .paper .story-text figcaption { font-size: 13px }
+}
+
+/* Print the open file with its byline and cross-references, without a second
+   sheet of navigation. Keep the agency masthead and the file number. */
+@media print {
+  .records :is(.pr-nav, .crumbs, .file-actions, .index-rail) { display: none }
+  .inner { width: 100% }
+  .badge-home, footer p { color: #183637 }
+  .records footer { padding-block: 10px }
+  .records .folder { margin-top: 40px }
+  .file-links .pr-list-item { --pr-control-size: 1.5rem; --pr-cluster-gap: 3px }
+  .paper .extra { margin-top: 10px; padding-top: 8px }
+  .paper .bio figure { width: 25% }
+  .specimens img { max-width: 100px }
+  .records .paper { --pr-pad: 16px }
+  .paper :is(figure, .archive-row, .extra, .messages section) { break-inside: avoid }
 }

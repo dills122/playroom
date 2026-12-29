@@ -63,7 +63,9 @@ try {
       await Promise.all(
         [...document.images].map((img) => {
           img.loading = 'eager'
-          return img.decode()
+          return img.decode().catch((error) => {
+            throw Error(document.URL + ' could not decode ' + (img.currentSrc || img.src) + ' · ' + error.message)
+          })
         })
       )
     })
@@ -204,7 +206,7 @@ try {
   // the preview must leave a shareable list URL even after a second page.
   await open('gallery/#?collection=After+School')
   await page.locator('.entry[data-key="fffbi"] [data-preview]').first().click()
-  await demo.locator('a[href="agents/flo.html"]').click()
+  await demo.getByRole('link', { name: 'Agent Flo, Surveillance', exact: true }).click()
   await demo.locator('a[href="../reports/041-flo.html"]').first().waitFor()
   await checkAssets('inside the bureau', demo.locator('body'))
   await page.click('#close')

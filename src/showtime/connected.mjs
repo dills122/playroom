@@ -1,4 +1,5 @@
 // Connected illustrations. Everything resolves in drawing units before the viewport fit.
+import { partners } from './partners.mjs'
 import { plot } from './geometry.mjs'
 const ns = 'http://www.w3.org/2000/svg'
 const svgEl = (name) => document.createElementNS(ns, name)
@@ -493,6 +494,16 @@ export function connected(root, project, options = {}) {
     dead = false
   const originalRatio = root.style.aspectRatio
   const nodes = new Map()
+  function press(key) {
+    const node = nodes.get(key)
+    if (dead || !node?.button || node.button.disabled) return
+    select(key)
+    // Selection can synchronously replace the layer or destroy the board.
+    if (nodes.get(key) !== node || report.selected !== key) return
+    options.activate?.(key, report.controls.find((c) => c.key === key))
+  }
+  const paired = options.directory || options.hints || options.attachments
+    ? partners(root, options, nodes, press) : null
   let measuredWidth, pendingResize
   function refresh() {
     if (dead) return
@@ -514,7 +525,9 @@ export function connected(root, project, options = {}) {
     )
     const fallback = options.mode !== 'presentation' && report.fallbackReasons.length > 0
     report.fallback = fallback
+    const focus = canvas.contains(document.activeElement) ? document.activeElement.dataset.key : null
     root.toggleAttribute('data-directory', fallback)
+    paired?.prepare(report)
     root.setAttribute('data-arranged', '')
     root.style.aspectRatio = fallback ? 'auto' : frame.width + ' / ' + frame.height
     Object.assign(canvas.style, {
@@ -522,9 +535,6 @@ export function connected(root, project, options = {}) {
       height: frame.height + 'px',
       transform: 'scale(' + scale + ')',
     })
-    const focus = canvas.contains(document.activeElement)
-      ? document.activeElement.dataset.key
-      : null
     const used = new Set()
     let index = 0
     for (const l of report.layers) {
@@ -533,7 +543,9 @@ export function connected(root, project, options = {}) {
       let node = nodes.get(l.key)
       const button = isTarget(l)
       const key = l.key
-      if (!node || !!node.button !== button || node.kind !== l.type) {
+      const command = button && paired?.command(key)
+      const link = command?.localName === 'a'
+      if (!node || !!node.button !== button || node.kind !== l.type || (button && link !== node.link)) {
         node?.remove()
         node = document.createElement('div')
         node.className = 'pr-drawing-layer'
@@ -545,16 +557,18 @@ export function connected(root, project, options = {}) {
         node.drawing = svg
         node.append(svg)
         if (button) {
-          const b = document.createElement('button')
-          b.type = 'button'
-          b.dataset.key = l.key
+          node.link = link
+          const b = document.createElement(link ? 'a' : 'button')
+          b.dataset.key = key
           b.className = 'pr-hit'
-          b.onclick = () => {
-            if (nodes.get(key) !== node) return
-            select(key)
-            // A synchronous change handler can replace the layer or destroy the board.
-            if (nodes.get(key) !== node || report.selected !== key) return
-            options.activate?.(key, report.controls.find((c) => c.key === key))
+          if (!link) {
+            b.type = 'button'
+            b.onclick = () => {
+              if (nodes.get(key) !== node) return
+              const item = paired?.command(key)
+              if (item) item.click()
+              else press(key)
+            }
           }
           node.button = b
           node.append(b)
@@ -669,7 +683,22 @@ export function connected(root, project, options = {}) {
       if (button) {
         const b = node.button
         b.setAttribute('aria-label', l.label)
-        b.setAttribute('aria-pressed', String(!!l.active))
+        if (command) {
+          b.removeAttribute('aria-pressed')
+          if (!link) b.disabled = command.disabled
+          const attrs = link ? ['href', 'target', 'rel', 'download'] : ['aria-haspopup', 'aria-controls']
+          for (const attr of attrs) {
+            if (command.hasAttribute(attr)) b.setAttribute(attr, command.getAttribute(attr))
+            else b.removeAttribute(attr)
+          }
+        } else {
+          if (options.directory?.mode === 'commands') {
+            b.removeAttribute('aria-haspopup')
+            b.removeAttribute('aria-controls')
+            b.disabled = false
+          }
+          b.setAttribute('aria-pressed', String(!!l.active))
+        }
         for (const [name, v] of [
           ['aria-description', l.description],
           ['data-destination', l.destination],
@@ -685,7 +714,7 @@ export function connected(root, project, options = {}) {
           ',' +
           (1 + (2 * Math.max(0, l.padding)) / h) +
           ')'
-        options.decorate?.(b, l)
+        if (!link) options.decorate?.(b, l)
       }
     }
     for (const [key, node] of nodes)
@@ -693,12 +722,13 @@ export function connected(root, project, options = {}) {
         node.remove()
         nodes.delete(key)
       }
-    if (focus)
+    if (focus && !(fallback && paired?.handoff(focus)))
       (
         nodes.get(focus)?.button ||
         nodes.get(selected)?.button ||
-        canvas.querySelector('button')
+        canvas.querySelector('.pr-hit')
       )?.focus({ preventScroll: true })
+    paired?.place(report)
     options.change?.(report)
   }
   function select(key) {
@@ -714,8 +744,26 @@ export function connected(root, project, options = {}) {
       if (root.clientWidth !== measuredWidth) refresh()
     })
   })
-  refresh()
-  observer.observe(root)
+  function destroy() {
+    if (dead) return
+    dead = true
+    observer.disconnect()
+    if (pendingResize != null) cancelAnimationFrame(pendingResize)
+    paired?.destroy()
+    canvas.remove()
+    nodes.clear()
+    root.classList.remove('pr-connected')
+    root.removeAttribute('data-arranged')
+    root.removeAttribute('data-directory')
+    root.style.aspectRatio = originalRatio
+  }
+  try {
+    refresh()
+    observer.observe(root)
+  } catch (error) {
+    destroy()
+    throw error
+  }
   return {
     get report() {
       return report
@@ -734,17 +782,7 @@ export function connected(root, project, options = {}) {
       options = { ...options, variant }
       refresh()
     },
-    destroy() {
-      dead = true
-      observer.disconnect()
-      if (pendingResize != null) cancelAnimationFrame(pendingResize)
-      canvas.remove()
-      nodes.clear()
-      root.classList.remove('pr-connected')
-      root.removeAttribute('data-arranged')
-      root.removeAttribute('data-directory')
-      root.style.aspectRatio = originalRatio
-    },
+    destroy,
   }
 }
 

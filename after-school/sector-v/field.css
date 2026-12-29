@@ -42,13 +42,13 @@ h1 em { color: #ff4222; }
 .rooms button { justify-content: start; }
 .rooms button span { min-width: 0; text-align: start; }
 .rooms .packed::after { content: "✓"; margin-inline-start: auto; }
-.rooms .lit:not([aria-pressed=true]) { --pr-surface-raised: var(--pr-primary); }
+.rooms [data-partner]:not([aria-pressed=true]) { --pr-surface-raised: var(--pr-primary); }
 .memo { --pr-gap: .4rem; --pr-pad: .55rem; line-height: 1.25; min-height: 8.35rem; }
 .memo h2 { font: bold 1rem monospace; text-transform: uppercase; }
 .memo h2::after { content: "●"; color: var(--pr-mint); }
 
 /* Both layers use the same Playroom composition. Only the drawing zooms. */
-.sheet { --pr-ratio: 900 / 750; --pr-container-width: 114svh; }
+.sheet { container: sheet / inline-size; --pr-ratio: 900 / 750; --pr-container-width: 114svh; }
 .paper { width: 100%; height: auto; overflow: visible; }
 #pins { position: absolute; inset: 0; }
 #pins b {
@@ -62,7 +62,7 @@ h1 em { color: #ff4222; }
   box-shadow: var(--pr-bevel), 2px 3px var(--pr-navy);
 }
 #pins .pr-drawing-layer:nth-child(even) b { right: 0; rotate: 7deg; }
-#pins :is(.lit, [data-active]) b {
+#pins :is([data-partner], [data-active]) b {
   --pr-primary: var(--pr-danger);
   --pr-on-primary: var(--pr-on-danger);
   outline: 3px solid white;
@@ -71,6 +71,10 @@ h1 em { color: #ff4222; }
 #pins .pr-hit:focus-visible { outline: none; }
 .enter-pin { --pr-tilt: -4deg; z-index: 3; }
 
+/* Leave every room tappable. On small drawings Enter docks over the empty lawn. */
+@container sheet (width < 620px) {
+  .enter-pin { left: 81%; top: 82%; --pr-anchor-max: 33%; --pr-tilt: 0deg; --pr-control-pad: .3em; }
+}
 @media (width < 42rem) {
   .rooms { --pr-item-min: 44%; --pr-control-pad: .23em; --pr-button-size: .87rem; }
   pr-stage { --pr-pad: .45rem; --pr-gap: .35rem; }

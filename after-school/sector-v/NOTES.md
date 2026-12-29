@@ -26,17 +26,17 @@ Start at [the treehouse](index.html). Open room 2 and choose **Enter** to fly th
 
 ## Which parts come from Playroom?
 
-This example targets the public files in `playroom-theme@0.17.0`. The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css` and `elements.js`. The tree adds `composition.css` and `connected.css`. The same markup works with the matching files from npm or with the repository build.
+This example targets the public files in `playroom-theme@0.18.0`. The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css` and `elements.js`. The tree adds `composition.css` and `connected.css`. The same markup works with the matching files from npm or with the repository build.
 
 | Look here | Playroom supplies | Sector V supplies |
 | --- | --- | --- |
 | [Map](index.html#pins) and [shared palette](sector.css) | The sidebar arrangement in `pr-world`, the stage, window, flow and control states | Palette, lettering, status text, panel scale and the switch to a denser room list on short screens |
-| [Room selection](plans.js) | Two `pr-picker` controllers and six `pr-connected` control regions | Target coordinates, synchronization between the two inputs, repeated activation, Escape and history |
-| [Enter link](plans.js) | Resolved control centers, widths and heights, plus placement via `pr-composition` and `pr-anchor` | The vertical offset that keeps the link clear of each hatch |
+| [Room selection](plans.js) | One view picker and a `pr-connected` picture with a paired directory | Target coordinates, repeated activation, Escape and history |
+| [Enter link](plans.js) | Resolved control centers, widths and heights, plus placement via `pr-composition` and `pr-anchor` | A 30% vertical offset and a place on the lawn below 620px |
 | [Workshop](workshop.html) and [desk logic](station.js) | Theater layout, responsive `pr-sidebar`, laboratory stage, readout, wrapping `pr-sequence` controllers and caption updates | The tools, motors, pictures and meaning of each choice |
 | [Basement](base.html) | Progress, list rows, buttons, the window and the export control group | The five choices, print layout and SVG export |
 
-The original map already used connected controls. The original desks already used sequences. The rebuild replaces the local page grids and component styling, gives the two selectors to Playroom, and consumes the connected layout report directly. Classes on the structural elements provide styling before upgrade. Native buttons, links and labels preserve their semantics.
+The [0.18 field report](../../docs/research/after-school-018/sector-v.md) compares both builds. The picture and list share one set of keys. The two workshop dials become interactive together through `Playroom.whenReady`. Native buttons, links and labels preserve their semantics.
 
 ## Try a dependency check
 
@@ -45,6 +45,6 @@ Run `npm run test:after-school` at the repository root after installing Playwrig
 ## Limits observed in this example
 
 - The world switches at 42rem. The room collection still needs its own narrower sizing and a reserved area for the Enter action to keep the picture steady. Very short or narrow screens scroll.
-- A numbered target and its text button live in separate components. The site coordinates picker indexes, layer keys, repeated presses and the selected room in the URL. Presentation mode keeps the artwork aligned. The text directory provides an alternative route.
+- The site decides what a repeated room press means and keeps the selected room in the URL. Presentation mode keeps the artwork aligned. The text directory provides an alternative route.
 - The camera, shutter coverage during a slow page change, focus restoration through native history, motion and sound preferences and door movement remain local. See [trip handling](transit.js), [shutter drawing](transit.css) and [illustration rules](field.css).
 - These tests cover this site and the package it imports. They do not measure a first-time developer's learning curve or real phone and screen reader behavior.

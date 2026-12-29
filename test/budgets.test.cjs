@@ -8,14 +8,14 @@ for (const [name, files, limit] of [
   // Artwork projection and nested layouts live in direction. Linked menus use world.
   ['direction', ['direction.js', 'direction.css'], 15 * 1024],
   // Includes the optional picture renderer and range-based editing utilities.
-  ['connected', ['connected.js', 'connected.css'], 12 * 1024],
+  ['connected', ['connected.js', 'connected.css'], 13.5 * 1024],
   ['worlds', ['worlds.js'], 4 * 1024],
   ['world', ['world.js', 'world.css'], 8 * 1024],
   ['art', ['art.js', 'art.css'], 4 * 1024],
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
-  ['web components', ['elements.js'], 41.5 * 1024],
+  ['web components', ['elements.js'], 42 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {

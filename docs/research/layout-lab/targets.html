@@ -18,8 +18,8 @@
       </nav>
       <h1>Compare targets</h1>
       <p>
-        One illustration can have two states. Do the same buttons still fit? Pick a site and try a
-        narrower screen.
+        Pick a site and narrow the screen. See which control runs out of room first and how the page
+        adapts.
       </p>
       <noscript>Enable JavaScript to measure the live pages.</noscript>
       <section class="pr-card tools" aria-label="Compare settings">
@@ -29,6 +29,9 @@
             <option value="sector-v">Sector V Treehouse</option>
             <option value="barbie">Barbie’s bedroom</option>
             <option value="kids-wb">Kids’ WB TV</option>
+            <option value="playhouse">Playhouse Valley</option>
+            <option value="fffbi">FFFBI headquarters</option>
+            <option value="nick">Nick show strip</option>
           </select>
         </label>
         <label
@@ -40,36 +43,54 @@
           <input id="pad" type="range" min="0" max="30" value="0" />
         </label>
         <div id="presets"></div>
-        <label class="pr-choice"><input id="boxes" type="checkbox" checked /> Show hit areas</label>
+        <div class="switches">
+          <label class="pr-choice"
+            ><input id="boxes" type="checkbox" checked /> Show hit areas</label
+          >
+          <label class="pr-choice"><input id="numbers" type="checkbox" /> Number tab stops</label>
+          <label class="pr-choice"><input id="frame" type="checkbox" disabled /> Art frame</label>
+          <label class="pr-choice"
+            ><input id="attachment" type="checkbox" disabled /> Attachment</label
+          >
+        </div>
+        <label id="pick" hidden
+          >Follow a target
+          <select class="pr-input" id="target"></select>
+        </label>
       </section>
       <p id="status" role="status">Loading both pages…</p>
+      <p id="guide"></p>
       <section class="pair" aria-label="Two views" id="views"></section>
       <section class="pr-card notes">
         <h2>Target sizes</h2>
-        <p id="guide"></p>
+        <p>
+          Each cell shows width × height and the top left corner (x, y) in the original screen’s CSS
+          pixels. Numbers follow the visible keyboard controls in each group.
+        </p>
         <ul id="issues"></ul>
         <table>
           <thead>
             <tr>
-              <th>Control</th>
-              <th id="left"></th>
-              <th id="right"></th>
+              <th scope="col">Control</th>
+              <th scope="col" id="left"></th>
+              <th scope="col" id="right"></th>
             </tr>
           </thead>
           <tbody></tbody>
         </table>
         <p>
-          Sizes are in CSS pixels on the original page. The previews scale to fit. We compare bounding
-          boxes, including any extra space you add. Rounded, tilted or clipped controls may have less
-          overlap than the boxes suggest.
+          Extra space expands the blue boxes for the overlap and edge checks only. Red marks a
+          warning. Rounded, tilted or clipped controls may occupy less than their rectangles. The
+          scaled previews leave the actual page layout and target sizes unchanged.
         </p>
         <a id="visit">Try the full site ↗</a>
       </section>
       <section class="pr-card notes" id="starter">
         <h2>Take a door home</h2>
         <p>
-          In Moonlight Post, three doors lead to one letter. Compare a plain HTML disclosure, a Worlds
-          preview and a Web Component. The ZIP includes both pages, scripts, fonts and styles.
+          In Moonlight Post, three doors lead to one letter. Compare a plain HTML disclosure, a
+          Worlds preview and a Web Component. The ZIP includes both pages, scripts, fonts and
+          styles.
         </p>
         <div class="tools">
           <a href="../../../starters/doorway/index.html">Open Moonlight Post</a>

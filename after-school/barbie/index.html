@@ -96,7 +96,7 @@
         </div>
       </header>
       <img data-region="stage" class="scene pr-screen" src="bedroom.webp" width="1536" height="1024" alt="Barbie’s sunny Malibu bedroom with a diary on the bed, a boombox on the nightstand, an open closet and a fluffy kitten." fetchpriority="high">
-      <div data-region="overlay" class="hotspots">
+      <div data-region="overlay" data-inset="screen" class="hotspots">
         <svg class="decal" aria-hidden="true" hidden><use/></svg>
         <pr-connected id="map" role="group" aria-label="Explore the picture"></pr-connected>
         <div class="labels" aria-hidden="true"></div>
@@ -155,12 +155,12 @@
       <div class="page">
         <p>Pick a sticker for my diary cover!</p>
         <pr-grid columns="3"><pr-picker id="stickers" class="pr-collection" role="group" aria-label="Diary stickers">
-          <button class="pr-swatch" aria-label="Daisy"><svg aria-hidden="true"><use href="#flower"/></svg></button>
-          <button class="pr-swatch" aria-label="Smiley"><svg aria-hidden="true"><use href="#sticker"/></svg></button>
-          <button class="pr-swatch" aria-label="Heart"><svg aria-hidden="true"><use href="#heart"/></svg></button>
-          <button class="pr-swatch" aria-label="Star"><svg aria-hidden="true"><use href="#star"/></svg></button>
-          <button class="pr-swatch" aria-label="Paw print"><svg aria-hidden="true"><use href="#paw"/></svg></button>
-          <button class="pr-swatch" aria-label="CD"><svg aria-hidden="true"><use href="#cd"/></svg></button>
+          <button class="pr-swatch" data-key="flower" aria-label="Daisy"><svg aria-hidden="true"><use href="#flower"/></svg></button>
+          <button class="pr-swatch" data-key="sticker" aria-label="Smiley"><svg aria-hidden="true"><use href="#sticker"/></svg></button>
+          <button class="pr-swatch" data-key="heart" aria-label="Heart"><svg aria-hidden="true"><use href="#heart"/></svg></button>
+          <button class="pr-swatch" data-key="star" aria-label="Star"><svg aria-hidden="true"><use href="#star"/></svg></button>
+          <button class="pr-swatch" data-key="paw" aria-label="Paw print"><svg aria-hidden="true"><use href="#paw"/></svg></button>
+          <button class="pr-swatch" data-key="cd" aria-label="CD"><svg aria-hidden="true"><use href="#cd"/></svg></button>
         </pr-picker></pr-grid>
         <div class="actions pr-controls">
           <button class="pr-button" id="peel" disabled>Peel off</button>

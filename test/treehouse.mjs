@@ -13,7 +13,7 @@ export async function treehouse(browser, site) {
   const base = new URL('after-school/sector-v/', site)
   try {
     await page.goto(new URL('index.html', base).href)
-    await page.locator('[data-key=command]').click()
+    await page.locator('#pins [data-key=command]').click()
     const enter = page.locator('.enter-pin')
     await enter.press('Enter')
     await page.waitForSelector('html.diving')

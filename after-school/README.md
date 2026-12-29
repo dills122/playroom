@@ -34,9 +34,9 @@ For an image with destinations, start with a [scene](https://dills122.github.io/
 
 The [treehouse sketch](https://dills122.github.io/playroom/after-school/sector-v-sketch/) lets you compare an early plan with the finished drawing. Try [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/) to place your own controls.
 
-## Test the published package
+## Test the npm package
 
-[Read the six field reports](../docs/research/after-school-field-test/README.md) for before and after measurements, source links and the problems still handled by each site. The [isolated consumer](../test/after-school-consumer/README.md) runs the same browser journeys using the pinned npm files. Every page has to demonstrate a real layout change when the package styles are removed.
+[The 0.18 reports](../docs/research/after-school-018/README.md) compare the current sites with [the first six rebuilds](../docs/research/after-school-field-test/README.md). Check which features moved into Playroom, which still needed site code and the cost of the optional bundles. Run `npm run build` and `npm run test:after-school -- --npm` at the repository root to pack and install the local version in an [isolated consumer](../test/after-school-consumer/README.md).
 
 ## Running locally
 

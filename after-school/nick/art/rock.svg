@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" stroke="#1b1237" stroke-linejoin="round" stroke-width="3.5">
+<defs>
+  <g id="eyes" stroke="#1b122d" stroke-width="3" fill="white">
+    <ellipse cx="39" cy="47" rx="13" ry="18" transform="rotate(-13 39 47)"/>
+    <ellipse cx="62" cy="44" rx="13" ry="20" transform="rotate(14 62 44)"/>
+    <g stroke="none" fill="#19152d"><ellipse cx="44" cy="48" rx="5.5" ry="9"/><ellipse cx="60" cy="47" rx="6" ry="10"/></g>
+    <g stroke="none"><circle cx="46" cy="44" r="2"/><circle cx="62" cy="43" r="2.6"/></g>
+  </g>
+</defs>
+  <g id="rock" fill="#ffcc0e">
+    <path d="M28 88L31 73L15 78L22 62L4 51L21 47L2 21L39 30L44 4L56 20L84 4L78 32L98 29L85 53L94 67L74 67Q73 95 28 88Z"/>
+    <use href="#eyes"/>
+    <path d="M13 49L12 37L87 32L80 54L62 56L52 43L44 57L24 58Z" fill="#27203b"/>
+    <path d="M21 49L29 41M30 53L42 40M62 48L69 39M70 50L78 40" stroke="#58c5f8" stroke-width="3"/>
+    <path d="M35 69L67 62Q56 87 35 69Z" fill="white"/>
+  </g>
+</svg>
