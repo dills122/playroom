@@ -115,13 +115,19 @@ async function createView(index, site, url) {
     doc.head,
     'html{scrollbar-width:none} ::-webkit-scrollbar{display:none} *,*::before,*::after{transition:none!important;animation:none!important}'
   )
-  await doc.fonts.ready
   await nextFrame()
   if (!frame.isConnected) return
   if (index) site.second?.(doc)
   // A controller can switch layouts after the parent frame has resized.
   const board = doc.querySelector(site.board)
   if (!board) throw new Error('Missing target group')
+  // Offscreen frames can defer font loading. Show the pair immediately and
+  // measure again with the final type, unless the visitor has switched sites.
+  doc.fonts.ready.then(() => {
+    if (!frame.isConnected) return
+    board.controller?.refresh?.()
+    resize()
+  })
   if (!site.strip) {
     new MutationObserver(resize).observe(board, {
       attributes: true,

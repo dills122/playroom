@@ -11,17 +11,47 @@ async function compare(browser, base) {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
   page.setDefaultTimeout(8000)
+  // A below-the-fold preview may not finish loading its fonts until scrolled into view.
+  const holdFonts = browser.browserType().name() === 'chromium'
+  if (holdFonts) await page.addInitScript(() => {
+    if (!location.pathname.endsWith('/playhouse/index.html')) return
+    const fonts = document.fonts
+    const ready = fonts.ready
+    const gate = new Promise(resolve => {
+      window.releaseFonts = () => {
+        delete fonts.ready
+        resolve(ready)
+      }
+    })
+    Object.defineProperty(fonts, 'ready', { configurable: true, value: gate })
+  })
   await page.goto(base + 'docs/research/layout-lab/targets.html')
-  const count = (selector, n) =>
+  const count = (selector, n, options) =>
     page.waitForFunction(
       ([query, total]) => document.querySelectorAll(query).length === total,
-      [selector, n]
+      [selector, n],
+      options
     )
   const status = (text) =>
     page.waitForFunction((s) => document.querySelector('#status').textContent.includes(s), text)
   const site = async (id, rows) => {
     await page.selectOption('#site', id)
-    await count('tbody tr', rows)
+    try {
+      // Switching sites navigates two complete documents, including their artwork.
+      await count('tbody tr', rows, { timeout: 25000 })
+    } catch (error) {
+      const state = await page.evaluate(() => ({
+        status: document.querySelector('#status').textContent,
+        rows: document.querySelectorAll('tbody tr').length,
+        frames: [...document.querySelectorAll('iframe')].map(({ contentDocument: doc }) => ({
+          path: doc?.location.pathname,
+          ready: doc?.readyState,
+          fonts: doc?.fonts.status,
+          targets: doc?.querySelectorAll('[data-visit]:not([hidden])').length,
+        })),
+      }))
+      throw new Error('Failed to compare ' + id + ' ' + JSON.stringify({ state, errors }), { cause: error })
+    }
   }
   const preset = (width) => page.click('#presets button[value="' + width + '"]')
   const fits = async () =>
@@ -128,6 +158,9 @@ async function compare(browser, base) {
     .waitFor()
   await site('playhouse', 7)
   await second.locator('.pr-scene.night').waitFor()
+  if (holdFonts) {
+    for (const frame of page.frames().slice(1)) await frame.evaluate(() => window.releaseFonts())
+  }
   await preset(290)
   await status('Text list')
   await preset(390)
