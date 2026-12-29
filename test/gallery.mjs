@@ -64,6 +64,7 @@ export async function gallery(page, open, audit) {
   await page.selectOption('#collection', 'After School')
   await count(6)
   assert.equal(await page.innerText('.entry:first-child [data-field="palette"]'), '8 pages')
+  await loadPreviews()
   await page.reload()
   await count(6)
   await page.click('#filters [type=reset]')
@@ -173,6 +174,7 @@ export async function gallery(page, open, audit) {
   await page.click('#complete')
   await page.waitForLoadState('domcontentloaded')
   assert.equal(await page.locator('#sites li').count(), 6)
+  await loadPreviews()
   await page.click('#demos')
   await page.waitForURL('**/gallery/index.html#?search=maple')
   await count(1)
@@ -192,6 +194,9 @@ export async function gallery(page, open, audit) {
   assert.equal(await focused.getAttribute('data-key'), key)
   assert.ok((await focused.boundingBox()).y > 48)
   await page.setViewportSize(desktop)
+  // Restoring the desktop grid starts another row of lazy requests. Let them
+  // decode before the browser suite navigates away and cancels those files.
+  await loadPreviews()
   console.log(
     'Gallery filters, ' +
       demos.length +
