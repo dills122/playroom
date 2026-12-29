@@ -22,7 +22,7 @@ nav { --pr-control-pad: .35em .45em; }
 .terminal [data-region=footer] { --pr-cluster-gap: 1rem; }
 .panel, .report { --pr-pad: clamp(.75rem, 2vw, 1.5rem); }
 nav .done b::after { content: '✓'; }
-nav a[aria-current] { font-weight: 900; }
+nav a[aria-current] { font-weight: 900; cursor: default; }
 .pr-readout { letter-spacing: .035em; }
 #illustration { --pr-ratio: 640 / 420; }
 #illustration svg, #output svg, .report svg { width: 100%; height: auto; }
@@ -32,7 +32,8 @@ nav a[aria-current] { font-weight: 900; }
 #notice { font-weight: 700; color: var(--pr-success); }
 
 @media (width < 48rem) {
-  nav a span { display: none; }
+  /* Keep the room name available when only its number fits. */
+  nav a span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   nav { --pr-control-pad: .25rem; }
   .station { --pr-pad: .75rem; --pr-gap: .6rem; }
   .pr-readout { font-size: .9rem; }

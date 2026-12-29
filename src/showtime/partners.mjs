@@ -76,7 +76,7 @@ export function partners(root, { directory, hints, attachments = [] }, nodes, pr
     command(key) {
       if (commands) return items.get(key)
     },
-    place(report) {
+    place(report, overlaps) {
       const { width, height, controls, selected, fallback } = report
       const byKey = new Map(controls.map((c) => [c.key, c]))
       if (hints) {
@@ -100,7 +100,12 @@ export function partners(root, { directory, hints, attachments = [] }, nodes, pr
           el.style.top = percent(center.y + 0.78 * (box.bottom - center.y), height)
         }
       }
-      for (const { element, key, offsetX = 0, offsetY = 0 } of attachments) {
+      for (const entry of attachments) {
+        const { element, key, offsetX = 0, offsetY = 0, placement } = entry
+        if (placement) {
+          placement(entry, root, report, signal, items, overlaps)
+          continue
+        }
         const layer = byKey.get(key ?? selected)
         element.toggleAttribute('data-pr-detached', !layer || fallback)
         if (!layer || fallback) continue

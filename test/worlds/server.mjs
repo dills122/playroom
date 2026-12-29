@@ -5,7 +5,7 @@ import { extname } from 'node:path'
 
 const repo = new URL('../../', import.meta.url)
 
-export async function exampleServer(theme = repo) {
+export async function exampleServer(theme = repo, site = repo) {
   const types = {
     '.html': 'text/html; charset=utf-8',
     '.svg': 'image/svg+xml',
@@ -17,6 +17,7 @@ export async function exampleServer(theme = repo) {
     '.png': 'image/png',
     '.md': 'text/plain',
     '.txt': 'text/plain',
+    '.zip': 'application/zip',
   }
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://127.0.0.1')
@@ -30,7 +31,7 @@ export async function exampleServer(theme = repo) {
     ) {
       try {
         // A missing file in the consumer must fail, even if it exists in the repo.
-        const root = /^(dist|fonts)\//.test(path) ? theme : repo
+        const root = /^(dist|fonts)\//.test(path) ? theme : site
         const content = await readFile(new URL('./' + path, root))
         res.writeHead(200, { 'content-type': type }).end(content)
         return

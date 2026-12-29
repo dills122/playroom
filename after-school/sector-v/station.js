@@ -11,21 +11,20 @@
   if(Transit.session.get('cutaway')==='1') $('#return').search+='&cutaway=1';
   function status(message){ $('#notice').textContent=message; }
   function refresh() {
-    const n=Object.keys(Sector.data).length;
-    $('.kit span').textContent=n+'/5';
+    const counter=$('.kit span');
+    if(counter) counter.textContent=Sector.count+'/5';
     for(const a of $$('nav [data-room]')){
       const done=Object.hasOwn(Sector.data,a.dataset.room);
       const room=rooms.find(([id])=>id===a.dataset.room);
       a.classList.toggle('done',done);
-      a.setAttribute('aria-label',room[1]+(done?', saved':''));
+      if(done) a.setAttribute('aria-description','Saved');
+      else a.removeAttribute('aria-description');
       a.title=room[1];
     }
     // A visitor can start on any floor, or arrive straight from a briefing.
     const next=$('.next');
     if(next){
-      const floor=rooms.findIndex(([id])=>id===page);
-      const order=[...rooms.slice(floor+1,5),...rooms.slice(0,floor)];
-      const missing=order.find(([id])=>!Object.hasOwn(Sector.data,id));
+      const missing=Sector.nextRoom(page);
       next.href=(missing?missing[0]:'base')+'.html';
       next.textContent=(missing?'Next · '+missing[1]:'Open field file')+' ▶';
     }
@@ -179,7 +178,7 @@
   }
   function dossier() {
     const data=Sector.data;
-    const total=Object.keys(data).length;
+    const total=Sector.count;
     const ready=total===5;
     const filled=k=>Object.hasOwn(data,k);
     const {lookout:l,command:i,hangar:v,workshop:w,bunks:b}=data;

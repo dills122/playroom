@@ -73,6 +73,12 @@ try {
   await button('Undo').click()
   assert.equal(await p.locator('output').innerText(), '0')
 
+  // A duplicate subscription from Strict Mode would count this switch twice.
+  await p.waitForFunction(() => document.querySelector('[data-switches]').textContent === '1')
+  assert.equal(await p.inputValue('select'), 'stats')
+  await p.selectOption('select', 'log')
+  await selected('Log')
+  await p.waitForFunction(() => document.querySelector('[data-switches]').textContent === '2')
   await p.goto(origin + '/angular')
   await p.getByRole('button', { name: 'Leaf', pressed: true }).waitFor()
   await p.locator('pr-button button.pr-button').waitFor()
@@ -85,6 +91,13 @@ try {
   await button('Reset count').click()
   await p.waitForFunction(() => document.querySelector('output').textContent === '0')
   assert.equal(await button('Leaf').getAttribute('aria-pressed'), 'true')
+
+  assert.equal(await p.inputValue('select'), 'leaf')
+  await p.selectOption('select','shell')
+  await p.getByRole('button',{name:'Shell',pressed:true}).waitFor()
+  await p.waitForFunction(() => document.querySelector('[data-switches]').textContent === '3')
+  // The linked picker was updated silently, so the original pr-change binding stays put.
+  assert.equal(await p.locator('output').innerText(),'0')
 
   // Verify the production Astro HTML independently of browser-side registration.
   await ssr.goto(origin + '/')

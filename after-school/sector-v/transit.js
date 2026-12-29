@@ -22,28 +22,51 @@ const Transit = (() => {
 
   let context;
   let audioOn=session.get('audio')==='on';
-  function snap(delay=0) {
-    if(!audioOn || !window.AudioContext) return;
+  // One short noise buffer supplies the switch, metal catch and sliding bolts.
+  // The heavier stop adds a low, quickly falling impact under the catch.
+  let noise;
+  function strike(weight = 0, opening = false) {
+    if (!audioOn || !window.AudioContext) return;
     try {
       context ??= new AudioContext();
-      if(context.state==='suspended') context.resume().catch(()=>{});
-      const start=context.currentTime+delay;
-      const data=context.createBuffer(1,Math.floor(.072*context.sampleRate),context.sampleRate);
-      const channel=data.getChannelData(0);
-      for(let i=0;i<channel.length;i++) channel[i]=Math.random()*2-1;
-      const source=context.createBufferSource();
-      source.buffer=data;
-      const filter=context.createBiquadFilter();
-      filter.type='bandpass';
-      filter.frequency.setValueAtTime(1700,start);
-      filter.frequency.exponentialRampToValueAtTime(270,start+.062);
-      const gain=context.createGain();
-      gain.gain.setValueAtTime(.12,start);
-      gain.gain.exponentialRampToValueAtTime(.001,start+.07);
-      source.connect(filter).connect(gain).connect(context.destination);
-      source.start(start);
+      if (context.state === 'suspended') context.resume().catch(()=>{});
+      if (!noise) {
+        noise = context.createBuffer(1, Math.ceil(.3 * context.sampleRate), context.sampleRate);
+        const samples = noise.getChannelData(0);
+        for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+      }
+      const now = context.currentTime;
+      function hit(source, output, delay, duration, volume) {
+        const gain = context.createGain();
+        const t = now + delay;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(volume, t + .004);
+        gain.gain.exponentialRampToValueAtTime(.0001, t + duration);
+        output.connect(gain).connect(context.destination);
+        source.start(t);
+        source.stop(t + duration);
+      }
+      function metal(delay, pitch, duration, level) {
+        const source = context.createBufferSource();
+        source.buffer = noise;
+        const filter = context.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(pitch, now + delay);
+        filter.frequency.exponentialRampToValueAtTime(pitch / 3, now + delay + duration);
+        source.connect(filter);
+        hit(source, filter, delay, duration, level);
+      }
+      if (!weight) return metal(0, 1950, .067, .16);
+      const body = context.createOscillator();
+      body.frequency.setValueAtTime(opening ? 163 : 132, now);
+      body.frequency.exponentialRampToValueAtTime(opening ? 61 : 43, now + .12);
+      hit(body, body, 0, .28, .17 * weight);
+      metal(0, 590, .19, .32 * weight);
+      metal(.045, opening ? 2600 : 1800, .09, .17 * weight);
     } catch { /* The station works without audio. */ }
   }
+  const snap = () => strike();
+  const latch = opening => strike(opening ? .58 : .83, opening);
   function audio() {
     const button=document.getElementById('sound');
     if(!button) return;
@@ -51,42 +74,16 @@ const Transit = (() => {
     button.textContent=audioOn?'Sound on':'Sound off';
     button.setAttribute('aria-pressed', String(audioOn));
   }
-  // Both documents paint the same closed, stationary panels. No clock
-  // guesses how long it will take the browser to replace the document.
-  const arrival=session.get('arrive');
-  const canCover=session.set('arrive','') && !!Element.prototype.animate;
-  const destination=location.pathname+location.search;
-  if (arrival===destination && animating() && canCover) {
-    html.classList.add('arriving');
-  }
+  // Playroom owns the actual trip. Sector V supplies just the two panels,
+  // a camera path and an optional mechanical stop.
   const gate=document.createElement('div');
   gate.className='transit';
   gate.innerHTML='<div aria-hidden="true"><b>Sector <i>V</i></b></div><div aria-hidden="true"></div>';
   const panels=[...gate.children];
-  const cancel=document.createElement('button');
-  cancel.type='button';
-  cancel.className='pr-button';
-  cancel.textContent='Cancel trip';
-  cancel.hidden=true;
-  gate.append(cancel);
-  // The script runs in the head. Put the cover in place before first paint,
-  // even if the destination's deferred scripts are still downloading.
-  if(document.body) document.body.prepend(gate);
-  else {
-    const observer=new MutationObserver(()=>{
-      if(!document.body)return;
-      observer.disconnect();
-      document.body.prepend(gate);
-    });
-    observer.observe(html,{childList:true});
-  }
-
   const frozen=new Map();
-  let animations=[], waiting, pending=false;
+  let animations=[], entry;
   function clear() {
-    clearTimeout(waiting);
-    cancel.hidden=true;
-    pending=false;
+    entry=null;
     html.classList.remove('departing','arriving','diving','sealed');
     for (const animation of animations) animation.cancel();
     animations=[];
@@ -137,39 +134,31 @@ const Transit = (() => {
     });
     animations.push(camera.animate(frames,{duration:750,fill:'forwards'}));
   }
-  function abort() {
-    if (pending) window.stop();
-    session.set('arrive','');
-    clear();
-  }
-  cancel.addEventListener('click',abort);
-  addEventListener('keydown',event=>{
-    if(event.key==='Escape' && html.classList.contains('departing')) {
-      event.preventDefault();
-      abort();
-    }
-  },true);
+  // A fresh Back can rebuild the drawing after the browser has tried to
+  // restore focus. Remember only the room key and which Enter link was used.
+  const marker=link=>link.dataset.trip+(link.matches('.enter-pin')?'.pin':'.menu');
+  addEventListener('pagehide',()=>{
+    if(entry?.matches('.enter-pin,.enter-room') && html.classList.contains('sealed'))
+      session.set('return',marker(entry));
+  });
   addEventListener('pageshow',event=>{
+    if(document.body.dataset.page==='tree') {
+      const saved=session.get('return');
+      session.set('return','');
+      if(saved && !event.persisted && performance.getEntriesByType('navigation')[0]?.type==='back_forward'
+        && document.activeElement===document.body) {
+        const links=[...document.querySelectorAll('.enter-pin,.enter-room')];
+        links.find(link=>marker(link)===saved)?.focus({preventScroll:true});
+      }
+    }
     if (!event.persisted) return;
     // History has already restored the right page. Don't close over it again.
-    clear();
     choice=session.get('motion');
     motion();
     audioOn=session.get('audio')==='on';
     audio();
   });
   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-  async function reveal() {
-    // Let the room render behind the panels. A slow web font shouldn't
-    // prevent entry, and a throttled tab must never skip the opening.
-    await frame();
-    await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,350))]);
-    await frame();
-    if (!html.classList.contains('arriving')) return;
-    if (!animating()) return clear();
-    try { await shutters(true); } catch { return; } // Canceled by another trip.
-    clear();
-  }
   function setMotion(value) {
     choice=value;
     session.set('motion',choice);
@@ -181,7 +170,6 @@ const Transit = (() => {
   addEventListener('DOMContentLoaded',()=>{
     motion();
     audio();
-    if(html.classList.contains('arriving')) reveal();
     document.getElementById('motion')?.addEventListener('click',()=>{
       setMotion(animating()?'off':'on');
     });
@@ -190,38 +178,45 @@ const Transit = (() => {
       session.set('audio',audioOn?'on':'off');
       audio();
       if(audioOn)snap();
-      else context?.suspend().catch(()=>{});
+      else {
+        context?.close().catch(()=>{});
+        context = noise = null;
+      }
     });
   });
-  document.addEventListener('click', async e=>{
-    const link=e.target.closest('a[data-trip]');
-    if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||link.target||link.hasAttribute('download'))return;
-    if(html.classList.contains('departing')){e.preventDefault();return;}
-    snap();
-    // If we cannot pass the cover to the next page, follow the native link.
-    if(!animating() || !canCover) return;
-    e.preventDefault();
-    const url=new URL(link.href);
-    clear();
-    const room=link.dataset.trip;
-    const target=document.querySelector('.door[data-door="'+room+'"] > g');
-    const camera=document.querySelector('.camera');
-    const dive=!!(target && camera);
-    if(dive) {
-      zoomInto(camera,target);
-      html.classList.add('diving');
-    }
-    html.classList.add('departing');
-    snap(dive ? .72 : .27);
-    try { await shutters(false,dive); } catch { return; } // Escape.
-    // Present one fully covered frame before replacing the document.
-    html.classList.add('sealed');
-    await frame();
-    if(!html.classList.contains('sealed'))return;
-    session.set('arrive',url.pathname+url.search);
-    pending=true;
-    waiting=setTimeout(()=>{cancel.hidden=false},3000);
-    location.assign(url.href);
+  window.Playroom?.travel?.(document, {
+    key:'sv.arrival',
+    label:'Opening room…',
+    cover:gate,
+    enabled:()=>animating() && !!Element.prototype.animate,
+    onState(state) {
+      if (state==='leaving') html.classList.add('departing');
+      if (state==='arriving') html.classList.add('arriving');
+    },
+    async leave({link,signal}) {
+      entry=link;
+      snap();
+      const target=document.querySelector('.door[data-door="'+link.dataset.trip+'"] > g');
+      const camera=document.querySelector('.camera');
+      const dive=!!(target && camera);
+      if(dive) {
+        zoomInto(camera,target);
+        html.classList.add('diving');
+      }
+      await shutters(false,dive);
+      if(signal.aborted) return;
+      if(animating()) strike(1.5);
+      html.classList.add('sealed');
+      await frame();
+    },
+    async arrive({signal}) {
+      // Reveal after the room has a painted frame. A slow font may catch up later.
+      await frame();
+      await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,350))]);
+      await frame();
+      if(!signal.aborted && animating()) await shutters(true);
+    },
+    reset:clear,
   });
-  return {snap,session,animating};
+  return {snap,latch,session,animating};
 })();

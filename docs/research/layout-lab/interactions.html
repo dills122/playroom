@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test interactions · Layout Lab 6.0 · Playroom</title>
+    <meta name="description" content="Reverse a moving hatch, inspect where a link fits and try a slow trip in Playroom’s interactive space station." />
+    <link rel="icon" href="../../../showcase/star.svg" />
+    <link rel="stylesheet" href="../../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../../dist/composition.css" />
+    <link rel="stylesheet" href="../../../dist/connected.css" />
+    <link rel="stylesheet" href="../../site.css" />
+    <link rel="stylesheet" href="interactions.css" />
+    <script defer src="../../site.js"></script>
+    <script defer src="../../download.js"></script>
+    <script defer src="../../../dist/connected.js"></script>
+    <script defer src="../../../dist/placement.js"></script>
+    <script defer src="../../../dist/motion.js"></script>
+    <script defer src="../../../dist/travel.js"></script>
+    <script defer src="interactions.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <div data-pr-site="layouts" data-compact></div>
+    <main class="pr-container pr-stack">
+      <div class="pr-cluster lab-nav">
+        <span class="pr-label">Layout Lab 6.0</span>
+        <nav class="pr-cluster" aria-label="Layout tools">
+          <a href="index.html">Arrange a scene</a>
+          <a href="connected.html">Edit a wireframe</a>
+          <a href="targets.html">Compare targets</a>
+        </nav>
+      </div>
+      <header class="pr-cluster">
+        <div>
+          <h1 class="pr-heading">Test interactions</h1>
+          <p>Open the hatches. Reverse halfway through. Which doors reached a stop?</p>
+        </div>
+        <button id="export" class="pr-button" type="button" data-tone="paper" hidden>Download this lab ↓</button>
+      </header>
+      <noscript>Enable JavaScript to operate the station. The <a href="../../../after-school/sector-v/index.html">treehouse</a> also has ordinary links.</noscript>
+      <p role="status" id="message" hidden></p>
+      <div class="pr-sidebar">
+        <div class="pr-stack">
+          <section class="pr-window">
+            <h2 class="pr-window-title">Pocket Observatory <span class="pr-chip" data-tone="sky" id="measured">Live scene</span></h2>
+            <div class="worktop">
+              <div class="pr-composition" data-arranged id="scene">
+                <svg class="plate" viewBox="0 0 900 468" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="space" x2="0" y2="1">
+                      <stop stop-color="#08193a"/><stop offset="1" stop-color="#364797"/>
+                    </linearGradient>
+                    <linearGradient id="steel" x2="0" y2="1">
+                      <stop stop-color="#fffad8"/><stop offset=".55" stop-color="#afdfef"/><stop offset="1" stop-color="#5184b7"/>
+                    </linearGradient>
+                    <pattern id="stars" width="241" height="219" patternUnits="userSpaceOnUse">
+                      <path fill="#ffe590" d="M44 18l4 13 12 3-12 3-4 13-4-13-12-3 12-3z"/>
+                      <g fill="#fcfbef">
+                        <circle cx="81" cy="63" r="3"/><circle cx="134" cy="161" r="2"/>
+                        <circle cx="203" cy="12" r="2"/><circle cx="99" cy="183" r="4"/>
+                        <circle cx="161" cy="30" r="2"/><circle cx="183" cy="80" r="2"/>
+                        <path d="M209 163l2 8 8 2-8 2-2 8-2-8-8-2 8-2z"/>
+                      </g>
+                    </pattern>
+                  </defs>
+                  <path fill="url(#space)" d="M0 0h900v468H0z"/>
+                  <path fill="url(#stars)" d="M0 0h900v468H0z"/>
+                  <g stroke="#0a213b" stroke-width="8" stroke-linejoin="round">
+                    <path fill="#4174ae" d="M-20 459Q215 347 413 410T930 344v168H-20z"/>
+                    <path fill="#70bedb" d="M-20 457Q226 401 497 437T930 391v107H-20z"/>
+                    <path stroke="#acfae6" fill="none" stroke-width="12" d="M-10 445q110-63 227-46m501 11q105-14 202-63"/>
+                    <path fill="none" stroke="#ffce5b" stroke-width="14" d="M90 238C192 442 299 262 450 284s160 132 330-33"/>
+                    <rect x="30" y="120" width="840" height="146" rx="66" fill="#356293"/>
+                    <rect x="25" y="108" width="850" height="136" rx="60" fill="url(#steel)"/>
+                    <path fill="#ffb949" d="M285 135h50v82h-50zm280 0h50v82h-50z"/>
+                    <path stroke-width="5" d="M285 155h50m-50 20h50m-50 20h50m230-40h50m-50 20h50m-50 20h50"/>
+                  </g>
+                </svg>
+                <div class="port" data-room="luna" aria-hidden="true">
+                  <div class="moon"></div><div class="leaf"><span>01</span></div>
+                </div>
+                <div class="port" data-room="mars" aria-hidden="true">
+                  <div class="planet"></div><div class="leaf"><span>02</span></div>
+                </div>
+                <div class="port" data-room="titan" aria-hidden="true">
+                  <div class="rings"></div><div class="leaf"><span>03</span></div>
+                </div>
+                <div id="map"></div>
+                <div aria-hidden="true" id="outlines"></div>
+                <a class="pr-button pr-anchor" data-trip href="?visit=mars" id="enter">Visit Mars</a>
+              </div>
+            </div>
+            <div class="pr-window-body pr-stack">
+              <div id="rooms" class="pr-cluster" data-room="mars" role="group" aria-label="Choose a destination">
+                <button class="pr-button" data-tone="paper" data-key="luna" type="button">01 Luna</button>
+                <button class="pr-button" data-tone="paper" data-key="mars" type="button">02 Mars</button>
+                <button class="pr-button" data-tone="paper" data-key="titan" type="button">03 Titan</button>
+              </div>
+            </div>
+          </section>
+          <section class="pr-window" id="explanation">
+            <h2 class="pr-window-title">Link placement <span class="pr-chip" id="placement"></span></h2>
+            <div class="pr-window-body pr-stack">
+              <div>
+                <label for="width">Drawing width <output for="width" id="size"></output></label>
+                <input type="range" class="pr-range" id="width" min="220" max="720" step="10" value="720" />
+              </div>
+              <div class="pr-cluster">
+                <button id="narrow" class="pr-button" data-tone="paper" type="button">Try 300 px</button>
+                <button id="wide" class="pr-button" data-tone="paper" type="button">Full width</button>
+                <label class="pr-choice"><input id="inspect" type="checkbox" checked /> Show hit areas</label>
+              </div>
+              <p>Shrink the drawing or pick another hatch. Playroom tries each position in order.</p>
+              <ol id="attempts" aria-live="polite" aria-atomic="true"></ol>
+              <p class="hint">Dashed outlines mark the controls. Red boxes show rejected link positions.</p>
+            </div>
+          </section>
+        </div>
+        <div class="pr-stack">
+          <section class="pr-window" id="transportPanel">
+            <h2 class="pr-window-title">Timeline <span class="pr-chip" id="state">Closed</span></h2>
+            <div class="pr-window-body pr-stack">
+              <div class="pr-cluster" id="transport">
+                <button class="pr-button" id="start" type="button">Open</button>
+                <button class="pr-button" id="pause" data-tone="paper" type="button" disabled>Pause</button>
+                <button class="pr-button" id="reverse" data-tone="paper" type="button" disabled>Reverse</button>
+              </div>
+              <div>
+                <label for="time">Playhead <span id="clock"></span></label>
+                <input id="time" type="range" class="pr-range" min="0" max="1460" value="0" />
+              </div>
+              <div>
+                <label for="gap">Delay per hatch <output id="interval" for="gap"></output></label>
+                <input id="gap" type="range" class="pr-range" min="0" max="600" step="20" value="280" />
+              </div>
+              <label class="pr-choice"><input id="still" type="checkbox" /> Skip motion</label>
+              <p class="hint" id="timing">Drag the playhead to pause and inspect the sweep.</p>
+            </div>
+          </section>
+          <section class="pr-window">
+            <h2 class="pr-window-title">Cue log <span class="pr-chip" data-tone="mint">Silent</span></h2>
+            <div class="pr-window-body pr-stack">
+              <p class="hint">Each latch marks a sound the site could play. Newest first.</p>
+              <ol id="cues"><li>Open the hatches to start a run.</li></ol>
+            </div>
+          </section>
+          <section class="pr-window" id="trip">
+            <h2 class="pr-window-title">Trip simulator</h2>
+            <div class="pr-window-body pr-stack">
+              <label for="delay">Connection
+                <select class="pr-input" id="delay">
+                  <option value="fast">Fast arrival</option>
+                  <option value="slow" selected>Slow arrival · 4 seconds</option>
+                  <option value="error">Failed request</option>
+                </select>
+              </label>
+              <a class="pr-button" href="?visit=mars" data-trip id="visit">Visit Mars</a>
+              <p id="tripStatus" role="status">The trip stays on this page. Try Escape while waiting.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+      <footer class="pr-cluster">
+        <a href="../../../after-school/sector-v/index.html">Visit the treehouse</a>
+        <a href="interactions.js">View this example’s code</a>
+        <a href="../../components/index.html">Find components</a>
+      </footer>
+    </main>
+  </body>
+</html>

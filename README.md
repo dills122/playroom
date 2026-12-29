@@ -6,6 +6,10 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 [![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
+**In 0.19** · [Test interactions in Layout Lab 6.0](https://dills122.github.io/playroom/docs/research/layout-lab/interactions.html) · [Reverse a group of doors](docs/motion.md) · [Place an action safely](docs/connected.md#keep-an-attached-link-reachable) · [Change pages](docs/travel.md) · [Load a picture and save progress](starters/loading/README.md)
+
+**[Build a radio with Astro](https://dills122.github.io/playroom/starters/astro/)** · [Source](examples/astro-radio/README.md) · Connect three inputs, move a dial, save a choice and reuse the component twice. The starter includes the Playroom package it was built with.
+
 **In 0.18** · [Pair a picture with a menu](docs/connected.md#pair-a-picture-with-a-menu) · [Restore controls](docs/web-components.md#restore-a-picker-and-sequence-together) · [Search selected fields](docs/catalog-options.md) · [Print a sheet](docs/design-recipes.md#print-one-activity-inside-a-site) · [Six site reports](docs/research/after-school-018/README.md)
 
 **[Connect components](docs/link-controls.md)** · [Share a selection](https://dills122.github.io/playroom/docs/components/#link-controls) between buttons and a menu, or [send search results](https://dills122.github.io/playroom/docs/components/#browse-results) to a reader and a detail drawer.
@@ -39,7 +43,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, the example gallery, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk. Five framework projects need HTTP for JavaScript modules. Their offline previews include screenshots and links to the live sites.

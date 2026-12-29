@@ -728,7 +728,7 @@ export function connected(root, project, options = {}) {
         nodes.get(selected)?.button ||
         canvas.querySelector('.pr-hit')
       )?.focus({ preventScroll: true })
-    paired?.place(report)
+    paired?.place(report, overlaps)
     options.change?.(report)
   }
   function select(key) {

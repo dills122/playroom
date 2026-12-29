@@ -4,6 +4,7 @@ import { resolve } from 'node:path'
 import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
+import { treehouse } from './treehouse.mjs'
 import { sectorV, sectorDependencies } from './sector-v.mjs'
 import { layoutImpact } from './after-school-consumer/layout.mjs'
 import { exampleServer } from './worlds/server.mjs'
@@ -428,6 +429,7 @@ try {
     const browser = await engine.launch()
     try {
       await sectorV(browser, base)
+      await treehouse(browser, base)
       if (engine === chromium) await sectorDependencies(browser, base)
       await journeys(browser)
       await paired(browser)

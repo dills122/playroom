@@ -40,17 +40,38 @@ const Sector = (() => {
     if(Array.isArray(workshop)&&valid(workshop[0])&&valid(workshop[1]))out.workshop=workshop.slice(0,2);
     return out;
   }
+  // One record across all eight pages. A zero is a real choice. Older saves
+  // omit unfilled rooms, so allow both missing and nullable entries.
   const key='sv.fieldfile.1';
-  let memory=location.protocol==='file:';
+  const fields=Object.keys(defaults);
+  const seed=Object.fromEntries(fields.map(id=>[id,null]));
+  const slot=window.Playroom?.saveSlot?.(key,seed,{ latest:fields });
+  let memory=!slot || slot.status==='memory' || location.protocol==='file:';
   function load() {
-    let draft={};
-    try { draft=JSON.parse(localStorage.getItem(key)); } catch { memory=true }
     const payload=new URLSearchParams(location.hash.slice(1)).get('kit');
-    if(payload) { try { draft=JSON.parse(payload);memory=true; } catch {} }
-    return normalize(draft);
+    if(payload) {
+      try {
+        const imported=normalize(JSON.parse(payload));
+        memory=true;
+        if(imported.bunks) imported.bunks[0]=clean(Transit.session.get('alias') || '') || defaults.bunks[0];
+        return imported;
+      } catch {}
+    }
+    return normalize(slot?.data);
   }
   let data=load();
-  const tag=()=>memory?'#kit='+encodeURIComponent(JSON.stringify(data)):'';
+  // A copied fallback link should never carry a child's typed name.
+  function tag() {
+    if(!memory) return '';
+    const copy={...data};
+    if(copy.bunks) copy.bunks=[defaults.bunks[0],copy.bunks[1]];
+    return '#kit='+encodeURIComponent(JSON.stringify(copy));
+  }
+  function nextRoom(current) {
+    const floor=rooms.findIndex(([id])=>id===current);
+    const order=[...rooms.slice(floor+1,5),...rooms.slice(0,Math.max(0,floor))];
+    return order.find(([id])=>!Object.hasOwn(data,id));
+  }
   function linkState() {
     document.querySelectorAll('a[data-trip]').forEach(a=>{
       if(a.hasAttribute('href'))a.hash=tag();
@@ -58,9 +79,14 @@ const Sector = (() => {
   }
   function save(next) {
     data=normalize({...data,...next});
-    try {localStorage.setItem(key,JSON.stringify(data))} catch {memory=true}
+    if(!memory) {
+      Object.assign(slot.data,seed,data);
+      if(slot.save()) data=normalize(slot.data);
+      else memory=true;
+    }
+    if(memory && data.bunks) Transit.session.set('alias',data.bunks[0]);
     if(memory) {
-      try {history.replaceState(null,'',tag())} catch {}
+      try {history.replaceState(history.state,'',tag())} catch {}
     }
     linkState();
     return data;
@@ -74,6 +100,8 @@ const Sector = (() => {
       case 'workshop':return gear(...x);
     }
   }
-  function sync() { data=load(); }
-  return {rooms,ops,sites,rides,tips,motors,gear,patches,clean,defaults,get data(){return data},tag,save,linkState,label,sync};
+  function sync() {
+    if(!memory && slot.refresh()) data=normalize(slot.data);
+  }
+  return {rooms,ops,sites,rides,tips,motors,gear,patches,clean,defaults,get data(){return data},get count(){return Object.keys(data).length},nextRoom,tag,save,linkState,label,sync};
 })();

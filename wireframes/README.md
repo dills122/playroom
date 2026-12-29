@@ -8,7 +8,7 @@ Open [the sketchbook](index.html) from disk or the Playroom site. Start at [the 
 
 ## How the drawings work
 
-[viewer.js](viewer.js) lists the sketches in display order. Six use [editable project data](starters.js) shared with [Layout Lab 5.1](../docs/research/layout-lab/connected.html). Choose **Edit in Layout Lab** in the viewer. The [connected layout guide](../docs/connected.md) explains the format, exports and measured code changes.
+[viewer.js](viewer.js) lists the sketches in display order. Six use [editable project data](starters.js) shared with [Layout Lab 6.0](../docs/research/layout-lab/connected.html). Choose **Edit in Layout Lab** in the viewer. The [connected layout guide](../docs/connected.md) explains the format, exports and measured code changes.
 
 For the other 18 sketches, each builder returns a Playroom layout, HTML buttons and a drawing function. The buttons are direct children of a composition. Playroom measures them, positions them and reports their centers. SVG draws the scenery and connectors using the same coordinates. The slider updates the configuration and refreshes the engine. The blue guides show actual element bounds, centers and panel frames.
 

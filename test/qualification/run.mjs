@@ -33,6 +33,7 @@ const env = {
   ...process.env,
   PLAYROOM_CONSUMER: consumer,
   PLAYROOM_QA_THEME: theme,
+  PLAYROOM_THEME: theme,
   PLAYROOM_QA_OUT: attempt,
   npm_config_prefer_offline: 'true',
   ASTRO_TELEMETRY_DISABLED: '1',
@@ -242,6 +243,14 @@ function schedule(tgz) {
     },
     true
   )
+  job('astro-radio', 'docs', 'Connect controls in Astro', async () => {
+    await run(node, ['test/astro-radio.mjs', tgz], 'astro-radio')
+    return single(
+      'Pinecone FM',
+      'Built the extracted tutorial from this archive. Checked linked inputs, silent previews, routing, independent instances and blocked storage.',
+      ['pr-picker', 'pr-select', 'pr-sequence'], engines
+    )
+  }, true)
   job(
     'classic',
     'release',
@@ -257,6 +266,15 @@ function schedule(tgz) {
     },
     true
   )
+  job('interactions', 'behavior', 'Interaction helpers and Layout Lab 6', async () => {
+    await run(npm, ['run', 'test:interactions'], 'interactions')
+    return single(
+      'Animated scenes and native trips',
+      'Tested attachment decisions, reversals, shutters, slow requests, restored progress and the interaction lab with the installed package.',
+      ['pr-connected', 'pr-picture'],
+      engines
+    )
+  }, true)
   job('manual-form', 'release', 'Manual review form', async () => {
     await run(node, ['test/qualification/manual/self-test.mjs'], 'manual-form')
     return single(

@@ -124,13 +124,21 @@ export type Obstacle = Omit<Layer, 'type' | 'interactive' | 'obstacle' | 'label'
 }
 export type Obstacles = Obstacle[] | ((frame: Frame, value: number) => Obstacle[])
 export type Variant = 'wide' | 'tall'
+export interface Attachment {
+  element: HTMLElement
+  key?: string
+  offsetX?: number
+  offsetY?: number
+  /** Optional safePlacement policy from playroom-theme/placement. */
+  placement?: import('./placement.mjs').PlacementPolicy
+}
 export interface ConnectedOptions {
   /** Pair buttons by data-key. Commands mode mirrors native links and delegates button activation. */
   directory?: { root: HTMLElement; mode?: 'select' | 'commands' }
   /** An external overlay for generated labels. */
   hints?: HTMLElement
   /** Offsets are fractions of the resolved target box. Omit key to follow selection. */
-  attachments?: { element: HTMLElement; key?: string; offsetX?: number; offsetY?: number }[]
+  attachments?: Attachment[]
   variant?: Variant
   mode?: 'interactive' | 'presentation'
   breakpoint?: number

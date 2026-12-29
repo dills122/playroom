@@ -1,0 +1,11 @@
+---
+const { lessons, current } = Astro.props
+---
+<nav class="pr-nav lesson-nav" aria-label="Lessons">
+  {lessons.map(({ path, label }, i) =>
+    <a href={i === current ? undefined : import.meta.env.BASE_URL + path}
+       aria-current={i === current ? 'page' : undefined}>
+      <b>{i + 1}</b>{label}
+    </a>
+  )}
+</nav>

@@ -1,3 +1,7 @@
+/* The native modal keeps keyboard focus with Cancel during a blocked trip. */
+dialog[data-pr-travel] {padding:0;margin:0;border:none;border-radius:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;box-shadow:none}
+dialog[data-pr-travel]::backdrop {background:transparent}
+[data-pr-travel-controls] {position:absolute;z-index:901;inset:auto 0 max(1rem,env(safe-area-inset-bottom));margin:auto;justify-content:center;background:var(--pr-navy);color:white;border-radius:var(--pr-radius);padding:.65em 1em;width:fit-content;max-width:calc(100% - 1rem)}
 .transit {display:none}
 .departing .transit,.arriving .transit {display:block;position:fixed;inset:0;z-index:900;overflow:hidden;isolation:isolate;color:white}
 .transit>div {position:absolute;inset:0 0 50%;transform:translate3d(0,0,0);border-bottom:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#1f304e,#516681 60%,#36425d 61% 82%,#2a3145 82%);box-shadow:inset 0 -6px #8399ac}
@@ -7,7 +11,6 @@
 .transit div b {display:block;position:absolute;z-index:4;bottom:43px;left:50%;translate:-50% 0;transform:skew(-8deg) rotate(-3deg);font:900 clamp(44px,8vw,92px)/1 Impact,'Arial Black',sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;width:auto;aspect-ratio:auto;border:none;background:none;color:white;-webkit-text-stroke:.09em #111221;paint-order:stroke fill;text-shadow:.05em .09em #111221}
 .transit i {font-style:normal;color:#ffd036}
 .departing {overflow:hidden}
-.departing main,.departing .neighborhood {pointer-events:none}
 .diving .map,.diving .sheet {overflow:visible;z-index:10}
 .diving #pins,.diving .enter-pin,.diving .map:after,.diving [data-region]:not(.map) {opacity:0;transition:opacity .14s}
 .diving .enter-pin {animation:none}
@@ -15,5 +18,4 @@
 .diving .neighborhood * {animation-play-state:paused}
 .diving .camera {will-change:transform}
 .sealed .transit {background:#1f304e}
-.transit button {position:absolute;left:50%;top:68%;transform:translateX(-50%)}
-@media print { .transit {display:none!important} }
+@media print { dialog[data-pr-travel] {display:none!important} }

@@ -1,0 +1,14 @@
+{
+  "name": "pinecone-fm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "7.5.3",
+    "playroom-theme": "0.19.0"
+  }
+}

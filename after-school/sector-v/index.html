@@ -14,8 +14,12 @@
   <link rel="stylesheet" href="sector.css">
   <link rel="stylesheet" href="field.css">
   <link rel="stylesheet" href="transit.css">
+  <script src="../../dist/travel.js"></script>
   <script src="transit.js"></script>
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="file.js"></script>
+  <script defer src="../../dist/placement.js"></script>
+  <script defer src="../../dist/motion.js"></script>
   <script defer src="plans.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
@@ -34,7 +38,7 @@
       <div class="sheet pr-container pr-composition" data-arranged>
         <div class="camera">
           <!-- The illustration and the connected controls share a 900 by 750 frame. -->
-          <svg class="paper" xmlns="http://www.w3.org/2000/svg" width="900" height="750" viewBox="0 0 900 750" fill="none" stroke="#111526" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="A ship, a shuttle and a lookout built into a huge tree growing through a suburban house." role="img"><defs><g id="faceplate">
+          <svg class="paper" xmlns="http://www.w3.org/2000/svg" width="900" height="750" viewBox="0 0 900 750" fill="none" stroke="#111526" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="A ship, a shuttle and a lookout built into a huge tree growing through a suburban house." role="img">
   <defs>
     <g id="light">
       <circle r="15" fill="#fbf0c9"/><circle r="9" fill="#346482" stroke-width="3"/>
@@ -43,36 +47,67 @@
     <pattern id="shutter" width="8" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(-3)">
       <rect width="8" height="13" fill="#c0d2d7" stroke="none"/><path d="M0 3h8" stroke-width="2.5"/>
     </pattern>
-  </defs>
-  <path d="M373 135q68-21 161-6l4 27q-75-11-168 7Z" fill="#101727"/>
-  <path d="M393 131l-4 25m31-28-3 25m39-28-1 23m30-22 3 24m23-21 6 21" stroke-width="5" stroke="#eee9c6"/>
-  <path d="M433 144l9-10m-3 13 10-11m18 9 9-9m-70 13 6-8" stroke="#7fffee" stroke-width="3"/>
-  <path d="M395 176l51-3m42-5 31 1" stroke-width="2.5"/>
-  <g>
-    <use href="#light" x="113" y="278"/><use href="#light" x="156" y="280"/><use href="#light" x="199" y="278"/><use href="#light" x="242" y="276"/>
-    <path d="M153 323l31-1m24-4 42-2m-73-9 55-1m-132 5 19 10" stroke="#fcedc6" stroke-width="3"/>
-    <path d="M119 313l6 11m-14-2q19 19 23-9m-21 3 13-6"/>
-  </g>
-  <path d="M334 271l203-5m-206 32 215-9m-212 34 209-7m-211 16 211-6" stroke-width="2.6"/>
-  <path d="M365 255l-3 94m135-99 3 95m-162-71l18-2m-9 63 7-1m170 4h18m-27-47 12-2" stroke-width="3"/>
-  <path d="M377 261l101-6 5 76-107 5Z" fill="#f5e7b0"/>
-  <path d="M388 278l19-7 19 29 24-33 19 8-34 48-22 2Z" fill="#e62412"/>
-  <path d="M379 255l3 14m87-17 4 14m-94 64 6 9m94-14 4 11" stroke-width="6"/>
-  <use href="#light" x="344" y="296"/><use href="#light" x="523" y="293"/>
-  <path d="M635 231l94 3 2 56-98 4z" fill="#c3d3dc"/>
-  <path d="M653 237l27 27-26 21m31-46 28 23-26 22" stroke="#b44132" stroke-width="10" stroke-linejoin="miter"/>
-  <path d="M642 224l56 1m40 1 4 62m-109 11 70-3" stroke-width="2"/>
-  <path d="M189 468l137-15 1 79-136 7Z" fill="url(#shutter)"/>
-  <path d="M193 525l134-7 1 15-136 8z" fill="#e99f32"/>
-  <path d="M205 525l-9 14m32-15-9 14m33-15-9 13m31-14-10 13m34-14-9 12m31-12-7 11" stroke-width="7" stroke-linecap="butt"/>
-  <g transform="rotate(-6 258 494)">
-    <path d="M216 479h84v29h-84z" fill="#faf6d9"/>
-    <text x="258" y="501" text-anchor="middle" stroke="none" fill="#111526" font-family="monospace" font-weight="bold" font-size="22">2×4</text>
-  </g>
-  <path d="M365 650l185-9-1 56-185 1Z" fill="url(#shutter)"/>
-  <path d="M404 650v45m89-49v50m-41-10h13" stroke-width="2"/>
-  </g>
-  <defs>
+    <g id="panel-lookout">
+      <path d="M360 87H552V201H360Z" fill="#91b8d0" stroke="none"/>
+      <path d="M364 158H546V185H364Z" fill="#d92119"/>
+      <path d="M360 188l192-9v15l-192 9Z" fill="#eb963b"/>
+      <path d="M415 117l19-12m-12 11 5-2" stroke="#eaffff" stroke-width="3"/>
+      <path d="M388 125q11-28 54-34m-34 25 12-8M471 90q37 8 44 37" stroke-width="3"/>
+      <path d="M373 135q68-21 161-6l4 27q-75-11-168 7Z" fill="#101727"/>
+      <path d="M393 131l-4 25m31-28-3 25m39-28-1 23m30-22 3 24m23-21 6 21" stroke-width="5" stroke="#eee9c6"/>
+      <path d="M433 144l9-10m-3 13 10-11m18 9 9-9m-70 13 6-8" stroke="#7fffee" stroke-width="3"/>
+      <path d="M395 176l51-3m42-5 31 1" stroke-width="2.5"/>
+    </g>
+    <g id="panel-bunks">
+      <path d="M48 248H285V369H48Z" fill="#e43518" stroke="none"/>
+      <path d="M87 311l26 36 34 8 77 2-88-19z" fill="url(#hatch)" stroke="none"/>
+      <path d="M210 354l54-14-1-61-16 18-8 46Z" fill="url(#hatch)" stroke="none"/>
+      <path d="M46 248H281V289Q169 303 53 287Z" fill="#ffdf95"/>
+      <g>
+        <use href="#light" x="113" y="278"/><use href="#light" x="156" y="280"/><use href="#light" x="199" y="278"/><use href="#light" x="242" y="276"/>
+        <path d="M153 323l31-1m24-4 42-2m-73-9 55-1m-132 5 19 10" stroke="#fcedc6" stroke-width="3"/>
+        <path d="M119 313l6 11m-14-2q19 19 23-9m-21 3 13-6"/>
+      </g>
+    </g>
+    <g id="panel-command">
+      <path d="M299 203H575V373H299Z" fill="#d26622" stroke="none"/>
+      <path d="M312 351l266-5 2 17-269 9Z" fill="#e69426"/>
+      <path d="M326 345l11 8 188-9 29-12-6 17-218 8Z" stroke="none" fill="#662516" opacity=".5"/>
+      <path d="M344 356l97-3m18-1 17-1" stroke="#fff7a6" stroke-width="2.5"/>
+      <path d="M334 271l203-5m-206 32 215-9m-212 34 209-7m-211 16 211-6" stroke-width="2.6"/>
+      <path d="M365 255l-3 94m135-99 3 95m-162-71l18-2m-9 63 7-1m170 4h18m-27-47 12-2" stroke-width="3"/>
+      <path d="M377 261l101-6 5 76-107 5Z" fill="#f5e7b0"/>
+      <path d="M388 278l19-7 19 29 24-33 19 8-34 48-22 2Z" fill="#e62412"/>
+      <path d="M379 255l3 14m87-17 4 14m-94 64 6 9m94-14 4 11" stroke-width="6"/>
+      <use href="#light" x="344" y="296"/><use href="#light" x="523" y="293"/>
+    </g>
+    <g id="panel-hangar">
+      <path d="M607 202H790V316H607Z" fill="#ebeef1" stroke="none"/>
+      <path d="M615 300q144 1 242-25-8 35-243 40Z" fill="#324d63"/>
+      <path d="M750 225l33 6 19 23-50-3Z" fill="#45c3ed"/>
+      <path d="M635 231l94 3 2 56-98 4z" fill="#c3d3dc"/>
+      <path d="M653 237l27 27-26 21m31-46 28 23-26 22" stroke="#b44132" stroke-width="10" stroke-linejoin="miter"/>
+      <path d="M642 224l56 1m40 1 4 62m-109 11 70-3" stroke-width="2"/>
+    </g>
+    <g id="panel-workshop">
+      <path d="M157 419H364V559H157Z" fill="#537598" stroke="none"/>
+      <path d="M154 541l227-9-3 17-226 9Z" fill="#ffc230"/>
+      <path d="M189 468l137-15 1 79-136 7Z" fill="url(#shutter)"/>
+      <path d="M193 525l134-7 1 15-136 8z" fill="#e99f32"/>
+      <path d="M205 525l-9 14m32-15-9 14m33-15-9 13m31-14-10 13m34-14-9 12m31-12-7 11" stroke-width="7" stroke-linecap="butt"/>
+      <g transform="rotate(-6 258 494)">
+        <path d="M216 479h84v29h-84z" fill="#faf6d9"/>
+        <text x="258" y="501" text-anchor="middle" stroke="none" fill="#111526" font-family="monospace" font-weight="bold" font-size="22">2×4</text>
+      </g>
+    </g>
+    <g id="panel-base">
+      <path d="M329 623H577V735H329Z" fill="#eda56a" stroke="none"/>
+      <path d="M332 699l237-4v40H332Z" fill="#365e3c"/>
+      <path d="M340 705l223-5v12l-223 5Z" fill="#213427"/>
+      <path d="M435 710l-14-10m38 8 10-10m-20 10-3-8" stroke="#9bcd47" stroke-width="3"/>
+      <path d="M365 650l185-9-1 56-185 1Z" fill="url(#shutter)"/>
+      <path d="M404 650v45m89-49v50m-41-10h13" stroke-width="2"/>
+    </g>
     <pattern id="warning" patternUnits="userSpaceOnUse" width="13" height="14" patternTransform="rotate(36)">
       <rect width="13" height="14" fill="#ffce45" stroke="none"/>
       <path d="M3 0v14" stroke-width="5"/>
@@ -95,13 +130,18 @@
       <path d="M0 0h32v27H0z" fill="#cd8652"/>
       <path d="M3 3l25 21m-24 0L29 2M1 22h30M2 5h30" stroke-width="2.6"/>
     </g>
-  </defs>
-  <clipPath id="cut-lookout"><path d="M368 183h11Q375 95 451 95q82 3 79 83h14v13l-176 7Z"/></clipPath>
-<clipPath id="cut-command"><path d="M318 269l75-36 104 2 65 32-1 79 4 0v14l-247 9Z"/></clipPath>
-<clipPath id="cut-bunks"><path d="M60 260H272l-7 98-131 4q-34-9-53-57Z"/></clipPath>
-<clipPath id="cut-hangar"><path d="M620 224l122 3 24 8 3 46 12 1 3 16-162 10Z"/></clipPath>
-<clipPath id="cut-workshop"><path d="M175 456l163-24 2 97 10 3v12l-182 11v-15l10-2Z"/></clipPath>
-<clipPath id="cut-base"><path d="M340 642l223-9 4 92-229 5Z"/></clipPath></defs>
+    <path id="rim-lookout" d="M368 183h11Q375 95 451 95q82 3 79 83h14v13l-176 7Z"/>
+    <clipPath id="cut-lookout"><use href="#rim-lookout"/></clipPath>
+    <path id="rim-command" d="M318 269l75-36 104 2 65 32-1 79 4 0v14l-247 9Z"/>
+    <clipPath id="cut-command"><use href="#rim-command"/></clipPath>
+    <path id="rim-bunks" d="M60 260H272l-7 98-131 4q-34-9-53-57Z"/>
+    <clipPath id="cut-bunks"><use href="#rim-bunks"/></clipPath>
+    <path id="rim-hangar" d="M620 224l122 3 24 8 3 46 12 1 3 16-162 10Z"/>
+    <clipPath id="cut-hangar"><use href="#rim-hangar"/></clipPath>
+    <path id="rim-workshop" d="M175 456l163-24 2 97 10 3v12l-182 11v-15l10-2Z"/>
+    <clipPath id="cut-workshop"><use href="#rim-workshop"/></clipPath>
+    <path id="rim-base" d="M340 642l223-9 4 92-229 5Z"/>
+    <clipPath id="cut-base"><use href="#rim-base"/></clipPath></defs>
   <defs>
     <pattern id="hatch" width="9" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
       <path d="M1 0v12" stroke-width="2" opacity=".4"/>
@@ -251,7 +291,8 @@
   <path d="M526 482l24 2 14-13 9 9 25-10-22 23-34 9-8-10zM267 560l-19-4-18 3-8 8 18-2-4 10z" fill="#76ac25"/>
   <path d="M261 698l-44-11 26-4-8-24 20 14 6-30 11 30 16-10-9 27zm327-3-22-20 20 8-4-22 12 8 13-22 1 26 21-13-7 21 32-3-16 16z" fill="#85bd2e"/>
 </g>
-<use href="#faceplate"/><g data-door="lookout" class="door visor" style="--order:0;--pivot:456px 182px" clip-path="url(#cut-lookout)"><g stroke-width="3.6">
+<!-- The room masks stay fixed. Only the individual shutters move. -->
+<g data-door="lookout" class="door visor" clip-path="url(#cut-lookout)"><g stroke-width="3.6">
   <path d="M381 183q-4-86 71-85 76 2 76 80z" fill="#ffd14b" stroke-width="6"/>
   <path d="M440 100v41h-20v12h33v-53m-35 37v19" fill="#85c1bd"/>
   <path d="M418 161h-18l-7-17-6 4 4 19 12 2v11h9v-10h11Z" fill="#cb5038"/>
@@ -260,8 +301,13 @@
   <path class="needle" d="M491 142l6-7" stroke="#fcdf81" stroke-width="2.5"/>
   <path d="M455 170l11-10 54-1m-54 2v17m12-12h6m6 0h7m6 0h2"/>
   <path d="M368 184l174-5v10l-174 7z" fill="url(#warning)"/>
-  </g><g class="flap first"><g ><g clip-path="url(#cut-lookout)"><path fill="#89b2c9" d="M368 183h11Q375 95 451 95q82 3 79 83h14v13l-176 7Z"/><use href="#faceplate"/></g></g></g></g>
-<g data-door="command" class="door split" style="--order:1;--pivot:436px 340px" clip-path="url(#cut-command)"><clipPath id="command-0"><path d="M299 203H434V373H299Z"/></clipPath><clipPath id="command-1"><path d="M433 203H575V373H433Z"/></clipPath><g stroke-width="3.6">
+  </g>
+  <g class="flap first"><use href="#panel-lookout"/><path d="M360 201H552"/></g>
+</g>
+<g data-door="command" class="door split" clip-path="url(#cut-command)">
+  <clipPath id="command-0"><path d="M299 203H435V373H299Z"/></clipPath>
+  <clipPath id="command-1"><path d="M432 203H575V373H432Z"/></clipPath>
+  <g stroke-width="3.6">
   <path d="M321 271l74-35 96 1 67 32-2 77-232 8Z" fill="#ffb41b" stroke-width="6"/>
   <path d="M333 276l61-28 94 1 57 25M411 243v4m21-4v4m21-4v4"/>
   <use href="#screen" transform="translate(348 278) rotate(-8)"/>
@@ -272,8 +318,11 @@
   <path d="M409 341l-4-30q20-9 51-2l-3 31-16 3v5h-9v-6z" fill="#eb260b"/>
   <path d="M409 331l-13-9m58 8 12-8m-61 23h-8m64-1h6" stroke-width="6"/>
   <path d="M320 355l244-8v11l-244 9z" fill="url(#warning)"/>
-  </g><g class="flap first"><g clip-path="url(#command-0)"><g clip-path="url(#cut-command)"><path fill="#cf6521" d="M318 269l75-36 104 2 65 32-1 79 4 0v14l-247 9Z"/><use href="#faceplate"/></g></g></g><g class="flap second"><g clip-path="url(#command-1)"><g clip-path="url(#cut-command)"><path fill="#cf6521" d="M318 269l75-36 104 2 65 32-1 79 4 0v14l-247 9Z"/><use href="#faceplate"/></g></g></g></g>
-<g data-door="bunks" class="door hinge" style="--order:2;--pivot:158px 354px" clip-path="url(#cut-bunks)"><g stroke-width="3.6">
+  </g>
+  <g class="flap first"><use href="#panel-command" clip-path="url(#command-0)"/><path d="M435 227V373" stroke-width="3"/></g>
+  <g class="flap second"><use href="#panel-command" clip-path="url(#command-1)"/><path d="M432 227V373" stroke-width="3"/></g>
+</g>
+<g data-door="bunks" class="door hinge" style="--pivot:158px 367px" clip-path="url(#cut-bunks)"><g stroke-width="3.6">
   <path d="M64 264l204-2-7 88-123 4q-32-2-52-49Z" fill="#ffb22e" stroke-width="6"/>
   <g stroke-width="3">
     <use href="#bunk" x="86" y="295" color="#cb4035"/>
@@ -284,16 +333,24 @@
     <path d="M172 344l5-77m7 77 6-77m-12 11 11 1m-12 12 10 1m-11 12 10 1m-11 12 10 1m-12 12 11 1"/>
   </g>
   <path d="M122 348l143-4 1 10-133 5z" fill="url(#warning)"/>
-  </g><g class="flap first"><g ><g clip-path="url(#cut-bunks)"><path fill="#c23214" d="M60 260H272l-7 98-131 4q-34-9-53-57Z"/><use href="#faceplate"/></g></g></g></g>
-<g data-door="hangar" class="door launch" style="--order:3;--pivot:637px 231px" clip-path="url(#cut-hangar)"><clipPath id="hangar-0"><path d="M607 202H790V264H607Z"/></clipPath><clipPath id="hangar-1"><path d="M607 263H790V316H607Z"/></clipPath><g stroke-width="3.6">
+  </g>
+  <g class="flap first"><use href="#panel-bunks"/><path d="M48 248H285"/></g>
+</g>
+<g data-door="hangar" class="door launch" clip-path="url(#cut-hangar)">
+  <clipPath id="hangar-0"><path d="M607 202H790V265H607Z"/></clipPath>
+  <clipPath id="hangar-1"><path d="M607 262H790V316H607Z"/></clipPath>
+  <g stroke-width="3.6">
   <path d="M623 227l121 2 19 9 3 48-142 14Z" stroke-width="6" fill="#ffbe31"/>
   <path d="M638 286l108-8m-95 7 1-47m56 44 3-47m-82 8 96-3m-90-9 2 11m25-11 3 10" stroke-width="2.4"/>
   <path d="M644 269l-10-22 20 3 15 11q49-16 79 7-23 12-96 9Z" fill="#cb5038"/>
   <path d="M677 258q20-25 41-3Z" fill="#6aa5c3"/>
   <path d="M678 267l-18 19 14 1 32-20Z" fill="#fff"/>
   <path d="M624 292l154-8 3 11-157 10z" fill="url(#warning)"/>
-  </g><g class="flap first"><g clip-path="url(#hangar-0)"><g clip-path="url(#cut-hangar)"><path fill="#dce3de" d="M620 224l122 3 24 8 3 46 12 1 3 16-162 10Z"/><use href="#faceplate"/></g></g></g><g class="flap second"><g clip-path="url(#hangar-1)"><g clip-path="url(#cut-hangar)"><path fill="#dce3de" d="M620 224l122 3 24 8 3 46 12 1 3 16-162 10Z"/><use href="#faceplate"/></g></g></g></g>
-<g data-door="workshop" class="door shutter" style="--order:4;--pivot:255px 450px" clip-path="url(#cut-workshop)"><g stroke-width="3.6">
+  </g>
+  <g class="flap first"><use href="#panel-hangar" clip-path="url(#hangar-0)"/><path d="M607 265H790" stroke-width="3"/></g>
+  <g class="flap second"><use href="#panel-hangar" clip-path="url(#hangar-1)"/><path d="M607 262H790" stroke-width="3"/></g>
+</g>
+<g data-door="workshop" class="door shutter" clip-path="url(#cut-workshop)"><g stroke-width="3.6">
   <path fill="url(#rivets)" stroke-width="5" d="M179 458l156-22 1 94-154 7Z"/>
   <path d="M196 460l2 32m-8-30 16-3m8 1 4 22m-9-27 2 7 7-1 1-7m17 8-4 20m-4-18 11 1m9-7 1 23m-4-26q4-4 9 1l-3 7h-5Z" stroke-width="3.5"/>
   <path d="M184 494l84-4v9l-82 5zm7 9 2 32m67-34 1 29m-64-17h54" fill="#8d5849"/>
@@ -304,8 +361,10 @@
   </g>
   <path d="M277 444v12m-15 8 14-11 13 9z" fill="#c34231"/>
   <path d="M171 542l176-8v9l-176 9z" fill="url(#warning)"/>
-  </g><g class="flap first"><g ><g clip-path="url(#cut-workshop)"><path fill="#4a698a" d="M175 456l163-24 2 97 10 3v12l-182 11v-15l10-2Z"/><use href="#faceplate"/></g></g></g></g>
-<g data-door="base" class="door trap" style="--order:5;--pivot:452px 637px" clip-path="url(#cut-base)"><g stroke-width="3.6">
+  </g>
+  <g class="flap first"><use href="#panel-workshop"/><path d="M157 559H364"/></g>
+</g>
+<g data-door="base" class="door trap" clip-path="url(#cut-base)"><g stroke-width="3.6">
   <path d="M343 645l217-9 2 81-216 5Z" fill="#ffad30" stroke-width="6"/>
   <path d="M350 663l119-6 18-18m-19 19 91-6m-87 5 1 52m17-55v58m-19-43h19m-18 12h17m-16 13h17m-17 11h17" stroke-width="3"/>
   <use href="#crate" transform="translate(362 675) scale(1.38)"/>
@@ -316,8 +375,18 @@
   <path d="M538 674l4-13m-22 18 3-15M507 689h37v13h-37Z" fill="#fcf5d2"/>
   <circle cx="544" cy="661" r="7" fill="#de5443"/>
   <path d="M339 716l226-5v12l-225 5z" fill="url(#warning)"/>
-
-</g><g class="flap first"><g ><g clip-path="url(#cut-base)"><path fill="#efa74d" d="M340 642l223-9 4 92-229 5Z"/><use href="#faceplate"/></g></g></g></g></svg>
+  </g>
+  <g class="flap first"><use href="#panel-base"/><path d="M329 623H577"/></g>
+</g>
+<g stroke-width="4">
+  <use href="#rim-lookout"/>
+  <use href="#rim-command"/>
+  <use href="#rim-bunks"/>
+  <use href="#rim-hangar"/>
+  <use href="#rim-workshop"/>
+  <use href="#rim-base"/>
+</g>
+          </svg>
         </div>
         <pr-connected id="pins" role="group" aria-label="Treehouse rooms"></pr-connected>
         <a class="pr-anchor pr-button enter-pin" hidden data-trip>Enter ▶</a>
@@ -343,6 +412,11 @@
         <h2 class="pr-window-title">Base online</h2>
         <div class="pr-window-body pr-stack">
           <p>Choose a room.</p>
+          <div class="pr-cluster file-status">
+            <a href="base.html" data-trip>Field file ›</a>
+            <progress class="pr-progress" aria-label="Field file packed" max="5" value="0"></progress>
+            <span>0/5</span>
+          </div>
           <a class="pr-button enter-room" hidden data-trip></a>
         </div>
       </pr-window>

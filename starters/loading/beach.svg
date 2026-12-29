@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#58c8ef"/><stop offset="1" stop-color="#effadc"/></linearGradient>
+    <linearGradient id="surf" x2=".2" y2="1"><stop stop-color="#198cb8"/><stop offset="1" stop-color="#73ebcd"/></linearGradient>
+    <linearGradient id="sand" x2="0" y2="1"><stop stop-color="#fff1b5"/><stop offset="1" stop-color="#ffc377"/></linearGradient>
+    <path id="cloud" d="M0 0Q-2-23 25-20Q40-62 74-28Q106-37 111-13Q127-15 131 0Z"/>
+    <path id="bird" d="M0 0q13-2 21 10q7-14 22-16"/>
+    <path id="stone" d="M0 31L14 4L41-3L68 6L81 32Z"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H800V242H0z"/>
+  <circle cx="174" cy="108" r="82" fill="#ffefac" opacity=".43"/>
+  <circle cx="174" cy="108" r="60" fill="#ffdf6c" stroke="#fffbc7" stroke-width="9"/>
+  <g fill="#fffbea">
+    <use href="#cloud" transform="translate(22 161) scale(1.6)"/>
+    <use href="#cloud" transform="translate(582 113) scale(1.35)"/>
+    <use href="#cloud" transform="translate(238 64) scale(.72)"/>
+  </g>
+  <g stroke="#233959" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+    <g fill="none"><use href="#bird" x="328" y="83"/><use href="#bird" x="285" y="121"/></g>
+    <path fill="#fff4ce" d="M437 201l20-117h48l16 116z"/>
+    <path fill="#fb765c" d="M449 124l61-10 5 31-72 12z"/>
+    <path fill="#ffd970" d="M460 85V57h42v28z"/>
+    <path fill="#e65749" d="M448 59l32-30 33 30z"/>
+    <path fill="none" d="M481 29V14m-37 74h72m-35-28v22"/>
+    <path fill="#54a37a" d="M209 243q73-42 174-48q100-56 192 0q105-48 253 10v55z"/>
+    <path fill="url(#surf)" d="M-8 224H808V508H-8z"/>
+    <path stroke="#edffff" stroke-width="14" fill="url(#sand)" d="M-20 387q110-125 294-74t281 24t280 101v90H-20z"/>
+    <g fill="none" stroke="#b0f2ed">
+      <path d="M58 254h63m157 5h106m-52 20h52m62 25h79m119-53h86M53 403h66"/>
+    </g>
+    <g fill="#7487a0">
+      <use href="#stone" transform="translate(-24 269) scale(3 2.8)"/>
+      <use href="#stone" transform="translate(91 321) scale(2.6 1.9)"/>
+      <use href="#stone" transform="translate(553 302) scale(3.5 2.6)"/>
+      <use href="#stone" transform="translate(698 255) scale(1.9 1.4)"/>
+    </g>
+    <path fill="none" stroke="#a8bbaa" stroke-width="9" d="M73 292l40-7m56 55l31-6m402-10l60-10"/>
+    <g transform="translate(128 273)">
+      <path fill="none" stroke="#ac433b" stroke-width="9" d="M-29 0l-29-30M31 0l42-44M-32 8l-30 2-11 18m53-12l-23 10-6 11m83-28l29 5 8 17M24 20l15 9 4 13"/>
+      <g fill="#ff6549">
+        <path d="M-53-19q-43-5-29-42l14 18 8-20q29 24 7 44zM64-32q-25-12-12-50l17 19 17-18q19 42-22 49z"/>
+        <ellipse ry="29" rx="44"/>
+      </g>
+      <g fill="white"><circle cx="-15" cy="-25" r="14"/><circle cx="15" cy="-25" r="14"/></g>
+      <g fill="#233959"><circle cx="-12" cy="-24" r="4"/><circle cx="12" cy="-24" r="4"/></g>
+      <path d="M-12 4q13 15 26 0" fill="none"/>
+    </g>
+    <g transform="translate(657 323) rotate(17)">
+      <path fill="#ffca39" d="M0-48L15-16L52-11L25 13L32 49L0 30L-34 48L-27 12L-53-11L-15-16Z"/>
+      <path fill="none" stroke="#fff799" d="M-26-4L-5 0L3-20"/>
+    </g>
+    <g transform="translate(423 414) rotate(-10)">
+      <path fill="#ff9abb" d="M-18 18L-49-14Q-56-35-32-33Q-26-52-10-43Q1-59 18-42Q40-49 39-29Q60-24 46-9L17 18Z"/>
+      <path stroke-width="4" fill="none" d="M-31-31L-11 11M-9-42L-3 13M17-41L5 12M37-27L12 13"/>
+    </g>
+    <path fill="#eb9a4d" stroke="none" d="M84 434h18v7H84zm146-20h9v7h-9zm97-39h16v8h-16zm240 66h21v7h-21zm130 17h13v7h-13z"/>
+  </g>
+</svg>

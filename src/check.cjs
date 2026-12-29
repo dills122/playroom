@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic linkControls imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -296,26 +296,41 @@ function parse(file) {
 
 // Limit this check to direct classic scripts in a single page. An opaque bundle
 // could supply the helper itself. Do not assume the same about known Playroom files.
-function missingLinks(page) {
-  let first
+const helpers = new Map([
+  ['linkControls', 'links.js'],
+  ['coordinateMotion', 'motion.js'],
+  ['safePlacement', 'placement.js'],
+  ['travel', 'travel.js'],
+])
+function missingHelpers(page) {
+  const loaded = new Set()
+  const calls = new Map()
   for (const { src, body, pos } of page.scripts) {
     const node = src ? page.deps.get(src) : page
     if (src) {
       const name = path.basename(src.split(/[?#]/)[0])
-      if (name === 'links.js') return
-      if (!node && !browserScripts.has(name)) return
-      if (!node) continue
+      if (browserScripts.has(name)) {
+        loaded.add(name)
+        continue
+      }
+      if (!node) return []
     }
     const source = body ?? node.text
-    if (!source.includes('linkControls')) continue
+    if (!source.includes('Playroom')) continue
     const code = source.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, blank)
     // Custom namespaces and visible global assignments are app-owned.
-    if (/\b(?:const|let|var|class|function)\s+Playroom\b|\bPlayroom(?:\s*\.\s*linkControls)?\s*=(?!=)|\bObject\.assign\(\s*(?:(?:window|globalThis)\.)?Playroom\b/.test(code))
-      return
-    const call = /(?<![\w$.])(?:(?:window|globalThis)\s*\.\s*)?Playroom\s*\.\s*linkControls\s*\(/.exec(code)
-    if (call && !first) first = { node, pos: (pos ?? 0) + call.index }
+    if (/\b(?:const|let|var|class|function)\s+Playroom\b|\bPlayroom\s*=(?!=)|\bObject\.assign\(\s*(?:(?:window|globalThis)\.)?Playroom\b/.test(code))
+      return []
+    for (const assign of code.matchAll(/\bPlayroom\s*\.\s*(\w+)\s*=(?!=)/g))
+      loaded.add(helpers.get(assign[1]))
+    const direct = /(?<![\w$.])(?:(?:window|globalThis)\s*\.\s*)?Playroom\s*\??\.\s*(\w+)\s*(?:\?\.\s*)?\(/g
+    for (const call of code.matchAll(direct)) {
+      const helper = call[1]
+      const file = helpers.get(helper)
+      if (file && !calls.has(helper)) calls.set(helper, { node, pos: (pos ?? 0) + call.index, helper, file })
+    }
   }
-  return first
+  return [...calls.values()].filter(({ file }) => !loaded.has(file))
 }
 
 function location(node, pos) {
@@ -504,10 +519,9 @@ function run(inputs) {
   }
   for (const page of pages) {
     inspect([page])
-    const call = missingLinks(page)
-    if (call)
+    for (const call of missingHelpers(page))
       issues.add(
-        location(call.node, call.pos) + ' Playroom.linkControls() needs links.js. Load it in ' +
+        location(call.node, call.pos) + ' Playroom.' + call.helper + '() needs ' + call.file + '. Load it in ' +
           path.relative(process.cwd(), page.file) + ' before the call.'
       )
   }

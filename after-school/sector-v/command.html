@@ -12,7 +12,9 @@
   <link rel="stylesheet" href="sector.css">
   <link rel="stylesheet" href="station.css">
   <link rel="stylesheet" href="transit.css">
+  <script src="../../dist/travel.js"></script>
   <script src="transit.js"></script>
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="file.js"></script>
   <script defer src="art.js"></script>
   <script defer src="station.js"></script>
@@ -24,12 +26,12 @@
     <header data-region="masthead" class="pr-window" data-variant="floating">
       <nav class="pr-nav" aria-label="Rooms">
         <a id="return" data-trip href="index.html?room=command">◀ Treehouse</a>
-        <a data-trip href="lookout.html" data-room="lookout" aria-label="Lookout"><b>1</b>&nbsp;<span>Lookout</span></a>
-        <a data-trip href="command.html" data-room="command" aria-label="Command center" aria-current="page"><b>2</b>&nbsp;<span>Command</span></a>
-        <a data-trip href="bunks.html" data-room="bunks" aria-label="Crew quarters"><b>3</b>&nbsp;<span>Crew</span></a>
-        <a data-trip href="hangar.html" data-room="hangar" aria-label="Hangar"><b>4</b>&nbsp;<span>Hangar</span></a>
-        <a data-trip href="workshop.html" data-room="workshop" aria-label="2×4 workshop"><b>5</b>&nbsp;<span>Workshop</span></a>
-        <a data-trip href="base.html" data-room="base" aria-label="Secret basement"><b>6</b>&nbsp;<span>Field file</span></a>
+        <a data-trip href="lookout.html" data-room="lookout"><b>1</b>&nbsp;<span>Lookout</span></a>
+        <a data-room="command" aria-current="page"><b>2</b>&nbsp;<span>Command</span></a>
+        <a data-trip href="bunks.html" data-room="bunks"><b>3</b>&nbsp;<span>Crew</span></a>
+        <a data-trip href="hangar.html" data-room="hangar"><b>4</b>&nbsp;<span>Hangar</span></a>
+        <a data-trip href="workshop.html" data-room="workshop"><b>5</b>&nbsp;<span>Workshop</span></a>
+        <a data-trip href="base.html" data-room="base"><b>6</b>&nbsp;<span>Field file</span></a>
       </nav>
     </header>
     <pr-cluster class="pr-cluster title justify-between" data-region="rail">

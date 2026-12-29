@@ -33,6 +33,16 @@ export async function sectorV(browser, site) {
   try {
     for (const path of ['index', ...rooms, 'briefing']) {
       await go(path)
+      if (path !== 'index') {
+        assert.equal(await page.locator('.kit[href]').count(), path === 'base' ? 0 : 1, path)
+        if (rooms.includes(path)) {
+          const current = page.locator('nav [aria-current="page"]')
+          assert.equal(await current.getAttribute('data-room'), path)
+          assert.equal(await current.evaluate(el => el.matches('[href], [data-trip]')), false)
+          assert.equal(await page.locator('nav [data-room][href]').count(), rooms.length - 1)
+          if (path !== 'base') assert.equal(await page.getByRole('link', {name:/^6\s+Field file$/}).count(), 1)
+        }
+      }
       for (const [width, height] of sizes) {
         await page.setViewportSize({ width, height })
         const result = await page.evaluate(async () => {
@@ -120,12 +130,50 @@ export async function sectorV(browser, site) {
     await go('bunks')
     await page.fill('#alias','Agent Toast')
     await page.click('#save')
-    await go('base')
+    assert.equal(await page.textContent('.kit span'), '2/5')
+    await page.click('.kit')
+    await page.waitForURL('**/base.html')
+    await page.waitForSelector('html.online')
+    assert.equal(await page.locator('.kit').count(), 0)
+    assert.equal(await page.evaluate(() => Array.from(document.links).some(a => a.pathname === location.pathname)), false)
+    assert.equal(await page.locator('progress').evaluate(p => p.value), 2)
+    await page.click('nav [data-room=workshop]')
+    await page.waitForURL('**/workshop.html')
+    assert.equal(await page.textContent('.kit span'), '2/5')
+    await go('index')
+    assert.equal(await page.locator('.file-status progress').evaluate(p => p.value), 2)
+    await page.locator('[data-room=workshop]').click()
+    assert.match(await page.innerText('.memo'), /On file: Pickle Taffy/)
+    await page.keyboard.press('Escape')
+    await page.locator('.file-status a').click()
+    await page.waitForURL('**/base.html')
     assert.equal(await page.locator('progress').evaluate(p => p.value), 2)
     await page.click('#fill')
     assert.equal(await page.locator('progress').evaluate(p => p.value), 5)
     assert.ok(await page.isVisible('#download'))
     assert.match(await page.innerText('.edits'), /AGENT TOAST/)
+    await go('index')
+    assert.equal(await page.locator('.file-status progress').evaluate(p => p.value), 5)
+    assert.equal(await page.textContent('.memo h2'), 'File complete')
+
+    // The file from 0.18 omits unfilled entries. Zero is a saved choice.
+    await page.evaluate(() => localStorage.setItem('sv.fieldfile.1', '{"workshop":[0,0],"command":0}'))
+    await go('index')
+    assert.equal(await page.locator('.file-status progress').evaluate(p => p.value), 2)
+    await page.locator('[data-room=command]').click()
+    assert.match(await page.innerText('.memo'), /Deep Freeze/)
+    await page.addInitScript(() => Object.defineProperty(window, 'localStorage', {
+      get() { throw new Error('No storage') }
+    }))
+    await go('bunks')
+    await page.fill('#alias', 'Sneaky Fox')
+    await page.click('#save')
+    assert.ok(page.url().includes('#kit='))
+    assert.doesNotMatch(decodeURIComponent(page.url()), /sneaky/i)
+    await page.click('#return')
+    await page.waitForSelector('html.online #pins')
+    await page.keyboard.press('Escape')
+    assert.equal(await page.locator('.file-status progress').evaluate(p => p.value), 1)
     assert.deepEqual(errors, [])
   } finally {
     await page.close()
@@ -138,7 +186,9 @@ export async function sectorDependencies(browser, site) {
   const base = new URL('after-school/sector-v/', site)
   for (const path of ['index.html', 'workshop.html']) {
     const tree = path === 'index.html'
-    for (const asset of [null, 'world.css', 'playroom.css', 'stage.css', 'elements.js']) {
+    const assets = [null, 'world.css', 'playroom.css', 'stage.css', 'elements.js']
+    if (tree) assets.push('placement.js')
+    for (const asset of assets) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
       try {
         if (asset) await page.route('**/dist/' + asset, route => route.abort())
@@ -165,6 +215,14 @@ export async function sectorDependencies(browser, site) {
         assert.equal(state.pins, tree && asset !== 'elements.js' ? 6 : 0, why)
         assert.equal(state.active, asset === 'elements.js' ? 0 : 2, why)
         assert.equal(state.fallback, asset === 'elements.js', why)
+        if (tree && (!asset || asset === 'placement.js')) {
+          await page.setViewportSize({ width:390, height:844 })
+          await page.click('.rooms [data-room=base]')
+          assert.equal(await page.isVisible('.enter-pin'), !asset, why)
+          await page.click('.enter-room')
+          await page.waitForURL('**/base.html')
+          assert.equal(await page.locator('.kit').count(), 0)
+        }
       } finally {
         await page.close()
       }

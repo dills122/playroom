@@ -17,6 +17,7 @@ The candidate ID is the SHA-256 of the exact npm archive in the report. Every ru
 
 - `npm run test:qualify -- --quick` checks the Midnight lifecycle matrix, standalone pages, independent sites and core suites. The report marks full-only suites as skipped. Use the full run for a release decision.
 - `PLAYROOM_QA_SEED=552 npm run test:qualify` changes the deterministic interaction samples. The default seed is 18017. A generated failure includes the seed, shrink path and reduced inputs in the behavior log. Reuse the same seed and source to replay. Fixed regression cases still run.
+- `npm run build:astro` uses Node 24, npm, zip and unzip. It builds [Pinecone FM](../../examples/astro-radio/README.md) from an extracted starter. `npm run test:astro` tests the generated site. A full qualification repeats both steps in a temporary directory using the exact archive under review.
 - `node test/qualification/visual.mjs` compares the current local build to [the visual references](visual/README.md). The separate `--update` operation writes baselines. Review any changed images explicitly. A new reference is not verification.
 - `node test/qualification/behavior.mjs`, `node test/qualification/sites.mjs` and `node test/qualification/docs.mjs` run narrower probes against the current build. Set `PLAYROOM_QA_THEME` to an absolute installed playroom-theme directory to check a different local installation. The full runner supplies it automatically.
 
