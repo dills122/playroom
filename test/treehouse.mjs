@@ -74,6 +74,15 @@ export async function treehouse(browser, site) {
     // outgoing document itself and inspect the results from its successor.
     await page.evaluate(() => {
       const [top, bottom] = document.querySelectorAll('.transit > div')
+      // A requestAnimationFrame loop stops on navigation. Check the actual
+      // outgoing handoff too, after Playroom has handled pagehide.
+      addEventListener('pagehide', () => {
+        const a = top.getBoundingClientRect()
+        const b = bottom.getBoundingClientRect()
+        sessionStorage.setItem('test.handoff', String(
+          top.closest('dialog').open && a.top <= 0 && a.bottom >= b.top && b.bottom >= innerHeight
+        ))
+      }, { once:true })
       let sealed = false
       function watch() {
         const a = top.getBoundingClientRect()
@@ -110,6 +119,8 @@ export async function treehouse(browser, site) {
       ['test.covered', 'test.flash'].map((key) => sessionStorage.getItem(key))
     )
     assert.deepEqual(result, ['yes', null], 'Keep both panels closed while the room loads')
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('test.handoff')), 'true',
+      'A covered departure must stay covered through pagehide')
     assert.ok(await page.evaluate(() => window.startsCovered), 'Reveal only after the room is ready')
     await page.waitForSelector('.transit', { state: 'hidden' })
     await page.locator('#name').waitFor()

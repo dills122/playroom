@@ -1,9 +1,10 @@
 // Exercise the same public Web Component journeys under a GitHub Pages prefix in all engines.
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
+import { execFileSync } from 'node:child_process'
 import { treehouse } from './treehouse.mjs'
 import { sectorV, sectorDependencies } from './sector-v.mjs'
 import { layoutImpact } from './after-school-consumer/layout.mjs'
@@ -19,6 +20,7 @@ if (options.includes('--npm')) {
     ? pathToFileURL(resolve(process.env.PLAYROOM_CONSUMER) + '/')
     : (await import('./after-school-consumer/install.mjs')).install()
   theme = new URL('node_modules/playroom-theme/', consumer)
+  execFileSync(process.execPath, ['scripts/site-registrations.cjs', fileURLToPath(consumer)], { stdio: 'inherit' })
   const manifest = async (root) => JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
   const installed = await manifest(theme)
   assert.equal(installed.name, 'playroom-theme')

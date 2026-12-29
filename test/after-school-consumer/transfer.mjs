@@ -17,7 +17,9 @@ function measure(site, pkg, id) {
     const filename = lib ? resolve(pkg, path.slice(resolve(site).length + 1)) : path
     if (scripts.has(filename)) continue
     scripts.add(filename)
-    sizes[lib ? 'library' : 'site'] += gzipSync(readFileSync(filename)).length
+    // Each generated registration bundle consists of named package imports.
+    const registrations = path.startsWith(resolve(site, 'after-school', 'registrations') + sep)
+    sizes[lib || registrations ? 'library' : 'site'] += gzipSync(readFileSync(filename)).length
   }
   return { ...sizes, total: sizes.html + sizes.library + sizes.site }
 }

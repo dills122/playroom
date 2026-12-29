@@ -267,12 +267,28 @@ function schedule(tgz) {
     true
   )
   job('interactions', 'behavior', 'Interaction helpers and Layout Lab 6', async () => {
-    await run(npm, ['run', 'test:interactions'], 'interactions')
+    await run(npm, ['run', 'test:scenes'], 'interactions')
     return single(
       'Animated scenes and native trips',
-      'Tested attachment decisions, reversals, shutters, slow requests, restored progress and the interaction lab with the installed package.',
+      'Tested attachment decisions, five rebuilt sites, slow requests, restored progress and the interaction lab with the installed package.',
       ['pr-connected', 'pr-picture'],
       engines
+    )
+  }, true)
+  job('transitions', 'behavior', 'Travel and motion regression checks', async () => {
+    await run(npm, ['run', 'test:transitions'], 'transitions')
+    return single(
+      'Transition continuity',
+      'Verified native document handoff, shutter and control pixels across two viewport sizes, all six zoom paths, reversals, focus, history and cancellation.',
+      ['pr-connected'], engines
+    )
+  }, true)
+  job('authoring', 'docs', 'Layout Lab 6.1 and inspection', async () => {
+    await run(npm, ['run', 'test:authoring'], 'authoring')
+    return single(
+      'Authoring tools',
+      'Verified dynamic groups, inspector diagnostics and recovery, keyboard editing, map imports and exports.',
+      ['pr-picker', 'pr-connected', 'pr-tabs', 'pr-sequence'], engines
     )
   }, true)
   job('manual-form', 'release', 'Manual review form', async () => {

@@ -112,6 +112,10 @@ body[data-theme="pond"] { --light:#10d2d5; --theme:#07828e; --shade:#046071; --p
 .feature small { color:#182562; display:block; font-size:clamp(14px,1.49cqw,16px); line-height:1.17 }
 .feature i { color:var(--pop); font:bold 32px/1 Arial,sans-serif }
 #designs { container-type:inline-size }
+@media (prefers-reduced-motion: no-preference) {
+  #designs button { transition:rotate 220ms cubic-bezier(.25,.9,.25,1.4) }
+  #designs button.chosen { rotate:-3deg }
+}
 #designs pr-picker { --pr-item-min:22%; --pr-gap:10px; margin:.85em 0 .4em }
 @container (width < 32rem) { #designs pr-picker { --pr-item-min:40% } }
 .pr-controls { margin:.85em 0 .4em }

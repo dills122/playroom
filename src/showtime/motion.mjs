@@ -58,8 +58,31 @@ export function coordinateMotion(root, {
     const promise = new Promise((ok, fail) => { resolve = ok; reject = fail })
     const run = current = { items, promise, resolve, effects: [] }
     duration = position = 0
+    // A paused CSS transition can still have a different compositor clock
+    // (notably SVG transforms in Firefox). Pin just the changed leaves to
+    // their visible pose for one style flush. Leave other groups running.
+    const pinned = []
+    if (previous?.effects.some(a => a.playState === 'paused')) {
+      const changing = new Set(items.flatMap(item => item.changed ? item.nodes : []))
+      for (const old of previous.effects) {
+        const node = old.effect.target
+        if (!changing.has(node) || old.playState !== 'paused') continue
+        // Don't manufacture a transition (or latch sound) from a resting
+        // identity matrix on a leaf whose stagger hasn't started.
+        if (old.currentTime <= old.effect.getTiming().delay) continue
+        pinned.push([node, old, getComputedStyle(node).getPropertyValue(property), node.getAttribute('style')])
+      }
+    }
+    for (const [node, old, pose] of pinned) {
+      old.cancel()
+      node.style.setProperty('transition-property', 'none', 'important')
+      node.style.setProperty(property, pose, 'important')
+    }
     // Establish the starting style, even when mounting and opening in the same task.
     root.getBoundingClientRect()
+    for (const [node, , , style] of pinned)
+      if (style === null) node.removeAttribute('style')
+      else node.setAttribute('style', style)
     for (const { detail: { group, active } } of items) group.classList.toggle(activeClass, active)
 
     for (const [index, item] of items.entries()) {

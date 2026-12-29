@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -92,6 +92,10 @@ function parse(file) {
     own = new Set(),
     registrations = new Set()
   function script(source) {
+    // Follow a local, unminified entry declared by a static bundle. The normal
+    // path and symlink boundaries still apply. Never run it or trust a tag list.
+    const entry = /^\/\/ playroom-source: (\.\/[\w.-]+\.m?js)\s*$/m.exec(source)
+    if (entry) refs.push(entry[1])
     const code = source.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, blank)
     for (const [, spec] of code.matchAll(
       /\b(?:import\s*(?:\(\s*)?|from\s*|require\s*\(\s*)['"]([^'"\n]+)['"]/g
@@ -151,7 +155,7 @@ function parse(file) {
           if (tag.toLowerCase() === 'style') css(body, start + whole.indexOf('>') + 1)
           else {
             script(body)
-            if (body.includes('linkControls'))
+            if (body.includes('Playroom'))
               inline.set(start, { body, pos: start + whole.indexOf('>') + 1 })
           }
           return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
@@ -297,6 +301,8 @@ function parse(file) {
 // Limit this check to direct classic scripts in a single page. An opaque bundle
 // could supply the helper itself. Do not assume the same about known Playroom files.
 const helpers = new Map([
+  ['inspect', 'devtools.js'],
+  ['autoLinks', 'auto-links.js'],
   ['linkControls', 'links.js'],
   ['coordinateMotion', 'motion.js'],
   ['safePlacement', 'placement.js'],
@@ -407,7 +413,7 @@ function checkUse(use, styles, custom) {
   return name + ' needs ' + style + '. Import "playroom-theme/' + style + '".'
 }
 
-function run(inputs) {
+function run(inputs, include) {
   const files = new Map(),
     pages = [],
     roots = []
@@ -485,6 +491,20 @@ function run(inputs) {
       }
     }
   }
+  if (include) {
+    // Print only names from the installed catalog. No project code is run.
+    const tags = new Set(include)
+    for (const node of files.values())
+      for (const use of node.uses)
+        if (use.kind === 'elements') tags.add(use.name)
+    for (const tag of tags)
+      if (!Object.hasOwn(catalog.elements, tag)) throw Error('Unknown Playroom tag: ' + tag)
+    if (!tags.size) throw Error('No literal Playroom tags. Use --include=pr-name for dynamic markup.')
+    const names = [...tags].sort().map(factory)
+    console.log("import { " + names.join(', ') + " } from 'playroom-theme/elements'\n")
+    for (const name of names) console.log(name + '()')
+    return
+  }
   const reached = new Set()
   function inspect(entries) {
     const nodes = new Set(entries)
@@ -535,14 +555,18 @@ function run(inputs) {
 const [command, ...inputs] = process.argv.slice(2)
 if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.includes('-h'))
   console.log(help)
-else if (command !== 'check' || inputs.some((s) => s.startsWith('-'))) {
+else if (!['check', 'registrations'].includes(command) ||
+  inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')))) {
   console.error(help)
   process.exitCode = 2
 } else {
   try {
-    run(inputs)
+    if (command === 'registrations') {
+      const include = inputs.filter(s => s.startsWith('--include=')).map(s => s.slice(10))
+      run(inputs.filter(s => !s.startsWith('--include=')), include)
+    } else run(inputs)
   } catch (error) {
-    console.error('playroom check: ' + error.message)
+    console.error('playroom ' + command + ': ' + error.message)
     process.exitCode = 2
   }
 }

@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s)
 const find = id => shows.find(s=>s.id===id)
-const dialog = $('dialog')
+const dialog = $('pr-dialog dialog')
 const art = s => '<img src="art/'+s.id+'.svg" alt="">'
 const thumb = s => '<i class="hex" style="--t:'+s.color+'">'+art(s)+'</i>'
 const key = 'nick-favorites-04'
@@ -71,7 +71,7 @@ function pop(title,html){
     dialog.append(notice)
     $('pr-dialog').controller.open()
   }
-  else $('dialog form button').focus()
+  else dialog.querySelector('form button').focus()
 }
 function profile(s){
   pop(s.name,thumb(s)+'<b>'+s.time+' on Nick</b><p>'+s.blurb+'</p><button class="pr-button" data-game data-id="'+s.id+'">Play '+s.title+'</button><pr-favorite variant="label"><button class="save" data-star="'+s.id+'"></button></pr-favorite><a href="show-'+s.id+'.html">Show HQ &amp; episode guide ▶</a>')

@@ -10,6 +10,53 @@ npx --package playroom-theme playroom check src pages
 
 For CI, put `"check:playroom": "playroom check"` in your package scripts and run `npm run check:playroom`. A clean run prints nothing and exits with code 0. Findings go to standard error with exit code 1. A bad command, unreadable input or empty source tree returns 2. Use `playroom check --help` for usage.
 
+## Generate registrations for just the tags you use
+
+With Playroom 0.20 or later installed, run `registrations` on your source pages. It reads the literal `<pr-…>` tags, sorts and deduplicates them and prints a JavaScript module. It leaves your source alone. The shell's `>` writes a generated file, so reserve that filename for the command.
+
+```sh
+npx --package playroom-theme playroom registrations src > register.mjs
+```
+
+For example, a site with a picker and a sequence gets this module.
+
+```js
+import { definePicker, defineSequence } from 'playroom-theme/elements'
+
+definePicker()
+defineSequence()
+```
+
+Import the generated module once from your client entry. In Astro, use a processed `<script>` in a shared layout. Repeat the scan when you add or remove tags. Keep the stylesheets, helper imports and component options your site needs.
+
+If a tag only appears at runtime, include it explicitly. Repeat `--include` for additional tags. The [Nick example](../after-school/registrations/nick.mjs) includes `pr-favorite` this way.
+
+```sh
+npx --package playroom-theme playroom registrations --include=pr-favorite src > register.mjs
+```
+
+An unknown tag or a scan with no tags exits with code 2 and an explanation on standard error. Check the exit status before building. Run `playroom check` separately to catch missing styles and registrations.
+
+### Build a classic script for static HTML
+
+Install esbuild as a development dependency in the project that contains `playroom-theme`. For a site with `index.html` and a `pages/` folder, run these commands from the site root.
+
+```sh
+npm install --save-dev esbuild
+npx --package playroom-theme playroom registrations index.html pages > register.mjs
+npx esbuild register.mjs --bundle --minify --format=iife --target=es2020 --banner:js='// playroom-source: ./register.mjs' --outfile=register.js
+```
+
+Replace the full `elements.js` script on the home page with the generated file. Adjust the relative URL on deeper pages.
+
+```html
+<script defer src="./register.js"></script>
+```
+
+Keep `register.mjs` next to `register.js` for local checks. The banner tells `playroom check index.html` where to look for the original calls. Use a sibling filename like `./register.mjs` or `./register-source.js` outside ignored build directories. The browser only needs the compiled script. The checker cannot tell if you forgot to rebuild it.
+
+**Choosing an approach.** The full `elements.js` is convenient for rapid experiments or tags chosen entirely at runtime. Even `definePlayroom('pr-picker')` carries the lookup table for every tag. Named calls let a bundler leave unused helpers out. One small shared script can cover every route in a static site. If you also use `whenReady` or another export from the full bundle, import it explicitly in your own entry before bundling. [See how the five sites build their scripts](../scripts/site-registrations.cjs).
+
 ## Check a bundled page
 
 Run the checker on the source HTML **before** building. For the [trail guide](web-components.md#restore-a-picker-and-sequence-together), link the CSS entry and JavaScript module in the source page so the checker can follow their imports.
@@ -22,6 +69,8 @@ Run the checker on the source HTML **before** building. For the [trail guide](we
 Run `playroom check index.html` in that folder. If the HTML only links to generated files such as `dist/main.css` and `dist/main.js`, the checker can report missing styles or registration even when the browser works. It skips build output and cannot infer the original files from a bundle name.
 
 ## Connect controls in plain HTML
+
+For [declarative links](auto-links.md), load `auto-links.js` before calling `Playroom.autoLinks()`. The `data-pr-link` attributes become active when you call the helper. For the optional developer inspector, load `devtools.js` before calling `Playroom.inspect()` in development.
 
 The checker also recognizes direct calls to `Playroom.coordinateMotion`, `Playroom.safePlacement` and `Playroom.travel`. Load `motion.js`, `placement.js` and `travel.js` respectively. Each script is optional. Importing `motion.css` adds decorative styles only. The check covers literal classic scripts, including guarded calls. A host bundle or an indirect alias may hide the dependency.
 

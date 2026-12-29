@@ -79,24 +79,19 @@ async function geometry(page) {
   }),true)
 }
 
-// The same package extension fits a second authored drawing without changing its markup on disk.
+// The bedroom ships this attachment. Both the logical date and its directory
+// remain usable when the drawing runs out of space or the helper fails to load.
 async function bedroom(page) {
   await page.goto(base+'after-school/barbie/')
   await page.waitForFunction(()=>document.querySelector('#map')?.controller?.report?.controls?.length===8)
-  await page.addScriptTag({url:base+'dist/placement.js'})
-  await page.evaluate(()=>{
-    const map=document.querySelector('#map')
-    const badge=document.createElement('a')
-    badge.id='open-planner'
-    badge.textContent='Plan'
-    badge.className='pr-button'
-    badge.href='calendar.html'
-    badge.style.cssText='position:absolute;left:var(--pr-x);top:var(--pr-y);translate:-50% -50%;width:72px;z-index:2'
-    map.parentNode.append(badge)
-    map.options={...map.options,attachments:[{key:'planner',element:badge,
-      placement:Playroom.safePlacement({alternatives:[{name:'shelf',x:.31,y:.52}]})}]}
-  })
-  await page.waitForSelector('[data-pr-placement=shelf]')
+  const placed = '#open-planner[data-pr-placement=follow]'
+  await page.waitForSelector(placed)
+  assert.ok(await page.locator(placed).evaluate(el => {
+    const box = el.getBoundingClientRect()
+    return box.height >= 44 && el.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2))
+  }))
+  await page.setViewportSize({width:390,height:760})
+  await page.waitForSelector('#open-planner[data-pr-placement=headboard]')
   // Return immediately on focus handoff. A detached link may have seen the
   // smaller size even when the board coalesced the two resize events.
   for(let pass=0;pass<4;pass++){
@@ -104,12 +99,18 @@ async function bedroom(page) {
     await page.setViewportSize({width:313,height:520})
     await page.waitForFunction(()=>document.activeElement.matches('nav [data-key=planner]'))
     await page.setViewportSize({width:1024,height:760})
-    await page.waitForSelector('[data-pr-placement=shelf]')
+    await page.waitForSelector(placed)
   }
   await page.click('#map [data-key=style]')
   await page.waitForSelector('#style[open]')
   await page.keyboard.press('Escape')
   await page.click('#open-planner')
+  await page.waitForURL('**/calendar.html')
+  await page.route('**/dist/placement.js', route => route.abort())
+  await page.goto(base+'after-school/barbie/')
+  await page.waitForSelector('#map [data-key=planner]')
+  assert.equal(await page.isVisible('#open-planner'),false)
+  await page.locator('nav [data-key=planner]').press('Enter')
   await page.waitForURL('**/calendar.html')
 }
 try {

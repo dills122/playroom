@@ -112,3 +112,17 @@
  .headline .portrait{width:68px}
  .pager{--pr-cluster-gap:8px}
 }
+
+/* The channel dial moves only during an opt-in trip. */
+dialog[data-pr-travel] { --pr-dialog-width:20rem; --pr-pad:12px; font:bold 18px var(--pr-display) }
+[data-pr-travel-controls] { justify-content:space-between }
+.dial {
+  height:22px; margin-bottom:12px; transform-origin:left;
+  background:repeating-linear-gradient(90deg,transparent 0 12px,var(--pr-text) 12px 15px),var(--strip);
+  border:3px solid var(--pr-text)
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-pr-travel=leaving] .dial { animation:tune 250ms ease-out }
+  [data-pr-travel=arriving] .dial { animation:tune 170ms ease-in reverse both }
+  @keyframes tune { from { transform:scaleX(.06) } }
+}

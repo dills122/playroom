@@ -1,7 +1,7 @@
 // Keep instance state in the existing public helpers. Each binding returns its cleanup handle.
-import controls from '../playroom.js'
-import lists from '../collection.js'
-import progress from '../progress.js'
+import * as controls from 'playroom-theme/playroom'
+import * as lists from 'playroom-theme/collection'
+import * as progress from 'playroom-theme/progress'
 import { tabs as bindTabs, toastQueue } from '../showtime/studio.mjs'
 import { picture as loadPicture } from './picture.mjs'
 import {

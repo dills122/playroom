@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: git diff --exit-code -- dist/ index.html catalog.json custom-elements.json docs/components/files.js docs/components/index-data.js docs/research/layout-lab/geometry.js docs/research/layout-lab/screen-source.js docs/research/layout-lab/bundle.js docs/research/kids-web-atlas/index.html
+      - run: git diff --exit-code -- dist/ after-school/registrations/ src/showtime/inspector-meta.mjs index.html catalog.json custom-elements.json docs/components/files.js docs/components/index-data.js docs/research/layout-lab/geometry.js docs/research/layout-lab/screen-source.js docs/research/layout-lab/bundle.js docs/research/kids-web-atlas/index.html
       - run: npm test
       - run: npm run test:types
       - run: npm run test:package
@@ -61,6 +61,40 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:sites
       - run: node test/sites/live.mjs
+
+  transitions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install the archive outside the checkout
+        run: |
+          dir=$(mktemp -d)
+          archive=$(npm pack --silent --ignore-scripts --pack-destination "$dir")
+          echo '{"private":true}' > "$dir/package.json"
+          npm install --prefix "$dir" --ignore-scripts --no-fund --no-audit "$dir/$archive"
+          echo "PLAYROOM_CONSUMER=$dir" >> "$GITHUB_ENV"
+          echo "PLAYROOM_THEME=$dir/node_modules/playroom-theme" >> "$GITHUB_ENV"
+          echo "PLAYROOM_QA_OUT=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
+      - run: npm run test:transitions
+      - name: Keep transition screenshots for diagnosis
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: transition-frames
+          path: ${{ runner.temp }}/evidence/treehouse-frames/
+          if-no-files-found: ignore
+      - run: npm run test:authoring
+      - run: npm run test:scenes
 
   web-components:
     runs-on: ubuntu-latest
