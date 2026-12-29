@@ -1,0 +1,318 @@
+body[data-playroom] {
+  --ink: #142958;
+  --paper: #fff8e5;
+  font: 700 1rem/1.43 var(--pr-body, 'Playroom Nunito', sans-serif);
+  color: var(--ink);
+  min-height: 100dvh;
+  background: radial-gradient(#eddbb6 1px, transparent 1.35px) 0 0/15px 15px, var(--paper);
+}
+[hidden] {
+  display: none !important;
+}
+header {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: repeating-conic-gradient(
+      from 0turn at 50% 120%,
+      #fff1 0deg 8deg,
+      transparent 8deg 16deg
+    ),
+    radial-gradient(ellipse at 50% 130%, #4489e7, #264399 63%, #262165);
+  border-bottom: 4px solid var(--ink);
+  box-shadow: 0 3px #ecaa3e;
+  color: white;
+  text-align: center;
+  padding: clamp(1.75rem, 3vw, 2.9rem) 0 1.8rem;
+}
+.orbit {
+  width: min(100%, 1200px);
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: -1;
+}
+.orbit svg {
+  height: 100%;
+  width: 100%;
+}
+.orbit img {
+  position: absolute;
+  width: 15%;
+  right: 5%;
+  top: 50%;
+  transform: translateY(-50%) rotate(9deg);
+}
+h1,
+h2,
+nav.shelf,
+main button {
+  font-family: var(--pr-display);
+}
+h1 {
+  font-size: clamp(2.8rem, 6.2vw, 5.3rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #ffdf66;
+  -webkit-text-stroke: 0.09em #141744;
+  paint-order: stroke fill;
+  text-shadow: 0 0.048em #f19137, 0 0.11em #171c50, 0 0.16em 0.04em #171c50a6;
+  transform: rotate(-2deg);
+}
+header p {
+  font-size: clamp(1rem, 1.6vw, 1.32rem);
+  margin-top: 1rem;
+}
+main,
+.shelf {
+  max-width: 1220px;
+  width: 93%;
+  margin: auto;
+}
+.shelf {
+  display: flex;
+  justify-content: center;
+  gap: clamp(0.3rem, 2.5vw, 2.5rem);
+  padding-top: 0.9rem;
+  border-bottom: 2px solid #d9c79f;
+}
+.shelf a,
+.picker button,
+.intro button {
+  padding: 0.65rem 0.9rem;
+  min-height: 44px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+}
+.shelf a {
+  font-size: 1.14rem;
+  line-height: 1.14;
+  border-radius: 0.85rem 0.85rem 0 0;
+}
+.shelf a[aria-current],
+.shelf a:hover,
+main button[aria-pressed='true'] {
+  background: #164786;
+  color: white;
+}
+.intro,
+.intro div,
+.picker,
+aside {
+  display: flex;
+  align-items: center;
+}
+.intro {
+  justify-content: space-between;
+  padding: 1.35rem 0;
+  gap: 0.6rem;
+}
+.intro div,
+.picker {
+  border: 2px solid var(--ink);
+  border-radius: 1rem;
+  padding: 0.15rem;
+  background: white;
+  box-shadow: 0 3px 0 #c9ab84;
+}
+button[aria-pressed] {
+  border-radius: 0.75rem;
+  line-height: 1.1;
+}
+button[aria-pressed='false']:hover {
+  background: #fff0bb;
+}
+.collection {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.7rem, 1.5vw, 1.5rem);
+}
+article {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  background: #fffefa;
+  border: 3px solid var(--ink);
+  border-radius: 1.5rem;
+  padding: 0.55rem 0.55rem 1.2rem;
+  box-shadow: 0 5px #ab7a44, 0 10px 15px #4324161c;
+  overflow-wrap: anywhere;
+}
+.screen {
+  border-radius: 0.9rem;
+  border: 2px solid var(--ink);
+  overflow: hidden;
+  width: 100%;
+  display: block;
+}
+.screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .screen img {
+    transition: transform 0.22s ease;
+  }
+  .screen:hover img {
+    transform: scale(1.045);
+  }
+}
+h2 {
+  font-size: clamp(1.38rem, 2.1vw, 1.85rem);
+  line-height: 1.14;
+}
+article h2 {
+  margin: 1rem 0.65rem 0.4rem;
+}
+article > p,
+.lesson {
+  margin: 0 0.65rem 1.1rem;
+  color: #314567;
+}
+article a.pr-button {
+  margin: auto 0.65rem 0;
+}
+.picker,
+.example {
+  align-self: stretch;
+}
+.picker {
+  gap: 0.1rem;
+  margin: 0.4rem 0.4rem 1rem;
+}
+.picker button {
+  flex: 1;
+  padding: 0.3rem;
+  font-size: 0.94rem;
+}
+.example {
+  margin: 0 0.6rem 1rem;
+  font-size: 0.94rem;
+}
+.example svg {
+  background: #121e40;
+  border-radius: 1rem;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 300/168;
+  margin-bottom: 0.8rem;
+}
+.example a,
+footer a {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  color: #104e8f;
+}
+.example a {
+  display: inline-block;
+  padding: 0.65rem 0;
+}
+.lesson {
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.8rem;
+  background: #fff0bf;
+}
+aside {
+  background: #e1f6fb;
+  gap: 1.15rem;
+  padding: 1rem 1.5rem;
+  border: 3px solid var(--ink);
+  border-radius: 1.4rem;
+  margin-top: 2rem;
+}
+aside img {
+  width: 84px;
+  flex: none;
+}
+aside h2 {
+  font-size: 1.45rem;
+}
+aside .pr-button {
+  flex: none;
+  margin-left: auto;
+}
+footer {
+  margin: 1.6rem 0 2.8rem;
+  text-align: center;
+}
+footer a {
+  padding: 0.75rem;
+  display: inline-block;
+}
+main :focus-visible,
+.shelf :focus-visible {
+  outline: 4px solid #1463c9;
+  outline-offset: 3px;
+}
+@media (max-width: 880px) {
+  .collection {
+    max-width: 540px;
+    margin: auto;
+    grid-template-columns: 1fr;
+    gap: 1.6rem;
+  }
+  main {
+    max-width: 580px;
+  }
+  .intro {
+    flex-direction: column;
+    text-align: center;
+  }
+  .intro br {
+    display: none;
+  }
+  .intro div {
+    margin-top: 0.45rem;
+  }
+  aside {
+    flex-direction: column;
+    text-align: center;
+  }
+  aside .pr-button {
+    margin: auto;
+  }
+  .orbit svg {
+    display: none;
+  }
+  .orbit img {
+    right: 1%;
+    width: 12%;
+  }
+  header h1 {
+    font-size: 7vw;
+  }
+}
+@media (max-width: 575px) {
+  header {
+    padding: 1.25rem 0.6rem;
+  }
+  header h1 {
+    font-size: clamp(2.2rem, 9vw, 3.7rem);
+    line-height: 1.02;
+    max-width: 7em;
+    margin: auto;
+  }
+  .orbit img {
+    width: 19%;
+    top: 37%;
+    right: 0;
+  }
+  .shelf a {
+    font-size: 1rem;
+    padding: 0.5rem;
+  }
+  .intro p {
+    font-size: 0.94rem;
+  }
+  footer a {
+    display: block;
+  }
+}
+
+.shelf {flex-wrap:wrap}
+@media (max-width:36rem){.shelf a {flex:1 0 42%}}

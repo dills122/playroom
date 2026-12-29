@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#101e2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" stroke="none" fill="#091327" opacity=".3"/></pattern>
+ <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 15V0H15" stroke="#558089" stroke-width="1.4" opacity=".45"/></pattern>
+ <path id="star" d="M0-8Q0 0 7 0Q0 0 0 8Q0 0-7 0Q0 0 0-8" stroke="none" fill="#fff4a1"/>
+</defs>
+
+<path fill="#8071b5" stroke="none" d="M0 0H200V200H0Z"/>
+<circle cx="69" cy="74" r="99" fill="#ffdd7c" stroke="none"/>
+<path fill="url(#dots)" stroke="none" d="M0 22L143 200H0ZM134 0H200V104Z"/>
+<!-- Starling -->
+<path fill="#1d384e" d="M171 131L196 169L169 163L183 178L143 157Q116 170 88 146C66 128 58 96 71 64Q82 31 123 39Q161 41 164 92Z"/>
+<path fill="#39867c" d="M68 94Q100 105 135 81L122 135Q113 154 88 142Z" stroke="none"/>
+<path fill="#225464" d="M140 91Q169 89 181 149L156 139L159 150Q107 136 140 91Z"/>
+<path d="M137 109L159 123M142 102L164 116M94 121L104 128M84 111L92 116M105 111L116 114" stroke="#b2e1bd"/>
+<circle cx="95" cy="75" r="20" fill="#fff8cf"/><ellipse cx="88" cy="80" rx="8" ry="11" fill="#142131"/><circle cx="91" cy="77" r="3.5" fill="white" stroke="none"/>
+<path d="M78 84L20 86L84 103Z" fill="#ffc633"/>
+<path d="M84 103L40 115L88 114Z" fill="#ea9127"/>
+<path d="M33 69L22 57M47 69L45 56" stroke="#fffbdc" stroke-width="5"/>
+<path d="M111 155L107 170M134 157L134 171" stroke="#121b20" stroke-width="8"/>
+<path d="M111 155L107 170M134 157L134 171" stroke="#ffa034" stroke-width="3.5"/>
+<!-- Hat -->
+<path d="M65 55L42 34Q80 3 138 6L159 31L150 56Z" fill="#3556a0"/>
+<path d="M61 49L147 40L153 54L45 66Q20 56 61 49Z" fill="#1a2943"/>
+<path d="M72 30L132 20L135 33L77 43Z" fill="#fad264"/>
+<!-- Microphone -->
+<path fill="#3c5660" d="M-9 169L147 165L163 189L145 214H-9Z"/>
+<path d="M18 172V198M31 171V198M44 171V198M57 171V198" stroke="#96c3bd" stroke-width="5"/>
+<path d="M96 173L104 166L111 173M124 171L132 165L140 171" stroke="#ffa034" stroke-width="5"/>
+
+</svg>

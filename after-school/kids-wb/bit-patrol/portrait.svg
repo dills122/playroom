@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="208" viewBox="-117 -100 234 208" ><title>Bit</title><defs><g id="zap" stroke="#151435" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+  <path d="M2-48L24-93" stroke-width="8"></path><circle fill="#ff3861" cx="26" cy="-96" r="14"></circle><circle fill="#ffeac4" cx="23" cy="-100" r="5" stroke="none"></circle>
+  <path fill="#f82165" d="M-89-27L-109-33V20L-86 29ZM83-22L108-40 112 11 88 26Z"></path>
+  <path fill="#7fe9fa" d="M-89-52Q-85-72-3-62L88-57 92 47Q88 68 47 74L-63 70Q-87 67-91 45Z"></path>
+  <path fill="#2687ce" stroke="none" d="M61-56L86-54 89 41Q88 74 7 70L-73 64 62 48Z"></path>
+  <rect x="-80" y="-42" width="154" height="76" rx="20" fill="#12224a"></rect>
+  <path stroke="#fffb83" stroke-width="10" fill="none" d="M-60 5l21-19L-23 7M17 4l16-20L54 7"></path>
+  <path fill="#fff" d="M-41 43L34 39Q33 66-9 62-31 61-41 43Z"></path>
+  <path stroke-width="3" d="M-21 44v11M-6 43v17M11 42v15"></path>
+  <path d="M-72-52l35-1" stroke="#fff"></path>
+ </g></defs><use href="#zap"/></svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" preserveAspectRatio="xMidYMid meet" ><title>Boo Crew • Scare School • 2</title><defs><g id="world-mist">
+  <rect x="-20" y="-100" width="840" height="630" fill="url(#haunt)"></rect>
+  <circle cx="522" cy="144" r="221" fill="#ffa4f2" opacity=".27"></circle>
+  <circle cx="522" cy="144" r="196" fill="#fff2a3"></circle>
+  <path fill="#f9d17e" d="M552-50A196 196 0 0 1 461 330Q855 210 552-50Z"></path>
+  <path d="M-20 115Q31 72 70 87 150 26 223 94 237 85 279 110L376 120H-20ZM580 256Q603 231 650 235 706 168 764 221L820 212V256Z" fill="#c692fd"></path>
+  <g fill="#27164f">
+   <path d="M-20 320L85 243 98 391 160 295 224 374 297 258 368 414 500 390 668 429 740 296 820 365V530H-20Z"></path>
+   <path d="M295 377L280 268 255 283 302 93 390 264 355 255 384 435 430 400 428 353 411 363 432 281 480 348 464 344 486 454Z"></path>
+  </g>
+  <g fill="#ffee59"><path d="M296 273l15-3 2 38-13 3ZM322 268l12-3 7 38-14 1ZM439 361l11-3 2 23-10 1Z"></path><circle cx="312" cy="220" r="16"></circle></g>
+  <use href="#bat" transform="translate(407 59) rotate(-16) scale(.78)"></use>
+  <use href="#bat" transform="translate(737 107) rotate(23) scale(.6)"></use>
+  <use href="#bat" transform="translate(84 312) rotate(-12) scale(.65)"></use>
+  <path fill="#151238" d="M-20 376Q196 313 445 425 689 359 820 347V530H-20Z"></path>
+ </g>
+<linearGradient id="haunt" x2="0" y2="1"><stop stop-color="#1b1765"></stop><stop offset=".53" stop-color="#7843c5"></stop><stop offset="1" stop-color="#ff99bc"></stop></linearGradient>
+<g id="bat"><path fill="#191243" d="M-61-18Q-29-22-9 1L-9-16 0-8 10-19 10 0Q37-25 62-20 37-11 40 9 19 5 15 22 5 17 0 31-9 14-18 22-23 6-40 9-38-11-61-18Z"></path></g>
+<pattern id="specks" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#201448" opacity=".2"></circle></pattern>
+<g id="mist" stroke="#201439" stroke-linejoin="round" stroke-width="5">
+  <path fill="#fff" d="M-104 65Q-73 38-83-4-77-74-15-73L-31-92Q-3-93 21-71L46-85 42-66Q92-48 86 5L103 61 51 52 61 78 11 62-9 94-38 63-77 85-62 52Z"></path>
+  <path fill="#a4dbfa" stroke="none" d="M-60 69L-45 44Q45 86 69-34L97 54 42 41 52 69 10 56-9 86-36 56Z"></path>
+  <path fill="#251247" d="M-59 6Q-60-36-36-35-10-37-19 8-40 25-59 6ZM19-5Q45-53 59-21L52 8Q29 22 19-5Z"></path>
+  <path d="M-10 10Q30 20 30 30-2 69-22 22Z" fill="#4c124d"></path>
+  <path d="M-14 35Q-2 19 18 34 2 48-14 35Z" fill="#ff6387" stroke="none"></path>
+  <g fill="#fff" stroke="none"><circle cx="-31" cy="-18" r="8"></circle><circle cx="46" cy="-12" r="8"></circle></g>
+  <path fill="#ff8ba2" d="M-69 20l14-7L-59 26ZM60 13L73 21 54 26Z" stroke="none"></path>
+ </g></defs>
+    <rect x="-20" y="-100" width="840" height="630" fill="#c785ff"/>
+    <use href="#world-mist"/>
+    <rect x="-20" y="-100" width="840" height="630" fill="url(#specks)"/>
+
+    <g transform="translate(655 157) rotate(16) scale(1.12)">
+
+      <use href="#mist"/>
+    </g>
+    <g stroke="#1b103a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff962"><text transform="translate(565 357) rotate(-9)" text-anchor="middle" font-family="Arial Black, sans-serif" font-weight="900" font-size="116" fill="#dcff47" stroke-width="12.88888888888889" paint-order="stroke">BOO!</text></g>
+
+
+  </svg>

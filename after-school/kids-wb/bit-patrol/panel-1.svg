@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" preserveAspectRatio="xMidYMid meet" ><title>Bit Patrol • Low Battery • 1</title><defs><g id="world-zap">
+  <path fill="#e05e31" d="M-20 530V280L820 75V530Z"></path>
+  <path fill="#ffca3e" d="M-20 458V370L820 146V171ZM-20 500V474L820 198Z"></path>
+  <rect x="-20" y="-100" width="840" height="630" fill="url(#chips)" opacity=".48"></rect>
+  <path fill="#fffba3" stroke="#261642" stroke-width="6" d="M728-32L577 85 623 94 524 200 691 77 639 66 803-8ZM-20 523L237 358 225 408 410 297 191 471 196 420 5 550Z"></path>
+ </g>
+<pattern id="chips" width="220" height="154" patternUnits="userSpaceOnUse" patternTransform="rotate(-10)">
+  <g fill="none" stroke="#95333f" stroke-width="5">
+   <path d="M0 30H42L67 5H93M0 86H66L100 52H177L199 30H220M0 117H73L99 143H136M220 117H188L161 90H124M220 86H200"></path>
+   <g fill="#ffeb8f"><circle cx="98" cy="8" r="7"></circle><circle cx="144" cy="143" r="8"></circle><circle cx="116" cy="90" r="8"></circle><circle cx="192" cy="86" r="8"></circle></g>
+  </g>
+ </pattern>
+<pattern id="specks" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#201448" opacity=".2"></circle></pattern>
+<g id="zap" stroke="#151435" stroke-linejoin="round" stroke-linecap="round" stroke-width="5">
+  <path d="M2-48L24-93" stroke-width="8"></path><circle fill="#ff3861" cx="26" cy="-96" r="14"></circle><circle fill="#ffeac4" cx="23" cy="-100" r="5" stroke="none"></circle>
+  <path fill="#f82165" d="M-89-27L-109-33V20L-86 29ZM83-22L108-40 112 11 88 26Z"></path>
+  <path fill="#7fe9fa" d="M-89-52Q-85-72-3-62L88-57 92 47Q88 68 47 74L-63 70Q-87 67-91 45Z"></path>
+  <path fill="#2687ce" stroke="none" d="M61-56L86-54 89 41Q88 74 7 70L-73 64 62 48Z"></path>
+  <rect x="-80" y="-42" width="154" height="76" rx="20" fill="#12224a"></rect>
+  <path stroke="#fffb83" stroke-width="10" fill="none" d="M-60 5l21-19L-23 7M17 4l16-20L54 7"></path>
+  <path fill="#fff" d="M-41 43L34 39Q33 66-9 62-31 61-41 43Z"></path>
+  <path stroke-width="3" d="M-21 44v11M-6 43v17M11 42v15"></path>
+  <path d="M-72-52l35-1" stroke="#fff"></path>
+ </g>
+<g id="battery">
+  <path d="M61-23H102V23H61Z" fill="#afaedc"></path>
+  <path d="M-95-50H80V50H-95Z" fill="#f4f2ee"></path>
+  <path d="M-83-38H68V38H-83Z" fill="#26173e" stroke="none"></path>
+  <path d="M-78-33H-47V33H-78Z" fill="#ff3156" stroke="none"></path>
+  <path d="M-2-30L-26 4H-4L-14 31 27-6H6L18-30Z" fill="#ffee57" stroke="none"></path>
+ </g></defs>
+    <rect x="-20" y="-100" width="840" height="630" fill="#ffad28"/>
+    <use href="#world-zap"/>
+    <rect x="-20" y="-100" width="840" height="630" fill="url(#specks)"/>
+
+    <g transform="translate(593 160) rotate(-8) scale(1.3)">
+
+      <path fill="#287bda" stroke="#140d32" stroke-width="6" d="M-26 62H27V110H-26Z"/>
+      <path fill="#6ee9ff" stroke="#140d32" stroke-width="6" d="M-81 115L-53 96H53L81 115V360H-81Z"/>
+      <path fill="#287bda" stroke="#140d32" stroke-width="6" d="M-81 173H81V195H-81Z"/>
+      <path fill="#ffec55" stroke="#140d32" stroke-width="4" d="M-5 102L-24 134H-4L-10 160 21 122H5L17 102Z"/>
+      <use href="#zap"/>
+    </g>
+    <g stroke="#1b103a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff962"><use href="#battery" transform="translate(554 336) rotate(-9) scale(1)"/></g>
+
+
+  </svg>

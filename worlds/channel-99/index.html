@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1c1a73">
+    <title>Channel 99 • Saturday Morning TV</title>
+    <link rel="stylesheet" href="../../dist/playroom.css">
+    <link rel="stylesheet" href="../../dist/connected.css">
+    <link rel="stylesheet" href="station.css">
+    <script defer src="../runtime/connected.js"></script>
+    <script defer src="../runtime/worlds.js"></script>
+    <script defer src="station.js"></script>
+  </head>
+  <body data-playroom="arcade">
+    <main>
+      <a class="shelf" href="../">‹ Worlds</a>
+      <h1 aria-label="Channel 99">
+        <svg viewBox="0 0 300 178" aria-hidden="true">
+          <defs>
+            <linearGradient id="enamel" x2="0" y2="1">
+              <stop stop-color="#fffffb"/><stop offset=".42" stop-color="#fffa65"/>
+              <stop offset="1" stop-color="#ffaf00"/>
+            </linearGradient>
+          </defs>
+          <g fill="#ff459c" stroke="#100d3f" stroke-width="7" stroke-linejoin="round">
+            <path d="M45 83 8 65l54-7L44 18l65 29 24-43 28 37 60-36-10 45 79-10-41 45 42 24-62 7 14 43-63-23-22 36-35-34-54 32 11-46-67 8Z"/>
+            <ellipse cx="150" cy="96" rx="141" ry="43" fill="none" stroke="#61f7fb" transform="rotate(-18 150 96)"/>
+            <g fill="#fff" paint-order="stroke" text-anchor="middle" transform="rotate(-8 150 72)">
+              <text x="146" y="70" font-size="53" stroke-width="13" letter-spacing="-2">CHANNEL</text>
+              <text x="149" y="150" font-size="116" stroke-width="17" letter-spacing="-7" fill="url(#enamel)">99</text>
+            </g>
+            <path d="M53 88q2 19 21 21-20 3-21 21-4-18-21-21 17-4 21-21Z" fill="#fffa65" stroke-width="4"/>
+          </g>
+        </svg>
+      </h1>
+      <div class="utility interactive">
+        <button class="pr-button guide" data-pr-open="listings" aria-haspopup="dialog">
+          TV Guide <span class="stars"><span aria-hidden="true">★</span> <span id="count">0/9</span></span>
+        </button>
+      </div>
+      <nav class="remote" aria-label="Choose a channel">
+        <p>Channels</p>
+        <div id="tuner">
+          <a href="#moon" data-pr-go="moon">99 • Moon Mail!</a>
+          <a href="#reef" data-pr-go="reef">24 • Reef Beat!</a>
+          <a href="#cloud" data-pr-go="cloud">07 • Cloud Club!</a>
+        </div>
+      </nav>
+      <div class="tv">
+        <svg class="aerial interactive" viewBox="0 0 215 78" aria-hidden="true" stroke="#130e3b" stroke-width="14">
+          <path id="poles" d="M14 14 117 75 201 14" fill="none"/>
+          <use href="#poles" stroke="#95a9c8" stroke-width="7"/>
+          <use href="#poles" stroke="#fff" stroke-width="3" y="-2"/>
+          <g stroke-width="5" fill="#eb4097">
+            <circle cx="14" cy="14" r="11"/><circle cx="201" cy="14" r="11"/>
+            <path d="M63 76q12-35 48-35t52 35Z" fill="#615585"/>
+          </g>
+          <g stroke="none" fill="#fff"><circle cx="12" cy="11" r="4"/><circle cx="198" cy="11" r="4"/></g>
+        </svg>
+        <div class="glass">
+          <div class="screen">
+            <section id="moon" data-channel="99" data-pr-room aria-label="Moon Mail!">
+              <img class="host" src="moon.svg" alt="Pip, a rabbit astronaut, waving from a bright red mail rocket">
+              <h2>Moon <span>Mail!</span></h2>
+              <article>
+                <h3>The Ring Run</h3>
+                <p>Pip has a parcel for Saturn. The doorbell is broken!</p>
+                <details><summary>Knock</summary><p>Pip knocks on a ring. It spins like a hula hoop. Special delivery!</p></details>
+                <details><summary>Yodel</summary><p>A moon yodels back. Saturn opens one sleepy eye. “Mail for me?”</p></details>
+              </article>
+              <article>
+                <h3>Space Crumbs</h3>
+                <p>Grandma sent cookies. Crumbs are floating everywhere!</p>
+                <details><summary>Vacuum</summary><p>Whoosh! The vacuum eats the crumbs AND Pip’s map. Follow that star!</p></details>
+                <details><summary>Make art</summary><p>Pip draws a bunny with the crumbs. A brand new constellation!</p></details>
+              </article>
+              <article>
+                <h3>Return to Sun</h3>
+                <p>A snowball for the Sun? Quick, before it melts!</p>
+                <details><summary>Freeze it</summary><p>Pip packs it in comet ice. The Sun gets its first brain freeze!</p></details>
+                <details><summary>Let it melt</summary><p>Pip adds lemon and a straw. The Sun orders a second glass.</p></details>
+              </article>
+            </section>
+            <section id="reef" data-channel="24" data-pr-room aria-label="Reef Beat!">
+              <img class="host" src="reef.svg" alt="DJ Ink in sunglasses, spinning a record at the bottom of the ocean">
+              <h2>Reef <span>Beat!</span></h2>
+              <article>
+                <h3>The Big Drop</h3>
+                <p>DJ Ink has one empty spot in the band. Who gets it?</p>
+                <details><summary>The clam</summary><p>Clap! The clam brings six cousins. The reef gets a standing ovation.</p></details>
+                <details><summary>The whale</summary><p>One bass note lifts the whole dance floor to the surface!</p></details>
+              </article>
+              <article>
+                <h3>Bubble Trouble</h3>
+                <p>A bubble swallows the disco ball. Ink needs a new light!</p>
+                <details><summary>Glow fish</summary><p>The fish swim in a spiral. A glittery whirlpool! Ink spins along.</p></details>
+                <details><summary>Mirrors</summary><p>Sunlight bounces all the way to the trench. The crabs start tanning.</p></details>
+              </article>
+              <article>
+                <h3>Eight Feet</h3>
+                <p>Ink keeps tripping over his own arms. Pick a dance!</p>
+                <details><summary>Twist</summary><p>Ink ties himself in a bow. Everyone wants to learn the knot step!</p></details>
+                <details><summary>Float</summary><p>Up goes Ink. Down goes the beat. It’s the first underwater air show!</p></details>
+              </article>
+            </section>
+            <section id="cloud" data-channel="07" data-pr-room aria-label="Cloud Club!">
+              <img class="host" src="cloud.svg" alt="Gus the smiling cloud roller-skating with a rainbow in tow">
+              <h2>Cloud <span>Club!</span></h2>
+              <article>
+                <h3>Roll With It</h3>
+                <p>Gus is late for sky school. Which shortcut?</p>
+                <details><summary>Rainbow</summary><p>Seven lanes, no traffic! Gus arrives with seven colors on his wheels.</p></details>
+                <details><summary>Tornado</summary><p>Gus spins into class upside down. Perfect timing for gymnastics!</p></details>
+              </article>
+              <article>
+                <h3>Picnic Panic</h3>
+                <p>The picnic is too hot. Gus needs to cool it down.</p>
+                <details><summary>Drizzle</summary><p>The ants open tiny umbrellas. Everyone goes puddle skating!</p></details>
+                <details><summary>Snow</summary><p>Gus tops each cone with fresh snow. Strawberry or grape?</p></details>
+              </article>
+              <article>
+                <h3>Thunder Pals</h3>
+                <p>A thunderstorm is too shy to join the club. Help Gus!</p>
+                <details><summary>Tell jokes</summary><p>The storm laughs so hard it thunders. The whole sky claps back!</p></details>
+                <details><summary>Race</summary><p>Lightning wins by a mile. The storm gives Gus a victory ride home.</p></details>
+              </article>
+            </section>
+            <div class="osd interactive" aria-hidden="true"></div>
+            <button class="interactive play pr-button" aria-label="Play episode">▶ Play!</button>
+            <div class="script" hidden>
+              <p tabindex="-1"></p>
+              <div class="actions"></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel interactive">
+          <span class="speaker" aria-hidden="true"></span>
+          <button class="pr-button" id="prev" aria-label="Previous episode">◀</button>
+          <div class="led" aria-live="polite"></div>
+          <button class="pr-button" id="next" aria-label="Next episode">▶</button>
+          <span class="speaker" aria-hidden="true"></span>
+        </div>
+      </div>
+      <dialog id="listings" class="pr-panel" aria-labelledby="list-title">
+        <header>
+          <h2 id="list-title">TV Guide</h2>
+          <button class="pr-button" data-pr-close>Close</button>
+        </header>
+        <p>Pick an episode, then choose its ending to earn a star. Try both endings for a double star!</p>
+        <nav aria-label="Jump to a show" data-pr-directory></nav>
+        <div class="episodes"></div>
+        <p class="saved"></p>
+      </dialog>
+    </main>
+  </body>
+</html>

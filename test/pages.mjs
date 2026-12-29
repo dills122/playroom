@@ -111,12 +111,12 @@ try {
   await page.click('#demoLink')
   await page.waitForURL('**/gallery/index.html#?component=scene')
   await page.waitForSelector('.entry')
-  assert.equal(await page.locator('.entry').count(), 3)
+  assert.equal(await page.locator('.entry').count(), 5)
   await checkAssets('scene thumbnails')
   await open('gallery/')
   assert.equal(await page.locator('a[href="../wireframes/index.html#all"]').count(), 1)
   assert.equal(await page.locator('.entry').count(), demos.length)
-  await page.click('.entry:first-child .preview')
+  await page.click('.entry[data-key="maplewood"] .preview')
   const demo = page.frameLocator('#demo')
   await demo.locator('#school[data-ready]').waitFor()
   await checkAssets('school preview', demo.locator('body'))
@@ -173,6 +173,8 @@ try {
   for (const path of [
     'docs/research/',
     'sites/',
+    'after-school/',
+    'worlds/',
     'docs/elements/',
     'examples/',
     'docs/v0.4/',
@@ -196,6 +198,16 @@ try {
     await open(path)
     assert.ok(await page.title(), path)
   }
+  // A child page adds its own entry to the joint browser history. Closing
+  // the preview must leave a shareable list URL even after a second page.
+  await open('gallery/#?collection=After+School')
+  await page.locator('.entry[data-key="fffbi"] [data-preview]').first().click()
+  await demo.locator('a[href="agents/flo.html"]').click()
+  await demo.locator('a[href="../reports/041-flo.html"]').first().waitFor()
+  await checkAssets('inside the bureau', demo.locator('body'))
+  await page.click('#close')
+  await page.waitForURL(new URL('gallery/#?collection=After+School', site).href)
+  assert.equal(await page.locator('.entry').count(), 6)
   await open('404.html')
   assert.equal(
     await page

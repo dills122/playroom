@@ -1,0 +1,23 @@
+.transit {display:none;pointer-events:none}
+.departing .transit,.arriving .transit {display:block;position:fixed;inset:0;z-index:900;overflow:hidden;isolation:isolate;color:white}
+.transit>div {position:absolute;inset:0 0 50%;border-bottom:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#1f304e,#516681 60%,#36425d 61% 82%,#2a3145 82%);box-shadow:inset 0 -6px #8399ac;transform:translateY(-120%)}
+.transit>div+div {inset:49% 0 0;transform:translateY(120%);border-bottom:none;border-top:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#283947,#354865 50%,#192435);box-shadow:inset 0 6px #8399ac}
+.transit>div:before {content:'';position:absolute;inset:auto 0 6px;height:26px;background:repeating-linear-gradient(-54deg,#fdc718 0 25px,#161629 26px 52px);border-block:4px solid #161221}
+.transit>div+div:before {top:6px;bottom:auto}
+.transit div b {display:block;position:absolute;z-index:4;bottom:43px;left:50%;translate:-50% 0;transform:skew(-8deg) rotate(-3deg);font:900 clamp(44px,8vw,92px)/1 Impact,'Arial Black',sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;width:auto;aspect-ratio:auto;border:none;background:none;color:white;-webkit-text-stroke:.09em #111221;paint-order:stroke fill;text-shadow:.05em .09em #111221}
+.transit i {font-style:normal;color:#ffd036}
+.departing {overflow:hidden}
+.departing main,.departing .neighborhood {pointer-events:none}
+.diving .map,.diving .sheet {overflow:visible;z-index:10}
+.diving #pins,.diving .enter-pin,.diving .map:after,.diving main>header,.diving main>footer,.diving .index {opacity:0;transition:opacity .14s}
+.diving .enter-pin {animation:none}
+.diving .paper * {animation-play-state:paused}
+.diving .transit:before {content:'';position:absolute;inset:0;background:repeating-conic-gradient(from -3deg,#fff8 0deg .4deg,transparent .75deg 9.5deg);mask-image:radial-gradient(ellipse,#0000 33%,#000);animation:streak .47s .19s ease-in-out both}
+.departing .transit>div {animation:shutter .33s cubic-bezier(.45,0,.5,1) both}
+.diving .transit>div {animation-delay:.39s;animation-duration:.42s}
+.arriving .transit:not(.ready)>div {transform:translateY(0)}
+.arriving .transit.ready>div {animation:shutter .44s .035s cubic-bezier(.52,0,.65,1) reverse both}
+@keyframes shutter {to {transform:translateY(0)}}
+@keyframes streak {0%,100%{opacity:0} 52%{opacity:.8}}
+.still .transit {display:none}
+@media print { .transit {display:none!important} }

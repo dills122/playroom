@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="208" viewBox="-117 -100 234 208" ><title>Misty</title><defs><g id="mist" stroke="#201439" stroke-linejoin="round" stroke-width="5">
+  <path fill="#fff" d="M-104 65Q-73 38-83-4-77-74-15-73L-31-92Q-3-93 21-71L46-85 42-66Q92-48 86 5L103 61 51 52 61 78 11 62-9 94-38 63-77 85-62 52Z"></path>
+  <path fill="#a4dbfa" stroke="none" d="M-60 69L-45 44Q45 86 69-34L97 54 42 41 52 69 10 56-9 86-36 56Z"></path>
+  <path fill="#251247" d="M-59 6Q-60-36-36-35-10-37-19 8-40 25-59 6ZM19-5Q45-53 59-21L52 8Q29 22 19-5Z"></path>
+  <path d="M-10 10Q30 20 30 30-2 69-22 22Z" fill="#4c124d"></path>
+  <path d="M-14 35Q-2 19 18 34 2 48-14 35Z" fill="#ff6387" stroke="none"></path>
+  <g fill="#fff" stroke="none"><circle cx="-31" cy="-18" r="8"></circle><circle cx="46" cy="-12" r="8"></circle></g>
+  <path fill="#ff8ba2" d="M-69 20l14-7L-59 26ZM60 13L73 21 54 26Z" stroke="none"></path>
+ </g></defs><use href="#mist"/></svg>

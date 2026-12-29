@@ -185,12 +185,14 @@ footer {
   main {
     padding-top: .85rem;
   }
+  .toolbar h2 {text-align:left}
   .toolbar {
     gap: 0.4rem;
   }
   .toolbar h2 {
     font-size: 1.4rem;
   }
+  #total::before {content:none}
   #total {
     display: block;
     font-size: 0.9rem;
@@ -230,7 +232,7 @@ footer {
 #widths {margin-right:auto}
 #viewer [hidden],#guideMatches[hidden]{display:none}
 
-/* Keep both example collections within reach, without counting the big sites as demos. */
+/* Shortcuts to curated collections and layout sketches. */
 .shelves {
   display: flex;
   gap: clamp(.3rem, 1.3vw, 1.15rem);
@@ -355,3 +357,86 @@ footer {
   #quick {gap:.35rem}
   .shelves a {font-size:.89rem}
 }
+
+/* The blue banner doubles as a shortcut to the six illustrated sites. */
+.gallery-cover {
+  display:grid;
+  align-items:center;
+  grid-template-columns:minmax(0,1fr) min(38%,25rem);
+  gap:1.4rem;
+  padding:1.1rem 0 1.35rem;
+}
+.gallery-cover h1 {line-height:1.07}
+.gallery-cover p {max-width:49ch}
+.album-stack {
+  display:grid;
+  place-items:center;
+  margin:0 4%;
+  text-decoration:none;
+  color:#182750;
+  isolation:isolate;
+}
+.album-stack img {
+  width:52%;
+  height:auto;
+  grid-area:1/1;
+  border:4px solid white;
+  box-shadow:0 2px 0 2px #102858,0 6px 9px #09254480;
+  border-radius:5px;
+}
+.album-stack img:first-child {transform:translate(-44%,3%) rotate(-10deg)}
+.album-stack img:nth-child(2){transform:translate(44%,4%) rotate(11deg)}
+.album-stack img:nth-child(3){transform:rotate(-2deg)}
+.album-stack span {
+  grid-area:1/1;
+  align-self:end;
+  padding:.21em .75em .28em;
+  background:#ffdc51;
+  border:2px solid #182750;
+  border-radius:9px;
+  box-shadow:0 2px #182750;
+  font:700 clamp(.95rem,1.64vw,1.3rem)/1.1 var(--pr-display);
+  transform:translateY(24%) rotate(-3deg);
+}
+.album-stack:hover span {background:#fff9d9;text-decoration:underline}
+#starter ul {list-style:disc;padding-left:1.3rem;columns:3 14rem}
+#starter a {text-decoration:underline;color:#194d85;line-height:1.8}
+#starter li {break-inside:avoid}
+#cards [data-set='After School'] .shot {background:#ffe7a3}
+#cards [data-set='After School']:nth-child(3n+2) .shot {background:#ffd4e5}
+#cards [data-set='After School']:nth-child(3n+3) .shot {background:#c6dcff}
+#cards [data-set='Worlds'] .shot {background:#e7deff}
+#cards .shot img {object-fit:cover;object-position:top}
+#cards .copy {gap:.4rem}
+#cards .meta {display:flex;gap:.2rem .7rem;justify-content:space-between}
+#cards .actions {border-top:1px solid var(--pr-border)}
+#cards .actions [data-parts]{font-size:.93rem;min-height:2rem}
+#study {padding:.55rem .8rem;background:var(--pr-paper);border-left:4px solid var(--pr-gold)}
+.shelves {flex-wrap:wrap}
+@media(max-width:56rem) {
+  .shelves {gap:.2rem}
+  .shelves a{font-size:1rem;padding-inline:.55em}
+}
+@media(max-width:46rem) {
+  .shelves {justify-content:space-between}
+  .shelves span{display:none}
+  .shelves a {font-size:.95rem;line-height:1.1;min-height:42px;text-align:center}
+}
+@media(max-width:39rem) {
+  .gallery-cover {gap:.7rem;grid-template-columns:minmax(0,1fr) 29%;padding:.75rem 0 1rem}
+  .gallery-cover h1 {font-size:clamp(1.7rem,6.8vw,2.55rem)}
+  .gallery-cover p {font-size:.93rem;line-height:1.32}
+  .album-stack {margin:0 7% 0 0}
+  .album-stack img {width:72%;border-width:2px}
+  .album-stack img:first-child {transform:translate(-14%,-25%) rotate(-10deg)}
+  .album-stack img:nth-child(2){transform:translate(16%,-17%) rotate(11deg)}
+  .album-stack span {font-size:clamp(.64rem,2.6vw,.8rem);white-space:nowrap;text-align:center;transform:translateY(54%) rotate(-4deg);padding:.15rem .35rem}
+  .shelves {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:stretch}
+  .shelves a {padding:.42rem .1rem;font-size:clamp(.79rem,3.3vw,.94rem);overflow-wrap:anywhere}
+}
+@media(max-width:34rem) {
+  .shelves {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .shelves a:last-child {display:none}
+}
+
+@media(min-width:34.01rem) {#more .mobile-sketches{display:none}}

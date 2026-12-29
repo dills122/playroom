@@ -20,6 +20,9 @@ async function verifyLayout(page, slug) {
     if (url.protocol === 'https:') {
       assert.ok(
         href.startsWith('https://dills122.github.io/playroom/docs/research/') ||
+          require('../gallery/catalog.js').some(
+            (d) => d.collection === 'Complete sites' && href === 'https://dills122.github.io/playroom/' + d.path
+          ) ||
           [
             'https://github.com/dills122/playroom',
             'https://github.com/dills122/playroom/releases/tag/v' + require('../package.json').version,

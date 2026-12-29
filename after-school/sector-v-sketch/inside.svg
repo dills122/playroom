@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 750" stroke="#1d3144" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <pattern id="warning" patternUnits="userSpaceOnUse" width="13" height="14" patternTransform="rotate(36)">
+      <rect width="13" height="14" fill="#ffce45" stroke="none"/>
+      <path d="M3 0v14" stroke-width="5"/>
+    </pattern>
+    <pattern id="rivets" patternUnits="userSpaceOnUse" width="13" height="13">
+      <rect width="13" height="13" fill="#ebbd75" stroke="none"/>
+      <circle cx="6" cy="6" r="1" fill="#7f5839" stroke="none"/>
+    </pattern>
+    <g id="bunk">
+      <path d="M0 0h49v-6Q46-21 27-16L8-11Z" fill="#fffbe5"/>
+      <path d="M16 0L8-13q20-8 35-3l7 16Z" fill="currentColor"/>
+      <path d="M-2-19V4h57v-21M1 0h50m-48 5v5m44-5v5" stroke-width="3"/>
+    </g>
+    <g id="screen">
+      <rect width="38" height="31" rx="5" fill="#477986"/>
+      <rect x="5" y="4" width="28" height="20" rx="2" fill="#8ae4c4" stroke-width="2.3"/>
+      <path d="M10 13h4l2-6 5 13 4-8h3" stroke-width="1.8"/>
+    </g>
+    <g id="crate">
+      <path d="M0 0h32v27H0z" fill="#cd8652"/>
+      <path d="M3 3l25 21m-24 0L29 2M1 22h30M2 5h30" stroke-width="2.6"/>
+    </g>
+  </defs>
+  <!-- Lookout, hand-cranked periscope and rotating chair -->
+  <path d="M381 183q-4-86 71-85 76 2 76 80z" fill="#ffefb1" stroke-width="6"/>
+  <path d="M440 100v41h-20v12h33v-53m-35 37v19" fill="#85c1bd"/>
+  <path d="M418 161h-18l-7-17-6 4 4 19 12 2v11h9v-10h11Z" fill="#cb5038"/>
+  <path d="M473 128h36v29h-36z" fill="#91c7bd"/>
+  <circle cx="491" cy="142" r="10" fill="#203c48"/>
+  <path d="M491 142l6-7" stroke="#fcdf81" stroke-width="2.5"/>
+  <path d="M455 170l11-10 54-1m-54 2v17m12-12h6m6 0h7m6 0h2"/>
+  <path d="M368 184l174-5v10l-174 7z" fill="url(#warning)"/>
+  <!-- Crew quarters -->
+  <path d="M64 264l204-2-7 88-123 4q-32-2-52-49Z" fill="#fff0a7" stroke-width="6"/>
+  <g stroke-width="3">
+    <use href="#bunk" x="86" y="295" color="#cb4035"/>
+    <use href="#bunk" x="144" y="295" color="#45a7cb"/>
+    <use href="#bunk" x="203" y="295" color="#82aa4e"/>
+    <use href="#bunk" x="116" y="333" color="#ed8636"/>
+    <use href="#bunk" x="192" y="333" color="#4470a5"/>
+    <path d="M172 344l5-77m7 77 6-77m-12 11 11 1m-12 12 10 1m-11 12 10 1m-11 12 10 1m-12 12 11 1"/>
+  </g>
+  <path d="M122 348l143-4 1 10-133 5z" fill="url(#warning)"/>
+  <!-- Communications bridge -->
+  <path d="M321 271l74-35 96 1 67 32-2 77-232 8Z" fill="#ffe696" stroke-width="6"/>
+  <path d="M333 276l61-28 94 1 57 25M411 243v4m21-4v4m21-4v4"/>
+  <use href="#screen" transform="translate(348 278) rotate(-8)"/>
+  <use href="#screen" transform="translate(403 260) scale(1.8 1.52)"/>
+  <use href="#screen" transform="translate(490 272) rotate(6)"/>
+  <path fill="#649fa4" d="M333 332l18-18 167-3 25 11-5 18-199 5z"/>
+  <path d="M345 331l190-5m-178-5h16m8-1h9m93-2h28m-148 19 18-1m110-1 13-1" stroke-width="3"/>
+  <path d="M409 341l-4-30q20-9 51-2l-3 31-16 3v5h-9v-6z" fill="#c04232"/>
+  <path d="M409 331l-13-9m58 8 12-8m-61 23h-8m64-1h6" stroke-width="6"/>
+  <path d="M320 355l244-8v11l-244 9z" fill="url(#warning)"/>
+  <!-- Launch bay with a tiny two-seater -->
+  <path d="M623 227l121 2 19 9 3 48-142 14Z" stroke-width="6" fill="#ffe9a5"/>
+  <path d="M638 286l108-8m-95 7 1-47m56 44 3-47m-82 8 96-3m-90-9 2 11m25-11 3 10" stroke-width="2.4"/>
+  <path d="M644 269l-10-22 20 3 15 11q49-16 79 7-23 12-96 9Z" fill="#cb5038"/>
+  <path d="M677 258q20-25 41-3Z" fill="#6aa5c3"/>
+  <path d="M678 267l-18 19 14 1 32-20Z" fill="#fff"/>
+  <path d="M624 292l154-8 3 11-157 10z" fill="url(#warning)"/>
+  <!-- Workshop, pegboard and bicycle -->
+  <path fill="url(#rivets)" stroke-width="5" d="M179 458l156-22 1 94-154 7Z"/>
+  <path d="M196 460l2 32m-8-30 16-3m8 1 4 22m-9-27 2 7 7-1 1-7m17 8-4 20m-4-18 11 1m9-7 1 23m-4-26q4-4 9 1l-3 7h-5Z" stroke-width="3.5"/>
+  <path d="M184 494l84-4v9l-82 5zm7 9 2 32m67-34 1 29m-64-17h54" fill="#8d5849"/>
+  <use href="#crate" transform="translate(202 508) scale(.73)"/>
+  <g transform="rotate(-4 300 501)" stroke-width="3">
+    <circle cx="283" cy="511" r="14" fill="#ffefcb"/><circle cx="321" cy="511" r="14" fill="#ffefcb"/>
+    <path d="M283 511l9-18 20 2-13 16h-16m8-20 8 20m22 0-11-26 10-3m-36 5h12" stroke="#ab3427"/>
+  </g>
+  <path d="M277 444v12m-15 8 14-11 13 9z" fill="#c34231"/>
+  <path d="M171 542l176-8v9l-176 9z" fill="url(#warning)"/>
+  <!-- Hidden hatch and candy vault -->
+  <path d="M343 645l217-9 2 81-216 5Z" fill="#ffe291" stroke-width="6"/>
+  <path d="M350 663l119-6 18-18m-19 19 91-6m-87 5 1 52m17-55v58m-19-43h19m-18 12h17m-16 13h17m-17 11h17" stroke-width="3"/>
+  <use href="#crate" transform="translate(362 675) scale(1.38)"/>
+  <use href="#crate" transform="translate(409 686)"/>
+  <path d="M502 710v-36h46l2 36Z" fill="#c77c43"/>
+  <circle cx="512" cy="674" r="8" fill="#fd8968"/>
+  <circle cx="525" cy="672" r="9" fill="#8ed8c2"/>
+  <path d="M538 674l4-13m-22 18 3-15M507 689h37v13h-37Z" fill="#fcf5d2"/>
+  <circle cx="544" cy="661" r="7" fill="#de5443"/>
+  <path d="M339 716l226-5v12l-225 5z" fill="url(#warning)"/>
+</svg>

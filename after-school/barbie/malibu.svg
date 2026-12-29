@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 375">
+  <title>Greetings from Malibu</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#9354dc"/><stop offset=".44" stop-color="#fd71bb"/>
+      <stop offset=".78" stop-color="#ffad72"/><stop offset="1" stop-color="#fff890"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#0194cc"/><stop offset="1" stop-color="#46f7e0"/>
+    </linearGradient>
+    <linearGradient id="ink" x2="0" y2="1">
+      <stop stop-color="#e7ffff"/><stop offset=".48" stop-color="#71fff1"/><stop offset=".5" stop-color="#1adade"/><stop offset="1" stop-color="#43edff"/>
+    </linearGradient>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><circle cx="4" cy="4" r="1.9" fill="#662090" opacity=".23"/></pattern>
+    <g id="palm" fill="#471d70">
+      <path d="M-4 0Q29 88 23 213L46 222Q42 86 3 0Z"/>
+      <path id="leaf" d="M0 2Q-68-60-129 18Q-99 8-89 11L-77 0L-82 9L-56 5L-46-4L-52 5Z"/>
+      <use href="#leaf" transform="rotate(31) scale(.82 1)"/>
+      <use href="#leaf" transform="rotate(68) scale(.61 .74)"/>
+      <use href="#leaf" transform="rotate(-41) scale(.74 .87)"/>
+      <use href="#leaf" transform="scale(-1 1) rotate(45) scale(1.05 1)"/>
+      <use href="#leaf" transform="scale(-1 1) rotate(13) scale(1.1 1.27)"/>
+      <use href="#leaf" transform="scale(-1 1) rotate(-23) scale(.73 1)"/>
+      <circle r="10"/><circle cx="-10" cy="8" r="6"/>
+    </g>
+    <path id="spark" d="M0-20Q1 0 13 0Q1 0 0 20Q-1 0-13 0Q-1 0 0-20" fill="white"/>
+    <path id="script" d="M1 67Q21 0 30 2Q32 6 17 58Q65-14 58 5Q27 90 60 51M87 39C79 27 56 48 59 62Q62 77 88 36Q73 79 108 47C143 5 123-9 112 22Q83 99 141 38Q120 80 165 47C211-2 172-14 156 65C180 13 198 62 165 67Q192 65 211 38Q183 95 235 38C218 72 238 76 258 47M148 20L147 21"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H600V254H0Z"/>
+  <path fill="url(#dots)" d="M0 0H600V90L0 216Z"/>
+  <circle cx="404" cy="241" r="70" fill="#fff99e"/>
+  <path fill="#fff2b9" opacity=".65" d="M0 203L198 217L0 217M600 184L468 210L600 198M238 222L363 228L174 228"/>
+  <path fill="#a652a1" d="M600 214L565 206L519 230L503 227L468 245H600M0 198L99 210L157 232L187 230L241 245H0"/>
+  <path fill="url(#water)" d="M0 244H600V375H0Z"/>
+  <path fill="#fff5b7" d="M304 246H500L402 252L477 258L367 260L458 268L358 268L419 275L329 276L392 271L345 265L392 263L310 258L415 254Z"/>
+  <path fill="white" opacity=".9" d="M110 286L245 278L320 285L257 283ZM357 307L465 295L595 301L493 300ZM32 261L167 252L257 260L207 255Z"/>
+  <path fill="#ffe693" stroke="white" stroke-width="7" d="M-15 294Q83 278 283 336T616 310V400H-15Z"/>
+  <path fill="#ff9d83" d="M0 311Q209 307 323 375H0M600 337L496 375H600"/>
+  <use href="#palm" transform="translate(43 148) rotate(-8) scale(1.18)"/>
+  <use href="#palm" transform="translate(552 181) rotate(-3) scale(.87)"/>
+  <path fill="#471d70" d="M0 325Q93 328 154 375H0M600 337Q549 349 491 375H600"/>
+  <g transform="translate(67 93) rotate(-9 234 80)">
+    <text x="215" y="-11" fill="#fffacf" stroke="#821464" stroke-width="5" paint-order="stroke" text-anchor="middle" font-family="Trebuchet MS,sans-serif" font-weight="bold" font-style="italic" font-size="29" letter-spacing="2">Greetings from</text>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round" transform="scale(1.76)">
+      <use href="#script" stroke="#812467" stroke-width="17" y="5"/>
+      <use href="#script" stroke="#fff" stroke-width="16"/>
+      <use href="#script" stroke="#711389" stroke-width="11"/>
+      <use href="#script" stroke="url(#ink)" stroke-width="7"/>
+    </g>
+  </g>
+  <g fill="none" stroke="#65247a" stroke-width="3" stroke-linecap="round">
+    <path d="M494 45Q506 39 513 49Q519 35 534 37M528 66Q536 63 542 69Q548 60 554 62"/>
+  </g>
+  <use href="#spark" x="99" y="53"/><use href="#spark" x="463" y="181"/>
+  <use href="#spark" x="88" y="234"/><use href="#spark" x="335" y="84"/>
+  <use href="#spark" x="401" y="288"/><use href="#spark" x="238" y="258"/>
+</svg>

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <radialGradient id="night" cx=".67" cy=".82" r=".9">
+      <stop stop-color="#eb5ad7"/><stop offset=".43" stop-color="#8849dd"/><stop offset=".79" stop-color="#3541b5"/><stop offset="1" stop-color="#112361"/>
+    </radialGradient>
+    <linearGradient id="planet" x1="0" x2=".5" y1="0" y2=".9">
+      <stop stop-color="#fff4ba"/><stop offset=".45" stop-color="#ffc056"/><stop offset=".72" stop-color="#ff8f46"/><stop offset="1" stop-color="#ed516c"/>
+    </linearGradient>
+    <pattern id="flecks" width="205" height="174" patternUnits="userSpaceOnUse" fill="#fff9c7">
+      <circle cx="33" cy="35" r="2"/><circle cx="126" cy="43" r="1.4"/><circle cx="137" cy="122" r="2.6"/><circle cx="21" cy="148" r="1.4"/>
+      <path d="M74 71q0 16 12 17-12 0-12 17 0-16-12-17 12 0 12-17m114-13 2 5 6 1-6 2-2 6-2-6-6-2 6-1Z"/>
+    </pattern>
+    <path id="star" d="M0-18Q2 0 15 0 1 2 0 18-1 2-15 0-2-2 0-18Z"/>
+  </defs>
+  <path fill="url(#night)" d="M0 0h800v500H0z"/>
+  <path fill="#9950e3" opacity=".36" d="M0 239Q292 77 800 111V0Q312 1 0 239M0 450Q665 375 800 272V500H0Z"/>
+  <path fill="url(#flecks)" d="M0 0h800v500H0z"/>
+  <g fill="#92deff"><use href="#star" x="329" y="61"/><use href="#star" x="131" y="304"/><use href="#star" x="658" y="71"/><use href="#star" x="353" y="362"/></g>
+  <circle cx="454" cy="436" r="15" fill="#ea96f9"/>
+  <circle cx="422" cy="460" r="6" fill="#ffcf7a"/>
+  <g transform="translate(18 463) rotate(-25)" stroke="#351560" stroke-width="5">
+    <circle r="113" fill="url(#planet)"/>
+    <path d="M-85-61Q-13-25 93-51M-104 16q101 37 207 0" stroke="#df5166" stroke-width="20" opacity=".5" fill="none"/>
+    <path d="M-112-14q-89 28 8 37 134 11 223-6 82-13-7-31v-8q163 17 54 53-73 21-207 17-169-7-151-40 11-22 80-30Z" fill="#f9abf9"/>
+  </g>
+  <g transform="translate(747 69) rotate(18)" stroke="#272771" stroke-width="5">
+    <circle r="79" fill="#62edc1"/>
+    <path d="M-77-14q54 90 153 17-9 72-81 75-71-10-72-92Z" fill="#098fb8" stroke="none"/>
+    <path d="M-64-29Q-17 8 60-10m-87-40 30 4" stroke="#beffcb" stroke-width="14" stroke-linecap="round" fill="none"/>
+  </g>
+  <path d="m636 421 13 4-10 10 2 12-12-6-12 6 3-14-10-9 13-2 6-11Z" fill="#ffec64"/>
+</svg>

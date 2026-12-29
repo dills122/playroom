@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" preserveAspectRatio="xMidYMid meet" ><title>Planet P • Earth to Pico • 2</title><defs><g id="world-pico">
+  <rect x="-20" y="-100" width="840" height="630" fill="url(#cosmos)"></rect>
+  <path fill="#f572bd" opacity=".43" d="M-20 330L760-69H820V7L-20 370ZM-20 393L820 24V70Z"></path>
+  <rect x="-20" y="-100" width="840" height="630" fill="url(#sky)"></rect>
+  <use href="#saturn" transform="translate(382 52) rotate(-20) scale(.7)"></use>
+  <use href="#saturn" transform="translate(745 340) rotate(23) scale(.94)"></use>
+  <path d="M-20 394Q167 309 414 485L358 532H-20Z" fill="#37cded" stroke="#261347" stroke-width="8"></path>
+  <path d="M-20 422Q143 361 315 450L355 530H-20Z" fill="#2666c9"></path>
+ </g>
+<linearGradient id="cosmos" x2=".26" y2="1"><stop stop-color="#1b1858"></stop><stop offset=".44" stop-color="#583997"></stop><stop offset="1" stop-color="#ee4390"></stop></linearGradient>
+<pattern id="sky" width="234" height="155" patternUnits="userSpaceOnUse">
+  <g fill="#fff"><circle cx="153" cy="14" r="2"></circle><circle cx="78" cy="83" r="3"></circle><circle cx="54" cy="139" r="1.5"></circle><circle cx="213" cy="128" r="3"></circle><circle cx="16" cy="67" r="2"></circle></g>
+  <path d="M170 59l4 18 14 3-14 4-4 18-4-18-15-4 15-3Z" fill="#fff4bd"></path>
+ </pattern>
+<g id="saturn" stroke="#17143c" stroke-width="6">
+  <circle r="75" fill="#ffbd37"></circle>
+  <path d="M-69 31Q10 72 74 3 50 64-69 31ZM-65-37Q3-22 64-38Q5-8-65-37Z" fill="#ed604f" stroke="none"></path>
+  <path d="M-77-19C-228 26 215 28 78-18L77-34C321 31-311 45-75-33Z" fill="#36ead6"></path>
+  <path d="M-36-43Q-16-56-5-55" stroke="#fffab9" stroke-width="10" fill="none" stroke-linecap="round"></path>
+ </g>
+<pattern id="specks" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#201448" opacity=".2"></circle></pattern>
+<g id="pico" stroke="#1f1041" stroke-width="5" stroke-linejoin="round">
+  <path fill="#b6e628" d="M-70-35L-119-55-90 0-104 20-52 30M66-40L109-68 96-3 114 2 58 32"></path>
+  <path fill="#bef63a" d="M-78-15Q-73-71-12-73 79-80 78-4L70 45 14 81-43 68Q-78 46-78-15Z"></path>
+  <ellipse cx="-43" cy="-14" rx="30" ry="38" fill="#fff"></ellipse>
+  <ellipse cx="38" cy="-20" rx="31" ry="38" fill="#fff"></ellipse>
+  <ellipse cx="-4" cy="-54" rx="28" ry="33" fill="#fff"></ellipse>
+  <path stroke-width="16" stroke-linecap="round" d="M-40-23v13M28-26v11M-7-51v12"></path>
+  <path d="M-22 35Q-6 49 28 21L16 42 0 50-12 48Z" fill="#fafcf8"></path>
+  <path d="M-6 42l1 13 13-1 1-19" fill="white" stroke-width="3"></path>
+ </g>
+<g id="pizza">
+  <path d="M-100-55L109-46 0 97Z" fill="#ffda40"></path>
+  <path d="M-97-34Q-131-53-105-74 9-94 111-66 128-59 110-32 17-59-97-34Z" fill="#e3862f"></path>
+  <g fill="#eb3344" stroke-width="4"><circle cx="-30" cy="-9" r="18"></circle><circle cx="40" cy="-17" r="15"></circle><circle cx="4" cy="39" r="17"></circle></g>
+  <path d="M-83-58L-45-61M72-52L89-48" stroke="#ffdc82"></path>
+ </g>
+<g id="hand">
+  <path fill="#ffd3a6" d="M-20-93L-11 53C-8 94 33 99 38 56L42-5Q56 50 64 51L78 122C84 156 133 149 130 114L118 28 105-42Q82-95 66-110Z"></path>
+  <path fill="#fff2cc" d="M-3 53Q10 33 29 53L26 69Q2 80-3 53Z" stroke-width="4"></path>
+  <path fill="#fff2cc" d="M87 108Q101 93 119 103L122 122Q114 140 92 127Z" stroke-width="4"></path>
+ </g></defs>
+    <rect x="-20" y="-100" width="840" height="630" fill="#ff739e"/>
+    <use href="#world-pico"/>
+    <rect x="-20" y="-100" width="840" height="630" fill="url(#specks)"/>
+
+    <g transform="translate(655 157) rotate(16) scale(1.12)">
+
+      <path fill="#39cfd6" stroke="#140d32" stroke-width="7" d="M-47 79H40L95 235V360H-97V235Z"/>
+      <ellipse cy="84" rx="72" ry="19" fill="#aaf8ff" stroke="#140d32" stroke-width="5"/>
+      <path fill="#b6e628" stroke="#140d32" stroke-width="5" d="M-17 58V87H14V58Z"/>
+      <use href="#pico"/>
+    </g>
+    <g stroke="#1b103a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff962"><use href="#pizza" transform="translate(544 310) rotate(-12) scale(1)"/><use href="#hand" transform="translate(422 30) rotate(3) scale(1.34)"/></g>
+
+
+  </svg>

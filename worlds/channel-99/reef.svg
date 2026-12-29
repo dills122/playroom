@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 460" fill="#ffd861" stroke="#281449" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="peach" cx=".38" cy=".23" r=".75">
+      <stop stop-color="#ffdc78"/><stop offset=".51" stop-color="#ff8d51"/><stop offset=".9" stop-color="#fa5371"/><stop offset="1" stop-color="#de3381"/>
+    </radialGradient>
+    <linearGradient id="vinyl" x1="0" x2=".3" y1="0" y2="1">
+      <stop stop-color="#9e89d9"/><stop offset=".37" stop-color="#7149c1"/><stop offset=".78" stop-color="#43329d"/><stop offset="1" stop-color="#271946"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" x2=".4" y1="0" y2="1">
+      <stop stop-color="#fff8ac"/><stop offset=".33" stop-color="#ffea30"/><stop offset=".81" stop-color="#f99024"/><stop offset="1" stop-color="#ee5d3d"/>
+    </linearGradient>
+  </defs>
+  <!-- Bubblegum DJ -->
+  <path d="M188 243Q104 335 43 229 23 203 12 223q8 118 153 96m119-98q67 6 91-51 15-50 32-27 23 98-94 132" fill="url(#peach)"/>
+  <path d="M26 231q25 61 78 57m291-126q-7 34-32 54" stroke="#ffd475" fill="none" stroke-width="10"/>
+  <path d="M114 154Q94 34 222 17q135-7 142 149" fill="none" stroke-width="35"/>
+  <path d="M114 154Q94 34 222 17q135-7 142 149" fill="none" stroke="#76d7f6" stroke-width="19"/>
+  <path d="M72 156q1-38 43-42l27 99q-61 21-70-57Z" fill="url(#gold)"/>
+  <path fill="url(#peach)" d="M115 193Q104 88 186 60q94-31 147 40 50 74-2 164l-119 65-83-43q11-31-14-93Z"/>
+  <g fill="#fff09b" stroke="none">
+    <ellipse cx="187" cy="91" rx="27" ry="12" transform="rotate(-24 187 91)"/>
+    <circle cx="231" cy="78" r="7"/><circle cx="142" cy="121" r="5"/>
+  </g>
+  <path d="M96 142q87-39 212-18-9 88-84 71l-23-19q-48 57-94 8Z" fill="#452366"/>
+  <path d="m131 144-13 30m41-35-18 50m100-56-16 42m44-39-17 41" stroke="#9873ea" stroke-width="12"/>
+  <path d="M116 151q64-22 106-20" fill="none" stroke="#fef7dc" stroke-width="6"/>
+  <path d="M174 217q29 18 68-5-28 59-68 5Z" fill="#8b1e61"/>
+  <path d="M137 211h13m121-4h17" stroke="#db386d" stroke-width="12"/>
+  <g transform="rotate(-9 336 163)">
+    <rect x="301" y="99" width="58" height="123" rx="25" fill="url(#vinyl)"/>
+    <rect x="330" y="105" width="45" height="109" rx="22" fill="url(#gold)"/>
+    <path d="M353 135v48m10-34v16m-20-21v29" stroke-width="5"/>
+  </g>
+  <!-- Mixer with record and sliders -->
+  <path fill="url(#vinyl)" d="M36 315q2-25 30-29l244-23 124 42 1 63q0 16-22 21l-250 56L40 372Z"/>
+  <path fill="#b4eeff" d="M36 316q2-25 30-29l244-24 124 42q8 17-12 22l-263 52Z"/>
+  <path d="m77 360 48 27m-37-36 21 12m78 39 220-48" fill="none" stroke="#77fff8" stroke-width="8"/>
+  <path d="m83 313 28-4m-8 13 28-4m-7 14 28-5" stroke-width="12"/>
+  <path d="m85 313 7-1m27 8 5-1m6 12 6-1" stroke="#ff4a69" stroke-width="9"/>
+  <ellipse cx="253" cy="313" rx="106" ry="30" fill="url(#vinyl)" transform="rotate(-4 253 313)"/>
+  <path d="M221 336q-78-19 4-36m56-9q90 7 34 31" fill="none" stroke="#b899ff" stroke-width="4"/>
+  <ellipse cx="253" cy="312" rx="34" ry="12" stroke-width="4"/>
+  <path fill="url(#peach)" d="M160 252q-96 8-92 55 25 11 36-7 19-20 73-11m114-31q98 68 128-20 18-33 30-3 4 62-63 90-63 15-126-34M179 268q-43 36 12 54 38 7 36-9-2-9-21-17l26-24"/>
+  <g fill="#ffee9d" stroke-width="2">
+    <circle cx="195" cy="310" r="6"/><circle cx="212" cy="314" r="4"/>
+    <circle cx="410" cy="291" r="9"/><circle cx="393" cy="300" r="7"/><circle cx="425" cy="277" r="7"/>
+  </g>
+  <path fill="url(#gold)" d="M63 128 34 63l55-30 29 60-43-23Z" transform="translate(2 8) scale(.8)"/>
+  <g transform="rotate(14 414 53)">
+    <path d="M392 113V47l62-15v68" stroke-width="11" fill="none"/>
+    <path d="M396 60l53-12" stroke-width="12"/>
+    <ellipse cx="380" cy="115" rx="15" ry="11"/><ellipse cx="441" cy="101" rx="15" ry="11"/>
+  </g>
+</svg>

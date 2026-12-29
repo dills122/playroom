@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 460" fill="#fffde6" stroke="#27214d" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="ice" x1=".3" x2=".5" y1="0" y2="1">
+      <stop stop-color="#ffffe6"/><stop offset=".38" stop-color="#fffcf7"/><stop offset=".86" stop-color="#bfcdff"/><stop offset="1" stop-color="#9287f3"/>
+    </linearGradient>
+    <linearGradient id="cap" x1=".4" x2=".3" y1="0" y2="1">
+      <stop stop-color="#ff9277"/><stop offset=".65" stop-color="#fa3855"/><stop offset="1" stop-color="#b62c83"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" x2=".1" y1="0" y2="1">
+      <stop stop-color="#fff8ac"/><stop offset=".33" stop-color="#ffea30"/><stop offset=".81" stop-color="#f99024"/><stop offset="1" stop-color="#ee5d3d"/>
+    </linearGradient>
+  </defs>
+  <!-- Rainbow tail, lightning skates -->
+  <path d="M264 193Q444 216 499 329v138q-81-148-243-191Z" fill="#ff4d76"/>
+  <path d="M277 219q140 25 214 147v84q-80-147-214-188Z" stroke="none" fill="#ffe153"/>
+  <path d="M275 239q157 53 217 158v67q-76-139-217-194Z" stroke="none" fill="#47e1c5"/>
+  <path d="M268 260q146 47 219 162v39q-92-134-220-189Z" stroke="none" fill="#4470d3"/>
+  <path d="M167 242q-54 67-62 113m183-107q-5 58 36 89" fill="none" stroke-width="19"/>
+  <g id="skate">
+    <circle cx="64" cy="412" r="15" fill="#ae73ec"/>
+    <circle cx="141" cy="413" r="15" fill="#ae73ec"/>
+    <path d="M50 357q-37 15-16 40l127 2q8-32-16-75-31 19-67 4l-8 23Z" fill="url(#cap)"/>
+    <path d="M34 370q12-24 37-19 25 9 20 30H34Z"/>
+    <path d="M28 379h138v17H28Z" fill="url(#gold)"/>
+    <path d="m108 344-10 20m26-21-6 12" stroke="#fffdc0" stroke-width="7"/>
+    <path d="m136 348 34-26-2 20 32-3-55 35Z" fill="url(#gold)"/>
+  </g>
+  <use href="#skate" transform="translate(137 -78) rotate(-13 348 19)"/>
+  <!-- Cloud and wind -->
+  <path d="M143 237q-67 41-104-51m270 72q80 64 111-53" fill="none" stroke-width="14"/>
+  <path d="M45 216q-22-5-26-27-4-28 12-18 3-31 19-15 12 11 11 30 17-24 24 4-3 19-30 25Z" fill="url(#ice)"/>
+  <path d="M398 234q-34-18-22-35 9-8 17 8-6-24 6-34 8-10 16 9 16-22 23 1 21-1 7 26-11 23-37 24" fill="url(#ice)"/>
+  <path d="M113 171q-2-66 64-69 39-71 118-30 43 21 47 73 52 5 42 68-3 34-35 42-19 49-77 28-45 40-107-1-55 18-74-24-47-66 22-87Z" fill="url(#ice)"/>
+  <path d="M127 176q9-31 35-34m186 94q20-10 15-33" stroke="#ffffff" stroke-width="12" fill="none"/>
+  <path d="M180 168q6-11 19-7m53 4q12-4 20 6" fill="none"/>
+  <g stroke="none" fill="#291846">
+    <ellipse cx="185" cy="202" rx="12" ry="20"/><ellipse cx="262" cy="202" rx="12" ry="20"/>
+    <circle cx="182" cy="194" r="5" fill="#fff"/><circle cx="259" cy="194" r="5" fill="#fff"/>
+    <ellipse cx="149" cy="225" rx="19" ry="8" fill="#ffacae"/><ellipse cx="301" cy="223" rx="19" ry="8" fill="#ffacae"/>
+  </g>
+  <path d="M200 227q20 8 43-3-12 46-43 3Z" fill="#f56488" stroke-width="5"/>
+  <!-- Propeller hat -->
+  <path fill="url(#cap)" d="M178 104q25-65 87-51 72 17 61 89-80-33-148-38Z"/>
+  <path d="M264 59q-42 3-55 52l70 10q7-41-15-62Z" fill="url(#gold)"/>
+  <path d="M320 146q-67-18-134-10-89-1-66-24 59-38 200 34Z" fill="url(#cap)"/>
+  <path d="m265 50 6-23M264 24q-87 4-75-15 14-18 75 15Zm15 7q84-2 80 16-5 17-80-16Z" fill="#3ddac4"/>
+  <circle cx="271" cy="26" r="10" fill="url(#gold)"/>
+  <path d="M101 97 79 74m5 41-32-9m306-20 29-21m-20 42 37-4" fill="none"/>
+</svg>

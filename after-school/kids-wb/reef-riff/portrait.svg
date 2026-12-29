@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="234" height="208" viewBox="-117 -100 234 208" ><title>Riff</title><defs><g id="reef" stroke="#261537" stroke-width="5" stroke-linejoin="round">
+  <path d="M-48-56L-11-98-8-79 35-99 26-75 82-79 47-43M71-6L113-31 103 2 112 21 77 31M-85-19L-108-41-101 7-114 18-86 28" fill="#ffe36a"></path>
+  <path d="M-88-8Q-88-61-19-71 59-80 88-18L97 21 70 15Q46 84-25 80-83 79-88-8Z" fill="#5bd7c5"></path>
+  <path d="M-65-5Q-19 21 73-23L63 22Q21 77-35 50-55 42-65-5Z" fill="#5c1742"></path>
+  <path d="M-66-3L-54 24-42 12-23 40-9 13 16 34 29 3 49 18 71-22Q-7 14-66-3Z" fill="#fff"></path>
+  <path d="M-82-28Q-70-67-35-62L-10-38Q-33-7-82-28ZM6-38Q24-68 40-63L64-39Q38-9 6-38Z" fill="#fff"></path>
+  <path stroke-width="9" stroke-linecap="round" d="M-36-43v6M24-44v8"></path>
+  <path fill="#ffc97c" d="M-48 49Q-10 68 44 38-9 116-48 49Z" stroke="none"></path>
+ </g></defs><use href="#reef"/></svg>

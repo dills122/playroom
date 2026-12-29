@@ -16,6 +16,12 @@ const demos = require('../gallery/catalog.js')
     const ids = process.argv.slice(2)
     for (const demo of demos) {
       if (ids.length && !ids.includes(demo.id)) continue
+      // Framework projects already have captures from their HTTP test run.
+      if (demo.collection === 'Complete sites') {
+        execFileSync('cwebp', ['-quiet', '-q', '87', '-resize', '660', '0', '-o',
+          'gallery/previews/' + demo.id + '.webp', 'sites/shots/' + demo.id + '.jpg'])
+        continue
+      }
       await page.goto(pathToFileURL(demo.path).href)
       await page.evaluate(async () => {
         await document.fonts.ready

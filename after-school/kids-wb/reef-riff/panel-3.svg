@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="430" viewBox="0 0 800 430" preserveAspectRatio="xMidYMid meet" ><title>Reef Riff • Sink or Sing • 3</title><defs><g id="world-reef">
+  <rect x="-20" y="-100" width="840" height="630" fill="url(#deep)"></rect>
+  <path fill="#ecffd3" opacity=".41" d="M-20 424L207-100H337ZM132 436L380-100H443ZM301 323L551-100H827Z"></path>
+  <path d="M-20 12Q117-39 192 3T413 0T609 6T820-6V-99H-20Z" fill="#d3ffec" opacity=".65"></path>
+  <path fill="#213678" d="M-20 305Q75 241 105 389T268 393Q315 297 399 375T626 391L820 272V533H-20Z"></path>
+  <use href="#coral" transform="translate(35 425) rotate(9) scale(.86)"></use>
+  <use href="#coral" transform="translate(719 440) rotate(15) scale(1.22)"></use>
+  <use href="#coral" transform="translate(347 439) rotate(-14) scale(.67)"></use>
+  <path fill="#ffcd72" stroke="#241651" stroke-width="6" d="M-31 403Q97 373 246 422 386 382 547 431 657 384 826 416V540H-31Z"></path>
+  <use href="#bubble" transform="translate(357 54) scale(.93)"></use><use href="#bubble" transform="translate(412 18) scale(.5)"></use>
+  <use href="#bubble" transform="translate(746 55) scale(1.45)"></use><use href="#bubble" transform="translate(75 290) scale(.65)"></use>
+  <use href="#bubble" transform="translate(41 231) scale(.42)"></use><use href="#bubble" transform="translate(331 341) scale(.97)"></use>
+ </g>
+<linearGradient id="deep" x2=".12" y2="1"><stop stop-color="#79ffdd"></stop><stop offset=".43" stop-color="#00bfdf"></stop><stop offset="1" stop-color="#153193"></stop></linearGradient>
+<g id="coral" stroke="#241651" stroke-width="25" stroke-linecap="round" fill="none">
+  <path id="branch" d="M0 10Q21-57 5-143M10-39Q-31-61-27-96M8-81Q43-100 42-123M6-106L-9-126"></path>
+  <use href="#branch" stroke-width="15" stroke="#fa6669"></use>
+ </g>
+<g id="bubble"><circle fill="#8affef" fill-opacity=".45" stroke="#1555a0" stroke-width="3" r="29"></circle><path d="M-18-3Q-15-17-3-18" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"></path></g>
+<pattern id="specks" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.8" fill="#201448" opacity=".2"></circle></pattern>
+<g id="reef" stroke="#261537" stroke-width="5" stroke-linejoin="round">
+  <path d="M-48-56L-11-98-8-79 35-99 26-75 82-79 47-43M71-6L113-31 103 2 112 21 77 31M-85-19L-108-41-101 7-114 18-86 28" fill="#ffe36a"></path>
+  <path d="M-88-8Q-88-61-19-71 59-80 88-18L97 21 70 15Q46 84-25 80-83 79-88-8Z" fill="#5bd7c5"></path>
+  <path d="M-65-5Q-19 21 73-23L63 22Q21 77-35 50-55 42-65-5Z" fill="#5c1742"></path>
+  <path d="M-66-3L-54 24-42 12-23 40-9 13 16 34 29 3 49 18 71-22Q-7 14-66-3Z" fill="#fff"></path>
+  <path d="M-82-28Q-70-67-35-62L-10-38Q-33-7-82-28ZM6-38Q24-68 40-63L64-39Q38-9 6-38Z" fill="#fff"></path>
+  <path stroke-width="9" stroke-linecap="round" d="M-36-43v6M24-44v8"></path>
+  <path fill="#ffc97c" d="M-48 49Q-10 68 44 38-9 116-48 49Z" stroke="none"></path>
+ </g>
+<g id="shell">
+  <path d="M-99 7Q-111-38-78-35-85-86-38-63 0-114 35-65 78-83 79-32 112-26 92 15L57 45H-63Z" fill="#ff89d1"></path>
+  <path d="M-71-24L-22 28M-31-49L-9 24M31-51L12 27M69-22L31 23" stroke="#bd3e80" fill="none"></path>
+  <path d="M-99 7Q-11-11 92 15 54 80-56 52Z" fill="#4f195e"></path>
+  <circle cy="22" r="24" fill="#fbf8ff" stroke-width="5"></circle>
+  <path d="M-99 7Q-13 59 92 15C69 98-81 94-99 7Z" fill="#fe72a3"></path>
+ </g></defs>
+    <rect x="-20" y="-100" width="840" height="630" fill="#62e5be"/>
+    <use href="#world-reef"/>
+    <rect x="-20" y="-100" width="840" height="630" fill="url(#specks)"/>
+
+    <g transform="translate(619 172) rotate(-10) scale(1.47)">
+
+      <use href="#reef"/>
+    </g>
+    <g stroke="#1b103a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" fill="#fff962"><use href="#shell" transform="translate(509 313) rotate(-7) scale(1.12)"/><path d="M445 219l-13-26m-9 45-32-12m37 39-21 3" stroke="#fff"/></g>
+
+
+  </svg>

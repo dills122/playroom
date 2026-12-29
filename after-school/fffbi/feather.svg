@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#101e2a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+<defs>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.25" stroke="none" fill="#091327" opacity=".3"/></pattern>
+ <pattern id="grid" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M0 15V0H15" stroke="#558089" stroke-width="1.4" opacity=".45"/></pattern>
+ <path id="star" d="M0-8Q0 0 7 0Q0 0 0 8Q0 0-7 0Q0 0 0-8" stroke="none" fill="#fff4a1"/>
+</defs>
+
+<path fill="#db9561" stroke="none" d="M0 0H200V200H0Z"/>
+<path d="M-12 83L217 51M-12 170L226 132" stroke="#763a2b" stroke-width="6"/>
+<path fill="url(#dots)" stroke="none" d="M0 0H200V200H0Z"/>
+<g transform="rotate(25 150 103)">
+<path fill="#254256" d="M105 144L92 60Q87 23 127 22Q163 22 162 61L155 147Z"/>
+<path d="M101 58L125 58M101 70L125 70M101 82L124 82M102 94L124 94M142 59H153M141 71H153M140 83H153" stroke="#9fb9b9" stroke-width="6"/>
+<path fill="#9bc4bc" d="M97 116H164V145H97Z"/>
+<path d="M127 148V226" stroke-width="18"/>
+</g>
+<path fill="#284b54" d="M114 143Q39 134 35 101L59 108L29 86Q10 51 28 19Q68 24 83 49L82 69L91 58L101 94L95 103L108 99Z"/>
+<path fill="#4b9b80" stroke="none" d="M33 30L66 57L70 85L78 77L93 114Z"/>
+<path d="M38 44Q62 94 139 163" stroke="#f5e4ba" stroke-width="4"/>
+<path d="M41 65L36 59M55 43L59 48M70 109L77 113M83 82L86 89" stroke="#ffffe4" stroke-width="4"/>
+
+</svg>

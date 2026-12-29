@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" data-playroom="shelf">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sector V Treehouse · Codename Kids Next Door</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/connected.css">
+  <link rel="stylesheet" href="field.css">
+  <script defer src="../../worlds/runtime/connected.js"></script>
+  <script defer src="plans.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <a class="back" href="../index.html">← After School!</a>
+      <p class="name">Codename<span> : </span> Kids Next Door</p>
+      <h1>Sector V <strong>Treehouse</strong></h1>
+      <div role="group" aria-label="Drawing view" class="lever">
+        <button type="button" aria-pressed="true" data-view="outside">Exterior</button>
+        <button type="button" aria-pressed="false" data-view="inside">Cutaway</button>
+      </div>
+    </header>
+    <section class="map" aria-label="Treehouse plan">
+      <div class="sheet">
+        <img class="paper" width="900" height="750" src="oak.svg" alt="A sprawling treetop base with a ship on the left and a shuttle on the right, rising through the roof of a little suburban house.">
+        <img class="drawing" width="900" height="750" src="outside.svg" alt="">
+        <img class="drawing" width="900" height="750" src="inside.svg" alt="" hidden>
+        <div id="pins"></div>
+      </div>
+    </section>
+    <div class="index">
+      <div class="rooms" role="group" aria-label="Room index"></div>
+      <div class="memo" role="status" aria-atomic="true">
+        <h2>Field notes</h2>
+        <p>Pick a number on the tree. Flip to Cutaway to see what’s behind the walls.</p>
+      </div>
+    </div>
+    <small>Sector V &nbsp; / &nbsp; Site plan 01 &nbsp; · &nbsp; Concept sketch</small>
+    <noscript>The plan needs JavaScript to switch views.</noscript>
+  </main>
+</body>
+</html>

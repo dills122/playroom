@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Offline preview · Playroom</title>
+    <link rel="stylesheet" href="../dist/playroom.css">
+    <script src="catalog.js"></script>
+    <style>
+      body {margin:0}
+      main {max-width:75rem;margin:auto}
+      img {display:block;width:100%;height:auto}
+      h1,p {margin:.5rem 1rem}
+    </style>
+  </head>
+  <body data-playroom="shelf">
+    <main>
+      <h1 class="pr-heading">Offline preview</h1>
+      <p>This project uses JavaScript modules. Choose Open site to try it online, or serve the downloaded repository over HTTP.</p>
+    </main>
+    <script>
+      const site = demos.find(d => d.id === location.hash.slice(1) && d.collection === 'Complete sites')
+      if (site) {
+        const image = new Image(1200, 750)
+        image.src = '../sites/shots/' + site.id + '.jpg'
+        image.alt = site.name + ' homepage'
+        document.querySelector('main').append(image)
+      }
+    </script>
+  </body>
+</html>

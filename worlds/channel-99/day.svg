@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="dawn" x2="0" y2="1">
+      <stop stop-color="#ff825f"/><stop offset=".5" stop-color="#ffaf5e"/><stop offset=".83" stop-color="#ffda6e"/><stop offset="1" stop-color="#fff597"/>
+    </linearGradient>
+    <path id="wisp" d="M0 0q13-41 58-35 20-39 50-28 38 8 54 42 50-9 67 21Z"/>
+    <g id="hill">
+      <path d="M0 0q8-42 56-40 79-128 187-20 32-8 63 32 37-10 64 28V100H0Z" fill="#ffdce6"/>
+      <path d="M0 10q43-39 110-14 62-79 134-15 93-16 126 24v92H0Z" fill="#d7bbef"/>
+    </g>
+  </defs>
+  <path d="M0 0h800v500H0Z" fill="url(#dawn)"/>
+  <path d="M350 310 0 183v-62Zm0 0L93 0h91Zm0 0L410 0h69Zm0 0L676 0h124v28Zm0 0 450-194v75ZM0 330l350-20L0 396Z" fill="#fff4a3" opacity=".42"/>
+  <g fill="#fff0bf">
+    <use href="#wisp" transform="translate(-51 164) scale(.7)"/><use href="#wisp" x="286" y="123"/>
+    <use href="#wisp" x="634" y="324"/><use href="#wisp" x="-30" y="378"/>
+    <circle cx="694" cy="72" r="67" fill="#fff99d"/>
+  </g>
+  <use href="#hill" x="-69" y="470"/><use href="#hill" x="240" y="489"/><use href="#hill" x="538" y="439"/>
+  <path fill="#948de2" d="M0 439q37-20 72 11 99-18 140 20 64-11 196 16 57-35 114-2 88-50 123-32 62-37 155-28v76H0Z"/>
+  <g fill="none" stroke="#fffee6" stroke-width="7" stroke-linecap="round">
+    <path d="M287 423q61-21 85-19 54-2 46 21-5 24-31 4M256 438l32-6M105 71l99-20m20-3 24-4m435 273 70-11"/>
+  </g>
+</svg>

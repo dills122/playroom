@@ -1,0 +1,21 @@
+<svg viewBox="0 0 210 188" xmlns="http://www.w3.org/2000/svg" stroke="#26104c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="shine" cx=".44" cy=".3" r=".61">
+      <stop stop-color="#fffda3"/><stop offset=".55" stop-color="#ffd52b"/><stop offset=".95" stop-color="#ff8f19"/><stop offset="1" stop-color="#ffdb57"/>
+    </radialGradient>
+    <path id="star" d="M0 -86Q7 -87 33 -31L87 -22Q99 -20 91 -9L49 30L57 83Q57 95 45 89L0 63L-45 89Q-57 95 -57 83L-49 30L-91 -9Q-99 -20 -87 -22L-30 -31Q-7 -87 0 -86Z" fill="url(#shine)"/>
+  </defs>
+  <g transform="translate(104 93) rotate(13)">
+    <use href="#star"/>
+    <path d="M-70 -14L-24 -22L-7 -58M13 -50l3 7" fill="none" stroke="#fffce1" stroke-width="7"/>
+    <g fill="#26104c">
+      <ellipse cx="-21" cy="3" rx="4" ry="10"/><ellipse cx="21" cy="3" rx="4" ry="10"/>
+    </g>
+    <path d="M-11 17Q0 48 11 17Q0 21 -11 17" fill="#ec4864" stroke-width="4"/>
+    <path d="M-33 20h-9M33 20h9" stroke="#f87853" stroke-width="9"/>
+  </g>
+  <g stroke="none" fill="#fffec1">
+    <path d="M45 5Q47 21 59 23Q48 25 45 42Q42 25 31 23Q41 22 45 5"/>
+    <path d="M170 118Q173 138 188 140Q173 142 170 162Q167 142 152 140Q167 138 170 118"/>
+  </g>
+</svg>

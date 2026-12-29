@@ -6,11 +6,14 @@
 
 ## Take a look
 
-Start in the [Demo Gallery](https://dills122.github.io/playroom/gallery/). Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
+Start in the [example gallery](https://dills122.github.io/playroom/gallery/) with 68 sites and demos. Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
 
 [![Playroom Demo Gallery with search, example previews and saved stars](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
 
-- **[Complete sites](https://dills122.github.io/playroom/sites/)** presents six working prototypes separately from the 51 demos. Each card explains what to try and links to its source.
+- **[After School!](https://dills122.github.io/playroom/after-school/)** collects six illustrated fan sites with 196 pages. [Preview all six](https://dills122.github.io/playroom/gallery/#?collection=After+School) or read the [tour and build notes](../after-school/README.md).
+- **[Interactive worlds](https://dills122.github.io/playroom/worlds/)** pairs three working websites with studies of the original layouts. Compare a planetarium, a curiosity cabinet and a TV. These examples preview the next layout helpers.
+- **[Complete sites](https://dills122.github.io/playroom/sites/)** shows six full projects in HTML, React, Astro, Vue, TypeScript and Vite. The gallery links to authored templates in `test/sites/`. For module-based sites, run a local HTTP server or choose the live site. The file-based gallery includes offline screenshots.
+- **[Pond Club](https://dills122.github.io/playroom/starters/field-notes/)** is a two-page CSS starter. **[Radio Club](https://dills122.github.io/playroom/docs/v0.12/)** demonstrates an illustrated radio with nine stations.
 - **[Wireframes](https://dills122.github.io/playroom/wireframes/#all)** offers 24 interactive sketches. Choose **Editable** to take a variation into Layout Lab.
 - **[ClickZip!](https://dills122.github.io/playroom/web/)** links seven original kids’ websites set in 2000 through 2006. Visit a six-game arcade, a virtual pet island, a cartoon channel and more. [Read the web ring design notes](https://github.com/dills122/playroom/blob/main/web/README.md).
 - **[The activity shelf](https://dills122.github.io/playroom/examples/)** includes 15 hands-on websites for learning and family activities. [Browse source by pattern and read the field notes](https://github.com/dills122/playroom/blob/main/examples/README.md).
@@ -49,7 +52,7 @@ The npm package includes the CSS sources, standalone build, fonts, optional help
 
 To add a reference page, edit [library.js](https://github.com/dills122/playroom/blob/main/docs/components/library.js). Declare the usage note, keyboard check, file dependencies and markup together. The workshop and guide share [recipes.js](https://github.com/dills122/playroom/blob/main/showcase/recipes.js) and [basics.js](https://github.com/dills122/playroom/blob/main/showcase/basics.js). Run `npm run build` to regenerate the search index, demo links and offline bundles. Use `npm run test:reference` to check both viewport sizes, shared links and downloaded projects.
 
-When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. The browser suite checks the links, component index, filters and live previews.
+When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. Run `npm run build` to rebuild the component index, counts and the links shown with scripts disabled. The browser suite checks the links, component index, filters and live previews. The gallery uses the source templates for framework projects and includes interior pages of the After School sites.
 
 ## Measure the rebuilds
 
