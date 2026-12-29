@@ -137,6 +137,7 @@ async function radio(page, base) {
   await page.keyboard.press('Tab')
   await page.keyboard.press('Space')
   const station = page.getByRole('button', { name: 'Acorn FM', pressed: true })
+  assert.equal(await page.textContent('#tunes'), '1')
   const tree = await page.locator('main').ariaSnapshot()
   assert.match(
     tree,
@@ -166,10 +167,10 @@ async function radio(page, base) {
       await capture(
         page,
         palette,
-        { x: 0, y: 0, width: 340, height: 276 },
+        { x: 0, y: 0, width: 340, height: 312 },
         'Radio · ' + palette,
         ['pr-picker', 'pr-nav', 'pr-input'],
-        'Keyboard selection, accessible name, channel and status text at 340px.'
+        'Keyboard selection, accessible name, channel, change count and status at 340px.'
       )
     }
   }
@@ -246,8 +247,8 @@ async function fieldNotes(page, base) {
   )
 }
 
-// Seek the live CSS transitions on the two leaves. The visibility delay on
-// closing must advance on the same timeline or the door can vanish early.
+// Seek the two real sliding leaves. The fixed room outline must remain
+// visible throughout the transition, including the closed resting state.
 async function shutters(page, base) {
   await page.setViewportSize({ width: 950, height: 710 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
@@ -320,7 +321,10 @@ async function shutters(page, base) {
   const end = await sample(0.73, 'closing')
   assert.ok(middle > start && middle > end)
   await finish()
-  await door.waitFor({ state: 'hidden' })
+  assert.ok(await door.evaluate(d => !d.classList.contains('open') &&
+    [...d.querySelectorAll('.flap')].every(el => new DOMMatrix(getComputedStyle(el).transform).isIdentity)
+  ), 'Both leaves return to their original positions')
+  assert.ok(await door.isVisible(), 'Closing must not swap the exterior for a separate drawing')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForSelector('html.still')
   await pin.press('Enter')

@@ -272,3 +272,20 @@ test('check only follows classic scripts inside the selected project', (t) => {
     'app/index.html': '<script src="../other.js"></script>',
   }, 'app/index.html'))
 })
+
+test('check identifies each optional interaction helper per page, including guarded calls', t => {
+  const files = {
+    'go.js': 'Playroom.coordinateMotion(document, {})\nwindow.Playroom?.safePlacement?.({})\nPlayroom.travel(document)',
+    'demo.html': '<script src="dist/connected.js"></script><script src="go.js"></script>',
+    'next.html': '<script src="dist/travel.js"></script><script>Playroom.travel(document)</script>',
+  }
+  const before = check(t, files)
+  assert.equal(before.status, 1)
+  assert.match(before.stderr, /go\.js:1:1 .*coordinateMotion.*motion\.js.*demo\.html/)
+  assert.match(before.stderr, /go\.js:2:1 .*safePlacement.*placement\.js.*demo\.html/)
+  assert.match(before.stderr, /go\.js:3:1 .*travel.*travel\.js.*demo\.html/)
+  assert.doesNotMatch(before.stderr, /next\.html/)
+  files['demo.html'] = ['travel', 'placement', 'motion'].map(name =>
+    '<script src="dist/' + name + '.js"></script>').join('') + files['demo.html']
+  clean(check(t, files))
+})

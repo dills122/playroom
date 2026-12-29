@@ -1,0 +1,37 @@
+---
+import { Code } from 'astro:components'
+const { file, code, lang = 'js' } = Astro.props
+---
+<div class="snippet">
+  <div class="pr-cluster">
+    <strong>{file}</strong>
+    <button class="pr-button" data-tone="paper" data-copy type="button" hidden>Copy</button>
+    <span class="sr" role="status"></span>
+  </div>
+  <Code code={code.trim()} lang={lang} />
+</div>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    for (const box of document.querySelectorAll<HTMLElement>('.snippet')) {
+      const button = box.querySelector('button')!
+      const message = box.querySelector('[role=status]')!
+      const pre = box.querySelector('pre')!
+      pre.tabIndex = 0
+      pre.setAttribute('aria-label', box.querySelector('strong')!.textContent!)
+      button.hidden = false
+      button.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(pre.textContent!)
+          message.textContent = button.textContent = 'Copied!'
+        } catch {
+          const range = document.createRange()
+          range.selectNodeContents(pre)
+          const selection = window.getSelection()
+          selection?.removeAllRanges()
+          selection?.addRange(range)
+          message.textContent = button.textContent = 'Selected · copy manually'
+        }
+      }
+    }
+  })
+</script>

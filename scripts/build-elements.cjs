@@ -217,6 +217,8 @@ module.exports = function buildElements(catalog) {
       ] || '') + cls
     const args = [literal, JSON.stringify(classes), JSON.stringify(native[id] || '')]
     if (bindings[id]) args.push('api.' + bind)
+    // Most display-only elements take exactly their tag name as their class.
+    else if (!native[id] && classes === tag) args.length = 1
     const call = 'register(' + args.join(', ') + ')'
     auto.push(call)
     entry.push('export function define' + name + '() { return ' + call + ' }')

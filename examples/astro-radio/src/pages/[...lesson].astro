@@ -1,0 +1,112 @@
+---
+import { ClientRouter } from 'astro:transitions'
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+import '../style.css'
+import { lessons } from '../lessons.js'
+import LessonNav from '../components/LessonNav.astro'
+import Radio from '../components/Radio.astro'
+import Snippet from '../components/Snippet.astro'
+import radio from '../radio.js?raw'
+import markup from '../components/Radio.astro?raw'
+import nav from '../components/LessonNav.astro?raw'
+import stations from '../stations.js?raw'
+
+export function getStaticPaths() {
+  return lessons.map(({path}, current) => ({
+    params: { lesson: path.slice(0,-1) || undefined }, props: { current },
+  }))
+}
+const { current } = Astro.props
+const step = lessons[current]
+const base = import.meta.env.BASE_URL
+const excerpt = (text, start, end) => {
+  const from = text.indexOf(start)
+  const to = text.indexOf(end, from)
+  if (from < 0 || to <= from) throw new Error('Check tutorial example ' + start)
+  return text.slice(from,to).trimEnd().replace(/^  /gm,'')
+}
+const samples = [
+  [excerpt(radio,'  const buttons','  const slot'),excerpt(radio,'  const radio =','    onChange') + '\n})'],
+  [excerpt(radio,'  const lamps','  let changes'),excerpt(radio,'    onChange','  })\n\n  find')],
+  [excerpt(radio,'  const slot','  const lamps'),excerpt(radio,"  find('[data-preview]')","  root.dataset.ready")],
+  [excerpt(markup,'  class PineRadio','</script>'),nav],
+]
+const download = import.meta.env.PUBLIC_STARTER
+---
+<!doctype html>
+<html lang="en" data-playroom="shelf">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={step.goal} />
+    <title>{step.title} · Pinecone FM · Playroom for Astro</title>
+    <link rel="icon" href="data:," />
+    <ClientRouter />
+  </head>
+  <body>
+    <main class="pr-stack">
+      <header class="pr-cluster">
+        <strong>Playroom <span>×</span> Astro</strong>
+        <div class="pr-cluster">
+          {import.meta.env.PUBLIC_GUIDE && <a data-astro-reload href={import.meta.env.PUBLIC_GUIDE}>Component guide</a>}
+          {download && <a data-astro-reload class="pr-button" data-tone="paper" download href={base + download}>Download starter ↓</a>}
+        </div>
+      </header>
+      <div class="pr-window">
+        <LessonNav {lessons} {current} />
+        <div class="intro">
+          <h1 class="pr-heading">{step.title}</h1>
+          <p>{step.goal}</p>
+        </div>
+      </div>
+      <div class:list={['bench', { twins: current === 3 }]}>
+        <Radio slotKey="pinecone.main" name="Main radio" />
+        {current === 3 && <Radio slotKey="pinecone.cabin" name="Cabin radio" />}
+        <aside class="pr-card pr-stack">
+          <h2 class="pr-heading">Try it</h2>
+          <p>{step.try}</p>
+          <details><summary>{step.question}</summary><p>{step.answer}</p></details>
+          <small>This is a tuning demo. No audio plays.</small>
+        </aside>
+      </div>
+      <section class="pr-window">
+        <h2 class="pr-window-title">{step.heading}</h2>
+        <div class="pr-window-body pr-stack">
+          <p>{step.note}</p>
+          {current === 0 && <details>
+            <summary>Start a project with Astro</summary>
+            <p>Unzip the starter and open a terminal in its folder. Use Node 24. Run these commands and open the address Astro prints.</p>
+            <Snippet file="Terminal" lang="shellscript" code={'npm ci\nnpm run dev'} />
+            <p>The ZIP includes the Playroom package for this lesson. In an existing Astro app, install the included .tgz file with npm. Copy Radio.astro, radio.js, stations.js and the cabinet styles into the same locations under src.</p>
+            <Snippet file="src/pages/index.astro" lang="astro" code={`---
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+import '../style.css'
+import Radio from '../components/Radio.astro'
+---
+<main data-playroom="shelf">
+  <Radio slotKey="pinecone.main" />
+</main>`} />
+          </details>}
+          {samples[current].map((code, i) => <Snippet file={current === 3 ? (i ? 'LessonNav.astro' : 'Radio.astro · browser script') : 'radio.js · excerpt'} code={code} lang={current === 3 ? (i ? 'astro' : 'ts') : 'js'} />)}
+          <p>{step.watch}</p>
+          <details>
+            <summary>Open the working source</summary>
+            <p>These are the files that drive the radio above.</p>
+            <Snippet file="src/stations.js" code={stations} />
+            <Snippet file="src/components/Radio.astro" code={markup} lang="astro" />
+            <Snippet file="src/radio.js" code={radio} />
+          </details>
+        </div>
+      </section>
+      <footer class="pr-cluster">
+        <a href="https://docs.astro.build/en/guides/client-side-scripts/">Astro scripts and Web Components</a>
+        <a href="https://docs.astro.build/en/guides/view-transitions/">Astro page transitions</a>
+        <a class="pr-button" href={base + lessons[(current+1)%lessons.length].path}>
+          {current === 3 ? 'Back to the start' : 'Next · ' + lessons[current+1].label} →
+        </a>
+      </footer>
+    </main>
+  </body>
+</html>

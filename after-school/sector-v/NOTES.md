@@ -17,26 +17,28 @@ Start at [the treehouse](index.html). Open room 2 and choose **Enter** to fly th
 
 ## How it works
 
-- The oak, supporting timbers and suburban house stay put. Each of the six rooms has its own clipped interior and shutter inside a 900 × 750 SVG drawing.
+- The oak, supporting timbers and suburban house stay put. Each room has a fixed opening in the 900 × 750 SVG. Eight moving panels carry the exterior artwork for the six rooms. The same panels stay in place when closed, so there is no extra layer to switch at either end of the motion. Change direction during a sweep to reverse it without a second delay.
 - The six room regions use Playroom's connected layout. A separate index works with the same selection state. The inked numbers are the visible markers for much larger hit areas.
 - In Exterior, selecting a room opens just that room. Cutaway opens all six in order. Select the active room again or use Escape to clear the selection. The directory stays available at narrow widths, with vertical scrolling when needed.
 - The two Enter links share an ordinary page address. The drawing holds its pose and zooms toward the selected hatch as one layer. The shutters stay closed until the next page is ready to open them. Press Escape during the trip to keep the same room selected. If the page takes more than three seconds to load, a Cancel trip button appears. With motion off or session storage blocked, both links go straight to the room. Browser Back restores your previous location. The Treehouse link takes you back to the current room on the map.
-- Motion follows the system preference until you change the switch. The optional sound control plays locally generated mechanical clicks. It starts off. The two switches use session storage when available.
-- The five saved choices live in browser storage. Opening files directly or blocking storage makes links carry a copy in the URL fragment. Use an invented name. The Next button skips rooms already on file. The same vector drawings appear in the rooms and the exported file.
+- Motion follows the system preference until you change the switch. The optional sound control plays a switch click, one mechanical stop per room and a heavier impact when the travel shutters meet. Interrupted shutters skip their stop. It starts off. The two switches use session storage when available.
+- The five saved choices live in browser storage. Opening files directly or blocking storage makes links carry a copy in the URL fragment. Use an invented name. A typed alias stays out of fallback URLs. Without session storage a new page uses the sample agent name. The Next button skips rooms already on file. The same vector drawings appear in the rooms and the exported file.
 
 ## Which parts come from Playroom?
 
-This example targets the public files in `playroom-theme@0.18.0`. The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css` and `elements.js`. The tree adds `composition.css` and `connected.css`. The same markup works with the matching files from npm or with the repository build.
+This example targets the public files in `playroom-theme@0.19.0`. The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css`, `elements.js`, `travel.js` and `progress.js`. The tree adds `composition.css`, `connected.css`, `motion.js` and `placement.js`. The same markup works with the matching files from npm or with the repository build.
 
 | Look here | Playroom supplies | Sector V supplies |
 | --- | --- | --- |
 | [Map](index.html#pins) and [shared palette](sector.css) | The sidebar arrangement in `pr-world`, the stage, window, flow and control states | Palette, lettering, status text, panel scale and the switch to a denser room list on short screens |
 | [Room selection](plans.js) | One view picker and a `pr-connected` picture with a paired directory | Target coordinates, repeated activation, Escape and history |
-| [Enter link](plans.js) | Resolved control centers, widths and heights, plus placement via `pr-composition` and `pr-anchor` | A 30% vertical offset and a place on the lawn below 620px |
+| [Enter link](plans.js) | [Safe placement](../../docs/connected.md#keep-an-attached-link-reachable) checks the measured control against the drawing | A 30% vertical offset and an alternate location on the lawn |
+| [Door movement](plans.js) | [Motion](../../docs/motion.md) owns the sweep, reversal and one stop cue for a split door | SVG leaves, resting transforms and the audio mix |
+| [Page changes](transit.js) | [Travel](../../docs/travel.md) handles native links, pending writes, cancellation, focus and arrival | The camera and painted shutters |
 | [Workshop](workshop.html) and [desk logic](station.js) | Theater layout, responsive `pr-sidebar`, laboratory stage, readout, wrapping `pr-sequence` controllers and caption updates | The tools, motors, pictures and meaning of each choice |
-| [Basement](base.html) | Progress, list rows, buttons, the window and the export control group | The five choices, print layout and SVG export |
+| [Field file](base.html) | A validated field file from `saveSlot` and the same native `progress.pr-progress` on the tree and basement pages, list rows, buttons, the window and the export control group | The five choices, suggested next room, print layout and SVG export |
 
-The [0.18 field report](../../docs/research/after-school-018/sector-v.md) compares both builds. The picture and list share one set of keys. The two workshop dials become interactive together through `Playroom.whenReady`. Native buttons, links and labels preserve their semantics.
+The [0.19 field report](../../docs/research/after-school-019/README.md) covers the current interaction helpers, the five other site trials and the transfer cost. The [0.18 field report](../../docs/research/after-school-018/sector-v.md) compares both builds. The picture and list share one set of keys. The two workshop dials become interactive together through `Playroom.whenReady`. Native buttons, links and labels preserve their semantics.
 
 ## Try a dependency check
 
@@ -46,5 +48,5 @@ Run `npm run test:after-school` at the repository root after installing Playwrig
 
 - The world switches at 42rem. The room collection still needs its own narrower sizing and a reserved area for the Enter action to keep the picture steady. Very short or narrow screens scroll.
 - The site decides what a repeated room press means and keeps the selected room in the URL. Presentation mode keeps the artwork aligned. The text directory provides an alternative route.
-- The camera, shutter coverage during a slow page change, focus restoration through native history, motion and sound preferences and door movement remain local. See [trip handling](transit.js), [shutter drawing](transit.css) and [illustration rules](field.css).
+- The camera, sound generation, artwork and preferences are local. See [trip effects](transit.js), [shutter drawing](transit.css) and [illustration rules](field.css).
 - These tests cover this site and the package it imports. They do not measure a first-time developer's learning curve or real phone and screen reader behavior.

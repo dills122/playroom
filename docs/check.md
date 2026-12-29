@@ -23,6 +23,8 @@ Run `playroom check index.html` in that folder. If the HTML only links to genera
 
 ## Connect controls in plain HTML
 
+The checker also recognizes direct calls to `Playroom.coordinateMotion`, `Playroom.safePlacement` and `Playroom.travel`. Load `motion.js`, `placement.js` and `travel.js` respectively. Each script is optional. Importing `motion.css` adds decorative styles only. The check covers literal classic scripts, including guarded calls. A host bundle or an indirect alias may hide the dependency.
+
 For [linked controls](link-controls.md), load the classic helper before the script that calls it. The elements bundle registers Web Components. The separate links bundle supplies `Playroom.linkControls`.
 
 ```html

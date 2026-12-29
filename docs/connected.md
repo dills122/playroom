@@ -1,6 +1,6 @@
-# Connected layouts · v0.18
+# Connected layouts · v0.19
 
-[Open Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
+[Open Layout Lab 6.0](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
 
 | Starter | Try this |
 | --- | --- |
@@ -55,9 +55,43 @@ document.querySelector('#map').options = {
 
 **Following a link.** For a permanent directory of anchors and dialog buttons, use `directory: { root: nav, mode: 'commands' }`. Picture links mirror the authored anchors so visitors can open them in a new tab. Buttons forward activation to the matching command. The site owns its destinations. See [the bedroom](../after-school/barbie/room.js).
 
-**Labels and attached controls.** Use `hints: overlay` to create decorative `span[data-spot]` labels inside a positioned, pointer-transparent overlay. An attachment writes `--pr-x` and `--pr-y` relative to the picture. Offsets are fractions of the target box from its center. Add `key` to follow a fixed target. Without a target or in fallback, `connected.css` hides the attachment via `data-pr-detached`. Attachments do not reserve space in the collision solver. The [treehouse](../after-school/sector-v/field.css) moves Enter onto clear ground with a container query. Inspect both placements in [Compare targets](research/layout-lab/targets.html).
+**Labels and attached controls.** Use `hints: overlay` to create decorative `span[data-spot]` labels inside a positioned, pointer-transparent overlay. An attachment writes `--pr-x` and `--pr-y` relative to the picture. Offsets are fractions of the target box from its center. Add `key` to follow a fixed target. Without a target or in fallback, `connected.css` hides the attachment via `data-pr-detached`. By default an attachment follows its target even when space is tight. The [treehouse](../after-school/sector-v/plans.js) opts into a measured fallback on the lawn. Inspect both placements in [Compare targets](research/layout-lab/targets.html).
 
 When the map sits over a `pr-screen`, give the overlay `data-region="overlay" data-inset="screen"` and set `--pr-screen-edge` on their common parent. Both layers use the same edge width, initially 5px.
+
+## Keep an attached link reachable
+
+Use this when an action moves with an illustration and may cover another button. [Test it in Layout Lab 6](research/layout-lab/interactions.html). The map and its paired directory need the same keys. Keep a separate native link available if no overlay fits.
+
+```js
+import { safePlacement } from 'playroom-theme/placement'
+
+// Add this entry to the Connected options.attachments array above.
+const attachment = {
+  element: enter,
+  offsetY: 0.3,
+  placement: safePlacement({
+    gap: 4,
+    alternatives: [
+      { name: 'above', offsetY: -0.85 },
+      { name: 'lawn', x: 0.81, y: 0.82 },
+    ],
+    fallback: document.querySelector('#text-link'),
+    onChange(result) {
+      console.log(result.name, result.attempts)
+    },
+  }),
+}
+```
+
+For classic scripts load `dist/placement.js` before your setup code and call `Playroom.safePlacement`. Keep the link and `pr-connected` over the same artwork, as in [the treehouse](../after-school/sector-v/index.html). The link needs `pr-anchor` inside a `pr-composition` with `data-arranged`, or equivalent positioning with `left: var(--pr-x)`, `top: var(--pr-y)` and `translate: -50% -50%`. Load `connected.css` to hide detached controls.
+
+1. Playroom measures the link and tries the original offset first. The gap is extra clearance in CSS pixels. It protects the selected center and checks the link against other target outlines, including padding, protected art, earlier safe attachments and board edges.
+2. Give each alternative a unique name. Offsets are fractions of the target’s box relative to its center. A fixed point uses fractions of the entire board measured from the top left. List the most desirable position first. A fallback does not move the underlying artwork.
+3. Read `data-pr-placement` for `follow`, the chosen name, `pending` while the element is still hidden by the page, or `detached`. Each attempt reports the center and size in CSS pixels, the reason and any blocking key. The first clear position wins.
+4. On failure `data-pr-detached` hides the link. If it had focus, the configured focus fallback or the matching directory control receives it. A decorative label can stay hidden. After changing any application-specific transforms call `controller.refresh()`. Resize, font load and label changes are observed. Destroying the board releases the observers and restores the original position.
+
+This policy runs after the main layout pass. It does not resize the primary targets, judge the content of an image or guarantee touch comfort. Mark faces and important drawings as obstacles and test the real labels at multiple widths. The original follow-only behavior remains available without the extra import.
 
 ## Editing
 

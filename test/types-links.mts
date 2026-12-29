@@ -10,6 +10,12 @@ document.createElement('pr-connected').addEventListener('pr-activate', event => 
 })
 const group = linkControls({ station: [picker, tabs], time: document.createElement('select') }, {
   initial: { station: 'pond' },
+  onChange({ station }, { previous, changed, source, signal }) {
+    if (changed.includes('station')) source.title = previous.station + station
+    signal.throwIfAborted()
+    // @ts-expect-error Only declared group names are valid.
+    changed.includes('room')
+  },
   render({ station, time }, source) {
     if (source) source.title = station + time
   },

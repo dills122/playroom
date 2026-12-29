@@ -111,6 +111,24 @@ const guideDirectory = (() => {
       'layout|layouts|layout lab|layout engine|playground|editor|canvas|drag and drop|drag|orbit',
     ],
     [
+      'Lab',
+      'Test motion, placement and page changes',
+      '../research/layout-lab/interactions.html',
+      'motion|animation|timeline|travel|transition|page transitions|page transition|safeplacement|safe placement|attachment|placement|coordinatemotion|stagger|playroom.safeplacement|playroom.coordinatemotion|playroom.travel|travel.js|motion.js|placement.js|sound|reverse|lab 6|lab 6.0',
+    ],
+    [
+      'Starter',
+      'Build a radio in Astro',
+      '../../starters/astro/index.html',
+      'astro|astro tutorial|pinecone|pinecone fm|radio tutorial|astro starter|astro components|connect helpers|how to connect|onchange|clientrouter',
+    ],
+    [
+      'Starter',
+      'Load a picture and save progress',
+      '../../starters/loading/index.html',
+      'skeleton|pr-skeleton|loading|loader|loading state|retry|save progress|progress|saveslot|playroom.saveslot|progress.js|recovery',
+    ],
+    [
       'Sketches',
       'Wireframes',
       '../../wireframes/index.html#all',

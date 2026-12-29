@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.19.0/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -230,7 +230,9 @@ A missing or unknown view falls back to the first section. Fragment changes, inc
 
 See [Upgrading from 0.10](https://github.com/dills122/playroom/blob/main/docs/v0.11/compatibility.md) for opt-in behavior, file versions and checks before sharing a scene.
 
-### Try Layout Lab 5.1
+### Try Layout Lab 6.0
+
+[Open the Pocket Observatory](https://dills122.github.io/playroom/docs/research/layout-lab/interactions.html). Scrub the opening sequence, reverse it, narrow the picture until the link moves and cancel a slow trip. Download the working page to experiment offline.
 
 1. Open [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/). Under **Starters**, select **Planet club** and choose **Use starter**. Click **Show boards**. Move a sign on **Phone**, then change its name. Wide and phone share its name and action, with separate positions.
 2. Use **Links → Follow a sign** to keep two controls together. Under **Layers**, draw a polygon around the part of the picture you want to protect. Use **Sign symbols** to give several signs the same frame or picture.
@@ -241,7 +243,7 @@ See [Upgrading from 0.10](https://github.com/dills122/playroom/blob/main/docs/v0
 
 ## Art direction
 
-**[Open Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.
+**[Open Layout Lab 6.0](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.
 
 **Export** runs the shipped layout code at phone size and a second width you choose. Review the fit, target sizes and keyboard order, then copy the code or download HTML. The downloaded HTML works offline. The copyable CDN snippet loads the pinned release. Local images travel in the file and sample artwork becomes a placeholder. Save a separate JSON draft to edit again later. The [original studio](https://dills122.github.io/playroom/designer/) still works for simpler layouts.
 
@@ -300,7 +302,7 @@ Each JavaScript module above also has a standalone browser script in `dist/` wit
 
 The package includes a [plain-shape starter](../connected-example.json) under MIT. In Layout Lab choose **Open JSON**, select the file and move **Reach** to bend the branch.
 
-[Edit Clockwork in Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#gears). Move a control, change the pivot of a wheel and press **Play**. Try **Idea Tree** next. Select a twig and drag its yellow endpoint onto a different leaf. Download both screen layouts as JSON, a standalone HTML file or a ZIP.
+[Edit Clockwork in Layout Lab 6.0](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#gears). Move a control, change the pivot of a wheel and press **Play**. Try **Idea Tree** next. Select a twig and drag its yellow endpoint onto a different leaf. Download both screen layouts as JSON, a standalone HTML file or a ZIP.
 
 Use [the connected layout module](connected.md) for grouped motion, live connectors, shaped buttons and fit checks. Import `playroom-theme/connected` and `playroom-theme/connected.css` only on pages that use them. The original [scene editor](https://dills122.github.io/playroom/docs/research/layout-lab/) continues to open existing scene projects.
 

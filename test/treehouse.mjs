@@ -1,6 +1,40 @@
 import assert from 'node:assert/strict'
 import { setTimeout as wait } from 'node:timers/promises'
 
+// At both ends of a sweep the animated drawing must match the resting
+// drawing. Hold the sky, tyre and monitor animations still for this comparison.
+async function checkHatches(page) {
+  const still = await page.addStyleTag({ content: '.paper *, .cloudbank { animation: none !important }' })
+  await page.evaluate(() => document.fonts.ready)
+  const tree = page.locator('.paper')
+  const shot = () => tree.screenshot({ animations: 'allow' })
+  const exterior = await shot()
+  const begin = async (view) => {
+    const leaves = await page.evaluate((view) => {
+      document.querySelector('[data-view=' + view + ']').click()
+      const transitions = document.querySelector('.paper').getAnimations({ subtree: true })
+        .filter(a => a.transitionProperty === 'transform')
+      for (const t of transitions) {
+        t.pause()
+        t.currentTime = t.effect.getTiming().delay
+      }
+      return transitions.length
+    }, view)
+    assert.equal(leaves, 8, 'All six hatches must move, with two split pairs')
+  }
+  const finish = () => tree.evaluate(el => el.getAnimations({ subtree: true }).forEach(a => a.finish()))
+  await begin('inside')
+  assert.ok(exterior.equals(await shot()), 'No duplicate outlines on the first opening frame')
+  await finish()
+  const interior = await shot()
+  assert.ok(!interior.equals(exterior), 'Cutaway must reveal the rooms')
+  await begin('outside')
+  assert.ok(interior.equals(await shot()), 'No jumps when the shutters start returning')
+  await finish()
+  assert.ok(exterior.equals(await shot()), 'Closed shutters restore the same drawing')
+  await still.evaluate(style => style.remove())
+}
+
 // The rest of the Pages suite runs with reduced motion. Exercise the actual
 // departure and reveal here, including a document slower than the old reset.
 export async function treehouse(browser, site) {
@@ -13,13 +47,20 @@ export async function treehouse(browser, site) {
   const base = new URL('after-school/sector-v/', site)
   try {
     await page.goto(new URL('index.html', base).href)
+    await page.waitForSelector('html.online')
+    assert.ok(await page.evaluate(() => !document.activeElement.matches('.enter-pin,.enter-room')),
+      'A fresh visit must not claim the keyboard')
+    await checkHatches(page)
     await page.locator('#pins [data-key=command]').click()
     const enter = page.locator('.enter-pin')
     await enter.press('Enter')
     await page.waitForSelector('html.diving')
+    assert.ok(await page.evaluate(() => document.activeElement.matches('dialog[data-pr-travel] button')),
+      'Cancel is available as soon as the camera starts')
     await page.keyboard.press('Escape')
     assert.equal(await page.locator('html.departing, html.diving').count(), 0)
     assert.ok(await enter.isVisible(), 'Escape should keep the selected room open')
+    assert.ok(await enter.evaluate(el => el === document.activeElement), 'Escape restores the actual picture link')
 
     const room = new URL('command.html', base).href
     // A pending navigation blocks automation in some engines. Sample the
@@ -67,6 +108,8 @@ export async function treehouse(browser, site) {
     await page.locator('#name').waitFor()
     await page.goBack()
     await enter.waitFor()
+    await page.waitForFunction(() => document.activeElement.matches('.enter-pin'), null, { timeout: 2500 })
+    assert.ok(!await page.evaluate(() => sessionStorage.getItem('sv.return')), 'Back consumes its one-use marker')
     assert.equal(new URL(page.url()).searchParams.get('room'), 'command')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.waitForSelector('html.still')

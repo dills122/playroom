@@ -70,7 +70,7 @@ function member(host, name) {
 
 // A group has one key and one or more views. Each view can use a different
 // order. Never replace an author's options, controllers or event handlers.
-export function linkControls(groups, { initial = {}, render, hash, signal } = {}) {
+export function linkControls(groups, { initial = {}, render, onChange, hash, signal } = {}) {
   const names = Object.keys(groups)
   check(names.length, 'provide at least one group')
   check(!hash || /^[\w-]+$/.test(hash), 'hash must be a simple prefix without #')
@@ -88,7 +88,7 @@ export function linkControls(groups, { initial = {}, render, hash, signal } = {}
   const prefix = '#' + hash + '/'
   let lastHash = hash && win.location.hash
   const forms = new Set()
-  let value, defaults, busy = false
+  let value, defaults, work, busy = false
   const ready = () => members.every(m => m.ready())
   const allowed = next => members.every(m => m.enabled(next[m.name]))
   function paint(next, source = null) {
@@ -97,6 +97,7 @@ export function linkControls(groups, { initial = {}, render, hash, signal } = {}
     if (!valid && !value) return false
     busy = true
     try {
+      const previous = value
       if (valid) value = Object.freeze(next)
       for (const m of members) m.write(value[m.name])
       if (!valid) return false
@@ -105,7 +106,16 @@ export function linkControls(groups, { initial = {}, render, hash, signal } = {}
         // hashchange is queued. A later restore must win over our own pending event.
         lastHash = win.location.hash
       }
+      // Rendering also handles repeats and restoration. Start work only for
+      // real input, once per group update even when a reset changed several keys.
+      const changed = onChange && previous && names.filter(n => previous[n] !== value[n])
+      if (!source || changed?.length) work?.abort()
+      if (life.signal.aborted) return false
       render?.(value, source)
+      if (source && changed?.length && !life.signal.aborted) {
+        work = new AbortController()
+        onChange(value, { previous, changed, source, signal: work.signal })
+      }
       return true
     } finally {
       busy = false
@@ -175,6 +185,7 @@ export function linkControls(groups, { initial = {}, render, hash, signal } = {}
   }
   function destroy() {
     life.abort()
+    work?.abort()
     forms.clear()
     signal?.removeEventListener('abort', destroy)
   }

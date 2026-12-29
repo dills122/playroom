@@ -61,7 +61,7 @@ function revealCurrent(nav, last) {
   return page
 }
 
-export function register(tag, classNames, native, mount) {
+export function register(tag, classNames = tag, native = '', mount) {
   const styles = classNames.split(' ').filter(Boolean)
   const style = styles.at(-1)
   const registry = globalThis.customElements

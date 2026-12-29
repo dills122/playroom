@@ -24,7 +24,11 @@ pr-stage {
 }
 
 h1 span { display: block; color: var(--pr-paper); }
-h1 em { color: #ff4222; }
+h1 em { color: #ff4222; margin-inline-end: .12em; }
+.file-status { --pr-cluster-gap: .45rem; font: bold .91rem monospace; color: var(--pr-mint); }
+.file-status[hidden] { display: none; }
+.file-status a { text-decoration: underline; text-underline-offset: .17em; }
+.file-status progress { flex: 1; min-width: 2rem; height: .9rem; --pr-blue: var(--pr-mint); --pr-paper: #486856; }
 .lever {
   --pr-type-size: 1rem;
   --pr-nav-active: var(--pr-danger);
@@ -71,9 +75,9 @@ h1 em { color: #ff4222; }
 #pins .pr-hit:focus-visible { outline: none; }
 .enter-pin { --pr-tilt: -4deg; z-index: 3; }
 
-/* Leave every room tappable. On small drawings Enter docks over the empty lawn. */
+/* Only the button's fit is art-directed. Connected measures the lawn and all six rooms. */
 @container sheet (width < 620px) {
-  .enter-pin { left: 81%; top: 82%; --pr-anchor-max: 33%; --pr-tilt: 0deg; --pr-control-pad: .3em; }
+  .enter-pin { --pr-anchor-max: 33%; --pr-tilt: 0deg; --pr-control-pad: .3em; }
 }
 @media (width < 42rem) {
   .rooms { --pr-item-min: 44%; --pr-control-pad: .23em; --pr-button-size: .87rem; }
@@ -81,13 +85,13 @@ h1 em { color: #ff4222; }
   .memo { --pr-pad: .35rem; min-height: 7.75rem; }
   h1 small { margin-inline: auto; width: fit-content; }
   .rooms button { gap: .25rem; }
-  h1 span { display: inline; }
+  h1 span { display: inline; margin-inline-end: .14em; }
   .neighborhood { height: max(70svh, 28rem); width: 150%; left: -50%; }
   .memo p { font-size: .95rem; }
   .sheet { --pr-container-width: max(19rem, 42svh); }
 }
 @media (42rem <= width < 56rem) {
-  .memo { min-height: 10.5rem; font-size: .94rem; }
+  .memo { min-height: 10.875rem; font-size: .94rem; }
   .lever, .memo, footer { --pr-control-pad: .3em; --pr-button-size: .9rem; --pr-type-size: .9rem; }
   .rooms { --pr-control-pad: .25em; --pr-button-size: .84rem; }
   pr-stage { --pr-pad: .45rem; }
@@ -100,7 +104,7 @@ h1 em { color: #ff4222; }
   .rooms { --pr-item-min: 44%; --pr-button-size: .82rem; --pr-control-pad: .3em; }
   .rooms button { gap: .25rem; }
   h1.pr-display { font-size: 2.2rem; }
-  h1 span { display: inline; }
+  h1 span { display: inline; margin-inline-end: .14em; }
   main { --pr-container-width: 72rem; }
 }
 @media (width < 23rem), (42rem <= width < 51rem), (64rem <= width < 73rem) and (height < 49rem) {
@@ -111,18 +115,21 @@ h1 em { color: #ff4222; }
   .memo h2 { font-size: .86rem; }
   .memo h2::after { content: none; }
 }
-/* Each hinged or sliding part moves in the drawing's shared coordinate space. */
-.flap {transform-origin:var(--pivot);transition:transform .42s cubic-bezier(.65,0,.32,1.13)}
-.door.open .flap {transform:translateY(-124px)}
-.door.hinge.open .flap {transform:skewX(-22deg) scaleY(0)}
-.door.split.open .first {transform:translateX(-135px)}
-.door.split.open .second {transform:translateX(144px)}
-.door.launch.open .first {transform:translateY(-53px)}
-.door.launch.open .second {transform:translateY(55px)}
-.door.trap.open .flap {transform:translateY(118px)}
-.sweep .door .flap {transition-delay:calc((5 - var(--order)) * 83ms)}
-.sweep .door.open .flap {transition-delay:calc(var(--order) * 83ms)}
-.door.shutter .flap {transition-timing-function:steps(10,end)}
+/* Give the eight small moving panels the same rendering before and during
+   a sweep. The tree, hatch outlines and Playroom hit targets never move. */
+.flap {
+  will-change: transform;
+  transform-origin: var(--pivot, 0 0);
+  transition: transform .42s cubic-bezier(.46,.03,.26,1);
+}
+.visor.open .flap { transform: translateY(-112px); }
+.hinge.open .flap { transform: scaleY(.02); }
+.split.open .first { transform: translateX(-120px); }
+.split.open .second { transform: translateX(136px); }
+.launch.open .first { transform: translateY(-45px); }
+.launch.open .second { transform: translateY(50px); }
+.trap.open .flap { transform: translateY(111px); }
+.shutter.open .flap { transform: translateY(-134px); }
 .door.open .video {animation:crt .9s steps(2) infinite}
 .door.open .needle {transform-origin:491px 142px;animation:needle 1.3s steps(8) alternate infinite}
 .swing {transform-origin:675px 470px;animation:sway 3.7s ease-in-out alternate infinite}
@@ -137,7 +144,3 @@ h1 em { color: #ff4222; }
 @keyframes scan {0%,35%,100%{transform:rotate(-4deg)}45%,70%{transform:rotate(9deg)}}
 @keyframes float {0% {transform:translateX(-24px)} 100% {transform:translateX(95px)}}
 @keyframes crt {to{opacity:.8}}
-/* Hide the interior sheet after the final shutter closes. */
-.door {visibility:hidden;transition:visibility 0s .43s}
-.sweep .door {transition-delay:calc((5 - var(--order)) * 83ms + .43s)}
-.door.open {visibility:visible;transition-delay:0s}

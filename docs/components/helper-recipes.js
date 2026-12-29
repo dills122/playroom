@@ -128,7 +128,7 @@ function addHelperRecipes(add, all) {
     'Link controls',
     'linkControls shared selection together sync connect controls composition select picker data-key',
     'Choose a station by name or number. The buttons and menu use the same keys in different orders. Playroom keeps the choices together.',
-    'Give each button a data-key that matches an option value. Link the two controls under one name, station. Add a second name for an independent choice.',
+    'Match each button data-key to an option value. Use render for the readout and onChange for work that should only run on a new choice. A repeat press redraws without adding to the count.',
     'Pick Acorn FM, then choose Channel 1 from the menu. Try swapping the two options in the downloaded HTML. The name should still match the channel.',
     [...elements, 'links.js'],
     `<div class="pr-card pr-stack">
@@ -143,14 +143,19 @@ function addHelperRecipes(add, all) {
     </select>
   </label>
   <output id="now" class="pr-panel">Pond Radio · Birdwatch</output>
+  <p>Station changes <strong id="tunes">0</strong></p>
 </div>`,
     function radio() {
       const stations = document.querySelector('#stations')
       const channels = document.querySelector('#channels')
       const shows = { pond: 'Pond Radio · Birdwatch', acorn: 'Acorn FM · Story hour' }
+      let changes = 0
       Playroom.linkControls({ station: [stations, channels] }, {
         render({ station }) {
           document.querySelector('#now').textContent = shows[station]
+        },
+        onChange() {
+          document.querySelector('#tunes').textContent = String(++changes)
         },
       })
     }

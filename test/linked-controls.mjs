@@ -36,6 +36,8 @@ async function exercise(browser, late) {
     const $ = id => document.getElementById(id)
     document.addEventListener('pr-error', event => { throw event.detail.error })
     window.log = []
+    window.changes = []
+    window.work = []
     window.events = []
     $('steps').options = { items: ['b','a'], previous: $('prev'), next: $('next'), initial: false }
     $('map').options = {
@@ -54,6 +56,11 @@ async function exercise(browser, late) {
         place: [$('keys'), $('menu').parentElement, $('map'), $('steps'), $('tabs')], light: $('light'),
       }, {
         signal: life.signal, hash: 'visit',
+        onChange(value, { previous, changed, source, signal }) {
+          changes.push([value.place, value.light, source.localName, changed.join(','), previous.place,
+            previous.light, window.log.length, $('menu').value])
+          work.push(signal)
+        },
         render(state, source) { window.log.push([state.place, state.light, source?.localName || 'restore']) },
       })
     }
@@ -83,6 +90,7 @@ async function exercise(browser, late) {
     assert.deepEqual(result, { row:[place, light, source], count:++count, values:Array(7).fill(place) })
   }
   await verify('a','restore')
+  assert.equal(await page.evaluate(() => changes.length), 0)
   await page.click('#keys [data-key=b]')
   await verify('b','pr-picker')
   await page.press('#next', 'Enter')
@@ -99,8 +107,20 @@ async function exercise(browser, late) {
   await page.selectOption('#light','day')
   await verify('a','select','day')
   assert.deepEqual(await page.evaluate(() => window.events), ['keys','steps','tabs','activate:b','activate:a'])
+  // Input can originate in any linked view. Each change runs once, after rendering.
+  assert.deepEqual(await page.evaluate(() => changes), [
+    ['b','night','pr-picker','place','a','night',2,'b'],
+    ['a','night','pr-sequence','place','b','night',3,'a'],
+    ['b','night','pr-tabs','place','a','night',4,'b'],
+    ['a','night','pr-select','place','b','night',5,'a'],
+    ['b','night','pr-connected','place','a','night',6,'b'],
+    ['a','night','pr-connected','place','b','night',7,'a'],
+    ['a','day','select','light','a','night',8,'a'],
+  ])
+  assert.equal(await page.evaluate(() => work.slice(0,-1).every(s => s.aborted) && !work.at(-1).aborted),true)
   await page.goBack()
   await page.waitForFunction(() => window.link.value.light === 'night')
+  assert.equal(await page.evaluate(() => changes.length === 7 && work.every(s => s.aborted)),true)
   await verify('a','restore')
   const before = page.url()
   assert.equal(await page.evaluate(() => link.restore({place:'missing'})),false)
@@ -134,10 +154,66 @@ async function exercise(browser, late) {
   await page.evaluate(() => document.querySelector('form').reset())
   await page.waitForFunction(() => link.value.place === 'a')
   await verify('a','select','day')
+  assert.deepEqual(await page.evaluate(() => changes.at(-1).slice(0,6)), ['a','day','select','place,light','b','night'])
+  assert.equal(await page.evaluate(() => changes.length),9)
+  await page.click('#keys [data-key=a]')
+  await verify('a','pr-picker','day')
+  assert.deepEqual(await page.evaluate(() => [changes.length, work.at(-1).aborted]),[9,false])
   await page.evaluate(() => { life.abort(); link.destroy() })
+  assert.equal(await page.evaluate(() => work.every(s => s.aborted)),true)
   await page.click('#keys [data-key=b]')
   assert.equal(await page.inputValue('#menu'),'a')
   assert.equal(await page.evaluate(() => window.log.length),count)
+  // A single scripted journey can miss a handoff between two particular
+  // controls. Switch from every input to every other input, including itself.
+  const matrix = await page.evaluate(() => {
+    const get = id => document.getElementById(id)
+    const plain = get('menu').cloneNode(true)
+    plain.id = 'plain'
+    document.body.append(plain)
+    const controls = [get('keys'), get('menu').parentElement, plain, get('map'), get('steps'), get('tabs')]
+    const choose = (field, key) => {
+      field.value = key
+      field.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const inputs = {
+      picker: key => get('keys').querySelector('[data-key=' + key + ']').click(),
+      menu: key => choose(get('menu'),key),
+      native: key => choose(plain,key),
+      map: key => get('map').querySelector('[data-key=' + key + ']').click(),
+      directory: key => get('places').querySelector('[data-key=' + key + ']').click(),
+      steps: key => get(key === 'a' ? 'next' : 'prev').click(),
+      tabs: key => get('tabs').querySelector('[data-key=' + key + ']').click(),
+    }
+    let commits = 0
+    const failures = []
+    const group = Playroom.linkControls({ place:controls }, {
+      initial:{place:'a'},
+      onChange(){ commits++ },
+    })
+    function switchTo(input, key, pair) {
+      const start = commits
+      inputs[input](key)
+      const selected = [
+        group.value.place, get('menu').value, plain.value,
+        get('keys').querySelector('[aria-pressed=true]').dataset.key,
+        get('map').controller.report.selected,
+        get('places').querySelector('[aria-pressed=true]').dataset.key,
+        get('steps').options.items[get('steps').controller.index],
+        get('tabs').querySelector('[aria-selected=true]').dataset.key,
+      ]
+      if (commits !== start + 1 || selected.some(value => value !== key))
+        failures.push({pair, input, key, selected, count: commits - start})
+    }
+    for (const from of Object.keys(inputs)) for (const to of Object.keys(inputs)) {
+      switchTo(from,'b',[from,to])
+      switchTo(to,'a',[from,to])
+    }
+    group.destroy()
+    plain.remove()
+    return { commits, failures }
+  })
+  assert.deepEqual(matrix,{ commits:98, failures:[] })
   const messages = await page.evaluate(() => {
     const first = document.querySelector('#keys')
     const other = document.querySelector('#menu')
@@ -175,10 +251,14 @@ async function guides(browser) {
   await demo.getByRole('button', {name:'Acorn FM'}).press('Space')
   assert.equal(await demo.locator('select').inputValue(),'acorn')
   assert.match(await demo.locator('#now').textContent(),/Story hour/)
+  assert.equal(await demo.locator('#tunes').textContent(),'1')
+  await demo.getByRole('button', {name:'Acorn FM'}).press('Space')
+  assert.equal(await demo.locator('#tunes').textContent(),'1')
   for (const id of ['buttonKey','optionKey','sharedKey']) assert.match(await page.innerText('#'+id),/acorn/)
   await demo.locator('select').selectOption('pond')
   assert.equal(await demo.getByRole('button', {name:'Pond Radio'}).getAttribute('aria-pressed'),'true')
   assert.match(await page.innerText('#sharedKey'),/pond/)
+  assert.equal(await demo.locator('#tunes').textContent(),'2')
   await page.click('#buildPath a[href="#browse-results"]')
   const search = demo.locator('#query')
   await search.fill('lake')
@@ -207,7 +287,7 @@ try {
     try {
       await guides(browser)
       for (const late of [false,true]) await exercise(browser,late)
-      console.log(engine.name(), 'guide examples, linked views, independent groups, keyboard, history, remount and cleanup passed')
+      console.log(engine.name(), 'guide examples, all 49 input pairs, independent groups, keyboard, history, remount and cleanup passed')
     } finally { await browser.close() }
   }
 } finally { server.close() }

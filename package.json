@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -91,6 +91,12 @@
     "./world": "./src/showtime/world.mjs",
     "./world.js": "./dist/world.js",
     "./world.css": "./dist/world.css",
+    "./motion": "./src/showtime/motion.mjs",
+    "./motion.js": "./dist/motion.js",
+    "./travel": "./src/showtime/travel.mjs",
+    "./travel.js": "./dist/travel.js",
+    "./placement": "./src/showtime/placement.mjs",
+    "./placement.js": "./dist/placement.js",
     "./motion.css": "./dist/motion.css",
     "./viewer.js": "./dist/viewer.js",
     "./art": "./src/showtime/art.mjs",
@@ -143,6 +149,7 @@
     "test:rebind": "node test/after-school-consumer/sequence-refresh.mjs && node test/after-school-consumer/composition-recovery.mjs && node test/composition-rebind.mjs",
     "test:build-path": "node test/build-path.mjs && node test/linked-controls.mjs",
     "test:field": "node test/ready-parser.mjs && node test/partners18.mjs && node test/catalog18.mjs && node test/catalog18.mjs --firefox && node test/catalog18.mjs --webkit && node test/targets18.mjs chromium firefox webkit",
+    "test:interactions": "node test/motion19.mjs && node test/travel19.mjs && node test/placement19.mjs && node test/paired-motion19.mjs && node test/trip-sites19.mjs && node test/lab6.mjs chromium firefox webkit && node test/loading19.mjs",
     "test:after-school": "node test/after-school.mjs",
     "test:worlds": "node test/worlds/run.mjs",
     "bench:worlds": "node scripts/bench-worlds.mjs",
@@ -155,6 +162,8 @@
     "test:lab": "node test/layout-lab.cjs",
     "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
     "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/worlds.mjs --firefox && node test/worlds.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/stability.mjs --firefox && node test/stability.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines",
+    "build:astro": "node scripts/build-astro.mjs",
+    "test:astro": "node test/astro-radio.mjs",
     "test:qualify": "node test/qualification/run.mjs"
   },
   "peerDependencies": {

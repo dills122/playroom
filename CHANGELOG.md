@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.19.0 · Interactive scenes and Layout Lab 6.0
+
+- **Linked controls.** The optional `onChange` callback on `linkControls` runs once after an input changes one or more groups. It provides previous values, changed group names, the originating control and a cancellation signal. Existing `render` behavior is unchanged. [Build a radio in Astro](https://dills122.github.io/playroom/starters/astro/) to try linked controls, motion, saved preferences and component teardown.
+- **Reversible motion.** `coordinateMotion` in `playroom-theme/motion` groups CSS transitions by element, supports stagger and scrubbing, and reports stops and skipped cues. Reversing an unfinished request cancels its old completion. The existing decorative `motion.css` and ambient `motion()` remain independent.
+- **Safe attachments.** The optional `safePlacement` policy for Connected tries a follow position and authored alternatives. It checks measured geometry, protected artwork and neighboring targets, reports rejected positions and hands focus to a text route when needed.
+- **Page changes.** `travel` enhances opt-in links with cancellable departure and arrival callbacks. It coordinates pending writes, keeps Cancel reachable while a request waits and restores focus when the page returns. Browser navigation stays the default for ordinary links.
+- **Developer tools.** All three helpers have selective module imports, classic scripts, TypeScript declarations and missing-script diagnostics in `playroom check`. Existing consumers can keep their current setup.
+- **Examples.** The [Pocket Observatory](https://dills122.github.io/playroom/docs/research/layout-lab/interactions.html) adds timeline, cue, attachment and travel inspection to Layout Lab. The treehouse uses the three optional helpers. [Tidepool Detectives](https://dills122.github.io/playroom/starters/loading/) demonstrates picture retry and saved progress.
+
 ## 0.18.0 · Connected controls and page restoration
 
 - **Linked choices.** [`linkControls`](https://github.com/dills122/playroom/blob/v0.18.0/docs/link-controls.md) is an optional import from `playroom-theme/links`. Share a selection across a picker, tabs, a select, a map and a sequence. Maps now emit `pr-activate` for location presses. Tab controllers accept `select(index, { silent: true })`.

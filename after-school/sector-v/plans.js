@@ -16,19 +16,29 @@ const doors = [...document.querySelectorAll('.door')];
 const lever = find('.lever');
 let selected = '';
 let interior = false;
-const clickStop = Transit.snap;
 const enter = find('.enter-room');
 const flag = find('.enter-pin');
 const start = new URLSearchParams(location.search);
 const showMenu = () => {
   const r = byKey(selected);
   const open = r && isOpen(r.key);
-  find('.memo h2').textContent = r ? r.label : 'Base online';
-  find('.memo p').textContent = r ? (open ? r.note : 'Select the room again to reopen it.') :
-    'Pick a room and choose Enter. Collect your field file in the basement.';
+  const count = Sector.count;
+  const saved = r && Object.hasOwn(Sector.data, r.key);
+  const next = byKey(Sector.nextRoom()?.[0]);
+  find('.file-status').hidden = Boolean(open);
+  find('.file-status progress').value = count;
+  find('.file-status span').textContent = count + '/5';
+  find('.file-status a').href = 'base.html' + Sector.tag();
+  find('.memo h2').textContent = r ? r.label : next ? 'Base online' : 'File complete';
+  const hint = !next ? 'All packed! Print your field file in the basement.' :
+    count ? 'Next stop: ' + next.label + '. ' + next.note :
+    'Pick a number on the tree. Pack five items for your mission.';
+  find('.memo p').textContent = !r ? hint :
+    !open ? 'Pick this room again to reopen it.' :
+    saved ? 'On file: ' + Sector.label(r.key, Sector.data[r.key]) : r.note;
   for (const link of [enter,flag]) {
-    link.hidden = !open;
-    if (!open) {
+    link.hidden = !open || (link === flag && !window.Playroom?.safePlacement);
+    if (link.hidden) {
       link.removeAttribute('href');
       link.removeAttribute('aria-label');
       continue;
@@ -40,30 +50,29 @@ const showMenu = () => {
   if (open) {
     enter.textContent='Enter '+r.label+' ▶';
   }
-  const params = new URLSearchParams();
+  const params = new URLSearchParams(location.search);
+  for (const key of ['room','cutaway','closed']) params.delete(key);
   if (r) params.set('room',r.key);
   if (interior) params.set('cutaway','1');
   else if(r && !open) params.set('closed','1');
   const search = params.toString();
-  try { history.replaceState(null,'',location.pathname+(search?'?'+search:'')+location.hash); } catch {}
+  try { history.replaceState(history.state,'',location.pathname+(search?'?'+search:'')+location.hash); } catch {}
   Transit.session.set('cutaway',interior?'1':'0');
   for(const item of menu.children)item.classList.toggle('packed',Object.hasOwn(Sector.data,item.dataset.room));
 };
 function isOpen(key) {
   return doors.some(d=>d.dataset.door===key && d.classList.contains('open'));
 }
+const hatches = window.Playroom?.coordinateMotion?.(find('.paper'), {
+  groups: '.door', parts: '.flap', activeClass: 'open',
+  onStop: ({ active }) => Transit.latch(active),
+});
 function drive(single, sweep) {
-  find('.paper').classList.toggle('sweep',sweep);
-  let changed = 0;
-  for(const door of doors) {
-    const open = interior || door.dataset.door===single;
-    if(door.classList.contains('open')!==open) changed++;
-    door.classList.toggle('open',open);
-  }
-  if(changed) clickStop();
-  if(!document.documentElement.classList.contains('still')) {
-    for(let n=0;n<(sweep?changed:Math.min(1,changed));n++)clickStop(.34+n*.083);
-  }
+  const online = document.documentElement.classList.contains('online');
+  const open = door => interior || door.dataset.door === single;
+  if (hatches) hatches.update(open, { stagger: sweep ? 83 : 0, instant: !online || !Transit.animating() });
+  else for (const door of doors) door.classList.toggle('open', open(door));
+  if (online) Transit.snap();
 }
 function view(inside) {
   interior = inside;
@@ -111,7 +120,13 @@ function setupMap() {
     mode: 'presentation',
     activate: choose,
     directory: { root: menu },
-    attachments: [{ element: flag, offsetY: .3 }],
+    attachments: [{
+      element: flag, offsetY: .3,
+      placement: window.Playroom?.safePlacement?.({
+        alternatives: [{ name: 'lawn', x: .81, y: .82 }],
+        fallback: enter,
+      }),
+    }],
     decorate(button,{key}) {
       const layer=button.parentElement;
       if (!layer.querySelector('b')) {

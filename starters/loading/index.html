@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-playroom="shelf">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tidepool Detectives · Playroom</title>
+  <meta name="description" content="Spot three little treasures at the beach. Learn how to load an illustration and restore a saved checklist with Playroom.">
+  <link rel="icon" href="../../showcase/star.svg">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/studio.css">
+  <link rel="stylesheet" href="loading.css">
+  <script defer src="../../dist/elements.js"></script>
+  <script defer src="../../dist/progress.js"></script>
+  <script defer src="loading.js"></script>
+</head>
+<body>
+  <main class="pr-container pr-stack">
+    <nav class="pr-cluster" aria-label="Playroom">
+      <a href="../../docs/research/layout-lab/interactions.html">← Layout Lab 6.0</a>
+      <a href="../../docs/components/index.html">Component guide</a>
+    </nav>
+    <header class="pr-banner">
+      <p class="pr-label">Low tide • Look and find</p>
+      <h1 class="pr-display">Tidepool Detectives</h1>
+      <p>Three treasures washed ashore. Check them off as you find them.</p>
+    </header>
+    <div class="pr-sidebar">
+      <section class="pr-window" aria-label="Beach scene">
+        <div id="beach">
+          <pr-picture preview="preview.svg">
+            <img width="800" height="500" src="beach.svg" alt="A red crab waves from the rocks at left. A pink shell lies in the sand below the lighthouse. A golden sea star rests on a rock at right.">
+          </pr-picture>
+          <div class="pr-skeleton" id="placeholder" aria-hidden="true" hidden></div>
+        </div>
+        <div class="pr-window-body pr-stack">
+          <p id="status" role="status">The beach is open. Look under the lighthouse!</p>
+          <div class="pr-cluster" id="experiments" hidden>
+            <button class="pr-button" data-tone="paper" type="button" id="slow">Slow picture</button>
+            <button class="pr-button" data-tone="paper" type="button" id="fail">Broken picture</button>
+            <button class="pr-button" type="button" id="retry" hidden>Retry</button>
+          </div>
+        </div>
+      </section>
+      <section class="pr-window">
+        <h2 class="pr-window-title">My discoveries <span class="pr-chip" id="count" hidden></span></h2>
+        <div class="pr-window-body pr-stack">
+          <progress class="pr-progress" aria-label="Treasures found" max="3" value="0" hidden></progress>
+          <div id="finds" class="pr-stack">
+            <label class="pr-choice"><input type="checkbox" value="crab">Red crab</label>
+            <label class="pr-choice"><input type="checkbox" value="shell">Pink shell</label>
+            <label class="pr-choice"><input type="checkbox" value="star">Golden sea star</label>
+          </div>
+          <p id="hint">A crab waves from the rocks. A pink shell and a golden sea star are nearby.</p>
+          <p id="storage" role="status" hidden></p>
+          <a class="pr-button" href="../doorway/index.html">Visit Moonlight Post →</a>
+        </div>
+      </section>
+    </div>
+    <aside class="pr-card pr-stack">
+      <h2 class="pr-heading">Try the recipe</h2>
+      <noscript>JavaScript enables the loading tests and saves finds. You can still use the checklist and explore the links.</noscript>
+      <p hidden id="instructions">Choose <strong>Slow picture</strong> and mark a find while you wait. Try <strong>Broken picture</strong>, then Retry. Visit Moonlight Post and use Back to see your saved finds.</p>
+      <div class="pr-cluster">
+        <a href="README.md">How it works</a>
+        <a href="loading.js">Read the JavaScript</a>
+        <a href="../../docs/data-helpers.md">Saving progress</a>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

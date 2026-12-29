@@ -49,12 +49,12 @@ try {
     [
       'React ' + versions.react,
       ['pr-tabs', 'pr-dialog', 'pr-toast', 'pr-button'],
-      'Strict Mode, tab selection and panel visibility, confirmation and Undo.',
+      'Strict Mode cleanup, linked tabs and select, panel visibility, confirmation and Undo.',
     ],
     [
       'Angular ' + versions['@angular/core'],
       ['pr-picker', 'pr-button'],
-      'Strict template compilation, non-default selection, change events and counter reset.',
+      'Strict templates, picker and select, signals, silent partner updates and counter reset.',
     ],
     [
       'Astro ' + versions.astro,

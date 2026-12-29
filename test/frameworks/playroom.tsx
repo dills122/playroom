@@ -1,12 +1,23 @@
 import 'playroom-theme/elements/react'
-import { StrictMode, useRef, useState } from 'react'
+import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { definePlayroom } from 'playroom-theme/elements'
+import { linkControls } from 'playroom-theme/links'
 import { saveSlot } from 'playroom-theme/progress'
 
 definePlayroom('pr-tabs', 'pr-dialog', 'pr-toast', 'pr-button')
 const slot = saveSlot('field-book', { stars: 0 })
 export function Notebook() {
+  const root = useRef<HTMLElement>(null)
+  const [switches, setSwitches] = useState(0)
+  useEffect(() => {
+    const tabs = root.current!.querySelector('pr-tabs')!
+    const menu = root.current!.querySelector('select')!
+    const views = linkControls({ page: [tabs, menu] }, {
+      onChange() { setSwitches(n => n + 1) },
+    })
+    return () => views.destroy()
+  }, [])
   const dialog = useRef<HTMLElementTagNameMap['pr-dialog']>(null)
   const messages = useRef<HTMLElementTagNameMap['pr-toast']>(null)
   const [stars, setStars] = useState(slot.data.stars)
@@ -16,12 +27,17 @@ export function Notebook() {
     if (!slot.save()) messages.current?.controller?.push('Changes kept in memory')
   }
   return (
-    <section data-playroom="midnight" style={{ '--pr-radius': '16px' }}>
+    <section ref={root} data-playroom="midnight" style={{ '--pr-radius': '16px' }}>
+      <select aria-label="View">
+        <option value="stats">Scores</option>
+        <option value="log">Log</option>
+      </select>
+      <span data-switches="">{switches}</span>
       <pr-tabs role="tablist" aria-label="Notebook">
-        <button role="tab" id="first" aria-controls="log">
+        <button role="tab" data-key="log" id="first" aria-controls="log">
           Log
         </button>
-        <button role="tab" id="second" aria-controls="stats">
+        <button role="tab" data-key="stats" id="second" aria-controls="stats">
           Scores
         </button>
       </pr-tabs>

@@ -1,0 +1,30 @@
+body { margin: 0; }
+main {
+  --pr-container-width: 66rem;
+  --pr-content-min: 32rem;
+  --pr-sidebar-width: 18rem;
+  --pr-window-edge: 2px solid var(--pr-navy);
+  --pr-control-pad: .45em .8em;
+  padding: 1rem clamp(.7rem, 3vw, 2rem) 2.5rem;
+}
+nav { justify-content: space-between; }
+.pr-banner { padding: 1.3rem; border-radius: var(--pr-radius); text-align: center; }
+.pr-display { font-size: clamp(2.25rem, 6vw, 4.25rem); margin: .15em 0 .28em; }
+.pr-window, aside { box-shadow: 0 4px var(--pr-edge); }
+.pr-stack { --pr-gap: 1rem; }
+#finds { --pr-gap: .55rem; }
+#hint, #status { min-height: 3em; }
+#storage { color: var(--pr-danger); }
+#beach { position: relative; aspect-ratio: 8 / 5; background: var(--pr-sky); overflow: hidden; }
+#placeholder {
+  position: absolute;
+  inset: 0;
+  --pr-surface-inset: url("preview.svg") center / cover;
+  border-radius: 0;
+}
+#beach [data-image=error] { padding: 1rem; }
+#beach [data-image=error] img { font-weight: 700; }
+#beach #placeholder[hidden], main [hidden] { display: none; }
+aside { padding: 1.1rem; }
+main a:not(.pr-button) { color: var(--pr-blue); text-decoration: underline; font-weight: 700; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 3px solid var(--pr-focus); outline-offset: 3px; }

@@ -32,6 +32,10 @@ A tag and its class use the same CSS. Registration does not inject CSS or fonts.
 
 Before upgrade both panels are readable. Native buttons, links and inputs still work. Explicit classes keep the same styling during initial rendering. Without a class, registration adds it after connection. The browser controls form submission, validation and focus. Custom tags don't replace input elements. Use `<pr-button><button type="submit">Save</button></pr-button>`, or use the class alone. Put ARIA, form names, values and link destinations on the real control. A wrapper using `display: contents` still counts for CSS child combinators. In a nav or directly positioned layout, keep a direct native child with its class where a selector requires it.
 
+### Try the interaction recipes
+
+[Layout Lab 6](research/layout-lab/interactions.html) runs the same optional helpers on native controls and Connected drawings. Attach [safe placement](connected.md#keep-an-attached-link-reachable) through the map’s options. Drive [motion](motion.md) from a controller callback. Mount [travel](travel.md) once on the parent that owns the links. Keep each cleanup handle and call `destroy()` when its owner disconnects. See [Tidepool Detectives](../starters/loading/index.html) for a slow picture, retry and a checklist that survives Back.
+
 ### Avoid a flash on load
 
 Load `elements.css` after your base sheet. Its roughly 700 compressed bytes give Playroom tags a box before registration and with scripts off. Explicitly put the visual class on the host or native control you want styled. Always give pictures intrinsic dimensions. For previews, give `pr-viewport` an iframe and set a height or aspect ratio if the default 16∶10 shape is unsuitable.
@@ -335,9 +339,26 @@ async function mark(id, on) {
 </template>
 ```
 
-## Angular and Astro
+## Angular
 
 [Angular fixture](../test/frameworks/angular.ts) shows a standalone wrapper with `CUSTOM_ELEMENTS_SCHEMA`, property binding via `[options]` and event binding via `(pr-change)`. Use the schema on the consuming component. Register the tags before bootstrapping. The direct compiler import in this test is for its bare esbuild harness.
+
+[The Angular example](../test/frameworks/angular.ts) creates a link when its view is ready. A native select and the picker share one key. The original picker event still belongs to the picker. Use the link’s `onChange` for work that should run from either input, then abort its signal in `ngOnDestroy`.
+
+## Astro
+
+**[Build Pinecone FM](../starters/astro/index.html)** · [Download the project](../starters/astro/pinecone-fm.zip) · [Browse source](../examples/astro-radio/README.md)
+
+| Start here | What to try |
+| --- | --- |
+| [One radio](../starters/astro/index.html) | Render buttons and options from one station array. Register only the three elements in use. |
+| [Moving dial](../starters/astro/motion/index.html) | Switch from a button to an arrow mid-animation. Use the change signal to ignore a stale completion. |
+| [Remember a choice](../starters/astro/memory/index.html) | Save on changes. Preview a station with `restore` and reload to see the last saved choice. |
+| [Two radios](../starters/astro/reuse/index.html) | Reuse the component with separate keys. Navigate away and return to test cleanup. |
+
+Import style sheets once in your shared layout. Pass simple strings like `slotKey` to [Radio.astro](../examples/astro-radio/src/components/Radio.astro). Each instance finds its own controls through its root, so the second radio needs no global IDs. Keep content and plain anchors in the HTML. Put browser-only imports in a [processed Astro script](https://docs.astro.build/en/guides/client-side-scripts/).
+
+The example uses a small custom element wrapper to mount [the ordinary JS function](../examples/astro-radio/src/radio.js) on connection and abort it on disconnection. Reuse this pattern with or without [Astro’s ClientRouter](https://docs.astro.build/en/guides/view-transitions/). For a page-wide script instead, mount on `astro:page-load` and clean up on `astro:before-swap`. Pick one of those approaches for a given component. [LessonNav.astro](../examples/astro-radio/src/components/LessonNav.astro) owns the links and current-page marker.
 
 [Astro fixture](../test/frameworks/src/pages/index.astro) renders the buttons on the server and registers `defineFavorite()` in a processed client script. It needs no framework island. Use `.js` for classic script paths and the extensionless module entry for named client imports.
 
