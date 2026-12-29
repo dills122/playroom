@@ -81,7 +81,7 @@ h2 {
   font-size: 19px;
   color: var(--sea);
 }
-button:not(.pr-hit),
+button:not(.pr-hit, .ps-menu),
 select,
 input:not([type='range']) {
   font: inherit;
@@ -92,20 +92,20 @@ input:not([type='range']) {
   background: #fff;
   min-height: 34px;
 }
-button:not(.pr-hit) {
+button:not(.pr-hit, .ps-menu) {
   cursor: pointer;
   background: linear-gradient(white, #ecf5ff);
   box-shadow: 0 2px #92abc6;
   white-space: nowrap;
 }
-button:not(.pr-hit):hover:enabled {
+button:not(.pr-hit, .ps-menu):hover:enabled {
   border-color: #1a5798;
   background: #dbf1ff;
 }
-button:not(.pr-hit):active:enabled {
+button:not(.pr-hit, .ps-menu):active:enabled {
   translate: 0 1px;
 }
-button:not(.pr-hit):is([aria-pressed='true'], .gold) {
+button:not(.pr-hit, .ps-menu):is([aria-pressed='true'], .gold) {
   background: linear-gradient(#ffe68a, #ffc44b);
   border-color: #995817;
   box-shadow: 0 2px #995817;

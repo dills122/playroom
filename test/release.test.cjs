@@ -47,3 +47,20 @@ test('reject mismatched tags, missing notes, incomplete metadata and downgrades'
   assert.throws(() => prepare({ ...stable, name: 'other' }, 'v0.5.0', log, registry))
   assert.throws(() => prepare({ ...stable, filename: '../other.tgz' }, 'v0.5.0', log, registry))
 })
+
+test('copyable CDN examples and layout exports match the release version', () => {
+  const { readFileSync } = require('node:fs')
+  const { version } = require('../package.json')
+  for (const path of [
+    'README.md',
+    'docs/design-recipes.md',
+    'designer/index.html',
+    'designer/studio.js',
+    'docs/research/layout-lab/index.html',
+    'docs/research/layout-lab/studio.js',
+  ]) {
+    const text = readFileSync(path, 'utf8')
+    const pins = [...text.matchAll(/(?:playroom-theme@|Playroom v)(\d+\.\d+\.\d+)/g)].map((match) => match[1])
+    assert.deepEqual([...new Set(pins)], [version], path)
+  }
+})

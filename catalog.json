@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.17.0",
+  "version": "0.18.0",
   "styles": [
     "activities.css",
     "art.css",
@@ -538,6 +538,9 @@
     ],
     "--pr-segments": [
       "scene.css"
+    ],
+    "--pr-screen-edge": [
+      "stage.css"
     ],
     "--pr-world-gap": [
       "world.css"
@@ -1077,7 +1080,7 @@
       "style": "world.css"
     },
     "pr-directory": {
-      "guide": "world",
+      "guide": "directory",
       "style": "world.css"
     }
   },
@@ -2180,6 +2183,78 @@
         "elements.js"
       ]
     },
+    "connected": {
+      "title": "Connected map",
+      "description": "Pair a picture with a text menu. Use the same key for a location in both views.",
+      "css": [
+        "playroom.css",
+        "connected.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "picker": {
+      "title": "Button picker",
+      "description": "Choose one of a few visible buttons. Restore a saved choice by key, even if the buttons change order.",
+      "css": [
+        "playroom.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "sequence": {
+      "title": "Step through a sequence",
+      "description": "Step through a list with Previous and Next. Keep the caption, counter and end buttons in sync.",
+      "css": [
+        "playroom.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "link-controls": {
+      "title": "Link controls",
+      "description": "Choose a station by name or number. The buttons and menu use the same keys in different orders. Playroom keeps the choices together.",
+      "css": [
+        "playroom.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js",
+        "links.js"
+      ]
+    },
+    "browse-results": {
+      "title": "Browse search results",
+      "description": "Search the field notes, step through the matches and open a fact. The catalog supplies the list. Previous and Next read that list each time you move.",
+      "css": [
+        "playroom.css",
+        "collection.css",
+        "direction.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js"
+      ]
+    },
+    "trail-guide": {
+      "title": "Build a trail guide",
+      "description": "Connect a map, time picker and walking route. Each stop has one key, one position and two clues. A shared link opens the same stop at the same time of day.",
+      "css": [
+        "playroom.css",
+        "connected.css",
+        "elements.css"
+      ],
+      "scripts": [
+        "elements.js",
+        "links.js"
+      ]
+    },
     "pattern": {
       "title": "Repeat the lights",
       "description": "Play a growing sequence that a visitor can repeat one light at a time.",
@@ -2845,7 +2920,8 @@
         "manual",
         "debug"
       ],
-      "binding": "activity"
+      "binding": "activity",
+      "description": "Start or replay an activity and keep scheduled work tied to the current session."
     },
     "pr-adaptive": {
       "guide": "adaptive",
@@ -3166,10 +3242,11 @@
         "manual",
         "debug"
       ],
-      "binding": "connect"
+      "binding": "connect",
+      "description": "Draw lines between existing targets on a board. Use pr-connected for a complete map project."
     },
     "pr-connected": {
-      "guide": "world",
+      "guide": "connected",
       "style": "connected.css",
       "class": "",
       "native": "",
@@ -3389,10 +3466,11 @@
         "manual",
         "debug"
       ],
-      "binding": "direction"
+      "binding": "direction",
+      "description": "Position the same controls in different wide and tall layouts."
     },
     "pr-directory": {
-      "guide": "world",
+      "guide": "directory",
       "style": "world.css",
       "class": "pr-directory",
       "native": "",
@@ -3531,7 +3609,8 @@
         "debug",
         "columns"
       ],
-      "binding": "grid"
+      "binding": "grid",
+      "description": "Move between buttons with the arrow keys. Set columns to match the grid."
     },
     "pr-grille": {
       "guide": "console",
@@ -3909,7 +3988,7 @@
       "binding": "pattern"
     },
     "pr-picker": {
-      "guide": "choice",
+      "guide": "picker",
       "style": "playroom.css",
       "class": "",
       "native": "",
@@ -4157,7 +4236,8 @@
         "manual",
         "debug"
       ],
-      "binding": "route"
+      "binding": "route",
+      "description": "Let visitors complete stops in order. Use pr-routes for navigation between pages."
     },
     "pr-routes": {
       "guide": "path",
@@ -4170,7 +4250,8 @@
         "manual",
         "debug"
       ],
-      "binding": "routes"
+      "binding": "routes",
+      "description": "Switch pages with links that match the data-page keys."
     },
     "pr-ruler": {
       "guide": "toolbar",
@@ -4208,7 +4289,8 @@
         "manual",
         "debug"
       ],
-      "binding": "sceneDial"
+      "binding": "sceneDial",
+      "description": "Choose a station and point the dial to the active button."
     },
     "pr-scoreboard": {
       "guide": "scoreboard",
@@ -4260,7 +4342,7 @@
       ]
     },
     "pr-sequence": {
-      "guide": "pager",
+      "guide": "sequence",
       "style": "playroom.css",
       "class": "",
       "native": "",
@@ -4635,7 +4717,8 @@
         "debug",
         "disabled"
       ],
-      "binding": "viewport"
+      "binding": "viewport",
+      "description": "Resize a preview iframe while keeping its page loaded."
     },
     "pr-window": {
       "guide": "window",

@@ -66,12 +66,16 @@
     position: relative;
     overflow: hidden;
     border-radius: var(--pr-radius);
-    border: 5px solid var(--pr-navy);
+    border: var(--pr-screen-edge, 5px) solid var(--pr-navy);
     width: 100%;
     aspect-ratio: var(--pr-ratio, auto);
     object-fit: cover;
     background: var(--pr-surface-inset);
     color: var(--pr-text);
+  }
+  /* Match the image content box inside a World stage. Set the width on their parent. */
+  [data-region='overlay'][data-inset='screen'] {
+    margin: var(--pr-screen-edge, 5px);
   }
   .pr-screen[aria-busy='true'] {
     cursor: progress;
@@ -221,5 +225,41 @@
     .pr-tool-button:is([aria-checked='true'], [aria-pressed='true']) {
       border-color: Highlight;
     }
+  }
+}
+
+/* Keep selected content in the document, including its SVG definitions and
+   inherited theme. Strip the enclosing stage only when printing a selection. */
+@media print {
+  :is(body, body *):has([data-pr-print]:not([hidden])):not([hidden]) {
+    display: block !important;
+    position: static !important;
+    background: white !important;
+    color: black !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    max-height: none !important;
+    contain: none !important;
+  }
+  /* Keep referenced gradients and symbols available without printing sibling artwork. */
+  :is(body, body *):has([data-pr-print]:not([hidden]))
+    > svg:has(defs):not([data-pr-print], :has([data-pr-print])) {
+    position: absolute !important;
+    width: 0 !important;
+    height: 0 !important;
+    overflow: hidden !important;
+  }
+  :is(body, body *):has([data-pr-print]:not([hidden]))
+    > :not([data-pr-print], :has([data-pr-print]), svg:has(defs)) {
+    display: none !important;
   }
 }

@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#db046c">
   <title>Pink Pages! June 2004 • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
-  <script defer src="keepsakes.js"></script>
-  <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf" class="page-magazine">
@@ -63,8 +64,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,16 +84,16 @@
       <span class="wordmark">Pink Pages!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html" aria-current="page"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <div class="issue">
+ <div class="issue pr-collection">
   <section class="cover">
    <div class="coverline">NO. 01 <span>★</span> JUNE 2004</div>
    <h1>School’s<br><em>out!</em></h1>
@@ -105,15 +106,15 @@
     <h2>Inside this issue</h2>
     <p>Hi! I’m Barbie. I used to fold a sheet of paper in half and make a magazine for my friends. This month I put it on my website! Here’s what I saved from June.</p>
     <ol class="toc">
-      <li><a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg><span><strong>My summer diary&nbsp;›</strong> Two friends, four photos and one very shy camera.</span></a></li><li><a href="paper-pocket.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg><span><strong>From jeans to journals&nbsp;›</strong> Fold a secret pocket in the colors of my outfit.</span></a></li><li><a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg><span><strong>Dear Barbie…&nbsp;›</strong> How do you pick a photo when you love all four?</span></a></li><li><a href="cd-cover.html"><svg class="icon " aria-hidden="true"><use href="#cd"/></svg><span><strong>A mix to remember&nbsp;›</strong> Give your CD a cover and six handwritten memories.</span></a></li>
+      <li><a class="pr-list-item" href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg><span><strong>My summer diary&nbsp;›</strong> Two friends, four photos and one very shy camera.</span></a></li><li><a class="pr-list-item" href="paper-pocket.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg><span><strong>From jeans to journals&nbsp;›</strong> Fold a secret pocket in the colors of my outfit.</span></a></li><li><a class="pr-list-item" href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg><span><strong>Dear Barbie…&nbsp;›</strong> How do you pick a photo when you love all four?</span></a></li><li><a class="pr-list-item" href="cd-cover.html"><svg class="icon " aria-hidden="true"><use href="#cd"/></svg><span><strong>A mix to remember&nbsp;›</strong> Give your CD a cover and six handwritten memories.</span></a></li>
     </ol>
     <pr-cluster class="pr-cluster"><a class="pr-button light" href="calendar.html">My June calendar</a> <a class="pr-button " href="projects.html">Print shop ›</a></pr-cluster>
   </div>
  </div>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer" class="pr-controls">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </pr-cluster></footer>
-  </div>
+    </footer>
+  </pr-world>
 </body>
 </html>

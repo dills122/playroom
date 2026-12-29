@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>My notebook • Wigglewater Swamp Field Center</title>
+  <link rel="stylesheet" href="assets/dist/playroom.css">
+  <link rel="stylesheet" href="assets/dist/collection.css">
+  <link rel="stylesheet" href="assets/dist/direction.css">
+  <link rel="stylesheet" href="assets/dist/elements.css">
+  <link rel="stylesheet" href="field.css">
+  <script defer src="assets/dist/elements.js"></script>
+  <script defer src="assets/dist/collection.js"></script>
+  <script defer src="assets/dist/progress.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="notebook.js"></script>
+  <link rel="stylesheet" href="assets/dist/stage.css">
+</head>
+<body data-playroom="garden" data-shape="soft" data-surface="glossy">
+  <div class="pr-container">
+    <header>
+      <h1>Wigglewater <span>Swamp Field Center</span></h1>
+      <nav class="pr-nav" aria-label="Field center">
+        <a href="index.html">Animal guide</a>
+        <a href="notebook.html" aria-current="page">My notebook <span id="count" aria-live="polite"></span></a>
+      </nav>
+    </header>
+    <noscript>Turn on JavaScript to explore the swamp.</noscript>
+    <p id="notice" role="status" hidden>Saving is unavailable. Finds will disappear when you leave this page.</p>
+    <main class="pr-card book" hidden>
+      <div class="intro pr-cluster">
+        <div>
+          <h2 class="pr-heading">Who am I?</h2>
+          <p id="directions">Read the clues from your saved finds. Guess each animal, then peek!</p>
+        </div>
+        <button id="print" class="pr-button">Print clue cards</button>
+      </div>
+      <div id="blank" class="pr-stack" hidden>
+        <div id="mascot"></div>
+        <p>Save a find in the animal guide to make your first clue card.</p>
+        <a class="pr-button" href="index.html">Go find animals</a>
+      </div>
+      <article data-pr-print id="sheet">
+        <div class="on-paper">
+          <h2 class="pr-heading">Wigglewater • Who am I?</h2>
+          <p>Cut along each border and fold the card on the dotted line. Read the clue, then flip for the answer!</p>
+        </div>
+        <pr-catalog id="clues"></pr-catalog>
+      </article>
+    </main>
+  </div>
+</body>
+</html>

@@ -47,6 +47,8 @@ export async function gallery(page, open, audit) {
       const found =
         key === 'thread'
           ? html.includes('Playroom.thread(')
+          : key === 'link-controls'
+            ? html.includes('dist/links.js') && html.includes('Playroom.linkControls')
           : key === 'radio'
             ? /type=["']radio["']/.test(html)
             : key === 'select'
@@ -73,7 +75,8 @@ export async function gallery(page, open, audit) {
   assert.equal(await page.innerText('.entry h3'), 'Cone Six Club')
   await page.click('#filters [type=reset]')
   await page.fill('#search', 'pr-swatch')
-  await count(4)
+  assert.ok(components.swatch[1].includes('barbie'), 'Bedroom palettes are indexed')
+  await count(components.swatch[1].length)
   await page.selectOption('#collection', 'Activity')
   await count(1)
   await page.click('.star')

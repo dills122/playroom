@@ -165,10 +165,12 @@ declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl }>
     'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
+export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
 export function definePlayroom(...names: PlayroomTag[]): void
 export function defineActions(): CustomElementConstructor | undefined
 export function defineActivity(): CustomElementConstructor | undefined

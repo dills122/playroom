@@ -1,10 +1,31 @@
 // Exercise the same public Web Component journeys under a GitHub Pages prefix in all engines.
-import { readdir } from 'node:fs/promises'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
+import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
+import { sectorV, sectorDependencies } from './sector-v.mjs'
+import { layoutImpact } from './after-school-consumer/layout.mjs'
 import { exampleServer } from './worlds/server.mjs'
 
-const { server, base } = await exampleServer()
+const options = process.argv.slice(2)
+const engines = [chromium, firefox, webkit]
+const requested = options.filter((arg) => arg !== '--npm')
+for (const arg of requested) assert.ok(engines.some((e) => e.name() === arg), 'Unknown engine ' + arg)
+let theme
+if (options.includes('--npm')) {
+  const consumer = process.env.PLAYROOM_CONSUMER
+    ? pathToFileURL(resolve(process.env.PLAYROOM_CONSUMER) + '/')
+    : (await import('./after-school-consumer/install.mjs')).install()
+  theme = new URL('node_modules/playroom-theme/', consumer)
+  const manifest = async (root) => JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
+  const installed = await manifest(theme)
+  assert.equal(installed.name, 'playroom-theme')
+  const expected = (await manifest(new URL('../', import.meta.url))).version
+  assert.equal(installed.version, expected)
+  console.log('Serving dist/ and fonts/ only from npm playroom-theme@' + installed.version)
+}
+const { server, base } = await exampleServer(theme)
 const album = base + 'after-school/'
 const size = (width) => ({ width, height: 768 })
 const storageOff = () => {
@@ -60,7 +81,7 @@ async function journeys(browser) {
   await p.waitForSelector('.enter-pin')
   await p.keyboard.press('Escape')
   assert.equal(await p.isVisible('.enter-pin'), false)
-  await click('[data-key=command]')
+  await click('#pins [data-key=command]')
   await click('.enter-pin', 'command.html')
   await controller('pr-sequence')
   const link = () => p.getAttribute('.read', 'href')
@@ -77,8 +98,12 @@ async function journeys(browser) {
   await click('#hints')
   await p.waitForSelector('#map.show')
   await p.focus('#map [data-key=diary]')
-  await p.setViewportSize(size(313))
+  await p.setViewportSize({ width:313, height:320 })
   await focus('nav [data-page=diary]')
+  await p.waitForFunction(() => {
+    const rect = document.activeElement.getBoundingClientRect()
+    return rect.top >= 0 && rect.bottom <= innerHeight
+  })
   await p.setViewportSize(size(390))
   await click('nav [data-page=planner]', 'calendar.html')
   await click('.month a[href="june-12.html"]', 'june-12.html')
@@ -225,6 +250,7 @@ async function paired(browser) {
 // Reuse the no-script crawl for registration so the two inventories cannot drift.
 async function pages(browser) {
   const files = []
+  const layouts = {}
   const errors = []
   let total = 0,
     interactive = 0
@@ -287,6 +313,9 @@ async function pages(browser) {
             assert.ok(result.tags > 0, file + ' has no Web Components')
             assert.deepEqual(result.errors, [], file)
             assert.deepEqual(result.missing, [], file)
+            const [impact] = await p.evaluate(layoutImpact)
+            assert.ok(impact, file + ' has no visible layout that depends on Playroom')
+            layouts[impact.layout] = (layouts[impact.layout] || 0) + 1
             total += result.tags
             interactive += result.controllers
           } else links.set(file, result.destinations)
@@ -316,7 +345,8 @@ async function pages(browser) {
     total,
     'elements mounted,',
     interactive,
-    'active controllers.'
+    'active controllers. First affected layout per page',
+    layouts
   )
 }
 
@@ -392,11 +422,13 @@ async function doorway(browser) {
 }
 
 try {
-  for (const engine of [chromium, firefox, webkit]) {
-    if (process.argv[2] && process.argv[2] !== engine.name()) continue
+  for (const engine of engines) {
+    if (requested.length && !requested.includes(engine.name())) continue
     console.log('Testing', engine.name())
     const browser = await engine.launch()
     try {
+      await sectorV(browser, base)
+      if (engine === chromium) await sectorDependencies(browser, base)
       await journeys(browser)
       await paired(browser)
       await doorway(browser)

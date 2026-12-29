@@ -6,8 +6,10 @@ const toolsForGuide = (() => {
     ...Object.entries(data.classes).map(([name, c]) => ['.' + name, c.style, c.guide]),
     ...Object.entries(data.elements).map(([name, c]) => [
       '<' + name + '>',
-      c.style + ' · elements.js' + (c.native ? ' · wrap ' + c.native : ''),
+      c.style + ' · elements.css · elements.js' + (c.native ? ' · wrap ' + c.native : ''),
       c.guide,
+      c.binding && name !== 'pr-' + c.guide ? '../elements/index.html#' + name : '',
+      c.description,
     ]),
     ...data.presets.map((p) => [p, 'Palette · data-playroom']),
     ...data.tones.map((t) => [t, 'Tone · data-tone']),
@@ -18,16 +20,16 @@ const toolsForGuide = (() => {
   let count = 20
   function show() {
     const query = get('lookup').value.trim().toLowerCase()
-    const rows = glossary.filter(([name, file, id]) =>
-      [name, file, id, data.guides[id]?.description].join(' ').toLowerCase().includes(query)
+    const rows = glossary.filter(([name, file, id, , description]) =>
+      [name, file, id, description || data.guides[id]?.description].join(' ').toLowerCase().includes(query)
     )
     get('matchCount').textContent = 'Showing ' + Math.min(count, rows.length) + ' of ' + rows.length
     get('lookupList').replaceChildren(
-      ...rows.slice(0, count).map(([name, file, id]) => {
+      ...rows.slice(0, count).map(([name, file, id, url]) => {
         const li = document.createElement('li')
         const label = document.createElement(id ? 'a' : 'code')
         label.textContent = name
-        if (id) label.href = '#' + id
+        if (id) label.href = url || '#' + id
         li.append(label, ' · ' + file)
         return li
       })
@@ -43,7 +45,18 @@ const toolsForGuide = (() => {
     show()
   }
   show()
-  function modules(files, body) {
+  function modules(files, body, markup = '') {
+    // Use named registrations for examples authored with actual custom elements.
+    if (files.includes('elements.js') && markup.includes('<pr-')) {
+      const tags = PlayroomImports.inspect(markup, data).elements
+      const ready = String(body).includes('Playroom.whenReady')
+      return [
+        ...(files.includes('links.js') ? ["import * as Playroom from 'playroom-theme/links'"] : []),
+        PlayroomImports.registration(tags, ready),
+        ...(ready ? ['const Playroom = { whenReady }'] : []),
+        ...(body ? ['\n;(' + body + ')()'] : []),
+      ].join('\n')
+    }
     const names = files.filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3))
     const lines = []
     const api = []
@@ -61,6 +74,12 @@ const toolsForGuide = (() => {
     return lines.join('\n')
   }
   function element({ id, html, entry, files, palette }, base) {
+    if (entry.bind && files.includes('elements.js') && html.includes('<pr-')) {
+      const links = files.map(file => file.endsWith('.css')
+        ? '<link rel="stylesheet" href="' + base + file + '">'
+        : '<script src="' + base + file + '"></script>')
+      return [...links, '<section data-playroom="' + palette + '">', html, '</section>'].join('\n')
+    }
     // Use the same standalone example as the live element reference.
     const template = document.createElement('template')
     template.innerHTML = html

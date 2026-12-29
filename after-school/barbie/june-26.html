@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#db046c">
   <title>The silent mix CD • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -63,8 +67,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,17 +87,17 @@
       <span class="wordmark">My Diary!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html" aria-current="location"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <pr-cluster class="dates pr-cluster" role="group" aria-label="June diary entries"><a href="june-04.html" >June 4</a><a href="june-12.html" >June 12</a><a href="june-17.html" >June 17</a><a href="june-26.html" aria-current="page">June 26</a></pr-cluster>
- <div class="book sunset">
+ <div class="dates pr-nav" role="group" aria-label="June diary entries"><a href="june-04.html" >June 4</a><a href="june-12.html" >June 12</a><a href="june-17.html" >June 17</a><a href="june-26.html" aria-current="page">June 26</a></div>
+ <div class="book pr-sidebar sunset">
    <article class="story">
     <time datetime="2004-06-26">Saturday, June 26, 2004</time>
     <h1>The silent mix CD</h1>
@@ -105,18 +109,18 @@
       <p>We sang all the way home. I’m making a second cover for Nikki tonight. On the inside I’m writing the date and the names of the three of us, plus “one very good drummer with a sand pail.”</p>
       <p class="signed">Love, Barbie ♡</p>
     </div>
-    <pr-cluster class="turns pr-cluster"><a class="pr-button " href="june-17.html">‹ June 17</a><span>4 of 4</span><a class="pr-button " href="magazine.html">June issue ›</a></pr-cluster>
+    <pr-pager class="turns pr-pager"><a class="pr-button " href="june-17.html">‹ June 17</a><span>4 of 4</span><a class="pr-button " href="magazine.html">June issue ›</a></pr-pager>
    </article>
-   <aside class="scraps">
-     <div class="mementos"><img class="souvenir" src="malibu.svg" width="600" height="375" alt="Greetings from Malibu, my sunset postcard"><figure class="print music"><div class="snapshot" role="img" aria-label="My blue boombox"></div><figcaption>No batteries!</figcaption></figure><a class="my-decal" href="index.html#drawer" aria-label="Choose a diary sticker"><svg class="diecut" aria-hidden="true"><use href="#cd"/></svg></a></div>
+   <aside class="scraps pr-stack">
+     <div class="mementos pr-stack"><img class="souvenir" src="malibu.svg" width="600" height="375" alt="Greetings from Malibu, my sunset postcard"><figure class="print music"><div class="snapshot" role="img" aria-label="My blue boombox"></div><figcaption>No batteries!</figcaption></figure><a class="my-decal" href="index.html#drawer" aria-label="Choose a diary sticker"><svg class="diecut" aria-hidden="true"><use href="#cd"/></svg></a></div>
      <div class="ps"><strong>P.S.</strong> I tucked a note for you on the back of the postcard in my window.<br><a href="index.html#postcard">Flip my postcard ›</a></div>
      <a class="pr-button next" href="cd-cover.html">Design a CD cover ›</a>
    </aside>
  </div>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer" class="pr-controls">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </pr-cluster></footer>
-  </div>
+    </footer>
+  </pr-world>
 </body>
 </html>

@@ -41,6 +41,15 @@ exports.run = async () => {
     hovers.flatMap((h) => h.contents.map((c) => c.value || c)).join(' '),
     /playroom-theme\/collection\.css/
   )
+  const map = await sample('map.html', '<pr-connec', 'pr-connec', 'pr-connected')
+  assert.match(map.item.detail, /Connected map/)
+  assert.match(map.item.documentation.value, /playroom-theme\/elements\.css/)
+  assert.match(map.item.documentation.value, /playroom-theme\/connected\.css/)
+  assert.match(map.item.documentation.value, /#connected/)
+  assert.match(map.item.documentation.value, /defineConnected/)
+  const route = await sample('route.html', '<pr-rou', 'pr-rou', 'pr-route')
+  assert.match(route.item.documentation.value, /elements\/#pr-route/)
+  assert.doesNotMatch(route.item.documentation.value, /Art button/)
   await sample('tag.html', '<pr-fav', 'pr-fav', 'pr-favorite')
   await sample('attrs.html', '<pr-picture prev', ' prev', 'preview')
   await sample('tone.html', '<pr-button tone="dan">', '="dan', 'danger')

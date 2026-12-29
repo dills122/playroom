@@ -1,7 +1,9 @@
 const vscode = require('vscode')
 const { completion } = require('./context')
-const { css, inspect } = require('./imports')
+const { css, inspect, registration } = require('./imports')
 const guide = 'https://dills122.github.io/playroom/docs/components/#'
+const reference = 'https://dills122.github.io/playroom/docs/elements/#'
+const useLiveTag = (tag, spec) => spec?.binding && tag !== 'pr-' + spec.guide
 const markup = ['html', 'astro', 'vue', 'svelte', 'javascriptreact', 'typescriptreact']
 const languages = [...markup, 'css', 'tailwindcss', 'scss']
 
@@ -41,26 +43,27 @@ function prefix(doc, pos) {
     .getText(new vscode.Range(new vscode.Position(Math.max(0, pos.line - 8), 0), pos))
     .slice(-2048)
 }
+function exampleUrl(name, spec, id) {
+  return useLiveTag(name, spec) ? reference + encodeURIComponent(name) : guide + encodeURIComponent(id)
+}
 function describe(data, name, element = false) {
   const spec = element && data.elements?.[name]
   const { style, guide: id } = spec || data.classes[name]
   const entry = data.guides[id]
   const content = new vscode.MarkdownString()
-  content.appendText(entry.title + ' · ' + (style === 'playroom.css' ? 'Core' : style))
+  const live = useLiveTag(name, spec)
+  content.appendText((live ? name : entry.title) + ' · ' + (style === 'playroom.css' ? 'Core' : style))
   content.appendMarkdown('\n\n')
-  content.appendText(entry.description)
-  content.appendCodeblock(css([style]), 'css')
+  content.appendText(spec?.description || entry.description)
+  const sheets = spec && data.styles?.includes('elements.css') ? ['elements.css', style] : [style]
+  content.appendCodeblock(css(sheets), 'css')
   if (spec) {
     if (spec.native) content.appendText('Native child matching ' + spec.native + '\n')
-    content.appendCodeblock(
-      "import { definePlayroom } from 'playroom-theme/elements'\ndefinePlayroom('" + name + "')",
-      'js'
-    )
+    content.appendCodeblock(registration([name]), 'js')
   } else if (entry.scripts.length)
     content.appendText('Example scripts: ' + entry.scripts.join(', ') + '\n')
-  content.appendMarkdown(
-    '\n\n[Open example and dependencies](' + guide + encodeURIComponent(id) + ')'
-  )
+  const url = exampleUrl(name, spec, id)
+  content.appendMarkdown('\n\n[Open example and dependencies](' + url + ')')
   return content
 }
 function activate(context) {
@@ -115,7 +118,7 @@ function activate(context) {
             if (info.kind === 'class' || info.kind === 'element') {
               const record = info.kind === 'class' ? catalog.classes[n] : catalog.elements[n]
               item.detail =
-                catalog.guides[record.guide].title +
+                (useLiveTag(n, record) ? n : catalog.guides[record.guide].title) +
                 ' · ' +
                 (record.style === 'playroom.css' ? 'Core' : record.style)
               item.documentation = describe(catalog, n, info.kind === 'element')
@@ -153,9 +156,10 @@ function activate(context) {
       catalog
     )
     if (!report.imports)
-      return vscode.window.showInformationMessage('No known Playroom classes found.')
+      return vscode.window.showInformationMessage('No known Playroom classes or tags found.')
     await vscode.env.clipboard.writeText(report.imports)
-    const message = 'Copied CSS imports for ' + report.classes.length + ' Playroom classes.'
+    const message = 'Copied Playroom CSS imports.' +
+      (report.elements.length ? ' Hover a tag for its JavaScript registration.' : '')
     if (report.unknown.length)
       vscode.window.showWarningMessage(
         message + ' Unknown classes include ' + report.unknown.join(', ') + '.'
@@ -167,8 +171,11 @@ function activate(context) {
     const catalog = editor && (await data(editor.document))
     const range = editor?.document.getWordRangeAtPosition(editor.selection.active, /[\w-]+/)
     const name = range ? editor.document.getText(range) : ''
-    const id = catalog?.classes?.[name]?.guide || catalog?.elements?.[name]?.guide || 'get-started'
-    return vscode.env.openExternal(vscode.Uri.parse(guide + encodeURIComponent(id)))
+    const cls = catalog?.classes?.[name]
+    const tag = catalog?.elements?.[name]
+    const spec = tag && (!cls || /<\/?$/.test(prefix(editor.document, range.start))) ? tag : cls
+    const url = exampleUrl(name, spec, spec?.guide || 'get-started')
+    return vscode.env.openExternal(vscode.Uri.parse(url))
   })
   context.subscriptions.push(watcher, completions, hovers, copy, open)
 }

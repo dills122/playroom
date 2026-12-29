@@ -8,9 +8,15 @@ With 0.16, the [element guide](web-components.md) covers native children, typed 
 
 Use [playroom check](check.md) for static diagnostics. The package exports `Tone`, `Palette`, `PlayroomProperty`, `PlayroomStyle` and `PlayroomClass` from `playroom-theme/types`. Use the catalog's `elements`, `classes`, `styles`, `tokens`, `overrides`, `utilities`, `tones` and `presets` for completions. The separate `runtimeProperties` map records internal layout measurements.
 
+## Connect a map to a menu
+
+Search for `pr-connected` or paste `<pr-connected class="pr-stack">` in the [component guide](https://dills122.github.io/playroom/docs/components/). The tag takes precedence over its styling class. Try **Build a trail guide** to combine the map with a picker and Previous/Next. [Edit the stops](web-components.md#restore-a-picker-and-sequence-together) to see how the pieces fit. The [connection guide](link-controls.md) explains when to share a key, pass a list or keep an ordinary link.
+
+In **Tailwind 4**, paste your own HTML under **Find imports from your markup**. Copy the CSS imports into your stylesheet and the registration calls into your JavaScript entry. The example’s **JS module** already includes those calls. You still supply the options and callbacks that describe what each control does.
+
 ## Try a game card
 
-In the [component guide](https://dills122.github.io/playroom/docs/components/) search for **game card**. Open **Media tile**, then try **Ribbon**. The files for the selected example appear above the preview. **Copy CSS imports** gives you package imports in Tailwind mode. **Copy stylesheet links** gives you CDN links in plain HTML mode.
+In the [component guide](https://dills122.github.io/playroom/docs/components/) search for **game card**. Open **Media tile**, then try **Ribbon**. The required files appear below the code example. **Copy CSS imports** gives you package imports in Tailwind mode. **Copy stylesheet links** gives you CDN links in plain HTML mode.
 
 In an existing Tailwind 4 project, use a single CSS entry.
 

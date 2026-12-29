@@ -148,8 +148,17 @@ declare global {
   })
 }
 
+writeFileSync('dist/links.d.ts', `import type { linkControls as link } from '../src/showtime/links.mjs' with { 'resolution-mode': 'import' }
+declare global {
+  namespace Playroom {
+    const linkControls: typeof link
+  }
+}
+`)
+
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
+  ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['art', 'dist/art.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['viewer', 'dist/viewer.js', 'Object.assign(globalThis.Playroom ||= {},api)'],

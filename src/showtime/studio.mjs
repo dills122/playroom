@@ -9,14 +9,14 @@ export function tabs(root, { active, change } = {}) {
     )
   )
   if (!buttons.length || panels.some((p) => !p)) throw TypeError('Each tab needs a panel ID')
-  function select(i) {
+  function select(i, options) {
     if (!buttons[i] || buttons[i].disabled) return false
     buttons.forEach((b, j) => {
       b.tabIndex = i === j ? 0 : -1
       b.setAttribute('aria-selected', String(i === j))
       panels[j].hidden = i !== j
     })
-    change?.(i, panels[i])
+    if (!options?.silent) change?.(i, panels[i])
     return true
   }
   buttons.forEach((b, i) => {

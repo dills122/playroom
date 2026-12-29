@@ -6,10 +6,14 @@
   <meta name="theme-color" content="#dc006d">
   <title>Barbie • My Room</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="../../dist/connected.css">
   <link rel="stylesheet" href="room.css">
   <script defer src="../../dist/worlds.js"></script>
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="room.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -64,10 +68,10 @@
       </symbol>
     </defs>
   </svg>
-  <main>
-    <section data-pr-room id="room" aria-labelledby="title">
-      <header>
-        <h1 id="title">
+  <main class="pr-container">
+    <section class="pr-world" data-arrangement="theater" data-pr-room id="room" aria-labelledby="title">
+      <header data-region="masthead" class="pr-cluster">
+        <h1 class="pr-cluster" id="title">
           <svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -85,18 +89,19 @@
           </svg>
           <span>My Room!</span>
         </h1>
-        <div class="tools">
+        <div class="tools pr-controls">
           <a class="pr-button magazine-link" href="magazine.html"><svg aria-hidden="true"><use href="#mail"/></svg>Magazine</a>
           <button id="hints" class="pr-button" aria-pressed="false"><svg aria-hidden="true"><use href="#flower"/></svg>Hints</button>
           <button id="surprise" class="pr-button"><svg aria-hidden="true"><use href="#star"/></svg>Surprise me!</button>
         </div>
       </header>
-      <div class="scene">
-        <img src="bedroom.webp" width="1536" height="1024" alt="Barbie’s sunny Malibu bedroom with a diary on the bed, a boombox on the nightstand, an open closet and a fluffy kitten." fetchpriority="high">
+      <img data-region="stage" class="scene pr-screen" src="bedroom.webp" width="1536" height="1024" alt="Barbie’s sunny Malibu bedroom with a diary on the bed, a boombox on the nightstand, an open closet and a fluffy kitten." fetchpriority="high">
+      <div data-region="overlay" data-inset="screen" class="hotspots">
         <svg class="decal" aria-hidden="true" hidden><use/></svg>
         <pr-connected id="map" role="group" aria-label="Explore the picture"></pr-connected>
+        <div class="labels" aria-hidden="true"></div>
       </div>
-      <nav aria-label="Explore by name">
+      <nav class="pr-nav" data-region="dock" aria-label="Explore by name">
         <button data-pr-open="portrait"><svg aria-hidden="true"><use href="#heart"/></svg>About me</button>
         <a data-page="planner" href="calendar.html"><svg aria-hidden="true"><use href="#date"/></svg>Calendar</a>
         <button data-pr-open="postcard"><svg aria-hidden="true"><use href="#mail"/></svg>Postcard</button>
@@ -106,11 +111,14 @@
         <a data-page="diary" href="june-04.html"><svg aria-hidden="true"><use href="#book"/></svg>My diary</a>
         <button data-pr-open="kitty"><svg aria-hidden="true"><use href="#paw"/></svg>My kitty</button>
       </nav>
-      <noscript>This room needs JavaScript to open its surprises.</noscript>
+      <div class="paper-links pr-controls" data-region="footer">
+        <a class="pr-button" href="projects.html">Print shop</a>
+        <a class="pr-button" href="letters.html">Mailbag</a>
+      </div>
     </section>
-    <dialog id="portrait" aria-labelledby="about-title">
+    <dialog class="pr-dialog" id="portrait" aria-labelledby="about-title">
       <h2 id="about-title">Hi, I’m Barbie!</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <div class="polaroid"><div class="crop"></div>Malibu, summer ’04</div>
         <p>Three things about me…</p>
@@ -119,12 +127,12 @@
           <li>I can sew a skirt in an afternoon.</li>
           <li>My cat decides what time I wake up!</li>
         </ol>
-        <div class="actions"><a class="pr-button" href="june-04.html">Read my diary</a><a class="pr-button" href="letters.html">Mailbag</a></div>
+        <div class="actions pr-controls"><a class="pr-button" href="june-04.html">Read my diary</a><a class="pr-button" href="letters.html">Mailbag</a></div>
       </div>
     </dialog>
-    <dialog id="postcard" aria-labelledby="postcard-title">
+    <dialog class="pr-dialog" id="postcard" aria-labelledby="postcard-title">
       <h2 id="postcard-title">A postcard for you!</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <div class="post" aria-live="polite">
           <img src="malibu.svg" width="600" height="375" alt="Greetings from Malibu! Palm trees frame the sunset over the water.">
@@ -135,35 +143,35 @@
             <p>Love, Barbie ♡</p>
           </div>
         </div>
-        <div class="actions">
-          <button class="pr-button" id="flip">Flip it over</button>
+        <div class="actions pr-controls">
+          <pr-sequence><button class="pr-button" id="flip">Flip it over</button></pr-sequence>
           <a class="pr-button" id="picnic" href="june-26.html" hidden>Picnic diary</a>
         </div>
       </div>
     </dialog>
-    <dialog id="drawer" aria-labelledby="drawer-title">
+    <dialog class="pr-dialog" id="drawer" aria-labelledby="drawer-title">
       <h2 id="drawer-title">Sticker drawer</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <p>Pick a sticker for my diary cover!</p>
-        <div id="stickers" role="group" aria-label="Diary stickers">
-          <button aria-label="Daisy"><svg aria-hidden="true"><use href="#flower"/></svg></button>
-          <button aria-label="Smiley"><svg aria-hidden="true"><use href="#sticker"/></svg></button>
-          <button aria-label="Heart"><svg aria-hidden="true"><use href="#heart"/></svg></button>
-          <button aria-label="Star"><svg aria-hidden="true"><use href="#star"/></svg></button>
-          <button aria-label="Paw print"><svg aria-hidden="true"><use href="#paw"/></svg></button>
-          <button aria-label="CD"><svg aria-hidden="true"><use href="#cd"/></svg></button>
-        </div>
-        <div class="actions">
+        <pr-grid columns="3"><pr-picker id="stickers" class="pr-collection" role="group" aria-label="Diary stickers">
+          <button class="pr-swatch" data-key="flower" aria-label="Daisy"><svg aria-hidden="true"><use href="#flower"/></svg></button>
+          <button class="pr-swatch" data-key="sticker" aria-label="Smiley"><svg aria-hidden="true"><use href="#sticker"/></svg></button>
+          <button class="pr-swatch" data-key="heart" aria-label="Heart"><svg aria-hidden="true"><use href="#heart"/></svg></button>
+          <button class="pr-swatch" data-key="star" aria-label="Star"><svg aria-hidden="true"><use href="#star"/></svg></button>
+          <button class="pr-swatch" data-key="paw" aria-label="Paw print"><svg aria-hidden="true"><use href="#paw"/></svg></button>
+          <button class="pr-swatch" data-key="cd" aria-label="CD"><svg aria-hidden="true"><use href="#cd"/></svg></button>
+        </pr-picker></pr-grid>
+        <div class="actions pr-controls">
           <button class="pr-button" id="peel" disabled>Peel off</button>
           <button class="pr-button" data-pr-close>See my room</button>
         </div>
         <a href="photo-strip.html" class="more">Put this sticker on a photo strip ›</a>
       </div>
     </dialog>
-    <dialog id="mix" aria-labelledby="mix-title">
+    <dialog class="pr-dialog" id="mix" aria-labelledby="mix-title">
       <h2 id="mix-title">CD studio</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <p>Design a label for your own mix CD!</p>
         <svg id="label" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-label="CD label preview">
@@ -179,14 +187,14 @@
             </g>
           </g>
         </svg>
-        <label class="input-line">CD name <input id="cd-name" value="Malibu Mix" maxlength="16" autocomplete="off"></label>
-        <div class="actions"><button class="pr-button" id="recolor">New colors</button><a class="pr-button" id="save" download="my-cd-label.svg">Save label</a></div>
+        <label class="input-line pr-cluster">CD name <input class="pr-input" id="cd-name" value="Malibu Mix" maxlength="16" autocomplete="off"></label>
+        <div class="actions pr-controls"><pr-sequence><button class="pr-button" id="recolor">New colors</button></pr-sequence><a class="pr-button" id="save" download="my-cd-label.svg">Save label</a></div>
         <a href="cd-cover.html" class="more">Make a matching cover ›</a>
       </div>
     </dialog>
-    <dialog id="style" aria-labelledby="style-title">
+    <dialog class="pr-dialog" id="style" aria-labelledby="style-title">
       <h2 id="style-title">My closet</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <svg class="outfit" viewBox="0 0 240 234" aria-hidden="true">
           <path d="M108 17c0-22 34-14 18 3l-6 5v6L39 54q-8 6 1 7h159q12 0 0-7l-79-23" fill="none" stroke="#a87258" stroke-width="5" stroke-linejoin="round"/>
@@ -196,18 +204,18 @@
           <path d="M57 192Q120 218 183 192M102 126 88 192M138 126 152 192" fill="none" stroke="white" stroke-width="5" opacity=".65"/>
         </svg>
         <p>Mix and match a look for the boardwalk.</p>
-        <div class="actions"><button id="change-top" class="pr-button">Change top</button><button id="change-skirt" class="pr-button">Change skirt</button></div>
+        <div class="actions pr-controls"><pr-sequence><button id="change-top" class="pr-button">Change top</button></pr-sequence><pr-sequence><button id="change-skirt" class="pr-button">Change skirt</button></pr-sequence></div>
         <p aria-live="polite" id="outfit-description"></p>
         <a href="paper-pocket.html" class="more" id="pocket-link">Make a diary pocket in these colors ›</a>
       </div>
     </dialog>
-    <dialog id="kitty" aria-labelledby="kitty-title">
+    <dialog class="pr-dialog" id="kitty" aria-labelledby="kitty-title">
       <h2 id="kitty-title">Meet Marshmallow!</h2>
-      <button class="close" data-pr-close aria-label="Close">×</button>
+      <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <div class="polaroid"><div class="crop"></div>My fluffy alarm clock</div>
         <p id="purr" aria-live="polite">She likes sunshine, shoe boxes and sleeping on my homework.</p>
-        <button class="pr-button" id="pet">Scratch her ears</button>
+        <pr-sequence><button class="pr-button" id="pet">Scratch her ears</button></pr-sequence>
         <a href="june-17.html" class="more">Read about my furry alarm clock ›</a>
       </div>
     </dialog>

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Club pass maker · Inkbug Press</title>
+  <link rel="stylesheet" href="dist/playroom.css">
+  <link rel="stylesheet" href="dist/elements.css">
+  <link rel="stylesheet" href="dist/studio.css">
+  <link rel="stylesheet" href="dist/stage.css">
+  <link rel="stylesheet" href="press.css">
+  <script defer src="dist/elements.js"></script>
+  <script defer src="dist/links.js"></script>
+  <script defer src="press.js"></script>
+</head>
+<body data-playroom="shelf" data-shape="soft">
+  <header class="mast">
+    <div class="pr-container pr-cluster">
+      <h1><img src="inkbug.svg" alt="" width="130" height="110"><span>Inkbug Press</span></h1>
+      <nav class="pr-nav" aria-label="Workshop">
+        <a aria-current="page" href="index.html" data-page="index">Pass maker</a>
+        <a href="print.html" data-page="print">Print room</a>
+      </nav>
+    </div>
+  </header>
+  <noscript>Turn on JavaScript to design your club pass.</noscript>
+  <main class="pr-container pr-workspace">
+    <section class="pr-window tools">
+      <h2 class="pr-window-title">Make a club pass</h2>
+      <div class="pr-window-body pr-stack">
+        <div>
+          <label class="pr-label" for="name">Your nickname</label>
+          <input class="pr-input" id="name" maxlength="16" placeholder="Doodle" aria-describedby="hint" autocomplete="off" spellcheck="false" dir="auto">
+        </div>
+        <div>
+          <h3 id="club-label" class="pr-label">Pick a club</h3>
+          <pr-picker id="clubs" role="group" aria-labelledby="club-label">
+            <button class="pr-tile" type="button" data-key="moon"><img width="72" height="72" alt="" src="moon.svg">Moon</button>
+            <button class="pr-tile" type="button" data-key="wave"><img width="72" height="72" alt="" src="wave.svg">Wave</button>
+            <button class="pr-tile" type="button" data-key="bug"><img width="72" height="72" alt="" src="bug.svg">Bug</button>
+          </pr-picker>
+        </div>
+        <div>
+          <label class="pr-label" for="role">Your job</label>
+          <select class="pr-input" id="role">
+            <option value="captain">Captain</option>
+            <option value="artist">Artist</option>
+            <option value="reporter">Reporter</option>
+            <option value="snack">Snack chief</option>
+            <option value="inventor">Inventor</option>
+          </select>
+        </div>
+        <div>
+          <h3 id="ink-label" class="pr-label">Ink color <span id="ink-name"></span></h3>
+          <pr-picker id="inks" role="group" aria-labelledby="ink-label">
+            <button class="pr-swatch" type="button" data-key="blue" aria-label="Blueberry"></button>
+            <button class="pr-swatch" type="button" data-key="pink" aria-label="Watermelon"></button>
+            <button class="pr-swatch" type="button" data-key="green" aria-label="Sea foam"></button>
+            <button class="pr-swatch" type="button" data-key="purple" aria-label="Grape"></button>
+            <button class="pr-swatch" type="button" data-key="red" aria-label="Cherry"></button>
+          </pr-picker>
+        </div>
+      </div>
+    </section>
+    <section aria-label="Live preview" class="pr-stack machine">
+      <div class="housing">
+        <div class="ridge" aria-hidden="true"></div>
+        <div id="sheet" data-pr-print aria-live="polite" aria-atomic="true"></div>
+        <pr-sequence id="flipper" class="pr-cluster" role="group" aria-label="Browse clubs">
+          <button class="pr-button" data-tone="paper" id="previous" type="button" aria-label="Previous club">◀</button>
+          <span id="count"></span>
+          <button class="pr-button" data-tone="paper" id="next" type="button" aria-label="Next club">▶</button>
+        </pr-sequence>
+      </div>
+      <div class="pr-cluster actions">
+        <button type="button" class="pr-button" data-tone="secondary" id="shuffle">Surprise me!</button>
+        <a class="pr-button" href="print.html" data-page="print">To the print room ➜</a>
+      </div>
+    </section>
+  </main>
+  <footer id="hint">Pick a made-up nickname. Your pass lives in the link, so bookmark it to come back!</footer>
+  <pr-toast role="status"></pr-toast>
+</body>
+</html>

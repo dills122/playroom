@@ -1,4 +1,7 @@
 @layer components {
+  [data-pr-detached] {
+    display: none !important;
+  }
   .pr-connected {
     position: relative;
     isolation: isolate;

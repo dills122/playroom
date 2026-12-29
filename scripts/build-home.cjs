@@ -18,7 +18,11 @@ const staticList = [
   '        <!-- catalog:end -->',
 ].join('\n')
 
-for (const path of ['index.html', 'showcase/index.html', 'docs/site.js', 'gallery/index.html', 'sites/index.html', 'README.md', 'docs/gallery-and-development.md']) {
+for (const path of [
+  'index.html', 'showcase/index.html', 'docs/site.js', 'gallery/index.html', 'sites/index.html',
+  'README.md', 'docs/gallery-and-development.md', 'docs/design-recipes.md',
+  'designer/index.html', 'designer/studio.js', 'docs/research/layout-lab/index.html', 'docs/research/layout-lab/studio.js',
+]) {
   const previous = readFileSync(path, 'utf8')
   const current = previous
     .replace(/\d+(?= (?:working demo sites|interactive demos|working demos|demos ›))/g, demos.length)
@@ -27,7 +31,7 @@ for (const path of ['index.html', 'showcase/index.html', 'docs/site.js', 'galler
     .replace(/(?<=All examples <span>)\d+/g, demos.length)
     .replace(/\d+(?= palettes)/g, presets.length)
     .replace(/\d+(?= component guides)/g, Object.keys(guides).length)
-    .replace(/(?<=Playroom v|class="pr-chip">v|const version = ')\d+\.\d+\.\d+/g, version)
+    .replace(/(?<=playroom-theme@|Playroom v|class="pr-chip">v|const version = ')\d+\.\d+\.\d+/g, version)
   const output = path === 'gallery/index.html'
     ? current.replace(/<!-- catalog:start -->[\s\S]*?<!-- catalog:end -->/, staticList)
     : current

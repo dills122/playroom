@@ -12,7 +12,7 @@ export interface SequenceOptions<T> {
 }
 export interface SequenceController {
   readonly index: number
-  select(index?: number): void
+  select(index?: number, options?: { silent?: boolean }): void
   reset(): void
   previous(): void
   next(): void

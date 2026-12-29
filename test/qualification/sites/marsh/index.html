@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Animal guide • Wigglewater Swamp Field Center</title>
+  <link rel="stylesheet" href="assets/dist/playroom.css">
+  <link rel="stylesheet" href="assets/dist/collection.css">
+  <link rel="stylesheet" href="assets/dist/direction.css">
+  <link rel="stylesheet" href="assets/dist/elements.css">
+  <link rel="stylesheet" href="field.css">
+  <script defer src="assets/dist/elements.js"></script>
+  <script defer src="assets/dist/collection.js"></script>
+  <script defer src="assets/dist/progress.js"></script>
+  <script defer src="data.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body data-playroom="garden" data-shape="soft" data-surface="glossy">
+  <div class="pr-container">
+    <header>
+      <h1>Wigglewater <span>Swamp Field Center</span></h1>
+      <nav class="pr-nav" aria-label="Field center">
+        <a href="index.html" aria-current="page">Animal guide</a>
+        <a href="notebook.html">My notebook <span id="count" aria-live="polite"></span></a>
+      </nav>
+    </header>
+    <noscript>Turn on JavaScript to explore the swamp.</noscript>
+    <p id="notice" role="status" hidden>Saving is unavailable. Finds will disappear when you leave this page.</p>
+    <main class="pr-workspace" hidden>
+      <aside class="pr-card">
+        <form role="search">
+          <label class="pr-label" for="search">Find an animal</label>
+          <input class="pr-input" type="search" id="search" placeholder="Name or group" autocomplete="off">
+          <label class="pr-label" for="habitat">Where to look</label>
+          <select class="pr-input" id="habitat" autocomplete="off">
+            <option value="">All habitats</option>
+            <option>Lily pond</option>
+            <option>Reed bed</option>
+            <option>Muddy bank</option>
+          </select>
+          <div class="summary pr-cluster"><output id="total"></output><button type="reset">Clear</button></div>
+        </form>
+        <pr-catalog class="pr-stack"></pr-catalog>
+      </aside>
+      <pr-sequence class="pr-panel">
+        <div class="scope">
+          <div id="picture"></div>
+          <button id="prev" class="pr-button" aria-label="Previous animal">◀</button>
+          <button id="next" class="pr-button" aria-label="Next animal">▶</button>
+          <span id="position"></span>
+        </div>
+        <section id="subject">
+          <span id="tag" class="pr-label"></span>
+          <h2 id="name" class="pr-heading" aria-live="polite"></h2>
+          <p id="cue"></p>
+          <div class="pr-cluster actions">
+            <button class="pr-button" id="fact" data-tone="secondary" aria-haspopup="dialog">Look closer</button>
+            <button class="pr-button" id="save" aria-label="Save find to notebook" data-off="☆ Save find" data-on="★ Saved">☆ Save find</button>
+          </div>
+        </section>
+        <section id="empty" hidden>
+          <h2 class="pr-heading">No animals in sight!</h2>
+          <p>Try a different name or check another habitat.</p>
+          <button class="pr-button" type="button" id="all">Show all animals</button>
+        </section>
+      </pr-sequence>
+    </main>
+      <pr-drawer>
+        <dialog class="pr-panel" aria-labelledby="detail">
+          <h2 class="pr-heading" id="detail"></h2>
+          <div data-body></div>
+          <form method="dialog"><button class="pr-button">Back to guide</button></form>
+        </dialog>
+      </pr-drawer>
+  </div>
+</body>
+</html>

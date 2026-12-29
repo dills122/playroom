@@ -4,6 +4,11 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const catalog = require('../catalog.json')
+const browserScripts = new Set(
+  Object.keys(require('../package.json').exports)
+    .filter((name) => name.endsWith('.js'))
+    .map((name) => path.basename(name))
+)
 const { axes } = require('../theme.js')
 const utilities = new Set(catalog.utilities)
 const materials = catalog.styles
@@ -27,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes and stylesheet imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic linkControls imports. Defaults to this directory.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -82,6 +87,7 @@ const factories = new Map(Object.keys(catalog.elements).map((tag) => [factory(ta
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8')
   const refs = [],
+    scripts = [],
     uses = [],
     own = new Set(),
     registrations = new Set()
@@ -135,6 +141,7 @@ function parse(file) {
       own.add(name.replace(/[\s"']/g, ''))
   }
   function markup(source) {
+    const inline = new Map()
     // Ignore examples inside comments and keep all offsets relative to the input file.
     source = source
       .replace(/<!--[\s\S]*?-->/g, blank)
@@ -142,7 +149,11 @@ function parse(file) {
         /<(style|script)\b([^>]*)>([\s\S]*?)<\/\1\s*>/gi,
         (whole, tag, attrs, body, start) => {
           if (tag.toLowerCase() === 'style') css(body, start + whole.indexOf('>') + 1)
-          else script(body)
+          else {
+            script(body)
+            if (body.includes('linkControls'))
+              inline.set(start, { body, pos: start + whole.indexOf('>') + 1 })
+          }
           return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
         }
       )
@@ -168,7 +179,15 @@ function parse(file) {
         (!attrs.has('rel') || attrs.get('rel').val.includes('stylesheet'))
       )
         refs.push(attrs.get('href').val)
-      if (name === 'script' && attrs.has('src')) refs.push(attrs.get('src').val)
+      if (name === 'script') {
+        const src = attrs.get('src')?.val
+        if (src) refs.push(src)
+        const type = attrs.get('type')?.val.trim().toLowerCase()
+        if (!type || /^(?:text|application)\/(?:java|ecma)script$/.test(type)) {
+          if (src) scripts.push({ src })
+          else if (inline.has(tag.index)) scripts.push(inline.get(tag.index))
+        }
+      }
       let themed = name.startsWith('pr-')
       const look = attrs.get('data-look')?.val
       if (themed) {
@@ -272,7 +291,38 @@ function parse(file) {
     if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
     markup(text)
   }
-  return { file, text, refs, uses, own, registrations }
+  return { file, text, refs, uses, own, registrations, scripts }
+}
+
+// Limit this check to direct classic scripts in a single page. An opaque bundle
+// could supply the helper itself. Do not assume the same about known Playroom files.
+function missingLinks(page) {
+  let first
+  for (const { src, body, pos } of page.scripts) {
+    const node = src ? page.deps.get(src) : page
+    if (src) {
+      const name = path.basename(src.split(/[?#]/)[0])
+      if (name === 'links.js') return
+      if (!node && !browserScripts.has(name)) return
+      if (!node) continue
+    }
+    const source = body ?? node.text
+    if (!source.includes('linkControls')) continue
+    const code = source.replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, blank)
+    // Custom namespaces and visible global assignments are app-owned.
+    if (/\b(?:const|let|var|class|function)\s+Playroom\b|\bPlayroom(?:\s*\.\s*linkControls)?\s*=(?!=)|\bObject\.assign\(\s*(?:(?:window|globalThis)\.)?Playroom\b/.test(code))
+      return
+    const call = /(?<![\w$.])(?:(?:window|globalThis)\s*\.\s*)?Playroom\s*\.\s*linkControls\s*\(/.exec(code)
+    if (call && !first) first = { node, pos: (pos ?? 0) + call.index }
+  }
+  return first
+}
+
+function location(node, pos) {
+  const before = node.text.slice(0, pos)
+  const line = before.split('\n').length
+  const column = pos - before.lastIndexOf('\n')
+  return path.relative(process.cwd(), node.file) + ':' + line + ':' + column
 }
 
 function checkUse(use, styles, custom) {
@@ -375,7 +425,7 @@ function run(inputs) {
   const suffixes = ['', ...extensions, ...extensions.map((ext) => '/index' + ext)]
   // For a single entry point also follow ordinary Vite imports inside the requested tree.
   for (const node of files.values()) {
-    node.deps = new Set()
+    node.deps = new Map()
     node.styles = new Set()
     let root = roots.find((dir) => inside(node.file, dir))
     // Honor a local literal Vite root. Never evaluate the configuration.
@@ -415,7 +465,7 @@ function run(inputs) {
             continue
           add(file)
         }
-        node.deps.add(files.get(file))
+        node.deps.set(ref, files.get(file))
         break
       }
     }
@@ -428,7 +478,7 @@ function run(inputs) {
       registered = new Set()
     for (const node of nodes) {
       reached.add(node)
-      for (const dep of node.deps) nodes.add(dep)
+      for (const dep of node.deps.values()) nodes.add(dep)
       for (const style of node.styles) styles.add(style)
       for (const tag of node.registrations) registered.add(tag)
       for (const name of node.own) custom.add(name)
@@ -449,15 +499,18 @@ function run(inputs) {
             factory(use.name) +
             '() from playroom-theme/elements or load elements.js.'
         if (!message) continue
-        const before = node.text.slice(0, use.pos)
-        const line = before.split('\n').length
-        const column = use.pos - before.lastIndexOf('\n')
-        issues.add(
-          path.relative(process.cwd(), node.file) + ':' + line + ':' + column + ' ' + message
-        )
+        issues.add(location(node, use.pos) + ' ' + message)
       }
   }
-  for (const page of pages) inspect([page])
+  for (const page of pages) {
+    inspect([page])
+    const call = missingLinks(page)
+    if (call)
+      issues.add(
+        location(call.node, call.pos) + ' Playroom.linkControls() needs links.js. Load it in ' +
+          path.relative(process.cwd(), page.file) + ' before the call.'
+      )
+  }
   // Framework routes often inherit styles from a shared layout without importing it directly.
   const other = [...files.values()].filter((node) => !reached.has(node))
   if (other.length) inspect(other)

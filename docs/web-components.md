@@ -63,6 +63,8 @@ Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` reg
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
 - Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 
+A `pr-connected` map emits `pr-activate` with `detail.key` and `detail.layer` on a location press. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
+
 ### Wait for the controller
 
 Setup finishes a moment after you register a tag or set its options, so `controller` is still `undefined` on the next line. Listen for `pr-ready` before setting the options.
@@ -101,6 +103,93 @@ function restoreNote() { /* Restore your app state here. */ }
 ```
 
 The preview is optional. Supply a small asset. Playroom waits for the real image and requests decoding, then reveals it. A failed source leaves the browser's alternative text available. Without JavaScript the real image remains visible. For a class-only implementation, put `<img data-preview alt="" src="…">` before the main image inside `.pr-picture` and call `picture(root)` from `playroom-theme/picture`. Call `destroy()` on removal.
+
+### Restore a picker and sequence together
+
+[Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) combines the [picker](https://dills122.github.io/playroom/docs/components/#picker) and [sequence](https://dills122.github.io/playroom/docs/components/#sequence) with a [map](connected.md#pair-a-picture-with-a-menu). Try switching to Night at the pond, advancing one stop, then going Back. All three controls should agree on the place and time.
+
+- **Edit the example.** Download the HTML ZIP, extract it and open `index.html`. In the list, change `<strong>Oak</strong>` to `<strong>Pine</strong>` and edit its two clues. Leave `id="oak"` alone. Reload `index.html#trail/oak/night`. The new name appears in both views and the old link still works.
+- **Use your own project.** In Plain HTML, paste the head tags and the snippet. In Tailwind 4, copy the CSS entry, markup and JS module. The module registers the three tags. Load it after the markup and register each tag just once.
+- **Keep one record of the visit.** [Link controls](link-controls.md) pairs the map and steps by stop key, keeps time independent and restores both on Back. The site supplies the clues.
+- **Let slow scripts catch up.** Load `links.js` with `elements.js` before calling `Playroom.linkControls`. The helper waits for the participating controllers. Keep the original list readable until the first render.
+
+See the [source](components/helper-recipes.js) and [fresh project test](../test/build-path.mjs).
+
+In this smaller version of [Saturday TV](../after-school/kids-wb/saturday.js), a picker chooses a comic and a sequence turns its pages. Keep the links visible if the site script or Playroom fails to load. `manual` lets you set options before registration and hold off binding until both hosts are configured.
+
+```html
+<a href="owl.html">Read Owl</a> · <a href="fox.html">Read Fox</a>
+<div id="reader" hidden>
+  <pr-picker manual role="group" aria-label="Comic">
+    <button type="button">Owl</button>
+    <button type="button">Fox</button>
+  </pr-picker>
+  <pr-sequence manual>
+    <p aria-live="polite"></p>
+    <button type="button">Next panel</button>
+  </pr-sequence>
+</div>
+```
+
+Run this module after the markup. `whenReady` calls its callback once when every interactive host has a controller, including those already mounted. It ignores events from descendants. Use the returned function to cancel a pending wait, or pass `{ signal }` as a third argument. A manual or disabled host waits until you enable it. Keep the static route visible until setup succeeds.
+
+```js
+import { definePlayroom, whenReady } from 'playroom-theme/elements'
+
+const reader = document.querySelector('#reader')
+const picker = reader.querySelector('pr-picker')
+const strip = reader.querySelector('pr-sequence')
+const comics = [['Owl wakes.', 'The moon rises.'], ['Fox runs.', 'Fox rests.']]
+const saved = history.state?.reader
+let comic = Number.isInteger(saved?.comic) && comics[saved.comic] ? saved.comic : 0
+
+picker.options = {
+  change(index) {
+    comic = index
+    strip.controller.reset()
+  }
+}
+strip.options = {
+  items: () => comics[comic], initial: false, end: 'wrap',
+  caption: strip.querySelector('p'), next: strip.querySelector('button'),
+  change(_, panel) {
+    try {
+      history.replaceState({ ...history.state, reader: { comic, panel } }, '')
+    } catch { /* Reading still works if the browser blocks saving. */ }
+  }
+}
+whenReady([picker, strip], () => {
+  picker.controller.select(comic)
+  const panel = saved?.panel
+  const index = Number.isInteger(panel) && comics[comic][panel] ? panel : 0
+  strip.controller.select(index, { silent: true })
+  reader.hidden = false
+})
+definePlayroom('pr-picker', 'pr-sequence')
+for (const host of [picker, strip]) host.removeAttribute('manual')
+```
+
+Saving to the current history entry is optional. Silent selection updates the sequence caption and buttons without writing to history. Here “notify” means calling `change` and emitting `pr-change` for a nonempty list.
+
+| Action | Picker | Sequence |
+| --- | --- | --- |
+| Mount | Sets `aria-pressed` silently from `active` (default 0). | Selects and notifies before `pr-ready` unless `initial: false`. |
+| Repeat | Pressing the selected button notifies again. | Each enabled Next press advances or follows `end`. Selecting the current index again notifies. |
+| Reset | Call `controller(0)` to select silently. | `controller.reset()` selects index 0 and notifies. |
+| Browser Back | On a fresh load, restore the comic silently. | Use `select(index, { silent: true })`. A cached page can keep both live controls without another `pr-ready`. |
+
+See [the full picker and sequence behavior table](choices.md) for selection by key, keyboard activation and the original callable picker API.
+
+### On a static site
+
+Load the classic bundle before your setup script. Both run after parsing and in the order shown.
+
+```html
+<script defer src="./dist/elements.js"></script>
+<script defer src="./reader.js"></script>
+```
+
+In `reader.js`, use the same example above, omit the import and `definePlayroom` call, and use `Playroom.whenReady` in place of `whenReady`. The bundle registers all the tags. Set options before releasing the manual hosts. See [Saturday TV](../after-school/kids-wb/saturday.js) for a complete static site.
 
 ## Preview a door and come back
 

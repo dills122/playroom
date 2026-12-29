@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#db046c">
   <title>Secret diary pocket • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -63,8 +67,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,18 +87,19 @@
       <span class="wordmark">Print Shop!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html" aria-current="location"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <article class="workshop sky" data-pattern="paper-pocket">
+ <article class="workshop pr-stack sky" data-pattern="paper-pocket">
    <div class="craft-heading"><div class="tag">Fold it!</div><h1>Secret diary pocket</h1><p>My favorite part of a pair of old jeans is the pocket. This one sticks inside a notebook, no sewing machine required.</p></div>
-   <div class="bench">
+   <pr-workspace class="pr-workspace">
+   <div class="bench pr-window" data-variant="floating">
      <div class="preview"><svg class="pattern" data-project="paper-pocket" overflow="hidden" xmlns="http://www.w3.org/2000/svg" width="126mm" height="125mm" viewBox="0 0 504 500" font-family="Trebuchet MS,sans-serif" font-weight="bold" role="img" aria-label="Secret diary pocket template">
  <path d="M52 8H452V88H496V402H452V442H415V492H89V442H52V402H8V88H52Z" fill="white"/>
  <path d="M52 8H452V442H52Z" fill="#56dedd" data-ink="bottom"/>
@@ -107,11 +112,12 @@
  <g transform="translate(176 115) scale(3.04)"><path d="M18 17C10-3 39-3 32 17C50 5 57 31 36 29C54 42 26 57 25 34C20 54-4 43 14 29C-5 33 0 6 18 17Z" fill="#fff" stroke="#d43289" stroke-width="1.3"/><circle cx="25" cy="25" r="8" fill="#ffd23b"/></g>
  <rect x="84" y="282" width="336" height="68" rx="25" fill="white" stroke="#972267" stroke-width="3"/>
  <text data-title x="252" y="330" font-size="38" text-anchor="middle" fill="#872668">Top secret</text></svg></div>
+     <p class="paper-tip pr-caption">Use your browser’s Print command to print this pattern at actual size.</p>
      <pr-stack class="pr-stack controls">
        <label for="caption">Your title</label>
-       <input id="caption" type="text" maxlength="16" value="Top secret" autocomplete="off">
-       <pr-cluster class="pr-cluster"><a href="index.html#style">Choose closet colors</a></pr-cluster>
-       <pr-cluster class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="paper-pocket.svg">Save design</a></pr-cluster>
+       <input class="pr-input" id="caption" type="text" maxlength="16" value="Top secret" autocomplete="off">
+       <a href="index.html#style">Choose closet colors</a>
+       <pr-controls class="pr-controls"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="paper-pocket.svg">Save design</a></pr-controls>
      </pr-stack>
    </div>
    <div class="instructions">
@@ -120,12 +126,13 @@
      <p class="sidenote"><svg class="icon " aria-hidden="true"><use href="#book"/></svg> <a href="june-12.html">Read my June 12 diary entry</a></p>
      <a class="pr-button " href="photo-strip.html">Fill it with four snapshots ›</a>
    </div>
+   </pr-workspace>
  </article>
- <pr-cluster class="also pr-cluster">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="cd-cover.html">My mix CD cover</a></pr-cluster>
+ <pr-controls class="also pr-controls">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="cd-cover.html">My mix CD cover</a></pr-controls>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer" class="pr-controls">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </pr-cluster></footer>
-  </div>
+    </footer>
+  </pr-world>
 </body>
 </html>

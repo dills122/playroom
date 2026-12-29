@@ -24,7 +24,6 @@ const aliases = {
   'pr-screen': 'stage',
   'pr-grille': 'console',
   'pr-led': 'readout',
-  'pr-directory': 'world',
   'pr-center': 'composition',
   'pr-anchor': 'composition',
   'pr-marker': 'object',
@@ -76,7 +75,7 @@ module.exports = function editorData(library) {
   for (const name of [
     'playroom.css',
     ...styles.filter(
-      (s) => s !== 'elements.css' && s !== 'native.css' && s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')
+      (s) => s !== 'native.css' && s !== 'playroom.css' && paths['./' + s].startsWith('./dist/')
     ),
   ]) {
     sources.set(name, selectors(paths['./' + name], name === 'playroom.css' ? utilities : null))

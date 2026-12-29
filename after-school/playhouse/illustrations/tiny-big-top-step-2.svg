@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 205" stroke-linejoin="round" stroke-linecap="round">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#147ee3"/><stop offset="0.5" stop-color="#51c6fe"/><stop offset="1" stop-color="#b7f6ff"/></linearGradient><linearGradient id="fluff" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#c9edff"/></linearGradient><radialGradient id="field" cx=".53" cy=".3" r=".76"><stop offset="0" stop-color="#cafe41"/><stop offset="0.3333333333333333" stop-color="#94de24"/><stop offset="0.6666666666666666" stop-color="#61bf11"/><stop offset="1" stop-color="#33930a"/></radialGradient><g id="cloud"><path fill="url(#fluff)" stroke="#a5defd" stroke-width="2" d="M-58 12C-96 0 -69 -37 -40 -25C-38 -54 3 -50 8 -29C21 -52 55 -44 54 -21C87 -19 77 17 53 14C44 34 19 32 8 23C-7 41 -32 30 -36 20Q-51 24 -58 12Z"/><path fill="none" stroke="#b2dbff" stroke-width="3" d="M-41 -24C-17 -16 -37 4 -47 -7M11 -28C-4 -10 18 2 25 -12M54 -20C51 -4 35 -8 41 -17M-35 20C-42 1 -21 -3 -20 10"/></g></defs>
+<rect width="500" height="205" fill="url(#sky)"/><use href="#cloud" transform="translate(75 48) rotate(0) scale(0.69)"/><use href="#cloud" transform="translate(384 75) rotate(0) scale(0.9)"/><path d="M0 171Q150 98 280 153Q430 108 500 142V205H0Z" fill="url(#field)"/><g transform="translate(216 119)">
+    <path fill="#fffcee" stroke="#5f3883" stroke-width="4" d="M-48 -57H48L69 55H-69Z"/>
+    <path fill="#f43263" d="M-45 -54H-32L-48 53H-66ZM-13 -54H13L18 53H-18ZM45 -54H32L48 53H66Z"/>
+    <ellipse cy="-57" rx="48" ry="8" fill="#fffce6" stroke="#5f3883" stroke-width="4"/>
+    <path d="M-71 55H71" stroke="#562476" stroke-width="7"/></g><g transform="translate(344 103) rotate(58)">
+      <path d="M-11 -80H11V53L0 77L-11 53Z" fill="#ee2346" stroke="#94164b" stroke-width="4"/>
+      <path d="M-10 53H10L0 76Z" fill="#f9bc8d"/><path d="M-4 67H4L0 76Z" fill="#ee2346"/>
+      <path d="M-4 -68V47" stroke="#ff9779" stroke-width="5"/>
+    </g>
+</svg>

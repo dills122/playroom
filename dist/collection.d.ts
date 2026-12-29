@@ -40,6 +40,10 @@ declare namespace Collection {
   }
   type CatalogOptions<T extends object> = {
     search?: HTMLInputElement | null
+    /** Match these top-level fields only. Omit to search all enumerable values. */
+    searchFields?: readonly (keyof T & string)[]
+    /** Reconcile changed controls one task after pageshow, preserving explicit query options. */
+    restoreOnShow?: boolean
     filters?: Partial<Record<keyof T, Field>>
     /** Each active filter tests a row and either a string from a control or a typed where value. */
     predicates?: { [K in keyof T]?: (item: T, value: string | NonNullable<Facet<T[K]>>) => boolean }

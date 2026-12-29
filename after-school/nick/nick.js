@@ -1,19 +1,13 @@
 const $ = s => document.querySelector(s)
 const find = id => shows.find(s=>s.id===id)
 const dialog = $('dialog')
-const art = s => '<svg viewBox="0 0 100 100" aria-hidden="true" stroke-width="3.5" stroke="#1b1237" stroke-linejoin="round"><use href="#'+s.id+'"/></svg>'
+const art = s => '<img src="art/'+s.id+'.svg" alt="">'
 const thumb = s => '<i class="hex" style="--t:'+s.color+'">'+art(s)+'</i>'
 const key = 'nick-favorites-04'
 const notice = $('#save-notice')
-const shelf = Playroom.collection(shows.map(s=>s.id),{key,notice})
-
-// Only the printed copy should match. Keep IDs, links and quiz answers out of search.
-function searchIndex(records, fields){
-  const source = new Map(records.map(record=>[
-    Object.fromEntries(fields.map(field=>[field,record[field]])), record
-  ]))
-  return {items:[...source.keys()], original:item=>source.get(item)}
-}
+const shelf = Playroom.collection(shows.map(s=>s.id),{
+  key, notice, total:$('#saved-count'), unit:'saved'
+})
 
 function refresh(){
   if($('#saved')) $('#saved').textContent = shelf.size ? '★ '+shelf.size+' of 9 shows saved.' : 'Pick a face above and save a favorite show!'
@@ -26,62 +20,49 @@ function refresh(){
   })
 }
 refresh()
+// Keep the same native links in the strip before and after upgrade.
+const faces = $('#faces')
+const portraits = [...faces.children]
 $('pr-sequence').options={
-  items:shows, end:'wrap',
+  items:portraits, end:'wrap',
   previous:$('[data-shift="-1"]'), next:$('[data-shift="1"]'),
+  position:$('#first-face'), format:n=>'First show: '+portraits[n-1].title,
   change(_,start){
-    $('#faces').innerHTML=shows.map((_,i)=>{
-      const s = shows[(i+start)%shows.length]
-      return '<a href="show-' +s.id+ '.html" title="'+s.name+'" aria-label="'+s.name+'" style="--t:'+s.color+'" data-id="'+s.id+'">'+art(s)+'</a>'
-    }).join('')
+    faces.replaceChildren(...portraits.slice(start), ...portraits.slice(0,start))
   }
 }
 
 const search = $('input[type=search]')
-// Back may restore an input or select after the element's initial draw, without an input event.
-function restoreCatalog(catalog,field){
-  let rendered
-  catalog.addEventListener('pr-change',event=>{
-    if(event.target===catalog) rendered=field.value
-  })
-  window.addEventListener('pageshow',()=>setTimeout(()=>{
-    if(rendered!==field.value) catalog.controller.update()
-  }))
-}
 if($('#catalog')){
   $('pr-dialog').addEventListener('pr-ready',()=>{ $('#wave').disabled=false },{once:true})
-  $('#tonight').innerHTML=shows.slice(0,4).map(s =>
-    '<a href="episode-'+s.id+'-2.html"><small>'+s.time+'</small>'+s.name+'</a>'
-  ).join('')
   const catalog=$('#catalog')
-  const index=searchIndex(shows,['name','blurb','title','info'])
+  const links=new Map([...catalog.children].map(a=>[a.dataset.id,a]))
   catalog.options={
-    items:index.items, search, rankBy:'name',
-    render(item){
-      const s=index.original(item)
-      const game = !search.value && !['egg','zap','mint'].includes(s.id)
-      const card = document.createElement(game?'button':'a')
-      if(!game) card.href='show-'+s.id+'.html'
-      card.className='entry'
+    items:shows,
+    search,
+    searchFields:['name','blurb','title','info'],
+    rankBy:'name',
+    restoreOnShow:true,
+    empty:$('#empty'),
+    render(s){
+      if(search.value || ['egg','zap','mint'].includes(s.id)) return links.get(s.id)
+      const card=document.createElement('button')
+      card.className='entry pr-tile'
       card.dataset.id=s.id
-      card.toggleAttribute('data-game',game)
-      card.innerHTML='<strong>'+(game?'<svg aria-hidden="true"><use href="#joy"/></svg> GAMES':'★ SHOWS')+
-        '<em>▶ '+(game?'PLAY':'MEET THE STAR')+'</em></strong><span>'+thumb(s)+'<small><b>'+(game?s.title:s.name)+'</b>'+(game?s.info:s.blurb)+'</small></span>'
+      card.setAttribute('data-game','')
+      card.innerHTML='<strong class="pr-window-title"><svg aria-hidden="true"><use href="#joy"/></svg> GAMES'+
+        '<em>▶ PLAY</em></strong><span class="pr-cluster">'+thumb(s)+'<small><b>'+s.title+'</b>'+s.info+'</small></span>'
       return card
     },
     change(results){
       $('#status').hidden = !search.value
       $('#status b').textContent = 'Shows ('+results.length+')'
-      $('#empty').hidden = results.length>0
-      $('#empty').textContent = 'No matching shows. Hit Go! to search episodes and Nick Buzz too.'
     }
   }
   $('#status button').onclick = ()=>{
-    search.value=''
-    catalog.controller.update()
+    catalog.controller.reset()
     search.focus()
   }
-  restoreCatalog(catalog,search)
 }
 function pop(title,html){
   $('#headline').textContent=title
@@ -93,7 +74,7 @@ function pop(title,html){
   else $('dialog form button').focus()
 }
 function profile(s){
-  pop(s.name,thumb(s)+'<b>'+s.time+' on Nick</b><p>'+s.blurb+'</p><button class="pr-button" data-game data-id="'+s.id+'">Play '+s.title+'</button><pr-favorite><button class="pr-button" data-star="'+s.id+'"></button></pr-favorite><a href="show-'+s.id+'.html">Show HQ &amp; episode guide ▶</a>')
+  pop(s.name,thumb(s)+'<b>'+s.time+' on Nick</b><p>'+s.blurb+'</p><button class="pr-button" data-game data-id="'+s.id+'">Play '+s.title+'</button><pr-favorite variant="label"><button class="save" data-star="'+s.id+'"></button></pr-favorite><a href="show-'+s.id+'.html">Show HQ &amp; episode guide ▶</a>')
   refresh()
 }
 const button = (label,attr) => '<button class="pr-button" '+attr+'>'+label+'</button>'
@@ -107,7 +88,7 @@ function waveRide(stage){
   const win=stage===safe.length
   const water = '<div class="water" aria-hidden="true"><span style="left:'+(stage>0 ? [17,50,83][safe[stage-1]]:50)+'%">'+art(shows[0])+'</span></div>'
   pop('Slime Surf!',water+(win?'<p>Perfect run! Fin wins the Golden Surfboard.</p>'+button('Ride again','data-id="fin" data-game')+button('Meet Fin','data-id="fin"'):
-   '<p>Wave '+(stage+1)+' of '+safe.length+' • '+stage*100+' points</p>Pick the clear lane. Dodge the rocks!<div class="lanes">'+lanes.map((l,i)=>'<button aria-label="'+l+(i===safe[stage]?' clear':' rocks')+'" data-lane="'+(i===safe[stage]?stage+1:-1)+'"><b>'+(i===safe[stage]?'≈≈≈':'▲▲▲')+'</b>'+l+'</button>').join('')+'</div>'))
+   '<p>Wave '+(stage+1)+' of '+safe.length+' • '+stage*100+' points</p>Pick the clear lane. Dodge the rocks!<div class="lanes pr-controls">'+lanes.map((l,i)=>'<button class="pr-button" aria-label="'+l+(i===safe[stage]?' clear':' rocks')+'" data-lane="'+(i===safe[stage]?stage+1:-1)+'"><b>'+(i===safe[stage]?'≈≈≈':'▲▲▲')+'</b>'+l+'</button>').join('')+'</div>'))
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('button')

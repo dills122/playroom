@@ -51,7 +51,13 @@
     const pair=['workshop','bunks'].includes(page);
     let n=page==='bunks'?current[1]:pair?current[0]:current;
     let motor=page==='workshop'?current[1]:0;
-    const count=page==='bunks'?5:3;
+    const labels = {
+      command: ops.map((_, i) => 'Operation ' + (i + 1) + ' / ' + ops.length),
+      lookout: ['Bearing N', 'Bearing E', 'Bearing W'],
+      hangar: rides.map((_, i) => 'Bay 0' + (i + 1)),
+      bunks: patches.map((_, i) => 'Patch ' + (i + 1) + ' / ' + patches.length),
+      workshop: tips.map(([tool]) => 'Tool · ' + tool),
+    };
     const value=()=>page==='bunks'?[clean($('#alias').value)||'AGENT PICKLE',n]:page==='workshop'?[n,motor]:n;
     if(page==='bunks'){
       const names=['AGENT PICKLE','CAPTAIN CRUMB','JELLY BEAN','TIN FOIL','SPY SOCK','NIGHT OWL','LIME RICKEY','LUNCH MONEY'];
@@ -65,38 +71,34 @@
       };
     }
     function render(moving) {
-      let title,sub,desc,art,tag;
+      let title,sub,desc,art;
       if(page==='command'){
-        [title,sub,desc]=ops[n];tag='Operation '+(n+1)+' / 3';
+        [title,sub,desc]=ops[n];
         art=Art.poster(n);
         $('.read').href='briefing.html?op='+n;
         if(moving) {
           try {history.replaceState(null,'','?op='+n+location.hash)} catch {}
         }
       } else if(page==='lookout'){
-        [title,sub,desc]=sites[n];tag='Bearing '+['N','E','W'][n];
+        [title,sub,desc]=sites[n];
         art=Art.scope(n);
       } else if(page==='bunks'){
         title='Patch '+(n+1)+' · '+patches[n];
-        tag='Patch '+(n+1)+' / 5';
         sub='ID desk  /  Crew access';
         desc='Your code name and patch go on the cover of your field file.';
         art=Art.pass(...value());
       } else if(page==='hangar'){
-        [title,sub,desc]=rides[n];tag='Bay 0'+(n+1);
+        [title,sub,desc]=rides[n];
         desc+=' '+rides[n][3]+'.';
         art=Art.hangar(n);
       } else {
         title=gear(n,motor);sub='Prototype '+(n+1)+(motor+1);
         desc=tips[n][1]+' Powered by '+['an old leaf blower.','a salvaged bicycle crank.','one very sour pickle.'][motor];
-        tag='Tool · '+tips[n][0];
-        $$('.dial-label')[1].textContent=motors[motor][1];
         art=Art.bench(n,motor);
       }
       $('#name').textContent=title;
       $('.readout').textContent=sub;
       $('.description').textContent=desc;
-      $('.dial-label').textContent=tag;
       const scene=$('#illustration');
       if(page==='lookout' && scene.querySelector('.pan')) {
         $('.pan').style.transform='translateX(-'+n*640+'px)';
@@ -111,7 +113,7 @@
         }
       }
       const saved=JSON.stringify(value())===JSON.stringify(Sector.data[page]);
-      $('#save').classList.toggle('saved',saved);
+      $('#save').dataset.tone=saved?'paper':'';
       status(saved?'✓ In your field file':Object.hasOwn(Sector.data,page)?'Your last choice is still on file.':'');
       refresh();
     }
@@ -120,9 +122,11 @@
       const isMotor=previous.hasAttribute('data-motor');
       dial.options={
         previous, next:dial.querySelector('[data-step="1"]'),
-        items:Array.from({length:isMotor?motors.length:count},(_,i)=>i),
-        initial:isMotor?motor:n, end:'wrap',
-        change(index) {
+        items: isMotor ? motors.map(([, name]) => name) : labels[page],
+        caption: dial.querySelector('.dial-label'),
+        initial: isMotor ? motor : n,
+        end: 'wrap',
+        change(_, index) {
           // Initial selection and Back restore the picture without sound or motion.
           if(index===(isMotor?motor:n))return;
           if(isMotor)motor=index;
@@ -142,7 +146,7 @@
         $('#alias').value=value()[0];
       }
       save({[page]:value()});
-      $('#save').classList.add('saved');
+      $('#save').dataset.tone='paper';
       status('✓ '+Sector.label(page,value())+' saved.');
     };
     render(false);
@@ -152,12 +156,24 @@
     $('nav [data-room=command]').href='command.html?op='+i;
     const [name,call,summary,time,witness,plan,ps]=ops[i];
     document.title='Operation '+name+' · Sector V';
-    $('.report').innerHTML='<div class="cover">'+Art.stage(Art.poster(i),name)+'<strong>'+time+'</strong></div>'+
-      '<div class="sheet"><p class="eyebrow">Confidential / File 0'+(i+1)+'</p><h2>Operation '+name+'</h2>'+
-      '<p><b>'+call+'</b> '+summary+'</p><h3>Intercepted message</h3><p>'+witness+'</p>'+
-      '<h3>The plan</h3><p>'+plan+'</p><p class="ps">P.S. '+ps+'</p>'+
-      '<div class="exports"><pr-button><button id="take" class="pr-button save">Take this mission</button></pr-button><p role="status" id="notice"></p></div>'+
-      '<div class="links"><a data-trip href="briefing.html?op='+((i+1)%3)+'">Next file ▶</a><a data-trip href="lookout.html">Scout a spot ▶</a></div></div>';
+    $('.report').innerHTML=`
+      <pr-stage class="pr-stage pr-stack" data-variant="laboratory">
+        <figure class="pr-screen">${Art.stage(Art.poster(i),name)}</figure>
+        <strong class="pr-readout">Time limit · ${time}</strong>
+      </pr-stage>
+      <article class="pr-card pr-stack">
+        <p class="pr-label">Confidential / File 0${i+1}</p>
+        <h2 class="pr-heading">Operation ${name}</h2>
+        <p><b>${call}</b> ${summary}</p>
+        <h3 class="pr-label">Intercepted message</h3><p>${witness}</p>
+        <h3 class="pr-label">The plan</h3><p>${plan}</p><p>P.S. ${ps}</p>
+        <pr-button><button id="take" class="pr-button w-full">Take this mission</button></pr-button>
+        <p role="status" id="notice"></p>
+        <nav class="pr-nav" aria-label="Briefing">
+          <a data-trip href="briefing.html?op=${(i+1)%3}">Next file ▶</a>
+          <a data-trip href="lookout.html">Scout a spot ▶</a>
+        </nav>
+      </article>`;
     $('#take').onclick=()=>{save({command:i});status('✓ '+name+' is on file.');};
     if(Sector.data.command===i) status('✓ In your field file');
   }
@@ -181,8 +197,9 @@
       text(360,522,filled('lookout')?sites[l][3]:'Choose your rendezvous in the lookout.',22)+
       text(360,554,filled('command')?'TIME LIMIT   /   '+ops[i][3]:'Pick a mission in the command center.',18)+'</svg>';
     $('#output').innerHTML=art;
+    $('progress').value=total;
     $('#complete').textContent=ready?'Ready to go!':total+' of 5 packed';
-    $('.edits').innerHTML=rooms.slice(0,5).map(([key,title])=>'<a data-trip href="'+key+'.html"><span>'+title+'</span><strong>'+(filled(key)?Sector.label(key,data[key]):'Choose')+' ›</strong></a>').join('');
+    $('.edits').innerHTML=rooms.slice(0,5).map(([key,title])=>'<a class="pr-list-item justify-between" data-trip href="'+key+'.html"><span>'+title+'</span><strong>'+(filled(key)?Sector.label(key,data[key]):'Choose')+' ›</strong></a>').join('');
     $('#fill').hidden=ready;
     $('.export').hidden=!ready;
     $('#fill').onclick=()=>{save({...defaults,...data});dossier();status('Empty slots filled. You can edit any choice.')};
@@ -198,11 +215,9 @@
   }
   // Keep the paper route available if registration fails or a dial cannot mount.
   const dials=[...$$('pr-sequence')];
-  function ready() {
-    if(dials.every(dial=>dial.controller)) document.documentElement.classList.add('online');
-  }
-  for(const dial of dials)dial.addEventListener('pr-ready',ready,{once:true});
   boot();
-  ready();
+  const show = () => document.documentElement.classList.add('online');
+  if (!dials.length) show();
+  else document.addEventListener('DOMContentLoaded', () => window.Playroom?.whenReady?.(dials, show));
   addEventListener('pageshow',event=>{if(event.persisted) {Sector.sync();boot()}});
 })();

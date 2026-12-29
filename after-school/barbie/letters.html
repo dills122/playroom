@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#db046c">
   <title>Dear Barbie… • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
-  <script defer src="keepsakes.js"></script>
-  <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf" class="page-letters">
@@ -63,8 +64,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,16 +84,16 @@
       <span class="wordmark">My Mailbag!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html" aria-current="page"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
- <div class="letters-page">
+ <div class="letters-page pr-sidebar">
    <article class="mail">
     <div class="postmark" aria-hidden="true">MALIBU<br>JUN 20<br>2004</div>
     <h1>Dear Barbie…</h1>
@@ -122,9 +123,9 @@
    </aside>
  </div>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer" class="pr-controls">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </pr-cluster></footer>
-  </div>
+    </footer>
+  </pr-world>
 </body>
 </html>

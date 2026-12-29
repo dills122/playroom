@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-84 -77 168 154" width="168" height="154" fill="none" stroke="#170d40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="shell" x2="0" y2="1">
+      <stop stop-color="#fff"/><stop offset=".65" stop-color="#d7f2ff"/><stop offset="1" stop-color="#7bb3ea"/>
+    </linearGradient>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fffc96"/><stop offset=".7" stop-color="#ffbe3d"/><stop offset="1" stop-color="#ed6525"/>
+    </linearGradient>
+    <g id="arm">
+      <path d="M24 -1h34v16H24z" fill="url(#gold)"/>
+      <path d="M47 -14l29 -7v53l-29 -6z" fill="#5879fa"/>
+      <path d="M52 0l19 -2m-19 15 19 2m-10 -27v36" stroke="#86ffff" stroke-width="3"/>
+    </g>
+  </defs>
+  <g transform="rotate(-15)">
+    <use href="#arm"/><use href="#arm" transform="scale(-1,1)"/>
+    <path d="M-17 27L-24 48H24L17 27z" fill="url(#gold)"/>
+    <path d="M-5 -20v-25h10v25z" fill="url(#shell)"/>
+    <circle cy="-51" r="10" fill="#ff686e"/>
+    <path d="M-20 -44Q-25 -51 -20 -58M-30 -39Q-39 -51 -30 -64M20 -44Q25 -51 20 -58M30 -39Q39 -51 30 -64" stroke="#ffef84" stroke-width="4"/>
+    <rect x="-37" y="-25" width="74" height="61" rx="21" fill="url(#shell)"/>
+    <rect x="-29" y="-16" width="58" height="39" rx="16" fill="#25174e"/>
+    <path d="M-16 3V-3M16 3V-3M-6 9Q0 16 6 9" stroke="#89fff1"/>
+    <path d="M-20 9h3m34 0h3" stroke="#fd8c94" stroke-width="3"/>
+    <path d="M-11 56l3 9M0 56v16M11 56l-3 9" stroke="#ffe15b" stroke-width="4"/>
+  </g>
+</svg>

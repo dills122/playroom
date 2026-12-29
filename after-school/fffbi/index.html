@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="../../dist/playroom.css">
   <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
+  <link rel="stylesheet" href="../../dist/studio.css">
   <link rel="stylesheet" href="../../dist/composition.css">
   <link rel="stylesheet" href="bureau.css">
   <script defer src="bureau.js"></script>
@@ -21,7 +23,7 @@
     <p>Fighting crime on land, at sea <span>and occasionally during lunch.</span></p>
   </header>
   <nav data-region="stage" class="switchboard" aria-label="Visit an agent’s desk">
-    <pr-container class="pr-container pr-composition" data-arranged>
+    <pr-composition class="pr-container pr-composition" data-layout="free">
       <a class="pr-anchor pr-object" style="--pr-x:10%" href="agents/finn.html" aria-label="Agent Finn, Dive Team">
         <img src="finn.svg" width="200" height="200" alt="">
         <strong>Finn</strong><span>Dive Team</span>
@@ -42,23 +44,23 @@
         <img src="izzy.svg" width="200" height="200" alt="">
         <strong>Izzy</strong><span>Wiretap</span>
       </a>
-    </pr-container>
+    </pr-composition>
   </nav>
-  <section data-region="rail" class="pr-container pr-collection stories" aria-label="Case file 042">
-    <a class="story" href="cases/042.html">
+  <section data-region="rail" class="pr-container pr-collection stories" aria-label="Featured files">
+    <a class="story pr-workspace" href="cases/042.html">
       <img src="missing.svg" width="300" height="120" alt="">
       <span><strong>The Missing Doughnut</strong>Someone stole the Chief’s breakfast. Open case #042.</span>
     </a>
-    <a class="story" href="evidence.html">
+    <a class="story pr-workspace" href="evidence.html">
       <img src="evidence.svg" width="300" height="120" alt="">
       <span><strong>Evidence Locker</strong>Inspect the crumbs, the cup and one odd little dent.</span>
     </a>
-    <a class="story" href="hotline.html">
+    <a class="story pr-workspace" href="hotline.html">
       <img src="hotline.svg" width="300" height="120" alt="">
       <span><strong>Chief’s Hotline</strong>Pick up! The Chief has left three urgent messages.</span>
     </a>
   </section>
-  <pr-sequence role="complementary" data-region="readout" class="pr-cluster pr-container memo" aria-label="Office memos">
+  <pr-sequence manual role="complementary" data-region="readout" class="pr-cluster pr-container memo" aria-label="Office memos">
     <svg width="34" height="27" viewBox="0 0 40 32" aria-hidden="true" stroke="#0c2026" stroke-width="2.4" stroke-linejoin="round">
       <path fill="#13272a" d="M6 18L10 30L15 29L13 19Z"/>
       <path fill="#e99235" d="M2 13L13 12L26 2L29 24L14 20L3 22Z"/>
@@ -66,10 +68,10 @@
       <path fill="none" d="M31 8L35 3M33 13L40 12M33 18L39 21" stroke="#ffda66"/>
     </svg>
     <div><b>Office memo</b> <span id="memo" aria-live="polite">Please stop faxing sandwiches. The cheese jams.</span></div>
-    <button hidden id="next" aria-label="Next office memo" title="Next office memo">Next <span aria-hidden="true">»</span></button>
+    <button hidden class="pr-button" id="next" aria-label="Next office memo" title="Next office memo">Next <span aria-hidden="true">»</span></button>
   </pr-sequence>
   <footer data-region="footer" class="pr-stack">
-    <nav class="pr-cluster" aria-label="Bureau information">
+    <nav class="pr-nav" aria-label="Bureau information">
       <a class="archive-home" href="archive.html">Case Archives »</a>
       <a href="agents.html">Agent Directory</a>
       <button hidden aria-haspopup="dialog" data-file="case">Quick Reports</button>
@@ -80,14 +82,341 @@
   </footer>
 </main>
 <pr-dialog>
-<dialog id="dossier" aria-labelledby="heading">
-  <div class="folder">
-    <div class="folder-tab">FFFBI &nbsp;/&nbsp; <span id="tab">042</span></div>
-    <button id="close" aria-label="Close file" autofocus>×</button>
-    <article class="paper" id="paper"></article>
-    <nav id="routes" class="pr-cluster" aria-label="File navigation"></nav>
-  </div>
-</dialog>
+  <dialog class="pr-dialog" id="dossier" aria-label="Quick Reports">
+    <div class="pr-stage folder" data-variant="studio">
+      <div class="folder-tab">FFFBI &nbsp;/&nbsp; <span id="tab"></span></div>
+      <button class="pr-tool-button" id="close" data-file="home" aria-label="Close file">×</button>
+
+      <section id="case" data-sheet="Case #042" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Incident report • 08:05</div>
+              <h2 id="title-case" tabindex="-1">The Missing Doughnut</h2>
+              <a class="full-copy" href="cases/042.html">Full case file »</a>
+            </div>
+            <span class="stamp">Urgent</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="missing.svg" alt="A pink doughnut with sprinkles" width="300" height="120">
+              <figcaption>Last seen at 8:02</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>At 8:02 Chief Wally set a doughnut beside his coffee. At 8:03 he sneezed. At 8:04 the doughnut was gone.</p>
+              <p>The break room was locked from the inside. The Chief was the only walrus in it.</p>
+              <p class="note">Visit all five desks. And hurry. I’m starving! — W.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="evidence">Evidence</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
+          <button class="pr-button" data-file="finn">Finn’s desk »</button>
+        </nav>
+      </section>
+
+      <section id="evidence" data-sheet="Exhibits" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Property of FFFBI</div>
+              <h2 id="title-evidence" tabindex="-1">Evidence Locker</h2>
+              <a class="full-copy" href="evidence.html">All exhibits »</a>
+            </div>
+            <span class="stamp">Bagged</span>
+          </header>
+          <pr-tabs class="pr-tabs exhibits" role="tablist" aria-label="Exhibits">
+            <button role="tab" id="tab-crumbs" aria-controls="crumbs" aria-selected="true">A. Crumbs</button>
+            <button role="tab" id="tab-cup" aria-controls="cup">B. Cup</button>
+            <button role="tab" id="tab-dent" aria-controls="dent">C. Dent</button>
+          </pr-tabs>
+          <div id="crumbs" role="tabpanel" tabindex="0" aria-labelledby="tab-crumbs" data-agent="faye">
+            <pr-workspace class="pr-workspace report">
+              <figure>
+                <img src="crumbs.svg" alt="A trail of crumbs and pink frosting on the floor" width="200" height="200">
+                <figcaption>Exhibit A</figcaption>
+              </figure>
+              <div class="pr-stack copy">
+                <p>A neat little trail of pink icing leads from the break room to the copier. The crumbs are exactly one walrus step apart.</p>
+                <p class="note">Collected with tweezers. Mostly.</p>
+              </div>
+            </pr-workspace>
+          </div>
+          <div id="cup" role="tabpanel" tabindex="0" aria-labelledby="tab-cup" data-agent="finn" hidden>
+            <pr-workspace class="pr-workspace report">
+              <figure>
+                <img src="cup.svg" alt="A coffee cup with a scratch inside and three pink sprinkles" width="200" height="200">
+                <figcaption>Exhibit B</figcaption>
+              </figure>
+              <div class="pr-stack copy">
+                <p>A deep scratch runs down the inside of the Chief’s cup. Three strawberry sprinkles were recovered from the coffee.</p>
+                <p class="note">Depth at time of dive — two inches.</p>
+              </div>
+            </pr-workspace>
+          </div>
+          <div id="dent" role="tabpanel" tabindex="0" aria-labelledby="tab-dent" data-agent="buck" hidden>
+            <pr-workspace class="pr-workspace report">
+              <figure>
+                <img src="dent.svg" alt="A folded paper napkin with a pointed dent in the frosting" width="200" height="200">
+                <figcaption>Exhibit C</figcaption>
+              </figure>
+              <div class="pr-stack copy">
+                <p>One napkin, twelve photocopies. Something smooth and pointed punched straight through the middle of the icing ring.</p>
+                <p class="note">The copies have no dents. We checked.</p>
+              </div>
+            </pr-workspace>
+          </div>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
+          <button class="pr-button" id="witness" data-file="faye">Faye’s desk »</button>
+        </nav>
+      </section>
+
+      <pr-sequence manual id="desks" data-sheet="Desk" hidden>
+        <article class="pr-card paper" data-agent="finn" hidden>
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Dive Team • 08:12</div>
+              <h2 id="title-finn" tabindex="-1">Agent Finn</h2>
+              <a class="full-copy" href="agents/finn.html">Finn’s biography »</a>
+            </div>
+            <span class="stamp">Field report</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="finn.svg" alt="Finn the shark" width="200" height="200">
+              <figcaption>Shark · Ext. 21</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>I searched the Chief’s coffee from top to bottom. Three pink sprinkles, one soggy sugar cube, no doughnut.</p>
+              <p>There’s a fresh scratch inside the cup. Something long and very sharp went in with his whiskers.</p>
+              <p class="note">Please order a smaller submarine.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <article class="pr-card paper" data-agent="faye" hidden>
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Field Ops • 08:18</div>
+              <h2 id="title-faye" tabindex="-1">Agent Faye</h2>
+              <a class="full-copy" href="agents/faye.html">Faye’s biography »</a>
+            </div>
+            <span class="stamp">Field report</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="faye.svg" alt="Faye the fox" width="200" height="200">
+              <figcaption>Fox · Ext. 22</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>I dusted the door for prints. One pair of flippers went in. The same pair came out.</p>
+              <p>A pink crumb fell off the Chief as he walked past me. I followed the trail all the way to the copier.</p>
+              <p class="note">He made twelve copies of a napkin.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <article class="pr-card paper" data-agent="flo" hidden>
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Surveillance • 08:23</div>
+              <h2 id="title-flo" tabindex="-1">Agent Flo</h2>
+              <a class="full-copy" href="agents/flo.html">Flo’s biography »</a>
+            </div>
+            <span class="stamp">Field report</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="flo.svg" alt="Flo the owl" width="200" height="200">
+              <figcaption>Owl · Ext. 23</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>I checked the film one frame at a time. At 8:03 the Chief sneezes. Down goes his head. Both tusks hit the plate.</p>
+              <p>At 8:04 he sits up. His moustache is suddenly lopsided.</p>
+              <p class="note">Total blinks during surveillance — zero.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <article class="pr-card paper" data-agent="buck" hidden>
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Crime Lab • 08:31</div>
+              <h2 id="title-buck" tabindex="-1">Agent Buck</h2>
+              <a class="full-copy" href="agents/buck.html">Buck’s biography »</a>
+            </div>
+            <span class="stamp">Field report</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="buck.svg" alt="Buck the beaver" width="200" height="200">
+              <figcaption>Beaver · Ext. 24</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>The dent in the napkin tapers to a point. I made a plaster cast. It fits the Chief’s left tusk perfectly.</p>
+              <p>I got a spare doughnut from the bakery to see if that would fit, too.</p>
+              <p class="note">Requesting another spare doughnut.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <article class="pr-card paper" data-agent="izzy" hidden>
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Wiretap • 08:40</div>
+              <h2 id="title-izzy" tabindex="-1">Agent Izzy</h2>
+              <a class="full-copy" href="agents/izzy.html">Izzy’s biography »</a>
+            </div>
+            <span class="stamp">Field report</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="izzy.svg" alt="Izzy the chameleon" width="200" height="200">
+              <figcaption>Chameleon · Ext. 25</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>Every time the Chief turns his head, I hear a soft THUMP and a sprinkle hits the receiver.</p>
+              <p>He’s asked me three times why his left ear smells like strawberries.</p>
+              <p class="note">I’m on his desk. He still hasn’t seen me.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="directory">All desks</button>
+          <button id="previous-desk" class="pr-button" data-tone="paper">« Previous</button>
+          <button class="pr-button" id="next-desk">Next desk »</button>
+        </nav>
+      </pr-sequence>
+
+      <section id="directory" data-sheet="Personnel" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Headquarters • Internal use</div>
+              <h2 id="title-directory" tabindex="-1">Agent Directory</h2>
+              <a class="full-copy" href="agents.html">All biographies »</a>
+            </div>
+            <span class="stamp">Staff only</span>
+          </header>
+          <div class="pr-stack directory">
+            <button class="pr-list-item" data-file="finn"><img src="finn.svg" alt="" width="48" height="48"><span><strong>Agent Finn</strong> · Ext. 21<br>Dive Team</span></button>
+            <button class="pr-list-item" data-file="faye"><img src="faye.svg" alt="" width="48" height="48"><span><strong>Agent Faye</strong> · Ext. 22<br>Field Ops</span></button>
+            <button class="pr-list-item" data-file="flo"><img src="flo.svg" alt="" width="48" height="48"><span><strong>Agent Flo</strong> · Ext. 23<br>Surveillance</span></button>
+            <button class="pr-list-item" data-file="buck"><img src="buck.svg" alt="" width="48" height="48"><span><strong>Agent Buck</strong> · Ext. 24<br>Crime Lab</span></button>
+            <button class="pr-list-item" data-file="izzy"><img src="izzy.svg" alt="" width="48" height="48"><span><strong>Agent Izzy</strong> · Ext. 25<br>Wiretap</span></button>
+          </div>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="home">Back to HQ</button>
+          <button class="pr-button" data-file="case">Open case #042 »</button>
+        </nav>
+      </section>
+
+      <section id="hotline" data-sheet="Line 01" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Case #042 • Voicemail transcript</div>
+              <h2 id="title-hotline" tabindex="-1">Chief’s Hotline</h2>
+              <a class="full-copy" href="hotline.html">Phone log »</a>
+            </div>
+            <span class="stamp">Priority</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="hotline.svg" alt="" width="300" height="120">
+              <figcaption>Chief Wally · Ext. 01</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p><b>08:05</b> “Wally here. We have a hole where a doughnut should be. Well, a bigger hole.”</p>
+              <p><b>08:19</b> “Check the cameras. And ask Faye why she’s following me with a dustpan.”</p>
+              <p><b>08:39</b> “Is it just me, or does the left side of the building smell like strawberries?”</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="final">Final report</button>
+          <button class="pr-button" data-file="izzy">Izzy’s desk »</button>
+        </nav>
+      </section>
+
+      <section id="final" data-sheet="Case #042" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Final report • 08:46</div>
+              <h2 id="title-final" tabindex="-1">The hole truth</h2>
+              <a class="full-copy" href="cases/042-closed.html">Full conclusion »</a>
+            </div>
+            <span class="stamp">Case closed</span>
+          </header>
+          <pr-workspace class="pr-workspace report">
+            <figure>
+              <img src="wally.svg" alt="Chief Wally the walrus with the missing doughnut on his left tusk" width="200" height="200">
+              <figcaption>Photo by Agent Flo</figcaption>
+            </figure>
+            <div class="pr-stack copy">
+              <p>Faye handed the Chief a mirror. There was his breakfast, hanging from his left tusk.</p>
+              <p>When he sneezed, he speared the doughnut. His moustache hid it from view. The Chief has since eaten the evidence.</p>
+              <p class="note">New rule. Check both tusks before calling the Bureau. — W.</p>
+            </div>
+          </pr-workspace>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
+          <button class="pr-button" data-tone="paper" data-file="directory">All desks</button>
+          <button class="pr-button" data-file="home">Back to HQ »</button>
+        </nav>
+      </section>
+
+      <section id="about" data-sheet="Office" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Headquarters • Est. before breakfast</div>
+              <h2 id="title-about" tabindex="-1">About the Bureau</h2>
+              <a class="full-copy" href="archive.html">Visit the archives »</a>
+            </div>
+            <span class="stamp">Official</span>
+          </header>
+          <div class="pr-stack copy">
+            <p>The Fin, Fur and Feather Bureau of Investigation handles the cases too strange for ordinary detectives.</p>
+            <p>We have five investigators, one walrus in charge and a very good dental plan.</p>
+            <p class="note">Our motto — No clue too small. No lunch too early.</p>
+          </div>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="directory">Agent Directory</button>
+          <button class="pr-button" data-file="case">Open case #042 »</button>
+        </nav>
+      </section>
+
+      <section id="help" data-sheet="Help" hidden>
+        <article class="pr-card paper">
+          <header class="pr-dialog-header">
+            <div>
+              <div class="pr-label ref">Desk manual • Page 1 of 1</div>
+              <h2 id="title-help" tabindex="-1">Finding your way</h2>
+              <a class="full-copy" href="archive.html">Visit the archives »</a>
+            </div>
+            <span class="stamp">Read me</span>
+          </header>
+          <div class="pr-stack copy">
+            <p>Open <b>The Missing Doughnut</b> for the case briefing. Select a portrait to meet an agent and find their reports. Quick Reports opens the short desk copies of case #042.</p>
+            <p>The Case Archives hold three investigations. Follow the yellow buttons through the reports, or use the file index to jump to any exhibit or conclusion. HQ takes you home.</p>
+            <p>Use Back to retrace your steps. Tab moves between links and Enter opens them. Use the arrow keys to compare exhibits. Esc or × closes a desk copy.</p>
+          </div>
+        </article>
+        <nav class="pr-controls file-actions" aria-label="File navigation">
+          <button class="pr-button" data-tone="paper" data-file="directory">Agent Directory</button>
+          <button class="pr-button" data-tone="paper" data-file="hotline">Phone log</button>
+          <button class="pr-button" data-file="case">Open case #042 »</button>
+        </nav>
+      </section>
+    </div>
+  </dialog>
 </pr-dialog>
 </body>
 </html>

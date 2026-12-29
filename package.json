@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -59,6 +59,8 @@
     "./materials/rubber.css": "./dist/materials/rubber.css",
     "./materials/velvet.css": "./dist/materials/velvet.css",
     "./showtime.js": "./dist/showtime.js",
+    "./links": "./src/showtime/links.mjs",
+    "./links.js": "./dist/links.js",
     "./sequence.js": "./dist/sequence.js",
     "./activity.js": "./dist/activity.js",
     "./guide.js": "./dist/guide.js",
@@ -138,6 +140,9 @@
     "test:components": "node test/web-components/display.mjs && node test/web-components/viewport.mjs && node test/web-components/transitions.mjs && node test/web-components/examples.mjs && node test/web-components/actions.mjs && node test/web-components/listening.mjs && node test/web-components/after-school.mjs",
     "test:pages": "node test/pages.mjs",
     "test:sites": "node test/sites/run.mjs",
+    "test:rebind": "node test/after-school-consumer/sequence-refresh.mjs && node test/after-school-consumer/composition-recovery.mjs && node test/composition-rebind.mjs",
+    "test:build-path": "node test/build-path.mjs && node test/linked-controls.mjs",
+    "test:field": "node test/ready-parser.mjs && node test/partners18.mjs && node test/catalog18.mjs && node test/catalog18.mjs --firefox && node test/catalog18.mjs --webkit && node test/targets18.mjs chromium firefox webkit",
     "test:after-school": "node test/after-school.mjs",
     "test:worlds": "node test/worlds/run.mjs",
     "bench:worlds": "node scripts/bench-worlds.mjs",
@@ -149,7 +154,8 @@
     "gallery:previews": "node scripts/gallery-previews.cjs",
     "test:lab": "node test/layout-lab.cjs",
     "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
-    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/worlds.mjs --firefox && node test/worlds.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/stability.mjs --firefox && node test/stability.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines"
+    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/worlds.mjs --firefox && node test/worlds.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/stability.mjs --firefox && node test/stability.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines",
+    "test:qualify": "node test/qualification/run.mjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
@@ -159,6 +165,7 @@
     "ajv": "8.18.0",
     "axe-core": "4.14.0",
     "esbuild": "0.27.7",
+    "fast-check": "4.11.1",
     "lightningcss": "1.32.0",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3",

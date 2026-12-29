@@ -6,8 +6,12 @@
   <meta name="theme-color" content="#db046c">
   <title>Projects to print • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="summer.css">
   <link rel="stylesheet" href="pages.css">
+  <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
   <script defer src="../../dist/elements.js"></script>
@@ -63,8 +67,8 @@
       </symbol>
     </defs>
   </svg>
-  <div class="binder">
-    <header class="mast">
+  <pr-world class="binder pr-world pr-container" data-arrangement="theater">
+    <header class="mast pr-cluster" data-region="masthead">
       <a href="index.html" aria-label="Barbie’s bedroom"><svg class="brand" role="img" aria-label="Barbie" viewBox="0 0 224 98">
             <defs>
               <g id="script" fill="none" stroke-linecap="round" stroke-linejoin="round">
@@ -83,18 +87,18 @@
       <span class="wordmark">Print Shop!</span>
       <a class="pr-button home" href="index.html"><svg class="icon " aria-hidden="true"><use href="#heart"/></svg> My room</a>
     </header>
-    <nav aria-label="My website">
+    <nav class="pr-nav" data-region="rail" aria-label="My website">
       <a href="magazine.html"><svg class="icon " aria-hidden="true"><use href="#star"/></svg>Magazine</a>
       <a href="june-04.html"><svg class="icon " aria-hidden="true"><use href="#book"/></svg>My diary</a>
       <a href="calendar.html"><svg class="icon " aria-hidden="true"><use href="#date"/></svg>Calendar</a>
       <a href="projects.html" aria-current="page"><svg class="icon " aria-hidden="true"><use href="#dress"/></svg>Projects</a>
       <a href="letters.html"><svg class="icon " aria-hidden="true"><use href="#mail"/></svg>Mailbag</a>
     </nav>
-    <main id="page">
+    <main class="pr-stage" data-region="stage" id="page">
 
  <article class="shop">
    <div class="intro"><h1>Look what I made!</h1><p>Three projects from my June diary. Choose one to put your own name and colors on it.</p></div>
-   <div class="projects"><a class="peach" href="photo-strip.html"><span class="project-art"><svg class="pattern" data-project="photo-strip" overflow="hidden" xmlns="http://www.w3.org/2000/svg" width="54mm" height="180mm" viewBox="0 0 216 720" font-family="Trebuchet MS,sans-serif" font-weight="bold" role="img" aria-label="Four little snapshots template">
+   <div class="projects pr-collection"><a class="peach" href="photo-strip.html"><span class="project-art"><svg class="pattern" data-project="photo-strip" overflow="hidden" xmlns="http://www.w3.org/2000/svg" width="54mm" height="180mm" viewBox="0 0 216 720" font-family="Trebuchet MS,sans-serif" font-weight="bold" role="img" aria-label="Four little snapshots template">
  <rect width="216" height="720" rx="8" fill="#c82a83" data-ink="dark"/>
  <rect x="6" y="6" width="204" height="708" rx="6" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 6"/>
  <text data-title x="108" y="38" font-size="24" fill="white" text-anchor="middle">Best friends</text>
@@ -119,12 +123,12 @@
  <text data-title x="240" y="106" font-size="44" fill="#892067" text-anchor="middle">Malibu Mix</text>
  <text x="240" y="137" font-size="17" fill="#832362" text-anchor="middle">★ SUMMER ’04 ★</text>
  <g transform="translate(0 175)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">1</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 218)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">2</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 261)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">3</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 304)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">4</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 347)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">5</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 390)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">6</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g></svg></span><strong>My mix CD cover ›</strong><span>A jewel case with a story</span></a></div>
-   <div class="tip"><b>My printer tip</b> Try a draft on plain paper first. For a CD case or a pocket, use actual size. You can also save the design as an SVG to print later.</div>
+   <div class="tip pr-callout"><b>My printer tip</b> Try a draft on plain paper first. For a CD case or a pocket, use actual size. You can also save the design as an SVG to print later.</div>
  </article>
     </main>
-    <footer><pr-cluster class="pr-cluster">
+    <footer data-region="footer" class="pr-controls">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </pr-cluster></footer>
-  </div>
+    </footer>
+  </pr-world>
 </body>
 </html>

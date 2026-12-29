@@ -120,14 +120,26 @@ export async function activities(page, open) {
       assert.ok(await page.isDisabled('#out'))
     },
     async library() {
+      await page.fill('#search', 'breakfast')
+      await text('#count', /^1 of 4$/)
       await click('article button')
+      await text('#book', /One Last Toot/)
       await click('#turn')
       await text('#number', /2 \/ 3/)
       await page.keyboard.press('Escape')
       assert.ok(await page.isHidden('dialog'))
-      await click('article button')
+      assert.ok(await page.locator('article button').evaluate((b) => b === document.activeElement))
+      await page.fill('#search', 'tomatoes')
+      assert.ok(await page.isVisible('#empty'))
+      assert.equal(await page.locator('article').count(), 0)
+      await press('Show all')
+      await page.waitForSelector('article')
+      await press('Read Moon for Two')
+      await text('#number', /^1 \/ 3$/)
+      await text('#story', /telescope/)
       for (let i = 0; i < 3; i++) await click('#turn')
       assert.ok(await page.isHidden('dialog'))
+      await text('#count', /^4 of 4$/)
     },
     async garden() {
       await press('Tomato')
@@ -162,6 +174,13 @@ export async function activities(page, open) {
       await text('#copy', /Hello <friend>!/)
       await click('button[aria-pressed]:last-child')
       assert.match(await page.getAttribute('#front', 'src'), /fox.webp/)
+      await text('#position', /^4 \/ 4$/)
+      await click('#next')
+      assert.equal(new URL(page.url()).hash, '#picture/harbor')
+      assert.equal(await page.getAttribute('#scenes [aria-pressed=true]', 'data-key'), 'harbor')
+      await page.goBack()
+      await page.waitForSelector('#scenes [data-key=woods][aria-pressed=true]')
+      await text('#copy', /Hello <friend>!/)
       await checkPrint('.postcard')
     },
     async clock() {
@@ -199,6 +218,11 @@ export async function activities(page, open) {
       await text('#cost', /62¢/)
     },
     async weather() {
+      await page.locator('#chart [data-key=Tue]').press('Space')
+      assert.equal(await page.inputValue('#day'), 'Tue')
+      assert.equal(await page.inputValue('#temp'), '12')
+      await page.selectOption('#day', 'Sat')
+      assert.equal(await page.getAttribute('#chart [aria-pressed=true]', 'data-key'), 'Sat')
       await page.fill('#temp', '-3')
       await page.selectOption('#sky', 'Snowy')
       await press('Log day')

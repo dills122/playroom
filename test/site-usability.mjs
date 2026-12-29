@@ -28,6 +28,15 @@ for (const engine of engines) {
     }
 
     await open('index.html')
+    async function menuHover() {
+      const menu = page.locator('.ps-menu')
+      await menu.hover()
+      return menu.evaluate(el => {
+        const { color, backgroundColor } = getComputedStyle(el)
+        return { color, backgroundColor }
+      })
+    }
+    const homeMenu = await menuHover()
     await page.click('.ps-menu')
     assert.ok(await page.isVisible('#ps-links'))
     await page.press('.ps-menu', 'Escape')
@@ -49,6 +58,10 @@ for (const engine of engines) {
     assert.match(await page.getAttribute('#editSketch', 'href'), /selected=planet0/)
     await page.click('#editSketch')
     await page.waitForSelector('#stage')
+    assert.equal(await page.evaluate(() => [...document.body.childNodes]
+      .filter(node => node.nodeType === Node.TEXT_NODE)
+      .map(node => node.textContent.trim()).join('')), '', 'No stray markup above the editor')
+    assert.deepEqual(await menuHover(), homeMenu, 'Editor controls leave the site menu readable')
     assert.equal(await page.inputValue('#dial'), '100')
     assert.equal(await page.getAttribute('#tall', 'aria-pressed'), 'true')
 

@@ -1,68 +1,72 @@
 (() => {
   const $ = selector => document.querySelector(selector)
+  const remember = patch => history.replaceState({ ...history.state, ...patch }, '')
+  // This script supplies options before the deferred elements bundle registers.
+  const ready = (hosts, run) => document.addEventListener('DOMContentLoaded', () => {
+    window.Playroom?.whenReady?.(hosts, run)
+  })
+
   const scene = $('.pr-scene')
   if (scene) {
-    const hint = $('#hint')
-    const homeHint = hint.textContent
-    const light = $('[data-visit="sun"]')
-    for (const button of scene.querySelectorAll('[data-visit]')) {
-      const indicate = () => {
-        hint.textContent = button === light && scene.classList.contains('night')
-          ? 'Bring the sunshine back!' : button.dataset.hint
+    const map = $('pr-composition')
+    const guide = $('pr-guide')
+    const sun = $('[data-visit="sun"]')
+    map.options = { minWidth: 292, gap: 1 }
+    ready([guide], () => {
+      for (const stop of map.querySelectorAll('[data-visit]')) {
+        const hint = () => guide.controller.hint(
+          stop === sun && scene.classList.contains('night') ? 'Bring the sunshine back!' : stop.dataset.hint
+        )
+        stop.onmouseenter = stop.onfocus = hint
+        stop.onmouseleave = stop.onblur = guide.controller.repeat
       }
-      const reset = () => { hint.textContent = homeHint }
-      button.addEventListener('mouseenter', indicate)
-      button.addEventListener('focus', indicate)
-      button.addEventListener('mouseleave', reset)
-      button.addEventListener('blur', reset)
-    }
-    // The six native destinations and daylight picture work without either script.
-    if (typeof Valley !== 'undefined') {
+    })
+    if (typeof Valley === 'undefined') scene.setAttribute('manual', '')
+    else {
       scene.options = {
         items: [false, true],
         initial: history.state?.night ? 1 : 0,
-        next: light,
+        next: sun,
         end: 'wrap',
         change(night) {
           if (scene.classList.contains('night') === night) return
           scene.classList.toggle('night', night)
-          history.replaceState({...history.state, night}, '')
           $('#landscape').innerHTML = Valley.map(night)
-          light.innerHTML = Valley.picture('-61 -61 122 122', Valley.place(night ? 'moon' : 'sun'))
-          light.setAttribute('aria-label', night ? 'Switch to daytime' : 'Switch to nighttime')
-          hint.textContent = night ? 'Good night, valley!' : 'Good morning, valley!'
+          sun.innerHTML = Valley.picture('-61 -61 122 122', Valley.place(night ? 'moon' : 'sun'))
+          sun.setAttribute('aria-label', night ? 'Switch to daytime' : 'Switch to nighttime')
+          guide.controller?.hint(night ? 'Good night, valley!' : 'Good morning, valley!')
+          if (night !== history.state?.night) remember({ night })
         }
       }
-      scene.addEventListener('pr-ready', () => { light.hidden = false })
-    } else scene.setAttribute('manual', '')
+      ready([scene, map], () => { sun.hidden = false })
+    }
   }
 
-  // Keep choices in this history entry so Back restores the card.
-  if ($('.postcard')) {
-    const stamps = [...document.querySelectorAll('[data-stamp]')]
-    const designs = [...document.querySelectorAll('[data-design]')]
-    const greetings = [...document.querySelectorAll('[data-greeting]')]
-    const sequence = $('pr-sequence')
+  const picker = $('pr-picker')
+  if (picker) {
+    const greetings = $('pr-sequence')
     const next = $('[data-change]')
-    const select = stamp => {
-      stamps.forEach((el, i) => el.setAttribute('aria-pressed', i === stamp))
-      designs.forEach((el, i) => { el.hidden = i !== stamp })
-      history.replaceState({...history.state, stamp}, '')
+    const caption = $('.postcard h2')
+    const designs = document.querySelectorAll('[data-design]')
+    const show = stamp => designs.forEach((el, i) => { el.hidden = i !== stamp })
+
+    picker.options = { change(stamp) {
+      show(stamp)
+      remember({ stamp })
+    } }
+    greetings.options = {
+      items: [caption.textContent, 'You’re my best friend!', 'Happy birthday!', 'Hello from the valley!'],
+      caption, next, initial: false, end: 'wrap',
+      change: (_, greeting) => remember({ greeting })
     }
-    stamps.forEach((button, i) => button.addEventListener('click', () => select(i)))
-    select(history.state?.stamp ?? (location.hash === '#pond' ? 3 : 0))
-    $('#designs').hidden = false
-    sequence.options = {
-      items: greetings,
-      initial: history.state?.greeting ?? 0,
-      next,
-      end: 'wrap',
-      change(item, greeting) {
-        greetings.forEach(el => { el.hidden = el !== item })
-        history.replaceState({...history.state, greeting}, '')
-      }
-    }
-    sequence.addEventListener('pr-ready', () => { next.hidden = false })
+    ready([picker, greetings], () => {
+      const { stamp, greeting = 0 } = history.state ?? {}
+      if (stamp != null) picker.controller.select(stamp)
+      else picker.controller.selectKey(location.hash.slice(1))
+      show(picker.controller.index)
+      greetings.controller.select(greeting, { silent: true })
+      $('#designs').hidden = next.hidden = false
+    })
   }
 
   const print = $('[data-print]')

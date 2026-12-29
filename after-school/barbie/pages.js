@@ -1,6 +1,7 @@
 (() => {
   const get = id => document.getElementById(id)
   const form = document.querySelector('[data-pattern]')
+  const cycle = form?.querySelector('pr-sequence')
   const state = keepsakes
   const decal = document.querySelector('.my-decal use')
   const fallback = decal?.getAttribute('href')
@@ -16,22 +17,21 @@
     group.replaceChildren(svg)
   }
   function refresh(){
-    const sticker = state.sticker()
+    const {sticker} = state.data
     if(decal) decal.setAttribute('href',sticker ? '#'+sticker : fallback)
     document.querySelectorAll('.pattern').forEach(svg=>{
       const id = svg.dataset.project
       const key = id==='cd-cover' ? 'cd' : id
-      const palette = state.color(key)
-      const cycle = form?.querySelector('pr-sequence')?.controller
-      if(cycle && cycle.index !== palette) cycle.select(palette)
+      const palette = state.data[key] ?? 0
+      cycle?.controller?.select(palette,{silent:true})
       const [dark,pale] = state.palettes[palette]
       const outfit = id==='paper-pocket' && /^#outfit=([0-3]),([0-3])$/.exec(location.hash)
-      const top = outfit ? Number(outfit[1]) : state.color('top')
-      const skirt = outfit ? Number(outfit[2]) : state.color('skirt',1)
+      const top = outfit ? Number(outfit[1]) : state.data.top
+      const skirt = outfit ? Number(outfit[2]) : state.data.skirt
       const inks = {dark,pale,top:state.colors[top][1],bottom:state.colors[skirt][1]}
       for(const node of svg.querySelectorAll('[data-ink]')) node.setAttribute('fill',inks[node.dataset.ink])
       if(id==='photo-strip') drawSticker(svg.querySelector('[data-decal]'),sticker || 'sticker')
-      const title = state.read(key+'-title',svg.querySelector('[data-title]').textContent).slice(0,16)
+      const title = state.data[key+'-title'] ?? svg.querySelector('[data-title]').textContent
       if(form) get('caption').value = title
       else if(title.trim()) fitTitle(svg,id,title.trim())
     })
@@ -55,25 +55,29 @@
     get('download').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(text)
   }
   if(form){
+    form.classList.add('editable')
     const key = form.dataset.pattern==='cd-cover' ? 'cd' : form.dataset.pattern
     get('caption').oninput = () => {
       state.write(key+'-title',get('caption').value)
       render()
     }
-    const cycle = form.querySelector('pr-sequence')
     if(cycle) cycle.options = {
-      items:state.palettes, initial:state.color(key), next:get('colors'), end:'wrap',
-      change([dark,pale],index){
-        if(index===state.color(key)) return
+      items:state.palettes, initial:false, next:get('colors'), end:'wrap',
+      change(_,index){
         state.write(key,index)
-        form.querySelector('[data-ink="dark"]').setAttribute('fill',dark)
-        for(const dot of form.querySelectorAll('[data-ink="pale"]'))dot.setAttribute('fill',pale)
-        render()
+        refresh()
       }
     }
     get('print').onclick = () => window.print()
   }
-  refresh()
+  document.addEventListener('DOMContentLoaded',()=>{
+    if(cycle && window.Playroom?.whenReady) Playroom.whenReady([cycle],refresh)
+    else refresh()
+  })
   if(form?.dataset.pattern==='paper-pocket') window.addEventListener('hashchange',refresh)
-  window.addEventListener('pageshow',refresh)
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted) return
+    state.refresh()
+    refresh()
+  })
 })()

@@ -45,9 +45,14 @@ npm run test:browser
 npm run test:engines
 npm run test:pages
 npm run test:components
-npm run test:after-school
+npm run test:rebind
+npm run test:field
+npm run test:build-path
+npm run test:after-school -- --npm
 npm run test:worlds
 ```
+
+To review a release locally, use Node.js 24 and run `npm run test:qualify`. Open `test-results/qualification/index.html` for the results. The [qualification guide](../test/qualification/README.md) explains what runs against the packed package, how to repeat a failing sequence and which checks need a person.
 
 GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [homepage](../index.html) and [theme workshop](../showcase/index.html) separately. The shared navigation lives in [site.js](site.js) and [site.css](site.css). Run `npm run build` to refresh public counts, version labels and the library assets. Include regenerated files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. A second job checks key layout, editor and interaction flows in Firefox and WebKit. Chromium also compares fixed scenes with stored visual references. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
@@ -58,6 +63,12 @@ To add a reference page, edit [library.js](https://github.com/dills122/playroom/
 When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. Run `npm run build` to rebuild the component index, counts and the links shown with scripts disabled. The browser suite checks the links, component index, filters and live previews. The gallery uses the source templates for framework projects and includes interior pages of the After School sites.
 
 ## Measure the rebuilds
+
+### After School in v0.18
+
+Across the same 196 pages, the six sites now use 7,313 fewer bytes of custom CSS and JavaScript (2.9%). The full Web Components bundle grew. [Compare the six rebuilds and their transfer sizes](research/after-school-018/README.md) to see how much each site delivers to visitors.
+
+Try the [trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) to see how a map, a picker and Previous/Next share a selection. Use Back to restore the previous stop.
 
 ### After School in v0.17
 

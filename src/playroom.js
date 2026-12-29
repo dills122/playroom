@@ -50,21 +50,32 @@
   function picker(root, initial, change) {
     const choices = Array.from(root.querySelectorAll('button'))
     const life = binding(choices, 'aria-pressed')
+    let current = -1
     function select(index) {
       if (life.signal.aborted) return
-      choices.forEach((b, i) => b.setAttribute('aria-pressed', i === index))
+      current = Number.isInteger(index) && choices[index] ? index : -1
+      choices.forEach((b, i) => b.setAttribute('aria-pressed', i === current))
     }
     choices.forEach((button, i) =>
       button.addEventListener(
         'click',
-        () => {
+        (event) => {
           select(i)
-          change(i, button)
+          change?.(i, button, event)
         },
         life
       )
     )
     select(initial)
+    Object.defineProperty(select, 'index', { get: () => current })
+    select.select = select
+    select.selectKey = (key) => {
+      if (life.signal.aborted || typeof key !== 'string') return false
+      const index = choices.findIndex((button) => button.getAttribute('data-key') === key)
+      if (index < 0) return false
+      select(index)
+      return true
+    }
     select.destroy = life.destroy
     return select
   }

@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="en" data-playroom="shelf">
+<!doctype html>
+<html lang="en" data-playroom="shelf" data-density="compact" data-surface="glossy" data-shape="soft">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +7,11 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../dist/playroom.css">
   <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/world.css">
+  <link rel="stylesheet" href="../../dist/stage.css">
+  <link rel="stylesheet" href="../../dist/composition.css">
   <link rel="stylesheet" href="../../dist/connected.css">
+  <link rel="stylesheet" href="sector.css">
   <link rel="stylesheet" href="field.css">
   <link rel="stylesheet" href="transit.css">
   <script src="transit.js"></script>
@@ -15,86 +19,22 @@
   <script defer src="plans.js"></script>
   <script defer src="../../dist/elements.js"></script>
 </head>
-<body>
-<svg class="neighborhood" viewBox="0 0 1500 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#1267ba"/><stop offset=".37" stop-color="#39c6eb"/><stop offset=".7" stop-color="#b5edec"/><stop offset="1" stop-color="#fff7b2"/>
-    </linearGradient>
-    <pattern id="skyprint" width="7" height="7" patternUnits="userSpaceOnUse"><circle r="1.35" cx="2" cy="2" fill="#092956"/></pattern>
-    <g id="cloud">
-      <path fill="#dcf8da" d="M0 73l54-12Q77 20 126 31C170-21 247-6 263 35c66-14 89 13 98 20l104 9-210 18z"/>
-      <path fill="#fffad0" d="M0 73l54-12Q77 20 126 31C170-21 247-6 263 35c66-14 89 13 98 20l104 9-130-2q-20-19-64-11l-12-1-37 8 22-15q-48-44-106 4-48-5-67 18Z"/>
-      <path d="M-21 88l130-9 44 4zm327-7 85-6 100 1-67 5z" fill="#fffed7"/>
-    </g>
-    <g id="roof">
-      <path d="M0 0v-90l60-52h91l46 47V0Z" fill="#fff4be"/>
-      <path d="M-17-81l69-72 107 1 56 63-106 6L54-135-4-73Z" fill="currentColor"/>
-      <path d="M111-84l85-4 1 106-86 6Z" fill="#274b7544" stroke="none"/>
-      <path d="M133-162h18v41h-18zM21 0v-50h28V0m24-31v-33h22v33zm52-8v-26h18v26zm34 0v-26h18v26z" fill="#526382"/>
-      <path d="M77-60l6 0M81-48h9m45-5h7m27 3h6" stroke="#ffe895" stroke-width="5"/>
-      <path d="M40-93l24-22 16 22zM114-73l73-5m-132-63 28 30m8 5 11 12" fill="#373e59"/>
-    </g>
-    <path id="bush" d="M0 0l-40-49 28 5-19-38 37 21-8-38 17 19 4-28 18 51 23-26-9 35 29-4L63 0Z"/>
-    <g id="pole" stroke="#243a50" stroke-width="6" fill="#965734">
-      <path d="M-2 240-9 0 0-5l15 245ZM-40 8l86 5v10l-86-4zM-25 22 7 74l23-50M-35 6v-17m70 21V-6M12 6V-6M-9 103 7 100m-15 52 20-6m-19 48 21-6"/>
-    </g>
-  </defs>
-  <path fill="url(#sky)" d="M0 0h1500v900H0z"/>
-  <path fill="#c1fbff" opacity=".17" d="M900 610 190 0H0v56zm0 0L578 0h113zm0 0L1490 0h-149zm0 0L1500 133v89z"/>
-  <path fill="url(#skyprint)" opacity=".36" d="M0 0h1500v163L1194 46l-133 34-256-43-214 62-420 91L0 306z"/>
-  <circle cx="1290" cy="175" r="125" fill="#ffef95" opacity=".28"/>
-  <circle cx="1290" cy="175" r="93" fill="#ffe378" stroke="#fefdc8" stroke-width="6"/>
-  <path d="M1150 187l50-8 141 12 133-7-117 18z" fill="#fff9cb"/>
-  <g class="cloudbank">
-    <use href="#cloud" transform="translate(1030 210) scale(1.3 1.2)"/>
-    <use href="#cloud" transform="translate(384 75) scale(.85 1.2)"/>
-    <use href="#cloud" transform="translate(-105 298) scale(1.65 1.35)"/>
-    <use href="#cloud" transform="translate(81 490) scale(1.35 1)"/>
-    <use href="#cloud" transform="translate(1175 428) scale(1.2 1.1)"/>
-    <use href="#cloud" transform="translate(965 78) scale(.47 .41)"/>
-  </g>
-  <path fill="#619aaa" d="M0 645l134-13 37-77 77-17 55 75 34 11 50-35 97 14 79-10 56 66 339-7 189-23 68-42 25 14 102-57 69-9 36 36 66 0v272H0z"/>
-  <path fill="#6ba95a" d="M0 629L158 598 210 620 290 609 400 654 677 675 802 697 931 683 1210 667 1354 653 1437 619 1500 612v288H0Z"/>
-  <g stroke="#363c58" stroke-width="4.5" stroke-linejoin="round">
-    <use href="#roof" color="#705577" transform="translate(285 754) rotate(6) scale(1.11)"/>
-    <use href="#roof" color="#cb5052" transform="translate(506 797) rotate(4) scale(.73)"/>
-    <use href="#roof" color="#b35647" transform="translate(1200 789) rotate(-2) scale(.84)"/>
-    <use href="#roof" color="#55568e" transform="translate(1348 778) rotate(-5) scale(1.21)"/>
-    <g fill="#76a844"><use href="#bush" x="470" y="813"/><use href="#bush" x="1366" y="806"/></g>
-  </g>
-  <path d="M0 748q818 124 1500-8v160H0Z" fill="#7fb33d" stroke="#25534d" stroke-width="5"/>
-  <path d="M0 754q942 118 1500-6v35Q988 893 0 766z" fill="#bfd953"/>
-  <path d="M0 766q772 125 1500 12v122H0z" fill="#40556d"/>
-  <path d="M0 786q941 102 1500 12v38L0 878Z" fill="#79869a"/>
-  <path d="M0 773q942 124 1500 7" stroke="#e4cea0" stroke-width="17" fill="none"/>
-  <path d="M0 800q880 104 1500 18" stroke="#ffde81" stroke-dasharray="90 60" stroke-width="4" fill="none"/>
-  <path d="M0 857Q799 823 1500 847v53H0Z" fill="#608338" stroke="#193945" stroke-width="6"/>
-  <path d="M40 418Q404 739 656 605m-391-229q101 178 270 153m-224-124q133 196 182 168m756-67q130 112 292-126m-247 128q133 67 262-55" stroke="#293652" stroke-width="3" fill="none"/>
-  <use href="#pole" transform="translate(1266 492) rotate(9) scale(1.23)"/>
-  <use href="#pole" transform="translate(369 512) rotate(-7)"/>
-  <g fill="#315934" stroke="#14343c" stroke-width="3">
-    <use href="#bush" x="345" y="929"/><use href="#bush" x="474" y="934"/>
-    <use href="#bush" x="1156" y="948"/><use href="#bush" x="1240" y="923"/>
-    <use href="#bush" x="1322" y="885"/><use href="#bush" x="1438" y="886"/>
-    <path d="M1499 730l-50 77-67-5 42 25-37 18-39-5 25 24-79 12-46 24h252zM0 753l324 61 23-40 23 47 13-28 7 53 41-30-12 35 155 49H0Z"/>
-  </g>
-  <path d="M502 210q23-7 28 7 1-20 18-23m-5-26q12-3 17 5l10-12m746 173q30-17 39 0 3-25 29-32" stroke="#143d5b" stroke-width="4" fill="none"/>
-</svg>
-<main>
-    <header>
-      <a class="back" href="../index.html">← After School!</a>
-      <p class="name"><span>Codename</span> Kids Next Door</p>
-      <h1>Sector <em>V</em> <strong>Treehouse</strong></h1>
-      <div role="group" aria-label="Drawing view" class="lever">
-        <button type="button" aria-pressed="true" data-view="outside">Exterior</button>
-        <button type="button" aria-pressed="false" data-view="inside">Cutaway</button>
-      </div>
+<body data-page="tree">
+<main class="pr-container p-3">
+  <pr-world class="pr-world" data-arrangement="sidebar">
+    <header data-region="masthead" class="pr-stack text-center">
+      <a class="pr-chip mx-auto" href="../index.html">◀ After School!</a>
+      <h1 class="pr-display">
+        <small class="pr-label">Codename Kids Next Door</small>
+        <span>Sector <em>V</em></span> Treehouse
+      </h1>
     </header>
-    <section class="map" aria-label="Treehouse plan">
-      <div class="sheet">
+
+    <section class="map" data-region="stage" aria-label="Treehouse plan">
+      <div class="sheet pr-container pr-composition" data-arranged>
         <div class="camera">
-        <svg class="paper" xmlns="http://www.w3.org/2000/svg" width="900" height="750" viewBox="0 0 900 750" fill="none" stroke="#111526" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="A ship, a shuttle and a lookout built into a huge tree growing through a suburban house." role="img"><defs><g id="faceplate">
+          <!-- The illustration and the connected controls share a 900 by 750 frame. -->
+          <svg class="paper" xmlns="http://www.w3.org/2000/svg" width="900" height="750" viewBox="0 0 900 750" fill="none" stroke="#111526" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="A ship, a shuttle and a lookout built into a huge tree growing through a suburban house." role="img"><defs><g id="faceplate">
   <defs>
     <g id="light">
       <circle r="15" fill="#fbf0c9"/><circle r="9" fill="#346482" stroke-width="3"/>
@@ -380,11 +320,16 @@
 </g><g class="flap first"><g ><g clip-path="url(#cut-base)"><path fill="#efa74d" d="M340 642l223-9 4 92-229 5Z"/><use href="#faceplate"/></g></g></g></g></svg>
         </div>
         <pr-connected id="pins" role="group" aria-label="Treehouse rooms"></pr-connected>
-        <a hidden class="enter-pin" data-trip>Enter ▶</a>
+        <a class="pr-anchor pr-button enter-pin" hidden data-trip>Enter ▶</a>
       </div>
     </section>
-    <div class="index">
-      <nav class="field-guide" aria-label="Treehouse directory">
+
+    <pr-stage class="pr-stage pr-stack" data-variant="laboratory" data-region="rail">
+      <pr-picker class="pr-nav lever" role="group" aria-label="Drawing view">
+        <button type="button" aria-pressed="true" data-view="outside">Exterior</button>
+        <button type="button" aria-pressed="false" data-view="inside">Cutaway</button>
+      </pr-picker>
+      <nav class="field-guide pr-card pr-prose" aria-label="Treehouse directory">
         <p>Field guide · Read the <a href="briefing.html">mission briefing</a> and plan a rescue on paper.</p>
         <a href="lookout.html"><strong>1. Lookout</strong> Scout a meeting spot.</a>
         <a href="command.html"><strong>2. Command center</strong> Pick a mission.</a>
@@ -393,14 +338,85 @@
         <a href="workshop.html"><strong>5. Workshop</strong> Design a gadget.</a>
         <a href="base.html"><strong>6. Secret basement</strong> Check your field file.</a>
       </nav>
-      <div class="rooms" role="group" aria-label="Room index"></div>
-      <div class="memo" role="status" aria-atomic="true">
-        <h2>Base online</h2>
-        <p>Choose a room.</p>
-        <a class="enter-room" hidden data-trip></a>
-      </div>
-    </div>
-    <footer><button type="button" id="motion" aria-pressed="true">Motion on</button><button type="button" id="sound" aria-pressed="false">Sound off</button></footer>
-  </main>
+      <div class="pr-collection rooms" role="group" aria-label="Room index"></div>
+      <pr-window class="pr-window memo" data-variant="inset" role="status" aria-atomic="true">
+        <h2 class="pr-window-title">Base online</h2>
+        <div class="pr-window-body pr-stack">
+          <p>Choose a room.</p>
+          <a class="pr-button enter-room" hidden data-trip></a>
+        </div>
+      </pr-window>
+      <footer class="pr-controls">
+        <button class="pr-button" data-tone="paper" type="button" id="motion" aria-pressed="true">Motion on</button>
+        <button class="pr-button" data-tone="paper" type="button" id="sound" aria-pressed="false">Sound off</button>
+      </footer>
+    </pr-stage>
+  </pr-world>
+</main>
+<svg class="neighborhood" viewBox="0 0 1500 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#1267ba"/><stop offset=".37" stop-color="#39c6eb"/><stop offset=".7" stop-color="#b5edec"/><stop offset="1" stop-color="#fff7b2"/>
+    </linearGradient>
+    <pattern id="skyprint" width="7" height="7" patternUnits="userSpaceOnUse"><circle r="1.35" cx="2" cy="2" fill="#092956"/></pattern>
+    <g id="cloud">
+      <path fill="#dcf8da" d="M0 73l54-12Q77 20 126 31C170-21 247-6 263 35c66-14 89 13 98 20l104 9-210 18z"/>
+      <path fill="#fffad0" d="M0 73l54-12Q77 20 126 31C170-21 247-6 263 35c66-14 89 13 98 20l104 9-130-2q-20-19-64-11l-12-1-37 8 22-15q-48-44-106 4-48-5-67 18Z"/>
+      <path d="M-21 88l130-9 44 4zm327-7 85-6 100 1-67 5z" fill="#fffed7"/>
+    </g>
+    <g id="roof">
+      <path d="M0 0v-90l60-52h91l46 47V0Z" fill="#fff4be"/>
+      <path d="M-17-81l69-72 107 1 56 63-106 6L54-135-4-73Z" fill="currentColor"/>
+      <path d="M111-84l85-4 1 106-86 6Z" fill="#274b7544" stroke="none"/>
+      <path d="M133-162h18v41h-18zM21 0v-50h28V0m24-31v-33h22v33zm52-8v-26h18v26zm34 0v-26h18v26z" fill="#526382"/>
+      <path d="M77-60l6 0M81-48h9m45-5h7m27 3h6" stroke="#ffe895" stroke-width="5"/>
+      <path d="M40-93l24-22 16 22zM114-73l73-5m-132-63 28 30m8 5 11 12" fill="#373e59"/>
+    </g>
+    <path id="bush" d="M0 0l-40-49 28 5-19-38 37 21-8-38 17 19 4-28 18 51 23-26-9 35 29-4L63 0Z"/>
+    <g id="pole" stroke="#243a50" stroke-width="6" fill="#965734">
+      <path d="M-2 240-9 0 0-5l15 245ZM-40 8l86 5v10l-86-4zM-25 22 7 74l23-50M-35 6v-17m70 21V-6M12 6V-6M-9 103 7 100m-15 52 20-6m-19 48 21-6"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1500v900H0z"/>
+  <path fill="#c1fbff" opacity=".17" d="M900 610 190 0H0v56zm0 0L578 0h113zm0 0L1490 0h-149zm0 0L1500 133v89z"/>
+  <path fill="url(#skyprint)" opacity=".36" d="M0 0h1500v163L1194 46l-133 34-256-43-214 62-420 91L0 306z"/>
+  <circle cx="1290" cy="175" r="125" fill="#ffef95" opacity=".28"/>
+  <circle cx="1290" cy="175" r="93" fill="#ffe378" stroke="#fefdc8" stroke-width="6"/>
+  <path d="M1150 187l50-8 141 12 133-7-117 18z" fill="#fff9cb"/>
+  <g class="cloudbank">
+    <use href="#cloud" transform="translate(1030 210) scale(1.3 1.2)"/>
+    <use href="#cloud" transform="translate(384 75) scale(.85 1.2)"/>
+    <use href="#cloud" transform="translate(-105 298) scale(1.65 1.35)"/>
+    <use href="#cloud" transform="translate(81 490) scale(1.35 1)"/>
+    <use href="#cloud" transform="translate(1175 428) scale(1.2 1.1)"/>
+    <use href="#cloud" transform="translate(965 78) scale(.47 .41)"/>
+  </g>
+  <path fill="#619aaa" d="M0 645l134-13 37-77 77-17 55 75 34 11 50-35 97 14 79-10 56 66 339-7 189-23 68-42 25 14 102-57 69-9 36 36 66 0v272H0z"/>
+  <path fill="#6ba95a" d="M0 629L158 598 210 620 290 609 400 654 677 675 802 697 931 683 1210 667 1354 653 1437 619 1500 612v288H0Z"/>
+  <g stroke="#363c58" stroke-width="4.5" stroke-linejoin="round">
+    <use href="#roof" color="#705577" transform="translate(285 754) rotate(6) scale(1.11)"/>
+    <use href="#roof" color="#cb5052" transform="translate(506 797) rotate(4) scale(.73)"/>
+    <use href="#roof" color="#b35647" transform="translate(1200 789) rotate(-2) scale(.84)"/>
+    <use href="#roof" color="#55568e" transform="translate(1348 778) rotate(-5) scale(1.21)"/>
+    <g fill="#76a844"><use href="#bush" x="470" y="813"/><use href="#bush" x="1366" y="806"/></g>
+  </g>
+  <path d="M0 748q818 124 1500-8v160H0Z" fill="#7fb33d" stroke="#25534d" stroke-width="5"/>
+  <path d="M0 754q942 118 1500-6v35Q988 893 0 766z" fill="#bfd953"/>
+  <path d="M0 766q772 125 1500 12v122H0z" fill="#40556d"/>
+  <path d="M0 786q941 102 1500 12v38L0 878Z" fill="#79869a"/>
+  <path d="M0 773q942 124 1500 7" stroke="#e4cea0" stroke-width="17" fill="none"/>
+  <path d="M0 800q880 104 1500 18" stroke="#ffde81" stroke-dasharray="90 60" stroke-width="4" fill="none"/>
+  <path d="M0 857Q799 823 1500 847v53H0Z" fill="#608338" stroke="#193945" stroke-width="6"/>
+  <path d="M40 418Q404 739 656 605m-391-229q101 178 270 153m-224-124q133 196 182 168m756-67q130 112 292-126m-247 128q133 67 262-55" stroke="#293652" stroke-width="3" fill="none"/>
+  <use href="#pole" transform="translate(1266 492) rotate(9) scale(1.23)"/>
+  <use href="#pole" transform="translate(369 512) rotate(-7)"/>
+  <g fill="#315934" stroke="#14343c" stroke-width="3">
+    <use href="#bush" x="345" y="929"/><use href="#bush" x="474" y="934"/>
+    <use href="#bush" x="1156" y="948"/><use href="#bush" x="1240" y="923"/>
+    <use href="#bush" x="1322" y="885"/><use href="#bush" x="1438" y="886"/>
+    <path d="M1499 730l-50 77-67-5 42 25-37 18-39-5 25 24-79 12-46 24h252zM0 753l324 61 23-40 23 47 13-28 7 53 41-30-12 35 155 49H0Z"/>
+  </g>
+  <path d="M502 210q23-7 28 7 1-20 18-23m-5-26q12-3 17 5l10-12m746 173q30-17 39 0 3-25 29-32" stroke="#143d5b" stroke-width="4" fill="none"/>
+</svg>
 </body>
 </html>

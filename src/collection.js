@@ -142,6 +142,8 @@
     items,
     {
       search,
+      searchFields,
+      restoreOnShow = false,
       filters = {},
       predicates = {},
       rankBy,
@@ -201,6 +203,24 @@
         form?.removeEventListener('reset', onReset)
       })
     }
+    // Back can restore controls silently after pageshow. Compare against the latest draw.
+    const watched = restoreOnShow && new Map()
+    if (watched && defaults.size) {
+      const view = defaults.keys().next().value.ownerDocument?.defaultView ?? root
+      let timer
+      const restore = () => {
+        clearTimeout(timer)
+        timer = setTimeout(() => {
+          for (const [field, value] of watched)
+            if (read(field) !== value) return update(previous)
+        })
+      }
+      view.addEventListener?.('pageshow', restore)
+      events.push(() => {
+        view.removeEventListener?.('pageshow', restore)
+        clearTimeout(timer)
+      })
+    }
     // New tiles replace the old ones. Keep focus on the same control of the same item.
     let tiles = [], focusing
     function draw(nodes) {
@@ -251,7 +271,12 @@
         ...Object.fromEntries(Object.entries(filters).map(([k, f]) => [k, read(f)])),
         ...where,
       }
+      if (watched) watched.clear()
       for (const [name, field] of Object.entries(fields)) {
+        // An explicit query, sort or facet takes precedence over its attached field.
+        if (watched && (field === search ? options.query === undefined :
+          field === sort ? options.order === undefined : !Object.hasOwn(where, name)))
+          watched.set(field, read(field))
         if (params) {
           const value = read(field)
           if (value === defaults.get(field)) params.delete(name)
@@ -271,7 +296,10 @@
           }
         }
         if (!terms.length) return true
-        const text = plain(Object.values(item).flat().join(' '))
+        const values = searchFields
+          ? searchFields.map((key) => Object.hasOwn(item, key) ? item[key] : '')
+          : Object.values(item)
+        const text = plain(values.flat().join(' '))
         return terms.every((t) => text.includes(t))
       })
       if (order && order !== 'featured') {

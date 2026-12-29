@@ -6,6 +6,12 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 [![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
+**In 0.18** · [Pair a picture with a menu](docs/connected.md#pair-a-picture-with-a-menu) · [Restore controls](docs/web-components.md#restore-a-picker-and-sequence-together) · [Search selected fields](docs/catalog-options.md) · [Print a sheet](docs/design-recipes.md#print-one-activity-inside-a-site) · [Six site reports](docs/research/after-school-018/README.md)
+
+**[Connect components](docs/link-controls.md)** · [Share a selection](https://dills122.github.io/playroom/docs/components/#link-controls) between buttons and a menu, or [send search results](https://dills122.github.io/playroom/docs/components/#browse-results) to a reader and a detail drawer.
+
+**[Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide)** · Try a map, a time picker and Previous/Next together. Choose Pond and Night, then use Next and your browser’s Back button. Download the HTML ZIP and rename a stop in the list to change the map and menu together.
+
 ## Quick start
 
 In a Tailwind CSS 4 project (4.1 or later), install the theme.
@@ -33,7 +39,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.18.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, the example gallery, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk. Five framework projects need HTTP for JavaScript modules. Their offline previews include screenshots and links to the live sites.
@@ -94,6 +100,8 @@ Search for “game card” or `pr-ribbon` in the [component guide](https://dills
 ## Work on Playroom
 
 Use Node.js 22 and npm. Run `npm ci`, `npm run build` and `npm test` from the repository root. The [homepage](index.html) and [theme workshop](showcase/index.html) have separate source files. The build updates their counts and the release label in [shared navigation](docs/site.js). Include generated files alongside changes to the [theme source](src).
+
+For a local release review, use Node 24 and install the Playwright browsers. Run `npm run test:qualify` and open `test-results/qualification/index.html`. The [qualification guide](test/qualification/README.md) explains how to replay a generated failure, review screenshots and record manual checks.
 
 See the [development guide](docs/gallery-and-development.md#work-on-playroom) for browser checks, packaging and adding demos. The [design recipes](docs/design-recipes.md) track feature examples by version. See the [changelog](CHANGELOG.md) for releases.
 

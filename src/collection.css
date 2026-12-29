@@ -241,6 +241,22 @@
   .pr-favorite {
     width: max(2.75rem, 44px);
   }
+  .pr-favorite[data-variant='label'] {
+    display: inline-flex;
+    justify-content: center;
+    gap: 0.35em;
+    box-sizing: border-box;
+    width: auto;
+    max-width: 100%;
+    min-width: 0;
+    min-height: max(44px, var(--pr-control-size));
+    aspect-ratio: auto;
+    padding: 0.35em 0.75em;
+    border-radius: var(--pr-radius);
+    font-size: 1rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
   .pr-favorite[aria-pressed='true'],
   .pr-favorite:hover {
     background: var(--pr-gold);

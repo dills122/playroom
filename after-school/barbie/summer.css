@@ -1,0 +1,45 @@
+/* Shared summer shelf. The component library draws buttons, inputs and tabs. */
+body[data-playroom]{
+  --pr-primary:#ffdb46;
+  --pr-on-primary:#671048;
+  --pr-secondary:#552286;
+  --pr-on-secondary:white;
+  --pr-on-bright:#390b64;
+  --pr-ink:#502057;
+  --pr-text:var(--pr-ink);
+  --pr-navy:#702073;
+  --pr-brown:#a01063;
+  --pr-link-ink:#9f095b;
+  --pr-link:var(--pr-link-ink);
+  --pr-focus:#390072;
+  --pr-surface-inset:white;
+  --pr-text-muted:#ce3389;
+  --pr-button-size:17px;
+  --pr-input-pad:6px;
+  --pr-control-pad:7px 14px;
+  --pr-gap:18px;
+  --pr-world-gap:0px;
+  margin:0;
+  font:400 17px/1.4 var(--pr-body);
+  color:var(--pr-ink);
+  background:#d2a2f5 url(daisies.svg) repeat;
+}
+.sprites{position:absolute;width:0;height:0}
+[hidden]{display:none!important}
+:where(a:not(.pr-button),button):focus-visible{outline:4px solid var(--pr-focus);outline-offset:3px}
+.pr-nav{
+  --pr-nav-tab:#ffd8ed;
+  --pr-nav-tab-ink:#851652;
+  --pr-nav-active:#ffe85d;
+  --pr-nav-ink:#681448;
+  --pr-control-pad:5px 0;
+  --pr-body:var(--pr-display);
+  background:transparent;
+  gap:5px;
+}
+.pr-nav > :is(a,button){
+  flex-basis:0;
+  gap:6px;
+  background-image:linear-gradient(#fffc,transparent 70%);
+  border:2px solid white;
+}

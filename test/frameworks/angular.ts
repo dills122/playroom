@@ -19,12 +19,13 @@ defineButton()
     <pr-picker [options]="settings" (pr-change)="pick($event)">
       <button>Shell</button><button>Leaf</button>
     </pr-picker>
-    <pr-button tone="blue"><button (click)="count.set(0)">Reset</button></pr-button>
+    <pr-button tone="blue"><button (click)="count.set(0)">Reset count</button></pr-button>
     <output>{{ count() }}</output>
   </section>`,
 })
 export class TestComponent {
-  settings = { active: 0 }
+  // A non-default initial selection catches a silently ignored property binding.
+  settings = { active: 1 }
   count = signal(0)
   pick(event: Event) {
     this.count.set((event as CustomEvent).detail.value)

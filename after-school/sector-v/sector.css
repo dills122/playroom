@@ -1,0 +1,71 @@
+/* Sector V palette and scale. The component rules come from Playroom. */
+html[data-playroom="shelf"] {
+  --pr-navy: #101c32;
+  --pr-ink: #152137;
+  --pr-blue: #233e60;
+  --pr-brown: var(--pr-navy);
+  --pr-edge: var(--pr-navy);
+  --pr-gold: #ffce25;
+  --pr-cream: #c7dae4;
+  --pr-paper: #fff9de;
+  --pr-accent: #607d9b;
+  --pr-mint: #baff68;
+  --pr-focus: #e7290e;
+  --pr-button-font: Impact, "Arial Black", var(--pr-display);
+  --pr-title-bg: #132d2c;
+  --pr-title-ink: var(--pr-mint);
+  --pr-shade-color: #ed7810;
+  --pr-stroke: 3px;
+  --pr-depth: 3px;
+  --pr-radius: 12px;
+  --pr-button-radius: 7px;
+  --pr-type-size: 1rem;
+  --pr-button-size: 1.05rem;
+  --pr-control-size: 2.75rem;
+  --pr-control-pad: .35em .6em;
+  --pr-heading-size: clamp(1.6rem, 3vw, 2.35rem);
+}
+
+main {
+  --pr-container-width: 75rem;
+  --pr-world-gap: clamp(.55rem, 1.5vh, 1.25rem);
+  min-height: 100svh;
+  align-content: center;
+}
+
+/* Inked masthead lettering over the artwork. */
+h1.pr-display {
+  --pr-primary: var(--pr-paper);
+  font-family: var(--pr-button-font);
+  font-size: clamp(2rem, 5vw, 4.25rem);
+  transform: skew(-6deg) rotate(-2deg);
+  text-transform: uppercase;
+  -webkit-text-stroke-width: .11em;
+  text-shadow: .04em .09em var(--pr-navy);
+}
+
+/* The room terminal is a local color scope within the same theme. */
+:is(.panel, .memo) {
+  --pr-surface: #153932;
+  --pr-surface-inset: #102e28;
+  --pr-text: #f6ffe9;
+  --pr-success: var(--pr-mint);
+  --pr-link-ink: #f6ffe9;
+}
+.panel .pr-heading { color: var(--pr-primary); }
+.panel .pr-input, .panel .edits a:hover { color: var(--pr-ink); }
+.pr-window-title { --pr-finish: linear-gradient(transparent, #0001); }
+.pr-button, .lever { text-transform: uppercase; letter-spacing: .025em; }
+
+footer { --pr-button-size: .92rem; }
+footer .pr-button { --pr-control-pad: .3em .55em; }
+
+.still * { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html:not(.enabled) * { animation: none !important; transition: none !important; }
+}
+
+/* Until the controllers mount, keep a readable route through every room. */
+.field-guide a { display: block; }
+html:not(.online) :is(.lever, .rooms, .memo, .enter-pin, footer button, .station, .report, .kit),
+.online .field-guide:not(:focus-within) { display: none; }

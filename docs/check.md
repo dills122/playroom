@@ -10,6 +10,35 @@ npx --package playroom-theme playroom check src pages
 
 For CI, put `"check:playroom": "playroom check"` in your package scripts and run `npm run check:playroom`. A clean run prints nothing and exits with code 0. Findings go to standard error with exit code 1. A bad command, unreadable input or empty source tree returns 2. Use `playroom check --help` for usage.
 
+## Check a bundled page
+
+Run the checker on the source HTML **before** building. For the [trail guide](web-components.md#restore-a-picker-and-sequence-together), link the CSS entry and JavaScript module in the source page so the checker can follow their imports.
+
+```html
+<link rel="stylesheet" href="./input.css">
+<script type="module" src="./trail.js"></script>
+```
+
+Run `playroom check index.html` in that folder. If the HTML only links to generated files such as `dist/main.css` and `dist/main.js`, the checker can report missing styles or registration even when the browser works. It skips build output and cannot infer the original files from a bundle name.
+
+## Connect controls in plain HTML
+
+For [linked controls](link-controls.md), load the classic helper before the script that calls it. The elements bundle registers Web Components. The separate links bundle supplies `Playroom.linkControls`.
+
+```html
+<script defer src="dist/elements.js"></script>
+<script defer src="dist/links.js"></script>
+<script defer src="planetarium.js"></script>
+```
+
+Run `playroom check index.html`. If the second tag is missing, a literal call in the page or a directly linked local script produces a finding like this one.
+
+```text
+planetarium.js:45:15 Playroom.linkControls() needs links.js. Load it in index.html before the call.
+```
+
+The checker examines each HTML page separately, including pages that share one script. It recognizes the original `links.js` filename even on a CDN. This check skips module calls, standalone JavaScript files and pages with opaque custom bundles that could supply the helper. It cannot verify that a file loads successfully or in the right order. Try both controls in a browser, too. If their keys disagree, the runtime error includes the control’s ID when available.
+
 ## Try a broken page
 
 Save the sample as `index.html` and run `npx --package playroom-theme playroom check index.html`.

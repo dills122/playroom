@@ -1,0 +1,215 @@
+// Link choices, not all changes. A map measures on resize, a sequence reports
+// an item and a picker reports an index. Only keys cross control boundaries.
+function check(ok, message) {
+  if (!ok) throw new TypeError('linkControls: ' + message)
+}
+
+function member(host, name) {
+  const tag = host?.localName
+  const native = tag === 'select' || tag === 'pr-select'
+  const map = tag === 'pr-connected'
+  const steps = tag === 'pr-sequence'
+  const tabs = tag === 'pr-tabs'
+  const label = name + ' <' + (tag || 'missing control') + '>' + (host?.id ? ' #' + host.id : '')
+  check(native || map || steps || tabs || tag === 'pr-picker', label + ' cannot share a selection')
+  const select = () => tag === 'select' ? host : host.querySelector('select')
+  const buttons = () => Array.from(host.control.querySelectorAll(tabs ? '[role="tab"]' : 'button'))
+  let keys
+  function read() {
+    if (native) {
+      const el = select()
+      check(el && !el.multiple, label + ' needs one single-choice select')
+      keys = Array.from(el.options, option => option.value)
+    } else if (map) {
+      check(host.options?.directory?.mode !== 'commands', label + ' needs selectable locations, not commands')
+      keys = host.controller.report.controls.map(item => item.key)
+    } else if (steps) {
+      const items = host.options?.items
+      check(Array.isArray(items), label + ' needs an array of keys in options.items')
+      keys = items.slice()
+    } else {
+      keys = buttons().map(button => button.dataset.key)
+    }
+    check(keys.length && keys.every(key => typeof key === 'string' && key.trim()),
+      label + (steps ? ' needs string keys in options.items' : native ? ' needs option values' : ' needs data-key on each button'))
+    const unique = new Set()
+    for (const key of keys) {
+      check(!unique.has(key), label + ' repeats key "' + key + '"')
+      unique.add(key)
+    }
+    return keys
+  }
+  return {
+    host, name, label, read,
+    field: native ? select : null,
+    event: native ? 'change' : map ? 'pr-activate' : 'pr-change',
+    ready: () => native || !!host.controller,
+    key(event) {
+      if (event.target !== (native ? select() : host)) return
+      if (native) return select().value
+      if (map) return event.detail.key
+      return steps ? event.detail.value : keys[event.detail.value]
+    },
+    enabled(key) {
+      const i = keys.indexOf(key)
+      if (i < 0) return false
+      if (native) return !select().options[i]?.matches(':disabled')
+      if (map) return host.controller.report.controls.some(item => item.key === key)
+      return steps || !buttons()[i]?.disabled
+    },
+    write(key) {
+      const controller = host.controller
+      const index = keys.indexOf(key)
+      if (native) select().value = key
+      else if (map) {
+        if (controller.report.selected !== key) controller.select(key)
+      } else if (tabs || controller.index !== index) controller.select(index, { silent: true })
+    },
+  }
+}
+
+// A group has one key and one or more views. Each view can use a different
+// order. Never replace an author's options, controllers or event handlers.
+export function linkControls(groups, { initial = {}, render, hash, signal } = {}) {
+  const names = Object.keys(groups)
+  check(names.length, 'provide at least one group')
+  check(!hash || /^[\w-]+$/.test(hash), 'hash must be a simple prefix without #')
+  const members = names.flatMap(name => {
+    const controls = Array.isArray(groups[name]) ? groups[name] : [groups[name]]
+    check(controls.length, name + ' has no controls')
+    return controls.map(host => member(host, name))
+  })
+  const hosts = members.map(m => m.host)
+  check(new Set(hosts).size === hosts.length, 'a control can belong to only one group')
+  const win = hosts[0].ownerDocument.defaultView
+  for (const name of Object.keys(initial)) check(names.includes(name), 'unknown group "' + name + '"')
+  const life = new AbortController()
+  const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: life.signal })
+  const prefix = '#' + hash + '/'
+  let lastHash = hash && win.location.hash
+  const forms = new Set()
+  let value, defaults, busy = false
+  const ready = () => members.every(m => m.ready())
+  const allowed = next => members.every(m => m.enabled(next[m.name]))
+  function paint(next, source = null) {
+    if (busy || life.signal.aborted || !ready()) return false
+    const valid = allowed(next)
+    if (!valid && !value) return false
+    busy = true
+    try {
+      if (valid) value = Object.freeze(next)
+      for (const m of members) m.write(value[m.name])
+      if (!valid) return false
+      if (source && hash) {
+        win.location.hash = prefix + names.map(n => encodeURIComponent(value[n])).join('/')
+        // hashchange is queued. A later restore must win over our own pending event.
+        lastHash = win.location.hash
+      }
+      render?.(value, source)
+      return true
+    } finally {
+      busy = false
+    }
+  }
+  function saved() {
+    if (!hash || !win.location.hash.startsWith(prefix)) return defaults
+    const parts = win.location.hash.slice(prefix.length).split('/')
+    if (parts.length !== names.length) return defaults
+    let next
+    try {
+      next = Object.fromEntries(names.map((n, i) => [n, decodeURIComponent(parts[i])]))
+    } catch {
+      return defaults
+    }
+    return allowed(next) ? next : defaults
+  }
+  function restore(patch) {
+    if (!value || !patch || Object.keys(patch).some(n => !names.includes(n))) return false
+    return paint({ ...value, ...patch })
+  }
+  // The browser resets fields after dispatching reset, without a change event.
+  // Reconcile the whole form in one render. Honor prevented resets and teardown.
+  function reset(event) {
+    const form = event.currentTarget
+    win.setTimeout(() => {
+      if (event.defaultPrevented || life.signal.aborted || !value) return
+      const next = { ...value }
+      let source
+      for (const m of members) {
+        const field = m.field?.()
+        if (field?.form !== form || next[m.name] === field.value) continue
+        next[m.name] = field.value
+        source = m.host
+      }
+      if (source) paint(next, source)
+    })
+  }
+  function sync() {
+    if (life.signal.aborted || !ready()) return
+    const first = new Map()
+    for (const m of members) {
+      const keys = m.read()
+      const form = m.field?.().form
+      if (form && !forms.has(form)) {
+        forms.add(form)
+        listen(form, 'reset', reset)
+      }
+      if (!first.has(m.name)) first.set(m.name, new Set(keys))
+      const expected = first.get(m.name)
+      const actual = new Set(keys)
+      for (const key of expected) check(actual.has(key), m.label + ' is missing key "' + key + '"')
+      for (const key of actual) check(expected.has(key), m.label + ' has unexpected key "' + key + '"')
+    }
+    if (value) {
+      check(allowed(value), 'the current selection is no longer available')
+      for (const m of members) m.write(value[m.name])
+      return
+    }
+    defaults = Object.fromEntries(names.map(n => [n, initial[n] ?? first.get(n).values().next().value]))
+    check(allowed(defaults), 'choose an enabled initial key in each group')
+    // The first render can reveal a whole hidden panel. Measure newly visible
+    // maps now so they never paint their temporary zero-width menu.
+    const hidden = hosts.filter(host => host.localName === 'pr-connected' && !host.control.clientWidth)
+    paint(saved())
+    for (const host of hidden) if (host.control?.clientWidth) host.controller?.refresh()
+  }
+  function destroy() {
+    life.abort()
+    forms.clear()
+    signal?.removeEventListener('abort', destroy)
+  }
+  const api = { get value() { return value }, restore, destroy }
+  if (signal?.aborted) return api
+  signal?.addEventListener('abort', destroy, { once: true })
+  for (const m of members) {
+    listen(m.host, 'pr-ready', event => {
+      if (event.target !== m.host) return
+      try {
+        sync()
+      } catch (error) {
+        destroy()
+        m.host.dispatchEvent(new CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
+      }
+    })
+    listen(m.host, m.event, event => {
+      if (!value || busy || !ready()) return
+      const key = m.key(event)
+      if (key !== undefined) paint({ ...value, [m.name]: key }, m.host)
+    })
+  }
+  if (hash) listen(win, 'hashchange', () => {
+    const current = win.location.hash
+    if (current === lastHash) return
+    lastHash = current
+    if (!value || (current && !current.startsWith(prefix))) return
+    const next = saved()
+    if (names.some(n => next[n] !== value[n])) paint(next)
+  })
+  try {
+    sync()
+  } catch (error) {
+    destroy()
+    throw error
+  }
+  return api
+}

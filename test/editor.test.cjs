@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const { readFileSync } = require('node:fs')
 const { completion } = require('../editor/vscode/context.js')
-const { inspect, css } = require('../editor/vscode/imports.js')
+const { inspect, css, registration } = require('../editor/vscode/imports.js')
 const catalog = require('../catalog.json')
 const pkg = require('../package.json')
 const library = require('../docs/components/library.js')
@@ -81,4 +81,43 @@ test('script subpaths register the same functions exposed by their declarations'
     vm.runInNewContext(readFileSync(file, 'utf8'), scope)
     assert.equal(typeof scope.Playroom[name], 'function')
   }
+})
+
+test('tag lookup, editor text and the example use the same behavior and imports', () => {
+  const declarations = require('../custom-elements.json').modules[0].declarations
+  for (const id of ['connected', 'picker', 'sequence']) {
+    const tag = 'pr-' + id
+    const spec = catalog.elements[tag]
+    assert.equal(spec.guide, id)
+    assert.ok(library[id].render().includes('<' + tag))
+    const declaration = declarations.find(item => item.tagName === tag)
+    assert.ok(declaration.description.startsWith(library[id].use))
+    const result = inspect(tag, catalog)
+    assert.deepEqual(result, inspect('<' + tag + '>', catalog))
+    assert.deepEqual(result.unknown, [])
+    assert.deepEqual(result.elements, [tag])
+    assert.deepEqual(new Set(result.styles), new Set(catalog.guides[id].css))
+  }
+  assert.deepEqual(inspect('pr-button', catalog).elements, [])
+  assert.deepEqual(inspect('.pr-picker', catalog).unknown, ['pr-picker'])
+  const source = '<pr-picker class="pr-picker"></pr-picker><script>' +
+    'document.querySelector("pr-picker").addEventListener("pr-ready", refresh)</script>'
+  assert.deepEqual(inspect(source, catalog).unknown, ['pr-picker'])
+  assert.deepEqual(inspect(source.replace(' class="pr-picker"', ''), catalog).unknown, [])
+})
+
+test('every suggested registration exists in the public elements module', async () => {
+  const api = await import('../dist/elements.mjs')
+  for (const tag of Object.keys(catalog.elements)) {
+    const source = registration([tag])
+    const name = source.match(/import { (\w+) }/)[1]
+    assert.equal(typeof api[name], 'function', tag)
+    assert.ok(source.endsWith(name + '()'))
+    const spec = catalog.elements[tag]
+    if (spec.binding && tag !== 'pr-' + spec.guide) {
+      assert.ok(spec.description, tag + ' needs its own editor description')
+      assert.notEqual(spec.description, catalog.guides[spec.guide].description)
+    }
+  }
+  assert.equal(registration([]), '')
 })

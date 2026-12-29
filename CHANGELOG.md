@@ -1,5 +1,25 @@
 # Playroom changelog
 
+## 0.18.0 · Connected controls and page restoration
+
+- **Linked choices.** [`linkControls`](https://github.com/dills122/playroom/blob/v0.18.0/docs/link-controls.md) is an optional import from `playroom-theme/links`. Share a selection across a picker, tabs, a select, a map and a sequence. Maps now emit `pr-activate` for location presses. Tab controllers accept `select(index, { silent: true })`.
+- **Building with Web Components.** [Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) combines a map, a picker and Previous/Next. Download the HTML page or copy the markup, CSS and JS module for Tailwind. Search and editor links point to working tag examples. The import finder can generate registrations for the tags you paste.
+- **Pictures and menus.** [Connected layouts](https://github.com/dills122/playroom/blob/v0.18.0/docs/connected.md) can pair controls with a persistent directory by key. Mirror real links and dialog commands, position labels or an action from the resolved target, and use the shared screen frame inset.
+- **Lifecycle.** A failed Connected mount releases its menu listeners. Focus follows the active picture target into view when a short screen switches to the directory. Synchronous registration during parsing preserves restored choices.
+- **Controls.** [Picker and sequence](https://github.com/dills122/playroom/blob/v0.18.0/docs/choices.md) support keyed selection and silent restoration respectively. Picker callbacks receive the activation event. The elements entry exports `whenReady` for coordinating interactive hosts.
+- **Catalog.** [Choose searchable fields](https://github.com/dills122/playroom/blob/v0.18.0/docs/catalog-options.md), opt into reconciling browser-restored values and use labeled favorite buttons. Existing matching and selection defaults remain available.
+- **Printing.** Use `data-pr-print` with `stage.css` to print a nested article or craft sheet while keeping its illustrations.
+- **Size.** The optional all-elements bundle grows by about 1.8 KB gzip versus 0.17.0. The standalone base stylesheet stays the same size. See the [field measurements](https://github.com/dills122/playroom/blob/v0.18.0/docs/research/after-school-018/README.md) for individual imports.
+- **Examples.** All six [After School sites](https://dills122.github.io/playroom/after-school/) exercise the updated package. [Compare targets](https://dills122.github.io/playroom/docs/research/layout-lab/targets.html) shows how their controls fit and respond to resizing.
+- **Connection diagnostics.** `playroom check` reports missing `links.js` for recognizable classic-script calls. A mismatched control now includes its element ID when available. See [checker limits](https://github.com/dills122/playroom/blob/v0.18.0/docs/check.md).
+- **Local qualification.** Exercise standalone guide pages, generated interaction sequences, visual references, framework builds and independent sites against a packed candidate. Review each component’s evidence and record manual checks separately.
+
+### Fixes since 0.17.0
+
+- Sequence buttons recover their original text when refreshed or reconnected after the last item. Illustrated labels retain their icons and author edits survive teardown.
+- A composition that switches to a full-width directory can return to its pictured arrangement when space becomes available. Genuine overlap and clipping still trigger fallback.
+- The [Web Component guide](https://github.com/dills122/playroom/blob/v0.18.0/docs/web-components.md) covers activation, initialization and restoration. The [six-site review](https://github.com/dills122/playroom/blob/v0.18.0/docs/research/after-school-field-test/README.md) records where the published 0.17.0 package helped and where custom work remained.
+
 ## 0.17.0 · Interactive worlds
 
 - **Linked sites.** [Link rooms in Layout Lab](docs/research/layout-lab/connected.html#orbit?rooms=1), preview the visitor experience and take it home as offline HTML or a ZIP. The optional [worlds module](docs/interactive-worlds.md) connects sections, native dialogs, activities and pages with text navigation, browser history, focus restoration and optional visit memory.

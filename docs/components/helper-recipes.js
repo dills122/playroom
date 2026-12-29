@@ -27,6 +27,313 @@ function addHelperRecipes(add, all) {
     })
   }
 
+  // Each of these examples is also the full-page export. Keep setup local to its markup.
+  const elements = ['elements.css', 'elements.js']
+  const mapped = ['connected.css', ...elements]
+  example(
+    'Illustrated worlds',
+    'connected',
+    'Connected map',
+    'pr-connected picture menu hotspots directory key pair a picture with a menu',
+    'Pair a picture with a text menu. Use the same key for a location in both views.',
+    'Change a button label or move it in the menu. The picture uses its key and coordinates, so the two views stay together.',
+    'Choose Pond on the map, then Gate in the menu. Both sets of buttons should mark the same place.',
+    mapped,
+    `<div class="pr-stack">
+  <pr-connected id="park" role="group" aria-label="Park map"></pr-connected>
+  <div class="pr-nav" id="places" role="group" aria-label="Choose a place">
+    <button type="button" data-key="gate" data-x="94" data-y="58">Gate</button>
+    <button type="button" data-key="pond" data-x="290" data-y="98">Pond</button>
+  </div>
+  <output id="place">Gate</output>
+</div>`,
+    function parkMap() {
+      const menu = document.querySelector('#places')
+      const layers = Array.from(menu.children, button => ({
+        type: 'control', key: button.dataset.key, label: button.textContent,
+        x: Number(button.dataset.x), y: Number(button.dataset.y),
+        width: 148, height: 82, radius: 36,
+      }))
+      document.querySelector('#park').options = {
+        project: {
+          format: 'playroom-connected', version: 1, title: 'Park', parameter: 'Time',
+          value: 0, selected: 'gate', wide: { width: 384, height: 156, layers },
+        },
+        directory: { root: menu },
+        activate(key, layer) {
+          document.querySelector('#place').textContent = layer.label
+        },
+      }
+    }
+  )
+
+  example(
+    'Form controls',
+    'picker',
+    'Button picker',
+    'pr-picker choose one day night pressed button group selectKey restore choice',
+    'Choose one of a few visible buttons. Restore a saved choice by key, even if the buttons change order.',
+    'A press calls change, including a repeat press. Calling selectKey updates the pressed button silently. Render any text you own when restoring.',
+    'Choose Night and then Day. Try Tab and Space. The field note should follow the pressed button.',
+    elements,
+    `<div class="pr-stack">
+  <pr-picker id="shift" class="pr-nav" role="group" aria-label="Time of day">
+    <button type="button" data-key="day">Day</button>
+    <button type="button" data-key="night">Night</button>
+  </pr-picker>
+  <output id="clue">Look for a dragonfly.</output>
+</div>`,
+    function shiftPicker() {
+      const clues = { day: 'Look for a dragonfly.', night: 'Listen for a frog.' }
+      document.querySelector('#shift').options = {
+        change(index, button) {
+          document.querySelector('#clue').textContent = clues[button.dataset.key]
+        },
+      }
+    }
+  )
+
+  example(
+    games,
+    'sequence',
+    'Step through a sequence',
+    'pr-sequence previous next steps counter slideshow captions restore silent',
+    'Step through a list with Previous and Next. Keep the caption, counter and end buttons in sync.',
+    'Use end: "wrap" to cycle. To restore the second stop without calling change, use controller.select(1, { silent: true }).',
+    'Advance to the third stop and back. At each end, the button pointing past the list is disabled.',
+    elements,
+    `<pr-sequence class="pr-stack" id="walk">
+  <output class="pr-heading">Start at the gate.</output>
+  <div class="pr-cluster">
+    <button class="pr-button" type="button" data-back>Previous</button>
+    <span data-count></span>
+    <button class="pr-button" type="button" data-next>Next</button>
+  </div>
+</pr-sequence>`,
+    function walkSequence() {
+      const walk = document.querySelector('#walk')
+      walk.options = {
+        items: ['Start at the gate.', 'Follow the stream.', 'Finish at the pond.'],
+        caption: walk.querySelector('output'),
+        position: walk.querySelector('[data-count]'),
+        previous: walk.querySelector('[data-back]'),
+        next: walk.querySelector('[data-next]'),
+      }
+    }
+  )
+
+  example(
+    scenes,
+    'link-controls',
+    'Link controls',
+    'linkControls shared selection together sync connect controls composition select picker data-key',
+    'Choose a station by name or number. The buttons and menu use the same keys in different orders. Playroom keeps the choices together.',
+    'Give each button a data-key that matches an option value. Link the two controls under one name, station. Add a second name for an independent choice.',
+    'Pick Acorn FM, then choose Channel 1 from the menu. Try swapping the two options in the downloaded HTML. The name should still match the channel.',
+    [...elements, 'links.js'],
+    `<div class="pr-card pr-stack">
+  <pr-picker id="stations" class="pr-nav" role="group" aria-label="Station">
+    <button type="button" data-key="pond">Pond Radio</button>
+    <button type="button" data-key="acorn">Acorn FM</button>
+  </pr-picker>
+  <label>Channel
+    <select id="channels" class="pr-input">
+      <option value="acorn">Channel 2</option>
+      <option value="pond" selected>Channel 1</option>
+    </select>
+  </label>
+  <output id="now" class="pr-panel">Pond Radio · Birdwatch</output>
+</div>`,
+    function radio() {
+      const stations = document.querySelector('#stations')
+      const channels = document.querySelector('#channels')
+      const shows = { pond: 'Pond Radio · Birdwatch', acorn: 'Acorn FM · Story hour' }
+      Playroom.linkControls({ station: [stations, channels] }, {
+        render({ station }) {
+          document.querySelector('#now').textContent = shows[station]
+        },
+      })
+    }
+  )
+
+  example(
+    scenes,
+    'browse-results',
+    'Browse search results',
+    'catalog sequence drawer filter results search show details link components play together change callback',
+    'Search the field notes, step through the matches and open a fact. The catalog supplies the list. Previous and Next read that list each time you move.',
+    'Use change(rows) when one control produces new content. Here it replaces the reading list and returns to the first match. Use Link controls when two views share a fixed set of choices.',
+    'Search for lake, go to the second match and open its fact. Press Escape, then search for moon. The old result should disappear and its button should be disabled.',
+    ['collection.css', 'direction.css', ...elements],
+    `<section id="fieldBook" class="pr-stack">
+  <h2 class="pr-heading">Field notes</h2>
+  <div id="reader" class="pr-stack" hidden>
+    <label>Animal or habitat
+      <input type="search" class="pr-input" placeholder="Try lake" id="query">
+    </label>
+    <pr-sequence class="pr-stack">
+      <output class="pr-panel">No matches. Try another name.</output>
+      <div class="pr-cluster">
+        <button type="button" class="pr-button" data-back>Previous</button>
+        <span data-count></span>
+        <button type="button" class="pr-button" data-next>Next</button>
+      </div>
+    </pr-sequence>
+    <button type="button" id="fact" class="pr-button" data-tone="blue">Open fact</button>
+  </div>
+  <pr-catalog>
+    <ul class="pr-stack">
+      <li><strong>Otter · Lake</strong><p>Look for tracks with five toes.</p></li>
+      <li><strong>Owl · Woods</strong><p>Listen for a call at dusk.</p></li>
+      <li><strong>Frog · Lake</strong><p>Watch the water for ripples.</p></li>
+    </ul>
+  </pr-catalog>
+  <pr-drawer>
+    <dialog class="pr-panel" aria-labelledby="animal">
+      <h2 class="pr-heading" id="animal"></h2>
+      <p data-body></p>
+      <form method="dialog"><button class="pr-button">Close</button></form>
+    </dialog>
+  </pr-drawer>
+</section>`,
+    function fieldBook() {
+      const find = selector => document.querySelector('#fieldBook ' + selector)
+      const catalog = find('pr-catalog')
+      const pages = find('pr-sequence')
+      const drawer = find('pr-drawer')
+      const title = find('output')
+      const empty = title.textContent
+      let matches = []
+      pages.options = {
+        items: () => matches, initial: false,
+        previous: find('[data-back]'), next: find('[data-next]'), position: find('[data-count]'),
+        change(item) { title.textContent = item.name },
+      }
+      catalog.options = {
+        items: Array.from(catalog.querySelectorAll('li'), row => ({
+          name: row.querySelector('strong').textContent, fact: row.querySelector('p').textContent,
+        })),
+        search: find('#query'), searchFields: ['name'],
+        change(rows) {
+          matches = rows
+          if (!rows.length) title.textContent = empty
+          find('#fact').disabled = !rows.length
+          pages.controller?.select(0)
+        },
+      }
+      function ready() {
+        Playroom.whenReady([catalog, pages, drawer], () => {
+          pages.controller.select(0)
+          find('#fact').onclick = () => {
+            const item = matches[pages.controller.index]
+            if (item) drawer.controller.show(item.name, item.fact)
+          }
+          catalog.hidden = true
+          find('#reader').hidden = false
+        })
+      }
+      if (typeof Playroom !== 'undefined' && Playroom.whenReady) ready()
+      else catalog.addEventListener('pr-ready', ready, { once: true })
+    }
+  )
+
+  example(
+    scenes,
+    'trail-guide',
+    'Build a trail guide',
+    'combine components build a site whenReady multiple controls browser back history restore state deep link map and menu',
+    'Connect a map, time picker and walking route. Each stop has one key, one position and two clues. A shared link opens the same stop at the same time of day.',
+    'Change a stop in the HTML list. Its name, map button, menu and walking order come from that list. Keep each id unique and stable so saved links keep working.',
+    'Choose Pond, switch to Night and press Next. Use Back to return to Pond at night. Download the HTML ZIP, edit a clue and reload.',
+    [...mapped, 'links.js'],
+    `<section class="pr-card pr-stack" id="trail">
+  <h2 class="pr-heading">Pond Club nature trail</h2>
+  <div class="pr-stack" id="tour" hidden>
+    <pr-picker class="pr-nav" role="group" aria-label="Time of day">
+      <button type="button" data-key="day">Day</button>
+      <button type="button" data-key="night">Night</button>
+    </pr-picker>
+    <pr-connected role="group" aria-label="Trail map"></pr-connected>
+    <div class="pr-nav" id="stops" role="group" aria-label="Trail stops"></div>
+    <pr-sequence class="pr-stack">
+      <output class="pr-panel"></output>
+      <div class="pr-cluster">
+        <button type="button" class="pr-button" data-back>Previous</button>
+        <span data-count></span>
+        <button type="button" class="pr-button" data-next>Next</button>
+      </div>
+    </pr-sequence>
+  </div>
+  <details open>
+    <summary>All field notes · day and night</summary>
+    <ol class="pr-stack">
+      <li id="gate" data-x="68" data-y="120">
+        <strong>Gate</strong>
+        <p>Look for butterfly wings.</p><p>Watch for moths by the lamp.</p>
+      </li>
+      <li id="pond" data-x="202" data-y="52">
+        <strong>Pond</strong>
+        <p>Spot a turtle on a log.</p><p>Listen for tree frogs.</p>
+      </li>
+      <li id="oak" data-x="336" data-y="120">
+        <strong>Oak</strong>
+        <p>Find an acorn cap.</p><p>Listen for a hoot.</p>
+      </li>
+    </ol>
+  </details>
+</section>`,
+    function natureTrail() {
+      const trail = document.querySelector('#trail')
+      const map = trail.querySelector('pr-connected')
+      const time = trail.querySelector('pr-picker')
+      const walk = trail.querySelector('pr-sequence')
+      const menu = trail.querySelector('#stops')
+      const notes = Array.from(trail.querySelectorAll('li'))
+      const keys = notes.map(note => note.id)
+      const layers = []
+      for (const [i, note] of notes.entries()) {
+        const label = note.querySelector('strong').textContent
+        const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.key = note.id
+        button.textContent = label
+        menu.append(button)
+        layers.push({
+          type: 'control', key: note.id, label, radius: 34, width: 118, height: 78,
+          x: Number(note.dataset.x), y: Number(note.dataset.y),
+        })
+        if (i) layers.unshift({ type: 'connector', key: 'path-' + i, label: 'Path',
+          kind: 'curve', from: keys[i - 1], to: note.id })
+      }
+      map.options = {
+        project: {
+          format: 'playroom-connected', version: 1, title: 'Trail', parameter: 'Time',
+          value: 0, wide: { width: 404, height: 174, layers },
+        },
+        directory: { root: menu },
+      }
+      walk.options = {
+        items: keys, initial: false,
+        previous: walk.querySelector('[data-back]'), next: walk.querySelector('[data-next]'),
+        position: walk.querySelector('[data-count]'),
+      }
+
+      // The map and steps share a stop. Time is independent. Save both in the URL.
+      Playroom.linkControls({ stop: [map, walk], shift: time }, {
+        hash: 'trail',
+        render({ stop, shift }) {
+          const note = notes[keys.indexOf(stop)]
+          walk.querySelector('output').textContent = note.querySelector('strong').textContent +
+            ' · ' + note.querySelectorAll('p')[shift === 'night' ? 1 : 0].textContent
+          if (trail.querySelector('#tour').hidden) {
+            trail.querySelector('#tour').hidden = false
+            trail.querySelector('details').open = false
+          }
+        },
+      })
+    }
+  )
+
   example(
     games,
     'pattern',

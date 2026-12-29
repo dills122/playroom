@@ -227,3 +227,48 @@ test('rendered snapshots prove registration only for hosts marked by the runtime
   })
   assert.match(result.stderr, /pr-card has no visible registration/)
 })
+
+test('check names the classic linkControls call and only the page missing links.js', (t) => {
+  const site = {
+    'app/planetarium.js': 'throw Error("never execute")\n  Playroom.linkControls({})',
+    'sky.html': '<script defer src="dist/elements.js"></script>\n<script defer src="app/planetarium.js?v=2"></script>',
+    'works.html': '<script defer src="https://cdn.example/dist/links.js?v=1"></script><script defer src="app/planetarium.js"></script>',
+    'inline.htm': '<script type="text/javascript">\n    window.Playroom.linkControls({})</script>',
+  }
+  const result = check(t, site)
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /planetarium\.js:2:3 .*Playroom\.linkControls.*links\.js.*sky\.html/)
+  assert.match(result.stderr, /inline\.htm:2:5 .*Playroom\.linkControls.*links\.js/)
+  assert.doesNotMatch(result.stderr, /works\.html|never execute/)
+  assert.equal(result.stderr.trim().split('\n').length, 2)
+  site['sky.html'] = '<script defer src="dist/links.js"></script>' + site['sky.html']
+  site['inline.htm'] = '<script src="./links.js#local"></script>' + site['inline.htm']
+  clean(check(t, site))
+})
+
+test('check ignores comments, quoted recipes, module entry points and custom helpers', (t) => {
+  const call = 'Playroom.linkControls({})'
+  clean(check(t, {
+    'example.html': `<!-- <script>${call}</script> -->
+      <script>const sample = "${call}" // ${call}
+       /* ${call} */
+       other.Playroom.linkControls({})
+      </script>
+      <script type="text/plain">${call}</script>`,
+    'module.html': `<script type="module">import * as Playroom from "playroom-theme/links";${call}</script>
+      <script type="module" src="./module.js"></script>`,
+    'module.js': `import * as Playroom from "playroom-theme/links";${call}`,
+    'bundle.html': `<script src="dist/custom-bundle.js"></script><script>${call}</script>`,
+    'custom.html': `<script src="./custom.js"></script><script>${call}</script>`,
+    'custom.js': 'window.Playroom.linkControls = makeLinker()',
+    'standalone.js': call,
+    'route.vue': `<script>${call}</script>`,
+  }))
+})
+
+test('check only follows classic scripts inside the selected project', (t) => {
+  clean(check(t, {
+    'other.js': 'Playroom.linkControls({})',
+    'app/index.html': '<script src="../other.js"></script>',
+  }, 'app/index.html'))
+})
