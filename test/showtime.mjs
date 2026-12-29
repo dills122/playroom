@@ -170,10 +170,12 @@ export async function showtime(browser) {
       const download = await downloading
       assert.equal(readFileSync(await download.path(), 'utf8'), code)
       const prefix = new URL('../dist/', import.meta.url).href
+      const cdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@' + require('../package.json').version + '/dist/'
+      assert.ok(code.includes(cdn + 'composition.js'), 'Export must load the current composition helper')
       await page.goto(new URL('../example.html', import.meta.url).href)
       await page.setContent(
         code
-          .replaceAll('https://cdn.jsdelivr.net/npm/playroom-theme@0.7.0/dist/', prefix)
+          .replaceAll(cdn, prefix)
           .replace('src="art.webp"', 'src="adventures/workshop/art.webp"')
       )
       await arranged()

@@ -21,7 +21,7 @@ const staticList = [
 for (const path of [
   'index.html', 'showcase/index.html', 'docs/site.js', 'gallery/index.html', 'sites/index.html',
   'README.md', 'docs/gallery-and-development.md', 'docs/design-recipes.md',
-  'designer/studio.js', 'docs/research/layout-lab/index.html', 'docs/research/layout-lab/studio.js',
+  'designer/index.html', 'designer/studio.js', 'docs/research/layout-lab/index.html', 'docs/research/layout-lab/studio.js',
 ]) {
   const previous = readFileSync(path, 'utf8')
   const current = previous

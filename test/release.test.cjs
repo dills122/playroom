@@ -54,12 +54,13 @@ test('copyable CDN examples and layout exports match the release version', () =>
   for (const path of [
     'README.md',
     'docs/design-recipes.md',
+    'designer/index.html',
     'designer/studio.js',
     'docs/research/layout-lab/index.html',
     'docs/research/layout-lab/studio.js',
   ]) {
     const text = readFileSync(path, 'utf8')
-    const pins = [...text.matchAll(/playroom-theme@(\d+\.\d+\.\d+)/g)].map((match) => match[1])
+    const pins = [...text.matchAll(/(?:playroom-theme@|Playroom v)(\d+\.\d+\.\d+)/g)].map((match) => match[1])
     assert.deepEqual([...new Set(pins)], [version], path)
   }
 })

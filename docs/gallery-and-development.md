@@ -45,9 +45,14 @@ npm run test:browser
 npm run test:engines
 npm run test:pages
 npm run test:components
-npm run test:after-school
+npm run test:rebind
+npm run test:field
+npm run test:build-path
+npm run test:after-school -- --npm
 npm run test:worlds
 ```
+
+To review a release locally, use Node.js 24 and run `npm run test:qualify`. Open `test-results/qualification/index.html` for the results. The [qualification guide](../test/qualification/README.md) explains what runs against the packed package, how to repeat a failing sequence and which checks need a person.
 
 GitHub Pages serves the root of `main` with `.nojekyll`. Edit the [homepage](../index.html) and [theme workshop](../showcase/index.html) separately. The shared navigation lives in [site.js](site.js) and [site.css](site.css). Run `npm run build` to refresh public counts, version labels and the library assets. Include regenerated files alongside source changes. The Pages test runs under a local `/playroom/` prefix. After a deployment, `npm run test:pages -- --live` checks the public site. The [CI workflow](https://github.com/dills122/playroom/blob/main/.github/workflows/checks.yml) checks for drift, tests the theme helper and package contents, then runs the demos in Chromium. A second job checks key layout, editor and interaction flows in Firefox and WebKit. Chromium also compares fixed scenes with stored visual references. Browser tests cover five viewport widths from 320 to 1180 pixels, common WCAG A and AA issues with axe-core, and one or more tasks on each site. Automated checks only cover part of accessibility testing.
 
