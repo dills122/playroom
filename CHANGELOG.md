@@ -1,5 +1,10 @@
 # Playroom changelog
 
+## 0.16.6 · Connected editor guidance and Studio checks
+
+- **Layout Lab.** The [editing guide](docs/connected.md#editing) explains local drafts, recovery, shared links and the current visibility and lock controls.
+- **Studio compatibility.** The optional offline check now exercises both starter and freehand projects, additional pages with drawings and linked art that uses the destination name as its label. No runtime API changes.
+
 ## 0.16.5 · Preview history and a new way to explore Playroom
 
 - **Preview history.** Closing a preview in an ordinary iframe preserves the browser’s Forward entry. Reopening a viewer quickly no longer lets a delayed close clear the new preview. Existing calls to `viewer()` and `viewport()` work without changes.

@@ -13,9 +13,9 @@
 
 ## Editing
 
-Wide and tall frames have independent layer stacks. Match control keys between frames to preserve selection and focus. Edits affect the displayed frame. The slider name and value are shared. Each starter keeps its draft until you leave the tab. Use **Export → Project JSON** before reloading. **Open JSON** accepts the connected format. The [scene editor](research/layout-lab/index.html) still opens earlier Playroom scene files.
+Wide and tall frames have independent layer stacks. Match control keys between frames to preserve selection and focus. Edits affect the displayed frame. The slider name and value are shared. Each starter saves a draft in this browser when local storage is available. Use **Drafts** to recover a saved version. A shared link opens separately from your saved work. Use **Export → Project JSON** to keep a portable backup. **Open JSON** accepts the connected format. The [scene editor](research/layout-lab/index.html) still opens earlier Playroom scene files.
 
-- In Layers, use the dot to toggle visibility and the diamond to lock a layer. Select a control to move it or type its offsets. Arrows reorder siblings. Earlier layers draw underneath later layers. Reordering track members also changes their order on the track.
+- In Layers, use the eye to toggle visibility and the padlock to lock a layer. Select a control to move it or type its offsets. Arrows reorder siblings. Earlier layers draw underneath later layers. Reordering track members also changes their order on the track.
 - Add a group, then choose it as the parent of a free layer. Set a pivot, rotation, mirrors and independent scales. Track members share the track’s parent. Detach a control with **Free placement** before assigning it elsewhere.
 - Add a joint for a shared branch point. Use **From** and **To** on a connector to choose controls, groups, artwork or joints. Port coordinates are percentages within the target. Drag a yellow endpoint to attach it to a control.
 - **Slider links** sets the property values at 0 and 100. A descending range reverses motion. Press **Play** to scrub back and forth. The exported page starts at the saved value and never autoplays.
@@ -91,7 +91,7 @@ if (shift && (shift.dx || shift.dy)) {
 
 ### Verification
 
-Run `node test/wireframes.mjs --full` for 24 wireframes at four sizes and 101 positions. With a trusted local Studio checkout, `node test/studio-gallery.mjs /path/to/playroom-studio` loads the six gallery projects offline, checks picture destinations and compares host overlays with native picture layers. It tries repairs in memory and leaves the original projects alone. The public browser suite includes a partial overlap and a collision that occurs only at slider value 17.
+Run `node test/wireframes.mjs --full` for 24 wireframes at four sizes and 101 positions. With a trusted local Studio checkout, `node test/studio-gallery.mjs /path/to/playroom-studio` loads the Studio 0.2 gallery offline (six starters and six freehand projects, including drawings on inner pages), checks picture destinations and compares host overlays with native picture layers. It tries repairs in memory and leaves the original projects alone. The public browser suite includes a partial overlap and a collision that occurs only at slider value 17.
 
 The optional connected browser script and CSS together measure 11,541 gzip bytes in v0.14.0, up from 9,583 in v0.13.1. Their combined budget is 12 KiB. Pages using only the core theme load neither file.
 
