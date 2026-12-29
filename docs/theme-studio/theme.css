@@ -304,3 +304,9 @@ a:hover {
     font-size: 0.82rem;
   }
 }
+
+.pr-banner .top{padding-top:1.3rem;margin-top:0}
+.top a{text-decoration:underline;text-underline-offset:.2em}
+.origin{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;margin:0 0 1rem;font-weight:bold}
+#looks{margin-bottom:1rem}
+#fresh{min-height:36px}

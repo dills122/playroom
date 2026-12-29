@@ -26,7 +26,6 @@ watch(() => {
     const spot = $(`[data-key="${h.id}"]`, board), m = mood(h.id)
     $('[data-mood]', spot).textContent = m.text
     spot.dataset.tone = m.key
-    spot.setAttribute('aria-label', `${h.name}. ${m.text}`)
   }
   const jobs = openJobs().slice(0, 4)
   $('#next').replaceChildren(...(jobs.length ? jobs.map((j) => {

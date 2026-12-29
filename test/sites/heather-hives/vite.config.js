@@ -20,8 +20,8 @@ const parts = {
 <pr-dialog id="reset"><dialog class="pr-dialog pr-stack" aria-labelledby="reset-title"><h2 class="pr-heading" id="reset-title">Start over?</h2><p>This wipes your inspections, jobs, honey and bookings on this device and brings back the starter records. You cannot undo it.</p><div class="pr-dialog-actions"><form method="dialog"><button class="pr-button" data-tone="paper">Keep my records</button></form><button type="button" class="pr-button" data-tone="danger" data-reset>Wipe and start over</button></div></dialog></pr-dialog>
 <pr-toast class="pr-toast" role="status"></pr-toast>`,
   moor: () => moor(),
-  spots: () => `<a class="pr-anchor pr-object spot shed" data-key="shed" href="honey.html" aria-label="Honey shed">${shed()}<b>Honey shed</b><small>Jars and labels</small></a>` +
-    HIVES.map((h) => `<a class="pr-anchor pr-object spot" data-key="${h.id}" href="hive.html?id=${h.id}" aria-label="${h.name}">${hive(h)}<b>${h.name}</b><small data-mood>&nbsp;</small></a>`).join('\n'),
+  spots: () => `<a class="pr-anchor pr-object spot shed" data-key="shed" href="honey.html">${shed()}<b>Honey shed</b> <small>Jars and labels</small></a>` +
+    HIVES.map((h) => `<a class="pr-anchor pr-object spot" data-key="${h.id}" href="hive.html?id=${h.id}">${hive(h)}<b>${h.name}</b> <small data-mood>&nbsp;</small></a>`).join('\n'),
   parts: () => PARTS.map((p) => `<button type="button" class="pr-anchor pr-button part" data-key="${p.id}">${p.name}</button>`).join('\n'),
   hiveOptions: () => HIVES.map((h) => `<option value="${h.id}">${h.name}</option>`).join(''),
   kindOptions: () => Object.entries(KINDS).map(([v, t]) => `<option value="${v}">${t}</option>`).join(''),

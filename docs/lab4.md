@@ -9,15 +9,15 @@ Make a menu that wraps around an illustration and still works on a short phone s
 1. Choose **Starters**. Select **Planet club** and press **Use starter**. Every starter includes a wide path, a phone path and screen fitting.
 2. Click **Show boards** to see the paths together. Pick **Phone** and drag a sign or focus it and use the arrow keys. Shift moves it farther. Choose **Wide** again. The wide placement stayed put. Editing a sign’s name or action updates it on every board.
 3. Open **Links → Sign symbols**. Choose **New symbol**, give it a name and select a picture. Use **Apply to all** or choose the symbol on just a few other signs. **Detach** keeps a sign’s look and lets you edit it independently.
-4. Choose **Fit → Blend phone and wide layouts**. Try a range of 400–900 px. In **Compare & export**, move the width slider and watch the signs follow their individual routes between the two canvases.
+4. Choose **Fit → Blend phone and wide layouts**. Try a range of 400–900 px. In **Export**, move the width slider and watch the signs follow their individual routes between the two canvases.
 5. Under **Size checks & stress tests**, choose **Sweep widths**. Scrub the timeline or choose a size to inspect. Try **Long labels** and repeat the check. When there is room to improve, **Preview fix** tests changes on a copy. **Apply fix** changes the project, checks all sampled sizes again and adds an undo step.
 6. **Projects → Save snapshot** keeps a named version in this browser. **Save draft** gives you an editable JSON file. **Download HTML** bundles the working page, required runtime files, fonts and licenses into a single offline file. **Offline ZIP** also includes Tailwind imports and the editable scene.
 
 ## Radio Club in v0.12
 
-[Play Radio Club](v0.12/index.html) to explore the finished page. To edit it, [open the scene in Layout Lab](research/layout-lab/index.html#radio) or choose **Try a scene → Radio Club**. Turn on **Guides**. Try each change in the editor, then use **Compare & export** to test the actual page.
+[Play Radio Club](v0.12/index.html) to explore the finished page. To edit it, [open the scene in Layout Lab](research/layout-lab/index.html#radio) or choose **Try a scene → Radio Club**. Turn on **Guides**. Try each change in the editor, then use **Export** to test the actual page.
 
-To play, open **Compare & export** and try either radio. The two previews are independent. In **Download HTML** and **Offline ZIP**, the last station, discoveries, best quiz score, effects tape, vote and postcard sticker stay in local browser storage when available. Sound starts off on every visit.
+To play, open **Export** and try either radio. The two previews are independent. In **Download HTML** and **Offline ZIP**, the last station, discoveries, best quiz score, effects tape, vote and postcard sticker stay in local browser storage when available. Sound starts off on every visit.
 
 - Drag the red needle, use the arrow keys or tap a band repeatedly to find nine stations. **News** shows the signal log. Discover all nine to earn the Golden Antenna.
 - **On air** opens the current station’s story. Choose an ending or move to the next story. **Vote** and **Mail** can tune the radio to another station. These are local activities with no messages sent or online tally.
@@ -30,7 +30,7 @@ To play, open **Compare & export** and try either radio. The two previews are in
 2. In **Shape → Leave a gap on the path**, move **From** from 4 to 10. Follow the pink line. Automatic positions skip this interval, leaving the lower part of the dial available for a different group. The interval follows distance along the path. A closed path can wrap across zero.
 3. On **Layers**, open **Arrange a group in a frame**. Change the row to an arc, then undo and switch to **Phone**. The phone has separate frames for the two rows. To start a new group, check the signs in Layers and choose **Frame selected signs**. Each board can have six frames. Use **Remove frame** to return its signs to their paths.
 4. In **Art → Crop the picture**, change the frame height. The green outline is the protected part of the original illustration. Try **Show the whole picture** and compare it with **Fill the frame**. The Lab reports when it limits the zoom.
-5. Turn on **Links → Include a text directory**. Open **Compare & export**, choose **Text only** and press Tab. Open Quiz and close it with Escape. The directory keeps your place.
+5. Turn on **Links → Include a text directory**. Open **Export**, choose **Text only** and press Tab. Open Quiz and close it with Escape. The directory keeps your place.
 
 The starter uses the Lab’s **Send pr:action** option with event details from `radio:news` through `radio:mail`. You can rename and reorder signs without changing their behavior. Change the action to replace a sign’s built-in behavior. The example code is in [radio.js](research/layout-lab/radio.js).
 
@@ -46,14 +46,14 @@ Choose **Create artboard**, then select its name above the drawing. Changes go d
 
 **Update range** changes the selected board’s name or limits. If ranges overlap, the first match takes priority. Use **Earlier** to change precedence. Named ranges use viewport dimensions. Fluid blending uses the actual composition width whenever no named range applies.
 
-**Show boards** displays compact sketches of the authored placements. The simple visitor view compares the wide and phone paths and spacing policies. **Compare & export** uses the shipping engine for named layouts, blending, docking, actions, measured sizes and screen fitting.
+**Show boards** displays compact sketches of the authored placements. The simple visitor view compares the wide and phone paths and spacing policies. **Export** uses the shipping engine for named layouts, blending, docking, actions, measured sizes and screen fitting.
 
 ## Artistic controls
 
 - **Shape → Space by label size** allows extra room for wide labels along a continuous path. Try a short label beside a long one. Leave it off for evenly divided clock faces.
 - **Links → Follow a sign** attaches one control above, below, left or right of another. The gap respects the minimum clearance under Fit. A pin takes precedence. Drag the follower to detach it. Removing the target releases its followers.
 - **Layers → Draw polygon** protects an irregular area. Select three or more corners on the canvas and choose **Close polygon**. Press Escape to cancel. Use **+ Triangle** and edit corners numerically for keyboard placement. Follow the outline in order without crossing edges. A scene can have up to eight extra layers on each board.
-- **Studio → Draw a path** reads an SVG up to 1 MB. A single path opens immediately. For multiple paths, select the one you want, inspect the miniature and choose **Use this path**. The importer samples the curve, applies numeric SVG transforms on the path and its ancestors, then centers and scales it to the canvas. CSS transforms, text, scripts, external assets and the rest of the SVG stay out of the project.
+- **Advanced → Draw a path** reads an SVG up to 1 MB. A single path opens immediately. For multiple paths, select the one you want, inspect the miniature and choose **Use this path**. The importer samples the curve, applies numeric SVG transforms on the path and its ancestors, then centers and scales it to the canvas. CSS transforms, text, scripts, external assets and the rest of the SVG stay out of the project.
 - **Art → Import theme colors** reads the palette and color roles from a [Theme Studio](https://dills122.github.io/playroom/docs/theme-studio/) JSON file. Type, dimensions and loaded fonts stay unchanged so a color change preserves the composition. Select another palette or restore the palette colors to remove the overrides.
 
 ### Reusable sign symbols
@@ -64,7 +64,7 @@ A project supports up to twelve symbols. Updating a symbol updates every linked 
 
 ## Screen fit and diagnostics
 
-**Find a better fit** in **Compare & export** enables smart fitting. In Contain and Adaptive modes Playroom tries other stage widths before scaling. The target size starts at 44 px for new scenes. Keep scrolling available for larger text and narrow spaces. Test a real exported page in both orientations, especially after replacing the sample art or changing the footer.
+**Find a better fit** in **Export** enables smart fitting. In Contain and Adaptive modes Playroom tries other stage widths before scaling. The target size starts at 44 px for new scenes. Keep scrolling available for larger text and narrow spaces. Test a real exported page in both orientations, especially after replacing the sample art or changing the footer.
 
 Each sweep result records the chosen layout, smallest target, list fallback, individually docked signs and scrolling. A change marker means adjacent samples differ in their layout, docking, scrolling or fallback. Results describe sampled sizes only. A check between two samples may expose another transition. Try **Sweep heights** with the width fixed to test short screens.
 

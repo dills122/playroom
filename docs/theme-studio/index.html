@@ -14,6 +14,8 @@
     <link rel="stylesheet" href="../../dist/art.css" />
     <link rel="stylesheet" href="theme.css" />
     <link rel="stylesheet" href="../snippets/snippets.css">
+    <link rel="stylesheet" href="../site.css">
+    <script defer src="../site.js"></script>
     <script defer src="../../theme.js"></script>
     <script defer src="../../dist/studio.js"></script>
     <script defer src="../../dist/art.js"></script>
@@ -22,17 +24,13 @@
     <script defer src="../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
+    <div data-pr-site="themes"></div>
     <header class="pr-banner">
       <div class="wrap">
-        <nav aria-label="Playroom">
-          <a href="../../index.html">‹ Playroom</a><a href="../components/index.html">Components</a
-          ><a href="../research/layout-lab/index.html">Layout Lab</a
-          ><a href="../../gallery/index.html">Demos</a>
-        </nav>
         <div class="top">
           <div>
             <h1 class="pr-display">Theme Studio</h1>
-            <p>Pick a paint set, change the details and take your colors with you.</p>
+            <p>Pick a paint set or <a href="../../showcase/index.html#controls">try a palette on the whole workshop ›</a></p>
           </div>
           <button id="quick" class="pr-button">Find a tool…</button>
         </div>
@@ -40,6 +38,7 @@
     </header>
     <main class="wrap">
       <div id="looks" role="group" aria-label="Paint sets"></div>
+      <div class="origin"><p id="sourceTheme" role="status"></p><button class="text" id="fresh" hidden>Start fresh</button></div>
       <div id="desk" class="pr-split">
         <aside class="pr-properties" aria-label="Theme controls">
           <div class="bar">

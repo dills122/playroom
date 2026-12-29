@@ -3,11 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Choose a part · Playroom</title>
+    <title>Web Components · Playroom</title>
+    <meta name="description" content="Explore every Playroom custom element, try interactive Web Components and copy working HTML examples." />
     <link rel="icon" href="../../showcase/star.svg" />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/studio.css" />
     <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="../site.css" />
+    <script defer src="../site.js"></script>
     <script defer src="../../dist/elements.js"></script>
     <link rel="stylesheet" href="../../dist/elements.css" />
     <script defer src="demo.js"></script>
@@ -19,15 +22,17 @@
     <script defer src="../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
+    <a href="#reference" class="skip">Skip to directory</a>
+    <div data-pr-site="components"></div>
     <header class="pr-banner">
       <div class="width">
-        <nav aria-label="Playroom">
-          <a href="../../index.html">★ Playroom</a
-          ><a href="../components/index.html">Component guide</a
-          ><a href="../../gallery/index.html">Examples</a><a href="#reference">All tags</a>
-        </nav>
-        <h1 class="pr-display">Choose a part</h1>
-        <p>Try a working set of Web Components, then find a recipe for your project.</p>
+        <h1 class="pr-display">Web Components</h1>
+        <p>Try interactive HTML tags with Playroom’s built-in behavior, or use a CSS class for styling alone.</p>
+        <div class="pr-cluster jump">
+          <a id="interactive" href="#reference" class="pr-button">Live examples ↓</a>
+          <a id="all-tags" href="#tags" class="pr-button" data-tone="paper">All tags ↓</a>
+          <a href="../components/index.html">Component guide ›</a>
+        </div>
       </div>
     </header>
     <main class="width pr-stack">
@@ -127,6 +132,49 @@ defineToast()</code></pre>
           <a href="../components/index.html#get-started">Find imports and copy examples ›</a>
         </article>
       </section>
+      <section id="reference" class="pr-window pr-stack" aria-labelledby="tags-heading">
+        <h2 id="tags-heading" class="pr-window-title">Web Component directory</h2>
+        <div class="pr-window-body pr-stack">
+          <div class="pr-cluster directory-options" role="group" aria-label="Directory view">
+            <button id="show-live" class="pr-button" aria-pressed="true">Examples</button>
+            <button id="show-all" class="pr-button" aria-pressed="false">All tags</button>
+          </div>
+          <div id="tag-list" class="pr-stack" hidden>
+            <p>Choose a tag to see its example or guide. Keep native controls inside wrappers. For a visual treatment alone, use the CSS class.</p>
+            <div class="pr-cluster">
+              <label class="pr-field">Filter by tag, behavior or file <input id="tag-search" class="pr-input" type="search" placeholder="pr-tabs, wrapper, studio.css…" /></label>
+              <button id="clear-tags" type="button" class="pr-button" data-tone="paper">Clear</button>
+            </div>
+            <p id="tag-count" role="status"></p>
+            <div class="pr-data-scroll" tabindex="0" role="region" aria-label="Tag list">
+              <table class="pr-data"><thead><tr><th scope="col">Tag<small>Stylesheet</small></th><th scope="col">Use<small>Child</small></th><th scope="col">Child</th><th scope="col">Stylesheet</th></tr></thead>
+              <tbody id="tag-rows"></tbody></table>
+            </div>
+          </div>
+          <div id="live-panel" class="pr-stack">
+            <div class="pr-cluster">
+              <label>Example <select id="sample-tag" class="pr-input"></select></label>
+              <a id="sample-guide">Open related guide</a>
+            </div>
+            <p id="sample-help"></p>
+            <button type="button" class="pr-button" id="stage-control" aria-haspopup="dialog" data-tone="paper" hidden>Open full preview</button>
+            <dialog id="stage" class="pr-dialog" aria-labelledby="stage-title">
+              <form class="pr-cluster" method="dialog">
+                <h3 id="stage-title" class="pr-heading">Full preview</h3>
+                <label>Width <select class="pr-input" id="stage-width">
+                  <option value="100%">Fill window</option>
+                  <option value="48rem">Tablet</option>
+                  <option value="24rem">Phone</option>
+                </select></label>
+                <button type="submit" class="pr-button" autofocus>Close</button>
+              </form>
+              <iframe id="stage-frame" title="Full preview"></iframe>
+            </dialog>
+            <iframe id="sample-live" title="Live Web Component" loading="lazy"></iframe>
+            <pre data-snippet="html"><code id="sample-code"></code></pre>
+          </div>
+        </div>
+      </section>
       <h2 class="pr-heading" id="goals">What are you making?</h2>
       <div class="topics">
         <article class="pr-card pr-stack">
@@ -178,28 +226,6 @@ defineToast()</code></pre>
           </p>
         </article>
       </div>
-      <section id="reference" class="pr-window pr-stack" aria-labelledby="tags-heading">
-        <h2 id="tags-heading" class="pr-window-title">Web Component directory</h2>
-        <div class="pr-window-body pr-stack">
-        <p>Try any of the 40 interactive tags. For a visual treatment, use the class directly.
-          Keep native controls inside their wrappers. Use <code>saveSlot()</code> for saved data.</p>
-        <div class="pr-cluster">
-          <label>Example <select id="sample-tag" class="pr-input"></select></label>
-          <a id="sample-guide">Open related guide</a>
-        </div>
-        <p id="sample-help"></p>
-        <iframe id="sample-live" title="Live Web Component" loading="lazy"></iframe>
-        <pre data-snippet="html"><code id="sample-code"></code></pre>
-        <details id="tag-list">
-          <summary>All tags, required children and stylesheets</summary>
-          <label>Filter by tag, behavior or file <input id="tag-search" class="pr-input" type="search"></label>
-          <div class="pr-data-scroll" tabindex="0" role="region" aria-label="Tag list">
-            <table class="pr-data"><thead><tr><th>Tag</th><th>Use</th><th>Child</th><th>Stylesheet</th></tr></thead>
-            <tbody id="tag-rows"></tbody></table>
-          </div>
-        </details>
-        </div>
-      </section>
     </main>
     <footer class="width">
       <a href="../../starters/field-notes/index.html">Open a two-page HTML starter ›</a>

@@ -1,25 +1,15 @@
-// GitHub Pages serves this repository at /playroom/. Keep the workshop as
-// the single source, including for people who open the checkout from disk.
+// Keep published site facts in the static HTML as well as the shared navigation.
 const { readFileSync, writeFileSync } = require('node:fs')
+const { version } = require('../package.json')
+const { presets, guides } = require('../catalog.json')
 const demos = require('../gallery/catalog.js')
-const source = readFileSync('showcase/index.html', 'utf8')
-const workshop = source.replace(
-  /\d+(?= (?:working demo sites|interactive demos|demos ›))/g,
-  String(demos.length)
-)
-if (workshop !== source) writeFileSync('showcase/index.html', workshop)
-const home = workshop
-  .replace(
-    '<html lang="en">',
-    '<!-- Generated from showcase/index.html by npm run build. -->\n<html lang="en">'
-  )
-  .replace(/(href|src)="([^"]+)"/g, (attribute, key, path) => {
-    if (path.startsWith('#')) return attribute
-    if (path.startsWith('https://dills122.github.io/playroom/docs/research/')) {
-      return key + '="' + path.slice('https://dills122.github.io/playroom/'.length) + 'index.html"'
-    }
-    if (path.startsWith('https:')) return attribute
-    const local = path.startsWith('../') ? path.slice(3) : 'showcase/' + path
-    return key + '="' + local + '"'
-  })
-writeFileSync('index.html', home)
+
+for (const path of ['index.html', 'showcase/index.html', 'docs/site.js']) {
+  const previous = readFileSync(path, 'utf8')
+  const current = previous
+    .replace(/\d+(?= (?:working demo sites|interactive demos|working demos|demos ›))/g, demos.length)
+    .replace(/\d+(?= palettes)/g, presets.length)
+    .replace(/\d+(?= component guides)/g, Object.keys(guides).length)
+    .replace(/(?<=Playroom v|class="pr-chip">v|const version = ')\d+\.\d+\.\d+/g, version)
+  if (current !== previous) writeFileSync(path, current)
+}

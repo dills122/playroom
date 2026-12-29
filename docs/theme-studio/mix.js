@@ -224,7 +224,7 @@
     return {
       format: 'playroom.theme',
       revision: 1,
-      preset: looks[current][1],
+      preset: current === -1 ? workshop.preset : looks[current][1],
       name: themeName,
       axes,
       tokens,
@@ -236,6 +236,10 @@
     const m = model(),
       vars = applyPreview(sample, m)
     $('chosen').textContent = themeName
+    $('sourceTheme').textContent = current === -1
+      ? 'From the workshop · ' + label(m.preset) + ' palette'
+      : themeName + ' · Based on the ' + label(m.preset) + ' palette'
+    $('fresh').hidden = current !== -1
     $('clearFont').hidden = !custom
     for (const [k, input] of Object.entries(editable)) {
       input.value = vars[k]
@@ -256,6 +260,18 @@
     }
     $('snippet').textContent =
       '<div ' + T.attributes(sample) + ' data-paint="custom">\n  <!-- Your page -->\n</div>'
+  }
+  // The workshop has seven base palettes, distinct from Studio's curated paint sets.
+  let workshop
+  function useWorkshop(preset, axes = {}, tokens = {}) {
+    workshop = {preset, axes, tokens}
+    current = -1
+    themeName = label(preset) + ' workshop'
+    custom = ''
+    for (const [k, s] of Object.entries(selects)) s.value = axes[k] || T.axes[k][0]
+    overrides = { ...tokens }
+    for (const b of $('looks').children) b.setAttribute('aria-pressed', 'false')
+    render()
   }
   function select(i) {
     current = i
@@ -350,7 +366,19 @@
     $(name.endsWith('size') && name !== 'control-size' ? 'type' : 'dials').append(l)
     knobs[name] = input
   }
-  $('reset').onclick = () => select(current)
+  $('reset').onclick = () => current === -1
+    ? useWorkshop(workshop.preset, workshop.axes, workshop.tokens)
+    : select(current)
+  $('fresh').onclick = () => {
+    try {
+      history.replaceState(null, '', location.href.split('#')[0])
+    } catch {
+      // Local-file browsers can restrict URL changes.
+      location.hash = ''
+    }
+    select(0)
+    $('looks').firstElementChild.focus()
+  }
   $('pin').onclick = () => {
     if (!compare) {
       compare = document.createElement('div')
@@ -472,8 +500,9 @@
       }
       if (m.font) await verifyFont(m.font)
       const i = looks.findIndex((l) => l[0] === m.name && l[1] === m.preset)
-      if (i < 0) throw Error()
-      select(i)
+      if (i >= 0) select(i)
+      else if (m.name === label(m.preset) + ' workshop') useWorkshop(m.preset)
+      else throw Error()
       for (const [k, v] of Object.entries(m.axes)) selects[k].value = v
       custom = m.font || ''
       overrides = {
@@ -505,4 +534,30 @@
   $('see').onclick = () => jumpTo('preview', 'chosen')
   $('paint').onclick = () => jumpTo('desk', 'see')
   select(0)
+  if (location.hash.startsWith('#workshop?')) {
+    const params = new URLSearchParams(location.hash.split('?')[1])
+    const preset = params.get('preset')
+    try {
+      if (!T.presets.includes(preset)) throw Error()
+      const axes = {}, tokens = {}
+      for (const key of Object.keys(T.axes))
+        if (params.has(key)) axes[key] = params.get(key)
+      for (const key of colors) {
+        const v = params.get('token-' + key)
+        if (v !== null) tokens[key] = v
+      }
+      for (const key of ['radius', 'depth']) {
+        const v = params.get('token-' + key)
+        if (v === null) continue
+        if (!/^\d+px$/.test(v) || parseInt(v) > dials[key][1]) throw Error()
+        tokens[key] = v
+      }
+      const check = document.createElement('div')
+      T.configure(check, axes)
+      T.apply(check, preset, tokens)
+      useWorkshop(preset, axes, tokens)
+    } catch {
+      $('sourceTheme').textContent = 'This workshop link is incomplete. Choose a paint set to start.'
+    }
+  }
 })()

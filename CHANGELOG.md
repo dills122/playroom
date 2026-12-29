@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.16.5 · Preview history and a new way to explore Playroom
+
+- **Preview history.** Closing a preview in an ordinary iframe preserves the browser’s Forward entry. Reopening a viewer quickly no longer lets a delayed close clear the new preview. Existing calls to `viewer()` and `viewport()` work without changes.
+- **Getting started.** Try a working sketch on the [homepage](https://dills122.github.io/playroom/), or find a component by what you want to build. The [component guide](https://dills122.github.io/playroom/docs/components/) offers a short copy path and the [Web Components directory](https://dills122.github.io/playroom/docs/elements/) lists all 150 tags.
+- **Layout Lab.** The six editable wireframes keep their slider setting, selection and orientation when you open the editor. Labels render once. The editor keeps local drafts, offers recovery and groups advanced settings. Scene tools can keep the canvas visible on phones.
+- **Themes.** The [workshop](https://dills122.github.io/playroom/showcase/) keeps Midnight labels readable and carries your palette and edits into Theme Studio. Existing workshop section links still work.
+- **Examples and research.** The [gallery](https://dills122.github.io/playroom/gallery/) remembers filters and links to six complete sites alongside the 51 demos. The [research archive](https://dills122.github.io/playroom/docs/research/) collects four field guides and the earlier layout studies.
+
 ## 0.16.4 · Fixes for stars, saves, toasts and scenes
 
 This release only has fixes, found by building six sites with 0.16.3. There are no new components or options.

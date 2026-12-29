@@ -8,6 +8,8 @@ import { extname } from 'node:path'
 import demos from '../gallery/catalog.js'
 
 const live = process.argv.includes('--live')
+const catalog = JSON.parse(await readFile(new URL('../catalog.json', import.meta.url)))
+const release = JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version
 const site = new URL('https://dills122.github.io/playroom/')
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -69,6 +71,7 @@ try {
     // A hash-only jump does not make a new HTTP request. Test every permalink cold.
     if (path.startsWith('docs/components/')) await page.goto('about:blank')
     const response = await page.goto(new URL(path, site).href)
+    assert.ok(response, 'Expected a document navigation to ' + path + ', landed on ' + page.url())
     assert.equal(response.status(), 200, path)
     if (path.startsWith('docs/components/')) {
       const key = path.split('#')[1].split('?')[0]
@@ -78,8 +81,14 @@ try {
     await checkAssets(path)
   }
   await open('')
-  await page.waitForSelector('#campScene[data-ready]')
-  assert.equal(await page.locator('#componentMenu button').count(), 32)
+  await page.waitForSelector('#drawing .pr-hit')
+  assert.equal(catalog.version, release)
+  assert.equal(await page.innerText('#version'), 'v' + release + ' ↗')
+  const description = await page.getAttribute('meta[name="description"]', 'content')
+  assert.ok(description.includes(Object.keys(catalog.guides).length + ' component guides'))
+  assert.ok(description.includes(demos.length + ' working demos'))
+  await page.locator('#dial').press('End')
+  assert.match(await page.getAttribute('#editSketch', 'href'), /value=100/)
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
     'https://dills122.github.io/playroom/'
@@ -90,6 +99,13 @@ try {
   )
   assert.equal(await page.locator('a[href="docs/v0.12/index.html"]').count(), 1)
   assert.equal(await page.locator('a[href="wireframes/index.html"]').count(), 1)
+  await open('showcase/')
+  await page.waitForSelector('#campScene[data-ready]')
+  const paletteCount = await page.locator('#palettes button').count()
+  assert.equal(paletteCount, catalog.presets.length)
+  assert.ok((await page.getAttribute('meta[name="description"]', 'content')).includes(paletteCount + ' palettes'))
+  assert.equal(await page.innerText('.workshop .pr-chip'), 'v' + release)
+  assert.equal(await page.locator('#componentMenu button').count(), 32)
   await page.click('[data-preset="garden"]')
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'garden')
   await page.click('#demoLink')
@@ -109,6 +125,10 @@ try {
   await page.click('#widths button:nth-child(2)')
   assert.equal(await demo.locator('body').evaluate(() => innerWidth), 375)
   await page.click('#close')
+  // The dialog's queued close event clears the frame and traverses history.
+  // Wait for the original listing before starting an unrelated navigation.
+  await page.waitForURL(new URL('gallery/', site).href)
+  assert.equal(await page.getAttribute('#demo', 'src'), null)
   console.log('Workshop, gallery, scene filters and interactive phone preview passed')
   await open('docs/research/layout-lab/')
   await page.click('a[href="../../../wireframes/index.html#all"]')
@@ -151,7 +171,9 @@ try {
   await open('docs/research/where-links-live/')
   assert.equal(await page.locator('#cards article').count(),25)
   for (const path of [
-    'showcase/',
+    'docs/research/',
+    'sites/',
+    'docs/elements/',
     'examples/',
     'docs/v0.4/',
     'docs/v0.5/',

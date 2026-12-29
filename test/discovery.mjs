@@ -10,6 +10,11 @@ try {
     errors.push(e.message)
     console.error(e.message)
   })
+  await p.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: {
+      async writeText(text) { window.copiedText = text },
+    } })
+  })
   const visit = (file) => p.goto(pathToFileURL(file).href)
   await visit('docs/elements/index.html')
   if (process.env.PLAYROOM_PREVIEW)
@@ -27,11 +32,101 @@ try {
     await p.setViewportSize({ width, height: 820 })
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   }
+  await p.click('#all-tags')
+  assert.equal(await p.locator('#tag-rows tr').count(), 150)
+  assert.ok(await p.locator('#tag-list .pr-data-scroll').evaluate(el => el.scrollWidth <= el.clientWidth))
+  for (const query of ['style', 'wrapper', 'options']) {
+    await p.fill('#tag-search', query)
+    assert.ok(await p.locator('#tag-rows a').count(), query)
+  }
+  await p.fill('#tag-search', 'mysterious-missing-widget')
+  assert.match(await p.innerText('#tag-count'), /No matching tags/)
+  await p.click('#clear-tags')
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'tag-search')
+  await p.fill('#tag-search', 'pr-picture')
+  await p.locator('#tag-rows a').first().press('Enter')
+  await p.waitForSelector('#live-panel')
+  assert.equal(await p.inputValue('#sample-tag'), 'pr-picture')
+  assert.equal(await p.locator('#sample-tag option').count(), 40)
+  for (const width of [390, 1366]) {
+    await p.setViewportSize({ width, height: 840 })
+    await p.locator('#sample-live').scrollIntoViewIfNeeded()
+    const clipped = await p.evaluate(async () => {
+      const frame = document.getElementById('sample-live')
+      const picker = document.getElementById('sample-tag')
+      const failures = []
+      for (const option of picker.options) {
+        const loaded = new Promise(resolve => frame.addEventListener('load', resolve, { once: true }))
+        picker.value = option.value
+        picker.dispatchEvent(new Event('change'))
+        await loaded
+        const doc = frame.contentDocument
+        await doc.fonts.ready
+        await new Promise(requestAnimationFrame)
+        await new Promise(requestAnimationFrame)
+        const root = doc.documentElement
+        if (root.scrollWidth > root.clientWidth + 1 || root.scrollHeight > root.clientHeight + 1)
+          failures.push(option.value)
+      }
+      return failures
+    })
+    assert.deepEqual(clipped, [], 'Clipped Web Component examples at ' + width)
+  }
+  await p.selectOption('#sample-tag', 'pr-fit-screen')
+  await p.click('#stage-control')
+  await p.waitForSelector('#stage[open]')
+  await p.selectOption('#stage-width', '24rem')
+  assert.ok((await p.locator('#stage-frame').boundingBox()).width <= 384)
+  await p.keyboard.press('Escape')
+  await p.waitForSelector('#stage', { state: 'hidden' })
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'stage-control')
   await p.click('footer a')
   await p.click('nav a[href="birds.html"]')
   assert.equal(await p.innerText('h1'), 'Pond Club')
   await p.setViewportSize({ width: 1120, height: 860 })
   await visit('docs/components/index.html')
+  assert.equal(await p.innerText('#directoryTitle'), 'Components')
+  assert.equal(await p.locator('.family').count(), 11)
+  assert.deepEqual(await p.evaluate(() => {
+    const links = [...document.querySelectorAll('.family-links a')].map(a => a.hash.slice(1))
+    return Object.keys(library).filter(id => !links.includes(id))
+  }), [])
+  for (const width of [390, 1120]) {
+    await p.setViewportSize({ width, height: 840 })
+    for (const [query, target] of [
+      ['layout engine', '../research/layout-lab/index.html'],
+      ['wireframe', '../../wireframes/index.html#all'],
+      ['install', '#get-started'],
+      ['tokens', '../../showcase/index.html#tokens'],
+      ['colors', '../theme-studio/index.html'],
+      ['dark mode', '../theme-studio/index.html'],
+      ['theme', '../theme-studio/index.html'],
+      ['game card', '#tile'],
+      ['full screen', '#fit-screen'],
+      ['pr-button', '#button'],
+      ['web component', '../elements/index.html'],
+      ['input', '#input'],
+      ['grid', '#collection'],
+      ['import', '#get-started?show=finder'],
+    ]) {
+      await p.fill('#find', query)
+      assert.equal(await p.locator('#catalog a').first().getAttribute('href'), target, query)
+    }
+    await p.press('#find', 'Escape')
+    assert.equal(await p.inputValue('#find'), '')
+  }
+  await p.evaluate(() => location.hash = 'missing-guide')
+  await p.waitForSelector('#missing')
+  assert.equal(await p.inputValue('#find'), 'missing-guide')
+  await p.locator('#families a[href="#button"]').first().click()
+  await p.waitForSelector('#title:text("Button")')
+  const checkCopy = async () => {
+    await p.click('#quickCopy')
+    assert.equal(await p.evaluate(() => window.copiedText), await p.textContent('#output'))
+    await p.click('#showCode')
+    assert.equal(await p.evaluate(() => document.activeElement.id), 'codeTitle')
+  }
+  await checkCopy()
   await p.focus('#find')
   await p.keyboard.press('Tab')
   assert.equal(await p.evaluate(() => document.activeElement.id), 'toExample')
@@ -73,6 +168,8 @@ try {
   assert.match(await p.textContent('#foundCSS'), /elements\.js/)
   await p.click('[data-type=tailwind]')
   assert.match(await p.textContent('#foundCSS'), /@import "playroom-theme\/studio\.css"/)
+  await checkCopy()
+  assert.match(await p.innerText('#codeTitle'), /CDN HTML/)
   await p.click('[data-code=module]')
   assert.match(await p.textContent('#output'), /from 'playroom-theme\/studio'/)
   await p.reload()

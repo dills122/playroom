@@ -40,15 +40,27 @@
   let onlySaved = params.has('saved')
   let filtered = []
   let selected = null
-  function address() {
+  // One history entry per preview session. Replacing it on Next keeps Back
+  // tied to the exact list that opened it, even after changing preview size.
+  let restoring = true
+  function address(opened = false) {
+    if (restoring) return
     if (onlySaved) params.set('saved', '1')
     else params.delete('saved')
     if (selected && width) params.set('width', width)
     else params.delete('width')
+    for (const link of document.querySelectorAll('[data-complete]'))
+      link.search = params.size ? new URLSearchParams({ filters: params.toString() }) : ''
     const hash = (selected?.id || '') + (params.size ? '?' + params : '')
     try {
-      history.replaceState(null, '', location.pathname + location.search + (hash ? '#' + hash : ''))
+      const url = location.pathname + location.search + (hash ? '#' + hash : '')
+      if (opened) history.pushState({ playroomPreview: true }, '', url)
+      else history.replaceState(history.state, '', url)
     } catch {}
+  }
+  function updateSaved() {
+    $('saved').textContent = '★ Saved (' + starred.size + ')'
+    $('quickSaved').textContent = onlySaved ? 'All demos' : $('saved').textContent
   }
   const card = Playroom.previewCard({
     image: (d) => 'previews/' + d.id + '.webp',
@@ -56,7 +68,7 @@
     starred,
     show,
     change(d, star) {
-      $('saved').textContent = '★ Saved (' + starred.size + ')'
+      updateSaved()
       if (!onlySaved) return Playroom.react(star, 'pop')
       const index = filtered.indexOf(d)
       catalog.update()
@@ -68,6 +80,10 @@
     onlySaved = !!i
     catalog.update()
   })
+  // Firefox can restore old form values before catalog takes its baseline.
+  // Read defaults from the page and let the current URL supply the filters.
+  $('filters').reset()
+  $('order').selectedIndex = 0
   const catalog = Playroom.catalog(
     demos.map((d) => {
       const tags = Object.entries(componentsByDemo).filter(([, [, ids]]) => ids.includes(d.id))
@@ -111,8 +127,12 @@
       change(matches) {
         filtered = matches
         const count = [...$('refine').querySelectorAll('select')].filter((s) => s.value).length
+        const active = count + Number(!!$('component').value) + Number(!!$('search').value)
+        $('jump').textContent = active ? '↑ Filters (' + active + ')' : '↑ Filters'
         $('activeFilters').textContent = count ? ' · ' + count + ' active' : ''
-        $('saved').textContent = '★ Saved (' + starred.size + ')'
+        updateSaved()
+        $('quickTotal').textContent = $('total').textContent
+        $('apply').textContent = 'Show ' + matches.length + (matches.length === 1 ? ' demo' : ' demos')
         $('shelf').firstChild.nodeValue = onlySaved
           ? 'Saved demos '
           : $('collection').selectedIndex
@@ -163,6 +183,7 @@
     items: () => filtered,
     url: (d) => '../' + d.path,
     change(item) {
+      const opened = !!item && !selected
       selected = item
       inspect(false)
       if (item) {
@@ -177,12 +198,18 @@
         )
         $('partsList').replaceChildren(...matches.map(([id, r]) => guideLink(id, r)))
       }
-      address()
+      if (!item && history.state?.playroomPreview && !restoring) history.back()
+      else address(opened)
     },
   })
   function show(d) {
     reel.select(filtered.indexOf(d))
   }
+  // Safari does not focus buttons on pointer activation. Preserve the
+  // opener so keyboard navigation can continue from the same card.
+  list.addEventListener('click', (event) => {
+    event.target.closest('[data-preview]')?.focus({ preventScroll: true })
+  }, true)
   $('surprise').onclick = () => show(filtered[Math.floor(Math.random() * filtered.length)])
   $('filters').onsubmit = (e) => e.preventDefault()
   $('filters').onreset = (event) => {
@@ -195,10 +222,92 @@
     $('filters').reset()
     $('search').focus()
   }
-  catalog.update()
-  const initial = filtered.find((d) => d.id === start)
-  if (initial) {
-    show(initial)
-    sizes.find((button) => button.dataset.width === width)?.click()
+  const refine = $('refine')
+  let bookmark
+  refine.ontoggle = () => {
+    if (!refine.open) bookmark = null
   }
+  $('apply').onclick = () => {
+    refine.open = false
+    const card = bookmark && [...list.children].find((node) => node.dataset.key === bookmark.id)
+    if (card) {
+      card.querySelector('h3 a').focus({ preventScroll: true })
+      scrollBy(0, card.getBoundingClientRect().top - bookmark.top)
+      bookmark = null
+      return
+    }
+    $('shelf').focus({ preventScroll: true })
+    $('shelf').scrollIntoView({ block: 'start' })
+  }
+  refine.onkeydown = (event) => {
+    if (event.key === 'Escape' && narrow.matches) {
+      refine.open = false
+      refine.querySelector('summary').focus()
+    }
+  }
+  $('jump').onclick = () => {
+    const card = [...list.children].find((node) => node.getBoundingClientRect().bottom > innerHeight / 2)
+    bookmark = card && { id: card.dataset.key, top: card.getBoundingClientRect().top }
+    refine.open = true
+    refine.querySelector('summary').focus({ preventScroll: true })
+    $('filters').scrollIntoView()
+  }
+  $('quickSaved').onclick = () => {
+    $('modes').children[onlySaved ? 0 : 1].click()
+    $('shelf').focus()
+    $('shelf').scrollIntoView()
+  }
+  // A compact shortcut follows a long result list on phones. The form itself
+  // stays in flow so an expanded filter panel never covers the results.
+  const shortcutBar = $('quick')
+  const resultsHeader = $('shelf')
+  const shortcut = () => {
+    // An observer delivery can outlive the gallery when a document is replaced.
+    if (!shortcutBar.isConnected) return
+    shortcutBar.hidden = !narrow.matches || resultsHeader.getBoundingClientRect().bottom >= 0
+  }
+  new IntersectionObserver(shortcut).observe(resultsHeader)
+  narrow.addEventListener('change', shortcut)
+  const defaultSize = sizes.find(button => button.getAttribute('aria-pressed') === 'true')
+  function restorePreview(id) {
+    const match = filtered.find((d) => d.id === id)
+    if (match) {
+      show(match)
+      const size = sizes.find(button => button.dataset.width === width)
+      if (size) size.click()
+      else {
+        defaultSize?.click()
+        width = null
+      }
+    } else if (viewer.open) viewer.close()
+  }
+  addEventListener('popstate', () => {
+    const [id, query = ''] = location.hash.slice(1).split('?')
+    restoring = true
+    const next = new URLSearchParams(query)
+    // A listing has no width in its URL. Keep the current size for the next
+    // preview so the link we share matches the still-selected size button.
+    if (id) width = next.get('width')
+    // A pasted hash can carry different filters. Ordinary Back and Forward
+    // keep the existing cards intact so focus and scroll are preserved.
+    let changed = next.has('saved') !== onlySaved
+    for (const key of ['search', 'collection', 'component', 'topic', 'palette', 'order']) {
+      const value = next.get(key) || (key === 'order' ? 'featured' : '')
+      if ($(key).value === value) continue
+      $(key).value = value
+      if ($(key).selectedIndex === -1) $(key).selectedIndex = 0
+      changed = true
+    }
+    if (changed) {
+      onlySaved = next.has('saved')
+      setMode(Number(onlySaved))
+      catalog.update()
+    }
+    restorePreview(id)
+    restoring = false
+  })
+  catalog.update()
+  restorePreview(start)
+  restoring = false
+  address()
 })()

@@ -21,7 +21,7 @@ await (async function run() {
     p.on('requestfailed', (r) => errors.push([active, r.url().slice(-90), r.failure().errorText]))
     p.setDefaultTimeout(6000)
     const guide = pathToFileURL('docs/components/index.html').href
-    await p.goto(guide)
+    await p.goto(guide + '#select')
     await p.frameLocator('#example').locator('select').waitFor()
     const count = await p.evaluate(() => Object.keys(library).length)
     assert.equal(await p.locator('#catalog a').count(), count)

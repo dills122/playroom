@@ -618,7 +618,8 @@
     const s = layout(),
       w = visit ? viewWidth : boardWidth(v, portrait),
       h = (w * 100) / s.ratio
-    const scale = zoom ? 1 : Math.min(1, room() / w)
+    const pinned = document.querySelector('.bench').classList.contains('pinned')
+    const scale = zoom ? 1 : Math.min(1, room() / w, pinned ? innerHeight * .32 / h : 1)
     if (scale <= 0) return
     dimensions(board, w, h)
     board.classList.toggle('early', s.wrapEarly)
@@ -2884,8 +2885,52 @@
     el.scrollIntoView({ block: 'start' })
     el.querySelector('button:not([disabled])')?.focus({ preventScroll: true })
   }
-  $('toEditor').onclick = () => jump(visit ? 'visitor' : 'tabs')
-  $('toCanvas').onclick = () => jump('easel')
+  function showLesson(on) {
+    $('firstMove').hidden = !on
+    $('showLesson').textContent = on ? 'Got it' : 'Show first steps'
+    $('showLesson').setAttribute('aria-expanded', String(on))
+  }
+  const lessonKey = 'playroom-lab-first-steps'
+  try { showLesson(localStorage.getItem(lessonKey) !== 'dismissed') } catch {}
+  $('showLesson').onclick = () => {
+    showLesson($('firstMove').hidden)
+    try { localStorage.setItem(lessonKey, $('firstMove').hidden ? 'dismissed' : 'open') } catch {}
+  }
+
+  // Stick the actual canvas above the inspector. All edits still use the same
+  // transformed board, pointer coordinates and undo history.
+  const singleColumn = matchMedia('(max-width: 970px)')
+  const bench = document.querySelector('.bench')
+  function measurePin() {
+    const root = document.documentElement.style
+    root.setProperty('--jump-height', $('jump').offsetHeight + 'px')
+    root.setProperty('--easel-height', (zoom ? 0 : $('easel').offsetHeight + 8) + 'px')
+  }
+  function pinView(enabled) {
+    const active = enabled && singleColumn.matches
+    if (active && zoom) $('zoom').click()
+    bench.classList.toggle('pinned', active)
+    $('pinView').setAttribute('aria-pressed', String(active))
+    render()
+    measurePin()
+  }
+  const pinObserver = new ResizeObserver(measurePin)
+  pinObserver.observe($('jump'))
+  pinObserver.observe($('easel'))
+  singleColumn.addEventListener('change', () => pinView(false))
+  addEventListener('resize', () => { if (bench.classList.contains('pinned')) queue() })
+  $('pinView').onclick = () => pinView(!bench.classList.contains('pinned'))
+  $('zoom').addEventListener('click', () => {
+    if (zoom && bench.classList.contains('pinned')) pinView(false)
+  })
+  $('toEditor').onclick = () => {
+    pinView(true)
+    jump(visit ? 'visitor' : 'tabs')
+  }
+  $('toCanvas').onclick = () => {
+    pinView(false)
+    jump('easel')
+  }
   $('starters').onclick = () => {
     if (visit) $('edit').click()
     document.querySelector('[data-tab=studio]').click()
@@ -2919,14 +2964,14 @@
     state.phone = { ...structuredClone(state.wide), ratio: 140 }
     tab = 'studio'
     message(
-      'Orbit buttons loaded. Move a stop, then use Compare & export to play the route. Assign links or actions to switch to navigation.'
+      'Orbit buttons loaded. Move a stop, then use Export to play the route. Assign links or actions to switch to navigation.'
     )
   }
   if (location.hash === '#radio') {
     state = fresh('radio')
     $('reserveTools').open = $('panelTools').open = $('cropTools').open = true
     message(
-      'Play the radio in Compare & export. On the canvas, select AM to move its socket or open Layers to move the lower row.'
+      'Play the radio in Export. On the canvas, select AM to move its socket or open Layers to move the lower row.'
     )
   }
   buildFields()

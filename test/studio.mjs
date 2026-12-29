@@ -116,6 +116,19 @@ try {
       .map((v) => [v.id, ...v.nodes.map((n) => n.target)])
   )
   assert.deepEqual(violations, [])
+  // A workshop preset can be downloaded and reopened like a Studio paint set.
+  await page.goto(pathToFileURL('docs/theme-studio/index.html').href +
+    '#workshop?preset=midnight&density=compact&token-radius=29px&token-gold=%23ffe033')
+  await page.reload()
+  const handoff = await save('json')
+  const handoffCss = await save('css')
+  assert.ok(valid(JSON.parse(handoff)), JSON.stringify(valid.errors))
+  assert.match(handoffCss, /--pr-radius:\s*29px/)
+  assert.match(handoffCss, /--pr-gold:\s*#ffe033/)
+  await page.click('#fresh')
+  await load(handoff)
+  await page.waitForFunction(() => document.querySelector('#info').textContent.startsWith('Opened'))
+  assert.deepEqual(JSON.parse(await save('json')), JSON.parse(handoff))
   assert.deepEqual(errors, [])
   console.log(
     'Eight paint sets, fonts, CSS, JSON schema, round trip, keyboard, mobile and accessibility passed'

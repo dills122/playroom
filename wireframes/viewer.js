@@ -218,6 +218,36 @@ const scenes = [
 ]
 let scene, current, controller, options, selected, value, phone, W, H, points
 const states = new Map()
+let forcedVariant
+function sketchAddress() {
+  const params = new URLSearchParams({ value, variant: phone ? 'tall' : 'wide' })
+  const choice = scene.project ? controller.report.controls[selected]?.key : selected
+  if (choice != null) params.set('selected', choice)
+  return '#' + scene.key + '?' + params
+}
+function syncEditor() {
+  if (scene.project)
+    $('#editLab').href = '../docs/research/layout-lab/connected.html' + sketchAddress()
+}
+let noticeTimer
+$('#share').onclick = async () => {
+  const link = location.href.split('#')[0] + sketchAddress()
+  try {
+    await navigator.clipboard.writeText(link)
+    $('#copied').hidden = false
+    $('#status').textContent = 'Link copied'
+    clearTimeout(noticeTimer)
+    noticeTimer = setTimeout(() => ($('#copied').hidden = true), 2000)
+  } catch {
+    $('#address').value = link
+    $('#shareBox').showModal()
+    $('#address').select()
+  }
+}
+$('#editLab').onclick = () => {
+  // Keep the current variation on Back, even without a page cache.
+  history.replaceState(null, '', sketchAddress())
+}
 
 guides.insertAdjacentHTML('afterbegin', icon('guides'))
 for (const k of ['prev', 'next', 'reset', 'expand']) $('#' + k).innerHTML = icon(k)
@@ -275,6 +305,7 @@ function select(i, announce = true) {
   selected = i
   if (scene.project) {
     controller.select(controller.report.controls[i]?.key)
+    syncEditor()
     if (announce) $('#status').textContent = controller.report.controls[i]?.label || scene.title
     return
   }
@@ -290,7 +321,7 @@ function select(i, announce = true) {
 }
 function rebuild(fresh) {
   const r = page.getBoundingClientRect(),
-    portrait = r.width / r.height < 1.06
+    portrait = forcedVariant ? forcedVariant === 'tall' : r.width / r.height < 1.06
   const reload = fresh || phone !== portrait
   phone = portrait
   W = phone ? 520 : 1000
@@ -350,11 +381,16 @@ function rebuild(fresh) {
       )?.focus({ preventScroll: true })
   }
   controller.refresh()
+  syncEditor()
 }
 function adjust(v) {
   value = v
   dial.value = v
-  if (scene.project) return controller.set(v)
+  if (scene.project) {
+    controller.set(v)
+    syncEditor()
+    return
+  }
   current = scene.build()
   if (current.resizePanels) {
     const template = document.createElement('template')
@@ -377,17 +413,28 @@ function openPage() {
   }
   if (catalog.open) catalog.close()
   if (scene) states.set(scene.key, { selected, value })
-  const key = location.hash.slice(1) || document.body.dataset.start
+  const [key, query] = (location.hash.slice(1) || document.body.dataset.start || '').split('?')
+  const params = new URLSearchParams(query)
+  forcedVariant = ['tall', 'wide'].includes(params.get('variant')) ? params.get('variant') : null
   let index = Math.max(
     0,
     scenes.findIndex((s) => key === s.key)
   )
   scene = scenes[index]
   $('#editLab').hidden = !scene.project
-  $('#editLab').href = '../docs/research/layout-lab/connected.html#' + scene.key
-  const last = states.get(scene.key)
+  const last = !query && states.get(scene.key)
   selected = last?.selected ?? scene.choice
   value = last?.value ?? scene.initial
+  if (/^(?:100|[0-9]{1,2})$/.test(params.get('value'))) value = +params.get('value')
+  const chosen = params.get('selected')
+  if (scene.project && chosen) {
+    const artboard =
+      forcedVariant || (page.clientWidth / page.clientHeight < 1.06 ? 'tall' : 'wide')
+    const i = scene.project[artboard].layers
+      .filter((l) => l.type === 'control')
+      .findIndex((l) => l.key === chosen)
+    if (i >= 0) selected = i
+  } else if (!scene.project && /^[0-9]{1,2}$/.test(chosen)) selected = +chosen
   document.title = scene.title + ' · Playroom Wireframes'
   page.setAttribute('aria-label', scene.title)
   $('#status').textContent = scene.title
@@ -403,6 +450,8 @@ function openPage() {
 }
 dial.oninput = () => adjust(+dial.value)
 $('#reset').onclick = () => {
+  forcedVariant = null
+  rebuild(false)
   adjust(scene.initial)
   select(scene.choice, false)
 }
@@ -429,7 +478,16 @@ document.addEventListener('fullscreenchange', () => {
   expand.setAttribute('aria-label', expand.title)
 })
 addEventListener('keydown', (e) => {
-  if (catalog.open || e.target === dial || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
+  if (
+    catalog.open ||
+    $('#shareBox').open ||
+    e.target === dial ||
+    e.altKey ||
+    e.ctrlKey ||
+    e.metaKey ||
+    e.shiftKey
+  )
+    return
   if (e.key === 'ArrowRight') $('#next').click()
   if (e.key === 'ArrowLeft') $('#prev').click()
   if (e.key.toLowerCase() === 'g') guides.click()

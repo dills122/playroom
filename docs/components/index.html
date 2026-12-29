@@ -11,6 +11,8 @@
     <link rel="icon" href="../../showcase/star.svg" />
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="guide.css" />
+    <link rel="stylesheet" href="../site.css" />
+    <script defer src="../site.js"></script>
     <script defer src="../../theme.js"></script>
     <script defer src="../../gallery/catalog.js"></script>
     <script defer src="../../showcase/basics.js"></script>
@@ -23,35 +25,23 @@
     <script defer src="../../editor/vscode/imports.js"></script>
     <script defer src="../elements/examples.js"></script>
     <script defer src="tooling.js"></script>
+    <script defer src="directory.js"></script>
     <script defer src="guide.js"></script>
     <link rel="stylesheet" href="../snippets/snippets.css">
     <script defer data-manual src="../snippets/prism.min.js"></script>
     <script defer src="../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
-    <a href="#content" id="skip">Skip to example</a>
-    <header>
-      <div class="bound">
-        <a href="../../index.html" class="brand"
-          ><img src="../../showcase/star.svg" width="30" height="30" alt="" />Playroom</a
-        >
-        <nav aria-label="Main">
-          <a href="#get-started" id="startLink">Get started</a>
-          <a href="#select" id="componentLink">Components</a>
-          <a href="../../gallery/index.html">Examples</a>
-          <a href="../research/layout-lab/index.html">Layout Lab</a>
-        </nav>
-        <a href="https://github.com/dills122/playroom" id="version">GitHub ↗</a>
-      </div>
-    </header>
+    <a href="#content" id="skip">Skip to content</a>
+    <div data-pr-site="components"></div>
     <div class="bound guide">
       <aside aria-label="Component index" id="rail">
-        <label for="find">Find a component</label>
+        <label for="find">Search Playroom</label>
         <input
           id="find"
           type="search"
           class="pr-input"
-          placeholder="Game card, pr-tile…"
+          placeholder="Button, layout, pr-tile…"
           autocomplete="off"
           aria-controls="results"
         />
@@ -75,111 +65,135 @@
           >Enable JavaScript for the playground or read the
           <a href="https://github.com/dills122/playroom#quick-start">HTML quick start</a>.</noscript
         >
-        <div class="intro">
-          <div>
-            <div id="group" class="eyebrow"></div>
-            <h1 id="title"></h1>
+        <section id="directory" aria-labelledby="directoryTitle">
+          <div class="intro">
+            <div>
+              <div id="inventory" class="eyebrow"></div>
+              <h1 id="directoryTitle">Components</h1>
+            </div>
+            <a href="../elements/index.html" class="tag-guide">Web Components ›</a>
           </div>
-          <button id="share" class="quiet" type="button">Copy link</button>
-        </div>
-        <p id="usage"></p>
-        <section id="setup" hidden>
-          <details>
-            <summary>Get suggestions in VS Code</summary>
-            <p>Install Tailwind CSS IntelliSense for utilities like <code>bg-pr-gold</code>. For component names, Web Component tags, stylesheet paths and palettes, <a href="https://github.com/dills122/playroom/releases/download/v0.16.0/playroom-theme-tools-0.2.0.vsix">download Playroom CSS for VS Code</a>. Choose <strong>Extensions → … → Install from VSIX</strong> and open a trusted project with <code>playroom-theme</code> installed.</p>
-            <p>Type <code>pr-</code> inside a class attribute or press Ctrl+Space. Hover a class to check its stylesheet. Select markup and run <strong>Playroom: Copy CSS Imports</strong> from the Command Palette.</p>
-          </details>
-          <div class="actions">
-            <button type="button" id="starter" class="pr-button">Download starter</button>
-            <a href="../../index.html#controls">Customize a theme ›</a>
+          <p id="missing" class="pr-notice" hidden></p>
+          <p>Choose a part to try it, change its look and copy the code.</p>
+          <div id="families"></div>
+          <div class="cross-links">
+            <a href="#get-started">Download a starter ›</a>
+            <a href="../../wireframes/index.html#all">Browse wireframes ›</a>
+            <a href="../research/layout-lab/index.html">Open Layout Lab ›</a>
           </div>
-          <p id="startHelp"></p>
-          <details>
-            <summary>Use an existing Tailwind project</summary>
-            <p>Install the package, then import Playroom after Tailwind in your CSS entry.</p>
-            <pre data-snippet="bash"><code>npm install playroom-theme</code></pre>
-            <pre data-snippet="css"><code>@import "tailwindcss";
+        </section>
+        <article id="detail" hidden>
+          <div class="intro">
+            <div>
+              <div id="group" class="eyebrow"></div>
+              <h1 id="title"></h1>
+            </div>
+            <a href="#" class="tag-guide">All components</a>
+          </div>
+          <p id="usage"></p>
+          <div class="tabs" role="group" aria-label="Project type">
+            <button data-type="html">Plain HTML</button
+            ><button data-type="tailwind">Tailwind 4</button>
+            <a href="#get-started" id="install">Setup guide ›</a>
+          </div>
+          <section id="setup" hidden>
+            <div class="actions">
+              <button type="button" id="starter" class="pr-button">Download starter</button>
+              <a href="../theme-studio/index.html">Customize a theme ›</a>
+            </div>
+            <p id="startHelp"></p>
+            <details>
+              <summary>Use an existing Tailwind project</summary>
+              <p>Install the package, then import Playroom after Tailwind in your CSS entry.</p>
+              <pre data-snippet="bash"><code>npm install playroom-theme</code></pre>
+              <pre data-snippet="css"><code>@import "tailwindcss";
 @import "playroom-theme";</code></pre>
-            <p>
-              Choose Snippet below and paste the scoped markup into your HTML. With the bare
-              Tailwind CLI, copy the package’s fonts/ next to your CSS output folder.
-            </p>
-          </details>
-        </section>
-        <div class="tabs" role="group" aria-label="Project type">
-          <button data-type="html">Plain HTML</button
-          ><button data-type="tailwind">Tailwind 4</button>
-          <a href="#get-started" id="install">Setup guide ›</a>
-        </div>
-        <section class="bench" aria-label="Live example">
-          <div id="tools">
-            <label>Palette<select class="pr-input" id="palette"></select></label>
-            <label id="styles">Style<select class="pr-input" id="variant"></select></label>
-            <label id="sizes">Button size<select class="pr-input" id="size"></select></label>
-            <label hidden id="stillField" class="pr-choice"
-              ><input type="checkbox" id="still" />Still preview</label
+              <p>
+                Choose Snippet below and paste the scoped markup into your HTML. With the bare
+                Tailwind CLI, copy the package’s fonts/ next to your CSS output folder.
+              </p>
+            </details>
+            <details>
+              <summary>Get suggestions in VS Code</summary>
+              <p>Install Tailwind CSS IntelliSense for utilities like <code>bg-pr-gold</code>. For component names, Web Component tags, stylesheet paths and palettes, <a href="https://github.com/dills122/playroom/releases/download/v0.16.0/playroom-theme-tools-0.2.0.vsix">download Playroom CSS for VS Code</a>. Choose <strong>Extensions → … → Install from VSIX</strong> and open a trusted project with <code>playroom-theme</code> installed.</p>
+              <p>Type <code>pr-</code> inside a class attribute or press Ctrl+Space. Hover a class to check its stylesheet. Select markup and run <strong>Playroom: Copy CSS Imports</strong> from the Command Palette.</p>
+            </details>
+          </section>
+          <div class="quick">
+            <button type="button" class="pr-button" id="quickCopy">Copy snippet</button>
+            <button type="button" class="quiet" id="showCode">Show code ↓</button>
+            <button id="share" class="quiet" type="button">Copy link</button>
+          </div>
+          <section class="bench" aria-label="Live example">
+            <div id="tools">
+              <label>Palette<select class="pr-input" id="palette"></select></label>
+              <label id="styles">Style<select class="pr-input" id="variant"></select></label>
+              <label id="sizes">Button size<select class="pr-input" id="size"></select></label>
+              <label hidden id="stillField" class="pr-choice"
+                ><input type="checkbox" id="still" />Still preview</label
+              >
+              <button class="quiet" id="restart">Reset</button>
+            </div>
+            <div id="canvas"><iframe id="example" title="Working example"></iframe></div>
+            <div id="tip"></div>
+          </section>
+          <div id="lab" hidden>
+            <a class="pr-button" href="../research/layout-lab/index.html" id="editRoute"
+              >Edit route in Lab ›</a
             >
-            <button class="quiet" id="restart">Reset</button>
+            <span>Move the stops, test widths and export a layout.</span>
           </div>
-          <div id="canvas"><iframe id="example" title="Working example"></iframe></div>
-          <div id="tip"></div>
-        </section>
-        <div id="lab" hidden>
-          <a class="pr-button" href="../research/layout-lab/index.html" id="editRoute"
-            >Edit route in Lab ›</a
-          >
-          <span>Move the stops, test widths and export a layout.</span>
-        </div>
-        <section class="requirements" aria-label="Required files">
-          <div class="actions">
-            <div id="needed"></div>
-            <button type="button" id="copyImports" class="quiet">Copy imports</button>
-          </div>
-          <details id="finder">
-            <summary>Find CSS imports from your markup</summary>
-            <label for="markup">Paste class names or HTML. Everything stays in this tab.</label>
-            <textarea id="markup" rows="3" spellcheck="false" placeholder="pr-tile pr-ribbon pr-spotlight-title"></textarea>
-            <p id="found" role="status"></p>
-            <pre data-snippet="css" data-copy-button="copyFound" hidden><code id="foundCSS"></code></pre>
-            <button id="copyFound" type="button" class="quiet" disabled>Copy matched imports</button>
-            <p>Matches literal classes and Web Components. Check the guide for optional scripts and materials.</p>
-          </details>
-          <details id="dictionary">
-            <summary>Explore classes, elements, tokens and utilities</summary>
-            <label for="lookup">Filter by name, stylesheet or use</label>
-            <input id="lookup" class="pr-input" type="search" placeholder="Try midnight, button, gap-4…">
-            <p id="matchCount" role="status"></p><ul id="lookupList"></ul>
-            <button class="quiet" id="showMore" type="button">Show more</button>
-          </details>
-          <p><a href="../elements/index.html">Choose a component by goal and try Web Components ›</a> <a href="../elements/index.html#reference">Browse every tag and 40 live examples ›</a></p>
-        </section>
-        <section class="source">
-          <h2 id="codeTitle">Use this example</h2>
-          <p id="instructions"></p>
-          <div class="tabs" role="group" aria-label="Source view">
-            <button data-code="snippet">Snippet</button><button data-code="page">Full page</button
-            ><button data-code="css">CSS entry</button><button data-code="module">JS module</button><button data-code="element">Web Component</button>
-          </div>
-          <pre data-snippet="html" data-copy-button="copy" tabindex="0" aria-label="Example source"><code id="output"></code></pre>
-          <div class="actions">
-            <button id="copy" class="pr-button">Copy snippet</button>
-            <button id="save" class="pr-button" data-tone="blue">Download ZIP</button>
-            <button id="expand" class="quiet" aria-expanded="false" aria-controls="output">
-              Expand code
-            </button>
-          </div>
-        </section>
-        <section class="test">
-          <h2>Try it yourself</h2>
-          <p id="check"></p>
-        </section>
-        <section id="related">
-          <h2>In real sites</h2>
-          <div id="examples"></div>
-          <a id="more" href="../../gallery/index.html">Browse all examples ›</a>
-        </section>
+          <section class="source">
+            <h2 id="codeTitle" tabindex="-1">Use this example</h2>
+            <p id="instructions"></p>
+            <div class="tabs" role="group" aria-label="Source view">
+              <button data-code="snippet">Snippet</button><button data-code="page">Full page</button
+              ><button data-code="css">CSS entry</button><button data-code="module">JS module</button><button data-code="element">Web Component</button>
+            </div>
+            <pre data-snippet="html" data-copy-button="copy" tabindex="0" aria-label="Example source"><code id="output"></code></pre>
+            <div class="actions">
+              <button id="copy" class="pr-button">Copy snippet</button>
+              <button id="save" class="pr-button" data-tone="blue">Download ZIP</button>
+              <button id="expand" class="quiet" aria-expanded="false" aria-controls="output">
+                Expand code
+              </button>
+            </div>
+          </section>
+          <section class="requirements" aria-label="Required files">
+            <div class="actions">
+              <div id="needed"></div>
+              <button type="button" id="copyImports" class="quiet">Copy imports</button>
+            </div>
+            <details id="finder">
+              <summary>Find CSS imports from your markup</summary>
+              <label for="markup">Paste class names or HTML. Everything stays in this tab.</label>
+              <textarea id="markup" rows="3" spellcheck="false" placeholder="pr-tile pr-ribbon pr-spotlight-title"></textarea>
+              <p id="found" role="status"></p>
+              <pre data-snippet="css" data-copy-button="copyFound" hidden><code id="foundCSS"></code></pre>
+              <button id="copyFound" type="button" class="quiet" disabled>Copy matched imports</button>
+              <p>Matches literal classes and Web Components. Check the guide for optional scripts and materials.</p>
+            </details>
+            <details id="dictionary">
+              <summary>Explore classes, elements, tokens and utilities</summary>
+              <label for="lookup">Filter by name, stylesheet or use</label>
+              <input id="lookup" class="pr-input" type="search" placeholder="Try midnight, button, gap-4…">
+              <p id="matchCount" role="status"></p><ul id="lookupList"></ul>
+              <button class="quiet" id="showMore" type="button">Show more</button>
+            </details>
+            <p><a href="../elements/index.html">Web Component guide ›</a> <a href="../elements/index.html#tags">Browse all tags ›</a></p>
+          </section>
+          <section class="test">
+            <h2>Try it yourself</h2>
+            <p id="check"></p>
+          </section>
+          <section id="related">
+            <h2>In real sites</h2>
+            <div id="examples"></div>
+            <a id="more" href="../../gallery/index.html">Browse all examples ›</a>
+          </section>
+        </article>
         <footer>
-          <a href="../../index.html#controls">Theme workshop</a>
+          <a href="../../showcase/index.html#controls">Theme workshop</a>
           <a href="../research/docs-field-guide/index.html">Docs Field Guide</a>
           <a href="https://github.com/dills122/playroom/blob/main/ASSETS.md">Artwork terms ↗</a>
         </footer>

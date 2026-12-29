@@ -32,6 +32,12 @@ try {
     .evaluateAll((nodes) => nodes.map((n) => n.dataset.key))
   assert.equal(new Set(keys).size, 24)
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())))
+  await page.click('[data-filter="Editable"]')
+  const starters = await page
+    .locator('#tiles article:visible')
+    .evaluateAll((cards) => cards.map((card) => card.dataset.key))
+  assert.equal(starters.length, 6)
+  assert.equal(await page.locator('#tiles article:visible b:text("Editable")').count(), 6)
   await page.click('[data-filter="Machines"]')
   assert.equal(await page.locator('#tiles article:visible').count(), 5)
   await page.click('[data-favorite="gears"]')
@@ -46,6 +52,13 @@ try {
   assert.equal(await page.locator('#overlay circle').count(), 15)
   await page.click('#guides')
   await page.locator('#dial').press('End')
+  await page.click('#share')
+  const link = await page.evaluate(() => window.copied)
+  assert.match(link, /#gears[?]value=100&variant=wide/)
+  assert.equal(
+    new URL(link).hash,
+    new URL(await page.locator('#editLab').evaluate((a) => a.href)).hash
+  )
   await page.click('#next')
   await page.waitForSelector('[data-layout="garden"]')
   await page.keyboard.press('ArrowLeft')
@@ -98,6 +111,13 @@ try {
         for (let v = 0; v <= 100; v += step) {
           slider.value = v
           slider.dispatchEvent(new Event('input'))
+          if (
+            items[0]?.matches('.pr-hit') &&
+            items.some(
+              (el) => getComputedStyle(el).fontSize !== '0px' || !el.getAttribute('aria-label')
+            )
+          )
+            issues.push([v, 'duplicate or unnamed label'])
           if (!board.hasAttribute('data-arranged')) issues.push([v, board.dataset.fallback])
           if (
             document.body.scrollWidth > innerWidth + 1 ||
@@ -154,13 +174,39 @@ try {
     assert.equal(await page.locator('#board [data-key="' + oldKey + '"]').count(), 0)
     assert.equal(await page.locator('#board button:focus').count(), 1)
   }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  for (const key of starters) {
+    await page.goto(pathToFileURL(file).href + '#' + key + '?value=88&variant=tall')
+    await page.waitForSelector('[data-layout="' + key + '"][data-phone] #board[data-arranged]')
+    const target = page.locator('#board .pr-hit').last()
+    await target.press('Enter')
+    const selected = await target.getAttribute('data-key')
+    await page.click('#editLab')
+    await page.waitForSelector('#board .pr-hit[aria-pressed="true"]')
+    assert.equal(await page.inputValue('#dial'), '88')
+    assert.equal(await page.getAttribute('#tall', 'aria-pressed'), 'true')
+    assert.equal(await page.getAttribute('#board .pr-hit[aria-pressed=true]', 'data-key'), selected)
+    const sketch = '#' + key + '?value=88&variant=tall&selected=' + selected
+    assert.ok((await page.getAttribute('#viewLink', 'href')).endsWith(sketch))
+    await page.goBack()
+    await page.waitForSelector('[data-layout="' + key + '"] #board[data-arranged]')
+    assert.ok(page.url().endsWith(sketch))
+    assert.equal(await page.inputValue('#dial'), '88')
+  }
+  if (engine === chromium) await page.emulateMedia({ forcedColors: 'active' })
+  await page.goto(pathToFileURL(file).href + '#orbit?value=44&variant=wide')
+  await page.waitForSelector('[data-layout="orbit"] #board[data-arranged]')
+  const games = page.locator('#board .pr-hit[data-key="planet0"]')
+  await games.press('Enter')
+  assert.equal(await games.evaluate((el) => getComputedStyle(el).fontSize), '0px')
+  assert.match(await page.textContent('#board .pr-readout'), /Games/i)
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),
     keys.length,
     'wireframes at four sizes,',
     1 + 100 / tick,
-    'slider positions, selections, thumbnails, filtering, favorites and navigation passed.'
+    'slider positions, labels, filters, favorites, sharing and all six editor handoffs passed.'
   )
 } finally {
   await browser.close()

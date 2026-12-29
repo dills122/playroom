@@ -60,7 +60,7 @@ export function drawToday() {
       <section class="lg:col-span-2">
         <div class="flex flex-wrap items-baseline justify-between gap-3 mb-2"><h2 class="font-pr-display text-2xl text-pr-navy">Ready to leave</h2><a class="link" href="#ledger?stage=Ready">All ready wheels</a></div>
         ${ready.length ? `<ul class="border-t-2 border-pr-navy">${ready.slice(0, 6).map((w) => `<li class="pr-list-item">${art(w.cheese)}<span class="grow basis-40"><strong>${cheeseOf(w.cheese).name}</strong> ${wheelLink(w.id)}<br><span class="text-pr-text-muted">${age(w)} days old, ${kilos(weight(w))}, ${money(value(w))}</span></span>${chip(stageOf(w))}
-          <button type="button" class="pr-button" data-tone="paper" data-act="to-order" data-id="${w.id}" data-key="order-${w.id}" aria-label="${book.draft.wheels.includes(w.id) ? 'Remove' : 'Add'} ${w.id} ${book.draft.wheels.includes(w.id) ? 'from' : 'to'} order">${book.draft.wheels.includes(w.id) ? 'In order' : 'Add to order'}</button></li>`).join('')}</ul>` : '<p class="pr-notice" data-tone="hint">Nothing is ripe today.</p>'}
+          <button type="button" class="pr-button" data-tone="paper" data-act="to-order" data-id="${w.id}" data-key="order-${w.id}">${book.draft.wheels.includes(w.id) ? 'Remove from order' : 'Add to order'}<span class="sr-only">, ${w.id}</span></button></li>`).join('')}</ul>` : '<p class="pr-notice" data-tone="hint">Nothing is ripe today.</p>'}
       </section>
       <section>
         <h2 class="font-pr-display text-2xl text-pr-navy mb-2">Leaving soon</h2>
