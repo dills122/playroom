@@ -1,5 +1,11 @@
 # Playroom changelog
 
+## 0.19.1 · Linked controls and treehouse seams
+
+- Linked pickers and tabs respect a disabled parent fieldset. Group names such as `constructor` no longer inherit a false initial selection.
+- The command center and hangar shutters meet on a single edge. The stationary frames, stagger and room links are unchanged.
+- The catalog history test waits for its destination before pressing Back.
+
 ## 0.19.0 · Interactive scenes and Layout Lab 6.0
 
 - **Linked controls.** The optional `onChange` callback on `linkControls` runs once after an input changes one or more groups. It provides previous values, changed group names, the originating control and a cancellation signal. Existing `render` behavior is unchanged. [Build a radio in Astro](https://dills122.github.io/playroom/starters/astro/) to try linked controls, motion, saved preferences and component teardown.

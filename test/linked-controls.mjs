@@ -164,6 +164,26 @@ async function exercise(browser, late) {
   await page.click('#keys [data-key=b]')
   assert.equal(await page.inputValue('#menu'),'a')
   assert.equal(await page.evaluate(() => window.log.length),count)
+  // A group can be named after an inherited object property. Disabled
+  // fieldsets must keep their choices unavailable to a linked select.
+  await page.evaluate(() => {
+    const target = document.createElement('fieldset')
+    target.innerHTML = '<pr-picker><button data-key="a">A</button><button data-key="b">B</button></pr-picker>'
+    document.body.append(target)
+  })
+  await page.waitForFunction(() => document.querySelector('fieldset pr-picker').controller)
+  assert.deepEqual(await page.evaluate(() => {
+    const fieldset = document.querySelector('fieldset')
+    const link = Playroom.linkControls({ constructor: [fieldset.firstChild, document.querySelector('#menu').cloneNode(true)] }, {})
+    const initial = link.value.constructor
+    fieldset.disabled = true
+    const allowed = link.restore({ constructor:'b' })
+    fieldset.disabled = false
+    const restored = link.restore({ constructor:'b' })
+    link.destroy()
+    fieldset.remove()
+    return [initial, allowed, restored]
+  }), ['a', false, true])
   // A single scripted journey can miss a handoff between two particular
   // controls. Switch from every input to every other input, including itself.
   const matrix = await page.evaluate(() => {

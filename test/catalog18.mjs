@@ -63,6 +63,8 @@ try {
   assert.equal(await links.count(), 2)
   await page.selectOption('select', 'Bird')
   await links.click()
+  await page.waitForURL('http://localhost/owl.html')
+  await page.getByText('Owl', { exact: true }).waitFor()
   await page.goBack()
   await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)))
   const selected = await page.inputValue('select')
