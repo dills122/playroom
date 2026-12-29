@@ -173,3 +173,57 @@ test('Vite root paths stay inside the scanned project', (t) => {
     })
   )
 })
+test('check traces element registrations per page and distinguishes imports from calls', (t) => {
+  const markup = core + '<pr-button><button>Hi</button></pr-button>'
+  clean(
+    check(t, {
+      'a.html': markup + '<script src="dist/elements.js"></script>',
+      'b.html': markup + '<script type="module" src="./ui.js"></script>',
+      'ui.js': "import { defineButton as mount } from 'playroom-theme/elements'; mount()",
+      'c.html': markup + '<script>definePlayroom("pr-button")</script>',
+      'd.html': markup + '<script>definePlayroom()</script>',
+    })
+  )
+  const result = check(t, {
+    'a.html': markup + '<script src="elements.js"></script>',
+    'b.html':
+      markup +
+      '<script type="module">import {defineButton} from "playroom-theme/elements"; defineCard(); /* defineButton() */</script>',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /b.html.*defineButton\(\)/)
+  assert.doesNotMatch(result.stderr, /a.html/)
+})
+test('check reports literal configuration mistakes but leaves runtime expressions alone', (t) => {
+  const result = check(t, {
+    'a.html':
+      core +
+      '<script src="elements.js"></script><pr-grid columns="0"></pr-grid><pr-picker active="-1"></pr-picker><pr-toast duration="soon" options="{}"></pr-toast>',
+  })
+  for (const hint of [
+    'positive integer',
+    'non-negative index',
+    'non-negative duration',
+    'JavaScript property',
+  ])
+    assert.ok(result.stderr.includes(hint), result.stderr)
+  clean(
+    check(t, {
+      'a.tsx':
+        "import 'playroom-theme/playroom.css';defineButton();const item=<pr-button options={opts}><button>Hi</button></pr-button>",
+    })
+  )
+})
+
+test('rendered snapshots prove registration only for hosts marked by the runtime', (t) => {
+  clean(
+    check(t, {
+      'snapshot.html': core + '<pr-button data-pr-host="wrap"><button>Go</button></pr-button>',
+    })
+  )
+  const result = check(t, {
+    'snapshot.html':
+      core + '<pr-button data-pr-host="wrap"><button>Go</button></pr-button><pr-card></pr-card>',
+  })
+  assert.match(result.stderr, /pr-card has no visible registration/)
+})

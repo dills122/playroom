@@ -154,6 +154,7 @@ for (const [file, name, expose] of [
   ['art', 'dist/art.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['viewer', 'dist/viewer.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['activities', 'dist/activities.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
+  ['worlds', 'dist/worlds.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['world', 'dist/world.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['geometry', 'docs/research/layout-lab/geometry.js', 'globalThis.LayoutGeometry=api'],
   ['connected', 'dist/connected.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
@@ -203,6 +204,7 @@ for (const asset of [
   'direction.js',
   'connected.css',
   'connected.js',
+  'worlds.js',
   'world.js',
 ])
   payload['dist/' + asset] = readFileSync('dist/' + asset, 'base64')

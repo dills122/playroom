@@ -6,13 +6,14 @@
   <title>Sector V Treehouse · Codename Kids Next Door</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="../../dist/connected.css">
   <link rel="stylesheet" href="field.css">
   <link rel="stylesheet" href="transit.css">
   <script src="transit.js"></script>
   <script defer src="file.js"></script>
-  <script defer src="../../worlds/runtime/connected.js"></script>
   <script defer src="plans.js"></script>
+  <script defer src="../../dist/elements.js"></script>
 </head>
 <body>
 <svg class="neighborhood" viewBox="0 0 1500 900" preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -378,11 +379,20 @@
 
 </g><g class="flap first"><g ><g clip-path="url(#cut-base)"><path fill="#efa74d" d="M340 642l223-9 4 92-229 5Z"/><use href="#faceplate"/></g></g></g></g></svg>
         </div>
-        <div id="pins"></div>
+        <pr-connected id="pins" role="group" aria-label="Treehouse rooms"></pr-connected>
         <a hidden class="enter-pin" data-trip>Enter ▶</a>
       </div>
     </section>
     <div class="index">
+      <nav class="field-guide" aria-label="Treehouse directory">
+        <p>Field guide · Read the <a href="briefing.html">mission briefing</a> and plan a rescue on paper.</p>
+        <a href="lookout.html"><strong>1. Lookout</strong> Scout a meeting spot.</a>
+        <a href="command.html"><strong>2. Command center</strong> Pick a mission.</a>
+        <a href="bunks.html"><strong>3. Crew quarters</strong> Invent an agent ID.</a>
+        <a href="hangar.html"><strong>4. Hangar</strong> Find a getaway vehicle.</a>
+        <a href="workshop.html"><strong>5. Workshop</strong> Design a gadget.</a>
+        <a href="base.html"><strong>6. Secret basement</strong> Check your field file.</a>
+      </nav>
       <div class="rooms" role="group" aria-label="Room index"></div>
       <div class="memo" role="status" aria-atomic="true">
         <h2>Base online</h2>
@@ -391,7 +401,6 @@
       </div>
     </div>
     <footer><button type="button" id="motion" aria-pressed="true">Motion on</button><button type="button" id="sound" aria-pressed="false">Sound off</button></footer>
-    <noscript>The plan needs JavaScript to switch views.</noscript>
   </main>
 </body>
 </html>

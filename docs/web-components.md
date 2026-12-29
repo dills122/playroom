@@ -102,6 +102,50 @@ function restoreNote() { /* Restore your app state here. */ }
 
 The preview is optional. Supply a small asset. Playroom waits for the real image and requests decoding, then reveals it. A failed source leaves the browser's alternative text available. Without JavaScript the real image remains visible. For a class-only implementation, put `<img data-preview alt="" src="…">` before the main image inside `.pr-picture` and call `picture(root)` from `playroom-theme/picture`. Call `destroy()` on removal.
 
+## Preview a door and come back
+
+[Try the three doors](../starters/doorway/index.html) or [download the starter](research/layout-lab/targets.html#starter). A link takes you somewhere. A button opens a preview. Keep Enter inside that preview as a normal link so it can open in another tab.
+
+Load the base styles, `elements.css` and the deferred `elements.js` from the [entry points above](#choose-an-entry-point). This minimal example keeps the direct link until the preview works.
+
+```html
+<a id="direct" href="room.html">Enter the mailroom</a>
+<button class="pr-button" id="door" hidden aria-haspopup="dialog">Preview the mailroom</button>
+<pr-dialog id="preview">
+  <dialog class="pr-dialog" aria-labelledby="room-title">
+    <h2 id="room-title">A letter from the Moon</h2>
+    <a href="room.html">Enter</a>
+    <form method="dialog"><button>Back</button></form>
+  </dialog>
+</pr-dialog>
+<script>
+  const door = document.querySelector('#door')
+  const preview = document.querySelector('#preview')
+  function ready() {
+    door.hidden = false
+    const direct = document.querySelector('#direct')
+    if (document.activeElement === direct) door.focus()
+    direct.hidden = true
+  }
+  if (preview.controller) ready()
+  else preview.addEventListener('pr-ready', ready, { once: true })
+  door.onclick = () => {
+    door.focus()
+    preview.controller.open()
+  }
+</script>
+```
+
+**Closing a dialog** returns focus to the control active when it opened. Focusing the door explicitly covers browsers where clicking a button leaves focus elsewhere.
+
+**Browser Back after navigation** can reload the first document. In [doors.js](../starters/doorway/doors.js), an ordinary Enter click saves the opener’s ID in the current history entry using `history.replaceState`. On `pageshow` the page closes any restored preview and focuses the matching door. A return link from the letter carries the same fragment. The door keeps its identity when the row becomes a list.
+
+### Start a catalog once
+
+The direct helper needs `catalog(items, options).update()` for its first draw. Setting `shelf.options = { items, ...options }` on `<pr-catalog>` draws it automatically. Listen for `pr-ready` if you need the controller. See [Nick’s pre-rendered directory](../after-school/nick/departments.js) and the [collection recipes](design-recipes.md#collection-helpers).
+
+A missing parameter keeps the initial filter. With a select that starts on Action, an All option with `value=""` and `params: new URLSearchParams(location.search)`, `?type=` explicitly clears the category. When writing the parameters back to the address, preserve that empty value. For saved items in two tabs, use explicit `addAsync(id)` and `removeAsync(id)` and refresh on storage changes as in [letter.js](../starters/doorway/letter.js).
+
 ## React 19 and TypeScript
 
 [Run the strict React fixture](../test/frameworks/playroom.tsx) for a complete example of tabs, a confirmation dialog, a toast with Undo and `saveSlot`. It is a client entry. For server rendering create the storage owner after mounting. Register before rendering so object properties such as `options` reach the element. The optional import below adds JSX tags and CSS variables to React types. Playroom itself has no React dependency.

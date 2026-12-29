@@ -6,12 +6,19 @@ const keepsakes = (() => {
   const key = 'barbie.summer-04.'
   const temporary = new Map()
   function read(name,fallback){
+    if(temporary.has(name)) return temporary.get(name)
     try { return sessionStorage.getItem(key+name) ?? fallback }
-    catch { return temporary.get(name) ?? fallback }
+    catch { return fallback }
   }
   function write(name,value){
-    try { sessionStorage.setItem(key+name,String(value)) }
-    catch { temporary.set(name,String(value)) }
+    try {
+      sessionStorage.setItem(key+name,String(value))
+      temporary.delete(name)
+      return true
+    } catch {
+      temporary.set(name,String(value))
+      return false
+    }
   }
   function color(name,fallback=0){
     const value = Number(read(name,fallback))

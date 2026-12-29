@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#db046c">
   <title>My mix CD cover • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="pages.css">
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
+  <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf" class="page-cd-cover">
   <a class="skip" href="#page">Skip to the page</a>
@@ -102,12 +104,12 @@
  <text data-title x="240" y="106" font-size="44" fill="#892067" text-anchor="middle">Malibu Mix</text>
  <text x="240" y="137" font-size="17" fill="#832362" text-anchor="middle">★ SUMMER ’04 ★</text>
  <g transform="translate(0 175)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">1</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 218)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">2</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 261)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">3</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 304)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">4</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 347)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">5</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g><g transform="translate(0 390)"><circle cx="73" cy="0" r="16" fill="#ffb1d7" data-ink="pale"/><text x="73" y="6" text-anchor="middle" font-size="18" fill="#60205f">6</text><path d="M103 10H410" stroke="#c781ae" stroke-width="2"/></g></svg></div>
-     <div class="pr-stack controls">
+     <pr-stack class="pr-stack controls">
        <label for="caption">Your title</label>
        <input id="caption" type="text" maxlength="16" value="Malibu Mix" autocomplete="off">
-       <div class="pr-cluster"><button id="colors" class="pr-button light">New colors</button><a href="index.html#mix">Open the boombox</a></div>
-       <div class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="cd-cover.svg">Save design</a></div>
-     </div>
+       <pr-sequence class="pr-cluster"><button id="colors" class="pr-button light">New colors</button><a href="index.html#mix">Open the boombox</a></pr-sequence>
+       <pr-cluster class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="cd-cover.svg">Save design</a></pr-cluster>
+     </pr-stack>
    </div>
    <div class="instructions">
      <h2>What you’ll need</h2><p>Paper, a pen, scissors and a spare CD jewel case.</p>
@@ -116,11 +118,11 @@
      <a class="pr-button " href="index.html#mix">Make the matching CD label ›</a>
    </div>
  </article>
- <div class="also pr-cluster">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="paper-pocket.html">Secret diary pocket</a></div>
+ <pr-cluster class="also pr-cluster">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="paper-pocket.html">Secret diary pocket</a></pr-cluster>
     </main>
-    <footer class="pr-cluster">
+    <footer><pr-cluster class="pr-cluster">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </footer>
+    </pr-cluster></footer>
   </div>
 </body>
 </html>

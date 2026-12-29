@@ -758,3 +758,19 @@ dialog p {
 }
 #fields summary:focus-visible { outline: 3px solid var(--sea) }
 #fields summary:hover { text-decoration: underline }
+
+/* The editor and its visitor preview use separate documents. */
+#roomBox {width: min(95vw, 480px)}
+#roomBox [hidden] {display:none}
+#roomBox textarea {display:block;width:100%;margin-top:5px;font: inherit; border: 2px solid var(--rule); padding:8px; resize:vertical; border-radius:9px; background:white}
+#roomBox .matchBoth {display:flex; flex-direction:row; align-items:center; gap:8px; cursor:pointer}
+#linkBoth {width:20px; height:20px; margin:0; min-height:20px; accent-color:var(--sea)}
+#roomBox label {margin-block:6px}
+#linkStatus, #parity, #unlinked {color:#7f4021; overflow-wrap:anywhere}
+#sitePreview, #moveBox {width: min(94vw, 1040px); max-width:none}
+#sitePreview iframe {display:block; width:100%; height:calc(90dvh - 90px); margin-top:12px; border:2px solid var(--rule); border-radius:10px}
+#moveStage {margin:10px auto}
+#moveStage .pr-hit[aria-pressed=true] {outline:4px solid var(--sea)}
+#parity:not(:empty) {padding:10px; background:var(--cream); border-radius:10px; margin-top:10px}
+#parity p {margin:3px 0}
+@media(max-width:635px){header .row {justify-content:center;gap:5px}header .row button {padding-inline:6px}}

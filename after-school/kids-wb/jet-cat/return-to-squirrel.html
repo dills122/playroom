@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Jet Cat • Return to Squirrel • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -58,7 +60,7 @@
   <div class="feature">
    <div class="picture">
     <figure class="still"><img class="" src="../jet-cat/still-2.svg" alt="" width="800" height="430"><figcaption>A letter keeps beating Jet back to the mailbox. He stakes out the oak tree.</figcaption></figure>
-    <div class="dial pr-controls"><span class="pr-readout pr-led">CH 01</span><a href="../jet-cat/index.html">Meet Jet <span aria-hidden="true">►</span></a></div>
+    <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 01</pr-readout><a href="../jet-cat/index.html">Meet Jet <span aria-hidden="true">►</span></a></pr-controls>
    </div>
    <div class="recap">
     <h2>In this episode</h2><p>Jet delivers an invitation to number seven, Chestnut Heights. Before he can swing back onto the roof, the very same envelope slides out of a mail slot downtown. This time it has a tiny muddy paw print.</p><p>Dot marks every mailbox on a map. A row of dots leads underground to a squirrel express line. Its smallest conductor has a party to get to and one very important question about the invitation.</p>
@@ -67,20 +69,22 @@
   </div>
   <aside class="memo"><h2>Squirrel post</h2><p>Tree mail travels by hollow branch. If the little red flag is up, wait for the acorn train to pass before you reach inside.</p></aside>
  </article>
- <nav class="pr-pager neighbors" aria-label="Browse episodes">
+ <pr-pager><nav class="pr-pager neighbors" aria-label="Browse episodes">
   <a href="../jet-cat/nine-lives-to-go.html"><small>◀ Previous</small>Nine Lives to Go</a>
   <a href="../jet-cat/index.html#episodes">All episodes</a>
   <a href="../jet-cat/air-mail.html"><small>Next ►</small>Air Mail</a>
- </nav>
+ </nav></pr-pager>
  <aside class="cross"><img class="head" src="../bit-patrol/portrait.svg" width="234" height="208" alt=""><span>Up next at 8:30 AM</span><a href="../bit-patrol/the-extra-minute.html">Bit Patrol • The Extra Minute <span aria-hidden="true">►</span></a></aside>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

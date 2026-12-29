@@ -74,7 +74,6 @@ function view(inside) {
 }
 
 switches.forEach(button=>button.addEventListener('click',()=>view(button.dataset.view==='inside')));
-let layout;
 function highlight(key) {
   for (const el of document.querySelectorAll('[data-room], [data-layer]')) {
     el.classList.toggle('lit', (el.dataset.room || el.dataset.layer) === key);
@@ -84,7 +83,9 @@ function choose(key) {
   const wasOpen = isOpen(key);
   selected = key && key === selected && wasOpen ? '' : key;
   if (!interior) drive(selected, false);
-  layout?.select(selected);
+  // A picture press has already selected its room. The index and Escape haven't.
+  const layout = board.controller;
+  if (layout && layout.report.selected !== selected) layout.select(selected);
   for (const button of menu.children) {
     button.setAttribute('aria-pressed', String(button.dataset.room === selected));
   }
@@ -109,7 +110,10 @@ for (const {key,label,number} of rooms) {
   pair(item,key);
   menu.append(item);
 }
-if (window.Playroom?.connected) {
+function setupMap() {
+  board.addEventListener('pr-ready',()=>{
+    document.documentElement.classList.add('online');
+  },{once:true});
   const wide = {
     width:900, height:750,
     layers:rooms.map(({key,label,number,left,top,width,height})=>({
@@ -117,24 +121,25 @@ if (window.Playroom?.connected) {
       x:left+width/2, y:top+height/2, width,height, radius:32,
     })),
   };
-  layout = Playroom.connected(board, {
-    format:'playroom-connected', version:1, title:'Sector V', parameter:'View', value:0, wide
-  }, {
+  board.options = {
+    project:{
+      format:'playroom-connected', version:1, title:'Sector V', parameter:'View', value:0,
+      selected:selected || undefined, wide
+    },
     mode:'presentation',
     activate:choose,
-    decorate(button,{key}) {
+    decorate(button,{key,active}) {
       const layer=button.parentElement;
       if (!layer.querySelector('b')) {
         const pin = document.createElement('b');
         pin.setAttribute('aria-hidden','true');
         pin.textContent = byKey(key).number;
-        layer.insertBefore(pin,button);
+        button.after(pin);
         pair(button,key);
       }
-      button.setAttribute('aria-pressed',String(key===selected));
-      layer.classList.toggle('picked',key===selected);
+      layer.classList.toggle('picked',!!active);
     },
-  });
+  };
 }
 document.addEventListener('keydown', event => {
   if (event.key==='Escape' && selected && !event.defaultPrevented) choose('');
@@ -143,5 +148,6 @@ document.addEventListener('keydown', event => {
 if (start.has('cutaway')) view(true);
 if (byKey(start.get('room'))) choose(start.get('room'));
 if (start.has('closed')) view(false);
+setupMap();
 showMenu();
 addEventListener('pageshow',event=>{ if(event.persisted){ Sector.sync();showMenu() } });

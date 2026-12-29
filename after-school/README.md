@@ -13,6 +13,21 @@ These six fan sites explore a design idea from the early 2000s. A room, a TV or 
 | [Playhouse Disney](https://dills122.github.io/playroom/after-school/playhouse/) | 58 | Switch to nighttime, pick Bear’s house, read a story and make a starry window. | [Scene, storybook and pager](playhouse/NOTES.md) |
 | [FFFBI Headquarters](https://dills122.github.io/playroom/after-school/fffbi/) | 34 | Pick the third F. Follow Flo’s report to the chalk marks and solve the Ghost Train case. | [Illustrated links and document layout](fffbi/NOTES.md) |
 
+## Web Components in practice
+
+| Site | Where the behavior lives | What to test |
+| --- | --- | --- |
+| Sector V | `pr-connected` and `pr-sequence` | Open a room, cancel entry with Escape and try again. Go Back from the next page. |
+| Bedroom | `pr-connected`, Worlds and the page links | Focus the diary and go from 314 to 313 px. The matching text link takes focus. |
+| Saturday TV | `pr-sequence` | Wrap around the channels. Visit next week’s schedule, go Back twice and choose a program. |
+| Nick | `pr-catalog`, `pr-favorite`, `pr-dialog` and `pr-sequence` | Save Fin on the show page. Remove it in myNick in a second tab. |
+| Valley | `pr-sequence` | Turn day into night. Read four pages of the story and open the printable activity. |
+| Bureau | `pr-dialog` and `pr-sequence` | Change memos, close a report with Escape and follow the chalk to the solution. |
+
+Use [Compare targets](../docs/research/layout-lab/targets.html) to check two views side by side. [Choose a map](../docs/choosing-a-map.md) explains how to position one door six ways. [Moonlight Post](../starters/doorway/index.html) is the smaller version to copy.
+
+Run `npm run test:after-school` from the repository root after building Playroom and installing the three Playwright browsers. The Chromium crawl checks registration on every page, then verifies that plain links reach all pages from the six entrances with scripts off. The interactive routes, starter and paired views run in all three engines.
+
 ## Build a site like these
 
 For an image with destinations, start with a [scene](https://dills122.github.io/playroom/docs/components/#scene) and ordinary links. Use a [composition](https://dills122.github.io/playroom/docs/components/#composition) when several drawings form the navigation. The Valley and the Bureau show both approaches. Open **How it’s built** in the gallery for the components used throughout each site.
@@ -21,8 +36,8 @@ The [treehouse sketch](https://dills122.github.io/playroom/after-school/sector-v
 
 ## Running locally
 
-Keep this directory alongside the repository’s `dist/`, `fonts/` and `worlds/`. Open `index.html` here, or run `python3 -m http.server 8000 --bind 127.0.0.1` **from the repository root** and visit [the local album](http://127.0.0.1:8000/after-school/). Use HTTP to test progress across pages. Saves use your browser and can be unavailable in private browsing. Use made-up names in activities.
+Keep this directory alongside the repository’s `dist/` and `fonts/`. Open `index.html` here, or run `python3 -m http.server 8000 --bind 127.0.0.1` **from the repository root** and visit [the local album](http://127.0.0.1:8000/after-school/). Use HTTP to test progress across pages. Saves use your browser and can be unavailable in private browsing. Use made-up names in activities.
 
-The bedroom and treehouse use preview [layout scripts](../worlds/runtime/README.md) bundled with these examples. The npm release is unchanged. [Issue #16](https://github.com/dills122/playroom/issues/16) tracks the findings from the six builds.
+All six use [Playroom Web Components](../docs/elements/index.html). The bedroom and treehouse share [Connected layouts](../docs/connected.md). [Issue #16](https://github.com/dills122/playroom/issues/16) tracks the findings from the six builds.
 
 These independent studies have no official affiliation with the original brands. Year links in the album open historical references at Web Design Museum. Use your own illustrations and branding when adapting a site. See [artwork terms](../ASSETS.md).

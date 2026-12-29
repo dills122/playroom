@@ -5,11 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nick.com • Slime Time!</title>
 <link rel="stylesheet" href="../../dist/playroom.css">
+<link rel="stylesheet" href="../../dist/elements.css">
 <link rel="stylesheet" href="../../dist/collection.css">
 <link rel="stylesheet" href="nick.css">
 <script defer src="../../dist/collection.js"></script>
 <script defer src="lineup.js"></script>
 <script defer src="nick.js"></script>
+<script defer src="../../dist/elements.js"></script>
 </head>
 <body id="top">
 <h1 class="sr-only">Nick.com · Slime Time!</h1>
@@ -142,10 +144,12 @@
     <form role="search" action="search.html"><input name="q" type="search" aria-label="Search Nick.com" placeholder="SEARCH"><button type="submit">Go!</button></form>
   </div>
 </header>
-<nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav>
+<pr-sequence><nav id="strip" aria-label="Pick a show"><button data-shift="-1" aria-label="Previous shows">◀</button><div id="faces"></div><button data-shift="1" aria-label="Next shows">▶</button></nav></pr-sequence>
+<p id="save-notice" role="status" hidden>myNick can’t save on this device. Changes last only while this page stays open.</p>
 <main aria-label="All Nick">
 <section class="feature">
-  <button id="wave" data-id="fin" data-game aria-label="Play Slime Surf!">
+  <noscript><a class="tiny" href="shows.html">See all nine shows and their episodes ▶</a></noscript>
+  <button id="wave" data-id="fin" data-game aria-label="Play Slime Surf!" disabled>
     <img src="surf.svg" alt="" width="670" height="248">
     <svg aria-hidden="true" viewBox="0 0 670 248">
       <use href="#surfer"/>
@@ -182,12 +186,12 @@
 </aside>
 <section id="list" aria-label="Nick shows and games">
   <div id="status" hidden><b aria-live="polite"></b><button class="tiny" data-mode="all">Show all ×</button></div>
-  <div id="catalog" class="pr-catalog"></div>
+  <pr-catalog id="catalog" class="pr-catalog"></pr-catalog>
   <p hidden id="empty"></p>
 </section>
 </main>
 <footer><span>Nick.com • After school ’04 • Unofficial fan site</span><a href="#top">Back to top ▲</a></footer>
 </div>
-<dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog>
+<pr-dialog><dialog aria-labelledby="headline"><form method="dialog"><button class="tiny" aria-label="Close">Close ×</button></form><h2 id="headline"></h2><div id="panel"></div></dialog></pr-dialog>
 </body>
 </html>

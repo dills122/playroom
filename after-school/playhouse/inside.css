@@ -46,7 +46,9 @@ main.sheet {
   box-shadow:0 5px #001a6f; font:700 clamp(16px,1.63cqw,18px)/1.36 var(--pr-body);
 }
 .crumbs, .toes { background:linear-gradient(#e3f9ff,#a9e7ff); padding:.55em 1.2em; color:#11347d; font:bold clamp(12px,1.35cqw,14px)/1.5 Arial,sans-serif }
-.crumbs span { padding:0 .35em; font-size:1.12em }
+.crumbs { gap: .25em .7em }
+.skip-read { position:fixed; inset:0 auto auto 0; z-index:10; padding:.8em; color:#fff; background:#122576; transform:translateY(-150%) }
+.skip-read:focus { transform:none }
 .sheet :is(a,button):focus-visible { outline:3px dashed #212981; box-shadow:0 0 0 3px #fff; outline-offset:2px }
 .crumbs a,.toes a, .memo a:not(.pr-button), table a,.sheet .backlink { text-decoration:underline; color:#073692 }
 .sheet a:not(.pr-button,.feature):hover { color:#b60e4a }
@@ -104,9 +106,9 @@ main.sheet {
 .reading { --pr-pad:clamp(12px,1.5cqw,18px); --pr-blue:var(--theme); --pr-edge:var(--light); --pr-navy:var(--shade); margin-bottom:10px }
 .reading .plate { border-radius:10px }
 .reading p { font-size:clamp(18px,1.95cqw,21px); margin:.85em 0 1em; min-height:5.4em }
-.numbers { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; font:bold 17px var(--pr-display) }
-.numbers>* { display:grid; place-content:center; width:32px; height:40px; color:#112e9f; text-decoration:underline }
-.numbers span { border-radius:50%; background:var(--theme); color:white; height:32px; text-decoration:none }
+.numbers { flex-basis:100%; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; font:bold 17px var(--pr-display) }
+.numbers>* { display:grid; place-content:center; width:44px; height:44px; color:#112e9f; text-decoration:underline }
+.numbers span { border-radius:50%; background:var(--theme); color:white; text-decoration:none }
 .pr-pager .pr-button { padding-inline:.82em }
 .directions .step { display:grid; grid-template-columns:39% 1fr; column-gap:1em; align-items:center; border-top:2px dotted #edb335; padding:.9em 0; position:relative }
 .step h3 { position:absolute; top:.35em; left:-.26em; width:1.53em; text-align:center; padding:.22em 0; background:var(--theme); border-radius:100%; color:white; box-shadow:0 2px var(--shade); font-size:1.27em; border:2px solid white }
@@ -132,9 +134,6 @@ table a { display:inline-block; padding:3px }
 .ticket small,.ticket span { display:block }
 .notebook>div { padding:5px; border:1px solid #142237; height:105px; font-size:.8em }
 @media(max-width:900px) {
- .numbers { order:-1; width:100% }
- .numbers>* { width:44px; height:44px }
- .numbers span { height:42px }
  .pr-pager { gap:4px }
  .columns { grid-template-columns:minmax(0,2fr) minmax(0,1fr) }
 }
@@ -170,15 +169,13 @@ table a { display:inline-block; padding:3px }
  .pr-controls .pr-button { font-size:15px; padding:.5em .65em }
  .toes { font-size:12px }
  .crumbs { padding:.5em .8em }
- .numbers>* { width:41px }
- .numbers span {height:40px}
  table th { font-size:14px }
  .ticket span { font-size:.82em }
 }
 @media print {
  @page { margin:.55in }
  html,body[data-playroom],.inside,.site-grid,main.sheet,.paper,.columns { background:white; display:block; color:black; box-shadow:none; margin:0; padding:0; width:100%; max-width:none; overflow:visible; border:0; min-height:0 }
- .inside header,.inside footer,.rail,.crumbs,.toes,.notes,.sheet .pr-controls,.sheet .pr-pager,.sheet:has(.postcard) h2:not([data-greeting]),.sheet:has(.postcard) .stripe { display:none }
+ .skip-read,.inside header,.inside footer,.rail,.crumbs,.toes,.notes,.sheet .pr-controls,.sheet .pr-pager,.sheet:has(.postcard) h2:not([data-greeting]),.sheet:has(.postcard) .stripe { display:none }
  .sheet .stripe { background:none; text-align:center; color:#111; text-shadow:none; font-size:24pt; border-color:#222 }
  .sheet .printable { box-shadow:none; border-color:black; max-width:100%; margin:12pt auto 0; transform:none }
  .postcard { width:6in; print-color-adjust:exact }

@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Reef Riff • The Big Catch • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -58,7 +60,7 @@
   <div class="feature">
    <div class="picture">
     <figure class="still"><img class="" src="../reef-riff/still-3.svg" alt="" width="800" height="430"><figcaption>A fishing hook sweeps the band’s prize tambourine into the air.</figcaption></figure>
-    <div class="dial pr-controls"><span class="pr-readout pr-led">CH 04</span><a href="../reef-riff/index.html">Meet Riff <span aria-hidden="true">►</span></a></div>
+    <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 04</pr-readout><a href="../reef-riff/index.html">Meet Riff <span aria-hidden="true">►</span></a></pr-controls>
    </div>
    <div class="recap">
     <h2>In this episode</h2><p>The Low Tides have booked a midnight show on the pier. One problem. The tambourine has gone up early, attached to a piece of string that disappears above the waves.</p><p>Riff sends a coded tug up the line. A kid on the dock taps back with a fishing rod. For the first time the band can play a concert to an audience on both sides of the water.</p>
@@ -67,20 +69,22 @@
   </div>
   <aside class="memo"><h2>Stage directions</h2><p>Three short tugs mean “start the chorus.” One very long tug means the whale is sitting on the cable again.</p></aside>
  </article>
- <nav class="pr-pager neighbors" aria-label="Browse episodes">
+ <pr-pager><nav class="pr-pager neighbors" aria-label="Browse episodes">
   <a href="../reef-riff/message-in-a-bottle.html"><small>◀ Previous</small>Message in a Bottle</a>
   <a href="../reef-riff/index.html#episodes">All episodes</a>
   <a href="../reef-riff/sink-or-sing.html"><small>Next ►</small>Sink or Sing</a>
- </nav>
+ </nav></pr-pager>
  <aside class="cross"><img class="head" src="../planet-p/portrait.svg" width="234" height="208" alt=""><span>Up next at 10:00 AM</span><a href="../planet-p/attack-of-the-gumballs.html">Planet P • Attack of the Gumballs <span aria-hidden="true">►</span></a></aside>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

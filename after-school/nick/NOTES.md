@@ -2,7 +2,7 @@
 
 The [2004 portal](https://www.webdesignmuseum.org/uploaded/fullscreen/2004/nick-2004.png) suggested a silver portrait rail, lime section bars, beveled controls, tiny show listings and a two-column arcade with hexagonal portraits. The local study gives the big feature slot to an original surf cat. All nine shows, characters, illustrations and activities are original. The TV schedule is fictional. The poll changes the feature artwork locally. The featured activity is five rounds of lane selection, and each of the other eight is a short puzzle.
 
-Playroom supplies the display type, tactile buttons, catalog grid, searchable catalog and local collection. The catalog needed an initial update() call to draw the cards. The strip variant assumed more height than this tightly cropped face ribbon could use, so the ribbon has custom CSS. A configurable strip thumbnail height would help.
+Playroom supplies the display type, tactile buttons, catalog grid, searchable catalog and local collection. The strip variant assumed more height than this tightly cropped face ribbon could use, so the ribbon has custom CSS. A configurable strip thumbnail height would help.
 
 Chromium smoke check at 1024 and 375 pixels wide found nine entries with no page overflow. At phone width the test also completed the surf course, saved a show, checked myNick, searched for Luna and voted.
 
@@ -26,4 +26,12 @@ The portal now contains 52 directly loadable HTML documents, including this week
 
 The same original drawings appear in the portrait rail and department banners. Each show has its own colors and prop. The lime bars, silver controls, orange promos and little numbered episode tabs keep the visual language close to the [2004 reference](https://www.webdesignmuseum.org/uploaded/fullscreen/2004/nick-2004.png).
 
-Playroom supplies the layout grids, local collection, catalog filtering and search. Native HTML links handle navigation, deep links and browser history. The site needs no build step or server-side routes to browse. The shared Playroom library is unchanged.
+## Playroom 0.17 Web Components
+
+Open [All Nick](index.html) with the repository's `dist/` and `fonts/` in place. All 52 pages load the local element styles and deferred script. The site scripts set `.options` before registration. The portrait strip uses `<pr-sequence>` with wraparound arrows, and `<pr-dialog>` opens a native game dialog. With scripts off, the show directory, episodes, articles and schedules still have ordinary links.
+
+Five `<pr-catalog>` elements cover home, site search, shows, games and myNick. Each draws on mount. The game filter reuses the original HTML cards so [a direct game link](games.html#game-fin) can clear a conflicting category and reveal the same target. Browser Back can restore a form field silently after mount. The site checks for that mismatch after `pageshow`.
+
+Try opening [Shows](shows.html) and [myNick](mynick.html) in separate tabs on the same local server. Save two shows, then remove them by keyboard. Focus moves to the next available star and finally to the directory link. Each `<pr-favorite>` sends its requested pressed state to the keyed collection. Two stale Save presses still mean Save. A storage event refreshes the other tab. Failed writes leave a visible warning, including inside the dialog, and the collection retries pending edits on the next write. Storage sharing on file URLs depends on the browser.
+
+Two opportunities surfaced. Catalog searches every enumerable value, so `searchIndex` has to separate the printed text from URLs, colors and quiz answers. An explicit searchable-fields option could remove that step. A text-label size for `<pr-favorite>` could also replace the local overrides for its circular icon button.

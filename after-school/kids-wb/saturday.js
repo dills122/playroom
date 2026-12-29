@@ -115,7 +115,6 @@ function render() {
   const screen = $('screen')
   document.querySelectorAll('[data-show]').forEach(b=>b.setAttribute('aria-pressed', +b.dataset.show === channel))
   document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode === mode))
-  $('tuned').textContent = 'CH 0' + (channel+1)
   const tune = `SATURDAY • ${s.time} AM`
   const scene = (label,txt,action) => poster(s,false,mode==='comic' ? panel : undefined) + `<div class="on-screen"><h2 class="tag">${label}</h2><p class="caption">${txt}</p>${action}</div>`
   if (mode==='show') {
@@ -134,26 +133,44 @@ function render() {
   }
   $('update').textContent = mode==='guide'?'Saturday TV Guide':s.name+' '+(mode==='comic'?s.episode+' '+s.story[panel]:mode==='show'?tune:'wallpaper')
 }
-document.querySelector('main').addEventListener('click', e => {
- const b=e.target.closest('button')
- if (!b) return
- const focus = $('screen').contains(b) || (e.detail === 0 && b.matches('[data-mode]'))
- if (b.hasAttribute('data-turn') && panel<2) panel++
- else {
-  panel=0
-  if (b.dataset.mode) mode=b.dataset.mode
-  else if (b.hasAttribute('data-open')) mode='comic'
-  else if (b.hasAttribute('data-turn')) mode='show'
-  else {
-   channel=b.dataset.show!=null?+b.dataset.show:(channel+shows.length+(b.id==='next'?1:-1))%shows.length
-   if (mode==='guide'||b.closest('#lineup')) mode='show'
+function drawTV() {
+  render()
+  history.replaceState({tv:{channel,mode,panel}},'')
+}
+const channels = $('channels')
+channels.options = {
+  items:shows, end:'wrap', initial:channel,
+  previous:$('prev'), next:$('next'), position:$('tuned'),
+  format:number=>'CH 0'+number,
+  change(_,index) {
+    // The first draw restores the saved panel. Later tunes start at panel one.
+    if(channels.controller){
+      panel=0
+      if(mode==='guide') mode='show'
+    }
+    channel=index
+    drawTV()
   }
- }
- render()
- history.replaceState({tv:{channel,mode,panel}},'')
- if (focus) {
-   const target = $('screen').querySelector(`[data-show="${channel}"]`) || $('screen').querySelector('button.action,[download]')
-   target?.focus()
- }
+}
+document.querySelector('main').addEventListener('click', e => {
+  const b=e.target.closest('button')
+  if (!b || channels.contains(b)) return
+  const focus = $('screen').contains(b) || (e.detail === 0 && b.matches('[data-mode]'))
+  if (b.dataset.show!=null) {
+    if (b.closest('#lineup')) mode='show'
+    channels.controller.select(+b.dataset.show)
+  } else {
+    if (b.hasAttribute('data-turn') && panel<2) panel++
+    else {
+      panel=0
+      if (b.dataset.mode) mode=b.dataset.mode
+      else if (b.hasAttribute('data-open')) mode='comic'
+      else if (b.hasAttribute('data-turn')) mode='show'
+    }
+    drawTV()
+  }
+  if (focus) {
+    const target = $('screen').querySelector('[data-show="'+channel+'"]') || $('screen').querySelector('.action')
+    target?.focus()
+  }
 })
-render()

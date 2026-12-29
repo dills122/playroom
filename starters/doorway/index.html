@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-playroom="arcade">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Moonlight Post · Three ways through a door</title>
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="../../dist/worlds.js"></script>
+  <script defer src="../../dist/elements.js"></script>
+  <script defer src="doors.js"></script>
+</head>
+<body>
+  <main class="sky">
+    <header>
+      <p class="ticket">Night delivery <span aria-hidden="true">★</span> Station 03</p>
+      <h1>Moonlight Post</h1>
+      <p>Three ways into the same mailroom. Pick a door for a sneak peek.</p>
+    </header>
+
+    <!-- Each door starts as a native disclosure. Only the last two upgrade. -->
+    <div class="doors">
+      <div>
+        <details>
+          <summary class="door" id="door-html"><img src="door.svg" alt="" width="210" height="214"><span>HTML + CSS</span></summary>
+          <article class="pr-card preview">
+            <h2>Inside the mailroom</h2>
+            <p>A letter from the Moon has arrived. Who sent it?</p>
+            <a class="pr-button" href="room.html#html">Enter</a>
+          </article>
+        </details>
+      </div>
+
+      <div id="station">
+        <div id="counter" data-pr-room>
+          <details>
+            <summary class="door" id="door-helper"><img src="door.svg" alt="" width="210" height="214"><span>Worlds helper</span></summary>
+            <article class="pr-card preview">
+              <h2>Inside the mailroom</h2>
+              <p>A letter from the Moon has arrived. Who sent it?</p>
+              <a class="pr-button" href="room.html#helper">Enter</a>
+            </article>
+          </details>
+        </div>
+        <dialog class="pr-dialog" id="helper-preview" aria-labelledby="helper-title">
+          <button class="pr-button" data-pr-close>Close</button>
+        </dialog>
+      </div>
+
+      <div>
+        <details>
+          <summary class="door" id="door-element"><img src="door.svg" alt="" width="210" height="214"><span>Web Component</span></summary>
+          <article class="pr-card preview">
+            <h2>Inside the mailroom</h2>
+            <p>A letter from the Moon has arrived. Who sent it?</p>
+            <a class="pr-button" href="room.html#element">Enter</a>
+          </article>
+        </details>
+        <pr-dialog>
+          <dialog class="pr-dialog" id="element-preview" aria-labelledby="element-title">
+            <button class="pr-button" data-pr-close>Close</button>
+          </dialog>
+        </pr-dialog>
+      </div>
+    </div>
+    <footer>Last collection at moonrise <span aria-hidden="true">✦</span> Open every night</footer>
+  </main>
+</body>
+</html>

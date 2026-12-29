@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#db046c">
   <title>Secret diary pocket • Barbie</title>
   <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
   <link rel="stylesheet" href="pages.css">
   <script defer src="keepsakes.js"></script>
   <script defer src="pages.js"></script>
+  <script defer src="../../dist/elements.js"></script>
 </head>
 <body data-playroom="shelf" class="page-paper-pocket">
   <a class="skip" href="#page">Skip to the page</a>
@@ -105,12 +107,12 @@
  <g transform="translate(176 115) scale(3.04)"><path d="M18 17C10-3 39-3 32 17C50 5 57 31 36 29C54 42 26 57 25 34C20 54-4 43 14 29C-5 33 0 6 18 17Z" fill="#fff" stroke="#d43289" stroke-width="1.3"/><circle cx="25" cy="25" r="8" fill="#ffd23b"/></g>
  <rect x="84" y="282" width="336" height="68" rx="25" fill="white" stroke="#972267" stroke-width="3"/>
  <text data-title x="252" y="330" font-size="38" text-anchor="middle" fill="#872668">Top secret</text></svg></div>
-     <div class="pr-stack controls">
+     <pr-stack class="pr-stack controls">
        <label for="caption">Your title</label>
        <input id="caption" type="text" maxlength="16" value="Top secret" autocomplete="off">
-       <div class="pr-cluster"><a href="index.html#style">Choose closet colors</a></div>
-       <div class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="paper-pocket.svg">Save design</a></div>
-     </div>
+       <pr-cluster class="pr-cluster"><a href="index.html#style">Choose closet colors</a></pr-cluster>
+       <pr-cluster class="pr-cluster"><button class="pr-button" id="print">Print</button><a class="pr-button" id="download" download="paper-pocket.svg">Save design</a></pr-cluster>
+     </pr-stack>
    </div>
    <div class="instructions">
      <h2>What you’ll need</h2><p>Plain paper, scissors, a glue stick and your notebook.</p>
@@ -119,11 +121,11 @@
      <a class="pr-button " href="photo-strip.html">Fill it with four snapshots ›</a>
    </div>
  </article>
- <div class="also pr-cluster">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="cd-cover.html">My mix CD cover</a></div>
+ <pr-cluster class="also pr-cluster">Try these too! <a href="photo-strip.html">Four little snapshots</a> <a href="cd-cover.html">My mix CD cover</a></pr-cluster>
     </main>
-    <footer class="pr-cluster">
+    <footer><pr-cluster class="pr-cluster">
       <a href="index.html">My room</a> <span>♡</span> <a href="magazine.html">June ’04 issue</a> <span>♡</span> <a href="projects.html">Print shop</a>
-    </footer>
+    </pr-cluster></footer>
   </div>
 </body>
 </html>

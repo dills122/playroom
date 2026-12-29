@@ -1,6 +1,8 @@
 (() => {
   const get = id => document.getElementById(id)
   const root = document.querySelector('main')
+  const map = get('map')
+  const hints = get('hints')
   const world = Playroom.worlds(root, { history: false })
   const menu = new Map([...root.querySelectorAll('nav > *')].map(item => {
     if(item.dataset.prOpen) item.setAttribute('aria-haspopup','dialog')
@@ -30,6 +32,10 @@
   window.addEventListener('hashchange',restore)
   for(const dialog of root.querySelectorAll('dialog')){
     dialog.addEventListener('close',()=>{
+      // The opener can disappear while the dialog is open on a rotating phone.
+      const focusLost = document.activeElement === document.body || dialog.contains(document.activeElement)
+      if(!dialog.open && focusLost && map.controller?.report.fallback)
+        menu.get(dialog.id)?.focus()
       if(location.hash !== '#'+dialog.id || dialog.open) return
       if(history.state?.fromRoom) history.back()
       else history.replaceState(history.state,'',location.href.split('#')[0])
@@ -59,10 +65,11 @@
     key, x, y, width, height, shape, type:'control', destination:key,
     label:menu.get(key).textContent, bare:true, caption:''
   }))
-  Playroom.connected(get('map'), {
-    format:'playroom-connected', version:1, title:'My room', parameter:'Light', value:0,
-    wide:{width:1536,height:1024,layers}
-  }, {
+  map.options = {
+    project:{
+      format:'playroom-connected', version:1, title:'My room', parameter:'Light', value:0,
+      wide:{width:1536,height:1024,layers}
+    },
     activate: visit,
     decorate(button, layer){
       button.removeAttribute('aria-pressed')
@@ -70,15 +77,21 @@
       button.parentElement.dataset.title = layer.label
     },
     change({fallback,width}) {
-      get('hints').hidden = fallback
+      // Move focus before hiding either control. Keep the board measurable on resize.
+      const focused = document.activeElement
+      if(fallback){
+        if(map.contains(focused)) menu.get(focused.dataset.key)?.focus()
+        else if(focused === hints) get('surprise').focus()
+      }
+      map.classList.toggle('menu-only', fallback)
+      hints.hidden = fallback
       // Keep the captions readable even when the map is scaled to phone size.
-      const map = get('map')
-      map.style.setProperty('--caption-size', Math.max(31, 12 * width / map.clientWidth)+'px')
+      if(!fallback) map.style.setProperty('--caption-size', Math.max(31, 12 * width / map.clientWidth)+'px')
     }
-  })
-  get('hints').onclick = () => {
-    const show = get('map').classList.toggle('show')
-    get('hints').setAttribute('aria-pressed', String(show))
+  }
+  hints.onclick = () => {
+    const show = map.classList.toggle('show')
+    hints.setAttribute('aria-pressed', String(show))
   }
   get('surprise').onclick = () => {
     const undiscovered = [...menu.keys()].filter(id => !visited.has(id))
@@ -124,11 +137,15 @@
   const { colors, palettes } = keepsakes
   let top = 0, skirt = 1
   function dress(){
-    keepsakes.write('top',top)
-    keepsakes.write('skirt',skirt)
+    const savedTop = keepsakes.write('top',top)
+    const savedSkirt = keepsakes.write('skirt',skirt)
+    const saved = savedTop && savedSkirt
+    // Only the two palette indexes travel with this link. No names or typed text.
+    get('pocket-link').href = 'paper-pocket.html' + (saved ? '' : '#outfit='+top+','+skirt)
     get('top').setAttribute('fill',colors[top][1])
     get('skirt').setAttribute('fill',colors[skirt][1])
-    get('outfit-description').textContent = 'A ' + colors[top][0] + ' top with a ' + colors[skirt][0] + ' skirt.'
+    get('outfit-description').textContent = 'A ' + colors[top][0] + ' top with a ' + colors[skirt][0] + ' skirt.' +
+      (saved ? '' : ' This tab can’t save colors. The pocket link carries them instead.')
   }
   get('change-top').onclick = () => {top = (top+1)%colors.length; dress()}
   get('change-skirt').onclick = () => {skirt = (skirt+1)%colors.length; dress()}
@@ -154,7 +171,8 @@
   }
   get('cd-name').oninput = updateLabel
   get('recolor').onclick = () => {palette = (palette+1)%palettes.length; updateLabel()}
-  function refreshRoom(){
+  function refreshRoom(event){
+    if(event.persisted) map.controller?.refresh()
     const badge = keepsakes.sticker()
     decorateDiary(stickers.find(item => item.querySelector('use').getAttribute('href') === '#'+badge))
     top = keepsakes.color('top')

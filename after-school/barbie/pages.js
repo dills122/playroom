@@ -21,8 +21,14 @@
     document.querySelectorAll('.pattern').forEach(svg=>{
       const id = svg.dataset.project
       const key = id==='cd-cover' ? 'cd' : id
-      const [dark,pale] = state.palettes[state.color(key)]
-      const inks = {dark,pale,top:state.colors[state.color('top')][1],bottom:state.colors[state.color('skirt',1)][1]}
+      const palette = state.color(key)
+      const cycle = form?.querySelector('pr-sequence')?.controller
+      if(cycle && cycle.index !== palette) cycle.select(palette)
+      const [dark,pale] = state.palettes[palette]
+      const outfit = id==='paper-pocket' && /^#outfit=([0-3]),([0-3])$/.exec(location.hash)
+      const top = outfit ? Number(outfit[1]) : state.color('top')
+      const skirt = outfit ? Number(outfit[2]) : state.color('skirt',1)
+      const inks = {dark,pale,top:state.colors[top][1],bottom:state.colors[skirt][1]}
       for(const node of svg.querySelectorAll('[data-ink]')) node.setAttribute('fill',inks[node.dataset.ink])
       if(id==='photo-strip') drawSticker(svg.querySelector('[data-decal]'),sticker || 'sticker')
       const title = state.read(key+'-title',svg.querySelector('[data-title]').textContent).slice(0,16)
@@ -54,16 +60,20 @@
       state.write(key+'-title',get('caption').value)
       render()
     }
-    if(get('colors')) get('colors').onclick = () => {
-      const next = (state.color(key)+1)%state.palettes.length
-      state.write(key,next)
-      const [dark,pale] = state.palettes[next]
-      form.querySelector('[data-ink="dark"]').setAttribute('fill',dark)
-      for(const dot of form.querySelectorAll('[data-ink="pale"]'))dot.setAttribute('fill',pale)
-      render()
+    const cycle = form.querySelector('pr-sequence')
+    if(cycle) cycle.options = {
+      items:state.palettes, initial:state.color(key), next:get('colors'), end:'wrap',
+      change([dark,pale],index){
+        if(index===state.color(key)) return
+        state.write(key,index)
+        form.querySelector('[data-ink="dark"]').setAttribute('fill',dark)
+        for(const dot of form.querySelectorAll('[data-ink="pale"]'))dot.setAttribute('fill',pale)
+        render()
+      }
     }
     get('print').onclick = () => window.print()
   }
   refresh()
+  if(form?.dataset.pattern==='paper-pocket') window.addEventListener('hashchange',refresh)
   window.addEventListener('pageshow',refresh)
 })()

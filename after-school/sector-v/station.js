@@ -115,13 +115,23 @@
       status(saved?'✓ In your field file':Object.hasOwn(Sector.data,page)?'Your last choice is still on file.':'');
       refresh();
     }
-    for(const button of $$('[data-step]'))button.onclick=()=>{
-      const step=Number(button.dataset.step);
-      if(button.hasAttribute('data-motor'))motor=(motor+step+3)%3;
-      else n=(n+step+count)%count;
-      Transit.snap();
-      render(true);
-    };
+    for(const dial of $$('pr-sequence')) {
+      const previous=dial.querySelector('[data-step="-1"]');
+      const isMotor=previous.hasAttribute('data-motor');
+      dial.options={
+        previous, next:dial.querySelector('[data-step="1"]'),
+        items:Array.from({length:isMotor?motors.length:count},(_,i)=>i),
+        initial:isMotor?motor:n, end:'wrap',
+        change(index) {
+          // Initial selection and Back restore the picture without sound or motion.
+          if(index===(isMotor?motor:n))return;
+          if(isMotor)motor=index;
+          else n=index;
+          Transit.snap();
+          render(true);
+        }
+      };
+    }
     $('#save').onclick=()=>{
       if(page==='bunks'){
         if($('#alias').value && !clean($('#alias').value)){
@@ -146,7 +156,7 @@
       '<div class="sheet"><p class="eyebrow">Confidential / File 0'+(i+1)+'</p><h2>Operation '+name+'</h2>'+
       '<p><b>'+call+'</b> '+summary+'</p><h3>Intercepted message</h3><p>'+witness+'</p>'+
       '<h3>The plan</h3><p>'+plan+'</p><p class="ps">P.S. '+ps+'</p>'+
-      '<div class="exports"><button id="take" class="pr-button save">Take this mission</button><p role="status" id="notice"></p></div>'+
+      '<div class="exports"><pr-button><button id="take" class="pr-button save">Take this mission</button></pr-button><p role="status" id="notice"></p></div>'+
       '<div class="links"><a data-trip href="briefing.html?op='+((i+1)%3)+'">Next file ▶</a><a data-trip href="lookout.html">Scout a spot ▶</a></div></div>';
     $('#take').onclick=()=>{save({command:i});status('✓ '+name+' is on file.');};
     if(Sector.data.command===i) status('✓ In your field file');
@@ -186,6 +196,13 @@
     else panel((page==='command'?operation():null)??Sector.data[page]??defaults[page]);
     refresh();
   }
+  // Keep the paper route available if registration fails or a dial cannot mount.
+  const dials=[...$$('pr-sequence')];
+  function ready() {
+    if(dials.every(dial=>dial.controller)) document.documentElement.classList.add('online');
+  }
+  for(const dial of dials)dial.addEventListener('pr-ready',ready,{once:true});
   boot();
+  ready();
   addEventListener('pageshow',event=>{if(event.persisted) {Sector.sync();boot()}});
 })();

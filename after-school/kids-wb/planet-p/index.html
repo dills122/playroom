@@ -6,9 +6,11 @@
 <meta name="theme-color" content="#312684">
 <title>Planet P • Kids’ WB!</title>
 <link rel="stylesheet" href="../../../dist/playroom.css">
+<link rel="stylesheet" href="../../../dist/elements.css">
 <link rel="stylesheet" href="../../../dist/composition.css">
 <link rel="stylesheet" href="../../../dist/stage.css">
 <link rel="stylesheet" href="../network.css">
+<script defer src="../../../dist/elements.js"></script>
 </head>
 <body data-playroom="electric" data-density="compact">
 <a href="#main" class="skip">Skip to content</a>
@@ -50,7 +52,7 @@
  <div class="feature">
   <div class="picture">
    <a href="../planet-p/earth-to-pico.html" aria-label="Read about Earth to Pico" class="still"><img class="" src="../planet-p/wallpaper.svg" alt="" width="800" height="430"></a>
-   <div class="dial pr-controls"><span class="pr-readout pr-led">CH 05</span><a class="air" href="../schedule.html#planet-p">Saturdays · 10:00 AM</a></div>
+   <pr-controls class="dial pr-controls"><pr-readout class="pr-readout pr-led">CH 05</pr-readout><a class="air" href="../schedule.html#planet-p">Saturdays · 10:00 AM</a></pr-controls>
   </div>
   <div class="show-intro">
    <h1>Planet P</h1><p>Pico has three eyes, a saucer the size of a bottle cap and a mission to map the entire galaxy before dinner. His computer Peep keeps confusing planets with ordinary things in the school cafeteria.</p>
@@ -94,13 +96,15 @@
   <div class="perks"><b>Junior explorer</b><span>Planet P</span><a class="pr-button jump aqua" href="../downloads.html#planet-p">Free stuff <span aria-hidden="true">►</span></a></div>
  </section>
 </main>
-<footer class="pr-controls">
+<footer>
+<pr-controls class="pr-controls">
  <a href="../index.html">◀ TV home</a>
  <a href="../shows.html">Shows</a>
  <a href="../schedule.html">Schedule</a>
  <a href="../comics.html">Comics</a>
  <a href="../downloads.html">Downloads</a>
  <small>Kids’ WB! &nbsp; ★ &nbsp; Saturday Morning &nbsp; ★ &nbsp; Fan site</small>
+</pr-controls>
 </footer>
 </div>
 </body>

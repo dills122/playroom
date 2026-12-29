@@ -20,3 +20,13 @@ The 33 interior documents use relative links, individual titles and native brows
 - The desktop world places the file index beside the open dossier. A narrower layout puts the paper first and the index below it. Collections, stacks, clusters and the primary Playroom button handle the evidence, lists and reading controls. The original desk copies use workspace layouts inside a native dialog.
 - With static composition anchors, setting only the horizontal coordinate left the other axis dependent on a missing step. Giving the row an explicit vertical center solved it. The short reports also needed a phone breakpoint to prevent a narrow text column next to the photograph.
 - The site uses system typefaces. Rockwell and Bradley Hand have fallbacks on machines where they aren’t installed. The portrait art and initials are drawn as paths.
+
+## Web Components pass
+
+The 33 interior pages use `<pr-world>` for the dossier and its file rail. The links remain ordinary anchors. Try this seven-link trip with scripts disabled, then use browser Back to return to Faye’s report.
+
+[Headquarters](index.html) → [Flo](agents/flo.html) → [Midnight watch](reports/041-flo.html) → [Chalk](exhibits/041-chalk.html) → [Izzy](reports/041-izzy.html) → [Feather](exhibits/041-feather.html) → [Faye](reports/041-faye.html) → [Conclusion](cases/041-closed.html)
+
+At headquarters `<pr-sequence>` cycles the office memos without replacing the illustrated Next label. `<pr-dialog>` controls the native Quick Reports window and `<pr-workspace>` pairs each report with its exhibit. Controls appear after the corresponding component is ready. If either script fails, the complete case archive and agent directory are still available.
+
+The site supplies the report text, file routing and focus changes when replacing the contents of an already-open dialog. The dialog controller opens and closes the window. It cannot infer which heading or selected exhibit should receive focus on an internal page change.
