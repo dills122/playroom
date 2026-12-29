@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Demo Gallery · Playroom</title>
+    <title>Examples · Playroom</title>
     <link rel="icon" type="image/svg+xml" href="../showcase/star.svg" />
     <link rel="canonical" href="https://dills122.github.io/playroom/gallery/" />
     <meta name="theme-color" content="#164f8f" />
@@ -32,27 +32,20 @@
     <script src="../dist/viewer.js" defer></script>
     <script src="catalog.js" defer></script>
     <script src="../docs/components/index-data.js" defer></script>
+    <link rel="stylesheet" href="../docs/site.css" />
+    <script defer src="../docs/site.js"></script>
     <script src="gallery.js" defer></script>
   </head>
   <body data-playroom="shelf">
     <a class="skip" href="#browse">Skip to examples</a>
+    <div data-pr-site="examples"></div>
     <header class="pr-banner">
       <div class="pr-container">
-        <nav aria-label="Playroom" class="pr-cluster justify-between">
-          <a href="../showcase/index.html" class="brand">★ Playroom</a>
-          <a href="../wireframes/index.html#all">24 wireframes ›</a>
-          <a href="../docs/v0.12/index.html">Play Radio Club · v0.12 ›</a>
-          <a href="../docs/components/index.html">Components ›</a>
-        </nav>
         <div class="cover grid items-center gap-4">
           <div>
-            <h1 class="pr-display">Demo Gallery</h1>
+            <h1 class="pr-display">Examples</h1>
             <p>
-              Explore <strong>51 working websites</strong> built with Playroom. Try them at four
-              screen sizes and star your favorites.
-              <a href="#?collection=Time+capsule" id="capsule" style="text-decoration: underline"
-                >Explore 12 time capsule sites →</a
-              >
+              Try four screen sizes, see the parts and star your favorites.
             </p>
           </div>
           <svg viewBox="0 0 352 210" aria-hidden="true">
@@ -121,6 +114,10 @@
         </div>
       </div>
     </header>
+    <nav class="shelves pr-container" aria-label="Example collections">
+      <a aria-current="page" href="index.html">Demos <span>51</span></a>
+      <a href="../sites/index.html" id="complete" data-complete>Complete sites <span>6</span></a>
+    </nav>
     <main id="browse" class="pr-container">
       <section id="starter" class="pr-stack pr-panel">
         <h2 class="pr-heading">Find the examples</h2>
@@ -144,8 +141,8 @@
       <div id="catalog" class="pr-workspace" hidden>
         <aside>
           <form id="filters" class="pr-panel pr-filter-bar" data-layout="stack" role="search">
-            <div class="pr-cluster justify-between">
-              <h2 class="pr-stage-title">Find a demo</h2>
+            <div class="filter-title pr-cluster justify-between">
+              <h2 class="pr-stage-title">Browse</h2>
               <button type="reset" class="under">Reset</button>
             </div>
             <label
@@ -184,7 +181,11 @@
                     <option value="">All palettes</option>
                   </select></label
                 >
-                <button type="button" id="surprise" class="under col-span-full">Surprise me!</button>
+                <a href="#?collection=Time+capsule" id="capsule" class="under">12 time capsule demos</a>
+                <div class="pr-cluster filter-finish">
+                  <button type="button" id="apply" class="pr-button">Show results</button>
+                  <button type="button" id="surprise" class="under">Surprise me!</button>
+                </div>
               </div>
             </details>
             <div id="modes" class="pr-stack" role="group" aria-label="Show demos">
@@ -197,8 +198,13 @@
           </p>
         </aside>
         <section aria-labelledby="shelf">
+          <div id="quick" hidden>
+            <button id="jump" class="under">↑ Filters</button>
+            <span id="quickTotal"></span>
+            <button id="quickSaved" class="under">★ Saved</button>
+          </div>
           <div class="toolbar pr-pager mb-4 text-pr-navy">
-            <h2 id="shelf" class="pr-heading">
+            <h2 id="shelf" class="pr-heading" tabindex="-1">
               All examples
               <span class="font-bold text-sm text-pr-text-muted" id="total" role="status"></span>
             </h2>
@@ -248,10 +254,10 @@
     </main>
     <footer class="pr-container pr-cluster" id="more" hidden>
       <strong>More to explore</strong
-      ><a href="../docs/research/layout-lab/index.html">Layout Lab 5.1</a
-      ><a href="../designer/index.html">Layout studio</a
-      ><a href="../examples/index.html">Activity shelf</a
-      ><a href="../docs/v0.9/index.html">Seven rebuilds</a>
+      ><a href="../sites/index.html" data-complete>Complete sites</a
+      ><a href="../wireframes/index.html#all">24 wireframes</a
+      ><a href="../docs/research/layout-lab/index.html">Layout Lab</a
+      ><a href="../docs/v0.12/index.html">Radio Club</a>
       <a href="../docs/research/kids-web-atlas/index.html">Kids’ Web Atlas</a
       ><a href="../docs/research/cd-rom-shelf/index.html">CD-ROM Shelf</a>
     </footer>

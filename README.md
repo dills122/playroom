@@ -2,9 +2,9 @@
 
 Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-ROM. Pick a palette, set a few CSS variables, and use ordinary HTML for controls that look like you can press them. Six layout primitives work alongside Tailwind Grid and Flexbox. JavaScript is optional.
 
-**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/)** · **[Browse 51 demos](https://dills122.github.io/playroom/gallery/)** · [Wireframes](https://dills122.github.io/playroom/wireframes/) · [Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
+**[Get started](https://dills122.github.io/playroom/docs/components/#get-started)** · **[Component guide](https://dills122.github.io/playroom/docs/components/)** · **[Open the workshop](https://dills122.github.io/playroom/showcase/)** · **[Browse 51 demos](https://dills122.github.io/playroom/gallery/)** · [Wireframes](https://dills122.github.io/playroom/wireframes/) · [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/) · [npm](https://www.npmjs.com/package/playroom-theme) · [Download ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip)
 
-[![Playroom workshop with its smiling computer and live theme controls](https://dills122.github.io/playroom/docs/workshop.png)](https://dills122.github.io/playroom/)
+[![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
 ## Quick start
 
@@ -33,10 +33,10 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/playroom.css">
 ```
 
-Open the [live workshop](https://dills122.github.io/playroom/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and all three field guides run directly from disk.
+Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, all 51 demos, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk.
 
 ## Choose a starting point
 
@@ -75,7 +75,7 @@ Search for “game card” or `pr-ribbon` in the [component guide](https://dills
 
 ## Work on Playroom
 
-Use Node.js 22 and npm. Run `npm ci`, `npm run build` and `npm test` from the repository root. Edit the [workshop template](showcase/index.html) or [theme source](src) and commit regenerated `index.html` and `dist/` files alongside source changes.
+Use Node.js 22 and npm. Run `npm ci`, `npm run build` and `npm test` from the repository root. The [homepage](index.html) and [theme workshop](showcase/index.html) have separate source files. The build updates their counts and the release label in [shared navigation](docs/site.js). Include generated files alongside changes to the [theme source](src).
 
 See the [development guide](docs/gallery-and-development.md#work-on-playroom) for browser checks, packaging and adding demos. The [design recipes](docs/design-recipes.md) track feature examples by version. See the [changelog](CHANGELOG.md) for releases.
 

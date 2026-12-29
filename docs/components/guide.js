@@ -17,7 +17,7 @@
   try {
     if (localStorage.getItem('playroom.project') === 'tailwind') mode = 'tailwind'
   } catch {}
-  $('version').textContent = 'v' + kit.version + ' ↗'
+  guideDirectory.render(link)
   function choices(el, items, active) {
     el.replaceChildren(...items.map((x) => new Option(label(x), x)))
     if (items.includes(active)) el.value = active
@@ -50,8 +50,19 @@
           'full screen': 'fit-screen',
           blur: 'picture',
           font: 'prose',
-          dark: 'prose',
-          'dark mode': 'prose',
+          'game card': 'tile',
+          input: 'input',
+          grid: 'collection',
+          star: 'favorite',
+          icon: 'favorite',
+          icons: 'favorite',
+          'drag and drop': 'movable',
+          'sliders': 'range',
+          'header': 'section-title',
+          'spacer': 'stack',
+          'slider': 'range',
+          'accessibility': 'directory',
+          'carousel': 'viewer',
           'phone menu': 'nav',
           'label a picture': 'scene',
           'custom element': 'tabs',
@@ -80,12 +91,32 @@
       groups.get(group).push(id)
       count++
     }
+    const destinations = guideDirectory.search(query)
+    count += destinations.length
     $('hits').textContent = query
       ? count
         ? count + ' matching ' + (count === 1 ? 'entry' : 'entries')
-        : 'No match. Try “button” or “pr-input”.'
+        : 'No matches for “' + input.slice(0, 40) + '”. Check your spelling or browse the families.'
       : ''
     const fragment = document.createDocumentFragment()
+    function shortcuts() {
+      if (query && !count) destinations.push(['Index', 'Browse all components', '#'])
+      if (!destinations.length) return
+      const heading = document.createElement('h2')
+      heading.textContent = 'On this site'
+      fragment.append(heading)
+      for (const [kind, title, url] of destinations) {
+        const item = document.createElement('a')
+        item.href = url
+        const badge = document.createElement('small')
+        badge.textContent = kind
+        item.append(document.createTextNode(title), badge)
+        fragment.append(item)
+      }
+    }
+    // Keep exact titles and pasted class names ahead of broader site suggestions.
+    const preferRecipe = owner || groups.get('Best matches').some((id) => exact(id))
+    if (!preferRecipe) shortcuts()
     for (const [name, ids] of groups) {
       if (!ids.length) continue
       const heading = document.createElement('h2')
@@ -103,7 +134,9 @@
         fragment.append(a)
       }
     }
+    if (preferRecipe) shortcuts()
     $('catalog').replaceChildren(fragment)
+    $('results').scrollTop = 0
   }
   $('find').oninput = () => {
     browse(true)
@@ -111,7 +144,11 @@
   }
   $('find').onfocus = () => browse(true)
   $('find').onkeydown = (e) => {
-    if (e.key === 'Escape') browse(false)
+    if (e.key === 'Escape') {
+      $('find').value = ''
+      catalog()
+      browse(false)
+    }
     if (e.key === 'Enter') $('catalog').querySelector('a')?.click()
   }
   $('browse').onclick = () => browse(!$('rail').classList.contains('open'))
@@ -127,8 +164,9 @@
   $('toExample').onclick = (e) => {
     e.preventDefault()
     browse(false)
-    $('example').scrollIntoView({ block: 'center' })
-    $('example').focus({ preventScroll: true })
+    const target = current.id ? $('example') : $('content')
+    target.scrollIntoView({ block: current.id ? 'center' : 'start' })
+    target.focus({ preventScroll: true })
   }
   $('skip').onclick = (e) => {
     e.preventDefault()
@@ -212,9 +250,12 @@ ${indent(html, 6)}
         (b.dataset.code === 'element' && (!hasElement || !toolsForGuide.element(current, root)))
       b.setAttribute('aria-pressed', String(view === b.dataset.code))
     }
-    $('instructions').textContent = tw
-      ? 'CSS entry includes Tailwind and the styles for this example. For an existing Tailwind entry, use Copy imports above. The ZIP links optional files separately.'
-      : 'The full page loads versioned files from jsDelivr. For offline use, extract the ZIP and open index.html.'
+    $('instructions').textContent =
+      view === 'css' ? 'Paste these npm imports in your Tailwind CSS entry file.' :
+      view === 'page' ? (tw
+        ? 'Use this as index.html with the dist/ and fonts/ folders from the Tailwind ZIP.'
+        : 'Save as index.html. Styles and scripts load from jsDelivr. For offline use, download the HTML ZIP.') :
+      'Paste into your HTML. Load the required files listed below before using the example.'
     $('copy').textContent =
       view === 'snippet' ? 'Copy snippet' : view === 'css' ? 'Copy CSS' : 'Copy full page'
     $('starter').textContent = tw ? 'Download Tailwind ZIP ↓' : 'Download HTML ZIP ↓'
@@ -236,13 +277,18 @@ ${indent(html, 6)}
         ? toolsForGuide.modules(current.files, current.entry.bind)
         : element
       $('instructions').textContent = module
-        ? 'Use the HTML in Snippet without its inline script. Run this module once the markup exists.'
-        : 'Use this in HTML. Keep native children for keyboard and no-script access. Manual leaves behavior to the example script.'
+        ? 'Import from the npm package in your JavaScript entry. Use the snippet without its inline script and run this module after the HTML loads.'
+        : 'Paste into HTML. This standalone example includes styles and registration from jsDelivr. Keep the native controls inside the tags.'
       $('copy').textContent = module ? 'Copy module' : 'Copy component'
     }
     if ($('markup').value) $('markup').oninput()
     $('output').parentElement.scrollTop = 0
-    $('codeTitle').textContent = tw ? 'Use with Tailwind 4' : 'Use in plain HTML'
+    $('codeTitle').textContent = view === 'element' ? 'Web Component · CDN HTML'
+      : view === 'module' ? 'JavaScript module · npm'
+      : view === 'css' ? 'Tailwind CSS · npm'
+      : view === 'page' ? (tw ? 'Full page · local files' : 'Full page · CDN')
+      : 'HTML snippet'
+    $('quickCopy').textContent = $('copy').textContent
   }
   const encode = (text) => new TextEncoder().encode(text)
   $('starter').onclick = $('save').onclick = () => {
@@ -338,7 +384,29 @@ ${indent(html, 6)}
     const [name, params] = location.hash.slice(1).split('?')
     const opts = new URLSearchParams(params)
     const setup = name === 'get-started'
-    const id = setup ? 'get-started' : Object.hasOwn(library, name) ? name : 'select'
+    const id = setup || Object.hasOwn(library, name) ? name : ''
+    $('directory').hidden = !!id
+    $('detail').hidden = !id
+    $('toExample').textContent = id ? 'Go to current example' : 'Go to component families'
+    for (const [item, active] of [['componentLink', !setup], ['startLink', setup]]) {
+      if (active) $(item).setAttribute('aria-current', 'page')
+      else $(item).removeAttribute('aria-current')
+    }
+    browse(false)
+    $('find').value = ''
+    if (!id) {
+      watcher?.disconnect()
+      frame.removeAttribute('srcdoc')
+      current = { id }
+      document.title = 'Components · Playroom'
+      $('missing').hidden = !name
+      if (name) {
+        try { $('find').value = decodeURIComponent(name) } catch { $('find').value = name }
+        $('missing').textContent = 'No guide called “' + $('find').value.slice(0, 80) + '”. Try a search or choose a family below.'
+      }
+      catalog()
+      return
+    }
     const key = setup ? 'select' : id
     const entry = library[key]
     current = { id, entry, files: recipeFiles(key, entry) }
@@ -363,9 +431,6 @@ ${indent(html, 6)}
       : entry.use
     $('setup').hidden = !setup
     $('install').hidden = setup
-    $('componentLink').toggleAttribute('aria-current', !setup)
-    $('startLink').toggleAttribute('aria-current', setup)
-    $(setup ? 'startLink' : 'componentLink').setAttribute('aria-current', 'page')
     $('check').textContent = entry.check
     $('tip').textContent = entry.tip || entry.check
     $('styles').hidden = !entry.variants
@@ -457,7 +522,11 @@ ${indent(html, 6)}
       textarea.select()
     }
   }
-  $('copy').onclick = () => copy($('output').textContent)
+  $('quickCopy').onclick = $('copy').onclick = () => copy($('output').textContent)
+  $('showCode').onclick = () => {
+    $('codeTitle').focus({ preventScroll: true })
+    $('codeTitle').scrollIntoView({ block: 'start' })
+  }
   $('copyImports').onclick = () =>
     copy(
       mode === 'tailwind'
@@ -501,6 +570,16 @@ ${indent(html, 6)}
   addEventListener('hashchange', () => {
     open()
     window.scrollTo(0, 0)
+    focusTool()
   })
+  function focusTool() {
+    const show = new URLSearchParams(location.hash.split('?')[1]).get('show')
+    if (current.id && ['finder', 'dictionary'].includes(show)) {
+      $(show).open = true
+      $(show).querySelector('input,textarea').focus()
+      $(show).scrollIntoView({ block: 'center' })
+    }
+  }
   open()
+  focusTool()
 })()

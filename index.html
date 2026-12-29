@@ -1,74 +1,79 @@
 <!doctype html>
-<!-- Generated from showcase/index.html by npm run build. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Playroom · A playful design system for Tailwind CSS 4</title>
-  <meta name="description" content="Build colorful, tactile interfaces with Playroom. Try six palettes and 32 component examples, copy the CSS, or explore 51 working demo sites.">
-  <meta name="theme-color" content="#185398">
+  <title>Playroom · Build a little world on the web</title>
+  <meta name="description" content="Draw a playful site with 24 interactive sketches, 127 component guides and 51 working demos. Use plain HTML, Web Components or Tailwind CSS.">
+  <meta name="theme-color" content="#153b6a">
   <link rel="icon" type="image/svg+xml" href="showcase/star.svg">
   <link rel="canonical" href="https://dills122.github.io/playroom/">
-  <meta property="og:title" content="Playroom · A playful design system for Tailwind CSS 4">
+  <meta property="og:title" content="Playroom · Build a little world on the web">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="Mix a theme, try the components and see how they work in 51 interactive demos.">
+  <meta property="og:description" content="Try an interactive sketch, turn it into an illustrated layout, and take the HTML home.">
   <meta property="og:url" content="https://dills122.github.io/playroom/">
-  <meta property="og:image" content="https://dills122.github.io/playroom/docs/workshop.png">
-  <meta property="og:image:alt" content="The Playroom workshop with its smiling computer and live color controls">
+  <meta property="og:image" content="https://dills122.github.io/playroom/docs/home.png">
+  <meta property="og:image:alt" content="A hands-on Playroom sketch with a planet and orbiting buttons">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="dist/playroom.css">
-  <link rel="stylesheet" href="dist/scene.css">
-  <link rel="stylesheet" href="dist/path.css">
-  <link rel="stylesheet" href="dist/collection.css">
-  <link rel="stylesheet" href="dist/materials.css">
-  <link rel="stylesheet" href="docs/snippets/snippets.css">
-  <script src="dist/collection.js" defer></script>
-  <link rel="stylesheet" href="dist/reactions.css">
-  <link rel="stylesheet" href="showcase/styles.css">
-  <script src="dist/playroom.js" defer></script>
-  <script src="dist/progress.js" defer></script>
-  <link rel="stylesheet" href="dist/stage.css">
-  <link rel="stylesheet" href="dist/composition.css">
-  <link rel="stylesheet" href="dist/direction.css">
-  <link rel="stylesheet" href="dist/world.css">
-  <link rel="stylesheet" href="dist/motion.css">
-  <script src="dist/direction.js" defer></script>
-  <script src="dist/world.js" defer></script>
-  <script src="dist/showtime.js" defer></script>
-  <script src="theme.js" defer></script>
-  <script src="showcase/basics.js" defer></script>
-  <script src="showcase/recipes.js" defer></script>
-  <script src="showcase/main.js" defer></script>
-  <script src="showcase/components.js" defer></script>
-  <script src="showcase/layouts.js" defer></script>
-  <script defer data-manual src="docs/snippets/prism.min.js"></script>
-  <script defer src="docs/snippets/snippets.js"></script>
+  <link rel="stylesheet" href="dist/connected.css">
+  <link rel="stylesheet" href="docs/site.css">
+  <link rel="stylesheet" href="showcase/home.css">
+  <script defer src="docs/site.js"></script>
+  <script defer src="dist/connected.js"></script>
+  <script defer src="wireframes/starters.js"></script>
+  <script defer src="showcase/home.js"></script>
 </head>
 <body data-playroom="shelf">
-<a class="skip" href="#controls">Skip to theme controls</a>
+<a class="jump" href="#try">Skip to the sketch</a>
+<div data-pr-site="home"></div>
 <svg class="absolute size-0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="star" viewBox="0 0 64 64"><path d="M28 7Q32 0 36 7L43 20L57 23Q64 25 59 31L49 42L50 56Q50 63 44 60L32 54L19 60Q12 63 13 55L15 42L5 31Q0 25 8 23L21 20Z" stroke="var(--pr-brown)" stroke-width="3.7" stroke-linejoin="round" fill="var(--pr-gold)"/><path d="M9 28L23 25L30 12" stroke="#fff7b2" fill="none" stroke-linecap="round" stroke-width="4"/><path d="M20 52L32 46L46 53L46 57L32 51L18 57Z" fill="#a34e15" opacity=".4"/></symbol>
 </defs></svg>
-<header class="pr-banner">
-<div class="wrap">
-<nav aria-label="Playroom" class="flex flex-wrap justify-between items-center gap-3 py-4">
-<span class="pr-label flex items-center gap-2"><svg width="25" height="25" aria-hidden="true"><use href="#star"/></svg> Tailwind CSS 4</span>
-<div class="flex gap-5 flex-wrap font-bold"><a href="docs/components/index.html#get-started">Get started</a><a href="docs/components/index.html">Components</a><a href="gallery/index.html">Examples</a><a href="wireframes/index.html">Wireframes</a><a href="docs/research/layout-lab/index.html">Layout Lab</a><a href="docs/theme-studio/index.html">Theme Studio</a></div>
-</nav>
-<div class="intro grid items-center gap-2 md:grid-cols-[1.25fr_1fr]">
-<div class="py-7">
-<h1 class="pr-display">Playroom</h1>
-<p class="lead">A design system with the charm of a ’90s CD-ROM.</p>
-<p class="tag">Pick a palette, press a few buttons and copy the CSS. Start with plain HTML or bring it into Tailwind.</p>
-<div class="intro-links">
-  <a class="pr-button" href="docs/components/index.html#get-started">Start a page ›</a>
-  <a class="pr-button gallery-link" data-tone="paper" href="gallery/index.html">Browse all 51 demos ›</a>
-  <a class="source-link" href="docs/components/index.html">Component guide ›</a>
-  <a class="source-link" href="docs/v0.12/index.html">Play Radio Club · v0.12 ›</a>
-  <a class="source-link" href="https://github.com/dills122/playroom">View on GitHub ↗</a>
-</div>
-</div>
-<svg class="mac" role="img" aria-label="A smiling desktop computer with a floppy disk and a corded mouse" viewBox="0 0 440 312" xmlns="http://www.w3.org/2000/svg">
+<main>
+  <section class="pr-banner" aria-labelledby="welcome">
+    <div class="front hero">
+      <div class="pitch">
+        <h1 id="welcome" class="pr-display">Build a little <span>world on the web.</span></h1>
+        <p>Playroom is a design system for playful websites. Try a sketch, move the controls and take the HTML home.</p>
+        <div class="actions">
+          <a class="pr-button" href="docs/research/layout-lab/connected.html#orbit" id="editSketch">Edit this sketch ›</a>
+          <a href="docs/components/index.html#get-started">Start with HTML ›</a>
+        </div>
+      </div>
+      <div class="desk" id="try" tabindex="-1" role="group" aria-label="Try a layout">
+        <div class="tools"><label for="which">Sketch</label>
+          <select class="pr-input" id="which">
+            <option value="orbit">Planet Play</option><option value="lift">Sky Lift</option>
+            <option value="tree">Idea Tree</option><option value="gears">Clockwork</option>
+            <option value="garden">Bloom Box</option><option value="hive">Hive Mind</option>
+          </select>
+          <button id="reset" type="button">Reset</button>
+        </div>
+        <div class="canvas"><div id="drawing"></div></div>
+        <div class="tools"><label id="parameter" for="dial">Tilt</label>
+          <input id="dial" class="pr-range" type="range" value="23" min="0" max="100">
+          <output id="amount" for="dial">23</output>
+        </div>
+        <span id="status" class="sr-only" role="status"></span>
+        <noscript>Turn on JavaScript to move the drawing. You can still browse the links below.</noscript>
+      </div>
+      <div class="hint"><span aria-hidden="true">✦</span> Try the slider or pick a button in the drawing.</div>
+    </div>
+  </section>
+  <section class="front collection" aria-labelledby="explore">
+    <div class="row"><h2 id="explore">What will you make?</h2><a class="gallery-link" href="gallery/index.html">Browse all 51 demos ›</a></div>
+    <div class="covers">
+      <a href="wireframes/index.html"><img alt="" src="wireframes/thumbs/lift.webp" width="360" height="200">
+        <h3>24 wireframes</h3><p>Try unusual layouts and take six into the editor.</p></a>
+      <a href="gallery/index.html#maplewood"><img alt="" src="gallery/previews/maplewood.webp" width="360" height="200">
+        <h3>Interactive demos</h3><p>Explore a school and see how the parts fit together.</p></a>
+      <a href="sites/index.html"><img alt="" src="sites/shots/hut-to-hut.jpg" width="360" height="200">
+        <h3>Six complete sites</h3><p>Plan a mountain trip, visit a pottery studio and more.</p></a>
+    </div>
+  </section>
+  <section class="front toolbox" aria-labelledby="tools">
+    <div><svg class="mac" role="img" aria-label="A smiling desktop computer with a floppy disk and a corded mouse" viewBox="0 0 440 312" xmlns="http://www.w3.org/2000/svg">
 <defs>
 <linearGradient id="cream" x2=".25" y2="1"><stop stop-color="#fffdeb"/><stop offset=".68" stop-color="var(--pr-cream)"/><stop offset="1" stop-color="#de9c59"/></linearGradient>
 <linearGradient id="tube" x2=".1" y2="1"><stop stop-color="var(--pr-navy)"/><stop offset="1" stop-color="var(--pr-blue)"/></linearGradient>
@@ -110,151 +115,25 @@
 <path d="M34 191H104L116 204V276H34Z" fill="#fa7b60"/>
 <path d="M52 192H96V221H52Z" fill="#fff2b3" stroke-width="3"/><path d="M85 198V214" stroke-width="7"/>
 <path d="M49 275V239H100V275" fill="var(--pr-sky)" stroke-width="3"/><path d="M57 249H89M57 258H82" stroke-width="3"/>
-</g></g></svg>
-</div></div></header>
-<main class="wrap pb-12">
-<nav class="local-links pr-cluster" aria-label="Workshop sections">
-  <a href="#controls">Theme workshop</a><a href="#components">Sampler</a><a href="#layouts">Layouts</a><a href="#patterns">Basics</a><a href="#tokens">Tokens</a><a href="#setup">Setup</a>
-</nav>
-<section id="controls" class="grid gap-6 md:grid-cols-2 my-8">
-<div class="pr-panel workshop">
-<div class="pr-cluster justify-between"><h2 class="pr-heading">Theme workshop</h2><span class="pr-chip">v0.15</span></div>
-<div class="palette-grid my-4" role="group" id="palettes" aria-label="Choose a preset"></div>
-<div id="axes" class="grid grid-cols-2 gap-3"></div>
-<details class="mt-4"><summary class="font-bold">Fine-tune corners and lift</summary>
-<div class="grid gap-2 mt-3">
-<label for="corners" class="flex items-center justify-between font-bold">Corner radius <output for="corners" id="cornerValue"></output></label>
-<input class="pr-range" id="corners" type="range" min="0" max="32" step="1">
-<label for="lift" class="flex items-center justify-between font-bold">Button depth <output for="lift" id="liftValue"></output></label>
-<input class="pr-range" id="lift" type="range" min="0" max="8" step="1">
-</div>
-</details>
-<div class="pr-cluster mt-5">
-<button type="button" class="pr-button" id="export">Copy CSS</button>
-<button type="button" class="pr-button" id="markup" data-tone="blue">Copy theme wrapper</button>
-<button type="button" class="pr-button" data-tone="paper" id="reset">Reset</button></div>
-<p class="mt-3"><a class="snippet" href="docs/theme-studio/index.html">Open Theme Studio ›</a> Compare paint sets, import a font and save a theme file.</p>
-</div>
-<div class="pr-card pr-stack justify-between" id="demo">
-<div class="flex justify-between gap-3 items-center"><span class="pr-chip" data-tone="mint">Live preview</span><button type="button" class="snippet" data-copy="preview">Copy snippet</button></div>
-<div id="preview">
-<h2 class="pr-heading">Star collector</h2>
-<p class="mt-2">Fill the row to earn a sticker.</p>
-<div aria-hidden="true" class="flex items-center gap-2 my-5" id="stars"></div>
-<div class="pr-cluster">
-<button type="button" class="pr-button" id="more">Add a star</button>
-<button type="button" class="pr-button" data-tone="blue" id="restart">Start over</button>
-</div>
-<p class="mt-4 font-bold" role="status" id="count"></p>
-</div></div>
-</section>
-<section id="components" class="pr-stack my-8">
-  <div class="pr-cluster justify-between">
-    <h2 class="pr-heading">Component sampler</h2>
-    <a class="snippet" href="#controls">Change the theme ↑</a>
-  </div>
-  <p>Try 32 examples in your current theme. <a class="snippet" href="docs/components/index.html">Search the full component guide ›</a></p>
-  <div class="pr-panel pr-workspace" id="sampler">
-    <div class="pr-collection grid-cols-2" id="componentMenu" role="group" aria-label="Component"></div>
-    <div class="pr-card pr-stack">
-      <div class="pr-cluster justify-between">
-        <h3 class="pr-label" id="componentName" tabindex="-1"></h3>
-        <label id="variantField" class="pr-cluster">Style <select class="pr-input" id="componentVariant"></select></label>
+</g></g></svg></div>
+    <div><h2 id="tools">Open the toolbox</h2>
+      <p>Use plain HTML and CSS, add Web Components or bring Playroom into Tailwind CSS 4.</p>
+      <div class="links">
+        <a href="docs/components/index.html">127 component guides</a>
+        <a href="docs/elements/index.html">Web Components</a>
+        <a href="docs/research/layout-lab/index.html">Arrange a scene</a>
+        <a href="showcase/index.html#controls">Theme workshop</a>
+        <a href="docs/v0.12/index.html">Play Radio Club</a>
+        <a href="docs/research/index.html">Explore the research</a>
       </div>
-      <div id="componentPreview"></div>
-      <p id="componentTip"></p>
-      <a class="snippet" id="openRecipe" href="docs/components/index.html">Open guide &amp; download starter ›</a>
-      <code id="files"></code>
-      <a class="snippet" id="demoLink" href="gallery/index.html">See this component in action ›</a>
-      <div class="pr-cluster justify-between">
-        <code id="moduleName"></code>
-        <button type="button" id="copyComponent" class="pr-button">Copy snippet</button>
-      </div>
-      <details><summary class="font-bold">View code</summary><pre data-snippet="html" class="sample" id="componentCode"></pre></details>
     </div>
-  </div>
-</section>
-<section id="layouts" aria-labelledby="layoutTitle" class="my-8">
-  <h2 class="pr-heading" id="layoutTitle">How layouts adapt</h2>
-  <p class="my-2">What should visitors see first? When columns no longer fit, Playroom stacks them in the order you write them.</p>
-  <div class="layout-options" role="group" aria-label="Trail guide layout">
-    <button type="button" class="pr-button" data-layout-example="sidebar" aria-pressed="true">
-      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="18" height="20" rx="3"/><rect x="22" y="1" width="9" height="20" rx="3"/></svg>
-      Map first
-    </button>
-    <button type="button" class="pr-button" data-layout-example="workspace" aria-pressed="false">
-      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="9" height="20" rx="3"/><rect x="13" y="1" width="18" height="20" rx="3"/></svg>
-      Stops first
-    </button>
-    <button type="button" class="pr-button" data-layout-example="collection" aria-pressed="false">
-      <svg viewBox="0 0 32 22" aria-hidden="true"><rect x="1" y="1" width="8" height="20" rx="2"/><rect x="12" y="1" width="8" height="20" rx="2"/><rect x="23" y="1" width="8" height="20" rx="2"/></svg>
-      Equal cards
-    </button>
-  </div>
-  <p id="layoutNote" role="status"></p>
-  <div class="layout-compare">
-    <figure>
-      <figcaption>Wide page</figcaption>
-      <div id="layoutPreview"></div>
-    </figure>
-    <figure>
-      <figcaption>Phone</figcaption>
-      <div id="phonePreview"></div>
-    </figure>
-  </div>
-  <div class="layout-actions">
-    <button type="button" class="pr-button" id="copyLayout">Copy HTML</button>
-    <button type="button" class="snippet" id="inspectLayout" aria-expanded="false" aria-controls="layoutSource">View HTML</button>
-    <a class="snippet" href="docs/components/index.html#sidebar" id="layoutGuide">Sidebar guide ›</a>
-  </div>
-  <div id="layoutSource" hidden>
-    <p>Paste this inside an element with <code>data-playroom</code>. The comments show where to add your own artwork.</p>
-    <pre data-snippet="html" class="sample min-h-40 resize" tabindex="0" aria-label="Layout HTML"><code id="layoutCode"></code></pre>
-  </div>
-  <p class="art-link"><a class="snippet" href="wireframes/index.html#all">Try 24 wireframes ›</a> <a class="snippet" href="docs/research/layout-lab/connected.html#gears">Edit Clockwork ›</a> <a class="snippet" href="docs/research/layout-lab/index.html">Open Layout Lab ›</a></p>
-</section>
-<section id="patterns">
-<h2 class="pr-heading">The basics</h2>
-<p class="my-2">Copy a component into any Playroom scope. Tailwind utilities can adjust its layout.</p>
-<div class="grid grid-cols-1 gap-5 md:grid-cols-2 mt-5" id="patternsGrid"></div>
-</section>
-<section class="mt-10" id="tokens">
-<h2 class="pr-heading">Color tokens</h2>
-<p class="my-2">Select a color to change it. Use the name to copy its CSS variable. Check contrast after customizing.</p>
-<h3 class="pr-heading mt-5">Palette</h3>
-<div class="pr-collection mt-4" id="swatches"></div>
-<h3 class="pr-heading mt-5">Semantic colors</h3>
-<p>Roles follow the palette until you edit them. Reset clears custom colors and settings.</p>
-<div class="pr-collection mt-4" id="roles"></div>
-</section>
-<section class="mt-10 pr-panel" id="setup">
-<h2 class="pr-heading">Use Playroom</h2>
-<p class="mt-3">For a plain HTML example, <a class="snippet" href="example.html">open Story Spinner</a>. To work locally, <a class="snippet" href="https://github.com/dills122/playroom/archive/refs/heads/main.zip">download the source ZIP</a> and extract it.</p>
-<p class="mt-3">In a Tailwind CSS 4.1+ project, install <a class="snippet" href="https://www.npmjs.com/package/playroom-theme">playroom-theme from npm</a>.</p>
-<pre data-snippet="bash" class="sample">npm install playroom-theme</pre>
-<p>Import the theme after Tailwind in your CSS entry point.</p>
-<button type="button" id="copyImports">Copy imports</button>
-<pre data-snippet="css" data-copy-button="copyImports" class="sample">@import "tailwindcss";
-@import "playroom-theme";</pre>
-<p>The wrapper applies your palette and settings. Paste any custom CSS below your imports to keep your color, corner and lift edits.</p>
-<button type="button" id="copyWrapper">Copy wrapper</button>
-<pre data-snippet="html" data-copy-button="copyWrapper" class="sample" id="themeCode" aria-label="Theme wrapper"></pre>
-<button type="button" id="copyCustom">Copy custom CSS</button>
-<pre data-snippet="css" data-copy-button="copyCustom" class="sample" id="customCSS" aria-label="Custom CSS" hidden></pre>
-<p>For plain HTML, keep <code>dist/</code> beside <code>fonts/</code> and link <code>dist/playroom.css</code>. When using the bare Tailwind CLI, copy <code>fonts/</code> beside your build directory so the relative URLs resolve. The compiled stylesheet includes the utilities used here.</p>
-</section>
+  </section>
 </main>
-<footer class="wrap workshop-footer">
-  <strong>★ Playroom v0.15</strong>
-  <a href="gallery/index.html">Demo gallery</a>
-  <a href="docs/research/where-links-live/index.html">Where the Links Live</a>
-  <a href="docs/research/kids-web-atlas/index.html">Kids’ Web Atlas</a>
-  <a href="docs/research/cd-rom-shelf/index.html">The CD-ROM Shelf</a>
-  <a href="https://github.com/dills122/playroom#print-and-png-recipes">Print and PNG recipes ↗</a>
-  <a href="docs/research/docs-field-guide/index.html">Docs Field Guide</a>
-  <a href="docs/components/index.html">Components</a>
-  <a href="docs/v0.11/index.html#comparison">v0.11 rebuilds</a>
+<footer class="front row">
+  <strong>★ Playroom v0.16.5</strong>
+  <a href="https://github.com/dills122/playroom">GitHub ↗</a>
+  <a href="https://www.npmjs.com/package/playroom-theme">npm ↗</a>
+  <a href="https://github.com/dills122/playroom/blob/main/ASSETS.md">Artwork terms ↗</a>
 </footer>
-<div id="notice" role="status"></div>
-<dialog id="manual" aria-labelledby="copyTitle"><h2 class="pr-heading" id="copyTitle">Copy the code</h2><textarea aria-label="Code" readonly rows="8"></textarea><form method="dialog"><button class="pr-button">Close</button></form></dialog>
-</body></html>
+</body>
+</html>

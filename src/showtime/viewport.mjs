@@ -52,7 +52,16 @@ export function viewport(frame, { width = 1180 } = {}) {
       fit()
     },
     clear() {
+      // Navigating a live iframe to about:blank discards the browser's
+      // Forward entry when Back closes a preview. Clear a detached frame.
+      if (stage.localName === 'pr-viewport' || frame.parentNode !== stage) {
+        frame.removeAttribute('src')
+        return
+      }
+      const next = frame.nextSibling
+      frame.remove()
       frame.removeAttribute('src')
+      stage.insertBefore(frame, next)
     },
     destroy() {
       watch.disconnect()

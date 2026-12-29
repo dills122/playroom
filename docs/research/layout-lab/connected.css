@@ -35,7 +35,7 @@ header,
   flex-wrap: wrap;
 }
 header {
-  padding: 13px max(3vw, 18px);
+  padding: 8px max(2vw, 14px);
   color: white;
   background: radial-gradient(ellipse at 50% 120%, #3387cc, transparent 72%),
     linear-gradient(#143e7d, #132d62);
@@ -71,8 +71,7 @@ h2,
   text-shadow: 0 2px 0 #0c224e;
 }
 h1 {
-  border-left: 2px solid #ffffff70;
-  padding-left: 18px;
+  color: #fff3bd;
 }
 h1 span {
   font-size: 16px;
@@ -134,13 +133,13 @@ select {
 main {
   max-width: 1760px;
   margin: auto;
-  padding: 18px 2vw;
+  padding: 10px 2vw;
 }
 #starters {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 10px;
-  margin-bottom: 17px;
+  margin-bottom: 5px;
 }
 #starters .starter {
   font: 700 clamp(14px, 1.2vw, 19px) / 1 Fredoka, sans-serif;
@@ -161,7 +160,7 @@ main {
 }
 .desk {
   display: grid;
-  grid-template-columns: minmax(215px, 17%) minmax(0, 1fr) minmax(248px, 20%);
+  grid-template-columns: minmax(236px, 18%) minmax(0, 1fr) minmax(248px, 21%);
   gap: 14px;
 }
 .sheet,
@@ -175,7 +174,7 @@ dialog {
 .desk .sheet {
   display: flex;
   flex-direction: column;
-  height: clamp(535px, calc(100dvh - 218px), 880px);
+  height: clamp(485px, calc(100dvh - 252px), 880px);
 }
 .bar {
   padding: 10px 12px;
@@ -399,7 +398,7 @@ dialog p {
 }
 @media (max-width: 1120px) {
   .desk {
-    grid-template-columns: 201px minmax(0, 1fr) 227px;
+    grid-template-columns: 220px minmax(0, 1fr) 227px;
     gap: 8px;
   }
   #starters .starter {
@@ -424,7 +423,7 @@ dialog p {
   }
   #stage {
     grid-area: 1/1/2/3;
-    height: clamp(425px, 62vh, 650px);
+    height: clamp(340px, 54dvh, 600px);
   }
   .desk .sheet:not(#stage) {
     height: 415px;
@@ -479,14 +478,75 @@ dialog p {
     flex-direction: column;
   }
   #stage {
+    order: -2;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    height: clamp(335px, 53dvh, 540px);
+    box-shadow: 0 3px 0 #b3a07a;
+  }
+  #inspect {
     order: -1;
   }
+  #canvas {
+    min-height: 0;
+  }
+  #stage .bar {
+    gap: 4px;
+    min-height: 40px;
+    padding: 5px;
+  }
+  #stage .row {
+    gap: 3px;
+  }
+  #stage button:not(.pr-hit) {
+    padding: 4px 6px;
+    font-size: 13px;
+  }
+  #hint {
+    font-size: 12px;
+    padding: 4px 7px;
+  }
+  .desk .sheet:not(#stage) {
+    min-height: 230px;
+  }
+  .desk #fields select,
+  .desk #fields input {
+    font-size: 16px;
+  }
+  header nav {
+    gap: 14px;
+  }
+  header h1 {
+    font-size: 18px;
+  }
+  header .row {
+    order: 5;
+    justify-content: center;
+  }
+  header nav a {
+    padding: 4px 0;
+  }
+  .strip {
+    font-size: 13px;
+  }
+  #lesson {
+    max-width: 100%;
+  }
+  .layer button:not(.pr-hit) {
+    min-height: 42px;
+  }
+  .desk .sheet:not(#stage) #fields,
+  .desk #stack {
+    scroll-padding-block: 10px;
+  }
+
   .desk .sheet:not(#stage) {
     height: auto;
     max-height: 430px;
   }
   #layers {
-    max-height: 265px !important;
+    max-height: 380px !important;
   }
   #summary {
     order: 4;
@@ -529,6 +589,172 @@ dialog p {
   width: 100%;
   margin: 2px 0 12px;
 }
-#hint, #fields button {
+#hint,
+#fields button {
   overflow-wrap: anywhere;
 }
+
+#jumps {
+  position: fixed;
+  left: 8px;
+  top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  transform: translateY(-180%);
+  z-index: 50;
+}
+#jumps:focus-within {
+  transform: none;
+}
+.strip {
+  display: flex;
+  gap: 6px 16px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin: 6px 1px 9px;
+}
+#lesson:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+#dismiss:not(.pr-hit) {
+  min-height: 28px;
+  min-width: 28px;
+  background: none;
+  box-shadow: none;
+  border: 0;
+  font-size: 20px;
+  padding: 0;
+}
+#saveStatus {
+  margin-left: auto;
+  color: #126038;
+}
+#saveStatus.warn {
+  color: #a22c23;
+}
+#draftBox [hidden] {
+  display: none;
+}
+#draftBox .row {
+  gap: 10px;
+}
+.layer button:not(:first-child) {
+  min-width: 34px;
+  min-height: 34px;
+  justify-content: center;
+}
+.layer button:not(:first-child)[aria-pressed='true'] {
+  background: #deecff;
+  color: #113d7d;
+}
+.layer button:not(:first-child) svg {
+  flex-shrink: 0;
+}
+.field-help {
+  color: #4c6074;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.3;
+  margin: -2px 0 11px;
+}
+#mobileTools {
+  display: none;
+}
+@media (max-width: 930px) {
+  header {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  header nav {
+    margin: 0;
+    order: initial;
+  }
+  header .row {
+    margin: 0;
+  }
+  #mobileTools {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    background: var(--cream);
+    padding: 3px 4px 9px;
+  }
+  #mobileTools button {
+    flex: 1;
+  }
+}
+@media (max-width: 635px) {
+  header {
+    justify-content: center;
+    gap: 5px 12px;
+    padding: 6px 8px;
+  }
+  header .row {
+    gap: 8px;
+  }
+  #stage #drive {
+    padding: 6px 9px;
+  }
+  #stage #mobileTools button {
+    min-height: 28px;
+  }
+  .desk .sheet:not(#stage),
+  #review {
+    scroll-margin-top: calc(clamp(335px, 53dvh, 540px) + 12px);
+  }
+  .desk .sheet:not(#stage) {
+    height: clamp(240px, 41dvh, 420px);
+  }
+  .layer button:not(:first-child) {
+    min-width: 42px;
+    min-height: 42px;
+  }
+  #starters .starter {
+    min-height: 44px;
+  }
+  #hint {
+    max-height: 44px;
+    overflow: auto;
+  }
+  .strip {
+    margin: 2px 2px 6px;
+  }
+  #saveStatus {
+    margin-left: 0;
+  }
+}
+@media (max-width: 359px) {
+  #stage button:not(.pr-hit) {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 540px) {
+  #stage {
+    position: relative;
+  }
+  .desk .sheet:not(#stage),
+  #review {
+    scroll-margin-top: 10px;
+  }
+}
+#fields details {
+  margin-top: 7px;
+  background: #f2f7ff;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 0 9px;
+}
+#fields details[open] { padding-bottom: 8px }
+#fields summary {
+  cursor: pointer;
+  padding: 11px 0;
+  font: 700 15px/1.25 Fredoka, sans-serif;
+  color: var(--sea);
+}
+#fields summary:focus-visible { outline: 3px solid var(--sea) }
+#fields summary:hover { text-decoration: underline }

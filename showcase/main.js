@@ -36,6 +36,16 @@ function syncOverrides() {
     ? '[data-playroom="' + body.dataset.playroom + '"] {\n' + rules.join('\n') + '\n}'
     : ''
   css.hidden = !rules.length
+  // Only authored values travel with the link. Preset defaults remain live in the studio.
+  const settings = new URLSearchParams({ preset: body.dataset.playroom })
+  for (const axis of Object.keys(PlayroomTheme.axes)) {
+    if (body.dataset[axis]) settings.set(axis, body.dataset[axis])
+  }
+  for (const key of [...editable, ...PlayroomTheme.dimensions]) {
+    const v = body.style.getPropertyValue('--pr-' + key)
+    if (v) settings.set('token-' + key, v)
+  }
+  $('studioLink').hash = 'workshop?' + settings
 }
 function syncColors() {
   const values = PlayroomTheme.read(body)

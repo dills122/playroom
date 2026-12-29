@@ -59,24 +59,212 @@
     }
     return b
   }
-  function chooseStarter(id) {
-    if (project) drafts.set(key, project)
-    stop()
-    key = Object.hasOwn(starters, id) ? id : 'orbit'
-    project = drafts.get(key) || structuredClone(starters[key])
-    variant = project.tall && innerWidth < 600 ? 'tall' : 'wide'
-    picked = initial()
+  // A starter owns one local recovery slot. Opening a link or an imported file
+  // cannot replace a different drawing without an explicit choice.
+  const draftKey = () => 'playroom.wireframe.v1.' + key
+  const unsaved = new Set()
+  let session, incoming, linkState
+  function readDraft(raw) {
+    if (raw === null) return null
+    const d = JSON.parse(raw)
+    if (
+      d.version !== 1 ||
+      !['wide', 'tall'].includes(d.variant) ||
+      !d.project?.[d.variant] ||
+      typeof d.source !== 'string'
+    )
+      throw Error('Invalid draft')
+    validateConnected(d.project)
+    return d
+  }
+  function readSession() {
+    const entry = { raw: null }
+    try {
+      entry.raw = localStorage.getItem(draftKey())
+      entry.saved = readDraft(entry.raw)
+    } catch {
+      if (entry.raw !== null) entry.damaged = true
+      else entry.disabled = true
+    }
+    return entry
+  }
+  function status(text) {
+    $('saveStatus').textContent = text
+    $('saveStatus').classList.toggle(
+      'warn',
+      !!(unsaved.has(key) || session.damaged || session.disabled)
+    )
+  }
+  function record() {
+    unsaved.add(key)
+    if (session.preview || session.damaged) {
+      status('Unsaved · choose Drafts or Export')
+      return
+    }
+    try {
+      if (localStorage.getItem(draftKey()) !== session.raw) {
+        session.preview = true
+        status('Draft changed elsewhere · choose Drafts')
+        return
+      }
+      const saved = { version: 1, ...snapshot(), source: session.source }
+      const raw = JSON.stringify(saved)
+      localStorage.setItem(draftKey(), raw)
+      Object.assign(session, { saved, raw, disabled: false })
+      unsaved.delete(key)
+      status('Saved on this device')
+    } catch {
+      session.disabled = true
+      status('Could not save · export a copy')
+    }
+  }
+  // Reload can skip the focused input's change event. Commit through the
+  // same validation and draft-conflict checks as an ordinary field change.
+  let pendingField
+  function editingField(event) {
+    pendingField = event.target
+    if (!session.preview && !session.damaged && !session.disabled) status('Editing · changes pending')
+  }
+  function commitPendingField() {
+    if (pendingField?.isConnected) pendingField.dispatchEvent(new Event('change'))
+    pendingField = null
+  }
+  addEventListener('pagehide', commitPendingField)
+  addEventListener('beforeunload', (e) => {
+    commitPendingField()
+    if (unsaved.size) {
+      e.preventDefault()
+      e.returnValue = true
+    }
+  })
+  function useDrawing(state, preview = false) {
+    ;({ project, variant, picked } = structuredClone(state))
+    session.source = state.source || ''
+    session.preview = preview
+    if (!find(picked)) picked = initial()
+    syncSize()
     history.length = future.length = 0
-    $('viewLink').href = '../../../wireframes/index.html#' + key
-    if (variant === 'tall') setSize(390, 844)
-    else setSize(1280, 800)
+    render()
+  }
+  function fresh() {
+    const variant = innerWidth < 600 ? 'tall' : 'wide'
+    return { project: structuredClone(starters[key]), variant }
+  }
+  function describeDraft() {
+    if (session.damaged) status('Unreadable draft · choose Drafts')
+    else if (unsaved.has(key)) status('Unsaved · choose Drafts or Export')
+    else if (session.disabled) status('Storage unavailable · export a copy')
+    else if (session.preview) status('Preview · draft protected')
+    else if (session.saved) status('Draft restored on this device')
+    else status('Local draft · no changes yet')
+  }
+  function chooseStarter(hash) {
+    commitPendingField()
+    if (project) {
+      stop()
+      Object.assign(session, { current: snapshot(), undo: history.slice(), redo: future.slice() })
+    }
+    if ($('draftBox').open) $('draftBox').close()
+    const [id, query] = hash.split('?')
+    key = Object.hasOwn(starters, id) ? id : 'orbit'
+    session = drafts.get(key) || readSession()
+    drafts.set(key, session)
+    const options = new URLSearchParams(query)
+    incoming = fresh()
+    if (['wide', 'tall'].includes(options.get('variant'))) incoming.variant = options.get('variant')
+    if (/^(100|[0-9]{1,2})$/.test(options.get('value')))
+      incoming.project.value = Number(options.get('value'))
+    const selected = options.get('selected')
+    if (
+      selected &&
+      incoming.project[incoming.variant].layers.some((l) => target(l) && l.key === selected)
+    ) {
+      incoming.picked = selected
+      incoming.project.selected = selected
+    }
+    incoming.source = query || ''
+    linkState = incoming.source
+    const conflict =
+      !!query &&
+      (session.saved || unsaved.has(key)) &&
+      incoming.source !== (session.source ?? session.saved?.source)
+    if (session.current && (!query || session.saved || unsaved.has(key))) {
+      useDrawing({ ...session.current, source: session.source }, session.preview)
+      history.push(...session.undo)
+      future.push(...session.redo)
+      $('undo').disabled = !history.length
+      $('redo').disabled = !future.length
+    } else useDrawing(session.saved || incoming)
+    describeDraft()
     for (const b of $('starters').children) pressed(b, b.dataset.key === key)
     const chosen = $('starters').querySelector('[aria-pressed="true"]')
     $('starters').scrollLeft =
       chosen.offsetLeft - $('starters').clientWidth / 2 + chosen.clientWidth / 2
-    document.title = project.title + ' · Layout Lab 5.1'
-    message('Drag a control to move it. Choose a layer to edit its properties.')
-    render()
+    message('Use the slider to change the layout, or press Play to preview the whole range.')
+    if (conflict) manageDraft(true)
+  }
+  function manageDraft(conflict = false) {
+    const disk = readSession()
+    if (!disk.disabled && disk.raw !== session.raw) {
+      session.preview = true
+      session.saved = disk.saved
+      session.damaged = disk.damaged
+      session.raw = disk.raw
+    }
+    $('draftTitle').textContent = starters[key].title + ' · draft'
+    $('draftInfo').textContent = session.damaged
+      ? 'The saved draft is damaged. It will stay untouched until you discard or replace it.'
+      : conflict
+      ? 'You have edits for this starter. Keep your current work or open the linked variation as a preview.'
+      : session.saved
+      ? 'A local draft is available. Export a copy before clearing browser data.'
+      : 'No saved draft yet. Make an edit to save it locally, or export a copy.'
+    $('restore').hidden = !session.saved
+    $('incoming').hidden = !linkState
+    $('discard').hidden = session.raw === null && !unsaved.has(key)
+    $('replace').hidden = !session.preview && !session.damaged && !session.disabled
+    $('draftBox').showModal()
+  }
+  $('drafts').onclick = () => manageDraft()
+  const leaveUnsaved = () =>
+    !unsaved.has(key) || confirm('Leave your unsaved changes behind? Export first to keep them.')
+  function swap(state, preview) {
+    if (!leaveUnsaved()) return
+    unsaved.delete(key)
+    $('draftBox').close()
+    useDrawing(state, preview)
+    describeDraft()
+  }
+  $('restore').onclick = () => swap(session.saved, false)
+  $('incoming').onclick = () => swap(incoming, session.raw !== null)
+  $('original').onclick = () => swap(fresh(), session.raw !== null)
+  $('draftExport').onclick = () => {
+    $('draftBox').close()
+    $('save').click()
+  }
+  $('discard').onclick = () => {
+    if (!confirm('Discard this draft and all unsaved changes? This cannot be undone.')) return
+    try {
+      if (session.raw !== null) {
+        if (localStorage.getItem(draftKey()) !== session.raw) return manageDraft()
+        localStorage.removeItem(draftKey())
+      }
+      unsaved.delete(key)
+      session = readSession()
+      drafts.set(key, session)
+      window.history.replaceState(null, '', '#' + key)
+      linkState = ''
+      swap(fresh(), false)
+    } catch {
+      $('draftInfo').textContent = 'Could not clear local storage. Export your project to keep it.'
+    }
+  }
+  $('replace').onclick = () => {
+    if (session.raw !== null && !confirm('Replace the saved draft with your current drawing?'))
+      return
+    session.preview = session.damaged = false
+    record()
+    $('draftBox').close()
   }
   for (const [id, p] of Object.entries(starters)) {
     const b = button(p.title, () => {
@@ -96,7 +284,7 @@
     if (history.length > 50) history.shift()
     future.length = 0
   }
-  function edit(fn) {
+  function edit(fn, { keepFields = false } = {}) {
     stop()
     const before = snapshot()
     try {
@@ -105,7 +293,8 @@
       if (new Blob([JSON.stringify(project, null, 2)]).size > 8000000)
         throw Error('Keep the drawing under 8 MB. Try a smaller picture.')
       remember(before)
-      render()
+      render(keepFields)
+      record()
     } catch (e) {
       ;({ project, picked, variant } = before)
       render()
@@ -119,6 +308,7 @@
     ;({ project, picked, variant } = from.pop())
     syncSize()
     render()
+    record()
   }
   $('undo').onclick = () => travel(history, future)
   $('redo').onclick = () => travel(future, history)
@@ -126,7 +316,8 @@
     if (
       (e.metaKey || e.ctrlKey) &&
       e.key.toLowerCase() === 'z' &&
-      !e.target.matches('input,textarea')
+      !e.target.matches('input,textarea') &&
+      !e.target.closest('dialog')
     ) {
       e.preventDefault()
       $(e.shiftKey ? 'redo' : 'undo').click()
@@ -139,9 +330,70 @@
     inspector()
     guides()
     if (scroll) {
-      const b = $('stack').querySelector('[aria-pressed=true]')
+      const b = $('stack').querySelector('button:first-child[aria-pressed=true]')
       if (b) $('stack').scrollTop = b.offsetTop - $('stack').offsetTop - $('stack').clientHeight / 2
     }
+  }
+  const marks = {
+    eye: '<path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+    unlock:
+      '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0m-4 14v-3"/>',
+  }
+  function mark(b, path, active) {
+    b.innerHTML =
+      '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      path +
+      '</svg>'
+    pressed(b, !!active)
+  }
+  $('stack').onkeydown = (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return
+    const row = e.target.closest('.layer')
+    if (!row) return
+    e.preventDefault()
+    const next =
+      e.key === 'Home'
+        ? row.parentElement.firstElementChild
+        : e.key === 'End'
+        ? row.parentElement.lastElementChild
+        : e.key === 'ArrowUp'
+        ? row.previousElementSibling
+        : row.nextElementSibling
+    if (next) {
+      next.firstElementChild.focus()
+      pick(next.dataset.key)
+    }
+  }
+  for (const b of document.querySelectorAll('[data-jump]')) {
+    b.onclick = () => {
+      const panel = $(b.dataset.jump)
+      const first = panel.querySelector(
+        '.pr-hit[aria-pressed="true"], #stack button:first-child[aria-pressed="true"], #fields input:enabled, #stress'
+      )
+      const control =
+        first ||
+        panel.querySelector('.pr-hit') ||
+        panel.querySelector('button:enabled,select:enabled')
+      control?.focus({ preventScroll: true })
+      panel.scrollIntoView({ block: 'nearest' })
+      control?.scrollIntoView({ block: 'nearest' })
+    }
+  }
+  $('board').onkeydown = (e) => {
+    const k = e.target.dataset.key
+    const delta = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[
+      e.key
+    ]
+    if (!k || !delta || e.altKey || e.metaKey || e.ctrlKey) return
+    e.preventDefault()
+    if (isLocked(find(k))) return message('Unlock this layer to move it.')
+    picked = k
+    const step = e.shiftKey ? 10 : 1
+    edit(() =>
+      Object.assign(layer(), moveLayer(layer(), resolved(k), delta[0] * step, delta[1] * step))
+    )
+    message(layer().label + ' moved. Undo to go back.')
   }
   function drawTree() {
     const active = document.activeElement
@@ -158,16 +410,19 @@
         b.append(el('b', icons[l.type]), el('span', l.label))
         if (l.hidden) b.className = 'dim'
         const hide = button(
-          l.hidden ? '○' : '●',
+          '',
           () => edit(() => (l.hidden = !l.hidden)),
           (l.hidden ? 'Show ' : 'Hide ') + l.label
         )
         const lock = button(
-          l.locked ? '🔒' : '◇',
+          '',
           () => edit(() => (l.locked = !l.locked)),
           (l.locked ? 'Unlock ' : 'Lock ') + l.label
         )
+        mark(hide, marks.eye + (l.hidden ? '<path d="M2 2L22 22"/>' : ''), l.hidden)
+        mark(lock, l.locked ? marks.lock : marks.unlock, l.locked)
         hide.disabled = !!isLocked(l)
+        for (const control of [b, hide, lock]) control.tabIndex = l.key === picked ? 0 : -1
         row.append(b, hide, lock)
         $('stack').append(row)
         if (l.type === 'group') children(l.key, depth + 1)
@@ -314,9 +569,21 @@
     pick(picked, true)
   }
   function inspector() {
-    const l = layer(),
-      out = $('fields')
-    out.replaceChildren()
+    const l = layer(), fields = $('fields')
+    // Rebuilding a layer after a change should preserve any tools the user opened.
+    const expanded = new Set([...fields.querySelectorAll('details[open]')].map(d => d.dataset.group))
+    const sections = new Map()
+    function section(name, help) {
+      const details = el('details')
+      details.dataset.group = name
+      details.open = expanded.has(name)
+      details.append(el('summary', name))
+      if (help) details.append(el('p', help, 'field-help'))
+      sections.set(name, details)
+      return details
+    }
+    fields.replaceChildren()
+    let out = fields
     $('kind').textContent = l?.type || 'Empty'
     if (!l) return
     const locked = isLocked(l)
@@ -332,8 +599,14 @@
       field.setAttribute('aria-label', title)
       field.value = v
       field.disabled = !!locked
-      field.onchange = () =>
-        edit(() => apply(field.type === 'number' ? field.valueAsNumber : field.value))
+      // A text or number change does not alter the inspector structure.
+      // Preserve the next pointer or keyboard target while this field blurs.
+      if (!choices) field.oninput = editingField
+      field.onchange = () => {
+        pendingField = null
+        edit(() => apply(field.type === 'number' ? field.valueAsNumber : field.value),
+          { keepFields: !choices })
+      }
       wrap.append(field)
       return wrap
     }
@@ -391,11 +664,15 @@
       clear.className = 'gold find-space'
       out.append(clear)
       if (target(l)) {
+        out = section('Label & action')
         pair(list('Badge', 'badge'), list('Destination ID', 'destination'))
+        out.append(el('p', 'Give the action a name, like games. Your site can use this ID when someone clicks the sign.', 'field-help'))
         out.append(list('Description', 'description'))
         if (l.type === 'art') out.append(list('Caption', 'caption'))
       }
       const others = layers().filter((n) => n !== l && (target(n) || n.obstacle))
+      if (others.length || l.allowOverlap?.length)
+        out = section('Overlap', 'Choose a neighbor that this layer can cover without triggering a fit warning.')
       if (others.length)
         out.append(
           input(
@@ -425,6 +702,7 @@
           )
         )
     }
+    out = fields
     const coords = ['dx', 'dy', 'angle', 'scaleX', 'scaleY']
     const groups = layers()
       .filter((n) => n.type === 'group' && n !== l)
@@ -471,9 +749,12 @@
         el('p', 'Drag either yellow end to another control, or enter a socket position in percent.')
       )
     } else {
+      const canFollow = tracks.length && ['control', 'joint', 'art'].includes(l.type)
+      if ((groups.length && !l.track) || canFollow)
+        out = section('Groups & tracks', 'A group moves its layers together. A track places a layer along a path.')
       if (groups.length && !l.track)
         out.append(list('Parent group', 'parent', [['Canvas', ''], ...groups]))
-      if (tracks.length && ['control', 'joint', 'art'].includes(l.type))
+      if (canFollow)
         out.append(
           input(
             'Follow track',
@@ -492,6 +773,7 @@
             [['Free placement', ''], ...tracks]
           )
         )
+      out = fields
       if (l.type === 'group') heading('Pivot')
       if (l.kind !== 'trail')
         pair(num(l.track ? 'Offset X' : 'X', 'x'), num(l.track ? 'Offset Y' : 'Y', 'y'))
@@ -522,6 +804,7 @@
           pair(num('Width', 'width', 80), num('Height', 'height', 80))
           coords.push('width', 'height')
         }
+        out = section('Shape & transforms')
         if (target(l) || l.obstacle) {
           const shapes = ['box', 'circle', 'ellipse', 'polygon', 'path']
           out.append(
@@ -566,7 +849,10 @@
         if (l.parent && l.type !== 'group') out.append(toggle('upright'))
       }
     }
-    heading('Slider links')
+    out = section('Slider links')
+    out.append(
+      el('p', 'Choose a property and set its values at both ends of the slider.', 'field-help')
+    )
     out.append(input('Slider name', project.parameter, (v) => (project.parameter = v)))
     for (const [k, r] of Object.entries(l.bind || {})) {
       const del = button('×', () => edit(() => delete l.bind[k]), 'Remove ' + k + ' link')
@@ -589,6 +875,7 @@
         [['Choose…', ''], ...coords.filter((k) => !l.bind?.[k])]
       )
     )
+    fields.append(...sections.values())
   }
 
   function guides() {
@@ -639,6 +926,10 @@
     $('paper').style.width = Math.max(1, Math.floor(scale * frame().width)) + 'px'
   }
   function paint() {
+    const view = new URLSearchParams({ value: project.value, variant })
+    if (project.selected) view.set('selected', project.selected)
+    $('viewLink').href = '../../../wireframes/index.html#' + key + '?' + view
+    document.title = project.title + ' · Edit a wireframe · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -649,6 +940,7 @@
         activate(k, l) {
           project.selected = k
           pick(k, true)
+          paint()
           message(
             l.destination
               ? l.label + ' → ' + l.destination + ' · Your site handles the destination.'
@@ -659,7 +951,7 @@
     else controller.update(project, variant)
     guides()
   }
-  function render() {
+  function render(keepFields = false) {
     if (!layer()) picked = initial()
     $('undo').disabled = !history.length
     $('redo').disabled = !future.length
@@ -668,7 +960,7 @@
     fit()
     paint()
     drawTree()
-    inspector()
+    if (!keepFields) inspector()
     inspectFit()
   }
   new ResizeObserver(() => {
@@ -789,7 +1081,10 @@
     project.value = +e.target.value
     paint()
   }
-  $('dial').onchange = () => inspectFit()
+  $('dial').onchange = () => {
+    inspectFit()
+    record()
+  }
   $('play').onclick = () => {
     if (animation) {
       stop()
@@ -875,6 +1170,7 @@
     }
     remember(before)
     render()
+    record()
     message('Layer updated. Undo restores the previous position.')
   })
   function cancel() {
@@ -890,6 +1186,7 @@
     if (e.key === 'Escape') cancel()
   })
 
+  $('dismiss').onclick = () => ($('lesson').hidden = true)
   $('open').onclick = () => $('import').click()
   $('import').onchange = async (e) => {
     const file = e.target.files[0]
@@ -898,6 +1195,7 @@
     try {
       if (file.size > 8000000) throw Error('Choose a project under 8 MB.')
       const next = validateConnected(JSON.parse(await file.text()))
+      if (session.saved) session.preview = true
       edit(() => {
         project = next
         syncSize()
@@ -913,7 +1211,14 @@
     $('title').value = project.title
     $('downloads').showModal()
   }
-  $('title').onchange = (e) => (project.title = e.target.value.trim() || project.title)
+  $('title').oninput = editingField
+  $('title').onchange = (e) => {
+    pendingField = null
+    const next = e.target.value.trim()
+    if (next && next !== project.title) edit(() => (project.title = next))
+    else describeDraft()
+    e.target.value = project.title
+  }
   function launch() {
     const p = JSON.parse(document.getElementById('project').textContent)
     const board = document.getElementById('drawing'),

@@ -8,6 +8,8 @@ import { extname } from 'node:path'
 import demos from '../gallery/catalog.js'
 
 const live = process.argv.includes('--live')
+const catalog = JSON.parse(await readFile(new URL('../catalog.json', import.meta.url)))
+const release = JSON.parse(await readFile(new URL('../package.json', import.meta.url))).version
 const site = new URL('https://dills122.github.io/playroom/')
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -78,8 +80,14 @@ try {
     await checkAssets(path)
   }
   await open('')
-  await page.waitForSelector('#campScene[data-ready]')
-  assert.equal(await page.locator('#componentMenu button').count(), 32)
+  await page.waitForSelector('#drawing .pr-hit')
+  assert.equal(catalog.version, release)
+  assert.equal(await page.innerText('#version'), 'v' + release + ' ↗')
+  const description = await page.getAttribute('meta[name="description"]', 'content')
+  assert.ok(description.includes(Object.keys(catalog.guides).length + ' component guides'))
+  assert.ok(description.includes(demos.length + ' working demos'))
+  await page.locator('#dial').press('End')
+  assert.match(await page.getAttribute('#editSketch', 'href'), /value=100/)
   assert.equal(
     await page.locator('link[rel="canonical"]').getAttribute('href'),
     'https://dills122.github.io/playroom/'
@@ -90,6 +98,13 @@ try {
   )
   assert.equal(await page.locator('a[href="docs/v0.12/index.html"]').count(), 1)
   assert.equal(await page.locator('a[href="wireframes/index.html"]').count(), 1)
+  await open('showcase/')
+  await page.waitForSelector('#campScene[data-ready]')
+  const paletteCount = await page.locator('#palettes button').count()
+  assert.equal(paletteCount, catalog.presets.length)
+  assert.ok((await page.getAttribute('meta[name="description"]', 'content')).includes(paletteCount + ' palettes'))
+  assert.equal(await page.innerText('.workshop .pr-chip'), 'v' + release)
+  assert.equal(await page.locator('#componentMenu button').count(), 32)
   await page.click('[data-preset="garden"]')
   assert.equal(await page.getAttribute('body', 'data-playroom'), 'garden')
   await page.click('#demoLink')
@@ -151,7 +166,9 @@ try {
   await open('docs/research/where-links-live/')
   assert.equal(await page.locator('#cards article').count(),25)
   for (const path of [
-    'showcase/',
+    'docs/research/',
+    'sites/',
+    'docs/elements/',
     'examples/',
     'docs/v0.4/',
     'docs/v0.5/',

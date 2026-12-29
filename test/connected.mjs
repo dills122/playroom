@@ -253,6 +253,7 @@ try {
   assert.notEqual(await page.getAttribute('[data-layer="stem0"] path', 'd'), before)
   await page.click('#undo')
   assert.equal(await page.getAttribute('[data-layer="stem0"] path', 'd'), before)
+  assert.ok(await page.getByLabel('Destination ID').isHidden())
   await page.getByLabel('Layer name').fill('New bloom')
   await page.getByLabel('Layer name').press('Tab')
   assert.equal(await flower.getAttribute('aria-label'), 'New bloom')
@@ -261,6 +262,8 @@ try {
   await page.click('#undo')
   await count(7)
   await page.selectOption('#add', 'Picture')
+  if (!await page.getByLabel('Destination ID').isVisible())
+    await page.locator('#fields summary').filter({ hasText: 'Label & action' }).click()
   await page.getByLabel('Destination ID').fill('star-page')
   await page.getByLabel('Destination ID').press('Tab')
   await page.getByRole('button', { name: 'Find free space' }).click()
@@ -336,9 +339,12 @@ try {
   await page.selectOption('#add', 'Picture')
   await count(3)
   const star = page.locator('#board [aria-label="Lucky star"]')
+  if (!await page.getByLabel('Destination ID').isVisible())
+    await page.locator('#fields summary').filter({ hasText: 'Label & action' }).click()
   await page.getByLabel('Destination ID').fill('stars')
   await page.getByLabel('Destination ID').press('Tab')
   assert.equal(await star.getAttribute('data-destination'), 'stars')
+  assert.ok(await page.getByLabel('Destination ID').isVisible())
   await page.getByLabel('Picture role').selectOption('reserve')
   await count(2)
   await page.getByLabel('Picture role').selectOption('button')
@@ -353,10 +359,101 @@ try {
   assert.equal(await page.getByLabel('Shift Y', { exact: true }).inputValue(), '0')
   await page.setInputFiles('#upload', 'wireframes/thumbs/tree.webp')
   await page.waitForSelector('#board image[href^="data:image/webp"]', { state: 'attached' })
+  // Intercept the whole origin offline to exercise real browser storage.
+  // file:// storage lifetime differs between browsers.
+  const editor = await browser.newPage()
+  const local = 'https://playroom.test/docs/research/layout-lab/connected.html'
+  editor.setDefaultTimeout(5000)
+  editor.on('pageerror', (e) => errors.push(e.message))
+  await editor.route('**/*', (route) => {
+    if (!route.request().url().startsWith('https://playroom.test/')) return route.abort()
+    const path = new URL(route.request().url()).pathname.slice(1)
+    return route.fulfill({ path })
+  })
+  await editor.goto(local + '#orbit?value=88&selected=planet1&variant=tall')
+  assert.equal(await editor.inputValue('#dial'), '88')
+  assert.equal(await editor.getAttribute('#tall', 'aria-pressed'), 'true')
+  assert.match(await editor.innerText('#saveStatus'), /no changes/)
+  // WebKit defaults to Option-Tab for links and buttons.
+  await editor.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab')
+  await editor.keyboard.press('Enter')
+  assert.equal(await editor.getAttribute('#board .pr-hit:focus', 'data-key'), 'planet1')
+  await editor.keyboard.press('ArrowRight')
+  assert.equal(await editor.isEnabled('#undo'), true)
+  const name = editor.getByLabel('Layer name')
+  await name.fill('First rename')
+  const offset = editor.getByLabel('Offset X', { exact: true })
+  await offset.click()
+  assert.ok(await offset.evaluate(el => el === document.activeElement))
+  assert.match(await editor.innerText('#saveStatus'), /Saved on this device/)
+  await editor.click('.starter[data-key="tree"]')
+  await editor.waitForSelector('.starter[data-key="tree"][aria-pressed=true]')
+  await editor.click('.starter[data-key="orbit"]')
+  await editor.waitForSelector('.starter[data-key="orbit"][aria-pressed=true]')
+  assert.equal(await editor.isEnabled('#undo'), true)
+  assert.equal(await name.inputValue(), 'First rename')
+  await name.fill('Test Planet')
+  assert.match(await editor.innerText('#saveStatus'), /changes pending/)
+  // Reload directly, without first tabbing away from the edited field.
+  await editor.reload()
+  assert.equal(await name.inputValue(), 'Test Planet')
+  assert.equal(await editor.inputValue('#dial'), '88')
+  await editor.goto(local + '#orbit?value=99&variant=wide')
+  await editor.click('#incoming')
+  assert.equal(await editor.inputValue('#dial'), '99')
+  assert.match(await editor.innerText('#saveStatus'), /protected/)
+  await editor.click('#drafts')
+  await editor.click('#restore')
+  assert.equal(await name.inputValue(), 'Test Planet')
+  await editor.click('#drafts')
+  editor.once('dialog', (d) => d.accept())
+  await editor.click('#discard')
+  assert.doesNotMatch(await name.inputValue(), /Test Planet/)
+  await editor.setViewportSize({ width: 390, height: 844 })
+  await editor.click('#mobileTools [data-jump=inspect]')
+  const canvas = await editor.locator('#canvas').boundingBox()
+  const field = await name.boundingBox()
+  assert.ok(canvas.y >= 0 && canvas.y + canvas.height < field.y && field.y + field.height < 844)
+  await editor.click('#mobileTools [data-jump=layers]')
+  await editor.keyboard.press('Home')
+  await editor.keyboard.press('ArrowDown')
+  assert.equal(
+    await editor
+      .locator('#stack .layer:nth-child(2) button:first-child:focus[aria-pressed=true]')
+      .count(),
+    1
+  )
+  const slot = 'playroom.wireframe.v1.orbit'
+  assert.equal(await editor.evaluate((id) => localStorage.getItem(id), slot), null)
+  await editor.evaluate((id) => localStorage.setItem(id, '{'), slot)
+  await editor.reload()
+  assert.match(await editor.innerText('#saveStatus'), /Unreadable/)
+  await editor.locator('#dial').press('End')
+  assert.equal(await editor.evaluate((id) => localStorage.getItem(id), slot), '{')
+  await editor.close()
+
+  const blocked = await browser.newPage({ offline: true })
+  blocked.on('pageerror', (e) => errors.push(e.message))
+  await blocked.addInitScript(() =>
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw Error('Disabled')
+      },
+    })
+  )
+  await blocked.goto(url + '#orbit')
+  assert.match(await blocked.innerText('#saveStatus'), /unavailable/)
+  await blocked.locator('#dial').press('End')
+  assert.match(await blocked.innerText('#saveStatus'), /Could not save/)
+  assert.equal(
+    await blocked.evaluate(() => dispatchEvent(new Event('beforeunload', { cancelable: true }))),
+    false
+  )
+  await blocked.close()
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),
-    'six starters, geometry, edits, focus, fallback, round trip, offline HTML and ZIP passed'
+    'six starters, geometry, keyboard, drafts, recovery, fallback, offline HTML and ZIP passed'
   )
 } finally {
   await browser.close()

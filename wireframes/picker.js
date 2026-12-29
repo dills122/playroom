@@ -18,7 +18,11 @@ function syncHearts() {
   for (const card of $('#tiles').children) {
     const key = card.dataset.key
     card.hidden =
-      group === 'Favorites' ? !saved.has(key) : group !== 'All' && group !== card.dataset.group
+      group === 'Favorites'
+        ? !saved.has(key)
+        : group === 'Editable'
+        ? !card.hasAttribute('data-editable')
+        : group !== 'All' && group !== card.dataset.group
     card.firstElementChild.setAttribute('aria-current', key === scene.key ? 'page' : 'false')
   }
   $('#empty').hidden = group !== 'Favorites' || chosen.length > 0
@@ -44,12 +48,18 @@ function setupPicker() {
   }
   $('#save').innerHTML = icon('heart')
   $('#save').onclick = () => toggleSaved(scene.key)
-  $('#filters').innerHTML = ['All', ...new Set(scenes.map((s) => s.group)), 'Favorites']
+  $('#filters').innerHTML = ['All', 'Editable', ...new Set(scenes.map((s) => s.group)), 'Favorites']
     .map(
       (g) =>
         `<button aria-pressed="${g === group}" data-filter="${g}" ${
           g === 'Favorites' ? 'id="favorites"' : ''
-        }>${g === 'All' ? 'All ' + scenes.length : g}</button>`
+        }>${
+          g === 'All'
+            ? 'All ' + scenes.length
+            : g === 'Editable'
+            ? 'Editable ' + scenes.filter((s) => s.project).length
+            : g
+        }</button>`
     )
     .join('')
   $('#filters').onclick = (e) => {
@@ -63,13 +73,13 @@ function setupPicker() {
   $('#tiles').innerHTML = scenes
     .map(
       (s, i) =>
-        `<article data-group="${s.group}" data-key="${s.key}"><a href="#${
+        `<article ${s.project ? 'data-editable' : ''} data-group="${s.group}" data-key="${
           s.key
-        }"><img width="420" height="244" alt="" src="${
+        }"><a href="#${s.key}"><img width="420" height="244" alt="" src="${
           window.embeddedSketches?.[s.key] || 'thumbs/' + s.key + '.webp'
-        }"><span><small>${n2(i + 1)}</small>${s.title}</span></a><button data-favorite="${
-          s.key
-        }">${icon('heart')}</button></article>`
+        }">${s.project ? '<b>Editable</b>' : ''}<span><small>${n2(i + 1)}</small>${
+          s.title
+        }</span></a><button data-favorite="${s.key}">${icon('heart')}</button></article>`
     )
     .join('')
   $('#tiles').onclick = (e) => {

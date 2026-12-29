@@ -1,0 +1,93 @@
+.cover { min-height: 10.5rem }
+.postcards {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2;
+}
+.postcards img {
+  width: 62%;
+  position: absolute;
+  inset: 7% auto auto 19%;
+  border: clamp(2px,.35vw,6px) solid var(--pr-paper);
+  border-radius: .35rem;
+  box-shadow: 0 3px 4px #041f4759;
+}
+.postcards img:first-child { transform: translateX(-21%) rotate(-13deg) }
+.postcards img:nth-child(2) { transform: translateX(21%) rotate(13deg) }
+.postcards img:last-child { transform: translateY(12%) rotate(-3deg) }
+#sites ul {
+  --pr-item-min: 21rem;
+  --pr-gap: 1.4rem;
+  margin: 0;
+  list-style: none;
+  padding: 0;
+}
+#sites li {
+  position: relative;
+  background: var(--pr-paper);
+  color: var(--pr-navy);
+  border: 2px solid var(--pr-border);
+  border-radius: 1.2rem;
+  padding: .6rem .6rem 1rem;
+  box-shadow: 0 4px #75482144;
+  scroll-margin-top: 1.5rem;
+}
+#sites li:focus-within, #sites li:hover { border-color: var(--pr-secondary) }
+#sites li > a:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+  height: 100%;
+  border-radius: .7rem;
+}
+#sites img {
+  width: 100%;
+  height: auto;
+  border-radius: .7rem;
+  border: 1px solid var(--pr-navy);
+}
+
+#sites h2, #sites p, #sites li span:not(.pr-button) { padding-inline:.5rem }
+#sites li span:not(.pr-button) {
+  color: var(--pr-secondary);
+  font-weight: 700;
+  font-size: .94rem;
+  margin-top: .25rem;
+}
+#sites h2 { font-size: 1.55rem; line-height:1.15 }
+#sites p { margin:0; line-height:1.42; flex: 1 }
+#sites .pr-button {
+  width: calc(100% - 9rem);
+  margin: .25rem .5rem 0;
+  min-width: 6.3rem;
+  padding-inline: .35rem;
+}
+#sites li > a:first-child:hover .pr-button { filter: brightness(1.04) }
+#sites li > a.under {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding-block: .6rem;
+}
+body.visiting > :not(#visit) { display: none }
+#visit { display: grid; height: 100vh; height: 100dvh; grid-template-rows: auto minmax(0, 1fr) }
+#visit nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .25rem 3vw;
+  background: var(--pr-navy);
+  color: white;
+}
+#visit a { color: var(--pr-primary); font-weight: 700; padding-block: .6rem }
+#visit a:hover { text-decoration: underline }
+#visit a:focus-visible { outline-color: var(--pr-paper) }
+#visit iframe { width: 100%; height: 100%; border: 0 }
+@media(max-width: 39rem) {
+  .cover { min-height: 0 }
+  .cover h1 { font-size: clamp(1.67rem,7.6vw,2.7rem) }
+  .postcards { position: absolute; width: 21%; top: 50%; right: 0; transform: translateY(-50%) }
+  #visit strong { display:none }
+  #visit a { font-size:.9rem }
+}

@@ -59,8 +59,9 @@ for (const engine of engines) {
     await page.keyboard.press('Escape')
     await page.locator('.docs-manual').waitFor({ state: 'detached' })
 
-    for (const path of ['index.html', 'showcase/index.html']) {
-      await open(path)
+    for (const path of ['index.html#setup', 'showcase/index.html']) {
+      await page.goto(new URL('../' + path, import.meta.url).href)
+      await page.waitForURL('**/showcase/index.html*')
       await check('[data-snippet=bash]', 'Shell', 'function')
       await check('#themeCode', 'HTML', 'attr-name')
       await page.click('#inspectLayout')

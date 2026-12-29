@@ -26,7 +26,70 @@ for (const engine of engines) {
       return page.evaluate(() => window.copied)
     }
 
+    await open('index.html')
+    await page.click('.ps-menu')
+    assert.ok(await page.isVisible('#ps-links'))
+    await page.press('.ps-menu', 'Escape')
+    assert.ok(await page.isHidden('#ps-links'))
+    assert.ok(await focused('.ps-menu'))
+    const sketches = await page.locator('#which option').evaluateAll(options => options.map(o => o.value))
+    assert.equal(sketches.length, 6)
+    for (const key of sketches) {
+      await page.selectOption('#which', key)
+      await page.press('#dial', 'End')
+      assert.equal(await page.innerText('#amount'), '100')
+      assert.equal(await page.getAttribute('#editSketch', 'href'),
+        'docs/research/layout-lab/connected.html#' + key + '?value=100&variant=tall')
+      assert.ok(await page.locator('#drawing .pr-hit').count() > 0)
+      assert.ok(await fits())
+    }
+    await page.selectOption('#which', 'orbit')
+    await page.locator('#drawing [data-key="planet0"]').press('Enter')
+    assert.match(await page.getAttribute('#editSketch', 'href'), /selected=planet0/)
+    await page.click('#editSketch')
+    await page.waitForSelector('#stage')
+    assert.equal(await page.inputValue('#dial'), '100')
+    assert.equal(await page.getAttribute('#tall', 'aria-pressed'), 'true')
+
+    await open('docs/research/layout-lab/index.html')
+    await page.click('#showLesson')
+    assert.ok(await page.isHidden('#firstMove'))
+    await page.click('#toEditor')
+    const easel = page.locator('#easel')
+    const geometry = page.locator('#geometry input[type=range]').first()
+    await geometry.evaluate(el => el.scrollIntoView({ block: 'center' }))
+    await geometry.press('ArrowRight')
+    const view = await easel.boundingBox()
+    assert.ok(view.y > 0 && view.y + view.height <= (await geometry.boundingBox()).y)
+    assert.equal(await page.getAttribute('#pinView', 'aria-pressed'), 'true')
+    await page.click('#toCanvas')
+    assert.equal(await page.getAttribute('#pinView', 'aria-pressed'), 'false')
+    assert.ok(await fits())
+
+    for (const study of ['kids-web-atlas', 'where-links-live']) {
+      await open('docs/research/' + study + '/index.html')
+      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight / 2, behavior: 'instant' }))
+      const top = await page.evaluate(() => scrollY)
+      await page.click('.field-return button:first-child')
+      assert.ok(await focused('#search'))
+      assert.ok((await page.locator('#search').boundingBox()).y < viewport.height / 2)
+      await page.click('.field-return button:last-child')
+      assert.ok(Math.abs((await page.evaluate(() => scrollY)) - top) < 4)
+    }
+
     await open('showcase/index.html')
+    await page.keyboard.press(engine === webkit ? 'Alt+Tab' : 'Tab')
+    assert.ok(await focused('.skip'))
+    assert.ok(await page.evaluate(() => {
+      const link = document.activeElement
+      const box = link.getBoundingClientRect()
+      return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === link
+    }), 'The keyboard skip link should appear above the main navigation')
+
+    // Old section links still lead to the full workshop.
+    await page.goto(pathToFileURL('index.html').href + '#controls')
+    await page.waitForURL('**/showcase/index.html#controls')
     assert.ok(await page.isHidden('#copyCustom'))
     await page.click('[data-preset="arcade"]')
     await page.selectOption('#axis-density', 'compact')
@@ -59,6 +122,22 @@ for (const engine of engines) {
     await page.click('[data-preset="garden"]')
     assert.ok(await page.isHidden('#copyCustom'))
 
+    await page.click('[data-preset="midnight"]')
+    await page.selectOption('#axis-density', 'compact')
+    await page.fill('#corners', '29')
+    await page.locator('#color-gold').evaluate((el) => {
+      el.value = '#ffe033'
+      el.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await page.click('#studioLink')
+    await page.waitForSelector('#draft[data-playroom="midnight"]', { state: 'attached' })
+    assert.equal(await page.getAttribute('#draft', 'data-density'), 'compact')
+    assert.deepEqual(await page.locator('#draft').evaluate(el => ['radius', 'gold'].map(key =>
+      el.style.getPropertyValue('--pr-' + key).trim())), ['29px', '#ffe033'])
+    await page.click('#fresh')
+    assert.ok(await page.isHidden('#fresh'))
+    assert.ok(!page.url().includes('workshop?'))
+
     await open('docs/theme-studio/index.html')
     await page.press('#see', 'Enter')
     assert.ok(await focused('#chosen'))
@@ -78,6 +157,17 @@ for (const engine of engines) {
     const first = await page.locator('#cards .entry').first().boundingBox()
     assert.ok(first.y < 600, 'First card starts at ' + first.y)
     assert.equal(await page.locator('#cards [data-parts]').count(), await page.locator('.entry').count())
+    await page.click('#refine summary')
+    await page.selectOption('#collection', 'Time capsule')
+    await page.selectOption('#order', 'name')
+    await page.reload()
+    assert.match(page.url(), /collection=Time\+capsule/)
+    assert.match(page.url(), /order=name/)
+    assert.equal(await page.locator('.entry').count(), 12)
+    await page.click('#filters [type=reset]')
+    assert.equal(await page.inputValue('#order'), 'featured')
+    assert.equal(await page.inputValue('#collection'), '')
+    assert.equal(await page.locator('.entry').count(), 51)
     await page.fill('#search', 'maps')
     const matches = await page.locator('.entry').count()
     assert.ok(matches > 0)
@@ -102,7 +192,7 @@ for (const engine of engines) {
     await page.locator('#partsList [href$="#button"]').click()
     await page.waitForURL('**/docs/components/index.html#button')
     assert.deepEqual(errors, [])
-    console.log(engine.name(), 'workshop exports, Theme Studio focus and gallery guides passed. First card y =', first.y)
+    console.log(engine.name(), 'sketches, scene tools, research, theme handoff and gallery guides passed. First card y =', first.y)
   } finally {
     await browser.close()
   }

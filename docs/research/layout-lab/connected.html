@@ -3,11 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Connected layouts · Layout Lab 5.1 · Playroom</title>
+    <title>Edit a wireframe · Layout Lab · Playroom</title>
+    <meta name="description" content="Edit six interactive wireframes, move and label layers, then save the project or take home a working HTML page." />
     <link rel="icon" href="../../../showcase/star.svg" />
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/connected.css" />
     <link rel="stylesheet" href="connected.css" />
+    <link rel="stylesheet" href="../../site.css" />
+    <script defer src="../../site.js"></script>
     <script defer src="../../../dist/connected.js"></script>
     <script defer src="../../../wireframes/starters.js"></script>
     <script defer src="bundle.js"></script>
@@ -15,22 +18,33 @@
     <script defer src="connected.js"></script>
   </head>
   <body data-playroom="shelf">
+    <nav id="jumps" aria-label="Editor shortcuts">
+      <button data-jump="stage">Jump to canvas</button>
+      <button data-jump="layers">Jump to layers</button>
+      <button data-jump="inspect">Jump to inspector</button>
+    </nav>
+    <div data-pr-site="layouts" data-compact></div>
     <header>
-      <a href="../../../index.html" class="brand"
-        ><img alt="" src="../../../showcase/star.svg" width="33" height="33" />Playroom</a
-      >
-      <h1>Layout Lab <span>5.1</span></h1>
-      <nav>
-        <a href="index.html">Scene editor</a
-        ><a id="viewLink" href="../../../wireframes/index.html">Wireframes ↗</a>
+      <h1>Edit a wireframe</h1>
+      <nav aria-label="Layout tools">
+        <a id="viewLink" href="../../../wireframes/index.html">← Wireframes</a>
+        <a href="index.html">Arrange a scene</a>
       </nav>
       <div class="row">
+        <button id="drafts" aria-haspopup="dialog">Drafts</button>
         <button id="open">Open JSON</button><input id="import" type="file" accept=".json" hidden />
         <button id="save" class="gold">Export ↓</button>
       </div>
     </header>
     <main>
       <nav id="starters" aria-label="Editable wireframes"></nav>
+      <div class="strip">
+        <div id="lesson">
+          Try dragging a sign or use the arrow keys. Rename it in the inspector.
+          <button id="dismiss" aria-label="Dismiss tip">×</button>
+        </div>
+        <span id="saveStatus" role="status"></span>
+      </div>
       <div class="desk">
         <section class="sheet" id="layers">
           <div class="bar">
@@ -46,7 +60,12 @@
               <option>Orbit</option>
             </select>
           </div>
-          <input type="file" id="upload" hidden accept="image/png,image/jpeg,image/webp" /><div id="stack"></div>
+          <input type="file" id="upload" hidden accept="image/png,image/jpeg,image/webp" />
+          <div
+            id="stack"
+            role="group"
+            aria-label="Layer list. Use up and down arrows to choose a layer."
+          ></div>
           <div class="tools">
             <button id="up" title="Move earlier" aria-label="Move earlier">↑</button
             ><button id="down" title="Move later" aria-label="Move later">↓</button>
@@ -80,6 +99,11 @@
             ></output>
             <button id="reset">Reset</button>
           </div>
+          <nav id="mobileTools" aria-label="Editing panels">
+            <button data-jump="inspect">Inspector</button>
+            <button data-jump="layers">Layers</button>
+            <button data-jump="review">Fit checks</button>
+          </nav>
         </section>
         <section class="sheet" id="inspect">
           <div class="bar">
@@ -103,11 +127,34 @@
         <p id="variantNote" class="note" hidden></p>
       </section>
       <p class="note">
-        Choose <strong>＋ Add → Picture</strong> for a clickable star or import a PNG, JPEG or WebP. Set its role in the inspector. <strong>Find free space</strong> checks the whole slider in the current frame. The interactive export switches to a
-        button list if targets overlap, cover reserved art, leave the drawing or shrink below 44 px. Edits stay in this
-        tab. Export JSON to keep both layouts.
+        Choose <strong>＋ Add → Picture</strong> for a clickable star or import a PNG, JPEG or WebP.
+        Set its role in the inspector. <strong>Find free space</strong> checks the whole slider in
+        the current frame. The interactive export switches to a button list if targets overlap,
+        cover reserved art, leave the drawing or shrink below 44 px. Each starter keeps a local
+        draft when storage is available. Export JSON to keep a separate copy of both layouts.
       </p>
     </main>
+    <dialog id="draftBox" aria-labelledby="draftTitle">
+      <div class="bar">
+        <h2 id="draftTitle">Your draft</h2>
+        <form method="dialog"><button>Close</button></form>
+      </div>
+      <p id="draftInfo"></p>
+      <div class="row">
+        <button id="restore" class="gold">Restore draft</button>
+        <button id="incoming">Use linked variation</button>
+        <button id="original">Open original</button>
+        <button id="discard">Discard draft…</button>
+      </div>
+      <p>
+        Open a variation or the original to try it without changing your draft. Choose Save over
+        draft to replace it.
+      </p>
+      <div class="row">
+        <button id="replace">Save over draft…</button>
+        <button id="draftExport">Export current project</button>
+      </div>
+    </dialog>
     <dialog id="downloads" aria-labelledby="dlTitle">
       <div class="bar">
         <h2 id="dlTitle">Take your layout</h2>

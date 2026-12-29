@@ -10,8 +10,11 @@ const root = resolve(fileURLToPath(new URL('../../sites', import.meta.url)))
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }
 const server = http.createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url, 'http://x').pathname)
-  let file = join(root, path.replace(/^\/playroom\/sites/, ''))
-  if (!path.startsWith('/playroom/sites/') || !file.startsWith(root)) return response.writeHead(404).end()
+  // The shelf shares Playroom's header, CSS, fonts and gallery styles.
+  const project = resolve(root, '..')
+  let file = join(project, path.replace(/^\/playroom\//, ''))
+  if (!/^\/playroom\/(sites|docs|dist|fonts|gallery|showcase)\//.test(path) || !file.startsWith(project + '/'))
+    return response.writeHead(404).end()
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html')
   if (!existsSync(file)) return response.writeHead(404).end()
   response.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file))
@@ -181,9 +184,22 @@ await Promise.all(steps.map((step) => check(`${step.id}: ${step.title}`, async (
 })))
 await check('The gallery links to all six sites and the checklist', async () => {
   const page = await visit('')
-  const links = await page.locator('a').evaluateAll((all) => all.map((a) => a.href))
-  assert.equal(links.length, 7)
-  for (const link of links) assert.equal((await page.request.get(link)).status(), 200, link)
+  const cards = page.locator('#sites li')
+  assert.equal(await cards.count(), 6)
+  assert.equal(await cards.locator('a[href^="https://github.com/dills122/playroom/"]').count(), 6)
+  for (const card of await cards.all()) {
+    const id = await card.getAttribute('id')
+    await card.locator('a').first().click()
+    const target = base + id + '/index.html'
+    await page.waitForSelector('#visit iframe')
+    assert.equal(await page.getAttribute('#visit iframe', 'src'), target)
+    assert.equal(await page.getAttribute('#launch', 'href'), target)
+    await page.click('#return')
+    await page.waitForURL('**/sites/#' + id)
+    await card.waitFor()
+  }
+  const checklist = await page.locator('a[href="device-check.html"]').getAttribute('href')
+  assert.equal((await page.request.get(base + checklist)).status(), 200)
   await page.context().close()
 })
 await check('The checklist saves answers and writes them in the report', async () => {

@@ -30,7 +30,7 @@ Read the [changelog](https://github.com/dills122/playroom/blob/main/CHANGELOG.md
 
 ## Fit screen and form controls
 
-Try [Number Vortex](https://dills122.github.io/playroom/capsule/orbit/) or [Saturday Morning TV](https://dills122.github.io/playroom/adventures/saturday/). Use **Fit screen** in the footer to switch between one centered screen and natural page flow. In [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/), choose **Compare & export**, select **Fit screen**, then vary both the width and the height. The exported HTML includes the fitting code.
+Try [Number Vortex](https://dills122.github.io/playroom/capsule/orbit/) or [Saturday Morning TV](https://dills122.github.io/playroom/adventures/saturday/). Use **Fit screen** in the footer to switch between one centered screen and natural page flow. In [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/), choose **Export**, select **Fit screen**, then vary both the width and the height. The exported HTML includes the fitting code.
 
 ### Fit a single activity
 
@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.4/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.16.5/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -234,7 +234,7 @@ See [Upgrading from 0.10](https://github.com/dills122/playroom/blob/main/docs/v0
 
 1. Open [Layout Lab](https://dills122.github.io/playroom/docs/research/layout-lab/). Under **Starters**, select **Planet club** and choose **Use starter**. Click **Show boards**. Move a sign on **Phone**, then change its name. Wide and phone share its name and action, with separate positions.
 2. Use **Links → Follow a sign** to keep two controls together. Under **Layers**, draw a polygon around the part of the picture you want to protect. Use **Sign symbols** to give several signs the same frame or picture.
-3. Turn on **Fit → Blend phone and wide layouts**. Try **Compare & export → Sweep widths** and test a long label. Inspect any trouble spots before applying a suggested fix.
+3. Turn on **Fit → Blend phone and wide layouts**. Try **Export → Sweep widths** and test a long label. Inspect any trouble spots before applying a suggested fix.
 4. Save a named snapshot for this browser and **Save draft** for a portable project. **Download HTML** gives you a self-contained page. **Offline ZIP** includes editable scene JSON, Tailwind imports, fonts and licenses. Supplied demo art becomes a placeholder. Your own images travel with your project.
 
 [Read the Lab guide](https://github.com/dills122/playroom/blob/main/docs/lab4.md) for additional artboards, reusable symbols, SVG path selection and diagnostics.
@@ -243,7 +243,7 @@ See [Upgrading from 0.10](https://github.com/dills122/playroom/blob/main/docs/v0
 
 **[Open Layout Lab 5.1](https://dills122.github.io/playroom/docs/research/layout-lab/)**. Try dragging a sign across the planet. It stays where you put it while the editor marks the collision. Pin the signs you want to keep still, choose **See fix** and decide whether to apply the adjustment. Use **Layers** for additional paths, pictures and areas that must stay clear. The phone composition can have its own positions while keeping the same labels, destinations and tab order.
 
-**Compare & export** runs the shipped layout code at phone size and a second width you choose. Review the fit, target sizes and keyboard order, then copy the code or download HTML. The downloaded HTML works offline. The copyable CDN snippet loads the pinned release. Local images travel in the file and sample artwork becomes a placeholder. Save a separate JSON draft to edit again later. The [original studio](https://dills122.github.io/playroom/designer/) still works for simpler layouts.
+**Export** runs the shipped layout code at phone size and a second width you choose. Review the fit, target sizes and keyboard order, then copy the code or download HTML. The downloaded HTML works offline. The copyable CDN snippet loads the pinned release. Local images travel in the file and sample artwork becomes a placeholder. Save a separate JSON draft to edit again later. The [original studio](https://dills122.github.io/playroom/designer/) still works for simpler layouts.
 
 | [Starhopper Station](https://dills122.github.io/playroom/adventures/starhopper/) | [The Treetop Clubhouse](https://dills122.github.io/playroom/adventures/treetop/) | [Professor Pixel’s Desktop](https://dills122.github.io/playroom/adventures/pixel/) |
 | --- | --- | --- |

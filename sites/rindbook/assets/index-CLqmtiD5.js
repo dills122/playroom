@@ -44,7 +44,7 @@
       <section class="lg:col-span-2">
         <div class="flex flex-wrap items-baseline justify-between gap-3 mb-2"><h2 class="font-pr-display text-2xl text-pr-navy">Ready to leave</h2><a class="link" href="#ledger?stage=Ready">All ready wheels</a></div>
         ${n.length?`<ul class="border-t-2 border-pr-navy">${n.slice(0,6).map(e=>`<li class="pr-list-item">${q(e.cheese)}<span class="grow basis-40"><strong>${j(e.cheese).name}</strong> ${ta(e.id)}<br><span class="text-pr-text-muted">${B(e)} days old, ${L(z(e))}, ${I(sr(e))}</span></span>${ea(cr(e))}
-          <button type="button" class="pr-button" data-tone="paper" data-act="to-order" data-id="${e.id}" data-key="order-${e.id}" aria-label="${V.draft.wheels.includes(e.id)?`Remove`:`Add`} ${e.id} ${V.draft.wheels.includes(e.id)?`from`:`to`} order">${V.draft.wheels.includes(e.id)?`In order`:`Add to order`}</button></li>`).join(``)}</ul>`:`<p class="pr-notice" data-tone="hint">Nothing is ripe today.</p>`}
+          <button type="button" class="pr-button" data-tone="paper" data-act="to-order" data-id="${e.id}" data-key="order-${e.id}">${V.draft.wheels.includes(e.id)?`Remove from order`:`Add to order`}<span class="sr-only">, ${e.id}</span></button></li>`).join(``)}</ul>`:`<p class="pr-notice" data-tone="hint">Nothing is ripe today.</p>`}
       </section>
       <section>
         <h2 class="font-pr-display text-2xl text-pr-navy mb-2">Leaving soon</h2>

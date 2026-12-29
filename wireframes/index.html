@@ -19,20 +19,7 @@
     <header>
       <h1>
         <a href="../index.html" title="Playroom home"
-          ><svg
-            width="34"
-            height="34"
-            viewBox="0 0 36 36"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 10 18 2 33 10 18 18Z" fill="#e1edff" />
-            <path d="M3 10v16l15 8V18ZM33 10v16l-15 8V18Z" />
-            <path d="M10 6 25 14v8l-7 4" /></svg
-          >Playroom</a
+          ><img width="29" height="29" src="../showcase/star.svg" alt="" />Playroom</a
         >
         <span>Wireframes</span>
       </h1>
@@ -50,9 +37,14 @@
         <button id="save" aria-label="Save sketch" aria-pressed="false"></button>
       </nav>
       <div id="tools">
-        <a id="editLab" hidden aria-label="Edit in Layout Lab">Edit<span> in Layout Lab</span> ↗</a>
+        <a id="editLab" hidden aria-label="Edit in Layout Lab">Edit<span> in Layout Lab</span> →</a>
         <button type="button" id="guides" aria-pressed="false" title="Toggle placement guides (G)">
           Guides
+        </button>
+        <button id="share" title="Copy a link to this variation" aria-label="Copy sketch link">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 15l6-6m-6 1 5-5a4 4 0 0 1 6 6l-3 3M7 10l-3 3a4 4 0 0 0 6 6l5-5" />
+          </svg>
         </button>
         <button type="button" id="expand" aria-label="Full screen" title="Full screen"></button>
       </div>
@@ -83,7 +75,16 @@
         </div>
       </div>
       <div id="status" role="status"></div>
+      <div id="copied" hidden>Link copied</div>
     </main>
+    <dialog id="shareBox" aria-labelledby="shareTitle">
+      <form method="dialog">
+        <h2 id="shareTitle">Share this variation</h2>
+        <label for="address">Copy this link to share your sketch and slider setting.</label>
+        <input type="url" readonly id="address" />
+        <button>Close</button>
+      </form>
+    </dialog>
     <dialog id="catalog" aria-labelledby="catalogTitle">
       <div class="cap">
         <h2 id="catalogTitle">Layout sketches</h2>
@@ -94,6 +95,10 @@
           </svg>
         </button>
       </div>
+      <p id="help">
+        Every sketch has a slider. Try the 18 interactive demos or choose
+        <strong>Editable</strong> to move layers and export a page in Layout Lab.
+      </p>
       <div id="filters" role="group" aria-label="Filter sketches"></div>
       <div class="list">
         <p id="notice" role="status"></p>

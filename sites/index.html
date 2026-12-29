@@ -1,1 +1,118 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Six sites built with Playroom</title><style>*{box-sizing:border-box}body{margin:0;background:#fff;color:#191919;font:17px/1.45 system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:40px 20px}h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px}p{margin:0}ul{list-style:none;padding:0;margin:32px 0;display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr))}li a{display:block;height:100%;color:#fff;background:var(--c);text-decoration:none}a:focus-visible{outline:4px solid #f5a500;outline-offset:3px}.check{color:#15256d;font-weight:600}img{display:block;width:100%;height:auto}div{padding:16px 18px 20px}h2{margin:0 0 4px;font-size:23px}small{display:block;margin-top:10px;font-size:15px}</style><main><h1>Six sites built with Playroom</h1><p>Every place, person and business is invented. Anything you book or save stays in this browser. Have an iPhone or a Mac? <a class="check" href="device-check.html">Help test them in 15 minutes</a></p><ul><li><a style="--c:#6b1230" href="sprung-floor/"><img src="shots/sprung-floor.jpg" width="1200" height="750" alt=""><div><h2>The Sprung Floor</h2><p>A dance hall. Find a class, book places, practise the footwork.</p><small>Plain HTML</small></div></a></li><li><a style="--c:#15256d" href="cone-six/"><img src="shots/cone-six.jpg" width="1200" height="750" alt=""><div><h2>Cone Six Club</h2><p>A pottery studio. Pick a glaze, follow each pot, book kiln space.</p><small>React 19</small></div></a></li><li><a style="--c:#c9381a" href="hut-to-hut/"><img src="shots/hut-to-hut.jpg" width="1200" height="750" alt=""><div><h2>Hut to Hut</h2><p>A mountain hut network. Plan a route, book bunks, pack, log visits.</p><small>Astro</small></div></a></li><li><a style="--c:#24292c" href="gasworks-radio/"><img src="shots/gasworks-radio.jpg" width="1200" height="750" alt=""><div><h2>Gasworks Radio</h2><p>A community station. Request songs, run the show from two tabs.</p><small>Vue 3</small></div></a></li><li><a style="--c:#184853" href="rindbook/"><img src="shots/rindbook.jpg" width="1200" height="750" alt=""><div><h2>Rindbook</h2><p>A cheese cave ledger. Turn, weigh, sort and send out 58 wheels.</p><small>Tailwind 4</small></div></a></li><li><a style="--c:#6a2f7d" href="heather-hives/"><img src="shots/heather-hives.jpg" width="1200" height="750" alt=""><div><h2>Harrowmoor Bee Club</h2><p>A beekeeping club. Open a hive, inspect it, do the jobs that follow.</p><small>Illustrated boards</small></div></a></li></ul></main></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Six complete sites · Playroom examples</title>
+    <meta name="description" content="Explore six fictional sites built with Playroom. Try a task, then follow the source in plain HTML, React, Astro, Vue, TypeScript or Vite.">
+    <link rel="canonical" href="https://dills122.github.io/playroom/sites/">
+    <link rel="icon" href="../showcase/star.svg">
+    <link rel="stylesheet" href="../dist/playroom.css">
+    <link rel="stylesheet" href="../dist/collection.css">
+    <link rel="stylesheet" href="../gallery/gallery.css">
+    <link rel="stylesheet" href="shelf.css">
+    <link rel="stylesheet" href="../docs/site.css">
+    <script defer src="../docs/site.js"></script>
+    <script defer src="shelf.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <a class="skip" href="#sites">Skip to complete sites</a>
+    <div data-pr-site="examples"></div>
+    <header class="pr-banner">
+      <div class="pr-container">
+        <div class="cover grid items-center gap-4">
+          <div>
+            <h1 class="pr-display">Complete sites</h1>
+            <p>Try a real task in a fictional place. Bookings and edits stay in this browser.</p>
+          </div>
+          <div class="postcards" aria-hidden="true">
+            <img src="shots/heather-hives.jpg" alt="" width="1200" height="750">
+            <img src="shots/cone-six.jpg" alt="" width="1200" height="750">
+            <img src="shots/hut-to-hut.jpg" alt="" width="1200" height="750">
+          </div>
+        </div>
+      </div>
+    </header>
+    <nav class="shelves pr-container" aria-label="Example collections">
+      <a id="demos" href="../gallery/index.html">Demos <span>51</span></a>
+      <a aria-current="page" href="index.html">Complete sites <span>6</span></a>
+    </nav>
+    <main class="pr-container" id="sites">
+      <ul class="pr-catalog">
+        <li id="sprung-floor">
+          <a href="sprung-floor/index.html">
+            <img src="shots/sprung-floor.jpg" width="1200" height="750" alt="">
+            <span>Plain HTML</span>
+            <h2 class="pr-heading">The Sprung Floor</h2>
+            <p>Find a dance class, reserve a place and practice the footwork with a step chart.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/sprung-floor">View source ↗</a>
+        </li>
+        <li id="cone-six">
+          <a href="cone-six/index.html">
+            <img src="shots/cone-six.jpg" width="1200" height="750" alt="">
+            <span>React 19 · Tailwind 4</span>
+            <h2 class="pr-heading">Cone Six Club</h2>
+            <p>Pick a glaze, track a pot from clay to finish and book space in the kiln.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/cone-six">View source ↗</a>
+        </li>
+        <li id="hut-to-hut">
+          <a href="hut-to-hut/index.html">
+            <img src="shots/hut-to-hut.jpg" width="1200" height="750" alt="">
+            <span>Astro</span>
+            <h2 class="pr-heading">Hut to Hut</h2>
+            <p>Plan a hike between mountain huts, book a bunk and fill in your logbook.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/hut-to-hut">View source ↗</a>
+        </li>
+        <li id="gasworks-radio">
+          <a href="gasworks-radio/index.html">
+            <img src="shots/gasworks-radio.jpg" width="1200" height="750" loading="lazy" alt="">
+            <span>Vue 3</span>
+            <h2 class="pr-heading">Gasworks Radio</h2>
+            <p>Explore a community station, make a request and run the show from a second tab.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/gasworks-radio">View source ↗</a>
+        </li>
+        <li id="rindbook">
+          <a href="rindbook/index.html">
+            <img src="shots/rindbook.jpg" width="1200" height="750" loading="lazy" alt="">
+            <span>TypeScript · Tailwind 4</span>
+            <h2 class="pr-heading">Rindbook</h2>
+            <p>Look after 58 wheels of cheese. Log a weigh-in and pack an order from the ledger.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/rindbook">View source ↗</a>
+        </li>
+        <li id="heather-hives">
+          <a href="heather-hives/index.html">
+            <img src="shots/heather-hives.jpg" width="1200" height="750" loading="lazy" alt="">
+            <span>Vite · Illustrated boards</span>
+            <h2 class="pr-heading">Harrowmoor Bee Club</h2>
+            <p>Choose a hive on the moor, record an inspection and complete the follow-up jobs.</p>
+            <span class="pr-button">Try site ›</span>
+          </a>
+          <a class="under" href="https://github.com/dills122/playroom/tree/main/test/sites/heather-hives">View source ↗</a>
+        </li>
+      </ul>
+    </main>
+    <footer class="pr-container pr-cluster">
+      <strong>Testing on a device?</strong>
+      <a href="device-check.html">Open the 15-minute checklist</a>
+      <a href="https://github.com/dills122/playroom/tree/main/test/sites">Read the build notes ↗</a>
+    </footer>
+    <section id="visit" hidden aria-label="Example site">
+      <nav aria-label="Site preview">
+        <a id="return">‹ Complete sites</a>
+        <strong id="where"></strong>
+        <a id="launch" target="_blank" rel="noopener">Open in new tab ↗</a>
+      </nav>
+      <iframe title="Example site"></iframe>
+    </section>
+  </body>
+</html>

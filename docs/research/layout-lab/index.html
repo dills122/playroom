@@ -3,7 +3,9 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Layout Lab 5.1 · Playroom research</title>
+    <title>Arrange a scene · Layout Lab · Playroom</title>
+    <meta name="description" content="Place clickable signs around a picture, test your scene at different sizes and export a working page with Playroom." />
+    <link rel="icon" href="../../../showcase/star.svg" />
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/composition.css" />
     <link rel="stylesheet" href="../../../dist/direction.css" />
@@ -22,26 +24,29 @@
     <script defer src="inspection.js"></script>
     <script defer src="radio.js"></script>
     <script defer src="illustration.js"></script>
+    <link rel="stylesheet" href="../../site.css" />
+    <script defer src="../../site.js"></script>
     <script defer src="lab.js"></script>
     <link rel="stylesheet" href="../../snippets/snippets.css">
     <script defer data-manual src="../../snippets/prism.min.js"></script>
     <script defer src="../../snippets/snippets.js"></script>
   </head>
   <body data-playroom="shelf">
+    <div data-pr-site="layouts" data-compact></div>
+    <div class="lab-jumps">
+      <a href="#easel">Jump to canvas</a><a href="#tabs">Jump to tools</a>
+    </div>
     <header>
-      <nav>
-        <a href="../../../index.html">★ Playroom</a>
-        <a href="../../../index.html#controls">Workshop</a>
-        <a href="../../../gallery/index.html">Gallery</a>
-        <a href="../../../wireframes/index.html#all">Wireframes</a>
-        <a href="../../theme-studio/index.html">Theme Studio</a>
-        <a href="../../components/index.html#orb">Components</a><a href="../../v0.12/index.html">Play Radio Club</a>
-        <a href="../where-links-live/index.html">Layout studies</a><a href="#study">Field notes ↓</a
-        ><a href="../../../designer/index.html">Original studio ↗</a>
-      </nav>
       <div class="mast">
-        <h1>Layout Lab 5.1</h1>
-        <p>Draw a path, arrange the signs or <a href="connected.html#tree">turn a picture into a button</a>.</p>
+        <h1>Arrange a scene</h1>
+        <div class="lesson">
+          <p id="firstMove"><strong>Try a move.</strong> Drag a sign or move it with the arrow keys. Choose Visitor preview to test it.</p>
+          <button id="showLesson" aria-controls="firstMove" aria-expanded="true">Got it</button>
+        </div>
+        <nav aria-label="Layout Lab">
+          <a href="../../../wireframes/index.html#all">Wireframes</a>
+          <a href="connected.html">Edit a wireframe ›</a>
+        </nav>
       </div>
     </header>
     <main>
@@ -51,53 +56,56 @@
       <div id="lab">
         <div class="toolbar">
           <div class="row">
-            <a href="connected.html" class="pr-button">Edit a wireframe ↗</a>
             <button id="projects">Projects</button><button id="starters">Starters</button>
-            <label for="scene">Try a scene</label>
-            <select id="scene" class="pr-input">
-              <option value="planet">Planet club</option>
-              <option value="radio">Radio Club ★ New</option>
-              <option value="machine">Pickle’s console</option>
-              <option value="moon">Moonbeam</option>
-              <option value="harbor">Harbor trail</option>
-            </select>
+            <div class="row">
+              <label for="scene">Scene</label>
+              <select id="scene" class="pr-input">
+                <option value="planet">Planet club</option>
+                <option value="radio">Radio Club</option>
+                <option value="machine">Pickle’s console</option>
+                <option value="moon">Moonbeam</option>
+                <option value="harbor">Harbor trail</option>
+              </select>
+            </div>
           </div>
           <div class="row">
             <button id="undo">↶ Undo</button><button id="redo">↷ Redo</button
             ><button id="reset">Reset scene</button>
           </div>
           <div class="row">
-            <button id="export">Compare &amp; export</button><button id="load">Open draft</button
-            ><input hidden id="file" type="file" accept=".json,application/json" /><button
-              class="pr-button"
-              id="save"
-            >
-              Save draft ↓
-            </button>
+            <button id="load">Open draft</button>
+            <input hidden id="file" type="file" accept=".json,application/json" />
+            <button id="save">Save draft ↓</button>
+            <button class="pr-button" id="export">Export…</button>
           </div>
         </div>
-        <div id="jump"><button id="toCanvas">↑ Canvas</button><button id="toEditor">Edit tools ↓</button></div>
+        <div id="jump">
+          <button id="toCanvas">↑ Canvas</button><button id="toEditor">Edit tools ↓</button>
+          <button id="pinView" aria-pressed="false" aria-controls="easel">Pin view</button>
+        </div>
         <p id="message" role="status"></p>
         <div class="bench">
           <section class="drawing" aria-label="Composition">
-            <div class="row boardtools">
-              <div class="row" role="group" aria-label="View">
-                <button id="edit" aria-pressed="true">Edit</button
-                ><button id="preview" aria-pressed="false">Visitor preview</button>
+            <div class="view-tools">
+              <div class="row boardtools">
+                <div class="row" role="group" aria-label="View">
+                  <button id="edit" aria-pressed="true">Edit</button
+                  ><button id="preview" aria-pressed="false">Visitor preview</button>
+                </div>
+                <div class="row">
+                  <label><input type="checkbox" id="grid" /> Grid</label
+                  ><label><input type="checkbox" id="guides" checked /> Guides</label
+                  ><button id="zoom" aria-label="1∶1 full size and scroll" aria-pressed="false">
+                    1∶1</button
+                  ><span id="size"></span>
+                </div>
               </div>
-              <div class="row">
-                <label><input type="checkbox" id="grid" /> Grid</label
-                ><label><input type="checkbox" id="guides" checked /> Guides</label
-                ><button id="zoom" aria-label="1∶1 full size and scroll" aria-pressed="false">
-                  1∶1</button
-                ><span id="size"></span>
+              <div id="variants" role="group" aria-label="Edit artboard">
+                <button id="wide">Wide</button><button id="phone">Phone</button>
+                <div id="namedBoards"></div>
+                <button id="newBoard">+ Artboard</button>
+                <button id="compareBoards" aria-pressed="false" aria-controls="boardShelf">Show boards</button>
               </div>
-            </div>
-            <div id="variants" role="group" aria-label="Edit artboard">
-              <button id="wide">Wide</button><button id="phone">Phone</button>
-              <div id="namedBoards"></div>
-              <button id="newBoard">+ Artboard</button>
-              <button id="compareBoards" aria-pressed="false" aria-controls="boardShelf">Show boards</button>
             </div>
             <div id="boardShelf" hidden role="group" aria-label="Switch between artboards"></div>
             <div id="linked" hidden>
@@ -106,7 +114,7 @@
               <label><input type="checkbox" id="linkArt" /> Picture placement</label>
               <span>Editing a linked property here unlinks its group.</span>
             </div>
-            <div id="easel">
+            <div id="easel" tabindex="-1" role="group" aria-label="Canvas">
               <div id="wrap">
                 <div id="board" data-playroom="shelf">
                   <svg aria-hidden="true" id="guidelines">
@@ -196,10 +204,10 @@
             </p>
           </section>
           <aside aria-label="Editor">
-            <div id="tabs" role="group" aria-label="Inspector">
+            <div id="tabs" tabindex="-1" role="group" aria-label="Inspector">
               <button data-tab="shape">Shape</button><button data-tab="link">Links</button
               ><button data-tab="picture">Art</button><button data-tab="fit">Fit</button
-              ><button data-tab="layers">Layers</button><button data-tab="studio">Studio ✦</button>
+              ><button data-tab="layers">Layers</button><button data-tab="studio">Advanced</button>
             </div>
             <section id="studio" hidden>
               <h2>World builder</h2>
@@ -270,7 +278,7 @@
               <details>
                 <summary>Responsive artboards</summary>
                 <p>
-                  Give a size range its own canvas. The first match wins in Compare &amp; export.
+                  Give a size range its own canvas. The first match wins in Export.
                   Leave a limit blank for any size. Select an artboard above the drawing to edit it directly.
                 </p>
                 <label
@@ -425,7 +433,7 @@
                 ><button id="add">+ Add</button><button id="remove">Remove</button>
               </div>
               <label><input type="checkbox" id="directoryOn"> Include a text directory</label>
-              <p id="directoryNote">Try the linked list in Compare &amp; export. Text only moves keyboard navigation to the list.</p>
+              <p id="directoryNote">Try the linked list in Export. Text only moves keyboard navigation to the list.</p>
               <label>Label<input id="name" class="pr-input" maxlength="50" /></label>
               <label
                 >Destination<input
@@ -571,7 +579,7 @@
               </p>
               <div id="blend" hidden>
                 <label><input id="fluid" type="checkbox" /> Blend phone and wide layouts</label>
-                <p>Glide between the two paths as the canvas grows. Preview the result in Compare &amp; export.</p>
+                <p>Glide between the two paths as the canvas grows. Preview the result in Export.</p>
                 <div id="blendRange" class="limits" hidden>
                   <label>From px<input id="fluidFrom" class="pr-input" type="number" min="1" max="8191" value="400" /></label>
                   <label>To px<input id="fluidTo" class="pr-input" type="number" min="2" max="8192" value="900" /></label>
@@ -610,7 +618,7 @@
               </div>
               <p>
                 This quick check compares wide and phone paths. To see custom artboards,
-                blended positions and individual docking, use Compare &amp; export.
+                blended positions and individual docking, use Export.
               </p>
               <p id="destination" role="status">
                 Choose a link to inspect its destination without leaving this draft.
@@ -707,7 +715,7 @@
         <p id="exportNote">
           Download HTML bundles the page, scripts, styles, fonts and licenses into one offline file.
           Offline ZIP adds an editable scene and separate files. The copyable HTML below loads
-          playroom-theme@0.16.4 from jsDelivr. Your pictures are embedded. Sample art becomes a
+          playroom-theme@0.16.5 from jsDelivr. Your pictures are embedded. Sample art becomes a
           placeholder. Check destinations before sharing.
         </p>
         <label
@@ -727,6 +735,7 @@
         </div>
       </dialog>
       <section id="study">
+        <p>Layout Lab 5.1 · <a href="../where-links-live/index.html">Layout studies</a> · <a href="../../v0.12/index.html">Play Radio Club</a> · <a href="../index.html">Research archive</a></p>
         <h2>What makes a layout jump?</h2>
         <p>
           Playroom 0.7 moves every link below the picture when a single box enters the 8 px margin.

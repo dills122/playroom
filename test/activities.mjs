@@ -22,6 +22,7 @@ async function verifyLayout(page, slug) {
         href.startsWith('https://dills122.github.io/playroom/docs/research/') ||
           [
             'https://github.com/dills122/playroom',
+            'https://github.com/dills122/playroom/releases/tag/v' + require('../package.json').version,
             'https://github.com/dills122/playroom#readme',
             'https://github.com/dills122/playroom/blob/main/ASSETS.md',
             'https://github.com/dills122/playroom#print-and-png-recipes',

@@ -37,6 +37,8 @@ export function viewer(dialog, { items, url, change }) {
   dialog.addEventListener(
     'close',
     () => {
+      // The close event is queued. Forward may already have reopened it.
+      if (dialog.open) return
       preview.clear()
       change?.(null)
     },
