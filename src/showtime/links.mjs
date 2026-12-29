@@ -55,7 +55,7 @@ function member(host, name) {
       if (i < 0) return false
       if (native) return !select().options[i]?.matches(':disabled')
       if (map) return host.controller.report.controls.some(item => item.key === key)
-      return steps || !buttons()[i]?.disabled
+      return steps || !buttons()[i]?.matches(':disabled')
     },
     write(key) {
       const controller = host.controller
@@ -175,7 +175,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
       for (const m of members) m.write(value[m.name])
       return
     }
-    defaults = Object.fromEntries(names.map(n => [n, initial[n] ?? first.get(n).values().next().value]))
+    defaults = Object.fromEntries(names.map(n => [n, (Object.hasOwn(initial, n) ? initial[n] : null) ?? first.get(n).values().next().value]))
     check(allowed(defaults), 'choose an enabled initial key in each group')
     // The first render can reveal a whole hidden panel. Measure newly visible
     // maps now so they never paint their temporary zero-width menu.

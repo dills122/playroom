@@ -9,6 +9,13 @@ async function checkHatches(page) {
   const tree = page.locator('.paper')
   const shot = () => tree.screenshot({ animations: 'allow' })
   const exterior = await shot()
+  // The split leaves must meet along one seam. A shared strip of artwork
+  // makes the two outlines cross just after opening and just before closing.
+  const seams = await tree.evaluate(svg => ['command', 'hangar'].map(name => {
+    const [a, b] = [0, 1].map(i => svg.querySelector('#' + name + '-' + i + ' path').getBBox())
+    return name === 'command' ? a.x + a.width - b.x : a.y + a.height - b.y
+  }))
+  assert.deepEqual(seams, [0, 0], 'Split hatch clips meet without overlap')
   const begin = async (view) => {
     const leaves = await page.evaluate((view) => {
       document.querySelector('[data-view=' + view + ']').click()

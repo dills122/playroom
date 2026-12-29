@@ -57,7 +57,7 @@ defineDialog()
 defineToast()
 ```
 
-A minified esbuild consumer of 0.16.4 measured about 10.3 KiB gzipped for `defineTabs()` and 40.9 KiB for `definePlayroom('pr-tabs')`. The latter includes the registry for every name. CSS and fonts are separate.
+Use **named factories** when bundling. In a minified esbuild build of 0.19.0, `definePicker()` took 10.4 KiB gzipped while `definePlayroom('pr-picker')` took 42.8 KiB. Both register one element. The second ships the whole registry to resolve names at runtime. CSS and fonts are separate.
 
 Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` registers a list, and `definePlayroom()` registers the full collection. These calls tolerate repeats and do nothing on a server without a custom element registry. Run them on the client too. There is no global registration on module import.
 
