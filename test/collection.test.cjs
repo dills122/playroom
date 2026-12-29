@@ -221,6 +221,57 @@ test('catalog search folds accents and apostrophes on both sides without stemmin
   assert.deepEqual(list.update({ query: 'forests' }), [])
 })
 
+test('an empty category and cleared search survive a reload and reset to the authored defaults', () => {
+  const games = [{ category: 'Patterns', name: 'Fin' }, { category: 'Numbers', name: 'Otter' }]
+  const open = query => {
+    const params = new URLSearchParams(query)
+    const category = Object.assign(new EventTarget(), {
+      value: 'Patterns',
+      options: [{ value: 'Patterns' }, { value: '' }],
+    })
+    const search = Object.assign(new EventTarget(), { value: 'Fin' })
+    const list = catalog(games, { filters: { category }, search, params })
+    return { params, category, search, list }
+  }
+  const first = open('page=2')
+  assert.deepEqual(first.list.update(), [games[0]])
+  first.category.value = ''
+  first.category.dispatchEvent(new Event('change'))
+  first.search.value = ''
+  first.search.dispatchEvent(new Event('input'))
+  assert.deepEqual(first.list.visible, games)
+  assert.equal(first.params.get('category'), '')
+  assert.equal(first.params.get('search'), '')
+  first.list.destroy()
+
+  const restored = open(first.params.toString())
+  assert.equal(restored.category.value, '')
+  assert.equal(restored.search.value, '')
+  assert.deepEqual(restored.list.update(), games)
+  assert.deepEqual(restored.list.reset(), [games[0]])
+  assert.equal(restored.category.value, 'Patterns')
+  assert.equal(restored.search.value, 'Fin')
+  assert.equal(restored.params.toString(), 'page=2')
+  restored.list.destroy()
+})
+
+test('only valid URL options override a select default', () => {
+  for (const [query, expected] of [
+    ['', 'Patterns'],
+    ['category=', 'Patterns'],
+    ['category=Other', 'Patterns'],
+    ['category=Numbers', 'Numbers'],
+  ]) {
+    const category = Object.assign(new EventTarget(), {
+      value: 'Patterns',
+      options: [{ value: 'Patterns' }, { value: 'Numbers' }],
+    })
+    const list = catalog([], { filters: { category }, params: new URLSearchParams(query) })
+    assert.equal(category.value, expected, query)
+    list.destroy()
+  }
+})
+
 test('checkbox filters use only checked values and preserve the URL and initial state', () => {
   const games = [{ devices: ['phone', 'desktop'] }, { devices: ['desktop'] }]
   const params = new URLSearchParams('page=2')

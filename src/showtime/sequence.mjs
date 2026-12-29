@@ -12,7 +12,9 @@ export function sequence({
   format = (n, total) => n + ' / ' + total,
 }) {
   const list = () => (typeof items === 'function' ? items() : items)
-  const label = next?.textContent
+  // Illustrated buttons opt into relabeling with a text-only child.
+  const target = next?.querySelector?.('[data-pr-label]') ?? next
+  const label = target?.textContent
   let index = -1
   function select(i = 0) {
     const data = list(),
@@ -23,7 +25,8 @@ export function sequence({
     if (previous) previous.disabled = n < 2 || (!i && end !== 'wrap')
     if (next) {
       next.disabled = !n || (!end && final) || (end === 'wrap' && n < 2)
-      next.textContent = final && n ? last ?? (end === 'replay' ? 'Replay' : label) : label
+      const value = final && n ? last ?? (end === 'replay' ? 'Replay' : label) : label
+      if (!target.childElementCount && target.textContent !== value) target.textContent = value
     }
     if (position) position.textContent = format(index + 1, n)
     if (caption) caption.textContent = data[index]?.textContent?.trim() ?? data[index] ?? ''

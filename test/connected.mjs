@@ -71,6 +71,77 @@ try {
   ])
   assert.equal(resize.x, '52')
   assert.equal(resize.readout, true)
+  // A room number may sit on either side of a button, even across redraws.
+  await page.evaluate(() => {
+    const root = document.body.appendChild(document.createElement('div'))
+    root.style.width = '480px'
+    const layer = (key, x) => ({ key, type: 'control', label: key, x, y: 60, width: 100, height: 70 })
+    const project = {
+      format: 'playroom-connected', version: 1, title: 'House', parameter: 'Time', value: 0,
+      wide: { width: 480, height: 120, layers: [layer('room1', 90), layer('room2', 290)] },
+    }
+    const activations = []
+    const api = Playroom.connected(root, project, {
+      decorate(button, layer) {
+        if (button.parentNode.querySelector('b')) return
+        const number = document.createElement('b')
+        number.textContent = layer.key.slice(-1)
+        if (layer.key === 'room1') button.before(number)
+        else button.after(number)
+      },
+      activate(key, layer) {
+        activations.push([key, layer.active, layer === api.report.controls.find(c => c.key === key)])
+      },
+    })
+    window.rooms = { api, root, activations }
+  })
+  await page.locator('[data-key=room2]').press('Enter')
+  await page.locator('[data-key=room1]').press('Space')
+  const rooms = await page.evaluate(() => {
+    const { root, api, activations } = window.rooms
+    api.refresh()
+    const result = {
+      activations,
+      buttons: [...root.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed')),
+      numbers: [...root.querySelectorAll('b')].map(b => b.textContent),
+      focus: document.activeElement.dataset.key,
+    }
+    api.destroy()
+    root.remove()
+    delete window.rooms
+    return result
+  })
+  assert.deepEqual(rooms, {
+    activations: [['room2', true, true], ['room1', true, true]],
+    buttons: ['true', 'false'],
+    numbers: ['1', '2'],
+    focus: 'room1',
+  })
+  // A synchronous change handler can replace the selected control or destroy the board.
+  const stale = await page.evaluate(() => {
+    const activations = []
+    for (const mode of ['replace', 'destroy']) {
+      const root = document.body.appendChild(document.createElement('div'))
+      const project = structuredClone(PlayroomStarters.orbit)
+      let action
+      const api = Playroom.connected(root, project, {
+        activate: key => activations.push(key),
+        change() { action?.() },
+      })
+      const original = root.querySelector('[data-key=planet0]')
+      action = () => {
+        action = undefined
+        if (mode === 'destroy') api.destroy()
+        else api.update(PlayroomStarters.tree)
+      }
+      original.click()
+      original.click()
+      if (mode !== 'destroy') api.destroy()
+      root.remove()
+    }
+    return activations
+  })
+  assert.deepEqual(stale, [])
   const checks = await page.evaluate(() => {
     const { connected, resolveConnected, findFreeSpace, moveLayer, inspectRange, screenToScene } =
       Playroom
