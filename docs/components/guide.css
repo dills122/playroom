@@ -241,6 +241,17 @@ iframe {
   width: min(100%, 40rem);
   min-width: 0;
 }
+#wiring:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .9rem;
+  padding: .95rem 1.25rem;
+  border-top: 1px solid var(--pr-edge);
+  background: #ffedbb;
+}
+#wiring span { flex: 1 1 10rem; min-width: 0; }
+#wiring b { display: block; color: #77401b; font-size: .93rem; }
+#wiring code { overflow-wrap: anywhere; font-weight: 700; }
 #tip {
   padding: 0.88rem 1.25rem;
   background: var(--pr-paper);
@@ -497,6 +508,7 @@ textarea {
     scrollbar-width: thin;
     scrollbar-color: #c99c55 transparent;
     padding: 3px 6px;
+    margin-top: .55rem;
   }
   #find {
     flex: none;

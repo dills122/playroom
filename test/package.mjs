@@ -38,11 +38,12 @@ try {
   execFileSync(process.execPath, [join(installed, pkg.bin.playroom), 'check', 'consumer.html'], {cwd:dir})
   execFileSync(process.execPath, ['--input-type=module','-e',`
     import { definePlayroom } from 'playroom-theme/elements'
+    import { linkControls } from 'playroom-theme/links'
     import { saveSlot } from 'playroom-theme/progress.js'
     import { catalog } from 'playroom-theme/collection'
     import { grid } from 'playroom-theme/playroom.js'
     definePlayroom()
-    if ([saveSlot,catalog,grid].some(f=>typeof f !== 'function')) throw Error('missing export')
+    if ([saveSlot,catalog,grid,linkControls].some(f=>typeof f !== 'function')) throw Error('missing export')
   `], {cwd:dir})
   for (const font of readdirSync(join(installed, 'fonts')).filter(n=>n.endsWith('.woff2'))) {
     assert.equal(readFileSync(require.resolve('playroom-theme/fonts/'+font)).toString('ascii',0,4),'wOF2')

@@ -2,6 +2,7 @@
 
 ## 0.18.0 · Connected controls and page restoration
 
+- **Linked choices.** [`linkControls`](docs/link-controls.md) is an optional import from `playroom-theme/links`. Share a selection across a picker, tabs, a select, a map and a sequence. Maps now emit `pr-activate` for location presses. Tab controllers accept `select(index, { silent: true })`.
 - **Building with Web Components.** [Build a trail guide](docs/web-components.md#restore-a-picker-and-sequence-together) combines a map, a picker and Previous/Next. Download the HTML page or copy the markup, CSS and JS module for Tailwind. Search and editor links point to working tag examples. The import finder can generate registrations for the tags you paste.
 - **Pictures and menus.** [Connected layouts](docs/connected.md) can pair controls with a persistent directory by key. Mirror real links and dialog commands, position labels or an action from the resolved target, and use the shared screen frame inset.
 - **Lifecycle.** A failed Connected mount releases its menu listeners. Focus follows the active picture target into view when a short screen switches to the directory. Synchronous registration during parsing preserves restored choices.

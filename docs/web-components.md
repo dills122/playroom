@@ -63,6 +63,8 @@ Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` reg
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
 - Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 
+A `pr-connected` map emits `pr-activate` with `detail.key` and `detail.layer` on a location press. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
+
 ### Wait for the controller
 
 Setup finishes a moment after you register a tag or set its options, so `controller` is still `undefined` on the next line. Listen for `pr-ready` before setting the options.
@@ -108,8 +110,8 @@ The preview is optional. Supply a small asset. Playroom waits for the real image
 
 - **Edit the example.** Download the HTML ZIP, extract it and open `index.html`. In the list, change `<strong>Oak</strong>` to `<strong>Pine</strong>` and edit its two clues. Leave `id="oak"` alone. Reload `index.html#trail/oak/night`. The new name appears in both views and the old link still works.
 - **Use your own project.** In Plain HTML, paste the head tags and the snippet. In Tailwind 4, copy the CSS entry, markup and JS module. The module registers the three tags. Load it after the markup and register each tag just once.
-- **Keep one record of the visit.** A button press changes the address. The same restore function handles the first visit, Back and Forward. Use `selectKey` on the picker, `select` on the map and `select(index, { silent: true })` on the sequence so restoring never adds another history entry.
-- **Let slow scripts catch up.** A deferred script can arrive after the inline example runs. Wait for `pr-ready` if Playroom is still loading. Once the library is available, `whenReady` waits for all three controllers. Keep the original list readable until then.
+- **Keep one record of the visit.** [Link controls](link-controls.md) pairs the map and steps by stop key, keeps time independent and restores both on Back. The site supplies the clues.
+- **Let slow scripts catch up.** Load `links.js` with `elements.js` before calling `Playroom.linkControls`. The helper waits for the participating controllers. Keep the original list readable until the first render.
 
 See the [source](components/helper-recipes.js) and [fresh project test](../test/build-path.mjs).
 

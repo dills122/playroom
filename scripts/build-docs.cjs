@@ -52,6 +52,7 @@ for (const demo of demos) {
     const matches =
       id === 'thread'
         ? source.includes('Playroom.thread(')
+        : id === 'link-controls' ? source.includes('Playroom.linkControls')
         : ['atlas', 'question'].includes(id)
           ? source.includes('dist/' + id + '.js')
           : id === 'radio'

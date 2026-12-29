@@ -47,6 +47,8 @@ export async function gallery(page, open, audit) {
       const found =
         key === 'thread'
           ? html.includes('Playroom.thread(')
+          : key === 'link-controls'
+            ? html.includes('dist/links.js') && html.includes('Playroom.linkControls')
           : key === 'radio'
             ? /type=["']radio["']/.test(html)
             : key === 'select'

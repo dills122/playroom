@@ -92,7 +92,7 @@ async function buildFromGuide(page) {
   assert.doesNotMatch(await page.textContent('#found'), /Unrecognized classes/)
   const links = await page.textContent('#foundCSS')
   assert.deepEqual(head.split('\n').sort(), links.split('\n').sort())
-  assert.ok(links.includes('defer') && links.includes('elements.js'))
+  assert.ok(links.includes('defer') && links.includes('elements.js') && links.includes('links.js'))
   // Substitute installed files for the CDN. Keep the guide's actual script order.
   const local = links.replaceAll(/https:\/\/cdn\.jsdelivr\.net\/npm\/playroom-theme@[^/]+\//g, 'node_modules/playroom-theme/')
   write('deferred.html', '<!doctype html><meta charset="utf-8">' + local + '<body>' + snippet)
@@ -123,6 +123,7 @@ function assemble() {
     assert.ok(read('entry.js').includes('define' + name[0].toUpperCase() + name.slice(1) + '()'))
   }
   assert.doesNotMatch(read('markup.html'), /<script/)
+  assert.ok(read('entry.js').includes("from 'playroom-theme/links'"))
   assert.doesNotMatch(read('entry.js'), /definePlayroom\(/)
   const markup = read('markup.html')
   const shell = '<!doctype html><html lang="en"><meta charset="utf-8"><title>My trail</title>'

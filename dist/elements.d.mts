@@ -165,6 +165,7 @@ declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl }>
     'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
     'pr-error': CustomEvent<{ error: unknown }>
   }

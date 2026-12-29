@@ -42,9 +42,18 @@
       kit.catalog.elements[query]?.guide ||
       new Map(
         Object.entries({
+          linkcontrols: 'link-controls',
+          'playroom.linkcontrols': 'link-controls',
+          'link controls': 'link-controls',
+          'connect controls': 'link-controls',
+          'shared selection': 'link-controls',
+          'search results': 'browse-results',
+          'filter results': 'browse-results',
+          'link components': 'link-controls',
+          'pr-activate': 'connected',
           whenready: 'trail-guide',
           'playroom.whenready': 'trail-guide',
-          'connect components': 'trail-guide',
+          'connect components': 'link-controls',
           'combine components': 'trail-guide',
           'browser back': 'trail-guide',
           connected: 'connected',
@@ -236,6 +245,19 @@ ${indent(html, 6)}
       frame.contentWindow.location.replace('about:srcdoc#trail/' + current.stop)
       current.stop = ''
     }
+    if (current.id === 'link-controls') {
+      // Show the actual keys, not the positions of the controls.
+      const read = () => {
+        const key = doc.querySelector('#stations [aria-pressed=true]')?.dataset.key
+        const value = doc.querySelector('#channels')?.value
+        $('buttonKey').textContent = 'data-key="' + key + '"'
+        $('optionKey').textContent = 'value="' + value + '"'
+        $('sharedKey').textContent = key === value ? 'station = "' + key + '"' : 'Waiting for a match'
+      }
+      doc.addEventListener('pr-change', read)
+      doc.addEventListener('change', read)
+      read()
+    }
     watcher?.disconnect()
     watcher = new ResizeObserver(() => {
       const h = doc.querySelector('main').getBoundingClientRect().height
@@ -389,7 +411,8 @@ ${indent(html, 6)}
       b.textContent = title + ' '
       p.append(b)
       if (ext === '.js' && mode === 'tailwind' && files.includes('elements.js')) {
-        p.append('See JS module for named imports from playroom-theme/elements')
+        p.append('See JS module for imports from playroom-theme/elements' +
+          (files.includes('links.js') ? ' and playroom-theme/links' : ''))
         $('needed').append(p)
         continue
       }
@@ -445,13 +468,14 @@ ${indent(html, 6)}
     current = { id, entry, files: recipeFiles(key, entry) }
     const stop = opts.get('stop')
     if (id === 'trail-guide' && /^[a-z][\w-]{0,63}\/(day|night)$/.test(stop)) current.stop = stop
-    $('downloadExample').hidden = id !== 'trail-guide'
+    $('downloadExample').hidden = !['link-controls', 'trail-guide', 'browse-results'].includes(id)
     if (types.includes(opts.get('type'))) mode = opts.get('type')
     $('title').textContent = setup ? 'Get started' : entry.title
     document.title = $('title').textContent + ' · Playroom'
     $('group').textContent = setup
       ? 'Playroom ' + kit.version
-      : id === 'trail-guide' ? 'Worked example  /  Three Web Components'
+      : id === 'link-controls' ? 'Build with Playroom  /  linkControls'
+      : ['trail-guide', 'browse-results'].includes(id) ? 'Worked example  /  Three Web Components'
       : entry.group +
         '  /  ' +
         (entry.group === 'Art direction'
@@ -469,6 +493,7 @@ ${indent(html, 6)}
     $('setup').hidden = !setup
     $('install').hidden = setup
     $('check').textContent = entry.check
+    $('wiring').hidden = id !== 'link-controls'
     $('tip').textContent = entry.tip || entry.check
     $('styles').hidden = !entry.variants
     choices($('variant'), entry.variants || [], opts.get('style'))
@@ -503,16 +528,26 @@ ${indent(html, 6)}
       )
         nav.scrollTop = active.offsetTop - nav.clientHeight / 2
     }
-    const route = ['connected', 'picker', 'sequence', 'trail-guide']
+    const choicesPath = ['link-controls', 'picker', 'select', 'tabs', 'connected', 'sequence', 'trail-guide']
+    const resultsPath = ['browse-results', 'catalog', 'sequence', 'drawer']
+    const route = [...new Set([
+      ...(choicesPath.includes(id) ? choicesPath : []),
+      ...(resultsPath.includes(id) ? resultsPath : []),
+      ...(['link-controls','trail-guide'].includes(id) ? ['browse-results'] : []),
+      ...(id === 'browse-results' ? ['link-controls'] : []),
+    ])]
     const steps = $('buildPath')
-    steps.hidden = !route.includes(id)
+    steps.hidden = !route.length
     steps.replaceChildren()
     if (!steps.hidden) {
+      const heading = document.createElement('strong')
+      heading.textContent = 'Use together'
+      steps.append(heading)
       for (const step of route) {
         const a = document.createElement('a')
         a.dataset.step = step
         a.href = link(step)
-        a.textContent = library[step].title
+        a.textContent = step === 'sequence' ? 'Previous / Next' : library[step].title
         if (step === id) a.setAttribute('aria-current', 'page')
         steps.append(a)
       }
@@ -590,8 +625,8 @@ ${indent(html, 6)}
       mode === 'tailwind'
         ? PlayroomImports.css(current.files)
         : current.files
-            .filter((f) => f.endsWith('.css') || f === 'elements.js')
-            .map((f) => f === 'elements.js' ? '<script defer src="' + root + f + '"></script>' :
+            .filter((f) => f.endsWith('.css') || f === 'elements.js' || f === 'links.js')
+            .map((f) => f.endsWith('.js') ? '<script defer src="' + root + f + '"></script>' :
               '<link rel="stylesheet" href="' + root + f + '">')
             .join('\n')
     )
@@ -600,6 +635,7 @@ ${indent(html, 6)}
   $('markup').oninput = () => {
     const result = PlayroomImports.inspect($('markup').value, kit.catalog)
     const tw = mode === 'tailwind'
+    const linked = /\bPlayroom\.linkControls\s*\(/.test($('markup').value)
     $('copyFound').textContent = tw ? 'Copy matched imports' : 'Copy matched links'
     $('foundCSS').parentElement.dataset.snippet = tw ? 'css' : 'html'
     $('foundCSS').textContent = tw
@@ -609,8 +645,10 @@ ${indent(html, 6)}
           ...(result.elements.length
             ? ['<script defer src="' + root + 'elements.js"></script>']
             : []),
+          ...(linked ? ['<script defer src="' + root + 'links.js"></script>'] : []),
         ].join('\n')
-    $('foundJS').textContent = tw ? PlayroomImports.registration(result.elements) : ''
+    $('foundJS').textContent = tw ? (linked
+      ? "import * as Playroom from 'playroom-theme/links'\n" : '') + PlayroomImports.registration(result.elements) : ''
     $('registration').hidden = !$('foundJS').textContent
     $('foundCSS').parentElement.hidden = !result.imports
     $('copyFound').disabled = !result.imports

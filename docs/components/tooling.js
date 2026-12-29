@@ -51,6 +51,7 @@ const toolsForGuide = (() => {
       const tags = PlayroomImports.inspect(markup, data).elements
       const ready = String(body).includes('Playroom.whenReady')
       return [
+        ...(files.includes('links.js') ? ["import * as Playroom from 'playroom-theme/links'"] : []),
         PlayroomImports.registration(tags, ready),
         ...(ready ? ['const Playroom = { whenReady }'] : []),
         ...(body ? ['\n;(' + body + ')()'] : []),

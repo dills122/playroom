@@ -2165,6 +2165,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-activate",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []

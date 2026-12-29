@@ -8,6 +8,8 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 **In 0.18** · [Pair a picture with a menu](docs/connected.md#pair-a-picture-with-a-menu) · [Restore controls](docs/web-components.md#restore-a-picker-and-sequence-together) · [Search selected fields](docs/catalog-options.md) · [Print a sheet](docs/design-recipes.md#print-one-activity-inside-a-site) · [Six site reports](docs/research/after-school-018/README.md)
 
+**[Connect components](docs/link-controls.md)** · [Share a selection](https://dills122.github.io/playroom/docs/components/#link-controls) between buttons and a menu, or [send search results](https://dills122.github.io/playroom/docs/components/#browse-results) to a reader and a detail drawer.
+
 **[Build a trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide)** · Try a map, a time picker and Previous/Next together. Choose Pond and Night, then use Next and your browser’s Back button. Download the HTML ZIP and rename a stop in the list to change the map and menu together.
 
 ## Quick start

@@ -663,6 +663,13 @@ function recipeFiles(id, entry) {
 }
 
 function recipeCode(entry, variant, options) {
+  if (entry.files?.includes('links.js')) {
+    // Pasted snippets may run before deferred head scripts. An offline page loads them first.
+    return entry.render(variant, options) + '\n<script>\n' + entry.bind.toString() +
+      '\nif (window.Playroom?.linkControls) ' + entry.bind.name + '()' +
+      "\nelse document.addEventListener('DOMContentLoaded', () => {" +
+      '\n  if (window.Playroom?.linkControls) ' + entry.bind.name + '()\n}, { once: true })\n</script>'
+  }
   return (
     entry.render(variant, options) +
     (entry.bind ? '\n<script>(' + entry.bind.toString() + ')()</script>' : '')

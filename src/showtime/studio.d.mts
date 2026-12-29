@@ -14,7 +14,7 @@ export function tabs(
     active?: number
     change?: (index: number, panel: HTMLElement) => void
   }
-): Binding & { select(index: number): boolean }
+): Binding & { select(index: number, options?: { silent?: boolean }): boolean }
 export function splitPane(
   root: HTMLElement,
   options?: {

@@ -280,6 +280,11 @@ export function register(tag, classNames, native, mount) {
             this.#options?.change?.(...args)
             if (this.#target === node) emit('pr-change', { value: args[0], args })
           }
+          // Map change reports include layout and resize. Only an activation is a choice.
+          if (tag === 'pr-connected') options.activate = (key, layer) => {
+            this.#options?.activate?.(key, layer)
+            if (this.#target === node) emit('pr-activate', { key, layer })
+          }
           const controller = mount(node, options, this)
           // Initial callbacks may remove or move their own element synchronously.
           if (this.#target !== node) return dispose(controller)
