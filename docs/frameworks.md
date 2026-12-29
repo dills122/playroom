@@ -8,7 +8,7 @@ See [Web Components](web-components.md) for tabs, a modal, Undo, a save slot, cu
 
 For VS Code completions, required stylesheets and Astro font URLs, see [Developer tools](developer-tools.md).
 
-For a local preview, install the archive with `npm install ./playroom-theme-0.18.0.tgz`. For a published release, use `npm install playroom-theme` in your app. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
+Run `npm install playroom-theme` in your app. To test an unpublished build, run `npm pack` from the Playroom repository and install the resulting `.tgz` file in your app instead. Save this file as `planetarium.ts` beside the component you choose below. The examples use a bundler that supports TypeScript and CSS imports.
 
 ```ts
 import 'playroom-theme/playroom.css'
@@ -51,7 +51,7 @@ export function mountChart(board: HTMLElement) {
 }
 ```
 
-Already using the [Tailwind entry point](../README.md#use-in-a-tailwind-4-project)? Omit the first CSS import if the page loads the Playroom theme. Keep both layout styles. The examples leave full-screen fitting off so the chart can live inside a larger page.
+Already using the [Tailwind entry point](theme-reference.md#use-in-a-tailwind-4-project)? Omit the first CSS import if the page loads the Playroom theme. Keep both layout styles. The examples leave full-screen fitting off so the chart can live inside a larger page.
 
 ## React
 
