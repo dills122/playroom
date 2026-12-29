@@ -154,7 +154,8 @@
     "gallery:previews": "node scripts/gallery-previews.cjs",
     "test:lab": "node test/layout-lab.cjs",
     "test:types": "tsc --module nodenext --noEmit --strict test/types-*.mts",
-    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/worlds.mjs --firefox && node test/worlds.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/stability.mjs --firefox && node test/stability.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines"
+    "test:engines": "node test/smart-fit.mjs --firefox && node test/smart-fit.mjs --webkit && node test/spatial.mjs --firefox && node test/spatial.mjs --webkit && node test/illustration.mjs --firefox && node test/illustration.mjs --webkit && node test/lab4.cjs --firefox && node test/lab4.cjs --webkit && node test/controls.mjs --firefox && node test/controls.mjs --webkit && node test/art.mjs --firefox && node test/art.mjs --webkit && node test/tour.mjs --firefox && node test/tour.mjs --webkit && node test/wireframes.mjs --firefox && node test/wireframes.mjs --webkit && node test/connected.mjs --firefox && node test/connected.mjs --webkit && node test/worlds.mjs --firefox && node test/worlds.mjs --webkit && node test/data-browser.mjs --firefox && node test/data-browser.mjs --webkit && node test/helper-interop.mjs --firefox && node test/helper-interop.mjs --webkit && node test/styles16.mjs --firefox && node test/styles16.mjs --webkit && node test/elements.mjs --firefox && node test/elements.mjs --webkit && node test/stability.mjs --firefox && node test/stability.mjs --webkit && node test/snippets.mjs --engines && node test/site-usability.mjs --engines",
+    "test:qualify": "node test/qualification/run.mjs"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"
@@ -164,6 +165,7 @@
     "ajv": "8.18.0",
     "axe-core": "4.14.0",
     "esbuild": "0.27.7",
+    "fast-check": "4.11.1",
     "lightningcss": "1.32.0",
     "playwright": "1.65.2",
     "tailwindcss": "4.3.3",

@@ -59,6 +59,12 @@ When adding a demo, update [gallery/catalog.js](https://github.com/dills122/play
 
 ## Measure the rebuilds
 
+### After School in v0.18
+
+Across the same 196 pages, the six sites now use 7,313 fewer bytes of custom CSS and JavaScript (2.9%). The full Web Components bundle grew. [Compare the six rebuilds and their transfer sizes](research/after-school-018/README.md) to see how much each site delivers to visitors.
+
+Try the [trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) to see how a map, a picker and Previous/Next share a selection. Use Back to restore the previous stop.
+
 ### After School in v0.17
 
 We rebuilt six [After School sites](../after-school/README.md) to exercise Web Components on the way into each activity and back. A Chromium crawl found 477 mounted tags across 196 pages. Of these, 169 had behavior controllers on 65 pages. The remaining tags supply presentation. With scripting off, ordinary links reached all 190 interior pages, up from 182.

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 105 95">
+ <g stroke="#102e28" stroke-width="4" stroke-linejoin="round" transform="rotate(-12 51 50)">
+ <g id="lens"><rect x="20" y="10" width="24" height="18" rx="6" fill="#f2932b"/><path d="M6 64L17 27q8-10 28-4l3 42Z" fill="#f7c342"/><circle cx="27" cy="63" r="21" fill="#538f7d"/><circle cx="27" cy="63" r="14" fill="#163e42"/><circle cx="23" cy="59" r="6" fill="#c7fafa" stroke="none"/><circle cx="29" cy="68" r="3" fill="#69dfea" stroke="none"/></g>
+ <use href="#lens" transform="translate(105 0) scale(-1 1)"/>
+ <circle cx="52" cy="43" r="10" fill="#b5652e"/><circle cx="52" cy="43" r="4" fill="#f8de6c" stroke="none"/>
+ </g>
+</svg>

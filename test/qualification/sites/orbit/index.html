@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orbit Scouts • Pocket Planetarium</title>
+  <link rel="stylesheet" href="dist/playroom.css">
+  <link rel="stylesheet" href="dist/elements.css">
+  <link rel="stylesheet" href="dist/connected.css">
+  <link rel="stylesheet" href="planetarium.css">
+  <script defer src="dist/elements.js"></script>
+  <script defer src="dist/links.js"></script>
+  <script defer src="dist/progress.js"></script>
+  <script defer src="sky.js"></script>
+  <script defer src="planetarium.js"></script>
+</head>
+<body data-playroom="shelf" data-surface="glossy" data-shape="rounded">
+  <main class="pr-container pr-stack">
+    <header class="pr-cluster justify-between mast">
+      <div class="pr-cluster brand">
+        <img class="pip" src="pip.svg" width="168" height="154" alt="">
+        <div>
+          <p class="pr-label">Pocket Planetarium</p>
+          <h1 class="pr-display">Orbit Scouts</h1>
+        </div>
+      </div>
+      <a id="hunt" class="pr-button" href="hunt.html">
+        <svg viewBox="0 0 40 40" width="29" height="29" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" aria-hidden="true">
+          <path d="M8 9l23 23C14 39 1 26 8 9Z" fill="currentColor"/>
+          <path d="M20 20l6 -6M23 7q9 0 10 10M24 2q13 1 14 14M13 31l-4 6h14l-3 -4"/>
+          <circle cx="26" cy="14" r="2"/>
+        </svg> Signal Hunt
+      </a>
+    </header>
+    <div class="pr-sidebar">
+      <section class="pr-window" aria-label="Sky map">
+        <h2 class="pr-window-title">Sky map <span class="pr-label">Pick a world</span></h2>
+        <div class="chart">
+          <svg id="stars" viewBox="0 0 800 470" width="800" height="470" aria-hidden="true"></svg>
+          <pr-connected id="map" aria-label="Illustrated sky"></pr-connected>
+        </div>
+        <div class="pr-window-body">
+          <nav class="pr-nav justify-center" aria-label="Worlds" id="worlds">
+            <button data-key="moon" data-x="114" data-y="109">Moon</button>
+            <button data-key="mars" data-x="230" data-y="342">Mars</button>
+            <button data-key="jupiter" data-x="403" data-y="109">Jupiter</button>
+            <button data-key="saturn" data-x="542" data-y="342">Saturn</button>
+            <button data-key="neptune" data-x="688" data-y="109">Neptune</button>
+          </nav>
+        </div>
+      </section>
+      <section aria-label="Field guide" class="pr-card pr-stack">
+        <div class="pr-cluster justify-between">
+          <span class="pr-label">Field guide</span>
+          <span class="pr-chip" data-tone="mint" id="count"></span>
+        </div>
+        <div class="pr-cluster portrait">
+          <svg viewBox="-105 -105 210 210" width="108" height="108" aria-hidden="true"><use id="portrait" href="#art-moon"/></svg>
+          <h2 class="pr-heading" id="world"></h2>
+        </div>
+        <pr-picker id="lens" class="pr-nav" role="group" aria-label="View">
+          <button data-key="telescope">Telescope</button>
+          <button data-key="flyby">Flyby</button>
+        </pr-picker>
+        <p id="fact" role="status"></p>
+        <pr-sequence class="pr-cluster justify-between" id="travel">
+          <button class="pr-button" id="prev" data-tone="paper">◀ Prev</button>
+          <button class="pr-button" id="next">Next ▶</button>
+        </pr-sequence>
+        <div class="pr-cluster justify-between pocket">
+          <button id="save" class="pr-button" data-tone="secondary">★ Save view</button>
+          <span role="status" aria-live="polite">
+            <span id="empty">No saved view</span>
+            <a id="saved" hidden></a>
+          </span>
+        </div>
+        <p id="warning" class="pr-notice" role="status" hidden>Saving is off. Bookmark this page to keep your view.</p>
+      </section>
+    </div>
+    <footer class="pr-cluster justify-between">
+      <span>★ Save one view here. Tap the saved name to return.</span>
+      <span>Sizes and distances aren’t to scale.</span>
+    </footer>
+  </main>
+</body>
+</html>

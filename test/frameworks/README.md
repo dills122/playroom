@@ -1,14 +1,15 @@
-# Packed consumer checks
+# Packed framework consumers
 
-These fixtures are outside the npm package. Use a fresh folder with Node 24 and copy this directory's contents into it. Pack Playroom from the repository root with `npm pack`. Install the tarball in the temporary folder alongside the framework tools.
+Use Node 24 and the [local qualification command](../qualification/README.md) from the repository root. It uses a temporary project, the locked dependencies in this directory and the exact installed Playroom candidate. There is no need to install framework tooling in the package itself.
+
+To run only this suite against an existing clean npm install, supply absolute paths for the installed package and a new results folder.
 
 ```sh
-npm init -y
-npm pkg set type=module
-npm install /absolute/path/playroom-theme-0.18.0.tgz react@19 react-dom@19 @types/react@19 @types/react-dom@19 @angular/core@20 @angular/common@20 @angular/compiler@20 @angular/compiler-cli@20 @angular/platform-browser@20 rxjs typescript@5.9 esbuild@0.27 astro@7
-npx ngc -p tsconfig.json
-npx esbuild compiled/angular.js compiled/playroom.js --bundle --outdir=dist-app --format=iife
-npx astro build
+PLAYROOM_QA_THEME=/absolute/path/to/node_modules/playroom-theme \
+PLAYROOM_QA_OUT=/absolute/path/to/results \
+node test/qualification/frameworks.mjs
 ```
 
-From the Playroom repository, run `node test/framework-smoke.mjs /absolute/path/to/temporary-folder`. It uses Chromium and local request routing. React Strict Mode adds and undoes a saved item using tabs, a dialog and a toast. Angular checks property and event binding. Astro renders a server-built album and upgrades two native buttons on the client.
+The runner compiles the Angular fixture with strict templates, bundles Angular and React with esbuild, then builds Astro. [The browser test](../framework-smoke.mjs) intercepts a local test origin in Chromium, Firefox and WebKit. It verifies React Strict Mode tab and panel changes, a dialog and Undo, Angular's non-default property and event bindings, and Astro's static album with JavaScript disabled followed by client interactions with JavaScript enabled.
+
+When updating a toolchain, change the pinned version and regenerate the fixture lock in this directory. Rerun all three engines before accepting the result.

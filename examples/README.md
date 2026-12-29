@@ -12,16 +12,16 @@
 | [Patchwork Studio](quilt/index.html) | Arcade | Arrow-key navigation, mirror painting, undo and a real PNG export. |
 | [Short Stack](pancakes/index.html) | Garden | Fractional quantities, a labeled `pr-range` and independent checkboxes. |
 | [Orbit Room](space/index.html) | Shelf | An inspector with synchronized planet buttons, facts and step controls. |
-| [Lantern Library](library/index.html) | Arcade | Four original short stories with a native dialog and page navigation. |
+| [Lantern Library](library/index.html) | Arcade | Search inside stories, open a reader, turn pages and return to the same book. |
 | [Little Plot](garden/index.html) | Garden | Pressed tool buttons, an illustrated planting grid and derived counts. |
 | [Saturday Matinee](cinema/index.html) | Arcade | Unavailable seats, reversible choices and a ticket preview. |
 | [Dig Site 7](fossil/index.html) | Shelf | Keyboard-accessible reveal tiles, remaining work and an identification prompt. |
-| [Postcard Club](post/index.html) | Garden | Safe text previews, image selection and a print-only layout. |
+| [Postcard Club](post/index.html) | Garden | Linked thumbnails and paging, picture history, private text previews and printing. |
 | [Tick Tock](clock/index.html) | Shelf | Two range inputs, an SVG dial and a text equivalent. |
 | [Lantern Lake](camp/index.html) | Garden | Add and remove custom items while keeping the progress denominator correct. |
 | [Word Express](train/index.html) | Shelf | Editable word order without a drag gesture, plus a retry path. |
 | [Pocket Money](market/index.html) | Arcade | Integer coin totals, overpayment recovery and a next purchase. |
-| [Cloud Diary](weather/index.html) | Shelf | Sample data, signed temperatures and a labeled weekly chart. |
+| [Cloud Diary](weather/index.html) | Shelf | One day picker shared by a chart and a menu, with editable sample readings. |
 | [Paper Parade](club/index.html) | Arcade | One radio group per hour and a printable conflict-free plan. |
 
 These are self-contained front-end demos. They use fictional settings and local state. Refreshing a page starts it over. Nothing is booked, sent or purchased. Postcard Club and Paper Parade use the browser print dialog. Patchwork Studio creates a local image download. Short Stack is a kitchen math exercise.
@@ -51,6 +51,14 @@ The clock and pancake exercise use `pr-range` with a visible label and an output
 ### Keep layouts flexible
 
 In v0.2, [Patchwork Studio](quilt/index.html) uses a `pr-workspace` for tools and canvas, then a `pr-collection` with eight columns for the quilt. In v0.3, the fabric basket shares its `pr-swatch` control with BuddyBits. [Compare the rebuild](../docs/v0.3/index.html#quilt). Grid also handles the planet lineup and garden. Flexbox handles toolbars whose contents can wrap. A narrow weather diary changes to four columns so all seven readings and their labels remain visible. The quilt uses a single Tab stop with arrow keys to avoid 64 separate Tab presses.
+
+### Choose a connection by what changes
+
+When two controls make the **same choice**, give them matching keys. [Cloud Diary](weather/index.html) pairs each chart column with a menu option. [Postcard Club](post/index.html) pairs each thumbnail with a step in a sequence. Only the picture goes into browser history. Try Back after writing a message.
+
+When a choice **changes the available content**, pass the result forward. [Lantern Library](library/index.html) searches titles, settings and story text. Each Read button supplies the selected story’s pages to one reader. The sequence resets only when a book opens, so closing the dialog keeps the filtered shelf in place.
+
+[Connect components](../docs/link-controls.md) explains the two patterns and the imports for each.
 
 ### Test a real change of state
 

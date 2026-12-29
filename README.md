@@ -101,6 +101,8 @@ Search for “game card” or `pr-ribbon` in the [component guide](https://dills
 
 Use Node.js 22 and npm. Run `npm ci`, `npm run build` and `npm test` from the repository root. The [homepage](index.html) and [theme workshop](showcase/index.html) have separate source files. The build updates their counts and the release label in [shared navigation](docs/site.js). Include generated files alongside changes to the [theme source](src).
 
+For a local release review, use Node 24 and install the Playwright browsers. Run `npm run test:qualify` and open `test-results/qualification/index.html`. The [qualification guide](test/qualification/README.md) explains how to replay a generated failure, review screenshots and record manual checks.
+
 See the [development guide](docs/gallery-and-development.md#work-on-playroom) for browser checks, packaging and adding demos. The [design recipes](docs/design-recipes.md) track feature examples by version. See the [changelog](CHANGELOG.md) for releases.
 
 ## Files and attribution

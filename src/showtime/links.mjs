@@ -10,7 +10,7 @@ function member(host, name) {
   const map = tag === 'pr-connected'
   const steps = tag === 'pr-sequence'
   const tabs = tag === 'pr-tabs'
-  const label = name + ' <' + (tag || 'missing control') + '>'
+  const label = name + ' <' + (tag || 'missing control') + '>' + (host?.id ? ' #' + host.id : '')
   check(native || map || steps || tabs || tag === 'pr-picker', label + ' cannot share a selection')
   const select = () => tag === 'select' ? host : host.querySelector('select')
   const buttons = () => Array.from(host.control.querySelectorAll(tabs ? '[role="tab"]' : 'button'))

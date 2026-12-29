@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Signal Hunt • Orbit Scouts</title>
+  <link rel="stylesheet" href="dist/playroom.css">
+  <link rel="stylesheet" href="dist/elements.css">
+  <link rel="stylesheet" href="dist/path.css">
+  <link rel="stylesheet" href="planetarium.css">
+  <script defer src="dist/elements.js"></script>
+  <script defer src="dist/question.js"></script>
+  <script defer src="dist/progress.js"></script>
+  <script defer src="hunt.js"></script>
+</head>
+<body data-playroom="shelf" data-surface="glossy" data-shape="rounded">
+  <main class="pr-container pr-stack">
+    <header class="pr-cluster justify-between mast">
+      <div class="pr-cluster brand">
+        <img class="pip" src="pip.svg" width="168" height="154" alt="">
+        <div>
+          <p class="pr-label">Pocket Planetarium</p>
+          <h1 class="pr-display">Orbit Scouts</h1>
+        </div>
+      </div>
+      <a id="back" class="pr-button" href="index.html">◀ Sky map</a>
+    </header>
+    <section class="pr-window" aria-label="Signal Hunt">
+      <h2 class="pr-window-title">Signal Hunt <span id="total" class="pr-chip" role="status"></span></h2>
+      <div class="pr-window-body pr-collection hunt">
+        <div class="receiver">
+          <svg viewBox="0 0 512 512" width="512" height="512" fill="none" stroke="#9fc7ff" stroke-width="6" aria-hidden="true">
+            <circle cx="256" cy="274" r="215" stroke-width="2" stroke-dasharray="8 8"/>
+            <polyline id="trace" points="" stroke="#ffdc48" stroke-width="14" stroke-linejoin="round"/>
+            <g id="dots"></g>
+            <image href="pip.svg" x="171" y="181" width="170" height="156"/>
+          </svg>
+        </div>
+        <div class="pr-stack justify-center">
+          <h3 class="pr-heading">Who’s calling?</h3>
+          <p id="tips">Pip caught five mystery signals. Open each one and use the clue to name its world. Catch them all to draw a shape in the sky!</p>
+          <p class="pr-notice" data-tone="success" id="prize" role="status" hidden>★ You found Pip’s star! All five signals are home, Orbit Scout.</p>
+          <pr-path class="pr-path" id="signals" role="group" aria-label="Mystery signals">
+            <button>Echo</button>
+            <button>Buzz</button>
+            <button>Pop</button>
+            <button>Zip</button>
+            <button>Ping</button>
+          </pr-path>
+          <progress id="progress" class="pr-progress" value="0" max="5" aria-label="Caught signals"></progress>
+          <p id="warning" class="pr-notice" role="status" hidden></p>
+          <button class="pr-button" id="restart" hidden>Hunt again</button>
+        </div>
+      </div>
+    </section>
+    <footer>★ Need a clue? Check the field guide on your sky map.</footer>
+    <dialog class="pr-dialog pr-stack" id="question" aria-labelledby="signalTitle">
+      <h2 id="signalTitle" class="pr-heading"></h2>
+      <div data-body></div>
+      <p role="status"></p>
+      <form method="dialog"><button class="pr-button" data-dismiss="Close">Close</button></form>
+    </dialog>
+  </main>
+</body>
+</html>

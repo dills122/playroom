@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Print room · Inkbug Press</title>
+  <link rel="stylesheet" href="dist/playroom.css">
+  <link rel="stylesheet" href="dist/elements.css">
+  <link rel="stylesheet" href="dist/stage.css">
+  <link rel="stylesheet" href="press.css">
+  <script defer src="dist/elements.js"></script>
+  <script defer src="dist/links.js"></script>
+  <script defer src="press.js"></script>
+</head>
+<body data-playroom="shelf" data-shape="soft">
+  <header class="mast">
+    <div class="pr-container pr-cluster">
+      <h1><img src="inkbug.svg" alt="" width="130" height="110"><span>Inkbug Press</span></h1>
+      <nav class="pr-nav" aria-label="Workshop">
+        <a href="index.html" data-page="index">Pass maker</a>
+        <a aria-current="page" href="print.html" data-page="print">Print room</a>
+      </nav>
+    </div>
+  </header>
+  <noscript>Turn on JavaScript to preview and print your passes.</noscript>
+  <main class="pr-container pr-workspace">
+    <section class="pr-window tools">
+      <h2 class="pr-window-title">Print room</h2>
+      <div class="pr-window-body pr-stack">
+        <div>
+          <h3 id="copies-label" class="pr-label">Passes per sheet</h3>
+          <pr-picker id="copies" class="pr-nav" role="group" aria-labelledby="copies-label">
+            <button type="button" data-key="1">1</button>
+            <button type="button" data-key="2">2</button>
+            <button type="button" data-key="4">4</button>
+          </pr-picker>
+        </div>
+        <div>
+          <label class="pr-label" for="finish">Print style</label>
+          <select class="pr-input" id="finish">
+            <option value="color">Full color</option>
+            <option value="mono">Black &amp; white</option>
+          </select>
+        </div>
+        <label id="extras" class="pr-choice" hidden><input type="checkbox" id="blank"> Leave extras blank for friends</label>
+        <p class="instructions">Print on letter or A4 paper. Cut along the dotted lines for a pocket-sized pass!</p>
+        <button type="button" class="pr-button" id="print">Print or save PDF</button>
+        <a href="index.html" data-page="index" class="pr-button" data-tone="secondary">Back to editing</a>
+      </div>
+    </section>
+    <section aria-label="Print preview" class="proof">
+      <div id="sheet" data-pr-print></div>
+      <p role="status" id="summary"></p>
+    </section>
+  </main>
+  <footer>Bookmark this page to print your pass again. Your nickname is part of the link.</footer>
+</body>
+</html>

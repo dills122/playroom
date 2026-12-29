@@ -6,6 +6,8 @@
     <title>Lantern Library · Playroom</title>
     <meta name="description" content="Pick a short story and follow it to the last page." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/elements.css" />
+    <link rel="stylesheet" href="../../dist/collection.css" />
     <link rel="stylesheet" href="../examples.css" />
     <link rel="stylesheet" href="../../dist/stage.css" />
     <style>
@@ -43,7 +45,23 @@
             Four little stories for reading together. Which world will you visit?
           </p>
         </header>
-        <div class="shelves grid gap-6 mt-6 sm:grid-cols-2">
+        <form id="find" class="pr-filter-bar mt-6" role="search">
+          <label
+            >Find a story
+            <input
+              class="pr-input"
+              id="search"
+              type="search"
+              placeholder="Try moon, fox or breakfast"
+            />
+          </label>
+          <span role="status"><b id="count">4 of 4</b> stories</span>
+          <button type="reset" class="pr-button" data-tone="paper">Show all</button>
+        </form>
+        <p hidden id="empty" class="pr-panel mt-6">
+          No stories found. Try a different word or choose Show all.
+        </p>
+        <pr-catalog id="shelf" class="shelves grid gap-6 mt-6 sm:grid-cols-2">
           <article class="pr-storybook">
             <img src="../art/tug.webp" alt="" />
             <div class="pr-pager p-2">
@@ -79,8 +97,8 @@
             </div>
             <template
               ><p>
-                Mina carried her telescope up the hill. She had promised her little brother a piece of
-                the Moon.
+                Mina carried her telescope up the hill. She had promised her little brother a piece
+                of the Moon.
               </p>
               <p>
                 She pointed to a bright crater. ‘That one’s yours.’ He shook his head. He wanted a
@@ -140,21 +158,25 @@
               </p></template
             >
           </article>
-        </div>
+        </pr-catalog>
       </div>
-      <dialog class="pr-panel dialog pr-stage" data-variant="storybook" aria-labelledby="book">
-        <div class="flex justify-between items-center gap-3">
-          <h2 id="book" class="pr-heading text-2xl"></h2>
-          <form method="dialog"><button class="pr-button" data-tone="paper">Close</button></form>
-        </div>
-        <img alt="" id="scene" src="../art/tug.webp" class="illustration my-5" />
-        <p class="lead pr-caption" id="story" aria-live="polite"></p>
-        <div class="pr-pager mt-5">
-          <button class="pr-button" data-tone="paper" id="back">Back</button>
-          <span class="font-bold" id="number"></span>
-          <button id="turn" class="pr-button">Next</button>
-        </div>
-      </dialog>
+      <pr-dialog id="reader">
+        <dialog class="pr-panel dialog pr-stage" data-variant="storybook" aria-labelledby="book">
+          <div class="flex justify-between items-center gap-3">
+            <h2 id="book" class="pr-heading text-2xl"></h2>
+            <form method="dialog">
+              <button class="pr-button" data-tone="paper">Close</button>
+            </form>
+          </div>
+          <img alt="" id="scene" src="../art/tug.webp" class="illustration my-5" />
+          <p class="lead pr-caption" id="story" aria-live="polite"></p>
+          <pr-sequence id="pages" class="pr-pager mt-5">
+            <button class="pr-button" data-tone="paper" id="back">Back</button>
+            <span class="font-bold" id="number"></span>
+            <button id="turn" class="pr-button">Next</button>
+          </pr-sequence>
+        </dialog>
+      </pr-dialog>
     </main>
     <footer class="guide">
       <div class="wrap pr-pager p-2">
@@ -164,8 +186,10 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          A native dialog manages focus and Escape. Story and pagination state stay local to this
-          page.
+          Search for “breakfast” to find a word inside a story.
+          <a href="../../docs/components/index.html#browse-results">Playroom’s catalog</a>
+          returns the matching books. Read opens a dialog and resets the sequence to page one.
+          Escape returns you to the same book on the filtered shelf.
         </p>
         <p>
           Uses the arcade palette.
@@ -173,29 +197,52 @@
         </p>
       </details>
     </footer>
-    <script src="../../dist/sequence.js"></script>
+    <script src="../../dist/elements.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
-      const dialog = document.querySelector('dialog')
-      let pages
-      const reader = Playroom.sequence({
-        items: () => pages,
+      const books = Array.from($('shelf').children, (card) => {
+        const story = card.querySelector('template').content
+        return {
+          card,
+          title: card.querySelector('h2').textContent,
+          setting: card.querySelector('.byline').textContent,
+          text: story.textContent,
+          pages: story.children,
+        }
+      })
+      $('find').onsubmit = (event) => event.preventDefault()
+      $('shelf').options = {
+        items: books,
+        search: $('search'),
+        searchFields: ['title', 'setting', 'text'],
+        restoreOnShow: true,
+        total: $('count'),
+        empty: $('empty'),
+        render: (book) => book.card,
+      }
+      let current
+      $('pages').options = {
+        items: () => current.pages,
         initial: false,
         previous: $('back'),
         next: $('turn'),
         position: $('number'),
         caption: $('story'),
-        end: () => dialog.close(),
+        end: () => $('reader').controller.close(),
         last: 'Finish',
-      })
-      document.querySelectorAll('article').forEach((article) => {
-        article.querySelector('button').onclick = () => {
-          pages = article.querySelector('template').content.children
-          $('book').textContent = article.querySelector('h2').textContent
-          $('scene').src = article.querySelector('img').src
-          reader.reset()
-          dialog.showModal()
+      }
+      Playroom.whenReady([$('reader'), $('pages')], () => {
+        for (const book of books) {
+          const button = book.card.querySelector('button')
+          button.onclick = () => {
+            current = book
+            $('book').textContent = book.title
+            $('scene').src = book.card.querySelector('img').src
+            $('pages').controller.reset()
+            button.focus()
+            $('reader').controller.open()
+          }
         }
       })
     </script>

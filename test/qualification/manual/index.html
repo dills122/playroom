@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual checks · Playroom</title>
+  <link rel="stylesheet" href="../../../dist/playroom.css">
+  <link rel="stylesheet" href="../../../dist/studio.css">
+  <link rel="stylesheet" href="review.css">
+  <script defer src="../candidate.js"></script>
+  <script defer src="review.js"></script>
+</head>
+<body data-playroom="shelf">
+  <header class="pr-banner">
+    <div class="wrap">
+      <a href="../index.html">‹ Automated report</a>
+      <h1 class="pr-display">Manual checks</h1>
+      <p>Listen to a screen reader, try a real phone and check a printed postcard.</p>
+    </div>
+  </header>
+  <main class="wrap pr-stack">
+    <section class="pr-panel pr-stack" id="evidence" aria-labelledby="progress">
+      <div class="pr-cluster">
+        <h2 class="pr-heading" id="progress">0 of 3 recorded</h2>
+        <button class="pr-button" id="download" disabled>Export JSON</button>
+      </div>
+      <details id="build" hidden>
+        <summary id="candidate"></summary>
+        <code id="digest"></code>
+      </details>
+      <p id="unavailable" class="pr-error">Candidate unavailable. Open this page from a generated report to record results.</p>
+      <p>Activities open in new tabs. Use made-up names in the examples. Complete all fields for each check you try. Editing a result returns it to pending.</p>
+      <p>Export your observations before leaving. Reloading clears this form.</p>
+      <p id="update" role="status"></p>
+    </section>
+
+    <details class="pr-card" name="tasks" id="screen-reader" open>
+      <summary><span class="pr-heading">1. Screen reader</span><span class="state">Pending</span></summary>
+      <ol>
+        <li>With your screen reader running, open <a href="../../../test/web-components/voiceover.html#tabs" target="_blank" rel="noopener">The Night Desk</a>. Choose Dawn. Check which tab and panel are announced.</li>
+        <li>In <a href="../../../examples/library/index.html" target="_blank" rel="noopener">Lantern Library</a>, search for “moon”, open the story, advance a page and dismiss the dialog.</li>
+      </ol>
+      <p><strong>Listen for</strong> Dawn as the selected tab and “Count the swallows.” In the library, check the reading order, the page change and focus returning to Read.</p>
+      <form autocomplete="off">
+        <label class="pr-field">Screen reader and version
+          <input class="pr-input" name="reader" list="readers" placeholder="VoiceOver on macOS 15" required>
+        </label>
+        <datalist id="readers"><option>VoiceOver</option><option>NVDA</option><option>TalkBack</option><option>JAWS</option></datalist>
+      </form>
+    </details>
+
+    <details class="pr-card" name="tasks" id="phone">
+      <summary><span class="pr-heading">2. Physical phone</span><span class="state">Pending</span></summary>
+      <ol>
+        <li>On a physical phone, open <a href="../../../examples/weather/index.html" target="_blank" rel="noopener">Cloud Diary</a>. Tap Tue in the chart. Look for Tuesday’s reading in the form.</li>
+        <li>Choose Sat in the Day menu, enter 8°C, log it and rotate the phone. Choose Clear sample.</li>
+      </ol>
+      <p><strong>Look for</strong> matching day selections, readable chart labels and reachable controls in both orientations. Saturday should retain 8°C after the samples disappear.</p>
+      <form autocomplete="off">
+        <label class="pr-field">Orientations tested
+          <select class="pr-input" name="orientation" required>
+            <option value="">Choose orientations</option>
+            <option>Portrait and landscape</option>
+            <option>Portrait only</option>
+            <option>Landscape only</option>
+          </select>
+        </label>
+      </form>
+    </details>
+
+    <details class="pr-card" name="tasks" id="print">
+      <summary><span class="pr-heading">3. Printed sheet</span><span class="state">Pending</span></summary>
+      <ol>
+        <li>Open <a href="../../../examples/post/index.html" target="_blank" rel="noopener">Postcard Club</a>, choose Woodland and enter two lines of text.</li>
+        <li>Print the postcard on paper and inspect the actual sheet. If you can only see a preview, leave this check pending.</li>
+      </ol>
+      <p><strong>Look for</strong> one page with the fox, both lines and all four edges. The editor, navigation and print controls should be absent.</p>
+      <form autocomplete="off">
+        <label class="pr-field">Printer and paper size
+          <input class="pr-input" name="printer" placeholder="Inkjet, A4" required>
+        </label>
+      </form>
+    </details>
+    <a href="#evidence">Back to export ↑</a>
+  </main>
+
+  <template id="fields">
+    <div class="pair">
+      <label class="pr-field">Device model and OS
+        <input class="pr-input" name="device" placeholder="Device and system version" required>
+      </label>
+      <label class="pr-field">Browser and version
+        <input class="pr-input" name="browser" placeholder="Browser and version" required>
+      </label>
+    </div>
+    <div class="pair">
+      <label class="pr-field">Outcome
+        <select class="pr-input" name="outcome" required>
+          <option value="">Pending</option>
+          <option value="passed">Passed</option>
+          <option value="failed">Failed</option>
+          <option value="blocked">Blocked</option>
+        </select>
+      </label>
+      <label class="pr-field">Observations
+        <textarea class="pr-input" name="notes" rows="2" placeholder="What happened? Include any issues." required></textarea>
+      </label>
+    </div>
+    <label class="pr-choice">
+      <input type="checkbox" name="confirmed" required>
+      <span></span>
+    </label>
+    <div class="pr-cluster">
+      <button class="pr-button" type="submit" disabled>Record result</button>
+      <span class="feedback" role="status"></span>
+    </div>
+  </template>
+</body>
+</html>

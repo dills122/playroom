@@ -6,6 +6,7 @@
     <title>Cloud Diary · Playroom</title>
     <meta name="description" content="Log a week of skies and see your weather chart." />
     <link rel="stylesheet" href="../../dist/playroom.css" />
+    <link rel="stylesheet" href="../../dist/elements.css" />
     <link rel="stylesheet" href="../examples.css" />
     <style>
       /* Hallmark · macrostructure: Stat-led · tone: playful · anchor hue: Playroom shelf */
@@ -114,7 +115,7 @@
             <h2 class="pr-heading">This week</h2>
             <button class="pr-button" data-tone="paper" id="clear">Clear sample</button>
           </div>
-          <div id="chart" class="grid" role="group" aria-label="Edit day"></div>
+          <pr-picker manual id="chart" class="grid" role="group" aria-label="Edit day"></pr-picker>
           <p class="byline" id="summary" role="status"></p>
         </section>
         <form class="flex flex-wrap gap-4 items-end mt-6 pr-panel">
@@ -133,12 +134,21 @@
           </label>
           <label class="grid gap-2 font-bold">
             Temperature (°C)
-            <input class="pr-input" id="temp" type="number" min="-50" max="60" value="19" required />
+            <input
+              class="pr-input"
+              id="temp"
+              type="number"
+              min="-50"
+              max="60"
+              value="19"
+              required
+            />
           </label>
           <button class="pr-button">Log day</button>
         </form>
         <p id="note" class="mt-4 font-bold">
-          Start with sample readings or clear them to record your own. This diary lasts until you reload.
+          Start with sample readings or clear them to record your own. This diary lasts until you
+          reload.
         </p>
       </div>
     </main>
@@ -150,8 +160,10 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          A small form updates seven labeled columns. The same values appear in text, so color is
-          optional.
+          Try choosing Tuesday on the chart, then Friday in the Day menu. Each column’s
+          <code>data-key</code> matches an option value.
+          <a href="../../docs/components/index.html#link-controls">Playroom.linkControls</a>
+          keeps the two controls in sync. The diary supplies the readings and draws the bars.
         </p>
         <p>
           Uses the shelf palette.
@@ -159,6 +171,8 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/elements.js"></script>
+    <script src="../../dist/links.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -174,18 +188,20 @@
         null,
       ]
       let sample = true
-      const columns = days.map((day, i) => {
-        $('day').add(new Option(day, i))
+      const columns = days.map((day) => {
+        $('day').add(new Option(day, day))
         const button = document.createElement('button')
+        button.type = 'button'
+        button.dataset.key = day
         $('chart').append(button)
         return button
       })
-      function select(i) {
-        $('day').value = i
-        const [sky, temp] = readings[i] || ['Sunny', '']
+      const selected = () => days.indexOf($('day').value)
+      function showReading() {
+        const [sky, temp] = readings[selected()] || ['Sunny', '']
         $('sky').value = sky
         $('temp').value = temp
-        columns.forEach((button, j) => button.setAttribute('aria-pressed', j === i))
+        $('clear').disabled = !sample && !readings[selected()]
       }
       function draw() {
         const values = readings.filter(Boolean).map((pair) => pair[1])
@@ -201,7 +217,12 @@
           label.textContent = sky
           const day = document.createElement('strong')
           day.textContent = days[i]
-          button.replaceChildren(document.createTextNode(t === null ? '—' : t + '°'), bar, label, day)
+          button.replaceChildren(
+            document.createTextNode(t === null ? '—' : t + '°'),
+            bar,
+            label,
+            day
+          )
           if (t === null) button.setAttribute('aria-label', days[i] + ' empty')
           else button.removeAttribute('aria-label')
         })
@@ -214,18 +235,13 @@
             '°C'
           : 'No readings yet. Choose a day below.'
         $('clear').textContent = sample ? 'Clear sample' : 'Remove day'
-        $('clear').disabled = !sample && !readings[$('day').value]
+        showReading()
       }
-      $('day').onchange = () => {
-        select(+$('day').value)
-        draw()
-      }
-      columns.forEach(
-        (button, i) =>
-          (button.onclick = () => {
-            select(i)
-            draw()
-          })
+      draw()
+      $('chart').removeAttribute('manual')
+      Playroom.linkControls(
+        { day: [$('chart'), $('day')] },
+        { initial: { day: 'Sat' }, render: showReading }
       )
       $('clear').onclick = () => {
         if (sample) {
@@ -233,13 +249,12 @@
           samples.clear()
           sample = false
           $('note').textContent = 'Your entries last until you reload.'
-        } else readings[$('day').value] = null
-        select(+$('day').value)
+        } else readings[selected()] = null
         draw()
       }
       document.querySelector('form').onsubmit = (e) => {
         e.preventDefault()
-        const index = +$('day').value
+        const index = selected()
         samples.delete(index)
         sample = samples.size > 0
         readings[index] = [$('sky').value, Number($('temp').value)]
@@ -249,8 +264,6 @@
           (sample ? ' Clear sample to remove only the remaining sample entries.' : '')
         draw()
       }
-      select(5)
-      draw()
     </script>
   </body>
 </html>

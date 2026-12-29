@@ -2,8 +2,11 @@
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
 import { exampleServer } from './worlds/server.mjs'
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
 
-const { server, base } = await exampleServer()
+const theme = process.env.PLAYROOM_QA_THEME
+const { server, base } = await exampleServer(theme && pathToFileURL(resolve(theme) + '/'))
 async function exercise(browser, late) {
   const page = await browser.newPage()
   page.setDefaultTimeout(5000)
@@ -142,15 +145,20 @@ async function exercise(browser, late) {
     for (const group of [[null], [first, first], [document.body]]) {
       try { Playroom.linkControls({ zone:group }) } catch (e) { invalid.push(e.message) }
     }
+    const copy = other.cloneNode(true)
+    copy.id = 'second-menu'
+    copy.options[1].value = 'typo'
+    try { Playroom.linkControls({ zone:[other, copy] }) } catch (e) { invalid.push(e.message) }
     other.options[1].value='typo'
     try { Playroom.linkControls({ zone:[first, other] }) } catch (e) { invalid.push(e.message) }
     other.options[1].value='a'
     try { Playroom.linkControls({ zone:[first, other] }) } catch (e) { invalid.push(e.message) }
     return invalid
   })
-  assert.equal(messages.length, 5)
-  assert.match(messages[3], /zone.*missing key "b"/)
-  assert.match(messages[4], /repeats key "a"/)
+  assert.equal(messages.length, 6)
+  assert.match(messages[3], /zone <select> #second-menu is missing key "b"/)
+  assert.match(messages[4], /zone <select> #menu is missing key "b"/)
+  assert.match(messages[5], /#menu repeats key "a"/)
   assert.deepEqual(errors, [])
   await page.close()
 }
