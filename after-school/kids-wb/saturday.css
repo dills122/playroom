@@ -30,6 +30,10 @@ h1 svg { width:100%; overflow:visible }
 #faces button[aria-pressed=true] {border-color:#fff94d;box-shadow:0 0 0 .45cqw var(--pr-navy),0 .85cqw 0 var(--pr-navy); margin-top:-.6%}
 #faces button[aria-pressed=true]::after {content:'';position:absolute;left:38%;width:24%;height:21%;background:#ffef35;bottom:-19%;clip-path:polygon(0 0,100% 0,50% 100%)}
 #faces button:hover {filter:brightness(1.15);z-index:2}
+@media (prefers-reduced-motion: no-preference) {
+ #faces img { transition:scale 230ms cubic-bezier(.2,.95,.25,1.5) }
+ #faces .chosen img { scale:1.09 }
+}
 .set {aspect-ratio:1000/514 }
 .case {position:absolute; width:92%; height:100%; left:.6%; top:0; filter:drop-shadow(.4cqw .85cqw #100e516e)}
 .lower-rim {display:none}

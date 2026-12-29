@@ -9,6 +9,8 @@ Start with the relationship between the parts. A picker and a menu might choose 
 | Searches, pages through the matches and opens details | Pass results from `change(rows)` to a sequence and show the current row in a drawer | [Field notes](https://dills122.github.io/playroom/docs/components/#browse-results) |
 | Opens another page from an illustration | Keep the destination in a real link and use a [command directory](connected.md#pair-a-picture-with-a-menu) | [Bedroom](../after-school/barbie/index.html) |
 
+For a group that changes as you add and remove controls, start with [automatic linking](auto-links.md). [Inspect the radio](inspector/index.html) to see live connections and try repairing a key.
+
 ## Add visual feedback
 
 Use the shared render callback to drive [motion](motion.md) after a selection changes. A silent restore should render the end pose without a sound. Give [cross-page trips](travel.md) one navigation owner. The [Tidepool Detectives starter](../starters/loading/README.md) shows how to derive a progress bar and a next step from one saved record.

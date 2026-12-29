@@ -40,7 +40,7 @@ export function travel(root, options = {}) {
   if (cover) dialog.append(cover)
   dialog.append(controls)
 
-  let current, observer, timer, restore, state = 'idle'
+  let current, observer, timer, restore, held, state = 'idle'
   function report(error) {
     if (onError) onError(error)
     else root.dispatchEvent(new win.CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
@@ -61,9 +61,19 @@ export function travel(root, options = {}) {
     }
     run.controller.abort()
     run.visual.abort()
-    if (dialog.open) dialog.close()
     if (hidden) restore = run.link
-    else run.link?.focus({ preventScroll: true })
+    // At pagehide the browser may still display the outgoing document.
+    // Keep its final frame intact until a cached page is shown again.
+    if (hidden && run.sent && cover) {
+      held = true
+      return
+    }
+    uncover(hidden ? null : run.link)
+  }
+  function uncover(link) {
+    held = false
+    if (dialog.open) dialog.close()
+    link?.focus({ preventScroll: true })
     try { reset?.() } finally { change('idle') }
   }
   function cancel() { finish(current) }
@@ -199,6 +209,7 @@ export function travel(root, options = {}) {
     observer?.disconnect()
     signal?.removeEventListener('abort', destroy)
     cancel()
+    if (held) uncover()
     dialog.remove()
     cover?.remove()
   }
@@ -221,6 +232,7 @@ export function travel(root, options = {}) {
   listen(win, 'pagehide', () => finish(current, true))
   listen(win, 'pageshow', event => {
     if (!event.persisted) return
+    if (held) uncover()
     cancel()
     restore?.focus({ preventScroll: true })
     restore = null

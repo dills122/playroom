@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Picture map maker · Layout Lab 6.1 · Playroom</title>
+    <meta name="description" content="Draw targets on a picture, protect important details, test keyboard order and download a working Playroom map for HTML or Astro.">
+    <link rel="icon" href="../../../showcase/star.svg">
+    <link rel="stylesheet" href="../../../dist/playroom.css">
+    <link rel="stylesheet" href="../../../dist/connected.css">
+    <link rel="stylesheet" href="../../site.css">
+    <link rel="stylesheet" href="author.css">
+    <script defer src="../../site.js"></script>
+    <script defer src="../../../dist/connected.js"></script>
+    <script defer src="../../../dist/placement.js"></script>
+    <script defer src="author-cove.js"></script>
+    <script defer src="author-map.js"></script>
+    <script defer src="author.js"></script>
+  </head>
+  <body data-playroom="shelf">
+    <div role="banner" data-pr-site="layouts" data-compact></div>
+    <main class="pr-container pr-stack">
+      <div class="between pr-cluster">
+        <span class="pr-label">Layout Lab 6.1</span>
+        <nav class="pr-cluster" aria-label="Layout tools">
+          <a href="index.html">Arrange a scene</a>
+          <a href="connected.html">Edit a wireframe</a>
+          <a href="interactions.html">Test interactions</a>
+          <a href="targets.html">Compare targets</a>
+        </nav>
+      </div>
+      <header class="pr-cluster between">
+        <div>
+          <h1 class="pr-heading">Picture map maker</h1>
+          <p>Turn a drawing into a place to explore. Try the cove or open your own picture.</p>
+        </div>
+        <div class="pr-cluster actions">
+          <button id="open" class="pr-button" type="button" data-tone="paper">Open picture</button>
+          <input id="upload" type="file" accept="image/png,image/jpeg,image/webp,.json" hidden>
+          <button id="export" class="pr-button" type="button" aria-haspopup="dialog">Download ↓</button>
+        </div>
+      </header>
+      <noscript>Enable JavaScript to make a map.</noscript>
+      <p id="message" role="status" hidden></p>
+      <div class="pr-sidebar">
+        <div class="pr-stack">
+          <section class="pr-window" aria-label="Map canvas">
+            <div class="pr-window-title">
+              <h2 id="mapTitle"></h2>
+              <div class="pr-cluster history">
+                <button id="undo" type="button" disabled>↶ Undo</button>
+                <button id="redo" type="button" disabled>↷ Redo</button>
+              </div>
+            </div>
+            <div class="tools pr-cluster">
+              <div class="pr-cluster" role="group" aria-label="Drawing tool" id="tools">
+                <button type="button" data-tool="move" aria-pressed="true">Move</button>
+                <button type="button" data-tool="target" aria-pressed="false"><i></i>Target</button>
+                <button type="button" data-tool="protect" aria-pressed="false"><i></i>Protect</button>
+                <button type="button" data-tool="spot" aria-pressed="false"><i></i>Backup spot</button>
+              </div>
+              <span id="viewing" hidden>Visitor preview</span>
+              <button type="button" id="try" class="pr-button" aria-pressed="false">▶ Try map</button>
+            </div>
+            <div id="mat" tabindex="0" role="region" aria-label="Scrollable drawing">
+              <div id="paper">
+                <div class="cove">
+                  <img alt="" draggable="false" id="art">
+                  <div class="picture"></div>
+                  <button class="pr-button pin" type="button" hidden></button>
+                </div>
+                <div id="handles" aria-hidden="true"></div>
+              </div>
+            </div>
+            <div id="guide" class="pr-cluster">
+              <p id="instruction"></p>
+              <button id="center" type="button" class="pr-button" data-tone="paper" hidden>Add at center</button>
+            </div>
+            <div class="pr-window-body fits">
+              <label>Frame width
+                <select class="pr-input" id="width">
+                  <option value="0">Fit to desk</option>
+                  <option value="320">Phone · 320 px</option>
+                  <option value="390">Phone · 390 px</option>
+                  <option value="768">Tablet · 768 px</option>
+                  <option value="1024">Desktop · 1024 px</option>
+                </select>
+              </label>
+              <label>Zoom <output id="magnification" for="zoom">100%</output>
+                <input type="range" class="pr-range" id="zoom" min="100" max="250" step="25" value="100">
+              </label>
+              <label>Text size <output id="textSize" for="text">100%</output>
+                <input type="range" class="pr-range" id="text" min="100" max="200" step="10" value="100">
+              </label>
+            </div>
+          </section>
+          <section class="pr-window" id="findings" aria-labelledby="checkTitle">
+            <div class="pr-window-title">
+              <h2 id="checkTitle">Fit check</h2>
+              <output id="size"></output>
+            </div>
+            <div class="pr-window-body pr-stack">
+              <p id="fit"></p>
+              <ul id="warnings"></ul>
+              <p id="placement"></p>
+              <ol id="attempts"></ol>
+            </div>
+          </section>
+        </div>
+        <aside class="pr-stack">
+          <section id="inspect" class="pr-window">
+            <h2 class="pr-window-title">Edit a region</h2>
+            <div class="pr-window-body pr-stack">
+              <label>Region <select id="regions" class="pr-input"></select></label>
+              <label>Label <input class="pr-input" id="name" maxlength="52"></label>
+              <label id="story">Visitor note <textarea class="pr-input" rows="3" id="note" maxlength="600"></textarea></label>
+              <label id="destination">Page link (optional)
+                <input class="pr-input" id="link" maxlength="512" placeholder="lookout.html" spellcheck="false" aria-describedby="linkHint">
+                <span id="linkHint" class="hint">Use a relative path or an HTTPS address. Opens a new tab.</span>
+              </label>
+              <p id="roleInfo" class="hint"></p>
+              <fieldset>
+                <legend>Position on picture (%)</legend>
+                <div id="dimensions">
+                  <label>Left <input class="pr-input" type="number" id="x" min="0" max="100" step="0.1"></label>
+                  <label>Top <input class="pr-input" type="number" id="y" min="0" max="100" step="0.1"></label>
+                  <label>Width <input class="pr-input" type="number" id="w" min="2" max="100" step="0.1"></label>
+                  <label>Height <input class="pr-input" type="number" id="h" min="2" max="100" step="0.1"></label>
+                </div>
+              </fieldset>
+              <div class="pr-cluster" id="order">
+                <button class="pr-button" type="button" data-tone="paper" id="earlier">↑ Earlier</button>
+                <button class="pr-button" type="button" data-tone="paper" id="later">↓ Later</button>
+                <button type="button" id="remove">Delete</button>
+              </div>
+            </div>
+          </section>
+          <section id="directory" class="pr-window" hidden>
+            <h2 class="pr-window-title">Try the map</h2>
+            <div class="pr-stack pr-window-body">
+              <p>Pick a place, then open its note. Press Tab to try the reading order.</p>
+              <div class="menu pr-stack" role="group" aria-label="Places"></div>
+              <button class="pr-button read" type="button"></button>
+            </div>
+          </section>
+          <div class="pr-window">
+            <div class="pr-window-body pr-stack">
+              <label>Map title <input id="title" class="pr-input" maxlength="60"></label>
+              <details>
+                <summary>Keyboard &amp; drawing tips</summary>
+                <p>Choose a drawing tool, then drag on the picture or use Add at center. To edit without dragging, select a region and type its position. Use Earlier and Later to change tab order or backup priority.</p>
+                <p>Zoom magnifies the drawing for editing. Frame width changes the space available to visitors. Text size tests bigger labels. These checks stay out of the download.</p>
+                <p>Open a PNG, JPEG or WebP up to 4 MB, or a saved map. Pictures stay in your browser. Download the project before leaving to save your work.</p>
+              </details>
+              <button type="button" id="reset">Restore sample map</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+    <dialog id="save" class="pr-window" aria-labelledby="saveTitle">
+      <form method="dialog">
+        <div class="pr-window-title">
+          <h2 id="saveTitle">Take your map home</h2>
+          <button type="submit" aria-label="Close">×</button>
+        </div>
+        <div class="pr-window-body pr-stack">
+          <button type="button" id="html" class="pr-button">Standalone HTML ↓</button>
+          <p id="offlineHint">Open the file in a browser. The picture, styles, fonts and Playroom scripts travel with it.</p>
+          <button type="button" id="astro" class="pr-button" data-tone="blue">Astro page ↓</button>
+          <p>Run <code>npm install playroom-theme</code> in an Astro project, then put <code>map.astro</code> in <code>src/pages/</code>. Open <code>/map</code>.</p>
+          <button type="button" id="json" class="pr-button" data-tone="paper">Editable project ↓</button>
+          <p>Pick the JSON file with Open picture to resume editing.</p>
+          <p id="rights" class="hint">The cove illustration is for local practice. Replace it with your own art before publishing.</p>
+          <p role="status" id="saved"></p>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

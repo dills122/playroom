@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tune a radio · Playroom inspector</title>
+  <meta name="description" content="Try Playroom’s developer tools on a live radio. Break and repair a connection, inspect targets and see which styles a component uses.">
+  <link rel="icon" href="../../showcase/star.svg">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="../../dist/connected.css">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="radio.css">
+  <script defer src="../site.js"></script>
+  <script defer src="../../dist/elements.js"></script>
+  <script defer src="../../dist/motion.js"></script>
+  <script defer src="../../dist/auto-links.js"></script>
+  <script defer src="../../dist/devtools.js"></script>
+  <script defer src="radio.js"></script>
+</head>
+<body data-playroom="shelf">
+  <div data-pr-site="components" data-compact></div>
+  <main class="pr-container pr-stack">
+    <div class="pr-cluster"><a href="../components/index.html#link-controls">← Connect controls</a>
+      <a href="../research/layout-lab/author.html">Make a picture map</a></div>
+    <h1 class="pr-heading">Inside the radio</h1>
+    <p class="intro">Tune the radio with any of its three controls. Watch the inspector follow your choice.</p>
+    <div class="bench">
+      <div class="pr-stack">
+        <section id="radio" data-pr-scope data-playroom="arcade" class="pr-window">
+          <div class="pr-window-title"><span>★ Hilltop FM</span><output id="frequency" aria-live="polite">88.1 MHz</output></div>
+          <div class="case pr-stack">
+            <div class="glass">
+              <svg aria-hidden="true" viewBox="0 0 560 164" preserveAspectRatio="none">
+                <circle cx="434" cy="47" r="32" fill="#ffda65"/>
+                <path d="M0 119Q96 6 206 102T420 87T580 113V170H0" fill="#4788ac"/>
+                <path d="M0 152Q65 52 219 128T416 123T560 101V170H0" fill="#326188"/>
+                <path d="M0 136L47 107L71 134L99 91L125 136L182 113L254 139L352 110L391 134L516 88L560 118V170H0" fill="#193755"/>
+                <g stroke="#fff7bf" fill="none" stroke-width="3" stroke-linejoin="round">
+                  <path d="M224 132L254 43L284 132M229 113L270 88H238L279 113ZM254 43V27M249 27H259"/>
+                  <path d="M236 15Q220 29 236 43M271 15Q287 29 271 43M225 7Q201 29 225 51M282 7Q306 29 282 51"/>
+                  <path d="M58 33h19m-9-9v18M359 25h11m-5-5v10M505 61h15m-7-7v14"/>
+                </g>
+              </svg>
+              <pr-connected id="dial" data-pr-link="station"></pr-connected>
+              <div class="lamps" aria-hidden="true"><i class="lit"></i><i></i><i></i></div>
+            </div>
+            <pr-picker class="pr-nav" id="presets" data-pr-link="station" role="group" aria-label="Preset">
+              <button type="button" data-key="lake">Lake</button>
+              <button type="button" data-key="hill">Hill</button>
+              <button type="button" data-key="city">City</button>
+            </pr-picker>
+            <label>Station <select class="pr-input" id="tuner" data-pr-link="station">
+              <option value="city">City · The afternoon show</option>
+              <option selected value="lake">Lake · Nature calls</option>
+              <option value="hill">Hill · Science club</option>
+            </select></label>
+          </div>
+        </section>
+        <div class="pr-cluster">
+          <button id="fault" type="button" class="pr-button" data-tone="paper">Break a connection</button>
+          <button id="palette" type="button" class="pr-button" data-tone="paper">Change palette</button>
+        </div>
+        <p id="message" role="status">Try changing one key to see how Playroom reports a mismatch.</p>
+      </div>
+      <div id="tools"></div>
+    </div>
+    <section class="pr-card pr-stack">
+      <h2 class="pr-heading">Inspect your own page</h2>
+      <p>Give each control the same <code>data-pr-link</code> name and matching keys. Register the tags, then run this once in your development entry.</p>
+      <pre><code>import { autoLinks } from 'playroom-theme/auto-links'
+const links = autoLinks(document)
+
+if (import.meta.env.DEV) {
+  const { inspect } = await import('playroom-theme/devtools')
+  inspect(document, { links })
+}</code></pre>
+      <p>This example uses Vite’s development flag. The <a href="radio.js">radio source</a> uses classic scripts and an embedded panel. The <a href="../devtools.md">inspector guide</a> also covers teardown.</p>
+    </section>
+  </main>
+</body>
+</html>

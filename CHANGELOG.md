@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.20.0 · Smaller sites and Layout Lab 6.1
+
+- **Registration.** `playroom registrations` generates named imports for literal tags and accepts additional dynamic tags with `--include`. Bundlers can remove unused collection and progress modules. Keep the ESM files together when self-hosting. The standalone `elements.js` still registers all 150 tags.
+- **Connections.** Opt into `autoLinks` and use `data-pr-link` and `data-pr-scope` for named groups. Hosts can change or move. Errors identify the group and recovery happens after the markup is repaired.
+- **Inspection.** Load `playroom-theme/devtools` during development to view component state, connections, layout reports, motion, styles and theme tokens.
+- **Motion.** Reversing a paused transition starts from its displayed pose, including SVG shutters in Firefox. Waiting leaves stay silent.
+- **Travel.** A custom cover stays in place through browser handoff. The outgoing document aborts work at pagehide and clears the visual state on a cached return. Put essential writes in `save`. The Sector V controls use stable fonts and focus styling on both sides.
+- **Authoring.** Picture map maker in Layout Lab 6.1 turns a drawing into a keyboard-accessible map. Export standalone HTML, Astro or an editable project. Five After School sites use smaller generated bundles and real placement, motion or navigation helpers.
+
 ## 0.19.1 · Linked controls and treehouse seams
 
 - Linked pickers and tabs respect a disabled parent fieldset. Group names such as `constructor` no longer inherit a false initial selection.

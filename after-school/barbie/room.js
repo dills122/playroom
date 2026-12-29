@@ -69,6 +69,12 @@
       wide:{width:1536,height:1024,layers}
     },
     directory:{root:nav, mode:'commands'},
+    // Pin the date to the planner's lower edge or the headboard beneath it.
+    // When neither fits, Connected hands focus to the Calendar link below.
+    attachments: Playroom.safePlacement ? [{
+      key:'planner', element:get('open-planner'), offsetY:.27,
+      placement:Playroom.safePlacement({alternatives:[{name:'headboard',x:.37,y:.46}]})
+    }] : [],
     hints:root.querySelector('.labels'),
     change({fallback}){
       // Connected handles its own fallback. A missing world stylesheet can

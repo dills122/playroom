@@ -1,6 +1,6 @@
 # Tidepool Detectives
 
-[Open the starter](index.html) · [Layout Lab 6.0](../../docs/research/layout-lab/interactions.html) · [Component guide](../../docs/components/index.html)
+[Open the starter](index.html) · [Layout Lab 6.1](../../docs/research/layout-lab/interactions.html) · [Component guide](../../docs/components/index.html)
 
 Start with ordinary HTML. The picture has dimensions and descriptive alternative text, the checklist uses real checkboxes and both destination links work without scripts.
 

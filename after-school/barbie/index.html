@@ -15,8 +15,9 @@
   <script defer src="../../dist/worlds.js"></script>
   <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
+  <script defer src="../../dist/placement.js"></script>
   <script defer src="room.js"></script>
-  <script defer src="../../dist/elements.js"></script>
+  <script defer src="../registrations/barbie.js"></script>
 </head>
 <body data-playroom="shelf">
   <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -100,6 +101,9 @@
         <svg class="decal" aria-hidden="true" hidden><use/></svg>
         <pr-connected id="map" role="group" aria-label="Explore the picture"></pr-connected>
         <div class="labels" aria-hidden="true"></div>
+        <a class="pr-button" id="open-planner" data-key="planner" href="calendar.html" aria-label="June calendar">
+          <svg aria-hidden="true"><use href="#date"/></svg>June
+        </a>
       </div>
       <nav class="pr-nav" data-region="dock" aria-label="Explore by name">
         <button data-pr-open="portrait"><svg aria-hidden="true"><use href="#heart"/></svg>About me</button>

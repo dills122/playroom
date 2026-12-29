@@ -334,3 +334,21 @@ figcaption { font-size: 17px; padding-top: 7px; line-height: 1.1 }
 
 .paper a.full-copy { display: inline-block; padding-top: 8px; color: var(--pr-link-ink); text-decoration: underline; font: bold 14px/1.35 var(--pr-body) }
 .paper a.full-copy:hover { color: #972a23 }
+
+/* A stamped transfer slip over the open dossier. */
+dialog[data-pr-travel] {
+  --pr-dialog-width:20rem; --pr-text:#39270e; --pr-surface:var(--pr-paper);
+  --pr-focus:#9a2518; --pr-navy:var(--pr-brown); --pr-radius:5px;
+  --pr-pad:1rem; font-weight:bold; text-align:center
+}
+[data-pr-travel-controls] { justify-content:space-evenly }
+.classified {
+  display:inline-block; padding:.1em .5em; margin:4px auto 18px;
+  color:#a4201a; font-size:1.5rem; letter-spacing:.08em;
+  rotate:-5deg; border:4px double; border-radius:4px
+}
+@media (prefers-reduced-motion:no-preference) {
+  [data-pr-travel=leaving] .classified { animation:stamp 270ms cubic-bezier(.55,.1,.35,1.35) }
+  [data-pr-travel=arriving] .classified { animation:stamp 150ms reverse both }
+  @keyframes stamp { from { transform:scale(1.6) rotate(6deg); opacity:0 } }
+}

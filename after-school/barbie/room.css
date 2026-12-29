@@ -31,6 +31,13 @@ h1 span{transform:rotate(-3deg);text-shadow:0 3px #aa045f;-webkit-text-stroke:5p
 .hotspots{position:relative;align-self:stretch;container-type:inline-size}
 #map,.labels{position:absolute;inset:0}
 #map{--blue:#fff}
+#open-planner{
+  position:absolute;left:var(--pr-x);top:var(--pr-y);translate:-50% -50%;
+  --pr-primary:#fff1b4;--pr-on-primary:#9a0051;--pr-control-pad:3px 5px;
+  --pr-button-size:16px;--pr-navy:#bb005b;--pr-depth:3px;gap:3px;
+}
+#open-planner svg{width:20px;height:20px}
+#open-planner:not([data-pr-placement]),#map.menu-only ~ #open-planner{visibility:hidden}
 .hotspots :is(.decal,.labels){pointer-events:none}
 .labels span{
   display:none;position:absolute;transform:translate(-50%,-100%) rotate(-4deg);

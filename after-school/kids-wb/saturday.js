@@ -96,12 +96,18 @@ strip.options = {
 // Restore the dial without treating Back as a fresh tune.
 document.addEventListener('DOMContentLoaded', () => {
   window.Playroom?.whenReady?.([strip, keys], () => {
+    const dial = Playroom.coordinateMotion?.($('portraits'), {
+      groups: 'button[data-key]', parts: 'img', property: 'scale', activeClass: 'chosen'
+    })
+    if (dial) window.addEventListener('pagehide', dial.finish)
     const saved = history.state?.tv
     const show = shows[saved?.channel] || shows[0]
     if (modes.includes(saved?.mode)) mode = saved.mode
     Playroom.linkControls?.({ channel: [channels, ...tuners] }, {
       initial: { channel: show.slug },
-      render(_, source) {
+      render({ channel }, source) {
+        // All four tuners share this path. Restore the resting pose silently.
+        dial?.update(button => button.dataset.key === channel, { instant: !source })
         if (source && (source === $('lineup') || mode === 'guide')) mode = 'show'
         const panel = !source && show.story[saved?.panel] ? saved.panel : 0
         drawTV(source === $('listings'), panel)

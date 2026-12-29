@@ -148,7 +148,7 @@ declare global {
   })
 }
 
-for (const [file, helper] of Object.entries({ motion: 'coordinateMotion', placement: 'safePlacement', travel: 'travel' })) {
+for (const [file, helper] of Object.entries({ devtools: 'inspect', 'auto-links': 'autoLinks', motion: 'coordinateMotion', placement: 'safePlacement', travel: 'travel' })) {
   writeFileSync('dist/' + file + '.d.ts', `import type { ${helper} as helper } from '../src/showtime/${file}.mjs' with { 'resolution-mode': 'import' }
 declare global {
   namespace Playroom {
@@ -168,6 +168,7 @@ declare global {
 
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
+  ['auto-links', 'dist/auto-links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ...['motion', 'placement', 'travel'].map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
   ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],

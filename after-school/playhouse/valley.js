@@ -48,7 +48,14 @@
     const next = $('[data-change]')
     const caption = $('.postcard h2')
     const designs = document.querySelectorAll('[data-design]')
-    const show = stamp => designs.forEach((el, i) => { el.hidden = i !== stamp })
+    const stamps = window.Playroom?.coordinateMotion?.(picker, {
+      groups: 'button[data-key]', property: 'rotate', activeClass: 'chosen'
+    })
+    if (stamps) window.addEventListener('pagehide', stamps.finish)
+    function show(stamp) {
+      designs.forEach((el, i) => { el.hidden = i !== stamp })
+      stamps?.update((_, i) => i === stamp, { instant: $('#designs').hidden })
+    }
 
     picker.options = { change(stamp) {
       show(stamp)

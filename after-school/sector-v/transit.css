@@ -2,6 +2,10 @@
 dialog[data-pr-travel] {padding:0;margin:0;border:none;border-radius:0;max-width:none;max-height:none;width:100%;height:100%;background:transparent;box-shadow:none}
 dialog[data-pr-travel]::backdrop {background:transparent}
 [data-pr-travel-controls] {position:absolute;z-index:901;inset:auto 0 max(1rem,env(safe-area-inset-bottom));margin:auto;justify-content:center;background:var(--pr-navy);color:white;border-radius:var(--pr-radius);padding:.65em 1em;width:fit-content;max-width:calc(100% - 1rem)}
+/* Pointer and keyboard trips both autofocus Cancel. Keep its focus ring
+   and font metrics identical on both sides of the document change. */
+[data-pr-travel-controls], [data-pr-travel-controls] button {font-family:system-ui,sans-serif}
+[data-pr-travel-controls] button:focus {outline:3px solid var(--pr-focus);outline-offset:calc(var(--pr-depth) + 2px);box-shadow:0 0 0 calc(var(--pr-depth) + 5px) var(--pr-focus-gap);transition:none}
 .transit {display:none}
 .departing .transit,.arriving .transit {display:block;position:fixed;inset:0;z-index:900;overflow:hidden;isolation:isolate;color:white}
 .transit>div {position:absolute;inset:0 0 50%;transform:translate3d(0,0,0);border-bottom:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#1f304e,#516681 60%,#36425d 61% 82%,#2a3145 82%);box-shadow:inset 0 -6px #8399ac}
@@ -17,5 +21,6 @@ dialog[data-pr-travel]::backdrop {background:transparent}
 .diving .paper * {animation:none!important}
 .diving .neighborhood * {animation-play-state:paused}
 .diving .camera {will-change:transform}
-.sealed .transit {background:#1f304e}
+.sealed .transit,.arriving:not(.revealing) .transit {background:#1f304e}
+.sealed .transit>div,.arriving:not(.revealing) .transit>div {transform:none}
 @media print { dialog[data-pr-travel] {display:none!important} }

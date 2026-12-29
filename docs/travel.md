@@ -85,6 +85,8 @@ With a bundler, import `'playroom-theme/native.css'` and `{ travel }` from `'pla
 
 `leave`, `arrive`, `save` and `navigate` receive `{ link, url, signal }`. A fresh destination has no source element, so its arrival gets `link: null`. The URL is a `URL` object. Cancellation or completion aborts the signals. Switching to reduced motion during a trip also aborts the visual signal while the pending save or navigation continues. Stop callbacks that outlive their signal. Marking the dialog busy would also silence the status inside it.
 
+With a custom cover, Playroom keeps the closed frame in place through `pagehide` after sending a browser navigation. It aborts the work signals immediately. A return from the back/forward cache clears the cover and runs `reset` before restoring focus. Keep essential save logic in `save`, since a discarded document will never resume.
+
 The native modal makes underlying controls inert. The selectors `dialog[data-pr-travel]` and `[data-pr-travel-controls]` identify its surface and controls. Keep the controls visible above your art. Escape or Cancel returns to the initiating link. Canceling after the browser starts a document request is best effort. Once the destination replaces the old document, dismissing the arrival simply skips the reveal. Use the browser’s Back button to return.
 
 ## Saving before a trip

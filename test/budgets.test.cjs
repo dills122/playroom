@@ -19,6 +19,8 @@ for (const [name, files, limit] of [
   ['motion', ['motion.js'], 2.5 * 1024],
   ['travel', ['travel.js'], 3 * 1024],
   ['placement', ['placement.js'], 2.5 * 1024],
+  ['inspector', ['devtools.js'], 7 * 1024],
+  ['automatic connections', ['auto-links.js'], 5 * 1024],
   ['linked controls', ['links.js'], 3 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {

@@ -4,6 +4,8 @@ Start with [Night watch](elements/index.html). Log a star, undo it, sort the tab
 
 [Browse all 150 tags and run 40 examples](elements/index.html#reference). The directory shows the native child, CSS file and setup for every tag. Start with the class for the 88 visual styles. Keep browser behavior for the 22 native wrappers. For the 40 interactive elements, start from the HTML example if possible, then supply the options or call the controller shown there. Store data with [saveSlot](data-helpers.md).
 
+[Generate named registrations](check.md) with `playroom registrations`, [connect controls in HTML](auto-links.md) and [inspect a working radio](inspector/index.html).
+
 ## Choose an entry point
 
 | Project | CSS | JavaScript |

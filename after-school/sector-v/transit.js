@@ -84,7 +84,7 @@ const Transit = (() => {
   let animations=[], entry;
   function clear() {
     entry=null;
-    html.classList.remove('departing','arriving','diving','sealed');
+    html.classList.remove('departing','arriving','diving','sealed','revealing');
     for (const animation of animations) animation.cancel();
     animations=[];
     for (const [el,style] of frozen) {
@@ -214,7 +214,10 @@ const Transit = (() => {
       await frame();
       await Promise.race([document.fonts.ready,new Promise(resolve=>setTimeout(resolve,350))]);
       await frame();
-      if(!signal.aborted && animating()) await shutters(true);
+      if(!signal.aborted && animating()) {
+        html.classList.add('revealing');
+        await shutters(true);
+      }
     },
     reset:clear,
   });

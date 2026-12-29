@@ -290,6 +290,11 @@ module.exports = function buildElements(catalog) {
     const contents = (esm ? entry : auto).join('\n')
     buildSync({
       stdin: { contents, resolveDir: process.cwd() },
+      // Retain the three optional modules as ESM imports. The standalone
+      // script bundles their shared CommonJS dependencies only once.
+      alias: Object.fromEntries(['playroom','collection','progress'].map(name =>
+        ['playroom-theme/' + name, esm ? './' + name + '.mjs' : './src/' + name + '.js'])),
+      external: esm ? ['./playroom.mjs','./progress.mjs','./collection.mjs'] : [],
       bundle: true,
       format,
       minify: true,

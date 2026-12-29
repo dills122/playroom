@@ -1,5 +1,4 @@
-// Add one public script and an opt-in selector to real pages in a fresh browser
-// context. The shipped Nick and FFFBI documents stay byte-for-byte unchanged.
+// Exercise the public pages with real navigation and a slow network. No test-only travel controller.
 import assert from 'node:assert/strict'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -15,36 +14,37 @@ for (const name of requested) assert.ok(engines.some(e => e.name() === name), na
 const { server, base } = await exampleServer(theme)
 const sites = base + 'after-school/'
 const modal = 'dialog[data-pr-travel][open]'
-const script = '<script src="' + base + `dist/travel.js"></script>
-<script>
+// Keep the state log outside the app. Even the first arrival happens before
+// Playwright regains control on a rapid navigation.
+function observeTrips() {
   window.phases = []
-  Playroom.travel(document, {
-    selector: '#game-fin .utilities a, .eps li:nth-child(2) a, .full-copy',
-    leave({ signal }) {
-      if (window.holdTrip) return new Promise(done => signal.addEventListener('abort', done, { once: true }))
-    },
-    arrive: () => new Promise(done => setTimeout(done, 80)),
-    onState(state) { phases.push(state) },
-  })
-</script>`
+  new MutationObserver(mutations => {
+    for (const { target } of mutations) {
+      const state = target.dataset.prTravel
+      if (state && state !== window.phases.at(-1)) {
+        window.phases.push(state)
+        if (state === 'waiting' && target.open) window.recordWait()
+      }
+    }
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-pr-travel'] })
+}
 
 async function cancelFrom(page, link) {
-  await page.evaluate(() => { window.holdTrip = true })
   await link.press('Enter')
   await page.waitForSelector(modal)
   assert.ok(await page.evaluate(() => document.activeElement.matches('dialog[data-pr-travel] button')))
   await page.keyboard.press('Escape')
   await page.waitForSelector(modal, { state: 'hidden' })
   assert.ok(await link.evaluate(el => el === document.activeElement), 'Return to the exact initiating link')
-  assert.deepEqual(await page.evaluate(() => {
-    window.holdTrip = false
-    return phases.slice(-2)
-  }), ['leaving', 'idle'])
+  assert.equal(await page.evaluate(() => phases.at(-1)), 'idle')
+  assert.ok(await page.evaluate(() => phases.includes('leaving')))
 }
 
 async function follow(page, link, suffix) {
+  const waits = page.waits
   await link.press('Enter')
   await page.waitForURL(sites + suffix)
+  assert.equal(page.waits, waits + 1, 'The cover remains open for the request')
   await page.waitForFunction(() => phases.includes('idle'))
   assert.deepEqual(await page.evaluate(() => phases), ['arriving', 'idle'])
 }
@@ -127,15 +127,28 @@ try {
       page.setDefaultTimeout(6000)
       const errors = []
       page.on('pageerror', error => errors.push(error.message))
-      await page.route('**/after-school/**/*.html', async route => {
-        const response = await route.fetch()
-        const html = await response.text()
-        assert.ok(html.includes('</head>'))
-        if (/show-fin|episode-fin|042\.html/.test(route.request().url())) await wait(240)
-        await route.fulfill({ response, body: html.replace('</head>', script + '</head>') })
+      page.waits = 0
+      await page.exposeFunction('recordWait', () => { page.waits++ })
+      await page.addInitScript(observeTrips)
+      await page.route(/\/(show-fin|episode-fin-2|042)\.html$/, async route => {
+        await wait(400)
+        await route.continue()
       })
       await nick(page)
       await bureau(page)
+      // Reduced motion and a missing classic script both leave the URL alone.
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(sites + 'nick/games.html')
+      await page.locator('#game-fin .utilities a').press('Enter')
+      await page.waitForURL(sites + 'nick/show-fin.html')
+      assert.deepEqual(await page.evaluate(() => phases), [])
+      await page.emulateMedia({ reducedMotion: 'no-preference' })
+      await page.route('**/dist/travel.js', route => route.abort())
+      await page.goto(sites + 'fffbi/index.html')
+      await page.locator('footer [data-file=case]').press('Enter')
+      await page.locator('#case a.full-copy').press('Enter')
+      await page.waitForURL(sites + 'fffbi/cases/042.html')
+      assert.equal(await page.locator('dialog[data-pr-travel]').count(), 0)
       assert.deepEqual(errors, [])
       console.log(engine.name() + ' opt-in site travel passed')
     } finally { await browser.close() }

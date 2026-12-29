@@ -141,6 +141,22 @@ module.exports = function editorData(library) {
   catalog.utilities = [...utilities].sort()
   catalog.tones = [...tones].sort()
   require('./build-elements.cjs')(catalog)
+  // Keep diagnostics out of the normal runtime. The optional inspector uses
+  // only the catalog fields needed to identify bindings, CSS and theme tokens.
+  const hints = {
+    tokens,
+    styles: Object.fromEntries(Object.entries(classes).map(([name, entry]) => [name, entry.style])),
+    elements: Object.fromEntries(Object.entries(catalog.elements).map(([tag, entry]) =>
+      [tag, [entry.style, !!entry.binding, entry.native]])),
+  }
+  fs.writeFileSync('src/showtime/inspector-meta.mjs',
+    '// Generated from catalog.json by scripts/editor-data.cjs\nexport default ' + JSON.stringify(hints) + '\n')
+  require('esbuild').buildSync({
+    entryPoints: ['src/showtime/devtools.mjs'], format: 'iife', globalName: 'inspector',
+    banner: { js: '(function(){' },
+    footer: { js: 'Object.assign(globalThis.Playroom ||= {},inspector)})();' },
+    bundle: true, minify: true, target: 'es2020', outfile: 'dist/devtools.js',
+  })
   fs.writeFileSync('catalog.json', JSON.stringify(catalog, null, 2) + '\n')
   return catalog
 }
