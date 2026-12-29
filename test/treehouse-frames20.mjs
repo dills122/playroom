@@ -63,19 +63,19 @@ async function compare({ png, regions, shift }) {
   return { regions: results, whiteFraction: whiteGap / (12 * innerWidth) }
 }
 
-// Pause both Web Animations on the first pose before seeking. Matching the
-// image at the measured offsets catches a blank or swapped panel during reveal.
+// The JS clock and the native animation clock run independently. Pause in
+// the same microtask checkpoint as the reveal class change, before a frame
+// can reach the compositor. Waiting for the next rAF can expose a moving
+// stripe in what is meant to be a comparison of two stationary images.
 function pauseReveal() {
-  const tick = () => {
+  const observer = new MutationObserver(() => {
     const pair = [...document.querySelectorAll('.transit > div')].map(el => el.getAnimations()[0])
-    if (pair.length !== 2 || !pair.every(Boolean)) return requestAnimationFrame(tick)
-    for (const animation of pair) {
-      animation.pause()
-      animation.currentTime = 0
-    }
+    if (pair.length !== 2 || !pair.every(Boolean)) return
+    observer.disconnect()
+    for (const animation of pair) animation.pause()
     window.heldShutters = pair
-  }
-  requestAnimationFrame(tick)
+  })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
 }
 
 async function journey(browser, engine, width, height) {
@@ -157,6 +157,14 @@ async function journey(browser, engine, width, height) {
     await page.evaluate(pauseReveal)
     await page.clock.runFor(112)
     await page.waitForFunction(() => window.heldShutters, null, { polling: 30 })
+    await page.evaluate(async () => {
+      const pair = window.heldShutters
+      await Promise.all(pair.map(animation => animation.ready))
+      for (const animation of pair) animation.currentTime = 0
+    })
+    const start = await layout()
+    for (const key of ['top', 'bottom', 'seam'])
+      assert.ok(Math.abs(start[key] - after[key]) < .01, key + ' moved at reveal time zero')
     const first = await capture('reveal-start')
     await page.evaluate(() => {
       for (const animation of window.heldShutters)
@@ -178,7 +186,7 @@ async function journey(browser, engine, width, height) {
     })
     console.log(engine, width, 'mean RGB differences', JSON.stringify(result))
     assert.ok(whiteFraction < .3, 'The opening reveals the room without a white flash')
-    for (const frame of [loading, after, opening]) {
+    for (const frame of [loading, after, start, opening]) {
       for (const k of ['x', 'y', 'width', 'height'])
         assert.ok(Math.abs(frame[k] - before[k]) <= 1, 'Travel control ' + k + ' jumped at handoff')
     }
