@@ -76,9 +76,9 @@ Make a field guide, a prize shelf or a catalog of favorites. Try the [32 worksho
 Add the following to an empty page. Click either keepsake and reload. The labels, total and stars reflect the same collection. Remove `key` to keep choices for this visit only.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/playroom.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/collection.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/materials/wood.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.1/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.1/dist/collection.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.1/dist/materials/wood.css">
 <section class="pr-card pr-stack" data-playroom="garden">
   <h2 class="pr-heading">My finds</h2>
   <div class="pr-binder" data-material="wood" id="finds">
@@ -88,7 +88,7 @@ Add the following to an empty page. Click either keepsake and reload. The labels
   <output id="count"></output>
   <p role="status" id="memory" hidden>Storage unavailable. Stars last for this visit.</p>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/collection.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.1/dist/collection.js"></script>
 <script>
   const buttons = [...document.querySelectorAll('#finds button')]
   const album = Playroom.collection(buttons.map(b => b.value), {
@@ -160,7 +160,7 @@ Use the theme with `@import "playroom-theme/path.css";` after the base imports. 
     <button class="pr-button" type="button" id="reset">Start over</button>
   </div>
 </section>
-<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.0/dist/progress.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/playroom-theme@0.17.1/dist/progress.js"></script>
 <script>
   const get = id => document.getElementById(id)
   const slot = Playroom.saveSlot("camp.trail", { stops: [] }, {
@@ -350,9 +350,19 @@ Import `playroom-theme/composition.css` after the theme. For plain HTML, load `d
 | Frame | Set `--pr-ratio` (width divided by height), `--pr-origin-x`, `--pr-origin-y`, `--pr-radius-x`, `--pr-radius-y` and `--pr-hub-size` (center width). Set a separate ratio on any nested screen. |
 | Individual controls | Set `--pr-tilt` in degrees and `--pr-anchor-max` to cap width. Buttons still inherit Playroom colors, type, density and focus styling. |
 
-The default is an in-flow picture and wrapping controls. The optional helper checks actual bounds, including rotations and the center, after fonts, content or container sizes change. A missing image, an edge crossing, an overlap or a narrow frame restores normal flow. The layout keeps the original nodes and tab order. Fit checks use rectangular bounds, so an irregular drawing can leave some unused space. Put decorative layers outside the measured center.
+The default is an in-flow picture and wrapping controls. The optional helper checks actual bounds, including rotations and the center, after fonts, content or container sizes change. An edge crossing, an overlap or a narrow frame restores normal flow. The layout keeps the original nodes and tab order. Fit checks use rectangular bounds, so an irregular drawing can leave some unused space. Put decorative layers outside the measured center.
+
+The helper checks the first image matching `:scope > .pr-center img`. While that picture loads or if it fails, the frame stays in flow with `data-fallback="image"`. A successful load triggers a new fit check. Images in links and additional center images can affect the measured boxes, but a failed load alone does not trigger this fallback for them. Give illustrated links readable text that survives a missing picture.
 
 `composition(root, { minWidth: 520, gap: 8, change })` takes pixel thresholds. The root gets `data-arranged` on success or `data-fallback` with a reason. The callback receives the reason or an empty string. Call `refresh()` after editing geometry tokens and `destroy()` before discarding the component. Use [scene hotspots](theme-reference.md#scenes-and-reactions) for labels that belong on the artwork.
+
+To give each link a full row in the settled directory, scope the rule to the fallback state. Composition clears the previous reason before measuring a new arrangement. The extra `:not([data-arranged])` guard also keeps directory styles out of measurements on older releases.
+
+```css
+#island[data-fallback]:not([data-arranged]) > .pr-anchor {
+  width: 100%;
+}
+```
 
 ### Stage, playback and feedback
 

@@ -1,9 +1,13 @@
 // The Valley exposed a measurement that can keep a directory stuck after a resize.
 import { chromium, firefox, webkit } from 'playwright'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const dist = new URL('./node_modules/playroom-theme/dist/', import.meta.url)
-const file = (name) => fileURLToPath(new URL(name, dist))
+const dist = process.env.PLAYROOM_CONSUMER
+  ? resolve(process.env.PLAYROOM_CONSUMER, 'node_modules/playroom-theme/dist')
+  : fileURLToPath(new URL('../../dist/', import.meta.url))
+
+const file = (name) => resolve(dist, name)
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {

@@ -1,5 +1,11 @@
 # Playroom changelog
 
+## 0.17.1 · Reliable labels and responsive layouts
+
+- Sequence buttons recover their original text when refreshed or reconnected after the last item. Illustrated labels retain their icons and author edits survive teardown.
+- A composition that switches to a full-width directory can return to its pictured arrangement when space becomes available. Genuine overlap and clipping still trigger fallback.
+- The [Web Component guide](docs/web-components.md) covers activation, initialization and restoration. The [six-site review](docs/research/after-school-field-test/README.md) records where the published 0.17.0 package helped and where custom work remained.
+
 ## 0.17.0 · Interactive worlds
 
 - **Linked sites.** [Link rooms in Layout Lab](docs/research/layout-lab/connected.html#orbit?rooms=1), preview the visitor experience and take it home as offline HTML or a ZIP. The optional [worlds module](docs/interactive-worlds.md) connects sections, native dialogs, activities and pages with text navigation, browser history, focus restoration and optional visit memory.

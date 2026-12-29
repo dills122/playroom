@@ -13,8 +13,10 @@ export function sequence({
 }) {
   const list = () => (typeof items === 'function' ? items() : items)
   // Illustrated buttons opt into relabeling with a text-only child.
-  const target = next?.querySelector?.('[data-pr-label]') ?? next
+  const labelTarget = () => next?.querySelector?.('[data-pr-label]') ?? next
+  const target = labelTarget()
   const label = target?.textContent
+  let written
   let index = -1
   function select(i = 0) {
     const data = list(),
@@ -26,7 +28,10 @@ export function sequence({
     if (next) {
       next.disabled = !n || (!end && final) || (end === 'wrap' && n < 2)
       const value = final && n ? last ?? (end === 'replay' ? 'Replay' : label) : label
-      if (!target.childElementCount && target.textContent !== value) target.textContent = value
+      if (!target.childElementCount && target.textContent !== value) {
+        target.textContent = value
+        written = value === label ? undefined : value
+      }
     }
     if (position) position.textContent = format(index + 1, n)
     if (caption) caption.textContent = data[index]?.textContent?.trim() ?? data[index] ?? ''
@@ -56,6 +61,14 @@ export function sequence({
     destroy() {
       previous?.removeEventListener('click', back)
       next?.removeEventListener('click', forward)
+      // A new binding reads its ordinary label from the DOM. Leave author edits intact.
+      if (
+        written !== undefined &&
+        target === labelTarget() &&
+        !target.childElementCount &&
+        target.textContent === written
+      ) target.textContent = label
+      written = undefined
     },
   }
 }

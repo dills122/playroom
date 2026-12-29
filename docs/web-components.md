@@ -102,6 +102,77 @@ function restoreNote() { /* Restore your app state here. */ }
 
 The preview is optional. Supply a small asset. Playroom waits for the real image and requests decoding, then reveals it. A failed source leaves the browser's alternative text available. Without JavaScript the real image remains visible. For a class-only implementation, put `<img data-preview alt="" src="…">` before the main image inside `.pr-picture` and call `picture(root)` from `playroom-theme/picture`. Call `destroy()` on removal.
 
+### Restore a picker and sequence together
+
+In this smaller version of [Saturday TV](../after-school/kids-wb/saturday.js), a picker chooses a comic and a sequence turns its pages. Keep the links visible if the site script or Playroom fails to load. `manual` lets you set options before registration and hold off binding until both hosts are configured.
+
+```html
+<a href="owl.html">Read Owl</a> · <a href="fox.html">Read Fox</a>
+<div id="reader" hidden>
+  <pr-picker manual role="group" aria-label="Comic">
+    <button type="button">Owl</button>
+    <button type="button">Fox</button>
+  </pr-picker>
+  <pr-sequence manual>
+    <p aria-live="polite"></p>
+    <button type="button">Next panel</button>
+  </pr-sequence>
+</div>
+```
+
+Run this module after the markup. A child’s `pr-ready` bubbles, and a manual host can report ready without a controller. Check the event target and both controllers before restoring.
+
+```js
+import { definePlayroom } from 'playroom-theme/elements'
+
+const reader = document.querySelector('#reader')
+const picker = reader.querySelector('pr-picker')
+const strip = reader.querySelector('pr-sequence')
+const comics = [['Owl wakes.', 'The moon rises.'], ['Fox runs.', 'Fox rests.']]
+const saved = history.state?.reader
+let comic = Number.isInteger(saved?.comic) && comics[saved.comic] ? saved.comic : 0
+let restoring = true
+
+picker.options = {
+  change(index) {
+    comic = index
+    strip.controller.reset()
+  }
+}
+strip.options = {
+  items: () => comics[comic], initial: false, end: 'wrap',
+  caption: strip.querySelector('p'), next: strip.querySelector('button'),
+  change(_, panel) {
+    if (restoring) return
+    try {
+      history.replaceState({ ...history.state, reader: { comic, panel } }, '')
+    } catch { /* Reading still works if the browser blocks saving. */ }
+  }
+}
+function start(event) {
+  if (event.target !== picker && event.target !== strip) return
+  if (!picker.controller || !strip.controller) return
+  reader.removeEventListener('pr-ready', start)
+  picker.controller(comic)
+  const panel = saved?.panel
+  strip.controller.select(Number.isInteger(panel) && comics[comic][panel] ? panel : 0)
+  restoring = false
+  reader.hidden = false
+}
+reader.addEventListener('pr-ready', start)
+definePlayroom('pr-picker', 'pr-sequence')
+for (const host of [picker, strip]) host.removeAttribute('manual')
+```
+
+Saving to the current history entry is optional. Keep draft writes behind the same guard. Here “notify” means calling `change` and emitting `pr-change` for a nonempty list.
+
+| Action | Picker | Sequence |
+| --- | --- | --- |
+| Mount | Sets `aria-pressed` silently from `active` (default 0). | Selects and notifies before `pr-ready` unless `initial: false`. |
+| Repeat | Pressing the selected button notifies again. | Each enabled Next press advances or follows `end`. Selecting the current index again notifies. |
+| Reset | Call `controller(0)` to select silently. | `controller.reset()` selects index 0 and notifies. |
+| Browser Back | On a fresh load, restore the comic silently. | Restore its panel once with writes paused. A cached page can keep both live controls without another `pr-ready`. |
+
 ## Preview a door and come back
 
 [Try the three doors](../starters/doorway/index.html) or [download the starter](research/layout-lab/targets.html#starter). A link takes you somewhere. A button opens a preview. Keep Enter inside that preview as a normal link so it can open in another tab.

@@ -44,6 +44,8 @@ export function composition(root, { minWidth = 520, gap = 8, change } = {}) {
     watched = now
     const items = all.filter((el) => !el.hidden && el.matches('.pr-anchor'))
     const layout = root.dataset.layout
+    // Directory styles can resize the frame or its links. Measure without them.
+    delete root.dataset.fallback
     let reason = root.clientWidth < minWidth ? 'width' : !items.length ? 'empty' : ''
     const picture = root.querySelector(':scope > .pr-center img')
     if (picture && (!picture.complete || !picture.naturalWidth)) reason = 'image'
@@ -84,7 +86,7 @@ export function composition(root, { minWidth = 520, gap = 8, change } = {}) {
     if (reason) {
       root.removeAttribute('data-arranged')
       root.dataset.fallback = reason
-    } else delete root.dataset.fallback
+    }
     if (last !== reason) {
       last = reason
       change?.(reason)

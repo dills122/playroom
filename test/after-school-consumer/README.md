@@ -15,10 +15,8 @@ All three engines exercise the main journeys. Chromium additionally visits every
 
 [The comparison script](measure.mjs) needs a checkout with the requested tag and the repository’s esbuild dependency. It counts source bytes recursively in the six site folders, including untracked CSS, JS, MJS and HTML. Keep scratch files elsewhere. HTML includes inline art, attributes and embedded data. CSS and JS totals count standalone files only. For a formatting check it also minifies each stylesheet and script separately with the same esbuild version on each side. See the [field notes](../../docs/research/after-school-field-test/README.md) for interpretation.
 
-## Run the two open regression cases
+## Verify the fixes
 
-Run `node test/after-school-consumer/sequence-refresh.mjs` separately. This diagnostic exits with a failure on 0.17.0. It loads the installed script with a single sequence and a button, selects the last item, refreshes and selects the first item. The button should say “Next desk” and open the second item. The action works but the caption still says “Final report”. The normal bureau route does not refresh the controller at that point. It checks refresh and removal followed by reinsertion with both a plain button and a labeled icon button.
+Run `npm run build` followed by `npm run test:rebind`. The two original reproductions now run against the built files in Chromium, Firefox and WebKit, with extra checks for genuine overlap, changed focus and recovery. To exercise an installed tarball instead, set `PLAYROOM_CONSUMER` to the absolute path of the consumer project containing `node_modules/playroom-theme`. The installed version must match the working package for `npm run test:after-school -- --npm`.
 
-Run `node test/after-school-consumer/composition-recovery.mjs` to measure recovery from a narrow directory. Each browser tests 600 → 300 → 600px with two anchor links. The unguarded fallback width rule prevents recovery in 0.17.0. With `[data-fallback]:not([data-arranged])` the first link retains focus and both links return to their original positions.
-
-Both commands exit nonzero on the pinned version. Keep them separate from the green browsing tests until the fixes are available.
+The sequence fixture checks both refresh and reinsertion of a plain or illustrated button. A sequence that reached the final report must recover its ordinary Next desk label. The composition fixture measures 600 → 300 → 600px with two links. The original and guarded selectors must both recover without losing focus.

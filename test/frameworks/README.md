@@ -5,7 +5,7 @@ These fixtures are outside the npm package. Use a fresh folder with Node 24 and 
 ```sh
 npm init -y
 npm pkg set type=module
-npm install /absolute/path/playroom-theme-0.17.0.tgz react@19 react-dom@19 @types/react@19 @types/react-dom@19 @angular/core@20 @angular/common@20 @angular/compiler@20 @angular/compiler-cli@20 @angular/platform-browser@20 rxjs typescript@5.9 esbuild@0.27 astro@7
+npm install /absolute/path/playroom-theme-0.17.1.tgz react@19 react-dom@19 @types/react@19 @types/react-dom@19 @angular/core@20 @angular/common@20 @angular/compiler@20 @angular/compiler-cli@20 @angular/platform-browser@20 rxjs typescript@5.9 esbuild@0.27 astro@7
 npx ngc -p tsconfig.json
 npx esbuild compiled/angular.js compiled/playroom.js --bundle --outdir=dist-app --format=iife
 npx astro build

@@ -1,4 +1,6 @@
 // Exercise the same public Web Component journeys under a GitHub Pages prefix in all engines.
+import { pathToFileURL } from 'node:url'
+import { resolve } from 'node:path'
 import { readdir, readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { chromium, firefox, webkit } from 'playwright'
@@ -12,12 +14,17 @@ const requested = options.filter((arg) => arg !== '--npm')
 for (const arg of requested) assert.ok(engines.some((e) => e.name() === arg), 'Unknown engine ' + arg)
 let theme
 if (options.includes('--npm')) {
-  const consumer = new URL('./after-school-consumer/', import.meta.url)
+  const consumer = process.env.PLAYROOM_CONSUMER
+    ? pathToFileURL(resolve(process.env.PLAYROOM_CONSUMER) + '/')
+    : new URL('./after-school-consumer/', import.meta.url)
   theme = new URL('node_modules/playroom-theme/', consumer)
   const manifest = async (root) => JSON.parse(await readFile(new URL('package.json', root), 'utf8'))
   const installed = await manifest(theme)
   assert.equal(installed.name, 'playroom-theme')
-  assert.equal(installed.version, (await manifest(consumer)).dependencies['playroom-theme'])
+  const expected = process.env.PLAYROOM_CONSUMER
+    ? (await manifest(new URL('../', import.meta.url))).version
+    : (await manifest(consumer)).dependencies['playroom-theme']
+  assert.equal(installed.version, expected)
   console.log('Serving dist/ and fonts/ only from npm playroom-theme@' + installed.version)
 }
 const { server, base } = await exampleServer(theme)
