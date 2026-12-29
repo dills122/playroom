@@ -6,6 +6,7 @@ import { once } from 'node:events'
 import { readFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 import demos from '../gallery/catalog.js'
+import { treehouse } from './treehouse.mjs'
 
 const live = process.argv.includes('--live')
 const catalog = JSON.parse(await readFile(new URL('../catalog.json', import.meta.url)))
@@ -43,6 +44,7 @@ try {
     site.protocol = 'http:'
     site.host = '127.0.0.1:' + server.address().port
   }
+  if (!live) await treehouse(browser, site)
   const failures = []
   const page = await browser.newPage({
     viewport: { width: 1180, height: 760 },
