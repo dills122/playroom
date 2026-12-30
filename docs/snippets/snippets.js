@@ -84,7 +84,7 @@
       ++revision
       reset()
       const lang = pre.dataset.snippet
-      label.textContent = ({ bash: 'Shell', javascript: 'JS' })[lang] || lang.toUpperCase()
+      label.textContent = pre.dataset.snippetLabel || ({ bash: 'Shell', javascript: 'JS' })[lang] || lang.toUpperCase()
       if (!pre.dataset.copyButton) button.textContent = 'Copy ' + (lang === 'bash' ? 'command' : label.textContent)
       if (!pre.hasAttribute('aria-label')) pre.setAttribute('aria-label', 'Example source')
       panel.hidden = pre.hidden

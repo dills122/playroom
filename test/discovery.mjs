@@ -97,6 +97,8 @@ try {
       ['layout engine', '../research/layout-lab/index.html'],
       ['wireframe', '../../wireframes/index.html#all'],
       ['install', '#get-started'],
+      ['astro', '../../starters/moon-mail/index.html'],
+      ['pinecone fm', '../../starters/astro/index.html'],
       ['tokens', '../../showcase/index.html#tokens'],
       ['colors', '../theme-studio/index.html'],
       ['dark mode', '../theme-studio/index.html'],

@@ -117,6 +117,12 @@ const guideDirectory = (() => {
       'motion|animation|timeline|travel|transition|page transitions|page transition|safeplacement|safe placement|attachment|placement|coordinatemotion|stagger|playroom.safeplacement|playroom.coordinatemotion|playroom.travel|travel.js|motion.js|placement.js|sound|reverse|lab 6|lab 6.0',
     ],
     [
+      'Tutorial',
+      'Build your first Astro site · Moon Mail',
+      '../../starters/moon-mail/index.html',
+      'astro|astro tutorial|astro starter|astro setup|moon mail|moonmail|first site|first page|tutorial|from scratch|beginner',
+    ],
+    [
       'Starter',
       'Build a radio in Astro',
       '../../starters/astro/index.html',
