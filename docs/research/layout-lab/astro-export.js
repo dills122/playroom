@@ -21,7 +21,7 @@ async function exportAstro(project, key, mode) {
     private: true,
     type: 'module',
     scripts: { dev:'astro dev', build:'astro build', preview:'astro preview' },
-    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.22.0' },
+    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.22.1' },
   }
   files['package.json'] = encode(JSON.stringify(manifest, null, 2) + '\n')
   files['project.json'] = encode(JSON.stringify(project, null, 2) + '\n')
@@ -35,7 +35,7 @@ Start with Node.js 24 and npm. Run these commands from the unzipped folder.
 Open the local URL Astro prints. Run npm run build to make the static site in dist/.
 Run npm run preview to check it. Use a web server to serve dist/.
 
-${embedded ? 'The included Playroom 0.22.0 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.22.0 from npm. Download again from the hosted editor for the bundled package.'}
+${embedded ? 'The included Playroom 0.22.1 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.22.1 from npm. Download again from the hosted editor for the bundled package.'}
 
 ## Make it yours
 
@@ -119,8 +119,12 @@ const tour = worlds(site, {
   returnTarget: () => drawing.querySelector('button[aria-pressed="true"]')
 })
 
+drawing.addEventListener('pr-activate', ({ detail }) => {
+  notice.hidden = true
+  if (!detail.layer.destination) show(detail.layer.label + ' selected')
+})
 bindScene(drawing, {
-  project,
+  project: { ...project, destinations: stops },
   root: site,
   world: tour,
   breakpoint: 550,

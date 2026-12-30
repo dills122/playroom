@@ -1767,6 +1767,7 @@
     const keys = new Set(signs.map(l => l.discovery || l.destination).filter(k => k && k !== 'home'))
     // A directory visit tells us which destination opened, not which alias was pressed.
     const direct = new Set(signs.filter(l => !l.discovery).map(l => l.destination))
+    let visiting
     function updateCount(state) {
       if (state.total) progress.textContent = state.count + ' of ' + state.total + ' found'
     }
@@ -1777,7 +1778,7 @@
     if (seen) {
       updateCount(seen)
       document.addEventListener('pr:visit', ({detail}) => {
-        if (detail.world === world && direct.has(detail.id)) seen.mark(detail.id)
+        if (detail.world === world && detail.id !== visiting && direct.has(detail.id)) seen.mark(detail.id)
       })
     }
     document.querySelector('span').textContent = p.parameter
@@ -1799,9 +1800,14 @@
           activate(k, l) {
             selected = k
             status.hidden = true
-            if (world && l.destination && world.go(l.destination)) {
-              seen.mark(l.discovery || l.destination)
-              return
+            if (world && l.destination) {
+              visiting = l.destination
+              try {
+                if (world.go(l.destination)) {
+                  seen.mark(l.discovery || l.destination)
+                  return
+                }
+              } finally { visiting = undefined }
             }
             status.textContent = l.destination ? l.label + ' → ' + l.destination : l.label + ' selected'
             status.hidden = false
@@ -1925,7 +1931,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.22.0. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.22.1. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {
