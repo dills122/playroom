@@ -1,5 +1,10 @@
 # Playroom changelog
 
+## 0.20.1 · Lighter Treehouse
+
+- The eight Treehouse pages share a generated bundle of nine Web Component registrations. The standalone all-elements script remains available.
+- Verify the public registrations against the installed package, enforce a compressed size budget and check the fallback links with that bundle blocked.
+
 ## 0.20.0 · Smaller sites and Layout Lab 6.1
 
 - **Registration.** `playroom registrations` generates named imports for literal tags and accepts additional dynamic tags with `--include`. Bundlers can remove unused collection and progress modules. Keep the ESM files together when self-hosting. The standalone `elements.js` still registers all 150 tags.

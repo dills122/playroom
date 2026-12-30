@@ -186,12 +186,15 @@ export async function sectorDependencies(browser, site) {
   const base = new URL('after-school/sector-v/', site)
   for (const path of ['index.html', 'workshop.html']) {
     const tree = path === 'index.html'
-    const assets = [null, 'world.css', 'playroom.css', 'stage.css', 'elements.js']
+    const assets = [null, 'world.css', 'playroom.css', 'stage.css', 'sector-v.js']
     if (tree) assets.push('placement.js')
     for (const asset of assets) {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' })
       try {
-        if (asset) await page.route('**/dist/' + asset, route => route.abort())
+        if (asset) {
+          const path = asset === 'sector-v.js' ? 'after-school/registrations/' : 'dist/'
+          await page.route('**/' + path + asset, route => route.abort())
+        }
         await page.goto(new URL(path, base).href)
         const state = await page.evaluate(() => {
           const style = selector => getComputedStyle(document.querySelector(selector))
@@ -209,12 +212,12 @@ export async function sectorDependencies(browser, site) {
         assert.equal(state.world === 'grid', asset !== 'world.css', why)
         assert.equal(state.stage !== '0px', asset !== 'stage.css', why)
         assert.equal(state.face !== 'none', asset !== 'playroom.css', why)
-        if (asset !== 'elements.js') {
+        if (asset !== 'sector-v.js') {
           assert.equal(state.layout === (tree ? 'grid' : 'flex'), asset !== 'playroom.css', why)
         }
-        assert.equal(state.pins, tree && asset !== 'elements.js' ? 6 : 0, why)
-        assert.equal(state.active, asset === 'elements.js' ? 0 : 2, why)
-        assert.equal(state.fallback, asset === 'elements.js', why)
+        assert.equal(state.pins, tree && asset !== 'sector-v.js' ? 6 : 0, why)
+        assert.equal(state.active, asset === 'sector-v.js' ? 0 : 2, why)
+        assert.equal(state.fallback, asset === 'sector-v.js', why)
         if (tree && (!asset || asset === 'placement.js')) {
           await page.setViewportSize({ width:390, height:844 })
           await page.click('.rooms [data-room=base]')

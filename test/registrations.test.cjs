@@ -136,3 +136,18 @@ for (const [names, limit] of [
       assert.doesNotMatch(inputs.join('\n'), /(?:^|[/\\])(?:collection|progress)\.m?js$/m)
   })
 }
+
+test('Treehouse ships one small registration bundle across all eight routes', () => {
+  const { readFileSync, readdirSync } = require('node:fs')
+  const pages = join(root, 'after-school', 'sector-v')
+  const file = join(root, 'after-school', 'registrations', 'sector-v.js')
+  const routes = readdirSync(pages).filter(path => path.endsWith('.html'))
+  assert.ok(routes.length >= 8)
+  for (const route of routes) {
+    const html = readFileSync(join(pages, route), 'utf8')
+    assert.equal(html.split('../registrations/sector-v.js').length, 2, route)
+    assert.doesNotMatch(html, /dist\/elements\.js/, route)
+  }
+  const size = gzipSync(readFileSync(file)).length
+  assert.ok(size <= 16 * 1024, 'Treehouse registrations reached ' + size + ' gzip bytes')
+})
