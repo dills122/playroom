@@ -8,8 +8,8 @@
   const hints = [
     'Look for a plain heading and one sentence.',
     'The Shelf palette gives the page its cream paper and blue ink.',
-    'The chip, heading and address are three children of one stack.',
-    'Open the letter. Press Escape to return to the inbox.',
+    'An Air mail chip and the heading sit inside a paper card.',
+    'Read Luna’s letter. Press Escape, then see what Pip found.',
     'Change the palette and button corners. Your copyable code changes too.',
     'Try your finished inbox with the keyboard.',
   ]
@@ -23,8 +23,8 @@
   const parts = {
     import: /^---\n[\s\S]*?\n---/,
     body: /^  <body[\s\S]*?<\/body>/m,
-    elements: /^import 'playroom-theme\/elements.css'/m,
-    button: /^ +<details>[\s\S]*?<\/details>/m,
+    elements: /^import 'playroom-theme\/elements.css'[\s\S]*?^\]/m,
+    button: /^ +\{letters\.map[\s\S]*?\)\)\}/m,
     dialog: /^ +<pr-dialog [\s\S]*?<\/pr-dialog>/m,
     script: /^ +<script>[\s\S]*?<\/script>/m,
     palette: /^ +<body [^>]+>/m,
@@ -52,7 +52,8 @@
     const doc = frame.contentDocument
     if (doc?.querySelector('article img')) {
       doc.body.dataset.playroom = get('palette').value
-      doc.querySelector('article summary').style.setProperty('--pr-button-radius', get('radius').value)
+      for (const opener of doc.querySelectorAll('article summary'))
+        opener.style.setProperty('--pr-button-radius', get('radius').value)
     }
   }
 
@@ -69,7 +70,7 @@
       frame.contentWindow.location.replace(get('separate').href)
     }
     get('hint').textContent = finished
-      ? 'Try Open letter. Then choose This step to compare.'
+      ? 'Read the three letters. Then choose This step to compare.'
       : hints[current]
     customize()
   }

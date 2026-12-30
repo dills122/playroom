@@ -10,7 +10,9 @@ Catherine’s quarterly report looks suspicious. Open the flip chart, safe and r
 2. Give each picture control and its matching directory button the same `data-key`. Playroom’s `pr-connected` in commands mode forwards picture clicks to the ordinary buttons. The keyboard, mouse and touch paths all open the same dialogs through `worlds()`. Style `[data-partner]` to highlight both ends of a pair on hover or keyboard focus.
 3. Connect the two accounts with `pr-picker`, `data-pr-panel` and `autoLinks()`. Calling `restore('report', 'official')` when switching cases resets the displayed account. The profile’s `pr-sequence` cycles Catherine’s replies.
 4. Check the smallest phone view. Two overlapping regions can send the picture to the fallback directory. Keep targets at least 44 CSS pixels wide and tall without covering adjacent objects. The artwork scales independently of the shelf button’s minimum size.
-5. Three cases share the same dialog. Give the safe and its matching archive entry the same `data-pr-discovery="budapest"` value. Calling `seen.mark('budapest')` marks both copies and counts the city once. The two other cases stay unopened.
+5. Three cases share the same dialog. Give the safe and its matching archive entry the same `data-pr-discovery="budapest"` value. The Next button points to the next city with the same attribute. The `onActivate` callback receives the destination (`file`), discovery (a city ID) and opener from any route. Only an accepted activation changes the incident. Calling `seen.mark('budapest')` marks both copies and counts the city once. Check the safe’s stamp, reopen Budapest in Case map and compare the total.
+6. Open a case and choose Next. Focus moves to the new title, the statement resets and the media matches the city. Open Case map to find the last file highlighted. Escape returns to the office. The original office control is the fallback if a dialog replaces the opener.
+7. Try reduced motion or block a film request to read the stills. Change Sound in the viewer, close the file and check its matching office control. The sound preference survives reload while cases reset each session.
 
 [Theme overrides](tokens.css) set the palette. [Office styles](office.css) handle the illustrated desk, placement, hints and player. The [sound helper](../../docs/sound.md) coordinates the two mute buttons, native volume, short object sounds and pausing on close. [Office assets](sound.js) supply the cues and captions. Reduced motion starts each file with three stills. The films carry their own synchronized audio.
 
@@ -18,7 +20,7 @@ Catherine’s quarterly report looks suspicious. Open the flip chart, safe and r
 
 Open `index.html` in a checkout or serve the repository root. For changes to the authored modules, run `npm ci` and `npm run build` at the repository root. The committed `app.js` bundle lets the gallery preview work over HTTP and from disk. The same imports work in a bundler using the published `playroom-theme` package. Load its `playroom.css`, `connected.css`, `composition.css` and `elements.css` stylesheets and configure the bundler to load MP3s as data URLs and WebVTT files as text.
 
-This example uses Playroom 0.22.1. The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
+This example uses Playroom 0.23.0. The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
 
 ## Credits
 

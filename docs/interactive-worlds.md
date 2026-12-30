@@ -108,9 +108,32 @@ Run `npm run test:worlds` for the three sites and the editable starter. Use `npm
 
 For a listening check, open [the sample site](../worlds/plaza/index.html) in Safari with VoiceOver. Find the text navigation, open Moon Lab, move to the controls, then go Back. Verify that the room name and return link make sense without seeing the drawing. Open and dismiss the poll. On a physical phone, rotate mid-activity and test every visible target, the text links and a saved visit after reload. Record the browser, device and actual announcements separately from automated tests.
 
+## Several routes into one window
+
+[Lady International](../adventures/lady-international/office.js) updates a case file from the same callback whether you use the picture, menu or Next button. A plain button can carry the same information as an illustration.
+
+```html
+<button data-pr-go="Reef" data-key="Cave" data-pr-discovery="anglerfish">Read the cave log</button>
+```
+
+```js
+const tour = worlds(root, {
+  history: false,
+  onActivate({ id, key, discovery, opener }) {
+    console.log(id, key, discovery, opener)
+  }
+})
+```
+
+`id` identifies the destination, `key` the sign and `discovery` the item to count. Both keys default to the destination. The opener is the original element, or null for a call without an opener. You can also pass `{ key, discovery, opener }` as the second argument to `go` or `open`.
+
+The callback runs for each accepted activation, including a different page of an open file. Starting a world and restoring browser history stay silent. The bubbling `pr:visit` event includes the same object in `detail.action` for activations. A direct visit via history can have no action.
+
+`tour.visited` tracks destinations. `tour.discovered` tracks items. An opt-in world ID saves both lists separately. Older saves carry forward direct visits. A scene counts just the discovery keys in its drawing. A keyed menu can use `data-pr-discovered` for its stamps.
+
 ## When the opener disappears
 
-A phone can switch from a picture map to a text menu while a dialog is open. Let the native dialog restore focus first. Supply a visible fallback when its original button can disappear.
+A phone can switch from a picture map to a text menu while a dialog is open. The native dialog tries to restore focus first. If focus is lost, Playroom tries your optional fallback, then the opener and available controls in the original connected drawing.
 
 ```js
 const menu = new Map([...root.querySelectorAll('nav [data-pr-open]')]

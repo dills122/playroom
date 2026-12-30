@@ -50,7 +50,7 @@ function edit({ page, map }, parts) {
     map = map.replace(/bind: \{ dy: .+/, '$&,\n' + parts.destination)
       .replace(/\]\)\n\}\s*$/, ']),\n' + parts.notes + '\n}')
     page = page.replace(/<output.*<\/output>/, parts.progress)
-      .replace('</section>', '</section>\n' + parts.windows)
+      .replace('</section>', '</section>\n' + parts.windows + '\n' + parts.crewLink)
       .replace(/<script>[\s\S]*?<\/script>/, parts.script)
   }
   return { page, map }
@@ -95,6 +95,14 @@ async function walk(p) {
     if (i) {
       await check(mapFile, '#fullMap', files.map)
       await p.click('#files summary')
+    }
+    if (i === 5) {
+      await p.click('#crewFiles summary')
+      for (const [name, file] of [['crew','src/crew.js'], ['log','src/pages/crew.astro']]) {
+        const selector = '[data-crew="' + name + '"]'
+        await check(file, selector, await p.textContent(selector))
+      }
+      await p.click('#crewFiles summary')
     }
     assert.equal(await view.locator('.pr-hit').count(), [0, 1, 4, 4, 4, 4][i])
     if (i === 1 || i === 2) {
@@ -179,6 +187,56 @@ async function explore(p) {
   await p.locator('#Reef[open]').waitFor()
 }
 
+async function crew(p) {
+  await p.setViewportSize({ width: 1100, height: 830 })
+  await p.goto(guide + 'preview/')
+  assert.equal(await p.getAttribute('a[href="./crew/"]', 'href'), './crew/')
+  await p.goto(guide + 'preview/crew/')
+  const port = id => p.locator('#chart button[data-key="' + id + '"]')
+  const button = id => p.locator('nav [data-key="' + id + '"]')
+  const check = async (id, count) => {
+    const win = id === 'Cave' ? 'Reef' : id
+    const note = p.locator('#' + win + '[open] [data-note="' + id + '"]')
+    await note.waitFor()
+    await note.locator('h2:focus').waitFor()
+    assert.equal(await note.locator('h2').textContent(), project.destinations.find(n => n.id === id).title)
+    assert.equal(await p.textContent('output'), count + ' of 4 stamps')
+    assert.equal(await p.locator('nav [data-pr-discovered]').count(), count)
+    assert.ok(await button(id).evaluate(node => node.hasAttribute('data-pr-discovered')))
+  }
+  const close = async opener => {
+    await p.keyboard.press('Escape')
+    await opener.and(p.locator(':focus')).waitFor()
+  }
+  await port('Cave').press('Enter')
+  await check('Cave', 1)
+  assert.equal(await button('Cave').getAttribute('data-pr-discovery'), 'anglerfish')
+  assert.equal(await button('Reef').getAttribute('data-pr-discovery'), 'Reef')
+  await close(port('Cave'))
+  await button('Cave').press('Enter')
+  await check('Cave', 1)
+  await p.locator('#Reef[open] [data-key="Reef"]').press('Enter')
+  await check('Reef', 2)
+  await close(button('Cave'))
+  await p.getByRole('slider').press('End')
+  await port('Reef').press('Enter')
+  await check('Reef', 2)
+  await p.setViewportSize({ width: 375, height: 812 })
+  await p.waitForFunction(() => document.querySelector('#chart').controller.report.width === 480)
+  await close(port('Reef'))
+  assert.equal(await p.getByRole('slider').inputValue(), '100')
+  await port('Wreck').click()
+  await check('Wreck', 3)
+  await close(port('Wreck'))
+  await button('Lab').press('Enter')
+  await check('Lab', 4)
+  await close(button('Lab'))
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await p.locator('header a').click()
+  await p.locator(reef).waitFor()
+  assert.equal(p.url(), guide + 'preview/')
+}
+
 // Run with --rebuild under Node 24 after npm ci in examples/bubble-bay.
 // The browser-only CI jobs run on Node 22 without the starter's Astro installation.
 async function rebuild(p, drawing) {
@@ -260,6 +318,7 @@ async function test(engine) {
     p.on('response', r => { if (r.status() >= 400) errors.push(r.url()) })
     await walk(p)
     await explore(p)
+    await crew(p)
     await lab(p)
     assert.deepEqual(errors, [])
     const plain = await browser.newPage({ javaScriptEnabled: false })
@@ -268,7 +327,12 @@ async function test(engine) {
     assert.equal(await plain.locator('input:visible').count(), 0)
     await plain.locator('summary').first().click()
     await plain.locator('details[open] p').waitFor()
-    console.log(engine.name(), 'Bubble Bay lessons, copy, dialogs, 202 slider positions, fallback and Layout Lab passed')
+    await plain.goto(guide + 'preview/crew/')
+    assert.equal(await plain.locator('details').count(), 4)
+    assert.equal(await plain.locator('#home:visible').count(), 0)
+    await plain.locator('summary').first().click()
+    await plain.locator('details[open] p').waitFor()
+    console.log(engine.name(), 'Bubble Bay lessons, copy, crew log, 202 slider positions, fallback and Layout Lab passed')
   } finally {
     await browser.close()
   }

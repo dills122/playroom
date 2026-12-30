@@ -1,4 +1,5 @@
 // Connected illustrations. Everything resolves in drawing units before the viewport fit.
+import { visibleSigns } from './visible.mjs'
 import { partners } from './partners.mjs'
 import { plot } from './geometry.mjs'
 const ns = 'http://www.w3.org/2000/svg'
@@ -522,6 +523,7 @@ export function connected(root, project, options = {}) {
       selected = report.controls[0].key
       report = resolveConnected(frame, value, selected, scale, options.obstacles)
     }
+    report.variant = frame === project.tall ? 'tall' : 'wide'
     report.fallbackReasons = report.issues.filter((i) =>
       ['under-44px', 'overlap', 'obstructed', 'outside'].includes(i.code)
     )
@@ -817,16 +819,7 @@ export function moveLayer(layer, resolved, dx, dy) {
 }
 
 export function compareFrames(project) {
-  function targets(frame) {
-    const by = new Map(frame.layers.map((l) => [l.key, l]))
-    return frame.layers
-      .filter((l) => {
-        if (!isTarget(l) || by.get(l.follow)?.hidden) return false
-        for (let n = l; n; n = by.get(n.parent)) if (n.hidden) return false
-        return true
-      })
-      .map((l) => l.key)
-  }
+  const targets = frame => visibleSigns(frame).map(l => l.key)
   validateConnected(project)
   const wide = targets(project.wide),
     tall = targets(project.tall || project.wide)

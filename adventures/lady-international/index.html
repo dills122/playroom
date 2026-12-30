@@ -71,7 +71,7 @@
     <noscript>Office closed. Watch the films directly in <a href="films/warsaw.mp4">Warsaw</a>, <a href="films/budapest.mp4">Budapest</a> and <a href="films/prague.mp4">Prague</a>.</noscript>
   </section>
   <dialog id="file" data-playroom="shelf" class="pr-window pr-dialog" aria-labelledby="film-title">
-    <header class="bar pr-window-title"><h2 id="film-title">Incident report</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
+    <header class="bar pr-window-title"><h2 id="film-title" tabindex="-1">Incident report</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
     <div class="paper pr-window-body">
       <div class="subhead"><strong id="stamp"></strong><span id="clock"></span>
         <button type="button" class="pr-button sound-switch" data-pr-sound data-pr-cue="button" aria-label="Sound" aria-pressed="true">
@@ -105,7 +105,7 @@
       </section>
       <div class="pager pr-dialog-actions">
         <button class="pr-button" data-pr-cue="folder" data-pr-open="archive">Case map</button>
-        <button id="next" class="pr-button">Next file →</button>
+        <button id="next" class="pr-button" data-pr-open="file" data-pr-cue="folder">Next file →</button>
       </div>
     </div>
   </dialog>

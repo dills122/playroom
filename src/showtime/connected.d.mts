@@ -103,6 +103,8 @@ export interface ResolvedControl extends ResolvedLayer {
   outline: string
 }
 export interface ConnectedReport {
+  /** Present on a mounted drawing. */
+  variant?: Variant
   width: number
   height: number
   value: number

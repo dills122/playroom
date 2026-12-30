@@ -1,12 +1,16 @@
+import type { Activation, ActivationOptions } from './activation.mjs'
+export type { Activation, ActivationOptions } from './activation.mjs'
 type DestinationBase = { id: string; title: string }
 export type Destination = DestinationBase &
   (
     | { kind: 'room'; text?: string; next?: string }
     | { kind: 'dialog'; text?: string }
     | { kind: 'link'; href: string }
-    | { kind: 'activity' }
+    | { kind: 'activity'; text?: string }
   )
 export interface WorldOptions {
+  /** Accepted activations only. Initial display and history restoration are silent. */
+  onActivate?: (event: Activation) => void
   /** Name a site to persist its visits on this device. */
   id?: string
   /** Set false for an embedded experience without URL changes. */
@@ -20,8 +24,9 @@ export interface World {
   readonly current: string
   readonly home: string
   readonly visited: string[]
-  go(id: string): boolean
-  open(id: string): boolean
+  readonly discovered: string[]
+  go(id: string, options?: ActivationOptions): boolean
+  open(id: string, options?: ActivationOptions): boolean
   back(): void
   destroy(): void
 }

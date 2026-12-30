@@ -1,4 +1,4 @@
-// Replay one authored route through the real Lab preview and downloaded site.
+// Replay one authored route in Preview, offline HTML and the unpacked starter ZIP.
 // --rebuild also installs the exported Astro project and visits its compiled output.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
@@ -57,7 +57,7 @@ async function astro(page) {
   return exampleServer(undefined, pathToFileURL(join(cwd, 'dist') + '/'))
 }
 
-async function visit(scene, resize) {
+async function visit(scene, resize, reload) {
   const hit = key => scene.locator('#drawing button[data-key="' + key + '"]')
   const count = () => scene.locator('output').textContent()
   async function open(button, id) {
@@ -72,6 +72,12 @@ async function visit(scene, resize) {
   await hit('Lab').waitFor()
   const route = { start: await count() }
   route.cave = await open(hit('Cave'), 'Reef')
+  if (reload) {
+    // Restore the explicit Cave discovery, not just the Reef dialog it opened.
+    await reload()
+    await hit('Lab').waitFor()
+    assert.equal(await count(), route.cave, 'Keep the Cave stamp across page loads')
+  }
   route.repeat = await open(hit('Cave'), 'Reef')
   route.menu = await open(scene.locator('[data-pr-directory] [data-pr-go="Reef"]'), 'Reef')
   route.reef = await open(hit('Reef'), 'Reef')
@@ -117,14 +123,22 @@ async function verify(engine) {
     await page.click('#save')
     const file = join(root, engine.name() + '.html')
     await download(page, '#html', file)
-    const readSite = async url => {
+    const readSite = async (url, restore = false) => {
       const site = await context.newPage()
       await site.goto(url)
-      const result = await visit(site, size => site.setViewportSize(size))
+      const result = await visit(site, size => site.setViewportSize(size), restore && (() => site.reload()))
       await site.close()
       return result
     }
     routes.offline = await readSite(pathToFileURL(file).href)
+    const zip = join(root, engine.name() + '.zip')
+    const path = join(root, engine.name())
+    await download(page, '#zip', zip)
+    await run('unzip', ['-q', zip, '-d', path])
+    const dir = pathToFileURL(path + '/')
+    const starter = await exampleServer(dir, dir)
+    try { routes.starter = await readSite(starter.base, true) }
+    finally { starter.server.close() }
     if (process.argv.includes('--rebuild')) {
       built ??= await astro(page)
       routes.astro = await readSite(built.base)

@@ -1,6 +1,21 @@
 ---
 import 'playroom-theme/playroom.css'
 import 'playroom-theme/elements.css'
+
+const letters = [
+  {
+    key: 'luna', from: 'Luna', subject: 'Missing moon rock',
+    note: 'I tried to mail you a moon rock. It floated out of the envelope. Look up tonight and wave if you see it!'
+  },
+  {
+    key: 'pip', from: 'Pip', subject: 'A very long tail',
+    note: 'You know the tail on my comet? It stretches all the way past the mailroom. I think your rock is tangled in it.'
+  },
+  {
+    key: 'nova', from: 'Nova', subject: 'Special delivery!',
+    note: 'Found it! Pip and I wrapped your rock in a little parachute. Check the flowerpot by your back door.'
+  }
+]
 ---
 
 <!doctype html>
@@ -11,26 +26,38 @@ import 'playroom-theme/elements.css'
     <title>Moon Mail</title>
   </head>
   <body data-playroom="shelf">
-    <header class="pr-banner p-5 text-center">
+    <header class="pr-banner p-3 text-center">
       <h1 class="pr-display">Moon Mail</h1>
     </header>
-    <main class="pr-container p-5">
+    <main class="pr-container p-3">
       <article class="pr-card pr-stack items-center">
-        <span class="pr-chip">1 letter</span>
-        <h2 class="pr-heading">From Luna</h2>
-        <p>Sent from the Sea of Tranquility.</p>
-        <details>
-          <summary class="pr-button" data-pr-open="letter">Open letter</summary>
-          <div class="pr-stack" data-pr-content>
-            <h2 id="subject" class="pr-heading">Dear Earth,</h2>
-            <p>I tried to mail you a moon rock. It floated out of the
-              envelope. Look up tonight and wave if you see it!</p>
-            <p>Love, Luna</p>
+        <div class="pr-cluster justify-center">
+          <div>
+            <span class="pr-chip">Air mail</span>
+            <h2 class="pr-heading">Your inbox</h2>
           </div>
-        </details>
+        </div>
+        {letters.map(letter => (
+          <details class="w-full">
+            <summary class="pr-button w-full justify-between text-left"
+              data-tone="paper" data-pr-open="letter" data-key={letter.key}>
+              <span>
+                <span class="pr-label">From {letter.from}</span><br />
+                {letter.subject}
+              </span>
+              <span class="pr-chip" hidden>Read</span>
+            </summary>
+            <div class="pr-stack p-3" data-pr-content aria-labelledby={letter.key}>
+              <h2 class="pr-heading" id={letter.key}>{letter.subject}</h2>
+              <p>Dear Earth,</p>
+              <p>{letter.note}</p>
+              <p>Love, {letter.from}</p>
+            </div>
+          </details>
+        ))}
       </article>
       <pr-dialog id="letter">
-        <dialog class="pr-dialog pr-stack" aria-labelledby="subject">
+        <dialog class="pr-dialog pr-stack" aria-label="Moon Mail letter">
           <button class="pr-button" type="button" data-pr-close>Back to inbox</button>
         </dialog>
       </pr-dialog>
@@ -40,7 +67,11 @@ import 'playroom-theme/elements.css'
       import { bindDialogs } from 'playroom-theme/dialogs'
 
       defineDialog()
-      bindDialogs()
+      bindDialogs(document, {
+        onActivate({ opener }) {
+          opener?.querySelector('.pr-chip')?.removeAttribute('hidden')
+        }
+      })
     </script>
   </body>
 </html>

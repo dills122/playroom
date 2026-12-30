@@ -25,7 +25,7 @@ async function zip(page, dest, bundled = true) {
   const read = name => readFile(join(dest, name), 'utf8')
   const manifest = JSON.parse(await read('package.json'))
   assert.equal(manifest.dependencies.astro, '7.5.3')
-  assert.equal(manifest.dependencies['playroom-theme'], bundled ? 'file:' + archive : '0.22.1')
+  assert.equal(manifest.dependencies['playroom-theme'], bundled ? 'file:' + archive : '0.23.0')
   if (bundled)
     assert.ok((await readFile(join(dest, archive))).equals(await readFile('starters/' + archive)))
   assert.match(await read('src/pages/index.astro'), /playroom-theme\/connected\.css/)

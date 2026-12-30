@@ -109,9 +109,15 @@ h1 span { display:inline-block; color: var(--gilt); font: italic 700 .75em Georg
   text-shadow:0 1px 4px var(--plum);
 }
 .directory { justify-content: center; margin: var(--space-3xl) auto var(--space-lg); gap:clamp(var(--space-2xs),1.6vw,var(--space-2xl)) }
-.directory .pr-button { min-width: 15%; --pr-control-pad:.5em .83em }
+.directory .pr-button { position:relative; min-width: 15%; --pr-control-pad:.5em .83em }
 .directory button[data-key="lady"] { --pr-primary:var(--color-cranberry); --pr-on-primary:var(--color-button-text) }
 .directory button[data-key="map"] { --pr-primary:var(--color-map-green); --pr-on-primary:var(--color-button-text) }
+.directory [data-pr-discovered]::after {
+  content: '✓'; position:absolute; right:-6px; top:-8px;
+  color:var(--lamplight); background:var(--color-map-green);
+  border:2px solid var(--lamplight); border-radius:50%;
+  width:1.35rem; height:1.35rem; font:700 1rem/1.1 var(--pr-body);
+}
 .directory button[data-partner] { outline: 3px solid var(--lamplight); outline-offset: 3px }
 footer.pr-cluster { color:var(--color-office-footer); justify-content:space-between; font-size:.88rem; font-weight:700 }
 footer span:first-child { font:700 .77rem Georgia,serif; letter-spacing:.1em; text-transform:uppercase }
@@ -147,6 +153,7 @@ video { display:block; width:100%; height:auto; aspect-ratio:16/9 }
 #trips { margin-top:1rem }
 #trips button { width:100%; justify-content:flex-start; text-align:left; gap:var(--space-lg); padding:var(--space-2xs); --pr-primary:var(--color-ticket) }
 #trips img { width:34%; height:auto; border-radius:6px }
+#trips [aria-current=true] { --pr-primary:var(--gilt); outline:3px solid var(--seal); outline-offset:1px }
 #trips small { font:700 .9rem var(--pr-body); display:block; color:var(--seal); margin-bottom:3px }
 @media (prefers-reduced-motion:no-preference) {
   dialog[open] { animation:unseal .2s ease-out }

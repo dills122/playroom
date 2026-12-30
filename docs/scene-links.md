@@ -67,4 +67,23 @@ console.log(seen.count, seen.total, seen.keys) // 1, 3, ['prague']
 
 Elements such as `<button data-pr-discovery="prague">Prague</button>` gain `data-pr-discovered` when marked. Your code decides what counts. Supply `initial` to restore known keys or `onChange(key, state)` to update a custom display. `reset()` clears the set and reports a null key. `destroy()` restores the original attributes. No storage is written.
 
-For a problem with a connection, use [Interaction checks](lab63.md#check-the-experience), [the live Inspector](devtools.md) or [the command line](check.md).
+## Follow a sign
+
+In the [Crew Log](../examples/bubble-bay/src/pages/crew.astro), **Cave** opens the **Reef** window and earns the **anglerfish** stamp. Turning to the Reef page in that window earns a separate stamp. The [chart](../examples/bubble-bay/src/crew.js) supplies both the drawing and the text menu.
+
+```js
+import { sceneAction, sceneActions } from 'playroom-theme/scene-actions'
+import { chart } from '../crew.js'
+
+const cave = sceneAction(chart, 'wide', 'Cave')
+// cave.key → 'Cave', cave.destination → 'Reef', cave.discovery → 'anglerfish'
+const { wide, tall, keys } = sceneActions(chart)
+```
+
+These functions work during an Astro build. The arrays contain visible signs in layer order. A missing layout gives an empty list. Looking up a hidden or absent sign returns `null`. Pass your home ID as the last argument if it differs from `home`. The distinct discovery keys across both layouts determine the total.
+
+- For a Web Component, use `bindScene` once. Add `onSelect(sign)` to respond to a selection-only sign. Use `onDiscover(key, state)` to celebrate a new stamp. Binding again to the same world restores its known discoveries without replaying those callbacks.
+- For a custom renderer, `sceneInteractions(project, { root, world, onDiscover, onSelect })` exposes the same behavior. Call `actions.activate(layer, opener)` with the actual layer when pressed. Read `actions.discoveries` and call `actions.destroy()` on unmount. A rejected destination returns false. Use this directly only when the drawing has no binding.
+- For a classic script, load `playroom-theme/scene-actions.js` and use the three functions on `Playroom`. The regular scene binding already includes its own runtime.
+
+For a problem with a connection, use [Journeys](lab64.md), [the live Inspector](devtools.md) or [the command line](check.md).

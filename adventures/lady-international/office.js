@@ -68,21 +68,7 @@ byId('remarks').options = {
 const movie = byId('movie')
 const file = byId('file')
 const stills = byId('stills')
-const audio = sound(byId('agency'), {
-  effects, media: movie, preference: 'lady-after-hours:sound',
-  onChange(on) {
-    for (const button of document.querySelectorAll('[data-pr-sound]')) {
-      button.title = on ? 'Mute all sounds' : 'Turn sound on'
-      button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
-    }
-  },
-  onMotionChange(reduce) {
-    useStills = reduce
-    if (reduce && file.open) present(true)
-  }
-})
-let useStills = audio.reducedMotion
-let current, origin, links
+let audio, useStills, current, origin, links
 const welcome = byId('tip').textContent
 
 byId('clues').onclick = event => {
@@ -132,8 +118,9 @@ async function present(asFrames) {
   if (result === 'stills') present(true)
 }
 
-function read(id) {
-  current = files.find(f => f.id === id)
+function read(item, opener) {
+  current = item
+  const id = item.id
   const { city, time, title, seconds, description, official, witness } = current
   byId('film-title').textContent = title
   byId('stamp').textContent = city + ' • ' + time
@@ -147,11 +134,15 @@ function read(id) {
   movie.poster = asset('films/' + id + '-0.jpg')
   byId('download').href = asset('films/' + id + '.mp4')
   byId('download').download = 'The-Lady-' + id + '.mp4'
-  seen.mark(id)
-  byId('ledger').textContent = seen.count + ' of ' + seen.total + ' files opened'
-  byId('trips').querySelector('[data-pr-discovery="' + id + '"] small').textContent = city + ' • Opened'
+  const next = files[(files.indexOf(item) + 1) % files.length]
+  byId('next').textContent = 'Next · ' + next.city + ' →'
+  byId('next').dataset.prDiscovery = next.id
+  if (!seen.mark(id)) seen.refresh() // Next changed even if this file was already opened.
+  for (const entry of byId('trips').children)
+    entry.setAttribute('aria-current', String(entry.dataset.prDiscovery === id))
   present(useStills)
   file.scrollTop = 0
+  if (opener === byId('next')) byId('film-title').focus({ preventScroll:true })
 }
 
 for (const item of files) {
@@ -167,17 +158,20 @@ for (const item of files) {
   city.textContent = item.city + ' • ' + item.seconds + ' sec'
   info.append(city,item.title)
   button.append(image,info)
-  button.onclick = () => read(item.id)
+  button.dataset.prCue = 'folder'
   byId('trips').append(button)
 }
 
-const seen = discoveries(files.map(f => f.id), { root: byId('agency') })
-directory.addEventListener('click',event => {
-  const command = event.target.closest('[data-pr-open]')
-  if (!command) return
-  origin = command
-  if (command.dataset.prOpen === 'file') read(command.dataset.key)
+// Mark both copies of a city only after its case opens, regardless of the route.
+const seen = discoveries(files.map(f => f.id), {
+  root: byId('agency'),
+  onChange(id, state) {
+    byId('ledger').textContent = state.count + ' of ' + state.total + ' files opened'
+    const row = byId('trips').querySelector('[data-pr-discovery="' + id + '"] small')
+    row.textContent = files.find(item => item.id === id).city + ' • Opened'
+  }
 })
+
 function unavailable() {
   if (!current || movie.hidden) return
   present(true)
@@ -188,15 +182,33 @@ movie.addEventListener('error', () => { if (movie.error) unavailable() })
 movie.addEventListener('playing',() => { byId('again').textContent = 'Replay' })
 byId('again').onclick = () => present(false)
 byId('mode').onclick = () => { useStills = stills.hidden; present(useStills) }
-byId('next').onclick = () => {
-  read(files[(files.indexOf(current)+1) % files.length].id)
-  byId('film-title').setAttribute('tabindex','-1')
-  byId('film-title').focus({preventScroll:true})
-}
 defineConnected()
 definePicker()
 defineSequence()
 whenReady([floor, document.querySelector('pr-picker'), byId('remarks')], () => {
   links = autoLinks(byId('reports'))
-  worlds(byId('agency'), {history:false,returnTarget:()=>origin})
+  worlds(byId('agency'), {
+    history: false,
+    returnTarget: () => origin,
+    onActivate({ id, discovery, opener }) {
+      if (opener?.closest('#office')) origin = opener
+      const item = files.find(entry => entry.id === discovery)
+      if (id === 'file' && item) read(item, opener)
+    }
+  })
+  // Let the previous film pause before the clicked object's cue starts.
+  audio = sound(byId('agency'), {
+    effects, media: movie, preference: 'lady-after-hours:sound',
+    onChange(on) {
+      for (const button of document.querySelectorAll('[data-pr-sound]')) {
+        button.title = on ? 'Mute all sounds' : 'Turn sound on'
+        button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
+      }
+    },
+    onMotionChange(reduce) {
+      useStills = reduce
+      if (reduce && file.open) present(true)
+    }
+  })
+  useStills = audio.reducedMotion
 })

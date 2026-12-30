@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.23.0 · Shared scene actions and Layout Lab 6.4
+
+- Use the same interaction logic in scene bindings, HTML players and Astro downloads. Inspect a sign with `sceneAction` or compare layouts with `sceneActions`.
+- Receive the destination, control key, discovery and opener together through `onActivate` in Worlds and dialog bindings. Shared dialogs can take their accessible name from the active letter.
+- Keep visited destinations and discovered items separate across layout changes and rebinds. An opted-in world ID now saves discovery keys separately.
+- Keep keyboard focus on a usable sign or matching trigger when the original disappears during a dialog.
+- Inspect connections, compare wide and tall drawings, copy the selected code and check an export in Layout Lab’s Journeys view.
+- Explore a shared inbox in Moon Mail, a crew log in Bubble Bay and coordinated case files in Lady International.
+
 ## 0.22.1 · Consistent visits in exported scenes
 
 - Count one discovery when a sign with a custom key shares its dialog with a sign using the default key. A separate directory visit still counts the default destination.

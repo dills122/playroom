@@ -162,6 +162,16 @@ declare global {
 `)
 }
 
+writeFileSync('dist/scene-actions.d.ts', `import type * as Actions from '../src/showtime/scene-actions.mjs' with { 'resolution-mode': 'import' }
+declare global {
+  namespace Playroom {
+    const sceneAction: typeof Actions.sceneAction
+    const sceneActions: typeof Actions.sceneActions
+    const sceneInteractions: typeof Actions.sceneInteractions
+  }
+}
+`)
+
 writeFileSync('dist/effects.d.ts', `import type * as Effects from '../src/showtime/effects.mjs' with { 'resolution-mode': 'import' }
 declare global {
   namespace Playroom {
@@ -182,7 +192,7 @@ declare global {
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
   ['auto-links', 'dist/auto-links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
-  ...['motion', 'placement', 'travel', 'effects', 'dialogs', 'discoveries', 'scene-links', 'sound']
+  ...['motion', 'placement', 'travel', 'effects', 'dialogs', 'discoveries', 'scene-actions', 'scene-links', 'sound']
     .map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
   ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
@@ -241,6 +251,7 @@ for (const asset of [
   'connected.js',
   'worlds.js',
   'discoveries.js',
+  'scene-actions.js',
   'world.js',
 ])
   payload['dist/' + asset] = readFileSync('dist/' + asset, 'base64')

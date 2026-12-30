@@ -11,7 +11,6 @@ const browser = await engine.launch()
 const problems = []
 try {
   const page = await browser.newPage({ offline: true })
-  page.setDefaultTimeout(5000)
   page.on('pageerror', (error) => problems.push(error.message))
   const ready = () =>
     page.evaluate(async () => {
@@ -35,6 +34,8 @@ try {
     </div>
     <section class="pr-window"><button class="pr-button">Play</button></section>
   </main>`)
+  // Let the cold browser load its first document before timing control interactions.
+  page.setDefaultTimeout(5000)
   await page.addStyleTag({ path: 'dist/playroom.css' })
   const sizes = () => page.locator('.pr-choice, .pr-choice input').evaluateAll((controls) =>
     controls.map((el) => [el.offsetHeight, el.offsetWidth, getComputedStyle(el).marginTop])

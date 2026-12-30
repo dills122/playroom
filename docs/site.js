@@ -3,7 +3,7 @@
   const root = document.querySelector('[data-pr-site]')
   if (!root) return
   const base = new URL('../', document.currentScript.src)
-  const version = '0.22.1' // updated by build-home.cjs
+  const version = '0.23.0' // updated by build-home.cjs
   const links = [
     ['start', 'Get started', 'docs/components/index.html#get-started', 'startLink'],
     ['components', 'Components', 'docs/components/index.html', 'componentLink'],

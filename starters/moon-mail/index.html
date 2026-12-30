@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Build Moon Mail · Your first Astro site with Playroom</title>
-  <meta name="description" content="Start with an empty folder. Build a little inbox in Astro, add Playroom components, open a letter and give the page your own colors.">
+  <meta name="description" content="Start with an empty folder. Build a little inbox in Astro, add Playroom components, open three letters in one dialog and give the page your own colors.">
   <link rel="icon" href="preview/moon.svg">
   <link rel="stylesheet" href="../../dist/playroom.css">
   <link rel="stylesheet" href="../../docs/site.css">
@@ -24,7 +24,7 @@
       <div>
         <p class="pr-label">Your first Astro site</p>
         <h1 class="pr-display">Build Moon Mail</h1>
-        <p>Start with an empty folder. Build a little inbox and open a letter from the Moon.</p>
+        <p>Start with an empty folder. Build a little inbox and solve the mystery of Luna’s missing moon rock.</p>
       </div>
       <svg class="trail" viewBox="0 0 430 180" fill="none" aria-hidden="true">
         <path d="M4 130Q175 166 126 93C83 29 14 168 224 72" stroke="#a9deff" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 10"/>
@@ -78,7 +78,7 @@ npm install astro@7.5.3</code></pre>
         <section data-step="styles" hidden>
           <h2 class="pr-heading">Give the page a theme</h2>
           <p>Keep Astro running. Open a second terminal in <code>moon-mail</code> and install Playroom. From here on, <b>Full file</b> gives you a complete working page if you lose your place.</p>
-          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.22.1</a> as <code>playroom-theme.tgz</code> in <code>moon-mail</code>. This is the same package included in the finished project.</p>
+          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.23.0</a> as <code>playroom-theme.tgz</code> in <code>moon-mail</code>. This is the same package included in the finished project.</p>
           <pre data-snippet="bash"><code>npm install ./playroom-theme.tgz</code></pre>
           <h3>Load the stylesheet</h3>
           <p>Put these three lines at the top of <code>src/pages/index.astro</code>, above <code>&lt;!doctype html&gt;</code>. Astro runs the code between the dashes as it builds the page.</p>
@@ -103,29 +103,31 @@ npm install astro@7.5.3</code></pre>
             <dd>The first centers the inbox and limits its width. The second adds padding.</dd>
             <dt><a href="../../docs/components/index.html#card">pr-card</a> + <a href="../../docs/components/index.html#stack">pr-stack</a></dt>
             <dd>The card draws a paper surface. The stack spaces its children vertically. <code>items-center</code> centers them across the card.</dd>
+            <dt><a href="../../docs/components/index.html#cluster">pr-cluster</a></dt>
+            <dd>This row keeps the heading next to the picture we’ll add in step five.</dd>
             <dt><a href="../../docs/components/index.html#chip">pr-chip</a></dt>
-            <dd>A small label shows the letter count.</dd>
+            <dd>The small Air mail label sits above the inbox heading.</dd>
           </dl>
           <p class="check"><strong>Try it</strong> Remove just <code>pr-stack</code> and save. Notice which styling stays and which spacing disappears. Put it back before continuing.</p>
         </section>
         <section data-step="letter" hidden>
-          <h2 class="pr-heading">Make the letter open</h2>
-          <p>Now the inbox needs a <a href="../../docs/components/index.html#button">button</a> and a <a href="../../docs/components/index.html#dialog">dialog</a>. Make these four edits to <code>src/pages/index.astro</code>.</p>
-          <h3>1. Add the Web Component styles</h3>
-          <p>Put this below the first import, inside the dashes.</p>
+          <h2 class="pr-heading">Open three letters in one window</h2>
+          <p>Each letter needs a <a href="../../docs/components/index.html#button">button</a> to open it. All three will share one <a href="../../docs/components/index.html#dialog">dialog</a>. Make these four edits to <code>src/pages/index.astro</code>.</p>
+          <h3>1. Add styles and write the letters</h3>
+          <p>Put this below the first import, inside the dashes. Each item in <code>letters</code> names a sender, subject and message. Give each item a unique <code>key</code> so the browser can tell the subjects apart.</p>
           <pre data-snippet="javascript" data-source="elements"></pre>
-          <h3>2. Write the letter</h3>
-          <p>Paste this just before <code>&lt;/article&gt;</code>. Try it now. Open letter expands <code>&lt;details&gt;</code> right inside the card, even if the script never loads. <code>data-pr-content</code> marks the message we’ll show in a window.</p>
+          <h3>2. Make a button for each letter</h3>
+          <p>Paste this just before <code>&lt;/article&gt;</code>. Astro runs <code>letters.map</code> once per letter, replacing the expressions in braces with that letter’s words. Save and try the buttons. Each one expands its own <code>&lt;details&gt;</code> inside the card, even if the script never loads.</p>
           <pre data-snippet="html" data-source="button"></pre>
-          <h3>3. Give the letter a window</h3>
+          <h3>3. Add one window</h3>
           <p>Put this after <code>&lt;/article&gt;</code> and before <code>&lt;/main&gt;</code>. The outer <code>&lt;pr-dialog&gt;</code> gives us Playroom’s controls. The inner <code>&lt;dialog&gt;</code> handles keyboard focus and Escape.</p>
           <pre data-snippet="html" data-source="dialog"></pre>
-          <p>Match <code>data-pr-open="letter"</code> on the summary to <code>id="letter"</code> on the outer tag. <code>aria-labelledby</code> names the window using the message heading. <code>data-pr-close</code> marks the way back.</p>
-          <h3>4. Connect the button</h3>
+          <p>Each summary points to the same outer tag with <code>data-pr-open="letter"</code>. Playroom borrows the selected <code>data-pr-content</code> block. Its <code>aria-labelledby</code> names the window using that letter’s subject. <code>data-pr-close</code> marks the way back.</p>
+          <h3>4. Connect the buttons</h3>
           <p>Put this after <code>&lt;/main&gt;</code>, before <code>&lt;/body&gt;</code>. A script runs in your visitor’s browser, where it can react to a click.</p>
           <pre data-snippet="html" data-source="script"></pre>
-          <p><code>defineDialog()</code> registers the Web Component. <code>bindDialogs()</code> connects the opener and close button. The window borrows the same message while it’s open. If someone is already reading inline, the letter stays where it is until they close it.</p>
-          <p class="check"><strong>Check your work</strong> Tab to Open letter and press Enter. Press Escape and check that focus returns to the opener. Try Back to inbox with the mouse.</p>
+          <p><code>defineDialog()</code> registers the Web Component. <code>bindDialogs()</code> connects all three buttons. When a letter opens in the dialog, <code>onActivate</code> gets the summary that opened it. Removing <code>hidden</code> reveals its Read chip. Close the dialog and the message returns to its own row. Refreshing the page clears the chips.</p>
+          <p class="check"><strong>Check your work</strong> Tab to Pip’s letter and press Enter. Press Escape. Focus should return to Pip, and only that letter should say Read. Try a different sender and choose Back to inbox.</p>
           <details><summary>Letter still opens in the card?</summary><p>Close it and try again. Check that the two names match, the message has <code>data-pr-content</code> and the script sits outside the frontmatter dashes.</p></details>
         </section>
         <section data-step="theme" hidden>
@@ -138,14 +140,14 @@ npm install astro@7.5.3</code></pre>
           <h3>Change the opening body tag</h3>
           <pre data-snippet="html" data-source="palette"></pre>
           <h3>Give Luna a ride</h3>
-          <p><a href="preview/moon.svg" download="moon.svg">Download Luna’s envelope (SVG)</a>. Create a <code>public</code> folder next to <code>src</code> and save the file as <code>public/moon.svg</code>. Put this image just before the <code>pr-chip</code> span.</p>
+          <p><a href="preview/moon.svg" download="moon.svg">Download Luna’s envelope (SVG)</a>. Create a <code>public</code> folder next to <code>src</code> and save the file as <code>public/moon.svg</code>. Put this image inside the <code>pr-cluster</code> row, before its inner <code>&lt;div&gt;</code>.</p>
           <pre data-snippet="html" data-source="image"></pre>
           <p>Astro serves files in <code>public</code> from the site root. The illustration is decorative, so the empty <code>alt</code> lets a screen reader skip it.</p>
           <h3>Style just this card</h3>
           <p>Paste this after <code>&lt;/script&gt;</code>, before <code>&lt;/body&gt;</code>. A token is a named CSS value. You can change one on a component without rewriting its styles.</p>
           <pre data-snippet="html" data-source="css"></pre>
-          <p>The container gets a narrower limit. The card gets tighter spacing and borrows the current palette’s blue. The radius applies only to the summary inside the article.</p>
-          <p class="check"><strong>Try it</strong> Choose Square. Open the letter and compare the two buttons. Back to inbox should still be round.</p>
+          <p>The container gets a narrower limit. The card gets tighter spacing and borrows the current palette’s blue. The radius and padding apply only to the summaries inside the article. The muted color distinguishes each sender from the subject.</p>
+          <p class="check"><strong>Try it</strong> Choose Square. Open any letter and compare the two buttons. Back to inbox should still be round.</p>
         </section>
         <section data-step="build" hidden>
           <h2 class="pr-heading">Build your site</h2>
@@ -155,7 +157,7 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="bash"><code>npx astro build
 npx astro preview</code></pre>
           <p>Open the address printed by the second command. You’re now looking at Astro’s finished files in <code>dist/</code>. Run the build again after any edits.</p>
-          <p class="check"><strong>Final check</strong> Narrow the window to phone size. Check that Luna appears, the letter opens and both Escape and Back to inbox get you home.</p>
+          <p class="check"><strong>Final check</strong> Narrow the window to phone size. Read all three letters. Check that each has the right subject and both Escape and Back to inbox get you home.</p>
           <h3>Keep a working copy</h3>
           <p>The ZIP contains the finished Cosmic example, its illustration and a dependency lockfile. To run it separately, unzip it in a new folder and run these commands there.</p>
           <a class="pr-button" href="moon-mail.zip" download>Download Moon Mail ↓</a>
@@ -184,7 +186,7 @@ npx astro dev</code></pre>
           </div>
           <iframe id="sample" title="Moon Mail, finished site" src="preview/"></iframe>
         </div>
-        <p id="hint" role="status">Try Open letter. Then choose This step to see where you’ll start.</p>
+        <p id="hint" role="status">Read Luna’s letter. Then choose This step to see where you’ll start.</p>
         <a class="mobile" href="#lesson">Back to instructions ↑</a>
       </aside>
       <nav class="turn" aria-label="Lesson navigation">

@@ -101,10 +101,10 @@ for (const engine of engines) {
       site.binding = next
       site.abort = () => life.abort()
     })
-    assert.equal(await p.textContent('#log'), '1 of 4 files', 'previous lab visit restored without guessing which case')
+    assert.equal(await p.textContent('#log'), '3 of 4 files', 'the same world restores the actual safe, phone and lab discoveries')
     await hit('safe').press('Enter')
     await p.keyboard.press('Escape')
-    assert.equal(await p.textContent('#log'), '2 of 4 files')
+    assert.equal(await p.textContent('#log'), '3 of 4 files')
     await p.evaluate(() => site.abort())
     await hit('phone').click()
     assert.equal(await p.locator('dialog[open]').count(), 0)

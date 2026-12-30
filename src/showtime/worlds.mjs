@@ -1,3 +1,5 @@
+import { activation } from './activation.mjs'
+
 // An opt-in navigator for real sections, dialogs and connected drawings.
 // Without this module, hand-authored sections and fragment links still work.
 const valid = (id) => typeof id === 'string' && /^[a-z][\w-]{0,79}$/i.test(id)
@@ -43,10 +45,12 @@ export function worlds(root, options = {}) {
     attributes = new Map()
   const track = options.history !== false
   const storageKey = options.id && 'playroom:world:' + options.id
+  const foundKey = options.id && 'playroom:discoveries:' + options.id
   const entries = options.destinations || []
   const saved = new Map()
   let current,
     modal,
+    origin,
     dead = false
   function register(node, kind) {
     const id = node.id
@@ -120,20 +124,26 @@ export function worlds(root, options = {}) {
       added.push(anchor, gap)
     }
   }
-  let visited = new Set()
+  let visited = new Set(), discovered = new Set()
   if (storageKey)
     try {
       const ids = JSON.parse(win.localStorage.getItem(storageKey))
       if (Array.isArray(ids)) visited = new Set(ids.filter((id) => routes.has(id)))
+      const items = JSON.parse(win.localStorage.getItem(foundKey))
+      // Older worlds only recorded routes. Retain their direct visits.
+      discovered = new Set(Array.isArray(items) ? items.filter(valid) : visited)
     } catch {
       /* private browsing or storage disabled */
     }
-  function mark(id) {
+  function mark(id, action) {
     const first = !visited.has(id)
     visited.add(id)
+    if (action) discovered.add(action.discovery)
+    else if (first && id !== home) discovered.add(id)
     if (storageKey)
       try {
         win.localStorage.setItem(storageKey, JSON.stringify([...visited]))
+        win.localStorage.setItem(foundKey, JSON.stringify([...discovered]))
       } catch {}
     for (const node of all('[data-pr-go],[data-pr-open]')) {
       // A shared dialog can show many items. Only its keyed tracker knows which one opened.
@@ -148,9 +158,12 @@ export function worlds(root, options = {}) {
       else node.removeAttribute('aria-current')
       node.toggleAttribute('data-pr-visited', visited.has(target))
     }
-    root.dispatchEvent(new win.CustomEvent('pr:visit', { bubbles: true, detail: { id, first, world: api } }))
+    root.dispatchEvent(new win.CustomEvent('pr:visit', {
+      bubbles: true, detail: { id, first, world: api, action },
+    }))
+    if (action) options.onActivate?.(action)
   }
-  function show(id, restore = false) {
+  function show(id, restore = false, action) {
     if (current === id || dead) return
     const previous = current
     if (modal?.open) modal.close()
@@ -158,7 +171,7 @@ export function worlds(root, options = {}) {
       saved.set(previous, doc.activeElement)
     current = id
     for (const [key, node] of rooms) node.hidden = key !== id
-    mark(id)
+    mark(id, action)
     root.dispatchEvent(new win.CustomEvent('pr:room', { bubbles: true, detail: { id, previous } }))
     if (previous && current === id) {
       const room = rooms.get(id)
@@ -168,22 +181,31 @@ export function worlds(root, options = {}) {
       if (!room.contains(doc.activeElement)) room.focus()
     }
   }
-  function open(id) {
+  function open(id, intent) {
     const dialog = dialogs.get(id)
     if (dead || !dialog) return false
     if (modal !== dialog && modal?.open) modal.close()
     modal = dialog
-    if (!dialog.open) dialog.showModal()
-    mark(id)
+    const action = activation(id, intent)
+    if (!dialog.open) {
+      const opener = action.opener ?? doc.activeElement
+      origin = { opener, key: action.key, map: opener?.closest('pr-connected') }
+      dialog.showModal()
+    }
+    mark(id, action)
     return true
   }
-  function go(id) {
+  function go(id, intent) {
     const route = routes.get(id)
     if (dead || !route) return false
-    if (route.kind === 'dialog') return open(id)
-    if (route.kind === 'link') win.location.assign(route.href)
+    if (route.kind === 'dialog') return open(id, intent)
+    const action = activation(id, intent)
+    if (route.kind === 'link') {
+      win.location.assign(route.href)
+      mark(id, action)
+    }
     else if (route.kind === 'activity') {
-      mark(id)
+      mark(id, action)
       options.activities[id](api)
     } else if (id !== current) {
       if (track) {
@@ -195,8 +217,8 @@ export function worlds(root, options = {}) {
           win.location.hash = id
         }
       }
-      show(id, id === home)
-    }
+      show(id, id === home, action)
+    } else mark(id, action)
     return true
   }
   const locationRoom = () => {
@@ -211,7 +233,7 @@ export function worlds(root, options = {}) {
     const node = e.target.closest?.('[data-pr-go],[data-pr-open],[data-pr-close]')
     if (!node || !root.contains(node) || node.hasAttribute('download') || node.target) return
     if (node.hasAttribute('data-pr-close')) node.closest('dialog')?.close()
-    else if (!go(node.dataset.prGo || node.dataset.prOpen)) return
+    else if (!go(node.dataset.prGo || node.dataset.prOpen, { opener: node })) return
     e.preventDefault()
   }
   // Let the browser restore its opener first. A responsive layout can
@@ -219,8 +241,17 @@ export function worlds(root, options = {}) {
   function closed({ target }) {
     if (target !== modal || target.open) return
     modal = undefined
-    if (doc.activeElement === doc.body || target.contains(doc.activeElement))
-      options.returnTarget(target.id)?.focus()
+    const { opener, key, map } = origin || {}
+    origin = undefined
+    if (doc.activeElement !== doc.body && !target.contains(doc.activeElement)) return
+    const buttons = map?.isConnected ? [...map.querySelectorAll('button[data-key]')] : []
+    const candidates = [options.returnTarget?.(target.id), opener,
+      buttons.find(el => el.dataset.key === key), buttons.find(el => el.ariaPressed === 'true'), ...buttons]
+    for (const node of candidates) {
+      if (!node?.isConnected) continue
+      node.focus({ preventScroll: true })
+      if (doc.activeElement === node) break
+    }
   }
   function restore(node, name, value) {
     if (value === null) node.removeAttribute(name)
@@ -244,6 +275,9 @@ export function worlds(root, options = {}) {
     get visited() {
       return [...visited]
     },
+    get discovered() {
+      return [...discovered]
+    },
     destroy() {
       if (dead) return
       dead = true
@@ -264,7 +298,7 @@ export function worlds(root, options = {}) {
     },
   }
   root.addEventListener('click', click)
-  if (options.returnTarget) root.addEventListener('close', closed, true)
+  root.addEventListener('close', closed, true)
   if (track) {
     win.addEventListener('popstate', sync)
     win.addEventListener('hashchange', sync)
