@@ -30,7 +30,7 @@ For a static development page load `dist/devtools.js` and call `Playroom.inspect
 | Components | Look for an unregistered element, a failed controller or missing options. A visual style needs no controller. |
 | Connections | Pass the handle returned by [autoLinks](auto-links.md) as `links` to see live group status, names and values. The panel doesn't attach a second listener to take over a group. |
 | Layout | Check measured target and protected boxes in drawing coordinates, collisions, layout fallback and placement names. Uses the public `pr-connected` report. |
-| Motion | See active animations and record a stop or skip with `tool.trace()` from a helper callback. The time is a sample when the view refreshes. |
+| Motion | See active animations, travel states and coordinated motion outcomes. Call `tool.trace()` to add a custom cue. The time is a sample when the view refreshes. |
 | Imports | Check named stylesheets and whether the full element script loaded. Bundled or inline CSS can hide original filenames. Use [playroom check](check.md) on the source before removing any files. |
 | Theme | Focus a control to inspect computed tokens and inline overrides at that element. |
 

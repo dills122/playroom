@@ -63,9 +63,17 @@
     --pr-card-rim: inset 0 0 transparent;
     --pr-light: 34%;
     --pr-shade: 45%;
+
+    --pr-duration-instant: 100ms;
+    --pr-duration-quick: 160ms;
+    --pr-duration-normal: 280ms;
+    --pr-duration-scene: 430ms;
+    --pr-ease-pop: cubic-bezier(.2,1.4,.4,1);
+    --pr-ease-mechanical: cubic-bezier(.48,0,.37,1);
+    --pr-ease-camera: cubic-bezier(.37,0,.63,1);
   }
   /* Let custom palettes inherit the page's color scheme. */
-  :where([data-playroom]:is([data-playroom=''],[data-playroom='shelf'],[data-playroom='arcade'],[data-playroom='garden'],[data-playroom='bubblegum'],[data-playroom='electric'],[data-playroom='cosmic'])) {
+  :where([data-playroom=''],[data-playroom='shelf'],[data-playroom='arcade'],[data-playroom='garden'],[data-playroom='bubblegum'],[data-playroom='electric'],[data-playroom='cosmic']) {
     color-scheme: light;
   }
 
@@ -225,6 +233,15 @@
   :where([data-playroom][data-typography="pixel"]) {
     --pr-display: "Playroom Pixelify", ui-monospace, monospace;
   }
+  @media (prefers-reduced-motion: reduce) {
+    :where([data-playroom]) {
+      --pr-duration-instant: 0ms;
+      --pr-duration-quick: 0ms;
+      --pr-duration-normal: 0ms;
+      --pr-duration-scene: 0ms;
+    }
+  }
+
   :where([data-playroom][data-depth="flat"]) { --pr-depth: 0px; }
   :where([data-playroom][data-depth="chunky"]) { --pr-depth: 7px; }
 

@@ -24,7 +24,7 @@ async function exercise(browser, base, site) {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.setDefaultTimeout(8000)
-  const url = new URL('after-school/' + site.path, base).href
+  const url = new URL('after-school/' + site.path + '?from=gallery', base).href
   const moving = () => page.locator(site.root).evaluate((root, property) =>
     root.getAnimations({ subtree: true }).some(a => a.transitionProperty === property), site.property)
   const selected = key => page.waitForSelector(site.root + ' button.chosen[aria-pressed=true][data-key="' + key + '"]')
@@ -32,6 +32,7 @@ async function exercise(browser, base, site) {
     await page.goto(url)
     await selected(site.initial)
     assert.equal(await moving(), false)
+    await page.evaluate(() => history.replaceState({ ...history.state, other: 42 }, ''))
     // Use real click handlers in one burst. Motion and history must agree on
     // the final selection even when the portrait or stamp has barely moved.
     const finished = await page.evaluate(async ({ first, second, root, property }) => {
@@ -48,8 +49,29 @@ async function exercise(browser, base, site) {
     assert.equal(await page.locator(site.root + ' .chosen').count(), 1)
     if (site.selected === 'rocket') {
       await page.locator('[data-change]').press('Enter')
-      await page.locator('[data-design="2"]').waitFor()
+      await page.locator('[data-pr-panel="stamp"][data-key="rocket"]').waitFor()
+      assert.deepEqual(await page.evaluate(() => [history.state.stamp, history.state.greeting]), ['rocket', 'friend'])
+    } else {
+      const address = page.url()
+      assert.equal(new URL(address).searchParams.get('show'), 'boo-crew')
+      assert.equal(new URL(address).searchParams.get('from'), 'gallery')
+      assert.equal(await page.evaluate(() => history.state.tv.channel), 'boo-crew')
+      // Tuning the current station again must not create a duplicate entry.
+      await page.locator(site.second).press('Enter')
+      await page.goBack()
+      await selected('bit-patrol')
+      assert.equal(await moving(), false)
+      await page.goForward()
+      await selected('boo-crew')
+      assert.equal(await moving(), false)
+      // Copy the URL alone, without history.state.
+      const fresh = await browser.newPage()
+      await fresh.goto(address)
+      await fresh.locator('#faces [data-key="boo-crew"].chosen[aria-pressed=true]').waitFor({ timeout: 5000 })
+      assert.match(await fresh.innerText(site.verify), /03/)
+      await fresh.close()
     }
+    assert.equal(await page.evaluate(() => history.state.other), 42)
     const snapshot = await page.innerText(site.verify)
     assert.match(snapshot, site.selected === 'rocket' ? /best friend/i : /03/)
     await page.locator(site.leave).click()
@@ -63,7 +85,7 @@ async function exercise(browser, base, site) {
     await selected(site.selected)
     assert.equal(await page.innerText(site.verify), snapshot)
     assert.equal(await moving(), false)
-    if (site.selected === 'rocket') await page.locator('[data-design="2"]').waitFor()
+    if (site.selected === 'rocket') await page.locator('[data-pr-panel="stamp"][data-key="rocket"]').waitFor()
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.locator(site.first).press('Enter')
     assert.equal(await page.locator(site.root + ' .chosen[aria-pressed=true]').count(), 1)
@@ -75,6 +97,23 @@ async function exercise(browser, base, site) {
     await page.locator(site.second).press('Enter')
     await page.waitForSelector(site.root + ' [aria-pressed=true][data-key="' + site.selected + '"]')
     assert.equal(await page.innerText(site.verify), snapshot)
+    // Previously published pages saved positions. Old history entries should
+    // still open to the right pairing when a client reloads the new page.
+    await page.evaluate(postcard => {
+      const state = postcard ? { stamp: 3, greeting: 2 } : { tv: { channel: 3, mode: 'comic', panel: 1 } }
+      history.replaceState({ ...state, other: 42 }, '', location.pathname)
+    }, site.selected === 'rocket')
+    await page.reload()
+    if (site.selected === 'rocket') {
+      await page.waitForSelector('[data-pr-panel="stamp"][data-key="pond"]')
+      assert.match(await page.innerText(site.verify), /birthday/i)
+      await page.goto(url + '#rocket')
+      await page.waitForSelector('[data-pr-panel="stamp"][data-key="rocket"]')
+    } else {
+      await page.waitForSelector('#faces [aria-pressed=true][data-key="reef-riff"]')
+      assert.match(await page.innerText('#speech'), /drums floated away/)
+      assert.equal(await page.evaluate(() => history.state.other), 42)
+    }
     assert.deepEqual(errors, [])
   } finally {
     await page.close()

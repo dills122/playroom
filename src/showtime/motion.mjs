@@ -57,6 +57,9 @@ export function coordinateMotion(root, {
     let resolve, reject
     const promise = new Promise((ok, fail) => { resolve = ok; reject = fail })
     const run = current = { items, promise, resolve, effects: [] }
+    const trace = result => root.dispatchEvent?.(new root.ownerDocument.defaultView.CustomEvent(
+      'pr-motion-state', { bubbles: true, detail: result }))
+    promise.then(trace, () => trace('error'))
     duration = position = 0
     // A paused CSS transition can still have a different compositor clock
     // (notably SVG transforms in Firefox). Pin just the changed leaves to

@@ -105,3 +105,15 @@ An upgrade can add new [checker diagnostics](check.md). When changing a document
 Run `npm run test:worlds` for the three sites and the editable starter. Use `npm run bench:worlds` to record median and p95 times on the same device before and after an engine change. The benchmark forces layout and excludes painting. The unit suite separately enforces gzip budgets.
 
 For a listening check, open [the sample site](../worlds/plaza/index.html) in Safari with VoiceOver. Find the text navigation, open Moon Lab, move to the controls, then go Back. Verify that the room name and return link make sense without seeing the drawing. Open and dismiss the poll. On a physical phone, rotate mid-activity and test every visible target, the text links and a saved visit after reload. Record the browser, device and actual announcements separately from automated tests.
+
+## When the opener disappears
+
+A phone can switch from a picture map to a text menu while a dialog is open. Let the native dialog restore focus first. Supply a visible fallback when its original button can disappear.
+
+```js
+const menu = new Map([...root.querySelectorAll('nav [data-pr-open]')]
+  .map(button => [button.dataset.prOpen, button]))
+const tour = worlds(root, { history: false, returnTarget: id => menu.get(id) })
+```
+
+[Malibu’s bedroom](../after-school/barbie/room.js) keeps the URL and history in its page script. The fallback runs only when the dialog closes with focus lost. Call `tour.destroy()` when the room unmounts.

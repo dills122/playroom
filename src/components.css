@@ -85,7 +85,7 @@
     background: var(--pr-finish), var(--pr-surface);
     border: var(--pr-stroke) solid var(--pr-border);
     border-radius: var(--pr-radius);
-    box-shadow: var(--pr-card-rim, inset 0 0 transparent), 0 var(--pr-depth) color-mix(in srgb, var(--pr-border) 60%, var(--pr-canvas));
+    box-shadow: var(--pr-card-rim), 0 var(--pr-depth) color-mix(in srgb, var(--pr-border) 60%, var(--pr-canvas));
   }
 
   .pr-panel {
@@ -157,7 +157,7 @@
     text-decoration: none;
     cursor: pointer;
     touch-action: manipulation;
-    transition: translate 100ms, box-shadow 100ms, filter 100ms;
+    transition: translate var(--pr-duration-instant), box-shadow var(--pr-duration-instant), filter var(--pr-duration-instant);
   }
   .pr-button[data-tone="paper"] {
     --_face: var(--pr-surface-raised);

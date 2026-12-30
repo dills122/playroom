@@ -11,6 +11,8 @@ export interface WorldOptions {
   id?: string
   /** Set false for an embedded experience without URL changes. */
   history?: boolean
+  /** Fallback when a dialog closes and its original opener can no longer receive focus. */
+  returnTarget?: (id: string) => HTMLElement | null | undefined
   destinations?: Destination[]
   activities?: Record<string, (world: World) => void>
 }

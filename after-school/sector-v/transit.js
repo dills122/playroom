@@ -74,83 +74,20 @@ const Transit = (() => {
     button.textContent=audioOn?'Sound on':'Sound off';
     button.setAttribute('aria-pressed', String(audioOn));
   }
-  // Playroom owns the actual trip. Sector V supplies just the two panels,
-  // a camera path and an optional mechanical stop.
-  const gate=document.createElement('div');
-  gate.className='transit';
-  gate.innerHTML='<div aria-hidden="true"><b>Sector <i>V</i></b></div><div aria-hidden="true"></div>';
-  const panels=[...gate.children];
-  const frozen=new Map();
-  let animations=[], entry;
+  // Playroom animates the door panels and camera. Sector V supplies the
+  // artwork, cue points and mechanical sounds.
+  const api=window.Playroom;
+  const shutters=api?.coverEffect?.('transit',{effect:'split',enabled:animating});
+  if(shutters) shutters.cover.firstElementChild.innerHTML='<b>Sector <i>V</i></b>';
+  let zoom;
   function clear() {
-    entry=null;
     html.classList.remove('departing','arriving','diving','sealed','revealing');
-    for (const animation of animations) animation.cancel();
-    animations=[];
-    for (const [el,style] of frozen) {
-      if (style===null) el.removeAttribute('style');
-      else el.setAttribute('style',style);
-    }
-    frozen.clear();
+    shutters.reset();
+    zoom?.reset();
+    zoom=null;
   }
-  function shutters(open, dive=false) {
-    // Animate only transforms. When closing finishes, the underlying CSS
-    // already describes the exact final frame, including on a slow connection.
-    const pair=panels.map((panel,i)=>panel.animate([
-      {transform:'translate3d(0,'+(i ? 101 : -101)+'%,0)'},
-      {transform:'translate3d(0,0,0)'}
-    ],{
-      duration:open ? 430 : dive ? 390 : 310,
-      delay:dive ? 375 : 0,
-      direction:open ? 'reverse' : 'normal',
-      easing:'cubic-bezier(.48,0,.37,1)',
-      fill:'both'
-    }));
-    animations.push(...pair);
-    return Promise.all(pair.map(a=>a.finished));
-  }
-  function zoomInto(camera,target) {
-    const p=target.getBoundingClientRect();
-    const box=camera.getBoundingClientRect();
-    const x=p.left+p.width/2, y=p.top+p.height/2;
-    const dx=innerWidth/2-x, dy=innerHeight/2-y;
-    // Paused CSS animations still keep individual SVG layers alive. Hold
-    // their current pose in the drawing, then composite the whole tree once.
-    for (const a of camera.getAnimations?.({subtree:true}) || []) {
-      if (!a.animationName || !a.commitStyles) continue;
-      const el=a.effect.target;
-      if (!frozen.has(el)) frozen.set(el,el.getAttribute('style'));
-      a.commitStyles();
-    }
-    frozen.set(camera,camera.getAttribute('style'));
-    camera.style.transformOrigin=(x-box.left)+'px '+(y-box.top)+'px';
-    // Move the HTML layer as a unit. Scaling the live SVG to fill both
-    // axes made some hatches grow to 13x, even behind the closed shutters.
-    const factor=Math.min(4.5,innerWidth/p.width,innerHeight*.82/p.height);
-    const frames=Array.from({length:33},(_,i)=>{
-      const zoom=(1-Math.cos(Math.PI*i/32))/2;
-      const pan=zoom*(2-zoom);
-      return {transform:'translate3d('+dx*pan+'px,'+dy*pan+'px,0) scale('+Math.pow(factor,zoom)+')'};
-    });
-    animations.push(camera.animate(frames,{duration:750,fill:'forwards'}));
-  }
-  // A fresh Back can rebuild the drawing after the browser has tried to
-  // restore focus. Remember only the room key and which Enter link was used.
   const marker=link=>link.dataset.trip+(link.matches('.enter-pin')?'.pin':'.menu');
-  addEventListener('pagehide',()=>{
-    if(entry?.matches('.enter-pin,.enter-room') && html.classList.contains('sealed'))
-      session.set('return',marker(entry));
-  });
   addEventListener('pageshow',event=>{
-    if(document.body.dataset.page==='tree') {
-      const saved=session.get('return');
-      session.set('return','');
-      if(saved && !event.persisted && performance.getEntriesByType('navigation')[0]?.type==='back_forward'
-        && document.activeElement===document.body) {
-        const links=[...document.querySelectorAll('.enter-pin,.enter-room')];
-        links.find(link=>marker(link)===saved)?.focus({preventScroll:true});
-      }
-    }
     if (!event.persisted) return;
     // History has already restored the right page. Don't close over it again.
     choice=session.get('motion');
@@ -164,7 +101,10 @@ const Transit = (() => {
     session.set('motion',choice);
     motion();
     // A preference change should end motion without abandoning the link.
-    if (!animating()) for (const a of animations) a.finish();
+    if (!animating()) {
+      shutters?.finish();
+      zoom?.finish();
+    }
   }
   reduced.addEventListener('change',()=>setMotion(''));
   addEventListener('DOMContentLoaded',()=>{
@@ -184,26 +124,27 @@ const Transit = (() => {
       }
     });
   });
-  window.Playroom?.travel?.(document, {
+  if (shutters && api.zoomTo) api.travel?.(document, {
     key:'sv.arrival',
     label:'Opening room…',
-    cover:gate,
+    cover:shutters.cover,
+    returnKey:link=>link.matches('.enter-pin,.enter-room') ? marker(link) : undefined,
+    returnTarget:key=>[...document.querySelectorAll('.enter-pin,.enter-room')].find(link=>marker(link)===key),
     enabled:()=>animating() && !!Element.prototype.animate,
     onState(state) {
       if (state==='leaving') html.classList.add('departing');
       if (state==='arriving') html.classList.add('arriving');
     },
     async leave({link,signal}) {
-      entry=link;
       snap();
       const target=document.querySelector('.door[data-door="'+link.dataset.trip+'"] > g');
       const camera=document.querySelector('.camera');
       const dive=!!(target && camera);
       if(dive) {
-        zoomInto(camera,target);
+        zoom=api.zoomTo(camera,target,{holdDrawing:true, enabled:animating, signal});
         html.classList.add('diving');
       }
-      await shutters(false,dive);
+      await shutters.leave({signal,duration:dive?390:310,delay:dive?375:0});
       if(signal.aborted) return;
       if(animating()) strike(1.5);
       html.classList.add('sealed');
@@ -216,7 +157,7 @@ const Transit = (() => {
       await frame();
       if(!signal.aborted && animating()) {
         html.classList.add('revealing');
-        await shutters(true);
+        await shutters.arrive({signal,duration:430});
       }
     },
     reset:clear,

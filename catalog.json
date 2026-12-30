@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.20.1",
+  "version": "0.21.0",
   "styles": [
     "activities.css",
     "art.css",
@@ -107,6 +107,13 @@
     "--pr-danger",
     "--pr-depth",
     "--pr-display",
+    "--pr-duration-instant",
+    "--pr-duration-normal",
+    "--pr-duration-quick",
+    "--pr-duration-scene",
+    "--pr-ease-camera",
+    "--pr-ease-mechanical",
+    "--pr-ease-pop",
     "--pr-edge",
     "--pr-finish",
     "--pr-focus",

@@ -4,6 +4,7 @@ Start with the relationship between the parts. A picker and a menu might choose 
 
 | What the visitor does | What to use | Try it |
 | --- | --- | --- |
+| Chooses a picture or shows a label | Use [automatic panels and outputs](auto-links.md#connect-a-display) on the matching HTML | [Postcards](../after-school/playhouse/postcards.html#rocket) |
 | Picks a station by name or number | Give both views the same keys and use `linkControls` | [Radio](https://dills122.github.io/playroom/docs/components/#link-controls) |
 | Visits a spot on a map, changes the time of day, goes Back | Link the map and steps. Keep time in a second group and opt into a URL prefix | [Trail guide](https://dills122.github.io/playroom/docs/components/#trail-guide) |
 | Searches, pages through the matches and opens details | Pass results from `change(rows)` to a sequence and show the current row in a drawer | [Field notes](https://dills122.github.io/playroom/docs/components/#browse-results) |
@@ -140,6 +141,6 @@ The lifetime signal passed into `linkControls` lasts for the entire mount. Pass 
 
 In [Browse search results](https://dills122.github.io/playroom/docs/components/#browse-results), the catalog owns search, and the sequence reads the latest match list with `items: () => matches`. Its first step changes whenever a query changes. The drawer reads the selected record only when opened. Try returning zero results after opening a fact. The old fact should be unavailable.
 
-The [Saturday TV source](../after-school/kids-wb/saturday.js) combines both patterns. Three tuners and a channel sequence share a show slug. The comic sequence reads the current show's panels separately. The site owns focus and the saved panel number.
+The [Saturday TV source](../after-school/kids-wb/saturday.js) combines both patterns. Three tuners and a channel sequence share a show slug. The comic sequence reads the current show's panels separately. [Tune directly to Boo Crew](../after-school/kids-wb/index.html?show=boo-crew), switch channels, then press Back. The site saves the slug in the address and keeps the comic panel number in `history.state`. The browser's `popstate` handler calls `tv.restore({ channel })`, so Back updates all four tuners without replaying motion or adding a second history entry.
 
 Run `npm run test:build-path` from a checkout with Playwright browsers installed to exercise the [fresh project](../test/build-path.mjs) and [linked control tests](../test/linked-controls.mjs).

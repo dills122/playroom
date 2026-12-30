@@ -69,3 +69,47 @@ const lanternCove = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
     <path fill="#20596b" d="M-10 435q91 23 158 14l60 9-2 13q47-13 68 27q36-6 70 26H-9ZM936 467q-20-20-61-13q-14-59-42-25q-3 48-25 47q-40-2-52 30l-91 19h278Z"/>
   </g>
 </svg>`)
+
+// Both cove pictures share the same coordinates. The room has its own layout.
+const lanternNight = lanternCove.replace('5346ac', '131344').replace('ce80ce', '252673')
+  .replace('ffba80', '5440a0').replace('fff3b2', '827cbb').replace('fff9ab', 'a7b7ff')
+  .replace('ffd785', '8076df').replace('fffab4', 'fffbea').replace('ffe2c0', '6d79bc')
+  .replace('ffc58e', 'a3b5f1').replace('ffd198', 'bbc9ff').replace('886ba5', '543f84')
+  .replace('328fb5', '435ea0').replace('287b9e', '303d79').replace('24396e', '111843')
+  .replace('82bd62', '48867e').replace('318d70', '295873')
+const lanternRoom = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 510">
+  <defs>
+    <radialGradient id="walls"><stop stop-color="#fff2a8"/><stop offset="1" stop-color="#c66453"/></radialGradient>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#181752"/><stop offset="1" stop-color="#8b79d2"/></linearGradient>
+    <linearGradient id="brass"><stop stop-color="#d38c4d"/><stop offset=".38" stop-color="#ffe582"/><stop offset="1" stop-color="#edac5e"/></linearGradient>
+    <path id="star" d="M0-12 3-3 11 0 3 3 0 12 -3 3 -11 0 -3-3Z"/>
+  </defs>
+  <path fill="url(#walls)" d="M0 0h900v510H0z"/>
+  <g stroke="#7c3950" fill="none" stroke-width="6" opacity=".45">
+    <path d="M68 0v400M174 0v400M280 0v400M386 0v400M492 0v400M598 0v400M704 0v400M810 0v400"/>
+  </g>
+  <g stroke="#372544" stroke-width="7" stroke-linejoin="round">
+    <path fill="#763849" d="M0 374H900v136H0zM0 0H900v21L0 45z"/>
+    <path fill="#bd6854" d="M-5 352H906v52H-5z"/>
+    <circle cx="664" cy="189" r="153" fill="url(#brass)"/>
+    <circle cx="664" cy="189" r="129" fill="url(#sky)"/>
+    <g fill="#fff6b3" stroke="none">
+      <path d="M682 95a53 53 0 1 0 53 79 65 65 0 0 1-53-79"/>
+      <use href="#star" x="590" y="145"/><use href="#star" x="626" y="91"/><use href="#star" x="744" y="209"/>
+      <use href="#star" x="617" y="211"/><use href="#star" x="696" y="233"/>
+    </g>
+    <path fill="#334a8a" d="M554 249q52-15 106 0t116 0q-112 139-222 0z"/>
+    <path fill="none" stroke="#96dbdf" d="M626 265l64 1-35 10 15 10"/>
+    <path fill="#63314b" d="M131 47h211v175H131z"/>
+    <path fill="#ffe6a0" d="M153 174l11-105 154 20-13 106z"/>
+    <path fill="none" stroke="#aa4351" stroke-dasharray="8 8" d="M182 148q10-64 43-19t58-1"/>
+    <path stroke="#aa4351" d="M273 107l28 28m0-28-28 28"/>
+    <path fill="#f1934b" d="M0 382l472-16 150 144H0Z"/>
+    <path fill="#813f59" d="M76 297l166 18 153-24 84 151-185 23-222-18Z"/>
+    <path fill="#fff0b7" d="M94 282q86-19 143 20 61-50 148-24l67 139q-108-18-168 25-90-40-190-22Z"/>
+    <path fill="none" d="M237 302l47 140M123 324l82 3m-77 26 94 3m-86 25 69 4m76-62 83-10m-74 38 91-13m-80 43 93-15" stroke="#915959"/>
+    <path fill="url(#brass)" d="M748 358h100v25H748zM765 330h66v28h-66zM756 315q-30-57 41-98 70 38 40 98z"/>
+    <path fill="#fff289" d="M760 309q-9-38 38-74 49 37 36 74z"/>
+  </g>
+</svg>`)

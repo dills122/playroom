@@ -7,8 +7,10 @@ export function travel(root, options = {}) {
   const {
     selector = 'a[data-trip]', key = 'playroom.travel', timeout = 15000,
     cover, label = 'Opening page…', cancelLabel = 'Cancel trip',
-    leave, arrive, save, navigate, reset, onError, onState, signal,
+    leave, arrive, save, navigate, reset, returnKey, returnTarget, onError, onState, signal,
   } = options
+  if ((returnKey || returnTarget) && (typeof returnKey !== 'function' || typeof returnTarget !== 'function'))
+    throw new TypeError('Provide both returnKey and returnTarget for travel')
   if (!Number.isFinite(timeout) || timeout <= 0) throw new TypeError('travel needs a positive timeout')
   if (cover && (cover.parentNode || cover.ownerDocument !== doc))
     throw new TypeError('travel needs a detached cover in the same document')
@@ -48,6 +50,7 @@ export function travel(root, options = {}) {
   function change(next) {
     state = next
     dialog.dataset.prTravel = next
+    root.dispatchEvent(new win.CustomEvent('pr-travel-state', { bubbles: true, detail: next }))
     onState?.(next)
   }
   function finish(run, hidden = false) {
@@ -163,7 +166,44 @@ export function travel(root, options = {}) {
       }
     } catch (error) { fail(run, error) }
   }
+  // BFCache preserves the actual opener. A rebuilt page needs a stable key
+  // instead. Store it only on departure, never during a cancellable animation.
+  const marker = key + '.return:' + location.pathname
+  let native
+  function hide() {
+    const link = current?.sent ? current.link : native && !native.event.defaultPrevented && native.link
+    native = null
+    if (link && returnKey) {
+      try {
+        const id = returnKey(link)
+        if (typeof id === 'string' && id) win.sessionStorage.setItem(marker, id)
+      } catch { /* Focus recovery must never block the trip. */ }
+    }
+    finish(current, true)
+  }
+  function show({ persisted }) {
+    if (persisted) {
+      if (held) uncover()
+      cancel()
+    }
+    let id
+    if (returnTarget && !navigate) {
+      try {
+        id = win.sessionStorage.getItem(marker)
+        win.sessionStorage.removeItem(marker)
+      } catch {}
+    }
+    const opener = restore
+    restore = null
+    if (doc.activeElement && doc.activeElement !== doc.body) return
+    if (persisted && opener?.isConnected) opener.focus({ preventScroll: true })
+    if (id && doc.activeElement === doc.body &&
+        (persisted || win.performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward')) {
+      try { returnTarget(id)?.focus({ preventScroll: true }) } catch (error) { report(error) }
+    }
+  }
   function click(event) {
+    native = null
     const link = event.target?.closest?.('a[href]')
     if (!link || !root.contains(link) || !link.matches(selector) || !event.cancelable ||
         event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey ||
@@ -181,7 +221,10 @@ export function travel(root, options = {}) {
         win.sessionStorage.removeItem(key)
       } catch { animate = false }
     }
-    if (!animate && !navigate && !save) return
+    if (!animate && !navigate && !save) {
+      if (returnKey) native = { link, event }
+      return
+    }
     event.preventDefault()
     const run = begin(link, new win.URL(link.href))
     if (current === run) depart(run, animate)
@@ -229,14 +272,8 @@ export function travel(root, options = {}) {
   }, true)
   listen(win, 'click', click)
   listen(reduced, 'change', () => { if (current && !enabled()) current.visual.abort() })
-  listen(win, 'pagehide', () => finish(current, true))
-  listen(win, 'pageshow', event => {
-    if (!event.persisted) return
-    if (held) uncover()
-    cancel()
-    restore?.focus({ preventScroll: true })
-    restore = null
-  })
+  listen(win, 'pagehide', hide)
+  listen(win, 'pageshow', show)
   if (doc.body) mount()
   else {
     observer = new win.MutationObserver(mount)

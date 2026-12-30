@@ -234,6 +234,8 @@ export function inspect(root = document, { links, mount, signal, open = true, ta
         if (event === 'focusin') target = e.target
         schedule()
       }, true)
+    listen(root, 'pr-travel-state', e => trace('Travel', e.detail), true)
+    listen(root, 'pr-motion-state', e => trace('Motion', e.detail), true)
     listen(win, 'resize', schedule)
     if (open) show()
     else hide()

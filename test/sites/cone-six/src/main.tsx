@@ -1,4 +1,4 @@
-import 'playroom-theme/elements/react'
+import type {} from 'playroom-theme/elements/react'
 import { StrictMode, useCallback, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { defineCatalog, defineCommand, defineData, defineDialog, defineFavorite, defineNav, definePath, definePicker, defineTabs, defineToast, type PlayroomTags } from 'playroom-theme/elements'

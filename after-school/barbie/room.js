@@ -4,7 +4,6 @@
   const map = get('map')
   const hints = get('hints')
   if(!window.Playroom?.worlds) return
-  const world = Playroom.worlds(root, { history: false })
   const nav = root.querySelector('nav')
   const menu = new Map([...nav.children].map(item => {
     const {prOpen, page} = item.dataset
@@ -15,6 +14,7 @@
     item.dataset.key = prOpen || page
     return [item.dataset.key,item]
   }))
+  const world = Playroom.worlds(root, { history: false, returnTarget: id => menu.get(id) })
   const visited = new Set(history.state?.discoveries || [])
   function remember(id){
     visited.add(id)
@@ -39,10 +39,6 @@
   window.addEventListener('hashchange',restore)
   for(const dialog of root.querySelectorAll('dialog')){
     dialog.addEventListener('close',()=>{
-      // The opener can disappear while the dialog is open on a rotating phone.
-      const focusLost = document.activeElement === document.body || dialog.contains(document.activeElement)
-      if(!dialog.open && focusLost && map.classList.contains('menu-only'))
-        menu.get(dialog.id)?.focus()
       if(location.hash !== '#'+dialog.id || dialog.open) return
       if(history.state?.fromRoom) history.back()
       else history.replaceState(history.state,'',location.href.split('#')[0])
@@ -107,15 +103,7 @@
     host.options = {items, next, end:'wrap', ...options}
     return host
   }
-  const front = get('postcard').querySelector('img')
-  const card = cycle('flip',[false,true],{
-    last:'See front',
-    change(back){
-      front.hidden = back
-      get('note').hidden = get('picnic').hidden = !back
-    }
-  })
-  get('postcard').onclose = () => card.controller.reset()
+  const card = cycle('flip',['front','back'],{last:'See front'})
 
   const drawer = get('stickers')
   function decorateDiary(key){
@@ -202,6 +190,15 @@
   document.addEventListener('DOMContentLoaded',()=>{
     const hosts = [map,drawer,drawer.closest('pr-grid'),card,cat,topCycle,skirtCycle,cdCycle]
     window.Playroom?.whenReady?.(hosts,()=>{
+      const postcard = get('postcard')
+      if (Playroom.autoLinks) {
+        const links = Playroom.autoLinks(postcard)
+        postcard.onclose = () => links.restore('postcard','front')
+      } else {
+        // Keep both faces readable if the connection script is unavailable.
+        card.hidden = true
+        get('note').hidden = get('picnic').hidden = false
+      }
       get('room').classList.add('interactive')
       restoreCrafts()
       window.addEventListener('pageshow',event=>{

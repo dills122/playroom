@@ -19,7 +19,6 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    width: 100%;
     height: 100%;
     object-fit: cover;
     filter: blur(var(--pr-picture-blur, 9px));
@@ -34,10 +33,10 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     :is(pr-picture, .pr-picture)[data-image='ready'] img:not([data-preview]) {
-      transition: opacity 0.18s;
+      transition: opacity var(--pr-duration-quick);
     }
     :is(pr-picture, .pr-picture)[data-image='ready'] > img[data-preview] {
-      transition: opacity 0s 0.18s;
+      transition: opacity 0s var(--pr-duration-quick);
     }
   }
 }

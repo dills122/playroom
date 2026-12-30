@@ -246,7 +246,7 @@ A missing parameter keeps the initial filter. With a select that starts on Actio
 [Run the strict React fixture](../test/frameworks/playroom.tsx) for a complete example of tabs, a confirmation dialog, a toast with Undo and `saveSlot`. It is a client entry. For server rendering create the storage owner after mounting. Register before rendering so object properties such as `options` reach the element. The optional import below adds JSX tags and CSS variables to React types. Playroom itself has no React dependency.
 
 ```tsx
-import 'playroom-theme/elements/react'
+import type {} from 'playroom-theme/elements/react'
 import { defineButton } from 'playroom-theme/elements'
 import type { Tone, Palette, PlayroomStyle } from 'playroom-theme/types'
 

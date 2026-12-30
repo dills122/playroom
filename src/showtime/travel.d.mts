@@ -28,6 +28,10 @@ export interface TravelOptions {
   /** Supply for a host-managed trip. Resolving starts arrival. Defaults to location.assign. */
   navigate?: (context: Departure) => unknown
   arrive?: (context: TravelContext) => unknown
+  /** Stable, non-sensitive opener ID for full-page Back. Supply both callbacks. */
+  returnKey?: (link: HTMLAnchorElement) => string | null | undefined
+  /** Resolve an opener on a rebuilt page. Never evaluated as a selector. */
+  returnTarget?: (key: string) => HTMLElement | null | undefined
   reset?: () => void
   onError?: (error: unknown) => void
   onState?: (state: TravelState) => void

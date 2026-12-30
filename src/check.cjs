@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -307,6 +307,8 @@ const helpers = new Map([
   ['coordinateMotion', 'motion.js'],
   ['safePlacement', 'placement.js'],
   ['travel', 'travel.js'],
+  ['coverEffect', 'effects.js'],
+  ['zoomTo', 'effects.js'],
 ])
 function missingHelpers(page) {
   const loaded = new Set()
@@ -555,13 +557,14 @@ function run(inputs, include) {
 const [command, ...inputs] = process.argv.slice(2)
 if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.includes('-h'))
   console.log(help)
-else if (!['check', 'registrations'].includes(command) ||
+else if (!['check', 'registrations', 'links'].includes(command) || (command === 'links' && inputs.length > 2) ||
   inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')))) {
   console.error(help)
   process.exitCode = 2
 } else {
   try {
-    if (command === 'registrations') {
+    if (command === 'links') require('./check-links.cjs')(...inputs)
+    else if (command === 'registrations') {
       const include = inputs.filter(s => s.startsWith('--include=')).map(s => s.slice(10))
       run(inputs.filter(s => !s.startsWith('--include=')), include)
     } else run(inputs)

@@ -29,7 +29,16 @@ $('listings').innerHTML = shows.map((s,i) => `<button data-key="${s.slug}" data-
 
 function remember(text, panel = 0) {
   $('update').textContent = text
-  history.replaceState({ tv: { channel: channels.controller.index, mode, panel } }, '')
+  const channel = shows[channels.controller.index].slug
+  const previous = history.state?.tv
+  if (previous?.channel === channel && previous.mode === mode && previous.panel === panel) return
+  const state = { ...history.state, tv: { channel, mode, panel } }
+  const url = new URL(location.href)
+  url.searchParams.set('show', channel)
+  // A channel gets one entry. Flipping through its comic updates that entry.
+  if (shows.some(s => s.slug === previous?.channel) && previous.channel !== channel && url.href !== location.href) {
+    history.pushState(state, '', url)
+  } else history.replaceState(state, '', url)
 }
 
 function drawTV(focus = false, panel = 0) {
@@ -93,6 +102,14 @@ strip.options = {
   }
 }
 
+function savedChannel() {
+  const saved = history.state?.tv
+  const slug = new URL(location.href).searchParams.get('show')
+  // Older entries saved a channel number. A shared link uses the show slug.
+  const key = slug || (Number.isInteger(saved?.channel) ? shows[saved.channel]?.slug : saved?.channel)
+  return shows.find(show => show.slug === key) ?? shows[0]
+}
+
 // Restore the dial without treating Back as a fresh tune.
 document.addEventListener('DOMContentLoaded', () => {
   window.Playroom?.whenReady?.([strip, keys], () => {
@@ -100,19 +117,19 @@ document.addEventListener('DOMContentLoaded', () => {
       groups: 'button[data-key]', parts: 'img', property: 'scale', activeClass: 'chosen'
     })
     if (dial) window.addEventListener('pagehide', dial.finish)
-    const saved = history.state?.tv
-    const show = shows[saved?.channel] || shows[0]
-    if (modes.includes(saved?.mode)) mode = saved.mode
-    Playroom.linkControls?.({ channel: [channels, ...tuners] }, {
-      initial: { channel: show.slug },
+    const tv = Playroom.linkControls?.({ channel: [channels, ...tuners] }, {
+      initial: { channel: savedChannel().slug },
       render({ channel }, source) {
         // All four tuners share this path. Restore the resting pose silently.
         dial?.update(button => button.dataset.key === channel, { instant: !source })
         if (source && (source === $('lineup') || mode === 'guide')) mode = 'show'
-        const panel = !source && show.story[saved?.panel] ? saved.panel : 0
+        const saved = !source && history.state?.tv
+        if (!source) mode = modes.includes(saved?.mode) ? saved.mode : 'show'
+        const panel = Number.isInteger(saved?.panel) && shows[channels.controller.index].story[saved.panel] ? saved.panel : 0
         drawTV(source === $('listings'), panel)
         document.querySelector('main').classList.add('live')
       }
     })
+    window.addEventListener('popstate', () => tv?.restore({ channel: savedChannel().slug }))
   })
 })

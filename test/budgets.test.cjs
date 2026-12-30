@@ -16,6 +16,7 @@ for (const [name, files, limit] of [
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
   ['web components', ['elements.js'], 42 * 1024],
+  ['effects', ['effects.js'], 3 * 1024],
   ['motion', ['motion.js'], 2.5 * 1024],
   ['travel', ['travel.js'], 3 * 1024],
   ['placement', ['placement.js'], 2.5 * 1024],

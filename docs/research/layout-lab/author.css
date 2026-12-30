@@ -203,3 +203,63 @@ dialog::backdrop { background: #10294eb0; }
   .pr-window-title { font-size: 1.05rem; }
   #handles span { width: 1.55rem; height: 1.55rem; font-size: .95rem; }
 }
+
+#scenes {
+  --pr-button-size: 1rem;
+  --pr-gap: .45rem;
+  --pr-cluster-gap: .6rem;
+  padding: .7rem .9rem;
+  background: var(--pr-cream);
+  border: 2px solid var(--pr-navy);
+  border-radius: var(--pr-radius);
+  box-shadow: 0 3px var(--pr-border);
+}
+#film { flex: 1 1 34rem; min-width: 0; }
+#film button {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .24rem .6rem .24rem .24rem;
+  font: 600 1.08rem/1.15 var(--pr-display);
+  border-radius: .75rem;
+  border: 2px solid var(--pr-border);
+  background: white;
+  color: var(--pr-navy);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#film button > * { pointer-events: none; }
+#film button[aria-pressed=true] { background: var(--pr-gold); border-color: var(--pr-navy); }
+#film button:hover { border-color: var(--pr-blue); }
+#film img { width: 4rem; height: 2.45rem; object-fit: cover; border-radius: .43rem; }
+#film small { display: block; text-align: left; font: 700 .8rem var(--pr-body); }
+#sharing { font-size: .93rem; flex: 1 1 35rem; }
+#journeyLink { font-weight: 700; color: var(--pr-blue); text-decoration: underline; }
+#journeyLink.attention { color: var(--pr-danger); }
+#journey { scroll-margin-top: 5rem; }
+#follow { --pr-button-size: 1rem; }
+#routeList button {
+  color: var(--pr-blue); min-height: 2.75rem; text-align: left;
+  text-decoration: underline; text-underline-offset: .2em; overflow-wrap: anywhere;
+}
+#routeList button.missing { color: var(--pr-danger); }
+#paper:has(.scene-cover:not([hidden])) #handles { visibility: hidden; }
+#paper .scene-cover { width: calc(100% * var(--magnify)); height: calc(100% * var(--magnify)); }
+#sharing, #reach, #issues, #exportCheck, .back { overflow-wrap: anywhere; }
+#reach { font: 700 1rem var(--pr-body); }
+#issues { list-style: disc; padding-left: 1.3rem; }
+#deleteScene, #issues, #exportCheck { color: var(--pr-danger); font-weight: 700; }
+#deleteScene { min-height: 2.75rem; text-decoration: underline; }
+#deleteScene:disabled { color: var(--pr-text-muted); text-decoration: none; }
+#sceneEdit, #journey { --pr-button-size: 1rem; }
+#sceneEdit { --pr-control-pad: .48em .6em; }
+#journey button:disabled { opacity: .7; }
+@media (max-width: 40rem) {
+  #scenes { padding: .55rem; --pr-cluster-gap: .42rem; }
+  #film { display: grid; grid-template-columns: repeat(auto-fit,minmax(5rem,1fr)); align-items: stretch; }
+  #film img { width: 100%; height: 2.8rem; }
+  #film button { font-size: .98rem; flex-direction: column; padding: .25rem; gap: .2rem; }
+  #film small { text-align: center; }
+  #journey .fits { grid-template-columns: 1fr; }
+  #journey .fits label:first-child { grid-column: auto; }
+}
