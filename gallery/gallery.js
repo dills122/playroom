@@ -215,8 +215,15 @@
         const repo = 'https://github.com/dills122/playroom/'
         $('source').href = repo + (complete ? 'tree/main/test/sites/' + item.id : 'blob/main/' + item.path)
         const study = $('study')
-        study.hidden = !fan && item.collection !== 'Worlds'
+        const office = item.id === 'lady-international'
+        study.hidden = !fan && !office && item.collection !== 'Worlds'
         study.replaceChildren()
+        if (office) {
+          const notes = document.createElement('a')
+          notes.href = repo + 'blob/main/adventures/lady-international/README.md'
+          notes.textContent = 'See how the office controls connect ↗'
+          study.append(notes)
+        }
         if (fan) {
           const notes = document.createElement('a')
           notes.href = repo + 'blob/main/after-school/' + item.id + '/NOTES.md'

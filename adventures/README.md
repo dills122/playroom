@@ -1,9 +1,10 @@
-# Fifteen Playroom adventures
+# Sixteen Playroom adventures
 
-Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Planet also needs `web/shared.js` and `web/web.js`. Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all fifteen. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
+Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Planet also needs `web/shared.js` and `web/web.js`. Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all sixteen. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
 
 | Site | What to try | What stays in the example |
 | --- | --- | --- |
+| [Lady International • After Hours](lady-international/index.html) | Explore Catherine’s office and compare three short films with her statements. | [Office controls](lady-international/README.md), illustrations, captioned films and sound effects |
 | [Canopy Courier](canopy/index.html) | Read a clue and deliver each of three letters to its owner. | Tree houses, stamped mail, polygon around the owl, rope between signs |
 | [Sonar Station 99](sonar/index.html) | Turn the dial and identify three ocean animals. | Layered reef, station meter, nested answer buttons and field log |
 | [Paper Moon Theater](papermoon/index.html) | Cast the hero and set the scene for a two-act puppet show. | Paper puppets, scalloped curtains, nine-slice footlights and four story branches |

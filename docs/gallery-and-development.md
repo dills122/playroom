@@ -6,10 +6,11 @@
 
 ## Take a look
 
-Start in the [example gallery](https://dills122.github.io/playroom/gallery/) with 68 sites and demos. Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
+Start in the [example gallery](https://dills122.github.io/playroom/gallery/) with 69 sites and demos. Search by name, subject or class such as `pr-swatch`. Filter by collection, activity, palette and component. Select a screenshot for a working preview, switch between 375px and 1180px without losing the current activity, or choose **Open site**. Stars stay in this browser where local storage is available. A link such as [all scenes](https://dills122.github.io/playroom/gallery/#?component=scene) opens a filtered collection.
 
 [![Playroom Demo Gallery with search, example previews and saved stars](https://dills122.github.io/playroom/docs/gallery.png)](https://dills122.github.io/playroom/gallery/)
 
+- **[Lady International • After Hours](https://dills122.github.io/playroom/adventures/lady-international/)** lets you explore Catherine’s office and watch three captioned heists. The [build notes](../adventures/lady-international/README.md) show how the picture controls and keyboard directory open the same cases.
 - **[After School!](https://dills122.github.io/playroom/after-school/)** collects six illustrated fan sites with 196 pages. [Preview all six](https://dills122.github.io/playroom/gallery/#?collection=After+School) or read the [tour and build notes](../after-school/README.md).
 - **[Interactive worlds](https://dills122.github.io/playroom/worlds/)** pairs three working websites with studies of the original layouts. Compare a planetarium, a curiosity cabinet and a TV. Each uses the [worlds helper](interactive-worlds.md) included with Playroom.
 - **[Pinecone FM](../starters/astro/index.html)** pairs the [Astro source](../examples/astro-radio/README.md) with four working lessons. Run `npm run build:astro` after the package build to regenerate the static site and its ZIP, then `npm run test:astro` to exercise it.

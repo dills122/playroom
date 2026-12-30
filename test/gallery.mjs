@@ -62,7 +62,8 @@ export async function gallery(page, open, audit) {
     }
   }
   if (process.env.CAPTURE) await page.screenshot({ path: 'docs/gallery.png' })
-  assert.deepEqual(demos.slice(0, 6).map(d => d.collection), Array(6).fill('After School'))
+  assert.equal(await page.getAttribute('#cards .entry:first-child', 'data-key'), 'lady-international')
+  assert.deepEqual(demos.slice(1, 7).map(d => d.collection), Array(6).fill('After School'))
   await page.selectOption('#collection', 'After School')
   await count(6)
   assert.equal(await page.innerText('.entry:first-child [data-field="palette"]'), '8 pages')

@@ -22,6 +22,7 @@ const types = {
   '.woff2': 'font/woff2',
   '.json': 'application/json',
   '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
 }
 const server = createServer(async (req, res) => {
   const path = new URL(req.url, 'http://127.0.0.1').pathname
@@ -120,8 +121,35 @@ try {
   await open('gallery/')
   assert.equal(await page.locator('a[href="../wireframes/index.html#all"]').count(), 1)
   assert.equal(await page.locator('.entry').count(), demos.length)
-  await page.click('.entry[data-key="maplewood"] .preview')
   const demo = page.frameLocator('#demo')
+  // The featured card, its direct URL and its in-gallery preview share one office.
+  const office = 'adventures/lady-international/index.html'
+  const featured = page.locator('#cards .entry').first()
+  assert.equal(await featured.getAttribute('data-key'), 'lady-international')
+  assert.equal(await featured.locator('.actions a').evaluate(a => a.href), new URL(office, site).href)
+  await featured.locator('[data-parts]').click()
+  await page.locator('#partsList a[href$="#connected"]').waitFor()
+  assert.match(await page.getAttribute('#study a', 'href'), /lady-international\/README\.md$/)
+  await page.click('#inspect')
+  await demo.locator('#floor .pr-hit[data-key="budapest"]').click()
+  await demo.locator('#file[open] #stills img').first().waitFor()
+  await checkAssets('Lady International', demo.locator('body'))
+  await demo.locator('button[data-key="witness"]').click()
+  assert.ok(await demo.locator('#paper').isVisible())
+  // CI uses reduced motion and may have no H.264 decoder. Check the actual MP4s too.
+  for (const city of ['budapest', 'prague', 'warsaw']) {
+    const film = await demo.locator('#download').evaluate(a => a.href)
+    assert.equal(film, new URL('films/' + city + '.mp4', new URL(office, site)).href)
+    const response = await page.request.get(film, { headers: { Range: 'bytes=0-31' } })
+    assert.ok(response.ok(), film)
+    assert.equal((await response.body()).toString('ascii', 4, 8), 'ftyp', film)
+    if (city !== 'warsaw') await demo.locator('#next').click()
+  }
+  await demo.locator('#file [data-pr-close]').click()
+  await page.click('#close')
+  await page.waitForURL(new URL('gallery/', site).href)
+  console.log('Lady International featured preview, eyewitness panel and all three films passed')
+  await page.click('.entry[data-key="maplewood"] .preview')
   await demo.locator('#school[data-ready]').waitFor()
   await checkAssets('school preview', demo.locator('body'))
   await demo.locator('[data-room="1"]').click()
