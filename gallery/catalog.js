@@ -1,6 +1,11 @@
 // One entry per example. Module-based projects have offline screenshot previews.
 const demos = [
   [
+    'lady-international', 'Lady International • After Hours', 'Adventure', 'Midnight', 'Mysteries',
+    'Open the safe to watch a crown disappear. Does Catherine’s story match the curator’s?',
+    'Connected controls · Web Components · Dialogs · Sound effects · Captions',
+  ],
+  [
     'sector-v', 'Sector V Treehouse', 'After School', 'Shelf', 'Maps',
     'Open room 2, take a mission and print your field file in the basement.',
     'Codename Kids Next Door · Connected controls · Cutaway', undefined, 8,

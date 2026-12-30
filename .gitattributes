@@ -3,6 +3,9 @@
 *.png binary
 *.webp binary
 *.jpg binary
+*.mp3 binary
+*.mp4 binary
+adventures/lady-international/app.js linguist-generated=true
 dist/playroom.css linguist-generated=true
 
 examples/previews/*.webp linguist-generated=true

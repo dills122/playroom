@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 238" width="180" height="238">
+  <title>Cynthia, our Shwimp</title>
+  <desc>A little gold tabby with green glass eyes, a sleeping coral shrimp on her head and a heart on the base.</desc>
+  <defs>
+    <linearGradient id="gold" x1="0" y1=".2" x2="1" y2=".65">
+      <stop stop-color="#fff8a8"/><stop offset=".23" stop-color="#ffca4d"/>
+      <stop offset=".66" stop-color="#e28a21"/><stop offset=".88" stop-color="#a24519"/><stop offset="1" stop-color="#ffb63b"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".34" cy=".3" r=".8">
+      <stop stop-color="#fff49a"/><stop offset=".49" stop-color="#ffbd39"/>
+      <stop offset=".88" stop-color="#c35d14"/><stop offset=".97" stop-color="#ffbc34"/><stop offset="1" stop-color="#692011"/>
+    </radialGradient>
+    <linearGradient id="rim">
+      <stop stop-color="#b65511"/><stop offset=".14" stop-color="#ffd24c"/><stop offset=".23" stop-color="#fff9ae"/>
+      <stop offset=".43" stop-color="#ffcf48"/><stop offset=".78" stop-color="#9e4313"/><stop offset=".94" stop-color="#ffb939"/><stop offset="1" stop-color="#cf6319"/>
+    </linearGradient>
+    <linearGradient id="gem" x2=".2" y2="1">
+      <stop stop-color="#386933"/><stop offset=".47" stop-color="#a9c937"/><stop offset="1" stop-color="#f1ff93"/>
+    </linearGradient>
+    <linearGradient id="coral" x2=".3" y2="1">
+      <stop stop-color="#ffc56e"/><stop offset=".4" stop-color="#ff7752"/><stop offset="1" stop-color="#d82d2e"/>
+    </linearGradient>
+    <g id="eye">
+      <ellipse cx="0" cy="0" rx="20" ry="22" fill="url(#gem)" stroke-width="4.6"/>
+      <ellipse cx="2" cy="-1" rx="10.5" ry="16" stroke="none" fill="#28121a"/>
+      <ellipse cx="-2" cy="-9" rx="4.2" ry="5" stroke="none" fill="ivory"/>
+    </g>
+  </defs>
+  <ellipse cx="91" cy="231" rx="84" ry="6" fill="#1b0d21" opacity=".66"/>
+  <g stroke="#33121a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- The three steps sit on the green book. -->
+    <path fill="url(#rim)" d="M16 220 Q90 210 164 220 L167 228 Q90 238 13 228Z"/>
+    <path fill="#652424" d="M25 198 Q90 192 155 198 L159 220 Q90 228 21 220Z"/>
+    <path fill="url(#rim)" d="M15 192 Q23 182 90 182 T165 192 L165 201 Q90 211 15 201Z"/>
+    <ellipse fill="#ac4b16" cx="90" cy="192" rx="75" ry="7" stroke-width="3"/>
+    <path fill="url(#coral)" stroke="#ffd659" stroke-width="3" d="M90 225 C84 220 72 216 76 207 Q81 199 90 207 Q99 199 104 207 C108 216 96 220 90 225Z"/>
+    <!-- Curled tail behind the seated figure -->
+    <path fill="url(#gold)" d="M119 189 Q162 185 168 151 C175 116 148 119 146 143 Q146 161 120 159Z"/>
+    <path fill="none" stroke="#883713" stroke-width="7" d="M150 139 L165 144 M145 153 L159 161"/>
+    <path fill="url(#gold)" d="M55 101 Q53 121 37 143 Q8 163 32 187 Q69 197 136 187 C164 183 158 149 140 142 L122 102Z"/>
+    <path fill="#ffe891" stroke="#a45117" stroke-width="3" d="M46 112 Q73 150 74 181 H104 Q104 151 131 113Z"/>
+    <path fill="url(#gold)" d="M49 140 L54 174 Q42 193 61 194 H83 Q94 194 89 177 L86 159 M126 140 L122 174 Q136 194 116 194 H97 Q86 192 90 178 L92 160"/>
+    <path stroke="#793118" stroke-width="4" fill="none" d="M64 184 L63 192 M75 185 L75 192 M102 185 L102 192 M113 184 L114 192"/>
+    <path stroke="#fff6a1" stroke-width="5" fill="none" d="M36 150 Q25 160 32 171 M56 143 L60 165 M99 165 L103 154"/>
+    <g transform="rotate(-6 88 84)">
+      <!-- The rounded cheeks, forehead stripes and wide eyes echo the studio mascot. -->
+      <path fill="url(#face)" d="M27 67 Q10 43 15 14 Q17 6 24 10 L62 34 Q87 23 115 34 L153 11 Q161 6 161 19 Q163 48 151 67 C183 117 135 139 89 139 C32 139 0 111 27 67Z"/>
+      <path fill="#bd4e23" stroke="#883410" stroke-width="2" d="M26 24 Q31 49 35 54 L51 41Z M150 24 L125 41 L143 56Z"/>
+      <path stroke="#fff9a3" stroke-width="4" fill="none" d="M21 18 Q21 41 29 52 M148 20 L132 30 M27 82 L23 91"/>
+      <path fill="#81320f" stroke="none" d="M56 68 Q63 28 74 39 L88 56 Q106 26 112 48 L117 69 L104 55 L89 76 L70 54Z M38 57 L50 47 L48 64Z M137 56 L124 47 L126 64Z M19 84 L50 90 L20 95Z M21 103 L52 108 L26 114Z M158 83 L128 90 L159 96Z M157 103 L125 109 L150 115Z"/>
+      <path stroke="none" fill="#fff2aa" d="M53 125 Q48 113 65 110 Q86 90 109 110 Q128 116 121 127 Q86 145 53 125Z"/>
+      <use href="#eye" x="56" y="89"/><use href="#eye" x="119" y="89"/>
+      <path fill="#f87346" stroke-width="4" d="M78 106 Q88 101 97 106 L88 116Z"/>
+      <path fill="none" stroke-width="3.6" d="M88 116V121L82 125 M88 121L94 125"/>
+      <path fill="none" stroke="#fff8bf" stroke-width="3" d="M67 112 Q45 107 31 113 M66 117 L44 121 M108 112 Q130 107 144 113 M109 117 L131 121"/>
+      <!-- Each segment is an enamel inlay. -->
+      <g stroke-width="4">
+        <path fill="none" d="M70 24 Q51 5 71 4 M71 21 Q65 9 81 9"/>
+        <path fill="url(#coral)" d="M54 32 C61 12 107 2 114 30 C116 33 111 42 107 40 Q95 34 81 40 Q75 46 67 43 Q49 45 54 32Z"/>
+        <path fill="url(#coral)" d="M105 34 Q127 22 128 34 Q126 40 122 40 Q124 48 116 48 Q109 55 104 39Z"/>
+        <path stroke-width="3" fill="none" d="M63 32 Q67 36 71 30 M78 18 Q90 28 81 40 M95 15 Q103 25 98 36 M108 35 L121 40 M107 37 L116 47"/>
+        <path fill="none" stroke="#fff4a3" stroke-width="3" d="M62 26 L72 21 M85 18 L90 17"/>
+      </g>
+    </g>
+  </g>
+</svg>

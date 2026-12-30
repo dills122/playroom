@@ -1,0 +1,68 @@
+/* Hallmark · macrostructure: Map / Diagram · tone: playful · theme: Prague after hours */
+:root {
+  --color-case-shadow: #08031177;
+  --color-room-shadow: #09041399;
+  --color-paper-focus: #117783;
+  --color-caption-shadow: #190d21ee;
+  --color-hint-base: #1a0b15;
+  --color-desk-shadow: #210e16aa;
+  --color-map-green: #346563;
+  --color-crown-shadow: #45162b;
+  --color-ceiling: #522444;
+  --color-frame-inset: #542138;
+  --color-hint-face: #61273f;
+  --color-letter-shadow: #6e2d32;
+  --color-paper-link: #732340;
+  --color-cranberry: #aa2f4d;
+  --color-frame-outer: #b96b41;
+  --color-rim: #da9754;
+  --color-frame-lip: #e7a44a;
+  --color-office-footer: #f4c997;
+  --color-case-rim: #ffc462;
+  --color-ticket: #ffdc87;
+  --color-button-text: #fff4cc;
+  --color-memo: #fff9e9;
+  --color-room-focus: #fffbde;
+  --color-grain: #ffffff03;
+  --space-3xs: 4px;
+  --space-2xs: 6px;
+  --space-xs: 8px;
+  --space-sm: 10px;
+  --space-md: 12px;
+  --space-lg: 14px;
+  --space-xl: 16px;
+  --space-2xl: 20px;
+  --space-3xl: 22px;
+  --plum: #1a0e24;
+  --gilt: #ffc657;
+  --lamplight: #ffedb6;
+  --mahogany: #4f252e;
+  --seal: #8d2142;
+  --night: #2d1835;
+  --vellum: #fff0d4;
+}
+[data-playroom] {
+  --pr-primary: var(--gilt);
+  --pr-on-primary: #35131f;
+  --pr-secondary: #462246;
+  --pr-on-secondary: #fff5cf;
+  --pr-brown: #471c1d;
+  --pr-button-radius: 11px;
+  --pr-button-size: 1.03rem;
+  --pr-control-pad: .5em 1.1em;
+  --pr-depth: 3px;
+  --pr-backdrop: rgb(15 4 22 / 78%);
+}
+dialog[data-playroom="shelf"] {
+  --pr-pad: clamp(10px,2vw,18px);
+  --pr-surface: var(--vellum);
+  --pr-navy: #562336;
+  --pr-text: #35182a;
+  --pr-title-bg: var(--seal);
+  --pr-title-ink: var(--lamplight);
+  --pr-radius: 16px;
+  --pr-dialog-width: 35rem;
+  --pr-control-pad: .33em .88em;
+  --pr-button-size: .96rem;
+  --pr-cluster-gap: .55rem;
+}

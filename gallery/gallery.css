@@ -368,6 +368,12 @@ footer {
 }
 .gallery-cover h1 {line-height:1.07}
 .gallery-cover p {max-width:49ch}
+.gallery-cover p a {
+  color:var(--pr-gold, #ffdf69);
+  text-decoration:underline;
+  text-underline-offset:.16em;
+  white-space:nowrap;
+}
 .album-stack {
   display:grid;
   place-items:center;

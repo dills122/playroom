@@ -12,6 +12,8 @@ The MIT grant excludes Playroom’s illustrations, character designs, logos, bra
 
 Examples include the workshop mascot and `showcase/star.svg`, Layout Lab’s sample planet, the Theme Studio rocket, the illustrated sky chart, the artwork for Canopy Courier, Sonar Station 99 and Paper Moon Theater, the adventure scenes (including the generated Treetop and Clockwork Museum paintings and the Switchboard and Deep Sea SVG illustrations), the After School fan studies in `after-school/`, the illustrations in `worlds/`, the Time capsule illustrations in `capsule/`, `examples/art/`, `web/art/` (including the images inside `stickers.js`), `examples/previews/`, `gallery/previews/` and screenshots in `docs/`. Some demo illustrations were generated using OpenAI image generation. The npm distribution excludes these assets. You can explore the complete sites in the [demo gallery](https://dills122.github.io/playroom/gallery/).
 
+[Lady International](adventures/lady-international/README.md) includes Shwimp Studio characters and artwork. Its films, sound recordings and artwork are separate from the MIT-licensed example code. Replace these assets with your own or obtain permission before reusing them.
+
 The After School sites are independent fan studies. The brands, characters and associated marks belong to their respective owners. The studies have no official affiliation or endorsement. Links to historical references open external sites. The album, screenshots, characters and illustrations stay outside the npm package.
 
 ## Third-party materials

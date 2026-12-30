@@ -1,0 +1,24 @@
+# Lady International • After Hours
+
+[Visit the office](https://dills122.github.io/playroom/adventures/lady-international/) · [Try all four gallery sizes](https://dills122.github.io/playroom/gallery/#lady-international)
+
+Catherine’s quarterly report looks suspicious. Open the flip chart, safe and red phone in any order. Each object reveals a short film. Compare the chairwoman’s official statement with an eyewitness account. For a quiet moment, look on the bookshelf beside the green lamp.
+
+## Build an illustrated room
+
+1. Give the painting and the controls the same coordinate system. The [office markup](index.html) puts the desk in a `pr-composition` and the [scene configuration](office.js) defines five controls in the painting’s 1672 × 941 space. The shelf figurine is a separate `pr-anchor`.
+2. Give each picture control and its matching directory button the same `data-key`. Playroom’s `pr-connected` in commands mode forwards picture clicks to the ordinary buttons. The keyboard, mouse and touch paths all open the same dialogs through `worlds()`.
+3. Connect the two accounts with `pr-picker`, `data-pr-panel` and `autoLinks()`. Calling `restore('report', 'official')` when switching cases resets the displayed account. The profile’s `pr-sequence` cycles Catherine’s replies.
+4. Check the smallest phone view. Two overlapping regions can send the picture to the fallback directory. Keep targets at least 44 CSS pixels wide and tall without covering adjacent objects. The artwork scales independently of the shelf button’s minimum size.
+
+[Theme overrides](tokens.css) set the palette. [Office styles](office.css) handle the illustrated desk, placement, hints and player. [Sound controls](sound.js) coordinate mute, captions and short object sounds. Reduced motion starts each file with three stills. The films carry their own synchronized audio.
+
+## Run it
+
+Open `index.html` in a checkout or serve the repository root. For changes to the authored modules, run `npm ci` and `npm run build` at the repository root. The committed `app.js` bundle lets the gallery preview work over HTTP and from disk. The same imports work in a bundler using the published `playroom-theme` package. Load its `playroom.css`, `connected.css`, `composition.css` and `elements.css` stylesheets and configure the bundler to load MP3s as data URLs and WebVTT files as text.
+
+This example was built with [Playroom 0.21.0](https://www.npmjs.com/package/playroom-theme/v/0.21.0). The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
+
+## Credits
+
+Catherine, Cynthia and the studio lore come from [Shwimp Studio](https://shwimp.studio/#studio). The desk and chair use *Quarterly Results* and *Plaid Throne* from [the studio’s art library](https://assets.shwimp.dev/). The office painting was generated for this project. The three original animations use custom artwork and edited effects from Sound. See [asset permissions](../../ASSETS.md) before reusing the artwork, characters, films or audio.

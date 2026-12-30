@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en" data-playroom="midnight">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#1d1026">
+  <title>Lady International • After Hours</title>
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../dist/connected.css">
+  <link rel="stylesheet" href="../../dist/composition.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="office.css">
+  <!-- The authored module is office.js. npm run build bundles it for local and Pages previews. -->
+  <script defer src="app.js"></script>
+</head>
+<body>
+<main id="agency">
+  <section id="office" data-pr-room aria-labelledby="brand">
+    <header class="mast">
+      <div class="identity">
+        <svg aria-hidden="true" viewBox="0 0 62 58" width="52" height="48">
+          <path fill="currentColor" d="M5 16L22 27 31 6 40 27 57 16 49 42H13Z M13 46H49V51H13Z"/>
+          <g fill="#ffe8a1"><circle cx="5" cy="15" r="4"/><circle cx="57" cy="15" r="4"/><circle cx="31" cy="6" r="4"/></g>
+          <path fill="#962744" d="M31 26L36 33 31 40 26 33Z"/>
+        </svg>
+        <h1 id="brand">Lady International <span>After Hours</span></h1>
+      </div>
+      <div class="pr-cluster utilities">
+        <button type="button" class="pr-button sound-switch" data-sound aria-label="Sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.25" stroke-linecap="round">
+            <path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/>
+            <path class="waves" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>
+            <path class="cross" d="M16 10L21 15M21 10L16 15"/>
+          </svg>
+          <span>Sound on</span>
+        </button>
+        <button type="button" id="clues" class="pr-button" aria-pressed="false">Show hints</button>
+      </div>
+    </header>
+
+    <div class="stage pr-composition" data-arranged>
+      <img class="office-art" fetchpriority="high" src="art/prague.webp" width="1672" height="941" alt="The Prague office by moonlight. Explore the objects in the room or use the buttons below.">
+      <div class="pr-center">
+        <svg class="desk" viewBox="0 0 1254 1254" aria-hidden="true">
+          <defs>
+            <clipPath id="silhouette">
+              <path clip-rule="evenodd" d="M93 797 Q-6 696 104 641 C-6 400 55 254 213 253 Q245 154 344 158 Q425 163 467 252 Q630 258 604 460 L638 460 Q660 431 682 460 L730 460 Q755 431 781 460 H822 Q846 431 870 460 Q912 453 912 479 L916 655 946 595 Q949 527 999 487 Q1016 485 1038 546 L1099 562 C1168 511 1226 549 1165 662 L1158 675 Q1167 731 1092 751 Q1087 774 1092 810 L1124 804 C1153 752 1216 745 1188 811 L1175 830 Q1225 870 1226 898 Q1227 926 1189 927 L1186 1066 Q1183 1092 1169 1094 Q1162 1128 1138 1130 Q1110 1129 1108 1090 L143 1090 Q145 1126 117 1129 Q92 1128 87 1094 Q68 1099 73 1069 L73 929 Q14 925 23 885 Q33 855 93 797 Z M274 250 L400 250 Q337 191 274 250 Z M888 755L908 684Q926 713 949 722L937 754Z  "/>
+            </clipPath>
+          </defs>
+          <image href="art/quarterly-results.webp" width="1254" height="1254" clip-path="url(#silhouette)"/>
+          <text class="plate" x="628" y="1032" text-anchor="middle">THE LADY</text>
+        </svg>
+      </div>
+      <pr-connected id="floor"></pr-connected>
+      <div id="hints" aria-hidden="true"></div>
+      <button type="button" id="statuette" class="pr-anchor" aria-label="A tribute to Cynthia, our Shwimp" aria-haspopup="dialog" data-pr-open="tribute">
+        <img src="art/shwimp.svg" width="180" height="238" alt="">
+      </button>
+      <div class="help"><span id="tip">Explore the office. Everything here is above board.</span></div>
+    </div>
+
+    <nav id="directory" class="pr-cluster directory" aria-label="Explore the office">
+      <button type="button" class="pr-button" data-key="lady" data-pr-open="profile">The Lady</button>
+      <button type="button" class="pr-button" data-key="budapest" data-pr-open="file">Safe</button>
+      <button type="button" class="pr-button" data-key="warsaw" data-pr-open="file">Flip chart</button>
+      <button type="button" class="pr-button" data-key="prague" data-pr-open="file">Red phone</button>
+      <button type="button" class="pr-button" data-key="map" data-pr-open="archive">Case map</button>
+    </nav>
+    <footer class="pr-cluster"><span>Prague branch</span><span id="ledger">0 of 3 files opened</span></footer>
+    <noscript>Office closed. Watch the films directly in <a href="films/warsaw.mp4">Warsaw</a>, <a href="films/budapest.mp4">Budapest</a> and <a href="films/prague.mp4">Prague</a>.</noscript>
+  </section>
+  <dialog id="file" data-playroom="shelf" class="pr-window pr-dialog" aria-labelledby="film-title">
+    <header class="bar pr-window-title"><h2 id="film-title">Incident report</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
+    <div class="paper pr-window-body">
+      <div class="subhead"><strong id="stamp"></strong><span id="clock"></span>
+        <button type="button" class="pr-button sound-switch" data-sound aria-label="Sound" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.25" stroke-linecap="round">
+            <path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/>
+            <path class="waves" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>
+            <path class="cross" d="M16 10L21 15M21 10L16 15"/>
+          </svg>
+          <span>Sound on</span>
+        </button>
+      </div>
+      <div class="screen">
+        <video id="movie" controls playsinline preload="none" width="1280" height="720" aria-describedby="description">
+          <track kind="captions" label="Sound effects" srclang="en">
+        </video>
+        <div id="stills" hidden></div>
+      </div>
+      <div class="tools pr-cluster">
+        <button id="again" class="pr-button">Replay</button>
+        <button id="mode" class="pr-button">View stills</button>
+        <a id="download" download>Save film</a>
+      </div>
+      <p class="synopsis" id="description"></p>
+      <section id="reports" data-pr-scope aria-label="Two accounts of the incident">
+        <pr-picker class="pr-nav" role="group" data-pr-link="report" aria-label="Select an account">
+          <button data-key="official">Official statement</button>
+          <button data-key="witness">Eyewitness</button>
+        </pr-picker>
+        <blockquote id="memo" class="pr-card" data-pr-panel="report" data-key="official"></blockquote>
+        <blockquote id="paper" class="pr-card" data-pr-panel="report" data-key="witness" hidden></blockquote>
+      </section>
+      <div class="pager pr-dialog-actions">
+        <button class="pr-button" data-pr-open="archive">Case map</button>
+        <button id="next" class="pr-button">Next file →</button>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="archive" data-playroom="shelf" class="pr-window pr-dialog" aria-labelledby="archive-title">
+    <header class="bar pr-window-title"><h2 id="archive-title">Case map</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
+    <div class="paper pr-window-body"><p>Three cities. Three incidents. One very busy chairwoman.</p><div id="trips" class="pr-stack"></div></div>
+  </dialog>
+  <dialog id="tribute" data-playroom="shelf" class="pr-window pr-dialog" aria-labelledby="tribute-title" aria-describedby="dedication">
+    <header class="bar pr-window-title"><h2 id="tribute-title">For Cynthia</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
+    <div class="pr-window-body">
+      <img src="art/shwimp.svg" width="180" height="238" alt="A golden tabby with green glass eyes and a little shrimp asleep on her head.">
+      <h3>Our Shwimp</h3>
+      <p id="dedication">The warm spot by the lamp is always yours.</p>
+    </div>
+  </dialog>
+  <dialog id="profile" data-playroom="shelf" class="pr-window pr-dialog" aria-labelledby="profile-title">
+    <header class="bar pr-window-title"><h2 id="profile-title">The Chairwoman</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
+    <div class="paper pr-window-body">
+      <img src="art/plaid-throne.webp" alt="Catherine in her yellow plaid chair" width="188" height="188">
+      <h3>Catherine</h3>
+      <p>Known in the boardroom as The Lady. Known to a select few as The Noodle.</p>
+      <p>She runs four divisions directly. Baby Grand Amusements reports through Trenchcoat Holdings, at her request.</p>
+      <pr-sequence id="remarks">
+        <blockquote id="quote" aria-live="polite" class="pr-card">“You may take notes. You may not take the chair.”</blockquote>
+        <div class="pager pr-dialog-actions">
+          <button class="pr-button" id="remark">Ask her again</button>
+          <button class="pr-button" data-pr-open="archive">Case map</button>
+        </div>
+      </pr-sequence>
+    </div>
+  </dialog>
+</main>
+</body>
+</html>

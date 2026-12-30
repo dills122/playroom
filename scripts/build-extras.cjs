@@ -281,3 +281,14 @@ for (const name of ['collection', 'progress', 'playroom']) {
       '\n'
   )
 }
+
+// Bundle the authored npm imports as a classic script for Pages and file previews.
+buildSync({
+  entryPoints: ['adventures/lady-international/office.js'],
+  loader: { '.mp3': 'dataurl', '.vtt': 'text' },
+  bundle: true,
+  format: 'iife',
+  minify: true,
+  banner: { js: '// playroom-source: ./office.js' },
+  outfile: 'adventures/lady-international/app.js',
+})

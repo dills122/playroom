@@ -1,0 +1,207 @@
+/* Hallmark · macrostructure: Map / Diagram · tone: playful · theme: Prague after hours */
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body {
+  margin: 0;
+  color: var(--lamplight);
+  background: radial-gradient(ellipse at top, var(--color-ceiling), transparent 69%),
+    repeating-linear-gradient(115deg,var(--color-grain) 0 1px, transparent 1px 8px),var(--plum);
+  font: 400 1rem/1.4 var(--pr-body);
+}
+#agency { min-height: 100svh; display: grid; place-items: center; padding: var(--space-sm) 0 }
+#office { width: min(94vw, max(670px, (100svh - 194px)*1.777), 1500px) }
+.mast, .identity, .subhead { display:flex; align-items:center; justify-content:space-between }
+.mast { padding: var(--space-3xs) 0 var(--space-xl); gap: var(--space-md) }
+.identity { gap: var(--space-md); color: var(--gilt) }
+.identity svg { filter: drop-shadow(0 3px 0 var(--color-crown-shadow)); flex-shrink:0 }
+h1, h2, h3, blockquote, p { margin: 0 }
+h1 { overflow-wrap:anywhere; font: bold clamp(1.55rem,3vw,2.7rem)/1 Georgia,serif; color:var(--lamplight); text-shadow:0 3px var(--color-letter-shadow) }
+h1 span { display:inline-block; color: var(--gilt); font: italic 700 .75em Georgia,serif; margin-left:.25em }
+.utilities.pr-cluster { flex-wrap:nowrap; gap:var(--space-sm) }
+.sound-switch.pr-button { white-space:nowrap; --pr-control-pad:.45em .72em }
+.sound-switch[aria-pressed=true] .cross,
+.sound-switch[aria-pressed=false] .waves { display:none }
+#clock { margin-left:auto; padding-inline:var(--space-xs); white-space:nowrap }
+.subhead .sound-switch { --pr-control-pad:.4em .64em; --pr-button-size:.9rem }
+.subhead .sound-switch svg { width:18px }
+#clues, .sound-switch[aria-pressed=false] { --pr-primary:var(--color-hint-face); --pr-on-primary:var(--lamplight); --pr-brown:var(--color-hint-base); border-color:var(--color-rim) }
+#clues[aria-pressed=true] { --pr-primary:var(--gilt); --pr-on-primary:var(--plum) }
+.stage {
+  container-type:inline-size;
+  --pr-ratio: 1672/941;
+  --pr-hub-size: 47%;
+  --pr-origin-y: 56%;
+  outline: 3px solid var(--color-frame-lip);
+  box-shadow: 0 0 0 6px var(--color-frame-inset),0 0 0 7px var(--color-frame-outer), 0 10px 25px 4px var(--color-room-shadow);
+  border-radius: 14px;
+  background: var(--night);
+  overflow: clip;
+}
+/* Center over the book stack at (302, 140) on the 1672 × 941 painting.
+   The figure scales with the art. Its tap target stays at least 44px. */
+#statuette {
+  --pr-x: 18.062%;
+  --pr-y: 14.878%;
+  display:grid;
+  place-items:center;
+  min-width:44px;
+  min-height:44px;
+  background:transparent;
+  border:0;
+  padding:0;
+  cursor:zoom-in;
+  border-radius:var(--pr-button-radius);
+}
+#statuette img {
+  width:4.07cqw;
+  height:auto;
+  rotate:3deg;
+  filter:drop-shadow(1px 1px 1px var(--color-desk-shadow));
+}
+#statuette:is(:hover,:focus-visible) img, #floor.show ~ #statuette img {
+  filter:drop-shadow(0 0 3px var(--lamplight));
+}
+#tribute { --pr-dialog-width:22rem; text-align:center }
+#tribute img { display:block; margin:auto; width:min(160px,29svh); height:auto }
+#tribute h3 { margin:var(--space-md) auto var(--space-xs); color:var(--seal); font:700 1.65rem var(--pr-display) }
+#dedication { font:italic 1.15rem/1.4 Georgia,serif; max-width:23ch; margin:0 auto var(--space-xs) }
+.office-art, .desk { width:100%; height:auto; display:block }
+.desk { filter: drop-shadow(0 12px 6px var(--color-desk-shadow)) }
+.plate { fill:var(--gilt); font:bold 78px Georgia,serif; letter-spacing:10px }
+#floor, #hints { display:block; position:absolute; inset:0; --blue:var(--gilt) }
+#hints { pointer-events:none; container-type:inline-size }
+#hints [data-spot] {
+  display:none; position:absolute; width:max-content; translate:-50% 0;
+  background:var(--plum); color:var(--lamplight); border:2px solid var(--gilt);
+  padding:.35em .72em; border-radius:8px;
+  font:700 clamp(.9rem,1.3cqw,1.15rem)/1.2 var(--pr-body)
+}
+#floor.show + #hints [data-spot] { display:block }
+@container (max-width: 1250px) {
+  #hints [data-spot] { white-space:normal; width:15cqw; text-align:center; padding:.3em .2em }
+  #hints [data-spot="prague"], #hints [data-spot="budapest"] { width:21cqw }
+}
+@container (max-width: 760px) {
+  #hints [data-spot] { width:0!important; height:0; font-size:0; border-width:0; padding:0 }
+  #hints [data-spot]::after {
+    display:block; content:' '; font: 700 12px/1 var(--pr-body);
+    padding:.25em .35em; width:max-content; background:var(--plum); color:var(--lamplight);
+    border:1px solid var(--gilt); border-radius:5px; translate:-50% -10%;
+  }
+  #hints [data-spot="lady"]::after { content:'Lady' }
+  #hints [data-spot="map"]::after { content:'Map' }
+  #hints [data-spot="warsaw"]::after { content:'Chart' }
+  #hints [data-spot="prague"]::after { content:'Phone' }
+  #hints [data-spot="budapest"]::after { content:'Safe' }
+}
+#floor[data-directory] { visibility:hidden }
+#floor .pr-hit-ring { stroke:var(--lamplight); stroke-width:3px; stroke-dasharray:8 7 }
+#floor .pointed .pr-hit-ring, #floor.show .pr-hit-ring { display:block }
+#floor .pr-drawing-layer:has(.pr-hit:focus-visible) .pr-hit-ring { stroke-dasharray:none }
+.help {
+  position:absolute;
+  inset:auto 0 0;
+  pointer-events:none;
+  padding:3% 0 .75%;
+  text-align:center;
+  font: 700 clamp(.92rem,1.3vw,1.15rem)/1.2 var(--pr-body);
+  background:linear-gradient(transparent, var(--color-caption-shadow) 85%);
+  text-shadow:0 1px 4px var(--plum);
+}
+.directory { justify-content: center; margin: var(--space-3xl) auto var(--space-lg); gap:clamp(var(--space-2xs),1.6vw,var(--space-2xl)) }
+.directory .pr-button { min-width: 15%; --pr-control-pad:.5em .83em }
+.directory button[data-key="lady"] { --pr-primary:var(--color-cranberry); --pr-on-primary:var(--color-button-text) }
+.directory button[data-key="map"] { --pr-primary:var(--color-map-green); --pr-on-primary:var(--color-button-text) }
+.directory button.lit { outline: 3px solid var(--lamplight); outline-offset: 3px }
+footer.pr-cluster { color:var(--color-office-footer); justify-content:space-between; font-size:.88rem; font-weight:700 }
+footer span:first-child { font:700 .77rem Georgia,serif; letter-spacing:.1em; text-transform:uppercase }
+#agency :focus-visible { outline:3px solid var(--color-room-focus); outline-offset:3px }
+#agency dialog :focus-visible { outline-color:var(--color-paper-focus) }
+#agency dialog .bar :focus-visible { outline-color:var(--lamplight) }
+#agency dialog .pr-nav button:focus-visible { outline-color:var(--lamplight); outline-offset:-4px }
+#agency dialog .pr-nav button[aria-pressed=true]:focus-visible { outline-color:var(--plum) }
+dialog.pr-dialog { padding:0; max-height:95dvh; box-shadow:0 0 0 2px var(--color-case-rim),0 15px 60px var(--color-case-shadow) }
+.bar { flex-wrap:nowrap; padding:.42rem var(--pr-pad) .56rem }
+.bar h2 { font: 700 1.38rem/1.1 var(--pr-display) }
+.paper { padding: var(--space-md) var(--pr-pad) calc(var(--pr-pad) + var(--space-3xs)) }
+.subhead { margin-bottom:var(--space-xs); color:var(--seal); font-size:.91rem }
+.subhead strong { letter-spacing:.08em; text-transform:uppercase }
+.screen { border-radius:8px; background:var(--plum); overflow:hidden }
+video { display:block; width:100%; height:auto; aspect-ratio:16/9 }
+#stills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:2px }
+#stills img { width:100%; height:auto; display:block }
+#stills img:first-child { grid-column:1/-1; width:66.667%; justify-self:center }
+.tools { margin-block:9px 11px }
+#download:active { color:var(--seal); text-decoration-thickness:3px }
+#download { margin-left:auto; color:var(--color-paper-link); font-weight:700; text-decoration:underline }
+.synopsis { font-size:.92rem; margin-bottom:var(--space-sm) }
+#reports .pr-nav { border-radius:8px 8px 0 0; overflow:hidden; --pr-compact-size:1rem }
+#reports .pr-nav button { font:700 .95rem var(--pr-body) }
+#reports .pr-card, #quote { font: italic 700 1.025rem/1.32 Georgia,serif; padding:var(--space-md); background:var(--color-memo); color:var(--mahogany) }
+#reports .pr-card { border-radius:0 0 8px 8px; min-height:4.5em }
+.pager.pr-dialog-actions { margin-top:var(--space-lg); justify-content:space-between }
+#profile img { width:36%; height:auto; float:right; margin:0 0 var(--space-md) var(--space-md); border-radius:50% }
+#profile h3 { font:700 1.8rem var(--pr-display); color:var(--seal) }
+#profile p { margin: .6em 0 }
+#remarks { display:block; clear:both; padding-top:.2rem }
+#trips { margin-top:1rem }
+#trips button { width:100%; justify-content:flex-start; text-align:left; gap:var(--space-lg); padding:var(--space-2xs); --pr-primary:var(--color-ticket) }
+#trips img { width:34%; height:auto; border-radius:6px }
+#trips small { font:700 .9rem var(--pr-body); display:block; color:var(--seal); margin-bottom:3px }
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] { animation:unseal .2s ease-out }
+  @keyframes unseal { from { opacity:0; transform:translateY(8px) } }
+}
+@media (max-width:980px) {
+  .sound-switch span { display:none }
+  .sound-switch.pr-button { --pr-control-pad:0; width:44px; min-height:44px }
+  .utilities.pr-cluster { gap:var(--space-xs) }
+}
+@media (max-width:730px) {
+  .identity svg { width:35px }
+  .identity { gap:7px }
+  h1 span { display:block; margin:3px 0 0 }
+  .directory .pr-button { flex:1 1 25%; --pr-control-pad:.52em .45em }
+  .directory { row-gap:var(--space-md) }
+}
+@media (min-width:561px) and (max-width:730px) {
+  .directory .pr-button { flex: 1 1 auto; min-width:0; --pr-button-size:.95rem }
+}
+@media (max-width:560px) {
+  #office { width:93vw }
+  #agency { align-items:start; padding:5svh 0 2svh }
+  .bar { position:sticky; top:0; z-index:1 }
+  .mast { gap:5px; padding-bottom:var(--space-3xl) }
+  .mast .pr-button { --pr-button-size:.9rem; --pr-control-pad:.4em .55em }
+  h1 { font-size:clamp(1.1rem,5.2vw,1.6rem) }
+  .stage { overflow:visible; margin-bottom:5rem }
+  .office-art { border-radius:14px }
+  .help { top:100%; bottom:auto; padding:23px var(--space-xs) 0; background:none; font-size:1rem }
+  .directory { gap:var(--space-lg) var(--space-sm) }
+  .directory .pr-button { flex-basis:41%; min-height:48px }
+  .directory .pr-button:first-child { flex-basis:100% }
+  footer.pr-cluster { padding-top:7px; font-size:.8rem }
+  footer span:first-child { font-size:.68rem }
+  .paper .pr-button, .bar .pr-button { --pr-control-pad:.4em .64em; --pr-button-size:.88rem }
+  .bar h2 { font-size:1.17rem }
+  #reports .pr-nav button { padding:5px; font-size:.88rem }
+  .tools { font-size:.86rem }
+  .subhead { font-size:.84rem }
+  #trips button { gap:var(--space-xs) }
+}
+@media (max-width:365px) {
+  .identity svg { width:24px }
+  .mast .utilities { gap:var(--space-3xs) }
+  .utilities #clues { --pr-control-pad:.35em .42em }
+  h1 { font-size:1rem }
+}
+@media (max-height:650px) and (orientation:landscape) {
+  #office { width:min(94vw, 750px) }
+  .mast,footer { padding:0 0 var(--space-md) }
+  .bar { position:sticky; top:0; z-index:1 }
+  .screen { max-width:95svh; margin:auto }
+}
+@media (forced-colors:active) {
+  .help { background:Canvas; color:CanvasText }
+  #floor .pr-hit-ring { stroke: Highlight }
+}
