@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Build Bubble Bay · Playroom layout tutorial</title>
+  <meta name="description" content="Build an underwater website from an empty Astro folder. Draw a wireframe, connect the buttons, paint the scene and make it work on a phone.">
+  <link rel="icon" href="pip.svg">
+  <link rel="stylesheet" href="../../dist/playroom.css">
+  <link rel="stylesheet" href="../../docs/site.css">
+  <link rel="stylesheet" href="../../docs/snippets/snippets.css">
+  <link rel="stylesheet" href="../lesson.css">
+  <link rel="stylesheet" href="guide.css">
+  <script defer src="../../docs/site.js"></script>
+  <script defer src="sources.js"></script>
+  <script defer src="guide.js"></script>
+  <script defer data-manual src="../../docs/snippets/prism.min.js"></script>
+  <script defer src="../../docs/snippets/snippets.js"></script>
+</head>
+<body data-playroom="shelf">
+  <a class="skip" href="#lesson">Skip to lesson</a>
+  <div data-pr-site="layouts"></div>
+  <header class="pr-banner">
+    <div class="wrap intro">
+      <div>
+        <p class="pr-label">Playroom layout engine</p>
+        <h1 class="pr-display">Build Bubble Bay</h1>
+        <p>Turn a blank Astro page into an underwater clubhouse. Four portholes, four stories and one very small captain.</p>
+      </div>
+      <svg class="trail" viewBox="0 0 440 184" fill="none" aria-hidden="true">
+        <defs>
+          <g id="air"><circle r="12" fill="#9bf8f54a" stroke="#8ffff5" stroke-width="2"/><path d="M-7-2Q-5-7-1-7" stroke="#fff" stroke-width="3" stroke-linecap="round"/></g>
+          <path id="fish" d="M0 0Q10-17 34-4L46-13 44 12 33 4Q10 17 0 0Z" fill="#6cf3df" opacity=".47"/>
+        </defs>
+        <use href="#air" x="45" y="90"/><use href="#air" x="83" y="133"/>
+        <use href="#air" transform="translate(105 104) scale(.55)"/><use href="#air" transform="translate(67 62) scale(.7)"/>
+        <use href="#air" transform="translate(19 38) scale(.5)"/><use href="#air" x="385" y="65"/>
+        <use href="#air" transform="translate(404 33) scale(.55)"/><use href="#fish" x="103" y="36"/>
+        <use href="#fish" transform="translate(130 56) scale(.62)"/><use href="#fish" transform="translate(78 39) scale(.45)"/>
+      </svg>
+      <img src="pip.svg" width="244" height="198" alt="Captain Pip, a pink octopus piloting a little yellow submarine">
+    </div>
+  </header>
+  <main class="wrap">
+    <nav aria-label="Tutorial steps" class="steps">
+      <a href="#start" aria-current="step"><b>1</b> Start</a>
+      <a href="#place"><b>2</b> Place</a>
+      <a href="#connect"><b>3</b> Connect</a>
+      <a href="#paint"><b>4</b> Paint</a>
+      <a href="#move"><b>5</b> Move</a>
+      <a href="#explore"><b>6</b> Explore</a>
+    </nav>
+    <noscript>Turn on JavaScript for the lessons or <a href="bubble-bay.zip" download>download the Astro project</a> and follow its README.</noscript>
+    <div class="workbench">
+      <article id="lesson" tabindex="-1">
+        <div class="pr-cluster progress">
+          <strong class="pr-label" id="count">Step 1 of 6</strong>
+          <a href="#files" id="fileLink" hidden>Full files ↓</a>
+          <a class="mobile" href="#result">Preview ↓</a>
+        </div>
+        <section data-step="start">
+          <h2 class="pr-heading">Start with an empty folder</h2>
+          <p>Try the finished site first. Open a porthole, drag <b>Current</b>, then turn on <b>Wireframe</b>. Those circles are real buttons. Playroom’s <a href="../../docs/components/index.html#connected">Connected</a> layout engine places them and redraws the cables as they move.</p>
+          <h3>Set up Astro</h3>
+          <p>Use <a href="https://nodejs.org/en/download">Node.js 24</a>, npm and a text editor. Run these lines in a terminal, one at a time. If you’ve built <a href="../moon-mail/index.html">Moon Mail</a>, start outside its folder.</p>
+          <pre data-snippet="bash"><code>mkdir bubble-bay
+cd bubble-bay
+npm init -y
+npm pkg set type=module
+npm install astro@7.5.3</code></pre>
+          <details><summary>New to the terminal?</summary>
+            <p>In VS Code, open the folder where you keep projects. Choose <b>Terminal → New Terminal</b>. Type <code>node -v</code> and press Enter. You should see a version that starts with <code>v24</code>.</p>
+            <p>The commands above create a folder, move into it, set up the project for JavaScript imports and install Astro. Blocks marked Shell go in the terminal. The other blocks go in your editor.</p>
+          </details>
+          <h3>Make your first page</h3>
+          <p>Open <code>bubble-bay</code> in your editor. Make a folder called <code>src</code>, then a folder called <code>pages</code> inside it. Create <code>src/pages/index.astro</code> and paste this whole file.</p>
+          <pre data-snippet="html" data-part="page"></pre>
+          <p>Save it. In your terminal, run this command and open the local address Astro prints.</p>
+          <pre data-snippet="bash"><code>npx astro dev</code></pre>
+          <p class="check"><strong>Check your work</strong> Choose <b>This step</b> in the preview. Your browser should show the same two lines on a plain white page. Change the title and save to see Astro refresh.</p>
+        </section>
+        <section data-step="place" hidden>
+          <h2 class="pr-heading">Place the first porthole</h2>
+          <p>Keep Astro running. Open a second terminal in <code>bubble-bay</code> and install Playroom.</p>
+          <pre data-snippet="bash"><code>npm install playroom-theme@0.21.0</code></pre>
+          <h3>Draw on a grid</h3>
+          <p>Imagine a sheet 800 units wide and 520 high. The top left is <code>(0, 0)</code>. A button’s <code>x</code> and <code>y</code> mark its <em>center</em>. The browser scales the whole sheet to fit.</p>
+          <p>Create <code>src/map.js</code> next to the <code>pages</code> folder. Copy this project into it.</p>
+          <pre data-snippet="javascript" data-part="map"></pre>
+          <p>Every layer has a unique <code>key</code>. Its <code>label</code> is the name visitors hear or read. The <code>parameter</code> names a slider we’ll add in step 5.</p>
+          <h3>Give the map a home</h3>
+          <p>Replace <code>src/pages/index.astro</code> with this version. The three stylesheets supply the theme, Web Components and drawing rules.</p>
+          <pre data-snippet="html" data-part="page"></pre>
+          <p>Astro builds the page above the script. In the browser, <code>validateConnected</code> checks the project, then <code>defineConnected()</code> registers the map. <code>activate</code> tells the page which button you chose.</p>
+          <p class="check"><strong>Try it</strong> Drag the two coordinate sliders under the preview. The project code above changes too. Click Reef or press Enter on it. You should see “You chose Reef.” Each step starts at the example coordinates, so copy any changes you want to keep.</p>
+          <details><summary>Nothing appeared?</summary><p>Check the file path. From <code>src/pages/index.astro</code>, <code>../map.js</code> goes up to <code>src</code>. Look for missing commas or a typo in <code>playroom-connected</code>. Use <b>Full files</b> to compare your work.</p></details>
+        </section>
+        <section data-step="connect" hidden>
+          <h2 class="pr-heading">Run cables to the sub</h2>
+          <p>Let’s turn that single button into four. The gold circle marks where Captain Pip will go. For now we care about the shape of the page.</p>
+          <p>Keep <code>index.astro</code> as it is. Replace <code>src/map.js</code> with the following code.</p>
+          <pre data-snippet="javascript" data-part="map"></pre>
+          <h3>Read the drawing from back to front</h3>
+          <dl>
+            <dt>1. Cables</dt>
+            <dd>Each connector starts at <code>sub</code> and ends at a button’s key. <code>sag</code> makes it hang below a straight line. Playroom works out both ends.</dd>
+            <dt>2. The hub</dt>
+            <dd>The <code>art</code> layer is centered at half the frame width and height. It covers the joins in the cables.</dd>
+            <dt>3. Buttons</dt>
+            <dd>Each row in <code>spots</code> holds a key, an x and a y. The first <code>.map()</code> makes one control from each row. The second makes one cable per control. The three dots put the layers into one flat list.</dd>
+          </dl>
+          <p class="check"><strong>Try it</strong> Move Reef with the sliders. Watch the hose bend without touching the cable code. Change <code>sag: 84</code> to <code>sag: 0</code> in your editor and save. What happens?</p>
+        </section>
+        <section data-step="paint" hidden>
+          <h2 class="pr-heading">Paint the bay</h2>
+          <p>The page already works as a wireframe. We’ll give each layer a picture without changing the positions or click handlers.</p>
+          <p><a class="pr-button" href="art.js" download="art.js">Download the drawing kit ↓</a></p>
+          <p>Save the file as <code>src/art.js</code>, beside <code>map.js</code>. It contains the water, Captain Pip and four SVG illustrations. All the site layout stays in <code>map.js</code>.</p>
+          <h3>1. Bring the pictures in</h3>
+          <p>Add this import at the top of <code>src/map.js</code>.</p>
+          <pre data-snippet="javascript" data-part="art"></pre>
+          <h3>2. Replace the gold circle</h3>
+          <p>In the hub, replace the line that starts with <code>svg:</code> with this one. The sub is drawn inside the same 320 × 260 box.</p>
+          <pre data-snippet="javascript" data-part="sub"></pre>
+          <h3>3. Dress up the buttons</h3>
+          <p>Replace the entire <code>const buttons</code> block. <code>bare</code> hides the built-in button face. <code>port(key)</code> draws each icon. <code>captionY</code> places the name inside the cream strip, measured from the top of that button.</p>
+          <pre data-snippet="javascript" data-part="buttons"></pre>
+          <h3>4. Put water behind everything</h3>
+          <p>Replace the <code>return</code> line inside <code>frame()</code> with this block. Keep the closing brace of the function. The first layer paints first, so the water stays at the back.</p>
+          <pre data-snippet="javascript" data-part="sea"></pre>
+          <p class="check"><strong>Compare the two views</strong> Turn on Wireframe under the preview. The dotted rings show the actual button shapes. Try clicking inside a ring, then just outside it.</p>
+          <details><summary>Want to draw your own?</summary><p>Open <code>src/art.js</code>. Try changing Reef’s rim color in <code>rims</code>. For new art, start with simple SVG paths and circles inside a 164 × 164 box. Keep the caption and the button’s accessible name in the map.</p></details>
+        </section>
+        <section data-step="move" hidden>
+          <h2 class="pr-heading">Make the current move</h2>
+          <p>One range input can move a whole drawing. Drag <b>Current</b> in the preview. See how two portholes rise while the others sink? Choose <b>Try tall</b> or <b>Try wide</b> to see the other layout.</p>
+          <h3>1. Bind the movement</h3>
+          <p>In <code>src/map.js</code>, add a comma after <code>svg: sub</code> and put this line underneath. It turns the submarine from −7° to 7° as Current goes from 0 to 100.</p>
+          <pre data-snippet="javascript" data-part="angle"></pre>
+          <p>Replace the <code>const buttons</code> block. <code>dy</code> is a vertical offset. The index <code>i</code> alternates the direction for neighboring buttons. At 50, every offset is zero.</p>
+          <pre data-snippet="javascript" data-part="buttons"></pre>
+          <h3>2. Redraw for a phone</h3>
+          <p>Replace the <code>export const project</code> block at the end. The two frames use the same keys in the same reading order. Only the drawing size and coordinates change.</p>
+          <pre data-snippet="javascript" data-part="project"></pre>
+          <p>The <code>breakpoint: 460</code> in the page uses the width available to the map. Below 460 pixels, the tall frame takes over. If controls become too small or overlap, Playroom switches to a list of buttons.</p>
+          <h3>3. Plug in the dial</h3>
+          <p>In <code>src/pages/index.astro</code>, put this label after <code>&lt;/pr-connected&gt;</code> and before the output.</p>
+          <pre data-snippet="html" data-part="dial"></pre>
+          <p>Insert these two lines just after <code>defineConnected()</code> in the script. Calling <code>set</code> moves the layers and recalculates the cables.</p>
+          <pre data-snippet="javascript" data-part="set"></pre>
+          <h3>4. Give it a control panel</h3>
+          <p>Paste this after <code>&lt;/script&gt;</code>, before <code>&lt;/body&gt;</code>. Astro’s <code>:global()</code> reaches artwork drawn by Playroom in the browser. This CSS sets the colors, type and decorative bubbles.</p>
+          <pre data-snippet="html" data-part="skin"></pre>
+          <p class="check"><strong>Check your work</strong> Try both ends of the dial. Change the preview width. Reef should still be Reef, and none of the four buttons should sit on top of another one.</p>
+        </section>
+        <section data-step="explore" hidden>
+          <h2 class="pr-heading">Open the dive log</h2>
+          <p>Give each porthole somewhere to go. We’ll use <a href="../../worlds/index.html">Playroom Worlds</a> to open a different log entry for each one and keep track of the places you visit.</p>
+          <h3>1. Match a control to a story</h3>
+          <p>In <code>src/map.js</code>, add a comma after the button’s <code>bind</code> line and add this property inside the same object.</p>
+          <pre data-snippet="javascript" data-part="destination"></pre>
+          <p>At the end of <code>project</code>, add a comma after the tall frame’s closing <code>])</code>. Paste the following list before the final brace. The Reef button’s destination matches the first entry’s ID exactly.</p>
+          <pre data-snippet="javascript" data-part="notes"></pre>
+          <h3>2. Build each window</h3>
+          <p>In <code>src/pages/index.astro</code>, add this import next to the three stylesheet imports, between the dashes. Keep the same import in the browser script. Astro and the browser each need the data.</p>
+          <pre data-snippet="javascript" data-part="data"></pre>
+          <p>Paste the following between <code>&lt;/section&gt;</code> and <code>&lt;/main&gt;</code>. Astro makes a native dialog per entry, plus a readable list if JavaScript is off.</p>
+          <pre data-snippet="html" data-part="windows"></pre>
+          <h3>3. Connect the map</h3>
+          <p>Replace the whole <code>&lt;script&gt;</code> block. Worlds finds the room and its dialogs. <code>tour.open()</code> opens the selected ID, and <code>data-pr-close</code> closes it. If the browser loses focus when a dialog closes, <code>returnTarget</code> sends it back to the selected porthole. The home room counts as a visit, so we subtract one.</p>
+          <pre data-snippet="html" data-part="script"></pre>
+          <p class="check"><strong>Take a dive</strong> Open Reef twice. You should see one visit. Try Escape, then Tab to another porthole and press Enter. Change Current, try the phone view and find all four notes.</p>
+          <h3>4. Build your site</h3>
+          <p>Stop the dev server with Ctrl+C. If you started it in the background, use <code>npx astro dev stop</code>. Run these commands in your project and open the address Astro prints. The finished static files are in <code>dist/</code>.</p>
+          <pre data-snippet="bash"><code>npx astro build
+npx astro preview</code></pre>
+          <p><a href="bubble-bay.zip" download>Download the finished Astro project</a> to compare it with your copy. In the extracted folder run <code>npm ci</code>, then <code>npx astro dev</code>.</p>
+          <h3>Take it into Layout Lab</h3>
+          <ol>
+            <li><a href="bubble-bay.json" download>Download the Bubble Bay project JSON</a>. This is the drawing and its four stories. The Astro page stays in your project.</li>
+            <li>In <a href="../../docs/research/layout-lab/connected.html" target="_blank" rel="noopener">Layout Lab ↗</a>, choose <b>Open JSON</b> and pick the file. Switch to <b>Wide</b> and drag Reef. Its cable follows.</li>
+            <li>Try <b>Tall</b> and <b>Test slider range</b>. Each frame has its own positions. Use <b>Export → Project JSON</b> to keep your changes.</li>
+          </ol>
+          <details><summary>Use the edited drawing in Astro</summary>
+            <p>Save the exported JSON as <code>src/bay.json</code>. Back up <code>src/map.js</code>, then replace it with the line below. Keep the keys and dialog destinations. Refresh your page to see the edited layout.</p>
+            <pre data-snippet="javascript"><code>export { default as project } from './bay.json'</code></pre>
+            <p>Still see the original <code>x</code> and <code>y</code> in the JSON? The Lab saves horizontal moves as <code>dx</code>. For a button that bobs up and down, it shifts both ends of <code>bind.dy</code> together so the button keeps moving.</p>
+            <p>If you rename a destination, update its button too. The illustration now lives inside the JSON. Replace the export whenever you edit the drawing in the Lab.</p>
+          </details>
+        </section>
+        <details id="files" hidden>
+          <summary>Complete files for this step</summary>
+          <p>Use these if you lose your place. Keep a copy of any changes you want to save.</p>
+          <p id="kit"><a href="art.js" download="art.js">Save the drawing kit as src/art.js ↓</a></p>
+          <h3>src/map.js</h3>
+          <pre id="fullMap" data-snippet="javascript"></pre>
+          <h3>src/pages/index.astro</h3>
+          <pre id="fullPage" data-snippet="html" data-snippet-label="Astro"></pre>
+        </details>
+      </article>
+      <aside id="result" tabindex="-1" aria-label="Interactive preview">
+        <div class="monitor">
+          <div class="controls">
+            <span class="lights" aria-hidden="true"></span>
+            <div role="group" aria-label="Compare pages">
+              <button id="stage" aria-pressed="false">This step</button>
+              <button id="final" aria-pressed="true">Finished site</button>
+            </div>
+            <strong id="done" hidden>Bubble Bay</strong>
+            <a id="separate" href="preview/" target="_blank" rel="noopener" aria-label="Open original page in a new tab" title="Open original page in a new tab">↗</a>
+          </div>
+          <iframe id="sample" title="Bubble Bay, finished site" src="preview/"></iframe>
+          <div class="switches pr-cluster justify-center">
+            <button id="wire" aria-pressed="false">Wireframe</button>
+            <button id="phone">Try tall</button>
+          </div>
+        </div>
+        <div id="position" hidden>
+          <div class="pr-cluster"><strong>Move Reef</strong><button id="reset" type="button">Reset</button></div>
+          <label>Across <input class="pr-range" id="x" type="range" min="96" max="216" value="168"><output for="x">168</output></label>
+          <label>Down <input class="pr-range" id="y" type="range" min="92" max="185" value="128"><output for="y">128</output></label>
+        </div>
+        <p id="hint" role="status">Open a porthole and pull the Current slider.</p>
+        <a class="mobile" href="#lesson">Back to instructions ↑</a>
+      </aside>
+      <nav class="turn" aria-label="Lesson navigation">
+        <a id="back" hidden>‹ Back</a>
+        <a class="pr-button" id="next" href="#place">Next · Place ›</a>
+      </nav>
+    </div>
+  </main>
+  <footer class="wrap">
+    <a href="bubble-bay.zip" download>Astro project ↓</a>
+    <a href="bubble-bay.json" download>Layout Lab JSON ↓</a>
+    <a href="../../docs/research/layout-lab/connected.html">Open Layout Lab</a>
+    <a href="../moon-mail/index.html">First Astro site</a>
+  </footer>
+</body>
+</html>

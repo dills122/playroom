@@ -1,0 +1,80 @@
+---
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/connected.css'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Bubble Bay</title>
+  </head>
+  <body data-playroom="shelf">
+    <main class="pr-container text-center">
+      <section id="home" data-pr-room>
+        <h1 class="pr-banner pr-display p-3">Bubble Bay</h1>
+        <pr-connected role="group" aria-label="Dive spots"></pr-connected>
+        <label class="pr-cluster justify-center">
+          Current
+          <input class="pr-range" type="range" value="50" />
+        </label>
+        <output aria-live="polite">Choose a dive spot.</output>
+      </section>
+    </main>
+    <script>
+      import { defineConnected } from 'playroom-theme/elements'
+      import { validateConnected } from 'playroom-theme/connected'
+      import { project } from '../map.js'
+
+      const map = document.querySelector('pr-connected')
+      const log = document.querySelector('output')
+      if (map && log) {
+        map.options = {
+          project: validateConnected(project),
+          breakpoint: 460,
+          activate(key) {
+            log.value = 'You chose ' + key
+          }
+        }
+        defineConnected()
+
+        const dial = document.querySelector('input')
+        if (dial) dial.oninput = () => map.controller?.set(dial.valueAsNumber)
+      }
+    </script>
+    <style>
+      body { background: #062855; color: white; }
+      main { --pr-container-width: clamp(460px, 116svh, 62rem); }
+      h1 { font-size: clamp(2rem, 6vw, 4rem); }
+      label, output { font: 700 1.1rem var(--pr-display); }
+      label { background: #154783; border-top: 4px solid var(--pr-gold); }
+      input { width: min(52%, 18rem); accent-color: var(--pr-gold); }
+      output { display: block; color: var(--pr-gold); padding: .4rem; }
+      pr-connected {
+        --blue: #fee15a;
+        --face: #fff8d6;
+        --tint: #ffeb89;
+      }
+      pr-connected:empty ~ :is(label, output) { display: none; }
+      pr-connected[data-wire] { background: var(--pr-paper); --blue: var(--pr-blue); }
+      pr-connected[data-wire] :global(.pr-caption) {
+        paint-order: stroke;
+        stroke: var(--pr-paper);
+        stroke-width: 8;
+      }
+      pr-connected :global(.pr-caption) {
+        font-family: var(--pr-display);
+        fill: #11284e;
+      }
+      pr-connected :global(.pr-thread) { stroke: #123457; }
+      @media (prefers-reduced-motion: no-preference) {
+        pr-connected :global([data-layer="water"] svg > g > g:last-child) {
+          animation: rise 4s ease-in-out infinite alternate;
+        }
+      }
+      @keyframes rise { to { transform: translateY(-24px); } }
+    </style>
+  </body>
+</html>

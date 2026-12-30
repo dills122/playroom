@@ -1,0 +1,355 @@
+{
+  "format": "playroom-connected",
+  "version": 1,
+  "title": "Bubble Bay",
+  "parameter": "Current",
+  "value": 50,
+  "wide": {
+    "width": 800,
+    "height": 520,
+    "layers": [
+      {
+        "type": "art",
+        "key": "water",
+        "label": "Water",
+        "x": 400,
+        "y": 260,
+        "width": 800,
+        "height": 520,
+        "svg": "<g stroke=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"scale(1 1)\">\n      <rect width=\"800\" height=\"520\" fill=\"#6deada\"/>\n      <path fill=\"#6deada\" d=\"M0 0Q195 -22 370 0T800 -6V520H0Z\"/><path fill=\"#43dcd8\" d=\"M0 32Q195 10 370 32T800 26V520H0Z\"/><path fill=\"#30cdd8\" d=\"M0 64Q195 42 370 64T800 58V520H0Z\"/><path fill=\"#1dbcd4\" d=\"M0 96Q195 74 370 96T800 90V520H0Z\"/><path fill=\"#10abcd\" d=\"M0 128Q195 106 370 128T800 122V520H0Z\"/><path fill=\"#079cc7\" d=\"M0 160Q195 138 370 160T800 154V520H0Z\"/><path fill=\"#058cc0\" d=\"M0 192Q195 170 370 192T800 186V520H0Z\"/><path fill=\"#047fbb\" d=\"M0 224Q195 202 370 224T800 218V520H0Z\"/><path fill=\"#0673b0\" d=\"M0 256Q195 234 370 256T800 250V520H0Z\"/><path fill=\"#0a68a7\" d=\"M0 288Q195 266 370 288T800 282V520H0Z\"/><path fill=\"#0b5ea1\" d=\"M0 320Q195 298 370 320T800 314V520H0Z\"/><path fill=\"#115497\" d=\"M0 352Q195 330 370 352T800 346V520H0Z\"/><path fill=\"#114b8d\" d=\"M0 384Q195 362 370 384T800 378V520H0Z\"/><path fill=\"#124488\" d=\"M0 416Q195 394 370 416T800 410V520H0Z\"/><path fill=\"#123e83\" d=\"M0 448Q195 426 370 448T800 442V520H0Z\"/><path fill=\"#15367a\" d=\"M0 480Q195 458 370 480T800 474V520H0Z\"/>\n      <g fill=\"#e0ffef\" opacity=\".17\">\n        <path d=\"M235 0H322L132 430H0ZM350 0H381L312 438H243ZM425 0H544L734 453H505ZM555 0H580L800 313V400Z\"/>\n        <path d=\"M0 0H800V17Q744 4 666 30T514 18Q478 0 395 22T215 17T37 37L0 42Z\"/>\n      </g>\n      <g stroke=\"#d5ffec\" fill=\"none\" opacity=\".58\">\n        <path stroke-width=\"7\" d=\"M0 20Q67 12 95 20T160 23M180 12Q253 26 327 11T517 10M570 25Q621 30 690 11T810 15\"/>\n        <path stroke-width=\"4\" d=\"M33 39Q77 31 112 40M289 31Q344 21 375 28M458 29Q520 41 549 33M706 36Q736 22 812 32\"/>\n      </g>\n      <path fill=\"#164787\" d=\"M0 221L61 199 110 345 138 336 194 425 274 441 420 398 509 434 630 386 720 246 800 238V520H0Z\"/>\n      <path fill=\"#0e396a\" d=\"M0 270L38 232 90 388 132 351 164 446 250 463 545 439 600 413 637 419 749 279 790 290 800 251V520H0Z\"/>\n      <path fill=\"#cc885b\" d=\"M0 474Q162 412 372 457T800 445V524H0Z\"/>\n      <path fill=\"#ffd77a\" d=\"M0 460Q142 415 369 451T800 431V510Q650 492 473 504T0 509Z\"/>\n      <path fill=\"#fff1af\" d=\"M94 454Q196 425 364 451L179 450ZM284 481Q491 484 670 451Q531 493 284 488Z\"/>\n      <g fill=\"#c17c50\"><ellipse cx=\"306\" cy=\"465\" rx=\"9\" ry=\"3\"/><ellipse cx=\"330\" cy=\"470\" rx=\"4\" ry=\"2\"/><ellipse cx=\"545\" cy=\"477\" rx=\"5\" ry=\"3\"/><ellipse cx=\"466\" cy=\"495\" rx=\"11\" ry=\"3\"/></g>\n      <g transform=\"translate(269 65) scale(0.83)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g><g transform=\"translate(448 391) scale(0.78)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g><g transform=\"translate(45 265) scale(0.65)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g>\n    </g>\n    <g transform=\"translate(0 520) scale(.94)\">\n  <path fill=\"#066c7b\" d=\"M-10 5Q-60-67-36-169Q-24-102-2-96Q-28-165 27-221Q0-121 37-108Q14-151 74-180Q28-133 78-57L95 8Z\"/>\n  <path fill=\"#009887\" d=\"M29 2C84-55-18-108 25-163Q47-123 67-124Q53-64 81-50Q62-126 119-131Q81-102 105-57L95 3Z\"/>\n  <path fill=\"#69c946\" stroke=\"#084455\" stroke-width=\"4\" d=\"M15 2Q60-52 14-121Q76-88 57-30Q104-73 93-108Q135-65 71-13Q102-33 134-30L121 5Z\"/>\n  <path fill=\"none\" stroke=\"#dbff71\" stroke-width=\"5\" d=\"M34-93Q53-61 43-40M103-78Q102-61 92-47\"/>\n  <g transform=\"translate(27 0)\">\n    <g stroke=\"#542651\" stroke-width=\"21\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#f75265\" stroke-width=\"14\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad78\" stroke-width=\"5\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#382d70\" d=\"M-15-23Q20-47 57-16Q100-44 140 7H-15Z\"/>\n  <path fill=\"#8061be\" d=\"M-10-11Q7-39 46-20L32-20 11-10Z M77-18Q100-29 121-7Z\"/></g>\n    <g transform=\"translate(800 520) scale(-.84 .84)\">\n  <path fill=\"#066c7b\" d=\"M-10 5Q-60-67-36-169Q-24-102-2-96Q-28-165 27-221Q0-121 37-108Q14-151 74-180Q28-133 78-57L95 8Z\"/>\n  <path fill=\"#009887\" d=\"M29 2C84-55-18-108 25-163Q47-123 67-124Q53-64 81-50Q62-126 119-131Q81-102 105-57L95 3Z\"/>\n  <path fill=\"#69c946\" stroke=\"#084455\" stroke-width=\"4\" d=\"M15 2Q60-52 14-121Q76-88 57-30Q104-73 93-108Q135-65 71-13Q102-33 134-30L121 5Z\"/>\n  <path fill=\"none\" stroke=\"#dbff71\" stroke-width=\"5\" d=\"M34-93Q53-61 43-40M103-78Q102-61 92-47\"/>\n  <g transform=\"translate(27 0)\">\n    <g stroke=\"#542651\" stroke-width=\"21\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#f75265\" stroke-width=\"14\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad78\" stroke-width=\"5\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#382d70\" d=\"M-15-23Q20-47 57-16Q100-44 140 7H-15Z\"/>\n  <path fill=\"#8061be\" d=\"M-10-11Q7-39 46-20L32-20 11-10Z M77-18Q100-29 121-7Z\"/></g>\n    <g transform=\"translate(368 487) rotate(-12)\" fill=\"#ff8554\" stroke=\"#732d4a\" stroke-width=\"3\">\n      <path d=\"M0-22 9-6 29-3 12 6 14 21 0 12-19 18-14 2-27-10-8-9Z\"/>\n      <path d=\"M-3-11-6-4-14-5M9 1H15\" stroke=\"#ffe78a\" fill=\"none\"/>\n    </g>\n    <g>\n  <g transform=\"translate(30 103) scale(1)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(48 81) scale(0.5)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(28 48) scale(0.7)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(770 254) scale(1.3)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(754 228) scale(0.8)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(777 200) scale(0.5)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(442 72) scale(1.6)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(464 48) scale(0.6)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(374 405) scale(0.8)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(403 424) scale(0.4)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g></g>\n  </g>",
+        "locked": true
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Reef",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Reef",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Cave",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Cave",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Wreck",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Wreck",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Lab",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Lab",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "art",
+        "key": "sub",
+        "label": "Captain Pip",
+        "x": 400,
+        "y": 260,
+        "width": 320,
+        "height": 260,
+        "svg": "<g stroke=\"#102443\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\">\n  <path fill=\"#7694b0\" d=\"M65 166H24V128H69Z\"/>\n  <g fill=\"#ff8731\">\n    <path d=\"M30 151C1 128 0 86 21 89Q39 89 30 151Z\"/>\n    <path d=\"M30 149Q60 209 35 211Q15 209 30 149Z\"/>\n    <circle cx=\"30\" cy=\"149\" r=\"13\" fill=\"#ffdb41\"/>\n  </g>\n  <path d=\"M89 93 58 66Q39 55 43 78L58 127 82 134\" fill=\"#ef6035\"/>\n  <rect x=\"89\" y=\"208\" width=\"17\" height=\"31\" rx=\"6\" fill=\"#57769d\"/>\n  <rect x=\"213\" y=\"207\" width=\"17\" height=\"31\" rx=\"6\" fill=\"#57769d\"/>\n  <path d=\"M63 231H237Q249 231 255 218L268 223Q264 248 236 248H65Z\" fill=\"#6992b4\"/>\n  <path d=\"M78 236H222\" stroke=\"#d6ffff\" stroke-width=\"4\"/>\n  <path d=\"M117 64V28Q117 12 134 12H170V34H141V61\" fill=\"#91b9c5\"/>\n  <path d=\"M124 33V26Q124 19 136 19H153\" stroke=\"#defdfc\" stroke-width=\"5\"/>\n  <rect x=\"153\" y=\"6\" width=\"24\" height=\"33\" rx=\"6\" fill=\"#ffb629\"/>\n  <ellipse cx=\"175\" cy=\"22\" rx=\"9\" ry=\"15\" fill=\"#64e2f0\"/>\n  <rect x=\"202\" y=\"32\" width=\"34\" height=\"51\" rx=\"16\" fill=\"#da4152\"/>\n  <path stroke=\"#ffc3a6\" stroke-width=\"7\" d=\"M211 52Q210 39 222 41\"/>\n  <rect x=\"195\" y=\"59\" width=\"49\" height=\"14\" rx=\"7\" fill=\"#8db4c3\"/>\n  <path d=\"M241 121 294 109 307 156 261 174Z\" fill=\"#f58123\"/>\n  <ellipse cx=\"295\" cy=\"133\" rx=\"15\" ry=\"26\" transform=\"rotate(-13 295 133)\" fill=\"#fff8ad\"/>\n  <path d=\"M45 143Q40 82 104 63Q164 44 215 64Q269 79 276 138Q286 211 202 224Q122 239 70 202Q45 183 45 143Z\" fill=\"#e46618\"/>\n  <path d=\"M47 146Q36 73 136 60Q255 39 273 141Q268 199 161 202Q51 204 47 146Z\" fill=\"#ffb616\" stroke=\"none\"/>\n  <path d=\"M54 121Q65 66 139 60Q216 49 252 97Q206 73 136 94T54 121Z\" fill=\"#ffe955\" stroke=\"none\"/>\n  <path d=\"M68 94Q83 77 111 75\" stroke=\"#fffaba\" stroke-width=\"8\"/>\n  <g stroke-width=\"2.7\" fill=\"#8f4e31\">\n    <circle cx=\"60\" cy=\"139\" r=\"4\"/><circle cx=\"69\" cy=\"173\" r=\"4\"/><circle cx=\"243\" cy=\"97\" r=\"4\"/><circle cx=\"260\" cy=\"164\" r=\"4\"/>\n  </g>\n  <path stroke=\"#733626\" stroke-width=\"6\" d=\"M79 124V151M92 119V155\"/>\n  <circle cx=\"173\" cy=\"137\" r=\"91\" fill=\"#b26318\" stroke=\"none\"/>\n  <circle cx=\"172\" cy=\"132\" r=\"87\" fill=\"#7291b5\"/>\n  <path d=\"M88 130A84 84 0 0 1 254 118L227 131 170 81 120 139Z\" stroke=\"none\" fill=\"#d3f9ed\"/>\n  <circle cx=\"172\" cy=\"132\" r=\"73\" fill=\"#087fa2\"/>\n  <circle cx=\"174\" cy=\"123\" r=\"63\" fill=\"#3bc9dc\" stroke=\"none\"/>\n  <g stroke-width=\"3\" fill=\"#274570\">\n    <circle transform=\"rotate(0 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(36 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(72 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(108 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(144 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(180 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(216 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(252 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(288 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(324 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/>\n  </g>\n  <g stroke=\"#481a45\" stroke-width=\"4\">\n    <path fill=\"#ea517b\" d=\"M141 141Q149 186 113 165Q109 177 128 182Q142 188 151 176Q142 192 158 196Q174 201 179 181Q184 201 204 188Q210 184 204 172Q226 180 230 157L212 135Z\"/>\n    <path fill=\"#ff7590\" d=\"M137 148C106 52 237 48 216 132Q209 171 170 168Q147 166 137 148Z\"/>\n    <path d=\"M140 107Q147 82 174 86\" stroke=\"#ffc7b1\" stroke-width=\"7\"/>\n    <ellipse cx=\"163\" cy=\"123\" rx=\"11\" ry=\"18\" fill=\"#fffcea\"/>\n    <ellipse cx=\"195\" cy=\"120\" rx=\"11\" ry=\"18\" fill=\"#fffcea\"/>\n    <ellipse cx=\"166\" cy=\"126\" rx=\"6\" ry=\"12\" fill=\"#102443\" stroke=\"none\"/>\n    <ellipse cx=\"198\" cy=\"122\" rx=\"6\" ry=\"12\" fill=\"#102443\" stroke=\"none\"/>\n    <path stroke=\"white\" d=\"M167 120v2M199 116v2\"/>\n    <path d=\"M168 148Q186 173 195 143Q180 150 168 148Z\" fill=\"#812250\"/>\n    <path d=\"M152 146h6M205 141h5\" stroke=\"#e3446e\" stroke-width=\"6\"/>\n    <path d=\"M122 124C114 62 204 43 219 109\" stroke=\"#102443\" stroke-width=\"10\"/>\n    <path d=\"M122 121C114 62 204 43 219 109\" stroke=\"#6b66dc\" stroke-width=\"4\"/>\n    <rect x=\"114\" y=\"112\" width=\"23\" height=\"43\" rx=\"11\" fill=\"#6762d3\" transform=\"rotate(-12 126 132)\"/>\n    <path d=\"M121 124V136\" stroke=\"#c5d9ff\" stroke-width=\"5\"/>\n    <rect x=\"211\" y=\"103\" width=\"16\" height=\"37\" rx=\"8\" fill=\"#6762d3\"/>\n  </g>\n  <path stroke=\"#fff\" opacity=\".74\" d=\"M114 98Q123 80 142 72M147 70l3-1M235 144Q235 156 226 165\" stroke-width=\"7\"/>\n</g>",
+        "bind": {
+          "angle": [
+            -7,
+            7
+          ]
+        }
+      },
+      {
+        "type": "control",
+        "key": "Reef",
+        "label": "Reef",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 168,
+        "y": 128,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ff8ca9\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g stroke-linecap=\"round\" transform=\"translate(72 99) scale(.69)\">\n    <g stroke=\"#102443\" stroke-width=\"25\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#fc4564\" stroke-width=\"15\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad80\" stroke-width=\"6\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#43ab56\" d=\"M48 97 35 77 58 87 55 70 72 94 94 94 114 74 111 90 127 83 115 102Z\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Reef",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            -22,
+            22
+          ]
+        },
+        "destination": "Reef"
+      },
+      {
+        "type": "control",
+        "key": "Cave",
+        "label": "Cave",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 672,
+        "y": 146,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ba95ff\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><path d=\"M112 61Q124 5 80 28\" fill=\"none\"/>\n    <circle cx=\"75\" cy=\"28\" r=\"10\" fill=\"#fff783\"/>\n    <path d=\"M107 68 136 48 133 93 110 79Q101 103 65 96Q23 89 44 57Q58 38 91 44Q105 48 107 68Z\" fill=\"#7f5aca\"/>\n    <path d=\"M46 78Q51 58 77 67Q86 77 77 91Q52 98 46 78Z\" fill=\"#382054\"/>\n    <path d=\"M47 77 56 80 59 68 66 76 74 66Q49 62 47 77Z\" fill=\"white\" stroke-width=\"2\"/>\n    <circle cx=\"87\" cy=\"57\" r=\"12\" fill=\"white\"/><circle cx=\"84\" cy=\"56\" r=\"5\"/>\n    <path d=\"M103 70Q132 64 115 85Q104 87 103 70Z\" fill=\"#ec9fe3\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Cave",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            22,
+            -22
+          ]
+        },
+        "destination": "Cave"
+      },
+      {
+        "type": "control",
+        "key": "Wreck",
+        "label": "Wreck",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 123,
+        "y": 361,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ffd048\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g transform=\"rotate(-10 82 72)\">\n    <rect x=\"41\" y=\"33\" width=\"83\" height=\"61\" rx=\"17\" fill=\"#d86329\"/>\n    <rect x=\"41\" y=\"55\" width=\"83\" height=\"42\" rx=\"4\" fill=\"#8e4432\"/>\n    <path d=\"M48 45H118M48 82H117\" stroke=\"#5a3029\"/>\n    <path d=\"M52 34H62V96H52ZM103 34H113V96H103Z\" fill=\"#ffde49\"/>\n    <path d=\"M38 58H127V68H38Z\" fill=\"#ffb736\"/>\n    <rect x=\"73\" y=\"57\" width=\"19\" height=\"21\" rx=\"4\" fill=\"#fff372\"/>\n    <path d=\"M82 65V70\"/>\n  </g><path fill=\"#fffbb6\" stroke-width=\"2\" d=\"M105 10 110 23 124 28 110 33 105 47 100 33 87 28 100 23Z\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Wreck",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            -22,
+            22
+          ]
+        },
+        "destination": "Wreck"
+      },
+      {
+        "type": "control",
+        "key": "Lab",
+        "label": "Lab",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 626,
+        "y": 390,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#79eea9\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g transform=\"rotate(12 82 68)\">\n    <path fill=\"#f0fff9\" d=\"M68 28H96V55L121 85Q126 100 109 100H53Q39 100 43 85L68 55Z\"/>\n    <path fill=\"#83e735\" stroke=\"none\" d=\"M64 66Q74 60 83 65L100 67 116 87Q121 96 106 96H55Q42 96 49 86Z\"/>\n    <rect x=\"62\" y=\"24\" width=\"40\" height=\"11\" rx=\"5\" fill=\"#ff995f\"/>\n    <path d=\"M59 87 70 73\" stroke=\"white\" stroke-width=\"6\"/>\n    <circle cx=\"92\" cy=\"80\" r=\"5\" fill=\"#dfff98\" stroke=\"none\"/>\n  </g><circle cx=\"58\" cy=\"44\" r=\"8\" fill=\"#abff85\"/><circle cx=\"68\" cy=\"21\" r=\"5\" fill=\"#caffb8\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Lab",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            22,
+            -22
+          ]
+        },
+        "destination": "Lab"
+      }
+    ]
+  },
+  "tall": {
+    "width": 480,
+    "height": 728,
+    "layers": [
+      {
+        "type": "art",
+        "key": "water",
+        "label": "Water",
+        "x": 240,
+        "y": 364,
+        "width": 480,
+        "height": 728,
+        "svg": "<g stroke=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\">\n    <g transform=\"scale(0.6 1.4)\">\n      <rect width=\"800\" height=\"520\" fill=\"#6deada\"/>\n      <path fill=\"#6deada\" d=\"M0 0Q195 -22 370 0T800 -6V520H0Z\"/><path fill=\"#43dcd8\" d=\"M0 32Q195 10 370 32T800 26V520H0Z\"/><path fill=\"#30cdd8\" d=\"M0 64Q195 42 370 64T800 58V520H0Z\"/><path fill=\"#1dbcd4\" d=\"M0 96Q195 74 370 96T800 90V520H0Z\"/><path fill=\"#10abcd\" d=\"M0 128Q195 106 370 128T800 122V520H0Z\"/><path fill=\"#079cc7\" d=\"M0 160Q195 138 370 160T800 154V520H0Z\"/><path fill=\"#058cc0\" d=\"M0 192Q195 170 370 192T800 186V520H0Z\"/><path fill=\"#047fbb\" d=\"M0 224Q195 202 370 224T800 218V520H0Z\"/><path fill=\"#0673b0\" d=\"M0 256Q195 234 370 256T800 250V520H0Z\"/><path fill=\"#0a68a7\" d=\"M0 288Q195 266 370 288T800 282V520H0Z\"/><path fill=\"#0b5ea1\" d=\"M0 320Q195 298 370 320T800 314V520H0Z\"/><path fill=\"#115497\" d=\"M0 352Q195 330 370 352T800 346V520H0Z\"/><path fill=\"#114b8d\" d=\"M0 384Q195 362 370 384T800 378V520H0Z\"/><path fill=\"#124488\" d=\"M0 416Q195 394 370 416T800 410V520H0Z\"/><path fill=\"#123e83\" d=\"M0 448Q195 426 370 448T800 442V520H0Z\"/><path fill=\"#15367a\" d=\"M0 480Q195 458 370 480T800 474V520H0Z\"/>\n      <g fill=\"#e0ffef\" opacity=\".17\">\n        <path d=\"M235 0H322L132 430H0ZM350 0H381L312 438H243ZM425 0H544L734 453H505ZM555 0H580L800 313V400Z\"/>\n        <path d=\"M0 0H800V17Q744 4 666 30T514 18Q478 0 395 22T215 17T37 37L0 42Z\"/>\n      </g>\n      <g stroke=\"#d5ffec\" fill=\"none\" opacity=\".58\">\n        <path stroke-width=\"7\" d=\"M0 20Q67 12 95 20T160 23M180 12Q253 26 327 11T517 10M570 25Q621 30 690 11T810 15\"/>\n        <path stroke-width=\"4\" d=\"M33 39Q77 31 112 40M289 31Q344 21 375 28M458 29Q520 41 549 33M706 36Q736 22 812 32\"/>\n      </g>\n      <path fill=\"#164787\" d=\"M0 221L61 199 110 345 138 336 194 425 274 441 420 398 509 434 630 386 720 246 800 238V520H0Z\"/>\n      <path fill=\"#0e396a\" d=\"M0 270L38 232 90 388 132 351 164 446 250 463 545 439 600 413 637 419 749 279 790 290 800 251V520H0Z\"/>\n      <path fill=\"#cc885b\" d=\"M0 474Q162 412 372 457T800 445V524H0Z\"/>\n      <path fill=\"#ffd77a\" d=\"M0 460Q142 415 369 451T800 431V510Q650 492 473 504T0 509Z\"/>\n      <path fill=\"#fff1af\" d=\"M94 454Q196 425 364 451L179 450ZM284 481Q491 484 670 451Q531 493 284 488Z\"/>\n      <g fill=\"#c17c50\"><ellipse cx=\"306\" cy=\"465\" rx=\"9\" ry=\"3\"/><ellipse cx=\"330\" cy=\"470\" rx=\"4\" ry=\"2\"/><ellipse cx=\"545\" cy=\"477\" rx=\"5\" ry=\"3\"/><ellipse cx=\"466\" cy=\"495\" rx=\"11\" ry=\"3\"/></g>\n      <g transform=\"translate(269 65) scale(0.83)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g><g transform=\"translate(448 391) scale(0.78)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g><g transform=\"translate(45 265) scale(0.65)\" fill=\"#033c78\" opacity=\".55\">\n  <path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/><g transform=\"translate(21 16) scale(.8)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(47 1) scale(.7)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g>\n  <g transform=\"translate(50 27) scale(.52)\"><path d=\"M0 0Q8-11 25-2L34-10 33 9 25 2Q9 11 0 0Z\"/></g></g>\n    </g>\n    <g transform=\"translate(0 728) scale(.94)\">\n  <path fill=\"#066c7b\" d=\"M-10 5Q-60-67-36-169Q-24-102-2-96Q-28-165 27-221Q0-121 37-108Q14-151 74-180Q28-133 78-57L95 8Z\"/>\n  <path fill=\"#009887\" d=\"M29 2C84-55-18-108 25-163Q47-123 67-124Q53-64 81-50Q62-126 119-131Q81-102 105-57L95 3Z\"/>\n  <path fill=\"#69c946\" stroke=\"#084455\" stroke-width=\"4\" d=\"M15 2Q60-52 14-121Q76-88 57-30Q104-73 93-108Q135-65 71-13Q102-33 134-30L121 5Z\"/>\n  <path fill=\"none\" stroke=\"#dbff71\" stroke-width=\"5\" d=\"M34-93Q53-61 43-40M103-78Q102-61 92-47\"/>\n  <g transform=\"translate(27 0)\">\n    <g stroke=\"#542651\" stroke-width=\"21\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#f75265\" stroke-width=\"14\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad78\" stroke-width=\"5\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#382d70\" d=\"M-15-23Q20-47 57-16Q100-44 140 7H-15Z\"/>\n  <path fill=\"#8061be\" d=\"M-10-11Q7-39 46-20L32-20 11-10Z M77-18Q100-29 121-7Z\"/></g>\n    <g transform=\"translate(480 728) scale(-.84 .84)\">\n  <path fill=\"#066c7b\" d=\"M-10 5Q-60-67-36-169Q-24-102-2-96Q-28-165 27-221Q0-121 37-108Q14-151 74-180Q28-133 78-57L95 8Z\"/>\n  <path fill=\"#009887\" d=\"M29 2C84-55-18-108 25-163Q47-123 67-124Q53-64 81-50Q62-126 119-131Q81-102 105-57L95 3Z\"/>\n  <path fill=\"#69c946\" stroke=\"#084455\" stroke-width=\"4\" d=\"M15 2Q60-52 14-121Q76-88 57-30Q104-73 93-108Q135-65 71-13Q102-33 134-30L121 5Z\"/>\n  <path fill=\"none\" stroke=\"#dbff71\" stroke-width=\"5\" d=\"M34-93Q53-61 43-40M103-78Q102-61 92-47\"/>\n  <g transform=\"translate(27 0)\">\n    <g stroke=\"#542651\" stroke-width=\"21\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#f75265\" stroke-width=\"14\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad78\" stroke-width=\"5\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#382d70\" d=\"M-15-23Q20-47 57-16Q100-44 140 7H-15Z\"/>\n  <path fill=\"#8061be\" d=\"M-10-11Q7-39 46-20L32-20 11-10Z M77-18Q100-29 121-7Z\"/></g>\n    <g transform=\"translate(208 695) rotate(-12)\" fill=\"#ff8554\" stroke=\"#732d4a\" stroke-width=\"3\">\n      <path d=\"M0-22 9-6 29-3 12 6 14 21 0 12-19 18-14 2-27-10-8-9Z\"/>\n      <path d=\"M-3-11-6-4-14-5M9 1H15\" stroke=\"#ffe78a\" fill=\"none\"/>\n    </g>\n    <g>\n  <g transform=\"translate(30 103) scale(1)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(48 81) scale(0.5)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(28 48) scale(0.7)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(450 254) scale(1.3)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(434 228) scale(0.8)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(457 200) scale(0.5)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(282 72) scale(1.6)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(304 48) scale(0.6)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(214 613) scale(0.8)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g>\n  <g transform=\"translate(243 632) scale(0.4)\">\n    <circle r=\"10\" fill=\"#b4fcff\" opacity=\".23\"/>\n    <circle r=\"9.5\" fill=\"none\" stroke=\"#9cffff\" stroke-width=\"1.3\"/>\n    <path d=\"M-6-2Q-5-6-1-6M3 7Q6 6 7 4\" fill=\"none\" stroke=\"white\" stroke-width=\"2.5\"/>\n  </g></g>\n  </g>",
+        "locked": true
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Reef",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Reef",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Cave",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Cave",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Wreck",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Wreck",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "connector",
+        "kind": "cable",
+        "key": "hose-Lab",
+        "label": "Air hose",
+        "from": "sub",
+        "to": "Lab",
+        "sag": 84,
+        "stroke": 10
+      },
+      {
+        "type": "art",
+        "key": "sub",
+        "label": "Captain Pip",
+        "x": 240,
+        "y": 364,
+        "width": 320,
+        "height": 260,
+        "svg": "<g stroke=\"#102443\" stroke-width=\"5\" stroke-linejoin=\"round\" stroke-linecap=\"round\" fill=\"none\">\n  <path fill=\"#7694b0\" d=\"M65 166H24V128H69Z\"/>\n  <g fill=\"#ff8731\">\n    <path d=\"M30 151C1 128 0 86 21 89Q39 89 30 151Z\"/>\n    <path d=\"M30 149Q60 209 35 211Q15 209 30 149Z\"/>\n    <circle cx=\"30\" cy=\"149\" r=\"13\" fill=\"#ffdb41\"/>\n  </g>\n  <path d=\"M89 93 58 66Q39 55 43 78L58 127 82 134\" fill=\"#ef6035\"/>\n  <rect x=\"89\" y=\"208\" width=\"17\" height=\"31\" rx=\"6\" fill=\"#57769d\"/>\n  <rect x=\"213\" y=\"207\" width=\"17\" height=\"31\" rx=\"6\" fill=\"#57769d\"/>\n  <path d=\"M63 231H237Q249 231 255 218L268 223Q264 248 236 248H65Z\" fill=\"#6992b4\"/>\n  <path d=\"M78 236H222\" stroke=\"#d6ffff\" stroke-width=\"4\"/>\n  <path d=\"M117 64V28Q117 12 134 12H170V34H141V61\" fill=\"#91b9c5\"/>\n  <path d=\"M124 33V26Q124 19 136 19H153\" stroke=\"#defdfc\" stroke-width=\"5\"/>\n  <rect x=\"153\" y=\"6\" width=\"24\" height=\"33\" rx=\"6\" fill=\"#ffb629\"/>\n  <ellipse cx=\"175\" cy=\"22\" rx=\"9\" ry=\"15\" fill=\"#64e2f0\"/>\n  <rect x=\"202\" y=\"32\" width=\"34\" height=\"51\" rx=\"16\" fill=\"#da4152\"/>\n  <path stroke=\"#ffc3a6\" stroke-width=\"7\" d=\"M211 52Q210 39 222 41\"/>\n  <rect x=\"195\" y=\"59\" width=\"49\" height=\"14\" rx=\"7\" fill=\"#8db4c3\"/>\n  <path d=\"M241 121 294 109 307 156 261 174Z\" fill=\"#f58123\"/>\n  <ellipse cx=\"295\" cy=\"133\" rx=\"15\" ry=\"26\" transform=\"rotate(-13 295 133)\" fill=\"#fff8ad\"/>\n  <path d=\"M45 143Q40 82 104 63Q164 44 215 64Q269 79 276 138Q286 211 202 224Q122 239 70 202Q45 183 45 143Z\" fill=\"#e46618\"/>\n  <path d=\"M47 146Q36 73 136 60Q255 39 273 141Q268 199 161 202Q51 204 47 146Z\" fill=\"#ffb616\" stroke=\"none\"/>\n  <path d=\"M54 121Q65 66 139 60Q216 49 252 97Q206 73 136 94T54 121Z\" fill=\"#ffe955\" stroke=\"none\"/>\n  <path d=\"M68 94Q83 77 111 75\" stroke=\"#fffaba\" stroke-width=\"8\"/>\n  <g stroke-width=\"2.7\" fill=\"#8f4e31\">\n    <circle cx=\"60\" cy=\"139\" r=\"4\"/><circle cx=\"69\" cy=\"173\" r=\"4\"/><circle cx=\"243\" cy=\"97\" r=\"4\"/><circle cx=\"260\" cy=\"164\" r=\"4\"/>\n  </g>\n  <path stroke=\"#733626\" stroke-width=\"6\" d=\"M79 124V151M92 119V155\"/>\n  <circle cx=\"173\" cy=\"137\" r=\"91\" fill=\"#b26318\" stroke=\"none\"/>\n  <circle cx=\"172\" cy=\"132\" r=\"87\" fill=\"#7291b5\"/>\n  <path d=\"M88 130A84 84 0 0 1 254 118L227 131 170 81 120 139Z\" stroke=\"none\" fill=\"#d3f9ed\"/>\n  <circle cx=\"172\" cy=\"132\" r=\"73\" fill=\"#087fa2\"/>\n  <circle cx=\"174\" cy=\"123\" r=\"63\" fill=\"#3bc9dc\" stroke=\"none\"/>\n  <g stroke-width=\"3\" fill=\"#274570\">\n    <circle transform=\"rotate(0 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(36 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(72 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(108 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(144 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(180 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(216 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(252 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(288 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/><circle transform=\"rotate(324 172 132)\" cx=\"172\" cy=\"52\" r=\"3\"/>\n  </g>\n  <g stroke=\"#481a45\" stroke-width=\"4\">\n    <path fill=\"#ea517b\" d=\"M141 141Q149 186 113 165Q109 177 128 182Q142 188 151 176Q142 192 158 196Q174 201 179 181Q184 201 204 188Q210 184 204 172Q226 180 230 157L212 135Z\"/>\n    <path fill=\"#ff7590\" d=\"M137 148C106 52 237 48 216 132Q209 171 170 168Q147 166 137 148Z\"/>\n    <path d=\"M140 107Q147 82 174 86\" stroke=\"#ffc7b1\" stroke-width=\"7\"/>\n    <ellipse cx=\"163\" cy=\"123\" rx=\"11\" ry=\"18\" fill=\"#fffcea\"/>\n    <ellipse cx=\"195\" cy=\"120\" rx=\"11\" ry=\"18\" fill=\"#fffcea\"/>\n    <ellipse cx=\"166\" cy=\"126\" rx=\"6\" ry=\"12\" fill=\"#102443\" stroke=\"none\"/>\n    <ellipse cx=\"198\" cy=\"122\" rx=\"6\" ry=\"12\" fill=\"#102443\" stroke=\"none\"/>\n    <path stroke=\"white\" d=\"M167 120v2M199 116v2\"/>\n    <path d=\"M168 148Q186 173 195 143Q180 150 168 148Z\" fill=\"#812250\"/>\n    <path d=\"M152 146h6M205 141h5\" stroke=\"#e3446e\" stroke-width=\"6\"/>\n    <path d=\"M122 124C114 62 204 43 219 109\" stroke=\"#102443\" stroke-width=\"10\"/>\n    <path d=\"M122 121C114 62 204 43 219 109\" stroke=\"#6b66dc\" stroke-width=\"4\"/>\n    <rect x=\"114\" y=\"112\" width=\"23\" height=\"43\" rx=\"11\" fill=\"#6762d3\" transform=\"rotate(-12 126 132)\"/>\n    <path d=\"M121 124V136\" stroke=\"#c5d9ff\" stroke-width=\"5\"/>\n    <rect x=\"211\" y=\"103\" width=\"16\" height=\"37\" rx=\"8\" fill=\"#6762d3\"/>\n  </g>\n  <path stroke=\"#fff\" opacity=\".74\" d=\"M114 98Q123 80 142 72M147 70l3-1M235 144Q235 156 226 165\" stroke-width=\"7\"/>\n</g>",
+        "bind": {
+          "angle": [
+            -7,
+            7
+          ]
+        }
+      },
+      {
+        "type": "control",
+        "key": "Reef",
+        "label": "Reef",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 113,
+        "y": 119,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ff8ca9\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g stroke-linecap=\"round\" transform=\"translate(72 99) scale(.69)\">\n    <g stroke=\"#102443\" stroke-width=\"25\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#fc4564\" stroke-width=\"15\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n    <g stroke=\"#ffad80\" stroke-width=\"6\" transform=\"translate(-2 -2)\"><path fill=\"none\" d=\"M0 0Q8-30-4-57T-7-109M3-24Q44-26 35-71M-1-43Q-38-43-35-79M-10-69Q17-68 18-101M-12-88Q-26-92-25-103M34-50Q53-48 52-71\"/></g>\n  </g>\n  <path fill=\"#43ab56\" d=\"M48 97 35 77 58 87 55 70 72 94 94 94 114 74 111 90 127 83 115 102Z\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Reef",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            -22,
+            22
+          ]
+        },
+        "destination": "Reef"
+      },
+      {
+        "type": "control",
+        "key": "Cave",
+        "label": "Cave",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 357,
+        "y": 142,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ba95ff\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><path d=\"M112 61Q124 5 80 28\" fill=\"none\"/>\n    <circle cx=\"75\" cy=\"28\" r=\"10\" fill=\"#fff783\"/>\n    <path d=\"M107 68 136 48 133 93 110 79Q101 103 65 96Q23 89 44 57Q58 38 91 44Q105 48 107 68Z\" fill=\"#7f5aca\"/>\n    <path d=\"M46 78Q51 58 77 67Q86 77 77 91Q52 98 46 78Z\" fill=\"#382054\"/>\n    <path d=\"M47 77 56 80 59 68 66 76 74 66Q49 62 47 77Z\" fill=\"white\" stroke-width=\"2\"/>\n    <circle cx=\"87\" cy=\"57\" r=\"12\" fill=\"white\"/><circle cx=\"84\" cy=\"56\" r=\"5\"/>\n    <path d=\"M103 70Q132 64 115 85Q104 87 103 70Z\" fill=\"#ec9fe3\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Cave",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            22,
+            -22
+          ]
+        },
+        "destination": "Cave"
+      },
+      {
+        "type": "control",
+        "key": "Wreck",
+        "label": "Wreck",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 116,
+        "y": 577,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#ffd048\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g transform=\"rotate(-10 82 72)\">\n    <rect x=\"41\" y=\"33\" width=\"83\" height=\"61\" rx=\"17\" fill=\"#d86329\"/>\n    <rect x=\"41\" y=\"55\" width=\"83\" height=\"42\" rx=\"4\" fill=\"#8e4432\"/>\n    <path d=\"M48 45H118M48 82H117\" stroke=\"#5a3029\"/>\n    <path d=\"M52 34H62V96H52ZM103 34H113V96H103Z\" fill=\"#ffde49\"/>\n    <path d=\"M38 58H127V68H38Z\" fill=\"#ffb736\"/>\n    <rect x=\"73\" y=\"57\" width=\"19\" height=\"21\" rx=\"4\" fill=\"#fff372\"/>\n    <path d=\"M82 65V70\"/>\n  </g><path fill=\"#fffbb6\" stroke-width=\"2\" d=\"M105 10 110 23 124 28 110 33 105 47 100 33 87 28 100 23Z\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Wreck",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            -22,
+            22
+          ]
+        },
+        "destination": "Wreck"
+      },
+      {
+        "type": "control",
+        "key": "Lab",
+        "label": "Lab",
+        "shape": "circle",
+        "width": 164,
+        "height": 164,
+        "x": 363,
+        "y": 603,
+        "fontSize": 32,
+        "bare": true,
+        "svg": "<g stroke=\"#102443\" stroke-linejoin=\"round\" stroke-linecap=\"round\" stroke-width=\"5\">\n    <circle cx=\"82\" cy=\"84\" r=\"79\" fill=\"#16305c\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"77\" fill=\"#79eea9\"/>\n    <path d=\"M11 74A71 71 0 0 1 136 34\" fill=\"none\" stroke=\"#fffde1\" stroke-width=\"7\"/>\n    <circle cx=\"82\" cy=\"79\" r=\"65\" fill=\"#66dfe3\" stroke-width=\"4\"/>\n    <circle cx=\"82\" cy=\"72\" r=\"57\" fill=\"#b3f6f9\" stroke=\"none\"/>\n    <g stroke-width=\"4\"><g transform=\"rotate(12 82 68)\">\n    <path fill=\"#f0fff9\" d=\"M68 28H96V55L121 85Q126 100 109 100H53Q39 100 43 85L68 55Z\"/>\n    <path fill=\"#83e735\" stroke=\"none\" d=\"M64 66Q74 60 83 65L100 67 116 87Q121 96 106 96H55Q42 96 49 86Z\"/>\n    <rect x=\"62\" y=\"24\" width=\"40\" height=\"11\" rx=\"5\" fill=\"#ff995f\"/>\n    <path d=\"M59 87 70 73\" stroke=\"white\" stroke-width=\"6\"/>\n    <circle cx=\"92\" cy=\"80\" r=\"5\" fill=\"#dfff98\" stroke=\"none\"/>\n  </g><circle cx=\"58\" cy=\"44\" r=\"8\" fill=\"#abff85\"/><circle cx=\"68\" cy=\"21\" r=\"5\" fill=\"#caffb8\"/></g>\n    <path d=\"M26 64Q28 48 41 41M44 37l4-3\" fill=\"none\" stroke=\"white\" stroke-width=\"8\"/>\n    <rect x=\"18\" y=\"99\" width=\"128\" height=\"48\" rx=\"21\" fill=\"var(--face)\" stroke-width=\"4\"/>\n    <path d=\"M35 140H128\" stroke=\"#143360\" opacity=\".18\" stroke-width=\"6\"/>\n  </g>",
+        "caption": "Lab",
+        "captionY": 122,
+        "bind": {
+          "dy": [
+            22,
+            -22
+          ]
+        },
+        "destination": "Lab"
+      }
+    ]
+  },
+  "destinations": [
+    {
+      "id": "Reef",
+      "kind": "dialog",
+      "title": "The coral concert",
+      "text": "A shrimp taps the microphone. Three clams sing the same note. Captain Pip calls it a shell quartet."
+    },
+    {
+      "id": "Cave",
+      "kind": "dialog",
+      "title": "Lights out!",
+      "text": "That little light is waving at us. It belongs to an anglerfish who runs the only flashlight repair shop in the bay."
+    },
+    {
+      "id": "Wreck",
+      "kind": "dialog",
+      "title": "The lost cargo",
+      "text": "Inside the captain’s chest are 82 left socks. Somewhere up there, a washing machine has a lot of explaining to do."
+    },
+    {
+      "id": "Lab",
+      "kind": "dialog",
+      "title": "Experiment 09",
+      "text": "Pip mixed a hiccup with a soap bubble. Now the entire lab floats up six inches every time somebody laughs."
+    }
+  ]
+}

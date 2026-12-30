@@ -123,6 +123,12 @@ const guideDirectory = (() => {
       'astro|astro tutorial|astro starter|astro setup|moon mail|moonmail|first site|first page|tutorial|from scratch|beginner',
     ],
     [
+      'Tutorial',
+      'Build an interactive map · Bubble Bay',
+      '../../starters/bubble-bay/index.html',
+      'layout tutorial|layout engine tutorial|interactive map|connected tutorial|astro layout|bubble bay|bubblebay|astro|from scratch',
+    ],
+    [
       'Starter',
       'Build a radio in Astro',
       '../../starters/astro/index.html',

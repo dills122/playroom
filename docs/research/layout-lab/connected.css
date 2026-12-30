@@ -53,7 +53,9 @@ header a:hover {
 header nav {
   margin-left: auto;
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 12px;
 }
 .brand,
 h1,
@@ -515,7 +517,7 @@ dialog p {
     font-size: 16px;
   }
   header nav {
-    gap: 14px;
+    gap: 2px 12px;
   }
   header h1 {
     font-size: 18px;

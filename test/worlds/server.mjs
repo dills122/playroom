@@ -10,6 +10,7 @@ export async function exampleServer(theme = repo, site = repo) {
     '.html': 'text/html; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.js': 'text/javascript',
+    '.json': 'application/json',
     '.css': 'text/css',
     '.woff2': 'font/woff2',
     '.jpg': 'image/jpeg',
