@@ -76,19 +76,28 @@ export function bindScene(map, {
     if (event.target === map && Number.isFinite(report?.value)) sync(report.value)
   }
   // Track a text-directory visit, too. A shared dialog alone cannot identify a discovery.
+  let visiting
   function visit({ detail }) {
-    if (world && detail?.world === world && destinations.has(detail.id)) seen.mark(detail.id)
+    if (world && detail?.world === world && detail.id !== visiting && destinations.has(detail.id))
+      seen.mark(detail.id)
   }
   function activate(event) {
     if (event.target !== map || dead) return
     const { key, layer } = event.detail
+    // A sign without a link in an authored project only selects itself.
+    // Hand-written maps without a destinations list can still use key-based routes.
+    if (!layer.destination && Array.isArray(project.destinations)) return
     const id = layer.destination || key
     if (world) {
       // A pointer press need not focus a button. Give a native dialog its real opener.
       const active = map.getRootNode().activeElement
       if (!options.directory?.root?.contains(active))
         map.querySelector('button[aria-pressed="true"]')?.focus({ preventScroll: true })
-      if (!world.go(id)) {
+      const previous = visiting
+      visiting = id
+      let accepted
+      try { accepted = world.go(id) } finally { visiting = previous }
+      if (!accepted) {
         const message = 'No destination "' + id + '" for ' + key
         if (onError) onError(message)
         else console.warn('Playroom: ' + message)

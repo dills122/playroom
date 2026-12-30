@@ -1,5 +1,11 @@
 # Playroom changelog
 
+## 0.22.1 · Consistent visits in exported scenes
+
+- Count one discovery when a sign with a custom key shares its dialog with a sign using the default key. A separate directory visit still counts the default destination.
+- Keep an unlinked sign selection-only in authored projects, even if another layout has a destination with the same name. Hand-written maps without a destinations list retain key-based routing.
+- Replay the same edited Bubble Bay visit in the Lab preview, offline HTML and the compiled Astro download.
+
 ## 0.22.0 · Connected interactions and Layout Lab 6.3
 
 - Bind buttons or readable summaries to named dialogs with `bindDialogs`. Keyboard focus follows the opener.

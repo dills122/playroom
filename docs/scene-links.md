@@ -49,7 +49,7 @@ import { project } from '../map.js'
 The [complete page](../examples/bubble-bay/src/pages/index.astro) includes readable notes for visitors without JavaScript. When the only job is opening a letter, use [a dialog trigger](dialogs.md) on its own.
 
 - Match both attributes to the **map ID**, without a leading `#`. A `data-pr-scope` wrapper keeps independent scenes separate. The range uses 0–100. Start it at `project.value` to avoid a jump during registration.
-- Use `bindScene(map, { project })` for a drawing with no navigation. With a [world](interactive-worlds.md), the binding passes a sign’s `destination` or its key to `world.go()`. A rejected visit goes to `onError(message)` or the console. Keep route handling in the site.
+- Use `bindScene(map, { project })` for a drawing with no navigation. With a [world](interactive-worlds.md), a sign’s `destination` goes to `world.go()`. A sign without a destination only selects itself when the project supplies a `destinations` list. Hand-written projects without that list can route by sign key. Rejected visits go to `onError(message)` or the console.
 - The output shows unique non-home destinations across both layouts, plus explicit discovery keys. A directory visit to a destination counts too. Give two signs opening one dialog distinct `discovery` keys to count them separately. Reuse each sign’s key across both layouts. Opening the shared dialog by ID alone cannot identify a specific sign.
 - The returned binding has `discoveries`, `refresh()` for newly added controls, and `destroy()` for teardown. Binding the same map again replaces the previous binding. Rebind when changing the set of destinations. An `AbortSignal` can end the binding. The site owns teardown of the world.
 
