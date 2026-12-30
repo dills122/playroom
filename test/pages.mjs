@@ -133,11 +133,13 @@ try {
   await page.click('#inspect')
   await demo.locator('#floor .pr-hit[data-key="budapest"]').click()
   await demo.locator('#file[open] #stills img').first().waitFor()
-  await checkAssets('Lady International', demo.locator('body'))
   await demo.locator('button[data-key="witness"]').click()
   assert.ok(await demo.locator('#paper').isVisible())
   // CI uses reduced motion and may have no H.264 decoder. Check the actual MP4s too.
   for (const city of ['budapest', 'prague', 'warsaw']) {
+    // Switching files or closing the preview can cancel an in-flight still on Pages.
+    assert.equal(await demo.locator(`#stills[data-id="${city}"] img`).count(), 3, city)
+    await checkAssets('Lady International ' + city, demo.locator('body'))
     const film = await demo.locator('#download').evaluate(a => a.href)
     assert.equal(film, new URL('films/' + city + '.mp4', new URL(office, site)).href)
     const response = await page.request.get(film, { headers: { Range: 'bytes=0-31' } })
