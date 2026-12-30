@@ -19,6 +19,7 @@ export async function exampleServer(theme = repo, site = repo) {
     '.md': 'text/plain',
     '.txt': 'text/plain',
     '.zip': 'application/zip',
+    '.tgz': 'application/gzip',
   }
   const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, 'http://127.0.0.1')

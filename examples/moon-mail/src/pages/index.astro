@@ -21,48 +21,27 @@ import 'playroom-theme/elements.css'
         <h2 class="pr-heading">From Luna</h2>
         <p>Sent from the Sea of Tranquility.</p>
         <details>
-          <summary class="pr-button">Open letter</summary>
-          <div id="message" class="pr-stack">
+          <summary class="pr-button" data-pr-open="letter">Open letter</summary>
+          <div class="pr-stack" data-pr-content>
             <h2 id="subject" class="pr-heading">Dear Earth,</h2>
             <p>I tried to mail you a moon rock. It floated out of the
               envelope. Look up tonight and wave if you see it!</p>
             <p>Love, Luna</p>
           </div>
         </details>
-        <button class="pr-button" aria-haspopup="dialog" hidden>
-          Open letter
-        </button>
       </article>
-      <pr-dialog>
+      <pr-dialog id="letter">
         <dialog class="pr-dialog pr-stack" aria-labelledby="subject">
-          <form method="dialog">
-            <button class="pr-button">Back to inbox</button>
-          </form>
+          <button class="pr-button" type="button" data-pr-close>Back to inbox</button>
         </dialog>
       </pr-dialog>
     </main>
     <script>
-      import { defineDialog, whenReady } from 'playroom-theme/elements'
-      defineDialog()
+      import { defineDialog } from 'playroom-theme/elements'
+      import { bindDialogs } from 'playroom-theme/dialogs'
 
-      const button = document.querySelector('article button')
-      const inline = document.querySelector('details')
-      const message = document.querySelector('#message')
-      const letter = document.querySelector('pr-dialog')
-      const dialog = letter?.querySelector('dialog')
-      if (button instanceof HTMLButtonElement && inline && message && letter && dialog) {
-        whenReady([letter], () => {
-          if (inline.open) return
-          dialog.prepend(message)
-          button.hidden = false
-          if (inline.contains(document.activeElement)) button.focus()
-          inline.remove()
-          button.onclick = () => {
-            button.focus()
-            letter.controller?.open()
-          }
-        })
-      }
+      defineDialog()
+      bindDialogs()
     </script>
     <style>
       main {
@@ -72,7 +51,7 @@ import 'playroom-theme/elements.css'
         --pr-gap: .6rem;
         --pr-border: var(--pr-blue);
       }
-      article button {
+      article summary {
         --pr-button-radius: 12px;
       }
     </style>

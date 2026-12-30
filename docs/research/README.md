@@ -4,6 +4,7 @@ Open these HTML files in a browser after cloning or extracting the repository. T
 
 | Guide | Where to start |
 | --- | --- |
+| [Three sites with Playroom 0.22](three-sites-022/README.md) | Trace Moon Mail, Bubble Bay and Lady International from the 0.21.1 fixes to the new helpers. Compare author code and delivered JavaScript. |
 | [Six sites with Playroom 0.21](after-school-021/README.md) | Compare controls, covers, scene links and the cost of each change. |
 | [Playroom 0.20 field test](after-school-020/README.md) | Investigate the Treehouse flash and five smaller site bundles. |
 | [Treehouse field test](after-school-019/README.md) | Try the interaction helpers, compare costs and see how the other five sites exercised them. |
@@ -12,7 +13,7 @@ Open these HTML files in a browser after cloning or extracting the repository. T
 | [Developer experience](developer-experience.md) | Compare seven packaging and tooling approaches, follow the Astro test and inspect the editor integration. |
 | [Where the links live](where-links-live/index.html) | Compare 25 new layout sketches from 1999–2007, try an interactive radio and follow five engine experiments back to historical references. Includes two usability studies. [Try all five in Radio Club](layout-lab/index.html#radio). |
 | [The Docs Field Guide](docs-field-guide/index.html) | Compare 12 libraries and authoring tools. Examine the original v0.9.0 copy tests and the three proposed pilot pages behind the [component guide](../components/index.html). |
-| [Layout Lab 6.2](layout-lab/index.html) | Draw or import paths, add actions, compare named layouts, run size sweeps and export a working offline ZIP. The original v0.7 experiment is preserved. [Read the findings](layout-lab/findings.md) or [inspect the measurements](layout-lab/results.json). |
+| [Layout Lab 6.3](layout-lab/index.html) | Draw or import paths, add actions, compare named layouts, run size sweeps and export a working offline ZIP. The original v0.7 experiment is preserved. [Read the findings](layout-lab/findings.md) or [inspect the measurements](layout-lab/results.json). |
 | [Kids’ Web Atlas](kids-web-atlas/index.html) | Explore 50 kids’ sites from 1999–2007. Choose a study, filter by design pattern or open the Top eight. Use **Screenshot** for the historical image. The drawings on the cards illustrate patterns. |
 | [The CD-ROM Shelf](cd-rom-shelf/index.html) | Explore 24 games and creative tools. Use the labels on the illustrated room or the buttons below it. **All 24** reveals the entire collection. |
 

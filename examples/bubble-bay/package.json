@@ -4,6 +4,6 @@
   "type": "module",
   "dependencies": {
     "astro": "7.5.3",
-    "playroom-theme": "0.21.0"
+    "playroom-theme": "file:../../starters/playroom-theme.tgz"
   }
 }

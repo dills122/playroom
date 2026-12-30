@@ -148,7 +148,11 @@ declare global {
   })
 }
 
-for (const [file, helper] of Object.entries({ devtools: 'inspect', 'auto-links': 'autoLinks', motion: 'coordinateMotion', placement: 'safePlacement', travel: 'travel' })) {
+for (const [file, helper] of Object.entries({
+  devtools: 'inspect', 'auto-links': 'autoLinks', motion: 'coordinateMotion',
+  placement: 'safePlacement', travel: 'travel', dialogs: 'bindDialogs',
+  discoveries: 'discoveries', 'scene-links': 'bindScene', sound: 'sound',
+})) {
   writeFileSync('dist/' + file + '.d.ts', `import type { ${helper} as helper } from '../src/showtime/${file}.mjs' with { 'resolution-mode': 'import' }
 declare global {
   namespace Playroom {
@@ -178,7 +182,8 @@ declare global {
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
   ['auto-links', 'dist/auto-links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
-  ...['motion', 'placement', 'travel', 'effects'].map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
+  ...['motion', 'placement', 'travel', 'effects', 'dialogs', 'discoveries', 'scene-links', 'sound']
+    .map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
   ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['art', 'dist/art.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
@@ -235,6 +240,7 @@ for (const asset of [
   'connected.css',
   'connected.js',
   'worlds.js',
+  'discoveries.js',
   'world.js',
 ])
   payload['dist/' + asset] = readFileSync('dist/' + asset, 'base64')
@@ -244,6 +250,8 @@ for (const font of require('node:fs')
   payload['fonts/' + font] = readFileSync('fonts/' + font, 'base64')
 payload['dist/Tailwind-LICENSE.txt'] = readFileSync('dist/Tailwind-LICENSE.txt', 'base64')
 payload['LICENSE'] = readFileSync('LICENSE', 'base64')
+const bay = 'starters/bubble-bay/bubble-bay.json'
+payload[bay] = readFileSync(bay, 'base64')
 writeFileSync(
   'docs/research/layout-lab/bundle.js',
   '// Generated for offline ZIP export\nglobalThis.LabBundle=' + JSON.stringify(payload) + '\n'

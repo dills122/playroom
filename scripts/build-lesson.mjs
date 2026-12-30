@@ -15,9 +15,13 @@ export function buildLesson(name, { files, checkpoints, sources, extras = {} }) 
   const zip = name + '.zip'
 
   try {
-    const project = ['README.md', 'package.json', 'package-lock.json', ...files, 'src/pages/index.astro']
+    const project = ['README.md', 'package.json', 'package-lock.json', 'playroom-theme.tgz', ...files, 'src/pages/index.astro']
     for (const file of project) {
-      cpSync(join(root, file), join(cwd, file))
+      // The extracted project must also work before the release reaches the registry.
+      if (file === 'playroom-theme.tgz') cpSync(join(site, '..', file), join(cwd, file))
+      else if (file === 'package.json' || file === 'package-lock.json')
+        writeFileSync(join(cwd, file), read(file).replaceAll('file:../../starters/', 'file:'))
+      else cpSync(join(root, file), join(cwd, file))
       utimesSync(join(cwd, file), 946684800, 946684800)
     }
     run('zip', '-Xq', zip, ...project)

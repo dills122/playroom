@@ -1,5 +1,6 @@
 node_modules/
 *.tgz
+!starters/playroom-theme.tgz
 *.vsix
 .DS_Store
 .serena/

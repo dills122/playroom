@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { execFileSync } from 'node:child_process'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -43,13 +44,13 @@ function edit({ page, map }, parts) {
       .replace(/export const project[\s\S]+/, parts.project)
     page = page.replace('\n---', '\n' + parts.data + '\n---')
       .replace('</pr-connected>', '</pr-connected>\n' + parts.dial)
-      .replace('defineConnected()', 'defineConnected()\n' + parts.set)
       .replace('</script>', '</script>\n' + parts.skin)
   }
   if (parts.destination) {
     map = map.replace(/bind: \{ dy: .+/, '$&,\n' + parts.destination)
       .replace(/\]\)\n\}\s*$/, ']),\n' + parts.notes + '\n}')
-    page = page.replace('</section>', '</section>\n' + parts.windows)
+    page = page.replace(/<output.*<\/output>/, parts.progress)
+      .replace('</section>', '</section>\n' + parts.windows)
       .replace(/<script>[\s\S]*?<\/script>/, parts.script)
   }
   return { page, map }
@@ -189,8 +190,10 @@ async function rebuild(p, drawing) {
     symlinkSync(join(starter, 'node_modules'), join(cwd, 'node_modules'), 'junction')
     writeFileSync(join(cwd, 'src/bay.json'), JSON.stringify(drawing))
     writeFileSync(join(cwd, 'src/map.js'), "export { default as project } from './bay.json'\n")
-    execFileSync('npm', ['exec', '--', 'astro', 'build', '--base', '/playroom/'], { cwd })
+    // Keep the HTTP server responsive while Astro builds in a separate process.
+    await promisify(execFile)('npm', ['exec', '--', 'astro', 'build', '--base', '/playroom/'], { cwd })
     server = await exampleServer(undefined, pathToFileURL(join(cwd, 'dist') + '/'))
+    assert.equal((await fetch(server.base)).status, 200, 'Fresh Astro build is served at /playroom/')
     await p.goto(server.base)
     await p.locator(reef).waitFor()
     assert.equal(await p.getByRole('slider', { name: drawing.parameter }).inputValue(), String(drawing.value))
@@ -242,6 +245,8 @@ async function lab(p) {
   assert.ok(Math.abs(end - (moved.x + moved.dx)) < 0.001, 'Exported hose ends at Reef')
   await p.click(reef)
   await p.locator('#Reef[open]').waitFor()
+  await p.locator('#Reef[open] button').click()
+  await p.locator(reef + ':focus').waitFor()
   if (process.argv.includes('--rebuild')) await rebuild(p, exported)
 }
 

@@ -54,6 +54,8 @@ export interface Layer extends Partial<Record<Property, number>> {
   allowOverlap?: string[]
   badge?: string
   destination?: string
+  /** Stable progress key for controls that share a destination. */
+  discovery?: string
   description?: string
   image?: string
   bare?: boolean
@@ -103,6 +105,7 @@ export interface ResolvedControl extends ResolvedLayer {
 export interface ConnectedReport {
   width: number
   height: number
+  value: number
   selected?: string
   layers: ResolvedLayer[]
   controls: ResolvedControl[]
@@ -201,6 +204,7 @@ export type SharedField =
   | 'label'
   | 'action'
   | 'destination'
+  | 'discovery'
   | 'description'
   | 'badge'
   | 'caption'
@@ -211,7 +215,7 @@ export function auditFrames(
   project: ConnectedProject,
   options?: { destinations?: Iterable<string> }
 ): ReturnType<typeof compareFrames> & {
-  changes: { key: string; fields: ('label' | 'action' | 'destination')[] }[]
+  changes: { key: string; fields: ('label' | 'action' | 'destination' | 'discovery')[] }[]
   missing: { variant: Variant; key: string; destination: string }[]
   order: Record<Variant, string[]>
   orderChanged: boolean

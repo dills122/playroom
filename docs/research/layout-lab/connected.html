@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Edit a wireframe · Layout Lab · Playroom</title>
-    <meta name="description" content="Edit six interactive wireframes, move and label layers, then save the project or take home a working HTML page." />
+    <title>Layout Lab 6.3 · Playroom</title>
+    <meta name="description" content="Edit a wireframe or illustrated scene, connect the hotspots, preview a visit and take home a working HTML page or Astro project." />
     <link rel="icon" href="../../../showcase/star.svg" />
     <link rel="stylesheet" href="../../../dist/playroom.css" />
     <link rel="stylesheet" href="../../../dist/connected.css" />
@@ -16,6 +16,8 @@
     <script defer src="../../../wireframes/starters.js"></script>
     <script defer src="bundle.js"></script>
     <script defer src="../../download.js"></script>
+    <script defer src="illustrated.js"></script>
+    <script defer src="astro-export.js"></script>
     <script defer src="connected.js"></script>
   </head>
   <body data-playroom="shelf">
@@ -26,29 +28,39 @@
     </nav>
     <div data-pr-site="layouts" data-compact></div>
     <header>
-      <h1>Edit a wireframe</h1>
+      <h1>Layout Lab <span>6.3</span></h1>
       <nav aria-label="Layout tools">
         <a id="viewLink" href="../../../wireframes/index.html">← Wireframes</a>
         <a href="../../../starters/bubble-bay/index.html" title="Build Bubble Bay from scratch">Layout tutorial</a>
-        <a href="index.html">Arrange a scene</a>
-        <a href="author.html">Picture map maker</a>
-        <a href="interactions.html">Test interactions</a>
-        <a href="targets.html">Compare targets</a>
+        <details class="other-tools">
+          <summary>More tools</summary>
+          <div>
+            <a href="index.html">Arrange a scene</a>
+            <a href="author.html">Picture map maker</a>
+            <a href="interactions.html">Test interactions</a>
+            <a href="targets.html">Compare targets</a>
+          </div>
+        </details>
       </nav>
       <div class="row">
         <button id="drafts" aria-haspopup="dialog">Drafts</button>
-        <button id="open">Open JSON</button><input id="import" type="file" accept=".json" hidden />
-        <button id="buildSite" aria-haspopup="dialog">Link rooms</button>
-        <button id="save" class="gold">Export ↓</button>
+        <button id="open">Open<span> JSON</span></button><input id="import" type="file" accept=".json" hidden />
+        <button id="buildSite" aria-haspopup="dialog">Link<span> rooms</span></button>
+        <button id="preview" aria-haspopup="dialog"><span>▶ Visitor </span>preview</button>
+        <button id="save" class="gold">Export<span> ↓</span></button>
       </div>
     </header>
     <main>
-      <nav id="starters" aria-label="Editable wireframes"></nav>
+      <div id="starterRail">
+        <nav id="illustrations" aria-label="Illustrated starters"></nav>
+        <nav id="starters" aria-label="Editable wireframes"></nav>
+      </div>
       <div class="strip">
         <div id="lesson">
-          Try dragging a sign or use the arrow keys. Rename it in the inspector.
+          Move a sign, link it in the inspector, then try Visitor preview.
           <button id="dismiss" aria-label="Dismiss tip">×</button>
         </div>
+        <button id="checkCount" aria-controls="connections"></button>
         <span id="saveStatus" role="status"></span>
       </div>
       <div class="desk">
@@ -120,6 +132,10 @@
         </section>
       </div>
       <section id="review" class="sheet">
+        <details id="connections">
+          <summary>Interaction checks <span id="checkSummary"></span></summary>
+          <div id="routeIssues"></div>
+        </details>
         <div class="bar">
           <h2>Fit checks</h2>
           <span id="summary"></span><button id="stress">Test slider range</button>
@@ -164,26 +180,42 @@
     </dialog>
     <dialog id="roomBox" aria-labelledby="roomHeading">
       <div class="bar"><h2 id="roomHeading">Link rooms</h2><form method="dialog"><button>Close</button></form></div>
-      <p>Choose a sign, then decide what opens when someone presses it. Use the same destination ID on other signs to share a room.</p>
-      <label>Sign in this layout<select id="linkSign"></select></label>
+      <div class="linkFlow">
+        <label>When someone presses<select id="linkSign"></select></label>
+        <span aria-hidden="true">→</span>
+        <label>Go to<select id="linkRoute"></select></label>
+      </div>
       <div class="pair">
-        <label>Open a<select id="linkKind"><option value="room">Room</option><option value="dialog">Pop-up window</option><option value="link">Web page</option></select></label>
+        <label>Open a<select id="linkKind"><option value="room">Room</option><option value="dialog">Pop-up window</option><option value="activity">Notice panel</option><option value="link">Web page</option></select></label>
         <label>Room or link ID<input id="linkId" maxlength="80" /></label>
       </div>
       <label>Title<input id="linkTitle" maxlength="200" /></label>
       <label id="copyField">What’s inside<textarea id="linkText" rows="3" maxlength="10000"></textarea></label>
       <label id="nextField">Next stop<select id="linkNext"></select></label>
       <label id="urlField" hidden>Page address<input id="linkHref" placeholder="about.html or https://…" maxlength="2048" /></label>
+      <p class="field-help" id="actionHelp"></p>
+      <details id="discoverOptions">
+        <summary>Count discoveries</summary>
+        <label>Discovery key<input id="linkDiscovery" maxlength="64" placeholder="Use the destination ID" /></label>
+        <p>Two signs that share a destination count once. Give each a different key to count them separately. Match both layouts.</p>
+      </details>
       <label class="matchBoth"><input type="checkbox" id="linkBoth" /> Link the matching sign in both layouts</label>
       <p id="linkStatus" role="status"></p>
       <div class="row">
         <button id="linkApply" class="gold">Save link</button><button id="unlink">Unlink</button>
         <button id="trySite">Try site</button>
       </div>
-      <p>Try site opens your last saved links. Use Export for a standalone page or a ZIP with local files.</p>
+      <p class="field-help">Try site opens the last saved version. You can export the whole scene as HTML or Astro.</p>
     </dialog>
     <dialog id="sitePreview" aria-label="Try your site">
-      <div class="bar"><h2>Try your site</h2><form method="dialog"><button>Back to links</button></form></div>
+      <div class="bar">
+        <h2>Visitor preview</h2>
+        <div class="row">
+          <button id="previewSize" aria-pressed="false">Phone</button>
+          <button id="restartPreview">Restart</button>
+          <form method="dialog"><button id="closePreview">Back to editor</button></form>
+        </div>
+      </div>
       <iframe title="Working website preview" sandbox="allow-scripts"></iframe>
     </dialog>
     <dialog id="moveBox" aria-label="Preview a move">
@@ -207,12 +239,12 @@
       >
       <div class="row">
         <button id="json">Project JSON</button><button id="html">Offline HTML</button
-        ><button id="zip" class="gold">Starter ZIP</button>
+        ><button id="zip">Starter ZIP</button><button id="astroZip" class="gold">Astro ZIP</button>
       </div>
       <p>
-        The ZIP includes an editable project, HTML, local scripts, styles, font and license files.
-        Keep the example illustrations separate from the MIT library.
+        Starter ZIP opens from disk. Astro ZIP includes editable source, project JSON and a setup guide for Node 24. Keep the example illustrations separate from the MIT library.
       </p>
+      <p role="status" id="astroStatus"></p>
     </dialog>
   </body>
 </html>

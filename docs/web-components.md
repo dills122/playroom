@@ -197,6 +197,10 @@ Load the classic bundle before your setup script. Both run after parsing and in 
 
 In `reader.js`, use the same example above, omit the import and `definePlayroom` call, and use `Playroom.whenReady` in place of `whenReady`. The bundle registers all the tags. Set options before releasing the manual hosts. See [Saturday TV](../after-school/kids-wb/saturday.js) for a complete static site.
 
+## Open a dialog from HTML
+
+Give a button or a summary `data-pr-open="letter"` and set `id="letter"` on the outer `pr-dialog`. [Follow the Moon Mail example](dialogs.md) to set up `bindDialogs()` and keep the same letter readable without a script.
+
 ## Preview a door and come back
 
 [Try the three doors](../starters/doorway/index.html) or [download the starter](research/layout-lab/targets.html#starter). A link takes you somewhere. A button opens a preview. Keep Enter inside that preview as a normal link so it can open in another tab.

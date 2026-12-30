@@ -1,7 +1,9 @@
 import { defineConnected, definePicker, defineSequence, whenReady } from 'playroom-theme/elements'
 import { worlds } from 'playroom-theme/worlds'
 import { autoLinks } from 'playroom-theme/auto-links'
-import { officeSound } from './sound.js'
+import { sound } from 'playroom-theme/sound'
+import { discoveries } from 'playroom-theme/discoveries'
+import { effects, setCaptions } from './sound.js'
 
 const asset = path => globalThis.ladyMedia?.[path] || path
 const byId = id => document.getElementById(id)
@@ -64,20 +66,34 @@ byId('remarks').options = {
 }
 
 const movie = byId('movie')
-const setCaptions = officeSound(byId('agency'), movie)
 const file = byId('file')
 const stills = byId('stills')
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
-let useStills = reducedMotion.matches
+const audio = sound(byId('agency'), {
+  effects, media: movie, preference: 'lady-after-hours:sound',
+  onChange(on) {
+    for (const button of document.querySelectorAll('[data-pr-sound]')) {
+      button.title = on ? 'Mute all sounds' : 'Turn sound on'
+      button.querySelector('span').textContent = on ? 'Sound on' : 'Sound off'
+    }
+  },
+  onMotionChange(reduce) {
+    useStills = reduce
+    if (reduce && file.open) present(true)
+  }
+})
+let useStills = audio.reducedMotion
 let current, origin, links
-const seen = new Set()
 const welcome = byId('tip').textContent
 
 byId('clues').onclick = event => {
   const visible = floor.classList.toggle('show')
   event.currentTarget.setAttribute('aria-pressed',String(visible))
   event.currentTarget.textContent = visible ? 'Hide hints' : 'Show hints'
+  audio.cue(visible ? 'twinkle' : 'button')
 }
+byId('reports').addEventListener('click', event => {
+  if (movie.paused && event.target.closest('button[aria-pressed="false"]')) audio.cue('chart')
+}, true)
 // Connected marks both controls. When one loses hover, keep the keyboard tip.
 for (const type of ['focusin','focusout','pointerover','pointerout']) {
   byId('office').addEventListener(type, event => {
@@ -88,8 +104,8 @@ for (const type of ['focusin','focusout','pointerover','pointerout']) {
   })
 }
 
-function present(asFrames) {
-  movie.pause()
+async function present(asFrames) {
+  audio.pause()
   stills.hidden = !asFrames
   movie.hidden = asFrames
   byId('again').hidden = asFrames
@@ -108,14 +124,12 @@ function present(asFrames) {
   }
   const url = asset('films/' + current.id + '.mp4')
   if (movie.error || movie.getAttribute('src') !== url) movie.src = url
-  setCaptions(current.id)
+  setCaptions(movie.querySelector('track'), current.id)
   movie.currentTime = 0
-  movie.play().catch(error => {
-    if (movie.getAttribute('src') !== url || movie.hidden) return
-    if (error.name === 'NotSupportedError') present(true)
-    // In browsers requiring a separate gesture, leave native Play available.
-    if (error.name === 'NotAllowedError') byId('again').textContent = 'Play'
-  })
+  const result = await audio.playMedia({ force: !useStills })
+  if (result === 'unavailable') unavailable()
+  if (result === 'blocked') byId('again').textContent = 'Play'
+  if (result === 'stills') present(true)
 }
 
 function read(id) {
@@ -133,9 +147,9 @@ function read(id) {
   movie.poster = asset('films/' + id + '-0.jpg')
   byId('download').href = asset('films/' + id + '.mp4')
   byId('download').download = 'The-Lady-' + id + '.mp4'
-  seen.add(id)
-  byId('ledger').textContent = seen.size + ' of 3 files opened'
-  byId('trips').querySelector('[data-case="' + id + '"] small').textContent = city + ' • Opened'
+  seen.mark(id)
+  byId('ledger').textContent = seen.count + ' of ' + seen.total + ' files opened'
+  byId('trips').querySelector('[data-pr-discovery="' + id + '"] small').textContent = city + ' • Opened'
   present(useStills)
   file.scrollTop = 0
 }
@@ -144,7 +158,7 @@ for (const item of files) {
   const button = document.createElement('button')
   button.className = 'pr-button'
   button.dataset.prOpen = 'file'
-  button.dataset.case = item.id
+  button.dataset.prDiscovery = item.id
   const image = new Image()
   image.src = asset('films/' + item.id + '-1.jpg')
   image.alt = ''
@@ -157,19 +171,20 @@ for (const item of files) {
   byId('trips').append(button)
 }
 
+const seen = discoveries(files.map(f => f.id), { root: byId('agency') })
 directory.addEventListener('click',event => {
   const command = event.target.closest('[data-pr-open]')
   if (!command) return
   origin = command
   if (command.dataset.prOpen === 'file') read(command.dataset.key)
 })
-file.addEventListener('close', () => { if (!file.open) movie.pause() })
-movie.addEventListener('error', () => {
-  if (!current) return
+function unavailable() {
+  if (!current || movie.hidden) return
   present(true)
   byId('mode').hidden = true
   byId('clock').textContent = 'Film unavailable • Stills'
-})
+}
+movie.addEventListener('error', () => { if (movie.error) unavailable() })
 movie.addEventListener('playing',() => { byId('again').textContent = 'Replay' })
 byId('again').onclick = () => present(false)
 byId('mode').onclick = () => { useStills = stills.hidden; present(useStills) }
@@ -178,11 +193,6 @@ byId('next').onclick = () => {
   byId('film-title').setAttribute('tabindex','-1')
   byId('film-title').focus({preventScroll:true})
 }
-reducedMotion.addEventListener('change',event => {
-  useStills = event.matches
-  if (file.open && useStills) present(true)
-})
-
 defineConnected()
 definePicker()
 defineSequence()

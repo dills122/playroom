@@ -129,12 +129,15 @@ export function worlds(root, options = {}) {
       /* private browsing or storage disabled */
     }
   function mark(id) {
+    const first = !visited.has(id)
     visited.add(id)
     if (storageKey)
       try {
         win.localStorage.setItem(storageKey, JSON.stringify([...visited]))
       } catch {}
     for (const node of all('[data-pr-go],[data-pr-open]')) {
+      // A shared dialog can show many items. Only its keyed tracker knows which one opened.
+      if (node.hasAttribute('data-pr-discovery')) continue
       if (!attributes.has(node))
         attributes.set(node, [
           node.getAttribute('aria-current'),
@@ -145,6 +148,7 @@ export function worlds(root, options = {}) {
       else node.removeAttribute('aria-current')
       node.toggleAttribute('data-pr-visited', visited.has(target))
     }
+    root.dispatchEvent(new win.CustomEvent('pr:visit', { bubbles: true, detail: { id, first, world: api } }))
   }
   function show(id, restore = false) {
     if (current === id || dead) return
@@ -233,6 +237,9 @@ export function worlds(root, options = {}) {
     },
     get current() {
       return current
+    },
+    get home() {
+      return home
     },
     get visited() {
       return [...visited]

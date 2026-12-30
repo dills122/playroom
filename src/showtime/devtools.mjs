@@ -84,6 +84,11 @@ export function inspect(root = document, { links, mount, signal, open = true, ta
     const required = new Map()
     const all = selector => [...root.querySelectorAll(selector)]
     const nodes = root.nodeType === 1 ? [root, ...all('*')] : all('*')
+    const ids = new Map()
+    for (const node of nodes) if (node.id) {
+      if (!ids.has(node.id)) ids.set(node.id, [])
+      ids.get(node.id).push(node)
+    }
     for (const el of nodes) {
       const tag = el.localName
       const info = Object.hasOwn(catalog.elements, tag) && catalog.elements[tag]
@@ -109,6 +114,27 @@ export function inspect(root = document, { links, mount, signal, open = true, ta
             for (const issue of r.issues) add('Layout', issue.code, issue.keys.join(', '), el, true)
           }
         }
+      }
+      for (const attr of ['data-pr-open', 'data-pr-parameter', 'data-pr-progress']) {
+        if (!el.hasAttribute(attr)) continue
+        const id = el.getAttribute(attr)
+        const scope = el.closest('[data-pr-scope]')
+        const dialog = attr === 'data-pr-open'
+        const targets = ids.get(id) || []
+        // Worlds owns native destinations independently of the component scope.
+        const local = targets.filter(node => (dialog && node.matches('dialog,[data-pr-room]')) ||
+          node.closest('[data-pr-scope]') === scope)
+        const [match] = local
+        let problem = ''
+        if (attr === 'data-pr-parameter' && !el.matches('input[type=range]')) problem = 'Use a range input'
+        else if (attr === 'data-pr-progress' && !el.matches('output')) problem = 'Use an output'
+        else if (!targets.length) problem = 'Missing target'
+        else if (!match) problem = 'Target in another scope'
+        else if (local.length > 1) problem = 'Duplicate target'
+        else if (dialog && !match.matches('pr-dialog,dialog,[data-pr-room]')) problem = 'Expected a dialog or room'
+        else if (!dialog && !match.matches('pr-connected')) problem = 'Expected pr-connected'
+        else if (!dialog && !match.hasAttribute('data-pr-scene-bound')) problem = 'Call bindScene'
+        add('Connections', attr + ' → ' + id, problem || name(match), el, !!problem)
       }
       if (el.hasAttribute('data-pr-placement')) add('Layout', name(el), 'Placement · ' + el.dataset.prPlacement, el)
       for (const cls of el.classList) if (Object.hasOwn(catalog.styles, cls)) {

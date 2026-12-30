@@ -10,14 +10,15 @@ Catherine’s quarterly report looks suspicious. Open the flip chart, safe and r
 2. Give each picture control and its matching directory button the same `data-key`. Playroom’s `pr-connected` in commands mode forwards picture clicks to the ordinary buttons. The keyboard, mouse and touch paths all open the same dialogs through `worlds()`. Style `[data-partner]` to highlight both ends of a pair on hover or keyboard focus.
 3. Connect the two accounts with `pr-picker`, `data-pr-panel` and `autoLinks()`. Calling `restore('report', 'official')` when switching cases resets the displayed account. The profile’s `pr-sequence` cycles Catherine’s replies.
 4. Check the smallest phone view. Two overlapping regions can send the picture to the fallback directory. Keep targets at least 44 CSS pixels wide and tall without covering adjacent objects. The artwork scales independently of the shelf button’s minimum size.
+5. Three cases share the same dialog. Give the safe and its matching archive entry the same `data-pr-discovery="budapest"` value. Calling `seen.mark('budapest')` marks both copies and counts the city once. The two other cases stay unopened.
 
-[Theme overrides](tokens.css) set the palette. [Office styles](office.css) handle the illustrated desk, placement, hints and player. [Sound controls](sound.js) coordinate mute, captions and short object sounds. Reduced motion starts each file with three stills. The films carry their own synchronized audio.
+[Theme overrides](tokens.css) set the palette. [Office styles](office.css) handle the illustrated desk, placement, hints and player. The [sound helper](../../docs/sound.md) coordinates the two mute buttons, native volume, short object sounds and pausing on close. [Office assets](sound.js) supply the cues and captions. Reduced motion starts each file with three stills. The films carry their own synchronized audio.
 
 ## Run it
 
 Open `index.html` in a checkout or serve the repository root. For changes to the authored modules, run `npm ci` and `npm run build` at the repository root. The committed `app.js` bundle lets the gallery preview work over HTTP and from disk. The same imports work in a bundler using the published `playroom-theme` package. Load its `playroom.css`, `connected.css`, `composition.css` and `elements.css` stylesheets and configure the bundler to load MP3s as data URLs and WebVTT files as text.
 
-This example was built with [Playroom 0.21.0](https://www.npmjs.com/package/playroom-theme/v/0.21.0). The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
+This example uses Playroom 0.22.0. The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
 
 ## Credits
 
