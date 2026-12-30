@@ -43,35 +43,28 @@
   }
 
   const picker = $('pr-picker')
-  if (picker) {
+  if (picker && window.Playroom?.autoLinks) {
     const greetings = $('pr-sequence')
     const next = $('[data-change]')
-    const caption = $('.postcard h2')
-    const designs = document.querySelectorAll('[data-design]')
+    const items = [...document.querySelectorAll('[data-pr-panel="greeting"]')].map(el => el.dataset.key)
     const stamps = window.Playroom?.coordinateMotion?.(picker, {
       groups: 'button[data-key]', property: 'rotate', activeClass: 'chosen'
     })
     if (stamps) window.addEventListener('pagehide', stamps.finish)
-    function show(stamp) {
-      designs.forEach((el, i) => { el.hidden = i !== stamp })
-      stamps?.update((_, i) => i === stamp, { instant: $('#designs').hidden })
-    }
 
-    picker.options = { change(stamp) {
-      show(stamp)
-      remember({ stamp })
-    } }
-    greetings.options = {
-      items: [caption.textContent, 'You’re my best friend!', 'Happy birthday!', 'Hello from the valley!'],
-      caption, next, initial: false, end: 'wrap',
-      change: (_, greeting) => remember({ greeting })
-    }
+    greetings.options = { items, next, initial: false, end: 'wrap' }
     ready([picker, greetings], () => {
-      const { stamp, greeting = 0 } = history.state ?? {}
-      if (stamp != null) picker.controller.select(stamp)
-      else picker.controller.selectKey(location.hash.slice(1))
-      show(picker.controller.index)
-      greetings.controller.select(greeting, { silent: true })
+      const links = Playroom.autoLinks($('main'), {
+        render({ name, value, source }) {
+          if (name === 'stamp') stamps?.update(button => button.dataset.key === value, { instant: !source })
+        },
+        onChange({ name, value }) { remember({ [name]: value }) }
+      })
+      // Accept older history entries that saved positions instead of keys.
+      const { stamp, greeting } = history.state ?? {}
+      const picture = Number.isInteger(stamp) ? picker.querySelectorAll('button')[stamp]?.dataset.key : stamp
+      links.restore('stamp', picture ?? location.hash.slice(1))
+      if (greeting != null) links.restore('greeting', Number.isInteger(greeting) ? items[greeting] : greeting)
       $('#designs').hidden = next.hidden = false
     })
   }

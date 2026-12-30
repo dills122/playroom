@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.21.0 · Connected scenes and Layout Lab 6.2
+
+- **Connect controls to content.** Use `data-pr-panel` with a key or a plain-text `data-pr-output` under the same scope as a named control. `autoLinks` can render changes and silently restore a choice supplied by the host.
+- **Motion.** Four duration tokens and three easing curves support a common rhythm. Optional `coverEffect` and `zoomTo` helpers manage the artwork of a transition. The development inspector records travel states and motion outcomes.
+- **Return focus.** On a history return, `travel` can find a replacement for a lost opener. `worlds` accepts a fallback target when the opener of a dialog disappears.
+- **Check links.** Run `playroom links` on static HTML to find missing local pages and fragments before deployment.
+- **Authoring.** Link picture maps in Layout Lab 6.2, preview the journey and export the project. Six After School examples exercise the public package.
+
 ## 0.20.1 · Lighter Treehouse
 
 - The eight Treehouse pages share a generated bundle of nine Web Component registrations. The standalone all-elements script remains available.

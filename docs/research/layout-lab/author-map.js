@@ -1,5 +1,5 @@
 // The editor, standalone download and Astro page run the same map. Keep this
-// function self-contained so exported files need only the two public helpers.
+// function self-contained so exported files need only public Playroom helpers.
 function mountPicture(root, data, { connected, safePlacement }, edit = {}) {
   const picture = root.querySelector('.picture')
   const cove = root.querySelector('.cove')
@@ -43,7 +43,11 @@ function mountPicture(root, data, { connected, safePlacement }, edit = {}) {
   }
   choose(selected.id)
   pin.hidden = false
-  pin.onclick = read.onclick = () => {
+  pin.onclick = read.onclick = event => {
+    if (selected.to && edit.visit) {
+      edit.visit(data, selected, event.currentTarget === read ? '.read' : '.pin')
+      return
+    }
     const dialog = document.createElement('dialog')
     dialog.className = 'pr-window cove-note'
     dialog.setAttribute('aria-label', selected.label)
@@ -92,9 +96,108 @@ function mountPicture(root, data, { connected, safePlacement }, edit = {}) {
   })
 }
 
+// Both Try map and the exported page use this small visit trail. It handles
+// only destinations inside this drawing, without changing browser history.
+function pictureWalk(root, project, { coverEffect }, render) {
+  const cover = root.querySelector('.scene-cover')
+  const back = root.querySelector('.back')
+  const trail = []
+  let active
+  function cancel() {
+    active?.fx?.reset()
+    active = undefined
+    cover.hidden = true
+  }
+  async function swap(scene, change) {
+    cancel()
+    const visit = active = {}
+    const { effect, duration } = project
+    try {
+      // Keep the current scene visible until the next drawing is decoded.
+      if (scene) {
+        const image = new Image()
+        image.src = scene.art
+        await image.decode().catch(() => {})
+        if (active !== visit) return
+      }
+      if (coverEffect && effect !== 'none' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        cover.dataset.effect = effect
+        visit.fx = coverEffect(cover, { effect, duration })
+        cover.hidden = false
+        await visit.fx.leave()
+        if (active !== visit) return
+      }
+      change()
+      if (visit.fx) {
+        const img = root.querySelector('.cove img')
+        if (scene) await img.decode().catch(() => {})
+        if (active === visit) await visit.fx.arrive()
+      }
+    } finally {
+      if (active === visit) cancel()
+    }
+  }
+  function go(scene, target, focus) {
+    const next = project.scenes.find(s => s.id === target.to)
+    if (!next) return
+    swap(next, () => {
+      trail.push({ scene, key: target.id, focus })
+      open(next)
+    })
+  }
+  function open(scene, key, focus) {
+    const previous = trail.at(-1)
+    back.hidden = !previous
+    back.textContent = previous ? '← Back to ' + previous.scene.title : ''
+    render(scene, key)
+    const button = focus && root.querySelector(focus)
+    ;(button && !button.hidden ? button : root.querySelector('.scene-title')).focus()
+  }
+  back.onclick = () => {
+    const previous = trail.at(-1)
+    if (previous) swap(previous.scene, () => {
+      trail.pop()
+      open(previous.scene, previous.key, previous.focus)
+    })
+  }
+  return {
+    go,
+    preview: () => swap(null, () => {}),
+    reset() {
+      cancel()
+      trail.length = 0
+      back.hidden = true
+    },
+  }
+}
+
+function mountJourney(root, project, helpers) {
+  let controller
+  for (const scene of project.scenes) scene.art = project.pictures[scene.picture]
+  const walk = pictureWalk(root, project, helpers, show)
+  function show(scene, key) {
+    controller?.destroy()
+    root.querySelector('.scene-title').textContent = scene.title
+    controller = mountPicture(root, scene, helpers, { key, visit: walk.go })
+  }
+  show(project.scenes.find(s => s.id === project.start))
+  root.querySelector('.read').hidden = false
+}
+
 const pictureStyles = `
 .cove { position:relative; isolation:isolate; }
 .cove img, .cove .picture { position:absolute; inset:0; width:100%; height:100%; }
+.scene-cover {
+  position:absolute; inset:0; z-index:10; overflow:clip; display:flex;
+  pointer-events:none;
+}
+.scene-cover[hidden] { display:none; }
+.scene-cover[data-effect=split] { flex-direction:column; }
+.scene-cover i {
+  flex:1; background:repeating-linear-gradient(75deg,#193d77,#245690 8%,#153464 16%);
+  border:3px solid var(--pr-gold); box-shadow:inset 0 0 0 5px #182941;
+}
+.scene-cover:is([data-effect=fade],[data-effect=wipe]) i+i { display:none; }
 .cove .pin {
   position:absolute; top:var(--pr-y); left:var(--pr-x); translate:-50% -50%;
   --pr-control-pad:.4em .55em; --pr-button-size:var(--reading, 1rem);
@@ -124,15 +227,19 @@ h1, h2, p { margin:0; }
 main { --pr-container-width:58rem; }
 .cove { border-radius:var(--pr-radius); overflow:clip; }
 .menu { justify-content:center; }
-.read { align-self:center; }
+.read, .back { align-self:center; }
+.back, h1, noscript { overflow-wrap:anywhere; }
 h1 { text-align:center; }
 `
 
-function picturePage(data, astro, assets = '') {
+function picturePage(project, astro, assets = '') {
   // No user-supplied markup. Astro receives strings through expressions and
   // classic scripts receive JSON with HTML delimiters escaped.
-  const { title: name, width, height, regions } = data
-  const json = JSON.stringify({title: name, width, height, regions}, null, 2).replaceAll('<', '\\u003c')
+  const data = project.scenes.find(s => s.id === project.start)
+  const { title: name, width, height } = data
+  const pictures = [...new Set(project.scenes.map(s => s.art))]
+  const scenes = project.scenes.map(({ art, ...scene }) => ({ ...scene, picture: pictures.indexOf(art) }))
+  const json = JSON.stringify({ ...project, scenes, pictures }, null, 2).replaceAll('<', '\\u003c')
   const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;')
   const title = astro ? '{data.title}' : escape(name)
   const markup = `<!doctype html>
@@ -146,48 +253,56 @@ function picturePage(data, astro, assets = '') {
 </head>
 <body data-playroom="shelf">
   <main class="pr-container pr-stack">
-    <h1 class="pr-heading">${title}</h1>
+    <h1 class="pr-heading scene-title" tabindex="-1">${title}</h1>
     <div class="cove" style="aspect-ratio: ${width} / ${height}">
-      <img alt="" src="${data.art}">
+      <img alt="" src=${astro ? '{project.pictures[data.picture]}' : '"' + data.art + '"'}>
       <div class="picture"></div>
+      <div class="scene-cover" aria-hidden="true" hidden><i></i><i></i></div>
       <button type="button" class="pr-button pin" hidden></button>
     </div>
     <div class="menu pr-cluster" role="group" aria-label="Places"></div>
     <button type="button" class="pr-button read" hidden></button>
-    <noscript>${astro ? '{data.regions.filter(r => r.kind === "target").map(r => <p><strong>{r.label}</strong> {r.note} {r.link && <a href={r.link}>Open page</a>}</p>)}' :
-        data.regions.filter(r => r.kind === 'target').map(r =>
-          '<p>' + escape(r.label + ' · ' + r.note) +
-          (r.link ? ' <a href="' + escape(r.link) + '">Open page</a>' : '') + '</p>').join('')}</noscript>
+    <button type="button" class="pr-button back" data-tone="paper" hidden></button>
+    <noscript>${astro ? '{project.scenes.map(s => <section><h2>{s.title}</h2>{s.regions.filter(r => r.kind === "target").map(r => <p><strong>{r.label}</strong> {r.to ? "→ " + project.scenes.find(d => d.id === r.to)?.title : r.note} {!r.to && r.link && <a href={r.link}>Open page</a>}</p>)}</section>)}' :
+        project.scenes.map(s => '<section><h2>' + escape(s.title) + '</h2>' +
+          s.regions.filter(r => r.kind === 'target').map(r =>
+            '<p>' + escape(r.label + ' · ' + (r.to ? '→ ' + project.scenes.find(d => d.id === r.to)?.title : r.note)) +
+            (!r.to && r.link ? ' <a href="' + escape(r.link) + '">Open page</a>' : '') + '</p>').join('') +
+          '</section>').join('')}</noscript>
   </main>`
   if (astro) return `---
 import 'playroom-theme/native.css'
 import 'playroom-theme/connected.css'
 
-const data = ${json}
+const project = ${json}
+const data = project.scenes.find(s => s.id === project.start)!
 ---
 ${markup}
-  <script type="application/json" id="map-data" set:html={JSON.stringify(data).replaceAll('<', '\\\\u003c')}></script>
+  <script type="application/json" id="map-data" set:html={JSON.stringify(project).replaceAll('<', '\\\\u003c')}></script>
   <script>
     import { connected } from 'playroom-theme/connected'
     import { safePlacement } from 'playroom-theme/placement'
+    import { coverEffect } from 'playroom-theme/effects'
 
     ${mountPicture}
+    ${pictureWalk}
+    ${mountJourney}
 
     const root = document.querySelector('main')
     const project = JSON.parse(document.querySelector('#map-data').textContent)
-    mountPicture(root, project, { connected, safePlacement })
-    root.querySelector('.read').hidden = false
+    mountJourney(root, project, { connected, safePlacement, coverEffect })
   </script>
 </body>
 </html>`
   return `${markup}
   <script>
     ${mountPicture}
+    ${pictureWalk}
+    ${mountJourney}
 
     const root = document.querySelector('main')
     const project = ${json}
-    mountPicture(root, project, Playroom)
-    root.querySelector('.read').hidden = false
+    mountJourney(root, project, Playroom)
   </script>
 </body>
 </html>`
@@ -202,8 +317,8 @@ async function standaloneAssets() {
     return result
   }
   const text = async file => (await read(file)).text()
-  const [css, layout, engine, placement, ...licenses] = await Promise.all([
-    'dist/native.css', 'dist/connected.css', 'dist/connected.js', 'dist/placement.js',
+  const [css, layout, engine, placement, effects, ...licenses] = await Promise.all([
+    'dist/native.css', 'dist/connected.css', 'dist/connected.js', 'dist/placement.js', 'dist/effects.js',
     'LICENSE', 'fonts/fredoka-OFL.txt', 'fonts/nunito-OFL.txt', 'fonts/pixelify-sans-OFL.txt'
   ].map(text))
   let sheet = css
@@ -214,6 +329,6 @@ async function standaloneAssets() {
     sheet = sheet.replaceAll(token, 'url(data:font/woff2;base64,' + btoa(binary) + ')')
   }
   return '<style>' + sheet + layout + '</style>' +
-    [engine, placement].map(code => '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>').join('\n') +
+    [engine, placement, effects].map(code => '<script>' + code.replace(/<\/script/gi, '<\\/script') + '</script>').join('\n') +
     '<script type="text/plain" id="licenses">' + licenses.join('\n\n').replace(/<\/script/gi, '<\\/script') + '</script>'
 }

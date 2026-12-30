@@ -82,10 +82,10 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .pr-plane {
-      transition: translate var(--pr-motion-time, 0.45s) ease-out;
+      transition: translate var(--pr-motion-time, var(--pr-duration-scene, 0.45s)) var(--pr-ease-camera, ease-out);
     }
     .pr-dial-hand {
-      transition: rotate var(--pr-motion-time, 0.36s) cubic-bezier(0.34, 1.32, 0.6, 1);
+      transition: rotate var(--pr-motion-time, var(--pr-duration-normal, 0.36s)) var(--pr-ease-pop, ease-out);
     }
     .pr-pages [data-page][data-enter] {
       transform-origin: left center;

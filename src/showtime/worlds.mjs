@@ -210,6 +210,14 @@ export function worlds(root, options = {}) {
     else if (!go(node.dataset.prGo || node.dataset.prOpen)) return
     e.preventDefault()
   }
+  // Let the browser restore its opener first. A responsive layout can
+  // remove that opener while the dialog is up, leaving focus on the body.
+  function closed({ target }) {
+    if (target !== modal || target.open) return
+    modal = undefined
+    if (doc.activeElement === doc.body || target.contains(doc.activeElement))
+      options.returnTarget(target.id)?.focus()
+  }
   function restore(node, name, value) {
     if (value === null) node.removeAttribute(name)
     else node.setAttribute(name, value)
@@ -233,6 +241,7 @@ export function worlds(root, options = {}) {
       if (dead) return
       dead = true
       root.removeEventListener('click', click)
+      root.removeEventListener('close', closed, true)
       win.removeEventListener('popstate', sync)
       win.removeEventListener('hashchange', sync)
       if (modal?.open) modal.close()
@@ -248,6 +257,7 @@ export function worlds(root, options = {}) {
     },
   }
   root.addEventListener('click', click)
+  if (options.returnTarget) root.addEventListener('close', closed, true)
   if (track) {
     win.addEventListener('popstate', sync)
     win.addEventListener('hashchange', sync)

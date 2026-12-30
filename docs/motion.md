@@ -102,3 +102,15 @@ shutters.play()
 `finish()` applies the requested poses silently. `cancel()` retains the requested classes and cancels the operation. To reverse, call `update` with the previous selection directly. Canceling first would lose the in-between pose. `destroy()` cancels pending work and removes the preference listener. Call it on unmount or in `disconnectedCallback`, or pass an AbortSignal tied to that lifecycle.
 
 [Typed API](../src/showtime/motion.d.mts) · [Three-engine regression tests](../test/motion19.mjs) · [Page changes](travel.md)
+
+## A common rhythm for controls and scenes
+
+A theme scope supplies four durations. Buttons use `--pr-duration-instant` (100 ms), pictures use `--pr-duration-quick` (160 ms), a turn can use `--pr-duration-normal` (280 ms), and a full [cover](effects.md) uses `--pr-duration-scene` (430 ms). The defaults become zero for reduced motion. JavaScript helpers also check the visitor's preference directly. Avoid depending on a transition-end event to unblock a control.
+
+```css
+.hatch {
+  transition: transform var(--pr-duration-scene) var(--pr-ease-mechanical);
+}
+```
+
+Use `--pr-ease-pop` for a springy turn, `--pr-ease-mechanical` for doors and `--pr-ease-camera` for a smooth pan. Tailwind consumers can use `ease-pr-pop`, `ease-pr-mechanical` and `ease-pr-camera` through the theme import. The [inspector](devtools.md) records motion outcomes and travel states.

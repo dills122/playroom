@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Picture map maker · Layout Lab 6.1 · Playroom</title>
-    <meta name="description" content="Draw targets on a picture, protect important details, test keyboard order and download a working Playroom map for HTML or Astro.">
+    <title>Picture map maker · Layout Lab 6.2 · Playroom</title>
+    <meta name="description" content="Link scenes, reuse targets across variants, test transitions and download a working Playroom map for HTML or Astro.">
     <link rel="icon" href="../../../showcase/star.svg">
     <link rel="stylesheet" href="../../../dist/playroom.css">
     <link rel="stylesheet" href="../../../dist/connected.css">
@@ -13,15 +13,17 @@
     <script defer src="../../site.js"></script>
     <script defer src="../../../dist/connected.js"></script>
     <script defer src="../../../dist/placement.js"></script>
+    <script defer src="../../../dist/effects.js"></script>
     <script defer src="author-cove.js"></script>
     <script defer src="author-map.js"></script>
+    <script defer src="author-scenes.js"></script>
     <script defer src="author.js"></script>
   </head>
   <body data-playroom="shelf">
     <div role="banner" data-pr-site="layouts" data-compact></div>
     <main class="pr-container pr-stack">
       <div class="between pr-cluster">
-        <span class="pr-label">Layout Lab 6.1</span>
+        <span class="pr-label">Layout Lab 6.2</span>
         <nav class="pr-cluster" aria-label="Layout tools">
           <a href="index.html">Arrange a scene</a>
           <a href="connected.html">Edit a wireframe</a>
@@ -32,21 +34,34 @@
       <header class="pr-cluster between">
         <div>
           <h1 class="pr-heading">Picture map maker</h1>
-          <p>Turn a drawing into a place to explore. Try the cove or open your own picture.</p>
+          <p>Draw a target, choose what it opens, then try the journey. Start at the lighthouse.</p>
         </div>
         <div class="pr-cluster actions">
-          <button id="open" class="pr-button" type="button" data-tone="paper">Open picture</button>
+          <button id="open" class="pr-button" type="button" data-tone="paper">Open picture or project</button>
           <input id="upload" type="file" accept="image/png,image/jpeg,image/webp,.json" hidden>
           <button id="export" class="pr-button" type="button" aria-haspopup="dialog">Download ↓</button>
         </div>
       </header>
       <noscript>Enable JavaScript to make a map.</noscript>
       <p id="message" role="status" hidden></p>
+      <section id="scenes" class="pr-stack" aria-label="Scenes">
+        <div class="pr-cluster between">
+          <div id="film" class="pr-cluster" role="group" aria-label="Select a scene"></div>
+          <div class="pr-cluster">
+            <button class="pr-button" type="button" id="addScene" data-tone="blue">+ Scene</button>
+            <button class="pr-button" type="button" id="variant" data-tone="paper" aria-describedby="sharing">+ Variant</button>
+          </div>
+        </div>
+        <div class="pr-cluster between">
+          <p id="sharing"></p>
+          <a href="#journey" id="journeyLink">Journey check ↓</a>
+        </div>
+      </section>
       <div class="pr-sidebar">
         <div class="pr-stack">
           <section class="pr-window" aria-label="Map canvas">
             <div class="pr-window-title">
-              <h2 id="mapTitle"></h2>
+              <h2 id="mapTitle" class="scene-title" tabindex="-1"></h2>
               <div class="pr-cluster history">
                 <button id="undo" type="button" disabled>↶ Undo</button>
                 <button id="redo" type="button" disabled>↷ Redo</button>
@@ -60,6 +75,7 @@
                 <button type="button" data-tool="spot" aria-pressed="false"><i></i>Backup spot</button>
               </div>
               <span id="viewing" hidden>Visitor preview</span>
+              <button type="button" class="pr-button back" data-tone="paper" hidden></button>
               <button type="button" id="try" class="pr-button" aria-pressed="false">▶ Try map</button>
             </div>
             <div id="mat" tabindex="0" role="region" aria-label="Scrollable drawing">
@@ -67,6 +83,7 @@
                 <div class="cove">
                   <img alt="" draggable="false" id="art">
                   <div class="picture"></div>
+                  <div class="scene-cover" aria-hidden="true" hidden><i></i><i></i></div>
                   <button class="pr-button pin" type="button" hidden></button>
                 </div>
                 <div id="handles" aria-hidden="true"></div>
@@ -94,6 +111,39 @@
               </label>
             </div>
           </section>
+          <section class="pr-window" id="journey" tabindex="-1" aria-labelledby="journeyTitle">
+            <div class="pr-window-title">
+              <h2 id="journeyTitle">Journey check</h2>
+              <span id="reach"></span>
+            </div>
+            <div class="pr-window-body pr-stack">
+              <div class="fits">
+                <label>Starting scene <select class="pr-input" id="start"></select></label>
+                <label>Scene transition
+                  <select id="effect" class="pr-input">
+                    <option value="fade">Fade</option>
+                    <option value="wipe">Wipe</option>
+                    <option value="split">Split doors</option>
+                    <option value="curtain">Curtain</option>
+                    <option value="none">None</option>
+                  </select>
+                </label>
+                <label>Time each way <output id="timing" for="duration"></output>
+                  <input id="duration" class="pr-range" type="range" min="100" max="700" step="50" value="300">
+                </label>
+              </div>
+              <p class="hint" id="motionHint"></p>
+              <ul id="issues" aria-live="polite"></ul>
+              <details id="routes">
+                <summary>Edit scene links</summary>
+                <ul id="routeList"></ul>
+              </details>
+              <div class="pr-cluster">
+                <button class="pr-button" data-tone="blue" type="button" id="play">▶ Try from start</button>
+                <button class="pr-button" data-tone="paper" type="button" id="rehearse">Preview transition</button>
+              </div>
+            </div>
+          </section>
           <section class="pr-window" id="findings" aria-labelledby="checkTitle">
             <div class="pr-window-title">
               <h2 id="checkTitle">Fit check</h2>
@@ -113,6 +163,8 @@
             <div class="pr-window-body pr-stack">
               <label>Region <select id="regions" class="pr-input"></select></label>
               <label>Label <input class="pr-input" id="name" maxlength="52"></label>
+              <label id="action">Opens <select class="pr-input" id="to"></select></label>
+              <button type="button" class="pr-button" id="follow" data-tone="blue" hidden>Follow link →</button>
               <label id="story">Visitor note <textarea class="pr-input" rows="3" id="note" maxlength="600"></textarea></label>
               <label id="destination">Page link (optional)
                 <input class="pr-input" id="link" maxlength="512" placeholder="lookout.html" spellcheck="false" aria-describedby="linkHint">
@@ -138,18 +190,25 @@
           <section id="directory" class="pr-window" hidden>
             <h2 class="pr-window-title">Try the map</h2>
             <div class="pr-stack pr-window-body">
-              <p>Pick a place, then open its note. Press Tab to try the reading order.</p>
+              <p>Pick a place, then choose Visit. Press Tab to try the reading order.</p>
               <div class="menu pr-stack" role="group" aria-label="Places"></div>
               <button class="pr-button read" type="button"></button>
             </div>
           </section>
-          <div class="pr-window">
+          <div class="pr-window" id="sceneEdit">
+            <h2 class="pr-window-title">Edit this scene</h2>
             <div class="pr-window-body pr-stack">
-              <label>Map title <input id="title" class="pr-input" maxlength="60"></label>
+              <label>Scene title <input id="title" class="pr-input" maxlength="60"></label>
+              <div class="pr-cluster">
+                <button class="pr-button" data-tone="paper" type="button" id="replace">Change picture</button>
+                <input type="file" accept="image/png,image/jpeg,image/webp" hidden id="replacement">
+                <button type="button" id="deleteScene">Delete scene</button>
+              </div>
               <details>
                 <summary>Keyboard &amp; drawing tips</summary>
                 <p>Choose a drawing tool, then drag on the picture or use Add at center. To edit without dragging, select a region and type its position. Use Earlier and Later to change tab order or backup priority.</p>
                 <p>Zoom magnifies the drawing for editing. Frame width changes the space available to visitors. Text size tests bigger labels. These checks stay out of the download.</p>
+                <p>A map can hold up to 12 scenes. + Scene starts a new layout on this picture. + Variant shares targets with this scene. Change picture swaps just this scene’s art and keeps the boxes in place. Select a target and use Opens to link scenes. Back returns visitors to their last stop.</p>
                 <p>Open a PNG, JPEG or WebP up to 4 MB, or a saved map. Pictures stay in your browser. Download the project before leaving to save your work.</p>
               </details>
               <button type="button" id="reset">Restore sample map</button>
@@ -165,13 +224,14 @@
           <button type="submit" aria-label="Close">×</button>
         </div>
         <div class="pr-window-body pr-stack">
+          <p id="exportCheck" hidden></p>
           <button type="button" id="html" class="pr-button">Standalone HTML ↓</button>
-          <p id="offlineHint">Open the file in a browser. The picture, styles, fonts and Playroom scripts travel with it.</p>
+          <p id="offlineHint">Open the file in a browser. All pictures, styles, fonts and Playroom scripts travel with it.</p>
           <button type="button" id="astro" class="pr-button" data-tone="blue">Astro page ↓</button>
-          <p>Run <code>npm install playroom-theme</code> in an Astro project, then put <code>map.astro</code> in <code>src/pages/</code>. Open <code>/map</code>.</p>
+          <p>Run <code>npm install playroom-theme@^0.21.0</code> in an Astro project, then put <code>map.astro</code> in <code>src/pages/</code>. Open <code>/map</code>.</p>
           <button type="button" id="json" class="pr-button" data-tone="paper">Editable project ↓</button>
-          <p>Pick the JSON file with Open picture to resume editing.</p>
-          <p id="rights" class="hint">The cove illustration is for local practice. Replace it with your own art before publishing.</p>
+          <p>Pick the JSON file with Open picture or project to resume editing.</p>
+          <p id="rights" class="hint">The sample artwork is for local practice. Replace it with your own art before publishing.</p>
           <p role="status" id="saved"></p>
         </div>
       </form>

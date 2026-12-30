@@ -49,5 +49,8 @@
   --font-pr-body: var(--pr-body);
   --radius-pr: var(--pr-radius);
   --radius-pr-button: var(--pr-button-radius);
+  --ease-pr-pop: var(--pr-ease-pop);
+  --ease-pr-mechanical: var(--pr-ease-mechanical);
+  --ease-pr-camera: var(--pr-ease-camera);
   --shadow-pr: 0 var(--pr-depth) var(--pr-border);
 }

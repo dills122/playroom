@@ -135,3 +135,16 @@ Dynamic factories, framework bootstraps, conditional calls, server-rendered HTML
 HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph are checked together so framework routes can share layout styles. Run the command separately in each app in a monorepo.
 
 Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, prove that a registration ran or validate every combination of component options. Check the rendered page too.
+
+## Check links in a built site
+
+Run the checker on the folder you serve, after Astro or another generator has written HTML.
+
+```sh
+npx --package playroom-theme playroom links dist
+npx --package playroom-theme playroom links dist exhibits
+```
+
+The second command checks pages inside `dist/exhibits` while resolving links against the whole `dist` tree. A missing target reports the referring file, line and URL. For example, `playroom links . after-school` from this repository checks the six example sites together. Exit codes match `check`.
+
+The offline scan understands literal `a` and `area` links, directory index pages, a static base URL, local HTML IDs and legacy named anchors. The chosen root corresponds to `/`. For a deployment under a prefix, check a folder containing that prefix. Symlinks, hidden directories and node_modules stay outside the scan. Remote pages, application hashes starting with `#?` or `#/`, dynamically inserted links, redirects and server rewrites need separate browser tests. This is a static convenience check. It doesn't run the app or emulate a full HTML parser.

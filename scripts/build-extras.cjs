@@ -158,6 +158,15 @@ declare global {
 `)
 }
 
+writeFileSync('dist/effects.d.ts', `import type * as Effects from '../src/showtime/effects.mjs' with { 'resolution-mode': 'import' }
+declare global {
+  namespace Playroom {
+    const coverEffect: typeof Effects.coverEffect
+    const zoomTo: typeof Effects.zoomTo
+  }
+}
+`)
+
 writeFileSync('dist/links.d.ts', `import type { linkControls as link } from '../src/showtime/links.mjs' with { 'resolution-mode': 'import' }
 declare global {
   namespace Playroom {
@@ -169,7 +178,7 @@ declare global {
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
   ['auto-links', 'dist/auto-links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
-  ...['motion', 'placement', 'travel'].map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
+  ...['motion', 'placement', 'travel', 'effects'].map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
   ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['art', 'dist/art.js', 'Object.assign(globalThis.Playroom ||= {},api)'],

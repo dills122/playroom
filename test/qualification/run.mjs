@@ -283,11 +283,12 @@ function schedule(tgz) {
       ['pr-connected'], engines
     )
   }, true)
-  job('authoring', 'docs', 'Layout Lab 6.1 and inspection', async () => {
+  job('authoring', 'docs', 'Layout Lab 6.2 and inspection', async () => {
+    await run(node, ['src/check.cjs', 'links', '.', 'after-school'], 'site-links')
     await run(npm, ['run', 'test:authoring'], 'authoring')
     return single(
       'Authoring tools',
-      'Verified dynamic groups, inspector diagnostics and recovery, keyboard editing, map imports and exports.',
+      'Verified local site links, dynamic groups, motion traces and focus recovery, scene journeys, keyboard editing and map exports.',
       ['pr-picker', 'pr-connected', 'pr-tabs', 'pr-sequence'], engines
     )
   }, true)

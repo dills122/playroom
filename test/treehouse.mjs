@@ -127,7 +127,7 @@ export async function treehouse(browser, site) {
     await page.goBack()
     await enter.waitFor()
     await page.waitForFunction(() => document.activeElement.matches('.enter-pin'), null, { timeout: 2500 })
-    assert.ok(!await page.evaluate(() => sessionStorage.getItem('sv.return')), 'Back consumes its one-use marker')
+    assert.ok(!await page.evaluate(() => sessionStorage.getItem('sv.arrival.return:' + location.pathname)), 'Back consumes its one-use marker')
     assert.equal(new URL(page.url()).searchParams.get('room'), 'command')
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.waitForSelector('html.still')

@@ -20,7 +20,7 @@
   const kinds = { target: 'Target', protect: 'Protected art', spot: 'Backup spot' }
   const instructions = {
     move: 'Drag a box to move it. Pull its corner to resize. Numbers show tab order.',
-    target: 'Draw a box over a place to visit. Give it a name and a note.',
+    target: 'Draw a box, give it a name and choose a note or another scene to open.',
     protect: 'Draw around an important detail to keep buttons clear of it.',
     spot: 'Tap a clear patch. Playroom can move a crowded Visit button here.',
   }
@@ -34,15 +34,196 @@
   const group = kind => data.regions.filter(r => r.kind === kind)
   const region = id => data.regions.find(r => r.id === id)
   const handle = id => el('handles').querySelector('[data-id="' + id + '"]')
-  let data = structuredClone(sample)
+  let project = exampleJourney(structuredClone(sample))
+  let data = project.scenes[0]
+  let walk = pictureWalk(root, project, Playroom, showScene)
   let current = 'r1', place = 'r1', tool = 'move', previewing = false, controller, drag
   const undo = [], redo = []
   // Undo records copy each flat region. Reuse the immutable picture string so
   // fifty nudges of a 4 MB photo don't keep fifty copies of its data URL.
   const snapshot = () => ({
-    data: { ...data, regions: data.regions.map(r => ({ ...r })) },
-    current, place,
+    project: { ...project, scenes: project.scenes.map(s =>
+      ({ ...s, regions: s.regions.map(r => ({ ...r })) })) },
+    scene: data.id, current, place,
   })
+  const scene = id => project.scenes.find(s => s.id === id)
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  function restore(state) {
+    project = state.project
+    data = scene(state.scene)
+    current = state.current
+    place = state.place
+    walk.reset()
+    walk = pictureWalk(root, project, Playroom, showScene)
+  }
+  function showScene(next, key) {
+    data = next
+    current = place = key || group('target')[0].id
+    tool = 'move'
+    message('')
+    draw()
+  }
+  function sceneOptions(id, chosen) {
+    const choices = project.scenes.map((s, i) => new Option((i + 1) + ' · ' + s.title, s.id))
+    if (id === 'to') {
+      choices.find(o => o.value === data.id).disabled = true
+      choices.unshift(new Option('Visitor note', ''))
+      if (chosen && !scene(chosen)) choices.push(new Option('Missing scene · choose another', chosen))
+    }
+    el(id).replaceChildren(...choices)
+    el(id).value = chosen || ''
+  }
+  function motion() {
+    const still = project.effect === 'none' || reduced.matches
+    el('motionHint').textContent = reduced.matches ?
+      'Reduced motion is on. Visitors with this setting always switch instantly.' :
+      'Visitors who prefer reduced motion switch scenes instantly.'
+    el('rehearse').disabled = still
+    el('duration').disabled = project.effect === 'none' || previewing
+    el('timing').textContent = project.effect === 'none' ? 'Instant' : el('duration').value + ' ms'
+  }
+  reduced.addEventListener('change', motion)
+  function routes() {
+    const links = project.scenes.flatMap(s => s.regions.filter(r => r.to).map(r => ({ s, r })))
+    el('routes').hidden = previewing || !links.length
+    if (!el('routes').open || previewing) return
+    el('routeList').replaceChildren(...links.map(({ s, r }) => {
+      const li = document.createElement('li')
+      const b = document.createElement('button')
+      const dest = scene(r.to)
+      b.type = 'button'
+      b.classList.toggle('missing', !dest)
+      b.textContent = s.title + ' · ' + r.label + ' → ' + (dest?.title ?? 'Missing scene')
+      b.onclick = () => {
+        showScene(s, r.id)
+        el('to').focus()
+      }
+      li.append(b)
+      return li
+    }))
+  }
+  el('routes').ontoggle = routes
+  function scenes() {
+    el('scenes').hidden = el('sceneEdit').hidden = previewing
+    if (!previewing) {
+      shareBoxes(project, data)
+      const shared = project.scenes.filter(s => s.layout === data.layout && s !== data)
+      el('sharing').textContent = shared.length ?
+        'Shares boxes, labels and order with ' + shared.map(s => s.title).join(', ') +
+        '. Each variant has its own picture, notes and destinations.' :
+        'A scene gets its own targets. A variant shares this layout but can have new art and destinations.'
+      // Reuse buttons across edits. Blurring a title/input redraws the
+      // inspector between pointerdown and click on a scene thumbnail.
+      const film = el('film')
+      while (film.children.length > project.scenes.length) film.lastChild.remove()
+      project.scenes.forEach((s, i) => {
+        let b = film.children[i]
+        if (!b) {
+          b = document.createElement('button')
+          b.type = 'button'
+          const image = new Image()
+          image.alt = ''
+          const label = document.createElement('span')
+          label.append(document.createElement('small'), document.createTextNode(''))
+          b.append(image, label)
+          b.onclick = () => showScene(project.scenes[i])
+          film.append(b)
+        }
+        b.dataset.scene = s.id
+        b.setAttribute('aria-pressed', s === data)
+        const [image, label] = b.children
+        if (image.getAttribute('src') !== s.art) image.src = s.art
+        label.lastChild.data = s.title
+        label.firstChild.textContent = (i + 1) + (s.id === project.start ? ' · Start' : '')
+      })
+    }
+    el('addScene').disabled = el('variant').disabled = project.scenes.length >= maxScenes
+    el('deleteScene').disabled = project.scenes.length === 1
+    sceneOptions('start', project.start)
+    el('effect').value = project.effect
+    el('duration').value = project.duration
+    el('start').disabled = el('effect').disabled = previewing
+    motion()
+    const { missing, unreachable, count } = checkJourney(project)
+    el('reach').textContent = count + ' of ' + project.scenes.length + ' reachable'
+    const issues = [...missing, ...unreachable]
+    el('journeyLink').classList.toggle('attention', !!issues.length)
+    el('journeyLink').textContent = issues.length ?
+      'Journey check · ' + issues.length + (issues.length === 1 ? ' issue ↓' : ' issues ↓') : 'Journey check ↓'
+    list('issues', issues)
+    routes()
+  }
+  function addScene(variant) {
+    remember()
+    // Never reconnect a dangling link by recycling the deleted scene's id.
+    let n = 1
+    while (project.scenes.some(s => s.id === 's' + n || s.layout === 's' + n ||
+      s.regions.some(r => r.to === 's' + n))) n++
+    const id = 's' + n
+    const next = variant ?
+      { ...data, id, title: data.title.slice(0,45) + ' · Variant ' + n, regions: data.regions.map(r => ({...r})) } :
+      { ...data, id, layout: id, title:'Scene ' + n, regions: firstStop() }
+    project.scenes.push(next)
+    showScene(next)
+    el('title').focus()
+    el('title').select()
+  }
+  el('addScene').onclick = () => addScene(false)
+  el('variant').onclick = () => addScene(true)
+  el('deleteScene').onclick = () => {
+    remember()
+    project.scenes.splice(project.scenes.indexOf(data), 1)
+    if (project.start === data.id) project.start = project.scenes[0].id
+    showScene(scene(project.start))
+    el('film').querySelector('[aria-pressed=true]').focus()
+  }
+  el('to').onchange = e => {
+    remember()
+    region(current).to = e.target.value || undefined
+    draw()
+  }
+  for (const id of ['start','effect','duration']) el(id).onchange = e => {
+    remember()
+    project[id] = id === 'duration' ? Number(e.target.value) : e.target.value
+    scenes()
+  }
+  el('duration').oninput = motion
+  el('play').onclick = () => {
+    walk.reset()
+    previewing = true
+    showScene(scene(project.start))
+    el('mapTitle').focus()
+  }
+  el('follow').onclick = () => {
+    const target = region(current)
+    if (!scene(target.to)) return
+    walk.reset()
+    previewing = true
+    showScene(data, target.id)
+    el('mapTitle').focus()
+    walk.go(data, target, '.read')
+  }
+  el('rehearse').onclick = () => {
+    el('mat').scrollIntoView({ block:'center' })
+    walk.preview()
+  }
+  el('replace').onclick = () => el('replacement').click()
+  el('replacement').onchange = async e => {
+    const file = e.target.files[0]
+    if (!file) return
+    const editing = data
+    try {
+      const image = await readPicture(file)
+      if (data !== editing || previewing) return
+      remember()
+      Object.assign(data, image)
+      message('')
+      draw()
+    } catch {
+      message('Choose a PNG, JPEG or WebP up to 4 MB and 8192 px on each side.')
+    } finally { e.target.value = '' }
+  }
+
   function controls() {
     el('undo').disabled = !undo.length || previewing
     el('redo').disabled = !redo.length || previewing
@@ -56,7 +237,7 @@
   function history(from, to) {
     if (!from.length || previewing) return
     to.push(snapshot())
-    ;({ data, current, place } = from.pop())
+    restore(from.pop())
     tool = 'move'
     draw()
   }
@@ -94,7 +275,10 @@
       group(kind).map(item => new Option(labelFor(item), item.id))))
     el('regions').value = current
     el('name').value = r.label
-    el('story').hidden = el('destination').hidden = r.kind !== 'target'
+    el('action').hidden = r.kind !== 'target'
+    el('follow').hidden = !scene(r.to)
+    sceneOptions('to', r.to)
+    el('story').hidden = el('destination').hidden = r.kind !== 'target' || !!r.to
     el('link').value = r.link || ''
     el('note').value = r.note ?? ''
     el('title').value = data.title
@@ -165,6 +349,10 @@
   }
   function board() {
     controller = mountPicture(root, data, Playroom, {
+      visit: (here, target, focus) => {
+        if (!scene(target.to)) return message('Missing scene. Choose Edit map and change Opens for ' + target.label + '.')
+        walk.go(here, target, focus)
+      },
       key: place, choose: key => { place = key }, change: fit, placement,
     })
   }
@@ -184,10 +372,11 @@
     controller?.refresh()
   }
   function draw() {
+    scenes()
     el('mapTitle').textContent = data.title
     el('handles').hidden = previewing
     el('tools').hidden = previewing
-    el('viewing').hidden = !previewing
+    el('viewing').hidden = !previewing || !root.querySelector('.back').hidden
     el('inspect').hidden = previewing
     el('directory').hidden = !previewing
     el('title').disabled = previewing
@@ -217,6 +406,8 @@
     })
   }).observe(el('mat'))
   el('try').onclick = () => {
+    walk.reset()
+    message('')
     previewing = !previewing
     if (!previewing) current = place
     tool = 'move'
@@ -359,7 +550,7 @@
     const { op, pointer, old, base } = drag
     drag = null
     if (canvas.hasPointerCapture(pointer)) canvas.releasePointerCapture(pointer)
-    if (cancel) ({ data, current, place } = old)
+    if (cancel) restore(old)
     else if (op === 'draw' || fields.some(k => region(current)[k] !== base[k])) remember(old)
     tool = 'move'
     draw()
@@ -390,29 +581,14 @@
   const heading = file => file.name.replace(/\.[^.]+$/, '').trim().slice(0, 60) || 'My picture map'
   async function readFile(file) {
     if (/\.json$/i.test(file.name)) {
-      if (file.size > 6_000_000) throw Error()
-      const project = JSON.parse(await file.text())
-      if (project.format !== 'playroom-picture-map' || project.version !== 1 ||
-        !Array.isArray(project.regions) || project.regions.length > 100 ||
-        !project.regions.some(r => r.kind === 'target')) throw Error()
-      const regions = project.regions.map(({kind, label, note, link, x, y, w, h}, i) => {
-        if (!Object.hasOwn(kinds, kind) || typeof kind !== 'string' ||
-          ![x, y].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) throw Error()
-        const item = { id: 'r' + (i + 1), kind, label: cleanText(label, 52), x, y }
-        if (kind === 'target') {
-          item.note = cleanText(note, 600)
-          item.link = pageLink(link ?? '')
-        }
-        if (kind !== 'spot') {
-          if (![w,h].every(n => Number.isFinite(n) && n >= 2) || x + w > 100.001 || y + h > 100.001) throw Error()
-          Object.assign(item, { w, h })
-        }
-        return item
-      })
-      const image = project.art === 'sample' ?
-        { art: sample.art, width: sample.width, height: sample.height } : await readArt(project.art)
-      return { title: cleanText(project.title, 60), regions, ...image }
+      // Twelve unique 4 MB pictures in base64, plus all notes and boxes.
+      if (file.size > 75_000_000) throw Error()
+      return unpackJourney(JSON.parse(await file.text()), { readArt, cleanText, pageLink, kinds })
     }
+    const picture = await readPicture(file)
+    return { project: singleScene({ title: heading(file), ...picture, regions: firstStop() }) }
+  }
+  async function readPicture(file) {
     if (file.size > 4_000_000 || !['image/png','image/jpeg','image/webp'].includes(file.type)) throw Error()
     const src = await new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -420,14 +596,15 @@
       reader.onload = () => resolve(reader.result)
       reader.readAsDataURL(file)
     })
-    return { title: heading(file), ...await readArt(src), regions: [
-      { id: 'r1', kind: 'target', x: 40, y: 36, w: 20, h: 28,
-        label: 'First stop', note: 'Write a note about this place.' },
-    ] }
+    return readArt(src)
   }
-  function load(project) {
+  function firstStop() {
+    return [{ id: 'r1', kind: 'target', x: 40, y: 36, w: 20, h: 28,
+      label: 'First stop', note: 'Write a note about this place.' }]
+  }
+  function load({ project, active = project.start }) {
     remember()
-    data = project
+    restore({ project, scene: active })
     current = place = group('target')[0].id
     previewing = false
     tool = 'move'
@@ -437,7 +614,7 @@
     draw()
   }
   el('open').onclick = () => el('upload').click()
-  el('reset').onclick = () => load(structuredClone(sample))
+  el('reset').onclick = () => load({ project: exampleJourney(structuredClone(sample)) })
   el('upload').onchange = async e => {
     const file = e.target.files[0]
     if (!file) return
@@ -456,20 +633,25 @@
     el('offlineHint').textContent = 'Open the lab from a local server to bundle the Playroom files.'
   }
   el('export').onclick = () => {
-    el('rights').hidden = data.art !== sample.art
+    const { missing, unreachable } = checkJourney(project)
+    el('rights').hidden = !project.scenes.some(s => Object.values(mapArt).includes(s.art))
+    el('html').disabled = missing.length > 0 || location.protocol === 'file:'
+    el('astro').disabled = missing.length > 0
+    el('exportCheck').hidden = !missing.length && !unreachable.length
+    el('exportCheck').textContent = missing.length ?
+      'Repair the missing destinations in Journey check before exporting a page. You can still save this project.' :
+      'Some scenes cannot be reached from the start. See Journey check before sharing.'
     el('saved').textContent = ''
     el('save').showModal()
   }
   async function download(format) {
     el(format).disabled = true
-    const project = snapshot().data
+    const state = snapshot()
     try {
       el('saved').textContent = 'Preparing ' + format.toUpperCase() + '…'
       const assets = format === 'html' ? await standaloneAssets() : ''
-      const content = format === 'json' ? JSON.stringify({
-        format: 'playroom-picture-map', version: 1, title: project.title, regions: project.regions,
-        art: project.art === sample.art ? 'sample' : project.art,
-      }, null, 2) : picturePage(project, format === 'astro', assets)
+      const content = format === 'json' ? JSON.stringify(
+        packJourney(state.project, state.scene), null, 2) : picturePage(state.project, format === 'astro', assets)
       const a = document.createElement('a')
       a.href = URL.createObjectURL(new Blob([content], { type: 'application/octet-stream' }))
       a.download = 'map.' + format

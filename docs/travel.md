@@ -21,7 +21,7 @@ For the first case put this CSS on both same-origin pages. Browsers without supp
 
 Try the [treehouse](../after-school/sector-v/index.html) or [simulate a slow trip in Layout Lab](research/layout-lab/interactions.html). Stick with ordinary links so the page works while JavaScript loads and when it never arrives.
 
-For a static site, put the following in the head of each participating page. Both paths assume a copy of the package’s `dist` folder beside your page. The shared script below runs early so a returning cover can appear before the first paint.
+For built-in split doors, curtains, a wipe or a fade, start with [coverEffect](effects.md). To animate a custom cover on a static site, put the following in the head of each participating page. Both paths assume a copy of the package’s `dist` folder beside your page. The shared script below runs early so a returning cover can appear before the first paint.
 
 ```html
 <link rel="stylesheet" href="dist/playroom.css">
@@ -112,3 +112,21 @@ With no custom save or host operation, reduced motion or inaccessible session st
 2. Start an edit with another tab holding the save lock. Cancel, then release the lock. The late result must never redirect the current page.
 3. Try a fresh arrival, Back, a stale marker, reduced motion, unavailable storage and JavaScript disabled. Controls and links should remain usable.
 4. Run `node test/travel19.mjs` for all three Playwright engines. The [treehouse checks](../test/treehouse.mjs) also exercise a delayed document and verify that the two rendered panels still cover the seam.
+
+## Return to a link in a rebuilt drawing
+
+On a cached return the browser can reuse the original opener. When Back reconstructs a page, the anchor may have been replaced. Pair these options on the page with the drawing.
+
+```js
+import { travel } from 'playroom-theme/travel'
+
+const trip = travel(document, {
+  key: 'museum.trip',
+  returnKey: link => link.id || null,
+  returnTarget: id => document.getElementById(id),
+})
+```
+
+Give each opener a stable ID and mount before `pageshow`. Use the same trip key on participating pages. The helper stores a single non-sensitive return key per pathname in tab storage. It consumes the key on the next visit and attempts focus only on history return when no other control has focus. If storage is unavailable, the link still works. A host that supplies `navigate` owns its focus and return behavior. Destroy the controller on teardown.
+
+[Sector V](../after-school/sector-v/transit.js) distinguishes two ways to enter the same room. See [covers and camera moves](effects.md) for adding doors, canceling an effect, or keeping custom CSS and artwork.

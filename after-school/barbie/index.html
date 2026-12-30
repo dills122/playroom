@@ -16,6 +16,7 @@
   <script defer src="../../dist/progress.js"></script>
   <script defer src="keepsakes.js"></script>
   <script defer src="../../dist/placement.js"></script>
+  <script defer src="../../dist/auto-links.js"></script>
   <script defer src="room.js"></script>
   <script defer src="../registrations/barbie.js"></script>
 </head>
@@ -139,8 +140,8 @@
       <button class="close pr-tool-button" data-pr-close aria-label="Close">×</button>
       <div class="page">
         <div class="post" aria-live="polite">
-          <img src="malibu.svg" width="600" height="375" alt="Greetings from Malibu! Palm trees frame the sunset over the water.">
-          <div id="note" hidden>
+          <img data-pr-panel="postcard" data-key="front" src="malibu.svg" width="600" height="375" alt="Greetings from Malibu! Palm trees frame the sunset over the water.">
+          <div id="note" data-pr-panel="postcard" data-key="back" hidden>
             <div class="stamp" aria-hidden="true"><svg><use href="#heart"/></svg></div>
             <b>Malibu, June 26</b>
             <p>I saved you a shell from our picnic. Hold it to your ear. Can you hear us singing?</p>
@@ -148,8 +149,8 @@
           </div>
         </div>
         <div class="actions pr-controls">
-          <pr-sequence><button class="pr-button" id="flip">Flip it over</button></pr-sequence>
-          <a class="pr-button" id="picnic" href="june-26.html" hidden>Picnic diary</a>
+          <pr-sequence data-pr-link="postcard"><button class="pr-button" id="flip">Flip it over</button></pr-sequence>
+          <a class="pr-button" id="picnic" data-pr-panel="postcard" data-key="back" href="june-26.html" hidden>Picnic diary</a>
         </div>
       </div>
     </dialog>
