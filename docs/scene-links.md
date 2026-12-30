@@ -1,0 +1,70 @@
+# Link a scene to controls and progress
+
+[Build Bubble Bay](../starters/bubble-bay/index.html) or [open the editable drawing](research/layout-lab/connected.html#bubble-bay). Move **Current**, open **Reef**, close it and go back to Reef. The map moves with the slider. The count goes up only on the first visit.
+
+## Use the same project for the page and the drawing
+
+This Astro page takes its data from [Bubble Bay’s map](../examples/bubble-bay/src/map.js). The map uses named dialogs for all four destinations. Import the matching [drawing kit](../examples/bubble-bay/src/art.js) alongside the map file. To start with your own artwork, try the [Astro ZIP export](lab63.md#choose-an-export).
+
+```astro
+---
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/connected.css'
+import { project } from '../map.js'
+---
+<main data-playroom="shelf" data-pr-scope>
+  <section id="home" data-pr-room>
+    <pr-connected id="bay" role="group" aria-label="Dive spots"></pr-connected>
+    <label>
+      {project.parameter}
+      <input type="range" class="pr-range" data-pr-parameter="bay" value={project.value} />
+    </label>
+    <output data-pr-progress="bay" data-pr-unit="stops visited" aria-live="polite"></output>
+  </section>
+  {project.destinations.map(stop => (
+    <dialog class="pr-dialog" id={stop.id} aria-label={stop.title}>
+      <h2>{stop.title}</h2>
+      <p>{stop.text}</p>
+      <button data-pr-close>Back to the bay</button>
+    </dialog>
+  ))}
+</main>
+<script>
+  import { defineConnected } from 'playroom-theme/elements'
+  import { bindScene } from 'playroom-theme/scene-links'
+  import { worlds } from 'playroom-theme/worlds'
+  import { project } from '../map.js'
+
+  const map = document.getElementById('bay')
+  const site = document.querySelector('main')
+  if (map && site) {
+    const world = worlds(site, { history: false })
+    bindScene(map, { project, world, breakpoint: 460 })
+    defineConnected()
+  }
+</script>
+```
+
+The [complete page](../examples/bubble-bay/src/pages/index.astro) includes readable notes for visitors without JavaScript. When the only job is opening a letter, use [a dialog trigger](dialogs.md) on its own.
+
+- Match both attributes to the **map ID**, without a leading `#`. A `data-pr-scope` wrapper keeps independent scenes separate. The range uses 0–100. Start it at `project.value` to avoid a jump during registration.
+- Use `bindScene(map, { project })` for a drawing with no navigation. With a [world](interactive-worlds.md), the binding passes a sign’s `destination` or its key to `world.go()`. A rejected visit goes to `onError(message)` or the console. Keep route handling in the site.
+- The output shows unique non-home destinations across both layouts, plus explicit discovery keys. A directory visit to a destination counts too. Give two signs opening one dialog distinct `discovery` keys to count them separately. Reuse each sign’s key across both layouts. Opening the shared dialog by ID alone cannot identify a specific sign.
+- The returned binding has `discoveries`, `refresh()` for newly added controls, and `destroy()` for teardown. Binding the same map again replaces the previous binding. Rebind when changing the set of destinations. An `AbortSignal` can end the binding. The site owns teardown of the world.
+
+## Count items in a shared window
+
+[Lady International](../adventures/lady-international/office.js) selects the case file itself. It records the case ID only when that file opens. This also works without a drawing.
+
+```js
+import { discoveries } from 'playroom-theme/discoveries'
+const seen = discoveries(['warsaw', 'prague', 'budapest'], { root: document })
+seen.mark('prague') // true
+seen.mark('prague') // false
+console.log(seen.count, seen.total, seen.keys) // 1, 3, ['prague']
+```
+
+Elements such as `<button data-pr-discovery="prague">Prague</button>` gain `data-pr-discovered` when marked. Your code decides what counts. Supply `initial` to restore known keys or `onChange(key, state)` to update a custom display. `reset()` clears the set and reports a null key. `destroy()` restores the original attributes. No storage is written.
+
+For a problem with a connection, use [Interaction checks](lab63.md#check-the-experience), [the live Inspector](devtools.md) or [the command line](check.md).

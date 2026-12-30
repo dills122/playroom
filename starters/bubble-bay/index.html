@@ -82,7 +82,8 @@ npm install astro@7.5.3</code></pre>
         <section data-step="place" hidden>
           <h2 class="pr-heading">Place the first porthole</h2>
           <p>Keep Astro running. Open a second terminal in <code>bubble-bay</code> and install Playroom.</p>
-          <pre data-snippet="bash"><code>npm install playroom-theme@0.21.0</code></pre>
+          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.22.0</a> as <code>playroom-theme.tgz</code> in <code>bubble-bay</code>. This is the same package included in the finished project.</p>
+          <pre data-snippet="bash"><code>npm install ./playroom-theme.tgz</code></pre>
           <h3>Draw on a grid</h3>
           <p>Imagine a sheet 800 units wide and 520 high. The top left is <code>(0, 0)</code>. A button’s <code>x</code> and <code>y</code> mark its <em>center</em>. The browser scales the whole sheet to fit.</p>
           <p>Create <code>src/map.js</code> next to the <code>pages</code> folder. Copy this project into it.</p>
@@ -91,7 +92,7 @@ npm install astro@7.5.3</code></pre>
           <h3>Give the map a home</h3>
           <p>Replace <code>src/pages/index.astro</code> with this version. The three stylesheets supply the theme, Web Components and drawing rules.</p>
           <pre data-snippet="html" data-part="page"></pre>
-          <p>Astro builds the page above the script. In the browser, <code>validateConnected</code> checks the project, then <code>defineConnected()</code> registers the map. <code>activate</code> tells the page which button you chose.</p>
+          <p>Astro builds the page above the script. In the browser, <code>bindScene</code> gives the drawing to the element with <code>id="bay"</code>. Then <code>defineConnected()</code> registers the map. <code>activate</code> tells the page which button you chose.</p>
           <p class="check"><strong>Try it</strong> Drag the two coordinate sliders under the preview. The project code above changes too. Click Reef or press Enter on it. You should see “You chose Reef.” Each step starts at the example coordinates, so copy any changes you want to keep.</p>
           <details><summary>Nothing appeared?</summary><p>Check the file path. From <code>src/pages/index.astro</code>, <code>../map.js</code> goes up to <code>src</code>. Look for missing commas or a typo in <code>playroom-connected</code>. Use <b>Full files</b> to compare your work.</p></details>
         </section>
@@ -148,8 +149,7 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="javascript" data-part="data"></pre>
           <p>Put this label after <code>&lt;/pr-connected&gt;</code> and before the output. Astro reads the dial’s name and starting position from the drawing, so an edit in Layout Lab updates both the slider and the map.</p>
           <pre data-snippet="html" data-part="dial"></pre>
-          <p>Insert these two lines just after <code>defineConnected()</code> in the script. Calling <code>set</code> moves the layers and recalculates the cables.</p>
-          <pre data-snippet="javascript" data-part="set"></pre>
+          <p>Match <code>data-pr-parameter="bay"</code> to the map’s ID. The <code>bindScene</code> call from step 2 now keeps the slider and the drawing in sync. Change the project’s <code>value</code> to 80, save and check both.</p>
           <h3>4. Give it a control panel</h3>
           <p>Paste this after <code>&lt;/script&gt;</code>, before <code>&lt;/body&gt;</code>. Astro’s <code>:global()</code> reaches artwork drawn by Playroom in the browser. This CSS sets the colors, type and decorative bubbles.</p>
           <pre data-snippet="html" data-part="skin"></pre>
@@ -167,7 +167,9 @@ npm install astro@7.5.3</code></pre>
           <p>In <code>src/pages/index.astro</code>, paste the following between <code>&lt;/section&gt;</code> and <code>&lt;/main&gt;</code>. Astro makes a native dialog per entry, plus a readable list if JavaScript is off.</p>
           <pre data-snippet="html" data-part="windows"></pre>
           <h3>3. Connect the map</h3>
-          <p>Replace the whole <code>&lt;script&gt;</code> block. Worlds finds the room and its dialogs. <code>tour.open()</code> opens the selected ID, and <code>data-pr-close</code> closes it. If the browser loses focus when a dialog closes, <code>returnTarget</code> sends it back to the selected porthole. The home room counts as a visit, so we subtract one.</p>
+          <p>Replace the <code>&lt;output&gt;</code> line. Match <code>data-pr-progress</code> to the map’s ID. Each unique destination counts once, even if you go back.</p>
+          <pre data-snippet="html" data-part="progress"></pre>
+          <p>Replace the whole <code>&lt;script&gt;</code> block. Worlds finds your dialogs. Passing it to <code>bindScene</code> lets each button open its matching note and update the counter. The <code>data-pr-close</code> button takes you back to the map.</p>
           <pre data-snippet="html" data-part="script"></pre>
           <p class="check"><strong>Take a dive</strong> Open Reef twice. You should see one visit. Try Escape, then Tab to another porthole and press Enter. Change Current, try the phone view and find all four notes.</p>
           <h3>4. Build your site</h3>

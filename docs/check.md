@@ -10,6 +10,37 @@ npx --package playroom-theme playroom check src pages
 
 For CI, put `"check:playroom": "playroom check"` in your package scripts and run `npm run check:playroom`. A clean run prints nothing and exits with code 0. Findings go to standard error with exit code 1. A bad command, unreadable input or empty source tree returns 2. Use `playroom check --help` for usage.
 
+## Check a button or slider in 0.22
+
+Run `playroom check index.html` on the rendered page. Each finding points to the file, line and column of the control. The checker looks for literal IDs on the same HTML page.
+
+| Control | Target |
+| --- | --- |
+| `data-pr-open="letter"` | The outer `<pr-dialog id="letter">` for [declarative dialogs](dialogs.md), or a native dialog or room registered by [Worlds](interactive-worlds.md) |
+| `<input type="range" data-pr-parameter="bay">` | A `<pr-connected id="bay">` in the same scope |
+| `<output data-pr-progress="bay">` | The same map, in the same scope |
+
+The nearest `data-pr-scope` sets the boundary for map controls and wrapped dialogs. Include the trigger and target inside the same boundary. Several controls may point to one map or dialog. Several labels may also display the same `data-pr-discovery` mark.
+
+This check skips framework source routes, template expressions and markup inside scripts. A target created by a script may appear missing from the static page. Test those connections in a browser. For classic script calls the checker also recognizes `bindDialogs` from `dialogs.js`, `bindScene` from `scene-links.js`, `discoveries` from `discoveries.js` and `sound` from `sound.js`.
+
+## Check an exported scene
+
+In [Layout Lab](research/layout-lab/connected.html), choose **Export → Project JSON**. Then run the following command with the path to the downloaded drawing.
+
+```sh
+npx --package playroom-theme playroom scene bubble-bay.json
+```
+
+Try the [Bubble Bay drawing](../starters/bubble-bay/bubble-bay.json) first. A clean run prints nothing. Change a destination in one frame to a name that isn't in the project. The checker identifies the frame, control and missing destination.
+
+- The checker uses Playroom’s packaged project and destination validators. Only JSON data is read. Scripts in your project are never loaded.
+- An unlinked sketch needs no destinations. Explicit destinations must be listed in the portable project or point to `home`. Several controls can share one destination, such as a case file window.
+- Each explicit `discovery` key must be unique within its frame. A control keeps its key, destination and discovery across wide and tall layouts. Labels, positions and reading order may differ.
+- Check hit areas and slider extremes in Layout Lab. The offline scene command checks the project's structure and connections.
+
+Invalid JSON or project findings return 1. An unreadable file, a non-JSON path or an incorrect command returns 2.
+
 ## Generate registrations for just the tags you use
 
 With Playroom 0.20 or later installed, run `registrations` on your source pages. It reads the literal `<pr-…>` tags, sorts and deduplicates them and prints a JavaScript module. It leaves your source alone. The shell's `>` writes a generated file, so reserve that filename for the command.

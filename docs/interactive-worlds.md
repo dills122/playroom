@@ -10,6 +10,8 @@ A world is a set of rooms on one page. Each room can contain ordinary HTML, an i
 | [The Curious Cabinet](../worlds/cabinet/index.html) | J.K. Rowling, 2004 and Zoboomafoo, 1999 | Enter through the illustrated cabinet or the text links. Try the moon door. |
 | [Channel 99](../worlds/channel-99/index.html) | Cyberchase, 2003 and 4Kids TV, 2006 | Pick an episode ending. Change channels, then reopen the guide. |
 
+[Connect an illustrated map](scene-links.md) to this world with `bindScene`. A visit through the text menu counts toward the same progress as a visit through the picture.
+
 ## Make a site without writing JavaScript
 
 1. [Open eight linked planets](research/layout-lab/connected.html#orbit?rooms=1). A saved drawing stays protected. Choose the linked variation if the editor offers a choice.

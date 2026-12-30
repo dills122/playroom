@@ -42,12 +42,16 @@ try {
     import { coordinateMotion } from 'playroom-theme/motion'
     import { safePlacement } from 'playroom-theme/placement'
     import { coverEffect, zoomTo } from 'playroom-theme/effects'
+    import { bindScene } from 'playroom-theme/scene-links'
+    import { bindDialogs } from 'playroom-theme/dialogs'
+    import { discoveries } from 'playroom-theme/discoveries'
+    import { sound } from 'playroom-theme/sound'
     import { travel } from 'playroom-theme/travel'
     import { saveSlot } from 'playroom-theme/progress.js'
     import { catalog } from 'playroom-theme/collection'
     import { grid } from 'playroom-theme/playroom.js'
     definePlayroom()
-    if ([saveSlot,catalog,grid,linkControls,coordinateMotion,safePlacement,travel,coverEffect,zoomTo].some(f=>typeof f !== 'function')) throw Error('missing export')
+    if ([saveSlot,catalog,grid,linkControls,coordinateMotion,safePlacement,travel,coverEffect,zoomTo,bindScene,bindDialogs,discoveries,sound].some(f=>typeof f !== 'function')) throw Error('missing export')
   `], {cwd:dir})
   for (const font of readdirSync(join(installed, 'fonts')).filter(n=>n.endsWith('.woff2'))) {
     assert.equal(readFileSync(require.resolve('playroom-theme/fonts/'+font)).toString('ascii',0,4),'wOF2')

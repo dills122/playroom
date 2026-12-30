@@ -24,8 +24,8 @@
     import: /^---\n[\s\S]*?\n---/,
     body: /^  <body[\s\S]*?<\/body>/m,
     elements: /^import 'playroom-theme\/elements.css'/m,
-    button: /^ +<details>[\s\S]*?<\/button>/m,
-    dialog: /^ +<pr-dialog>[\s\S]*?<\/pr-dialog>/m,
+    button: /^ +<details>[\s\S]*?<\/details>/m,
+    dialog: /^ +<pr-dialog [\s\S]*?<\/pr-dialog>/m,
     script: /^ +<script>[\s\S]*?<\/script>/m,
     palette: /^ +<body [^>]+>/m,
     image: /^ +<img [^>]+>/m,
@@ -52,7 +52,7 @@
     const doc = frame.contentDocument
     if (doc?.querySelector('article img')) {
       doc.body.dataset.playroom = get('palette').value
-      doc.querySelector('article button').style.setProperty('--pr-button-radius', get('radius').value)
+      doc.querySelector('article summary').style.setProperty('--pr-button-radius', get('radius').value)
     }
   }
 

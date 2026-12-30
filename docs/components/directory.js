@@ -120,13 +120,25 @@ const guideDirectory = (() => {
       'Tutorial',
       'Build your first Astro site · Moon Mail',
       '../../starters/moon-mail/index.html',
-      'astro|astro tutorial|astro starter|astro setup|moon mail|moonmail|first site|first page|tutorial|from scratch|beginner',
+      'astro|astro tutorial|astro starter|astro setup|moon mail|moonmail|first site|first page|tutorial|from scratch|beginner|binddialogs|data-pr-open|dialog trigger',
     ],
     [
       'Tutorial',
       'Build an interactive map · Bubble Bay',
       '../../starters/bubble-bay/index.html',
-      'layout tutorial|layout engine tutorial|interactive map|connected tutorial|astro layout|bubble bay|bubblebay|astro|from scratch',
+      'layout tutorial|layout engine tutorial|interactive map|connected tutorial|astro layout|bubble bay|bubblebay|astro|from scratch|bindscene|data-pr-parameter|data-pr-progress|scene-links',
+    ],
+    [
+      'Lab',
+      'Edit a sign and preview a visit · Cloud Nine',
+      '../research/layout-lab/connected.html#cloud-nine',
+      'layout lab 6.3|cloud nine|visitor preview|astro export|link sign|interaction checks',
+    ],
+    [
+      'Example',
+      'Count case files and add sound · Lady International',
+      '../../adventures/lady-international/index.html',
+      'discoveries|sound cues|data-pr-sound|data-pr-cue|data-pr-discovery|lady international',
     ],
     [
       'Starter',

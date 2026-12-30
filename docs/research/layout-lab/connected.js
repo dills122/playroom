@@ -1,7 +1,9 @@
 'use strict'
 ;(() => {
   const $ = (id) => document.getElementById(id)
-  const starters = globalThis.PlayroomStarters
+  const illustrated = illustratedStarters(JSON.parse(text('starters/bubble-bay/bubble-bay.json')))
+  const starters = { ...globalThis.PlayroomStarters }
+  const kinds = { room: 'Room', dialog: 'Pop-up window', activity: 'Notice panel', link: 'Web page' }
   const {
     connected,
     resolveConnected,
@@ -70,12 +72,8 @@
   function validateSite(next) {
     validateConnected(next)
     const routes = validateDestinations(next.destinations ?? [], reserved)
-    if (
-      routes.some(
-        (r) => r.kind === 'activity' || (r.next && reserved.includes(r.next) && r.next !== 'home')
-      )
-    )
-      throw Error('Use rooms, windows or page links in the editor.')
+    if (routes.some((r) => r.next && reserved.includes(r.next) && r.next !== 'home'))
+      throw Error('Choose a room, window, panel or page as your next stop.')
     return next
   }
   function readDraft(raw) {
@@ -250,11 +248,11 @@
       $('redo').disabled = !future.length
     } else useDrawing(session.saved || incoming)
     describeDraft()
-    for (const b of $('starters').children) pressed(b, b.dataset.key === key)
-    const chosen = $('starters').querySelector('[aria-pressed="true"]')
-    $('starters').scrollLeft =
-      chosen.offsetLeft - $('starters').clientWidth / 2 + chosen.clientWidth / 2
-    message('Use the slider to change the layout, or press Play to preview the whole range.')
+    const rail = $('starterRail')
+    for (const b of rail.querySelectorAll('.starter')) pressed(b, b.dataset.key === key)
+    const chosen = rail.querySelector('[aria-pressed="true"]')
+    rail.scrollLeft = chosen.offsetLeft - rail.clientWidth / 2 + chosen.clientWidth / 2
+    message('Select a sign to link it. Try Visitor preview to follow its link.')
     if (conflict) manageDraft(true)
   }
   function manageDraft(conflict = false) {
@@ -320,6 +318,7 @@
     record()
     $('draftBox').close()
   }
+  for (const [id, entry] of Object.entries(illustrated)) starters[id] = entry.project
   for (const [id, p] of Object.entries(starters)) {
     const b = button(p.title, () => {
       if (key !== id) location.hash = id
@@ -327,10 +326,10 @@
     b.className = 'starter'
     b.dataset.key = id
     const img = new Image()
-    img.src = '../../../wireframes/thumbs/' + id + '.webp'
+    img.src = illustrated[id]?.icon || '../../../wireframes/thumbs/' + id + '.webp'
     img.alt = ''
     b.prepend(img)
-    $('starters').append(b)
+    $(illustrated[id] ? 'illustrations' : 'starters').append(b)
   }
   const snapshot = () => ({ project: structuredClone(project), picked, variant })
   function remember(before) {
@@ -737,6 +736,20 @@
         l.label = v
       })
     )
+    if (target(l)) {
+      const action = el('div', null, 'action-card')
+      action.append(el('strong', '', 'action-title'), el('p', '', 'action-copy'))
+      const actions = el('div', null, 'row')
+      const editLink = button('Link sign', () => linkRooms(l.key))
+      editLink.disabled = !!locked
+      editLink.setAttribute('aria-haspopup', 'dialog')
+      const testLink = button('Try it', () => preview(l.destination))
+      testLink.setAttribute('aria-haspopup', 'dialog')
+      actions.append(editLink, testLink)
+      action.append(actions)
+      out.append(action)
+      describeAction()
+    }
     if (locked) {
       out.append(el('p', 'Unlock this layer or its parent to make changes.'))
       return
@@ -768,7 +781,6 @@
       if (target(l)) {
         out = section('Label & action')
         pair(list('Badge', 'badge'), list('Destination ID', 'destination'))
-        out.append(button('Link a room…', () => linkRooms(l.key)))
         out.append(
           el(
             'p',
@@ -1097,8 +1109,8 @@
   function paint() {
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
-    $('viewLink').href = '../../../wireframes/index.html#' + key + '?' + view
-    document.title = project.title + ' · Edit a wireframe · Playroom'
+    $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
+    document.title = project.title + ' · Layout Lab 6.3 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1130,6 +1142,7 @@
     paint()
     drawTree()
     if (!keepFields) inspector()
+    else describeAction()
     inspectFit()
   }
   new ResizeObserver(() => {
@@ -1200,6 +1213,7 @@
     const comparison = auditFrames(project, {
       destinations: ['home', ...(project.destinations || []).map((d) => d.id)],
     })
+    inspectActions(comparison)
     const parity = $('parity')
     parity.replaceChildren()
     for (const change of comparison.changes) {
@@ -1283,6 +1297,107 @@
         'Targets fit the drawing, clear one another and measure at least 44 px.'
   }
   $('stress').onclick = () => inspectFit(true)
+
+  // Keep raw IDs in the advanced fields. The first thing a new author sees
+  // is the action a visitor can take and the content behind it.
+  function describeAction() {
+    const card = $('fields').querySelector('.action-card')
+    if (!card) return
+    const l = layer()
+    const dest = project.destinations?.find(d => d.id === l.destination)
+    const home = l.destination === 'home'
+    const [editLink, testLink] = card.querySelectorAll('button')
+    card.querySelector('strong').textContent = home ? 'Main drawing' : dest
+      ? kinds[dest.kind] + ' → ' + dest.title
+      : l.destination ? 'Missing link → ' + l.destination : 'What happens on click?'
+    card.querySelector('p').textContent = home ? 'Returns to the drawing.' : dest
+      ? dest.href || dest.text || 'No description yet.'
+      : l.destination ? 'Choose an existing destination or create one.' : 'This sign only selects itself. Give it a destination.'
+    editLink.textContent = l.destination ? 'Edit link' : 'Link sign'
+    testLink.hidden = !dest
+    card.classList.toggle('linked', Boolean(dest || home))
+  }
+
+  $('checkCount').onclick = () => {
+    $('connections').open = true
+    $('connections').querySelector('summary').focus()
+    $('review').scrollIntoView({ block:'start' })
+  }
+  function inspectActions(comparison) {
+    const routes = project.destinations || []
+    const routeIds = new Set(['home', ...routes.map(d => d.id)])
+    const seen = new Set(), warnings = []
+    let total = 0, linked = 0
+    const warn = (v, l, detail) => warnings.push({ v, key:l?.key, label:l?.label, detail })
+    for (const v of ['wide','tall']) {
+      const f = project[v]
+      if (!f) continue
+      const visible = new Set(resolveConnected(f, project.value, project.selected).controls.map(l => l.key))
+      const explicit = new Map()
+      for (const l of f.layers.filter(target)) {
+        if (l.discovery) {
+          const previous = explicit.get(l.discovery)
+          if (previous) warn(v, l, 'Discovery “' + l.discovery + '” already belongs to ' + previous.label + '. Give each sign its own key.')
+          explicit.set(l.discovery, l)
+          if (!l.destination || l.destination === 'home') warn(v, l, 'A discovery needs a destination.')
+        }
+        if (!visible.has(l.key)) {
+          if (l.destination) warn(v, l, 'Hidden sign. Show it or its parent to reach this stop.')
+          continue
+        }
+        if (v === variant) total++
+        if (!l.destination) {
+          if (routes.length) warn(v, l, 'No destination. This sign only selects itself.')
+          continue
+        }
+        if (!routeIds.has(l.destination)) {
+          warn(v, l, 'Missing destination “' + l.destination + '”. Link this sign or supply your own handler.')
+          continue
+        }
+        seen.add(l.destination)
+        if (v === variant) linked++
+      }
+    }
+    // A room can lead to other rooms even if only the first has a sign.
+    const next = new Map(routes.filter(d => d.next).map(d => [d.id, d.next]))
+    for (const id of seen) if (next.has(id)) seen.add(next.get(id))
+    for (const d of routes) if (!seen.has(d.id))
+      warn(null, null, d.title + ' is only in the text directory. Link a sign to it to make it reachable from the drawing.')
+    for (const {key, fields} of comparison.changes) {
+      if (fields.includes('destination') || fields.includes('action'))
+        warn('wide', project.wide.layers.find(l => l.key === key), 'Different action in tall. Link both layouts to match them.')
+    }
+    for (const key of comparison.shared) {
+      const a = project.wide.layers.find(l => l.key === key)
+      const b = project.tall?.layers.find(l => l.key === key)
+      if (a && b && a.discovery !== b.discovery)
+        warn('wide', a, 'Different discovery in tall. Use the same key to keep progress across layouts.')
+    }
+    const summary = linked + ' of ' + total + ' linked in ' + variant
+    $('checkSummary').textContent = summary
+    $('checkCount').textContent = warnings.length ? 'Check ' + warnings.length + (warnings.length === 1 ? ' link' : ' links') : summary
+    $('checkCount').classList.toggle('warning', warnings.length > 0)
+    const out = $('routeIssues')
+    out.replaceChildren()
+    if (!warnings.length) {
+      out.textContent = linked
+        ? 'Linked signs have matching destinations. Try Visitor preview to check the experience.'
+        : 'Start with any sign. Choose Link sign to add a room, pop-up, notice or page.'
+    }
+    for (const problem of warnings) {
+      if (!problem.key) { out.append(el('p', problem.detail)); continue }
+      const b = button(problem.v + ' · ' + problem.label + ' → ' + problem.detail, () => {
+        stop()
+        $(problem.v).click()
+        pick(problem.key, true)
+        const control = $('fields').querySelector('.action-card button:enabled') || $('stack').querySelector('button[aria-pressed="true"]')
+        control?.focus({ preventScroll:true })
+        control?.scrollIntoView({ block:'center' })
+      })
+      out.append(b)
+    }
+    return warnings
+  }
   function stop() {
     if (animation) cancelAnimationFrame(animation)
     animation = null
@@ -1420,6 +1535,7 @@
   }
   $('save').onclick = () => {
     stop()
+    $('astroStatus').textContent = ''
     $('title').value = project.title
     const missing = auditFrames(project, {
       destinations: ['home', ...(project.destinations || []).map((d) => d.id)],
@@ -1448,11 +1564,18 @@
     $('urlField').hidden = kind !== 'link'
     $('nextField').hidden = kind !== 'room'
     $('copyField').hidden = kind === 'link'
+    $('actionHelp').textContent = {
+      room: 'Replace the drawing until the visitor returns. You can lead into another stop.',
+      dialog: 'Open a window over the drawing. Escape returns to the sign.',
+      activity: 'Show a short notice beneath the drawing. Visitors can keep exploring.',
+      link: 'Visitor preview shows the address. The exported site follows the link.',
+    }[kind]
   }
   function fillRoom() {
     const layer = sign(),
       routes = project.destinations || []
     const route = routes.find((n) => n.id === $('linkId').value.trim())
+    $('linkRoute').value = route?.id || ''
     $('linkKind').value = route?.kind || 'room'
     $('linkTitle').value = route?.title || layer.label
     $('linkText').value = route?.text || ''
@@ -1470,6 +1593,12 @@
   function selectSign() {
     const layer = sign(),
       twin = otherLayer(layer)
+    $('linkRoute').replaceChildren(
+      new Option('＋ Create new', ''),
+      ...(project.destinations || []).map(d => new Option(d.title + ' · ' + kinds[d.kind], d.id))
+    )
+    $('linkDiscovery').value = layer.discovery || ''
+    $('discoverOptions').open = !!layer.discovery
     $('linkId').value = layer.destination || 'room-' + layer.key
     $('linkBoth').disabled =
       !twin || isLockedIn(twin, project[variant === 'wide' ? 'tall' : 'wide'])
@@ -1492,11 +1621,25 @@
     $('roomBox').showModal()
   }
   $('linkKind').onchange = linkFields
+  $('linkRoute').onchange = () => {
+    let id = $('linkRoute').value
+    if (!id) {
+      const prefix = 'room-' + sign().key
+      id = prefix
+      let counter = 2
+      while (project.destinations?.some(d => d.id === id)) id = prefix + '-' + counter++
+    }
+    $('linkId').value = id
+    fillRoom()
+  }
   $('linkId').onchange = () => {
     const id = $('linkId').value.trim()
     // A new ID renames or forks a room. Keep the title, copy and next stop.
     if (project.destinations?.some((n) => n.id === id)) fillRoom()
-    else $('linkStatus').textContent = 'New destination. Save link to keep these details.'
+    else {
+      $('linkRoute').value = ''
+      $('linkStatus').textContent = 'New destination. Save link to keep these details.'
+    }
   }
   $('linkSign').onchange = selectSign
   $('buildSite').onclick = () => linkRooms(picked)
@@ -1505,6 +1648,13 @@
       twin = otherLayer(layer)
     const id = $('linkId').value.trim(),
       kind = $('linkKind').value
+    const discovery = $('linkDiscovery').value.trim()
+    if (!remove && discovery && !/^[a-z][\w-]{0,63}$/i.test(discovery)) {
+      $('discoverOptions').open = true
+      $('linkStatus').textContent = 'Start the discovery key with a letter. Use only letters, numbers, dashes and underscores.'
+      $('linkDiscovery').focus()
+      return
+    }
     const route = { id, kind, title: $('linkTitle').value.trim() }
     if (kind === 'link') route.href = $('linkHref').value.trim()
     else route.text = $('linkText').value.trim()
@@ -1517,6 +1667,16 @@
     }
     const chosen = [layer]
     if ($('linkBoth').checked && twin) chosen.push(twin)
+    if (!remove && discovery) {
+      const conflict = [project.wide, project.tall].filter(f => f?.layers.some(l => chosen.includes(l)))
+        .flatMap(f => f.layers).find(l => !chosen.includes(l) && l.discovery === discovery)
+      if (conflict) {
+        $('discoverOptions').open = true
+        $('linkStatus').textContent = 'Discovery already used by ' + conflict.label + '. Choose another key.'
+        $('linkDiscovery').focus()
+        return
+      }
+    }
     const previous = new Set(chosen.map((n) => n.destination))
     const used = new Set(
       [...(project.tall?.layers || []), ...project.wide.layers]
@@ -1548,6 +1708,8 @@
       for (const n of chosen) {
         if (remove) delete n.destination
         else n.destination = id
+        if (remove || !discovery) delete n.discovery
+        else n.discovery = discovery
       }
     })
     selectSign()
@@ -1558,23 +1720,66 @@
   $('linkApply').onclick = () => updateLink(false)
   $('unlink').onclick = () => updateLink(true)
   const previewFrame = $('sitePreview').querySelector('iframe')
-  $('trySite').onclick = () => {
-    previewFrame.srcdoc = html(true)
+  function preview(destination = '') {
+    stop()
+    $('closePreview').textContent = $('roomBox').open ? 'Back to links' : 'Back to editor'
+    $('previewSize').hidden = !project.tall
+    pressed($('previewSize'), variant === 'tall')
+    previewFrame.classList.toggle('phone', variant === 'tall')
+    previewFrame.srcdoc = html(true, { destination })
     $('sitePreview').showModal()
   }
+  $('preview').onclick = $('trySite').onclick = () => preview()
+  $('previewSize').onclick = () => pressed($('previewSize'), previewFrame.classList.toggle('phone'))
+  $('restartPreview').onclick = () => { previewFrame.srcdoc = html(true, {}) }
   $('sitePreview').onclose = () => previewFrame.removeAttribute('srcdoc')
-  function launch() {
+  function launch(preview) {
     const p = JSON.parse(document.getElementById('project').textContent)
     const board = document.getElementById('drawing'),
       box = document.getElementById('home'),
       dial = document.querySelector('input')
     document.title = p.title
+    const status = document.getElementById('destination')
+    const progress = document.querySelector('output')
+    const entries = (p.destinations || []).map(d =>
+      preview && d.kind === 'link'
+        ? { ...d, kind: 'activity', text: 'This web page opens at ' + d.href }
+        : d
+    )
+    const activities = Object.fromEntries(entries.filter(d => d.kind === 'activity').map(d => [
+      d.id, () => {
+        status.textContent = d.title + ' · ' + d.text
+        status.hidden = false
+      }
+    ]))
+    document.addEventListener('pr:room', () => { status.hidden = true })
     const world =
-      p.destinations?.length &&
+      entries.length &&
       Playroom.worlds(document.querySelector('main'), {
-        id: 'export-' + p.title,
-        destinations: p.destinations,
+        id: preview ? undefined : 'export-' + p.title,
+        history: !preview,
+        destinations: entries,
+        activities,
+        returnTarget: () => board.querySelector('button[aria-pressed="true"]'),
       })
+    const signs = [p.wide, p.tall].filter(Boolean).flatMap(f => f.layers)
+      .filter(l => !l.hidden && (l.type === 'control' || l.type === 'art' && l.interactive))
+    const keys = new Set(signs.map(l => l.discovery || l.destination).filter(k => k && k !== 'home'))
+    // A directory visit tells us which destination opened, not which alias was pressed.
+    const direct = new Set(signs.filter(l => !l.discovery).map(l => l.destination))
+    function updateCount(state) {
+      if (state.total) progress.textContent = state.count + ' of ' + state.total + ' found'
+    }
+    const seen = world && Playroom.discoveries(keys, {
+      initial: world.visited.filter(id => direct.has(id)),
+      onChange(_, state) { updateCount(state) }
+    })
+    if (seen) {
+      updateCount(seen)
+      document.addEventListener('pr:visit', ({detail}) => {
+        if (detail.world === world && direct.has(detail.id)) seen.mark(detail.id)
+      })
+    }
     document.querySelector('span').textContent = p.parameter
     dial.value = p.value
     let selected = p.selected,
@@ -1593,10 +1798,13 @@
           variant: next,
           activate(k, l) {
             selected = k
-            if (world && l.destination && world.go(l.destination)) return
-            const status = document.getElementById('destination')
-            status.textContent = l.destination ? l.label + ' → ' + l.destination : ''
-            status.hidden = !l.destination
+            status.hidden = true
+            if (world && l.destination && world.go(l.destination)) {
+              seen.mark(l.discovery || l.destination)
+              return
+            }
+            status.textContent = l.destination ? l.label + ' → ' + l.destination : l.label + ' selected'
+            status.hidden = false
           },
         })
       else if (next !== variant) controller.update({ ...p, selected, value: +dial.value }, next)
@@ -1606,10 +1814,15 @@
     dial.oninput = () => controller?.set(+dial.value)
     fit()
     new ResizeObserver(fit).observe(box)
+    if (preview?.destination && world) world.go(preview.destination)
   }
-  const bytes = (name) => Uint8Array.from(atob(LabBundle[name]), (c) => c.charCodeAt(0))
-  const text = (name) => new TextDecoder().decode(bytes(name))
-  function html(offline) {
+  function bytes(name) {
+    return Uint8Array.from(atob(LabBundle[name]), (c) => c.charCodeAt(0))
+  }
+  function text(name) {
+    return new TextDecoder().decode(bytes(name))
+  }
+  function html(offline, preview) {
     const font = 'fonts/fredoka-700.woff2',
       js = 'dist/connected.js',
       worlds = 'dist/worlds.js',
@@ -1635,12 +1848,14 @@ dialog::backdrop{background:#193455bb}p{white-space:pre-wrap;font:500 1.16rem/1.
 [data-pr-generated] h2{margin:0 auto .35em;font-size:clamp(1.5rem,4vw,2.3rem)}
 [data-pr-generated] h2::before{content:"✦ ";color:#af4700}
 [data-pr-generated] :focus-visible,#map :focus-visible {outline:4px solid #1648ac;outline-offset:1px}
-main:has(#home[hidden])~label{display:none}
-#drawing{margin:auto;flex:none}label{display:flex;justify-content:center;gap:12px;padding:14px;background:#ebf3ff}input{width:min(46vw,320px)}
+main:has(#home[hidden])~footer{display:none}
+#drawing{margin:auto;flex:none}footer,label{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}footer{padding:10px;background:#ebf3ff}input{width:min(46vw,320px)}
+#destination{max-height:22dvh;overflow:auto;padding:10px;background:#fff9df}
+output:not(:empty){background:#fff5d7;border-radius:8px;padding-inline:6px}
 </style>
 <body data-mode="${
       $('mode').value
-    }"><main><section id="home" aria-label="Main drawing" data-pr-room><div id="drawing"></div></section><nav id="map" aria-label="Site directory" data-pr-directory></nav></main><div role="status" id="destination" hidden style="text-align:center;overflow-wrap:anywhere"></div><label><span></span><input type="range" min="0" max="100"></label>
+    }"><main><section id="home" aria-label="Main drawing" data-pr-room><div id="drawing"></div></section><nav id="map" aria-label="Site directory" data-pr-directory></nav></main><div role="status" id="destination" hidden style="text-align:center;overflow-wrap:anywhere"></div><footer><label><span></span><input type="range" min="0" max="100"></label><output></output></footer>
 ${
   offline
     ? '<script type="text/plain" id="licenses">' +
@@ -1658,11 +1873,11 @@ ${offline ? '<script>' + text(js) + '</script>' : '<script src="' + js + '"></sc
 ${
   project.destinations?.length
     ? offline
-      ? '<script>' + text(worlds) + '</script>'
-      : '<script src="' + worlds + '"></script>'
+      ? '<script>' + text(worlds) + '</script><script>' + text('dist/discoveries.js') + '</script>'
+      : '<script src="' + worlds + '"></script><script src="dist/discoveries.js"></script>'
     : ''
 }
-<script>(${launch.toString()})()</script></body></html>`
+<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')})</script></body></html>`
   }
   function saveFile(contents, name, type) {
     const a = el('a')
@@ -1688,8 +1903,34 @@ ${
       'LICENSE',
     ])
       files[name] = bytes(name)
-    if (project.destinations?.length) files['dist/worlds.js'] = bytes('dist/worlds.js')
+    if (project.destinations?.length) {
+      files['dist/worlds.js'] = bytes('dist/worlds.js')
+      files['dist/discoveries.js'] = bytes('dist/discoveries.js')
+    }
     downloadZip(files, key + '-starter.zip')
+  }
+  $('astroZip').onclick = async () => {
+    const status = $('astroStatus')
+    const duplicates = ['wide', 'tall'].find(v => {
+      const keys = project[v]?.layers.map(l => l.discovery).filter(Boolean) || []
+      return keys.length !== new Set(keys).size
+    })
+    if (duplicates) {
+      status.textContent = 'Fix duplicate discovery keys in ' + duplicates + ' first. Open Interaction checks for the signs to edit.'
+      return
+    }
+    $('astroZip').disabled = true
+    status.textContent = 'Packing your drawing and the Playroom library…'
+    try {
+      const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
+      status.textContent = embedded
+        ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.22.0. You can also choose Starter ZIP for an offline site.'
+    } catch (error) {
+      status.textContent = 'Could not create the Astro ZIP. ' + error.message
+    } finally {
+      $('astroZip').disabled = false
+    }
   }
   addEventListener('hashchange', () => chooseStarter(location.hash.slice(1)))
   chooseStarter(location.hash.slice(1))

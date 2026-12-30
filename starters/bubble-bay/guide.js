@@ -20,7 +20,7 @@
     angle: /^ +bind: \{ angle: .*$/m,
     project: /export const project[\s\S]+/,
     dial: /^ +<label[\s\S]*?<\/label>/m,
-    set: /^ +const dial[\s\S]*?^ +if \(dial\).*$/m,
+    progress: /^ +<output.*$/m,
     skin: /^ +<style>[\s\S]*?<\/style>/m,
     destination: /^ +destination: key$/m,
     notes: /^ +destinations: \[[\s\S]*?^ +\]$/m,
@@ -41,7 +41,7 @@
       .replace("'Reef', 168, 128", "'Reef', " + x + ', ' + y) : map
     for (const pre of sections[current].querySelectorAll('[data-part]')) {
       const key = pre.dataset.part
-      const file = ['page', 'dial', 'set', 'skin', 'data', 'windows', 'script'].includes(key) ? page : drawing
+      const file = ['page', 'dial', 'progress', 'skin', 'data', 'windows', 'script'].includes(key) ? page : drawing
       const value = patterns[key] ? file.match(patterns[key])[0] : file
       const indent = value.match(/^ */)[0].length
       pre.textContent = value.trimEnd().split('\n').map(line => line.slice(indent)).join('\n')

@@ -25,6 +25,7 @@ jobs:
       - run: npm test
       - run: npm run test:types
       - run: npm run test:package
+      - run: node test/starter-archive.mjs
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:pages

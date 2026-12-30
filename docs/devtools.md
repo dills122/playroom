@@ -2,6 +2,8 @@
 
 [Try the radio](inspector/index.html). Choose City, press **Break a connection**, then **Repair connection**. The Connections view shows the mismatched key. Open Components and use **Find** to highlight a control.
 
+For [dialog triggers](dialogs.md) and [scene controls](scene-links.md), check **Connections** for a missing target, a mismatched control or a map still waiting for its binding. Use [the CLI](check.md) for static files.
+
 ## Add it during development
 
 Register the components and set their options as usual. This example uses the development flag in Vite and Astro. Keep the call to `autoLinks` in your application if it owns the connections.

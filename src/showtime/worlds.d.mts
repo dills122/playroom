@@ -18,6 +18,7 @@ export interface WorldOptions {
 }
 export interface World {
   readonly current: string
+  readonly home: string
   readonly visited: string[]
   go(id: string): boolean
   open(id: string): boolean

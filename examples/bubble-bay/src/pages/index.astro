@@ -16,12 +16,12 @@ import { project } from '../map.js'
     <main class="pr-container text-center">
       <section id="home" data-pr-room>
         <h1 class="pr-banner pr-display p-3">Bubble Bay</h1>
-        <pr-connected role="group" aria-label="Dive spots"></pr-connected>
+        <pr-connected id="bay" role="group" aria-label="Dive spots"></pr-connected>
         <label class="pr-cluster justify-center">
           {project.parameter}
-          <input class="pr-range" type="range" value={project.value} />
+          <input class="pr-range" type="range" data-pr-parameter="bay" value={project.value} />
         </label>
-        <output aria-live="polite">Choose a dive spot.</output>
+        <output aria-live="polite" data-pr-progress="bay" data-pr-unit="stops visited">Choose a dive spot.</output>
       </section>
       {project.destinations.map(note => (
         <dialog id={note.id} class="pr-dialog pr-stack" aria-label={note.title}>
@@ -42,31 +42,16 @@ import { project } from '../map.js'
     </main>
     <script>
       import { defineConnected } from 'playroom-theme/elements'
-      import { validateConnected } from 'playroom-theme/connected'
+      import { bindScene } from 'playroom-theme/scene-links'
       import { worlds } from 'playroom-theme/worlds'
       import { project } from '../map.js'
 
-      const map = document.querySelector('pr-connected')
-      const log = document.querySelector('output')
+      const map = document.getElementById('bay')
       const site = document.querySelector('main')
-      if (map && log && site) {
-        const tour = worlds(site, {
-          history: false,
-          returnTarget: () => map.querySelector('button[aria-pressed="true"]')
-        })
-        map.options = {
-          project: validateConnected(project),
-          breakpoint: 460,
-          activate(key, layer) {
-            tour.open(layer.destination ?? key)
-            const count = tour.visited.length - 1
-            log.value = count + ' of ' + project.destinations.length + ' stops visited'
-          }
-        }
+      if (map && site) {
+        const tour = worlds(site, { history: false })
+        bindScene(map, { project, world: tour, breakpoint: 460 })
         defineConnected()
-
-        const dial = document.querySelector('input')
-        if (dial) dial.oninput = () => map.controller?.set(dial.valueAsNumber)
       }
     </script>
     <style>

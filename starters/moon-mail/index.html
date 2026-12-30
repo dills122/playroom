@@ -78,7 +78,8 @@ npm install astro@7.5.3</code></pre>
         <section data-step="styles" hidden>
           <h2 class="pr-heading">Give the page a theme</h2>
           <p>Keep Astro running. Open a second terminal in <code>moon-mail</code> and install Playroom. From here on, <b>Full file</b> gives you a complete working page if you lose your place.</p>
-          <pre data-snippet="bash"><code>npm install playroom-theme@0.21.0</code></pre>
+          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.22.0</a> as <code>playroom-theme.tgz</code> in <code>moon-mail</code>. This is the same package included in the finished project.</p>
+          <pre data-snippet="bash"><code>npm install ./playroom-theme.tgz</code></pre>
           <h3>Load the stylesheet</h3>
           <p>Put these three lines at the top of <code>src/pages/index.astro</code>, above <code>&lt;!doctype html&gt;</code>. Astro runs the code between the dashes as it builds the page.</p>
           <pre data-snippet="javascript" data-source="import"></pre>
@@ -114,19 +115,18 @@ npm install astro@7.5.3</code></pre>
           <p>Put this below the first import, inside the dashes.</p>
           <pre data-snippet="javascript" data-source="elements"></pre>
           <h3>2. Write the letter</h3>
-          <p>Paste this just before <code>&lt;/article&gt;</code>. Try it now. The browser can open <code>&lt;details&gt;</code> right inside the card, even if the script never loads. The dialog button stays hidden for now.</p>
+          <p>Paste this just before <code>&lt;/article&gt;</code>. Try it now. Open letter expands <code>&lt;details&gt;</code> right inside the card, even if the script never loads. <code>data-pr-content</code> marks the message we’ll show in a window.</p>
           <pre data-snippet="html" data-source="button"></pre>
           <h3>3. Give the letter a window</h3>
           <p>Put this after <code>&lt;/article&gt;</code> and before <code>&lt;/main&gt;</code>. The outer <code>&lt;pr-dialog&gt;</code> gives us Playroom’s controls. The inner <code>&lt;dialog&gt;</code> handles keyboard focus and Escape.</p>
           <pre data-snippet="html" data-source="dialog"></pre>
-          <p><code>aria-labelledby</code> points to the heading’s ID so the dialog has a name. A form with <code>method="dialog"</code> closes it without sending anything to a server.</p>
+          <p>Match <code>data-pr-open="letter"</code> on the summary to <code>id="letter"</code> on the outer tag. <code>aria-labelledby</code> names the window using the message heading. <code>data-pr-close</code> marks the way back.</p>
           <h3>4. Connect the button</h3>
           <p>Put this after <code>&lt;/main&gt;</code>, before <code>&lt;/body&gt;</code>. A script runs in your visitor’s browser, where it can react to a click.</p>
           <pre data-snippet="html" data-source="script"></pre>
-          <p><code>defineDialog()</code> registers the Web Component. Once the dialog is ready, <code>whenReady</code> moves the message into it and swaps the inline opener for the button. If someone is already reading, the letter stays where it is.</p>
-          <p>When you click, <code>button.focus()</code> marks where to return. <code>open()</code> on the controller shows the letter.</p>
+          <p><code>defineDialog()</code> registers the Web Component. <code>bindDialogs()</code> connects the opener and close button. The window borrows the same message while it’s open. If someone is already reading inline, the letter stays where it is until they close it.</p>
           <p class="check"><strong>Check your work</strong> Tab to Open letter and press Enter. Press Escape and check that focus returns to the opener. Try Back to inbox with the mouse.</p>
-          <details><summary>Letter still opens in the card?</summary><p>Refresh the page with the letter closed. Check that the script sits outside the frontmatter dashes. Keep the button inside the article and the native dialog inside <code>&lt;pr-dialog&gt;</code>.</p></details>
+          <details><summary>Letter still opens in the card?</summary><p>Close it and try again. Check that the two names match, the message has <code>data-pr-content</code> and the script sits outside the frontmatter dashes.</p></details>
         </section>
         <section data-step="theme" hidden>
           <h2 class="pr-heading">Make it yours</h2>
@@ -144,7 +144,7 @@ npm install astro@7.5.3</code></pre>
           <h3>Style just this card</h3>
           <p>Paste this after <code>&lt;/script&gt;</code>, before <code>&lt;/body&gt;</code>. A token is a named CSS value. You can change one on a component without rewriting its styles.</p>
           <pre data-snippet="html" data-source="css"></pre>
-          <p>The container gets a narrower limit. The card gets tighter spacing and borrows the current palette’s blue. The radius applies only to the button inside the article.</p>
+          <p>The container gets a narrower limit. The card gets tighter spacing and borrows the current palette’s blue. The radius applies only to the summary inside the article.</p>
           <p class="check"><strong>Try it</strong> Choose Square. Open the letter and compare the two buttons. Back to inbox should still be round.</p>
         </section>
         <section data-step="build" hidden>

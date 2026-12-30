@@ -776,3 +776,110 @@ dialog p {
 #parity:not(:empty) {padding:10px; background:var(--cream); border-radius:10px; margin-top:10px}
 #parity p {margin:3px 0}
 @media(max-width:635px){header .row {justify-content:center;gap:5px}header .row button {padding-inline:6px}}
+
+/* The two illustrated projects and six wireframes form one scrollable shelf. */
+.other-tools { position:relative }
+.other-tools summary { cursor:pointer }
+.other-tools div {
+  position:absolute; right:0; top:calc(100% + 8px); z-index:7;
+  display:grid; min-width:11rem; padding:6px; color:var(--sea); background:white;
+  border:2px solid var(--pen); border-radius:12px; box-shadow:0 4px #0c224e55
+}
+.other-tools a { padding:9px 10px }
+header nav { align-items:center }
+#starterRail {
+  position:relative; display:flex; gap:8px; overflow:auto; padding:4px 3px 7px;
+  scrollbar-width:thin; scroll-padding-inline:4px
+}
+#starterRail nav {
+  display:flex; overflow:visible; gap:8px; margin:0; padding:0
+}
+#starterRail #illustrations { flex:2 }
+#starterRail #starters { flex:6 }
+#starterRail button.starter {
+  display:flex; flex:1; min-width:0; align-items:center; justify-content:center;
+  font:700 clamp(14px,1.12vw,18px)/1.1 Fredoka,sans-serif;
+  padding:5px; min-height:55px; gap:5px; white-space:normal
+}
+#starterRail img { width:45%; max-height:47px; object-fit:contain }
+#illustrations img { width:43%; background:none; border:0 }
+#illustrations button:not([aria-pressed=true]):not(:hover) { background:linear-gradient(#e4fffc,#b9eae7);border-color:#469795 }
+#illustrations button:last-child:not([aria-pressed=true]):not(:hover) { background:linear-gradient(#fcf2ff,#eed8fc); border-color:#a980cb }
+#starterRail button:focus-visible { outline-offset:-3px }
+#checkCount {
+  font-size:13px; padding:4px 9px; min-height:26px; color:#19514f; border:1px solid #53857e;
+  background:#def6e9; box-shadow:none; border-radius:12px
+}
+#checkCount.warning { color:#713808; background:#fff2c7; border-color:#d8a35a }
+#fields .action-card { padding:9px; margin:9px 0; border-radius:11px; background:#e6f2ff; border:1px solid #acc5df; overflow-wrap:anywhere }
+#fields .action-card.linked { background:#e1f6ee; border-color:#82baaa }
+#fields .action-title {font:700 16px/1.2 Fredoka,sans-serif; color:var(--sea)}
+#fields .action-copy {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+  margin:.35rem 0 .55rem; font-size:13px; font-weight:500
+}
+#fields .action-card button {flex:1; margin:0; min-height:33px}
+#fields .action-card .row {flex-wrap:nowrap}
+#fields .action-card .row button:first-child,#preview:not(.pr-hit) {color:white; background:#174b82; border:1px solid #0c3564;box-shadow:0 2px #0c3564}
+#preview:not(.pr-hit) {background:#087366;border-color:#84f2c7}
+#fields .action-card .row button:hover,#preview:not(.pr-hit):hover {background:#09695c; color:white}
+#connections {border-bottom:1px solid var(--rule)}
+#connections summary {cursor:pointer; color:var(--sea); padding:13px 12px; font:700 18px/1.3 Fredoka,sans-serif}
+#checkSummary {margin-inline-start:9px; color:var(--pen); font:700 14px/1.4 'Playroom Nunito',sans-serif}
+#routeIssues {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)); gap:10px; padding:0 12px 14px}
+#routeIssues button { text-align:left; white-space:normal; overflow-wrap:anywhere }
+#routeIssues p { margin:0; overflow-wrap:anywhere }
+#roomBox {width:min(96vw,560px); max-width:none}
+#roomBox .linkFlow {
+  display:grid; grid-template-columns:1fr max-content 1fr; align-items:center;
+  background:#fff2bd; border:1px solid #daa355; border-radius:10px; padding:2px 9px; margin:10px 0; gap:7px
+}
+#roomBox .linkFlow span {font-size:1.6rem}
+#roomBox .field-help { margin:6px 0 }
+#discoverOptions { background:var(--sky); padding:8px 10px; border-radius:10px; margin:6px 0}
+#discoverOptions summary {cursor:pointer;color:var(--sea)}
+#discoverOptions p {margin:.2rem 0}
+#linkStatus {margin:6px 0}
+#sitePreview {background:var(--sky)}
+#sitePreview iframe {margin-inline:auto; background:white; height:calc(92dvh - 112px)}
+#sitePreview iframe.phone {width:min(390px,100%); max-height:815px}
+#downloads {width:min(95vw,530px);max-width:none}
+#downloads .row {margin-top:13px}
+#downloads .row button { flex:1 }
+#astroStatus {color:var(--sea)}
+#astroStatus:empty {display:none}
+@media(min-width:1121px){
+  .desk .sheet {height:clamp(478px,calc(100dvh - 235px),880px)}
+}
+@media(max-width:1120px) {
+  #starterRail button.starter {flex-direction:column;font-size:13px}
+}
+@media(max-width:930px) {
+  #starterRail #illustrations,#starterRail #starters {flex:none}
+  #starterRail button.starter {min-width:101px; font-size:14px; flex:none}
+  #starterRail img {width:64px; height:34px}
+  #starterRail #illustrations img {height:34px}
+  #starterRail {margin-inline:-4px}
+}
+@media(max-width:635px) {
+  #starterRail button.starter {min-width:90px; font-size:13px}
+  #starterRail {gap:5px}
+  #starterRail nav {gap:5px}
+  header .row {width:100%}
+  header .row button {flex:1 1 auto; min-height:38px; font-size:13px}
+  #roomBox,#downloads,#sitePreview {padding:9px}
+  #roomBox :is(input,select,textarea) {font-size:16px}
+  #roomBox .row button,#sitePreview .row button {font-size:13px; padding:6px}
+  #roomBox .linkFlow {grid-template-columns:1fr}
+  #roomBox .linkFlow span {display:none}
+  #roomBox .pair label {flex-basis:100%}
+  #sitePreview .bar {padding:7px}
+  #sitePreview iframe {height:calc(90dvh - 114px)}
+  #sitePreview h2 {font-size:17px}
+  #sitePreview .row {gap:4px}
+  #checkCount {font-size:12px}
+}
+@media(max-width:495px) {
+  header .row button span,#previewSize {display:none}
+  header .row button {text-transform:capitalize; padding-inline:3px}
+}

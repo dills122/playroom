@@ -80,6 +80,7 @@ export function validateConnected(p) {
         )
       for (const k of ['svg', 'decoration', 'caption', 'path', 'dash'])
         if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 500000, l.key + ' ' + k)
+      if (l.discovery != null) check(validKey(l.discovery), l.key + ' discovery')
       for (const k of ['badge', 'description', 'destination', 'action'])
         if (l[k] != null) check(typeof l[k] === 'string' && l[k].length <= 2048, l.key + ' ' + k)
       if (l.allowOverlap != null)
@@ -428,6 +429,7 @@ export function resolveConnected(frame, value, selected, scale = 1, obstacles = 
   return {
     width: w,
     height: h,
+    value: cap(value, 0, 100),
     layers: external.size ? visible.filter((l) => !external.has(l.key)) : visible,
     controls,
     obstacles: reserved,
@@ -915,7 +917,7 @@ export function auditFrames(project, { destinations } = {}) {
         missing.push({ variant, key: l.key, destination: l.destination })
       if (variant === 'wide' && shared.has(l.key)) {
         const other = (project.tall || project.wide).layers.find((n) => n.key === l.key)
-        const fields = ['label', 'action', 'destination'].filter(
+        const fields = ['label', 'action', 'destination', 'discovery'].filter(
           (k) => (l[k] || '') !== (other[k] || '')
         )
         if (fields.length) changes.push({ key: l.key, fields })
@@ -949,6 +951,7 @@ export function copyLayerFields(project, from, key, fields) {
         'label',
         'action',
         'destination',
+        'discovery',
         'description',
         'badge',
         'caption',

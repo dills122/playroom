@@ -15,25 +15,25 @@ import 'playroom-theme/connected.css'
     <main class="pr-container text-center">
       <section id="home" data-pr-room>
         <h1 class="pr-banner pr-display p-3">Bubble Bay</h1>
-        <pr-connected role="group" aria-label="Dive spots"></pr-connected>
+        <pr-connected id="bay" role="group" aria-label="Dive spots"></pr-connected>
         <output aria-live="polite">Choose a dive spot.</output>
       </section>
     </main>
     <script>
       import { defineConnected } from 'playroom-theme/elements'
-      import { validateConnected } from 'playroom-theme/connected'
+      import { bindScene } from 'playroom-theme/scene-links'
       import { project } from '../map.js'
 
-      const map = document.querySelector('pr-connected')
+      const map = document.getElementById('bay')
       const log = document.querySelector('output')
       if (map && log) {
-        map.options = {
-          project: validateConnected(project),
+        bindScene(map, {
+          project,
           breakpoint: 460,
           activate(key) {
             log.value = 'You chose ' + key
           }
-        }
+        })
         defineConnected()
       }
     </script>

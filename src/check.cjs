@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets and classic interaction helper imports. Defaults to this directory.'
+  'Usage: playroom check [file or directory ...]\n       playroom scene project.json\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets, HTML bindings and classic interaction helper imports. Defaults to this directory.\nUse scene to check a Layout Lab JSON export for broken destinations and mismatched controls.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -161,6 +161,9 @@ function parse(file) {
           return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
         }
       )
+    if (/\.html?$/.test(file) && /\sdata-pr-(open|parameter|progress)\b/i.test(source))
+      require('./check-scene.cjs').bindings(source, (pos, name, reason) =>
+        uses.push({ kind: 'configuration', name, pos, reason }))
     // Allow an arrow function or an inline style before a literal JSX className.
     for (const tag of source.matchAll(
       /<([a-zA-Z][\w.:-]*)\b(?:[^'"<>{}]|"[^"]*"|'[^']*'|\{(?:[^{}]|\{[^{}]*\})*\})*>/g
@@ -303,6 +306,10 @@ function parse(file) {
 const helpers = new Map([
   ['inspect', 'devtools.js'],
   ['autoLinks', 'auto-links.js'],
+  ['bindDialogs', 'dialogs.js'],
+  ['discoveries', 'discoveries.js'],
+  ['bindScene', 'scene-links.js'],
+  ['sound', 'sound.js'],
   ['linkControls', 'links.js'],
   ['coordinateMotion', 'motion.js'],
   ['safePlacement', 'placement.js'],
@@ -557,13 +564,15 @@ function run(inputs, include) {
 const [command, ...inputs] = process.argv.slice(2)
 if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.includes('-h'))
   console.log(help)
-else if (!['check', 'registrations', 'links'].includes(command) || (command === 'links' && inputs.length > 2) ||
+else if (!['check', 'scene', 'registrations', 'links'].includes(command) || (command === 'links' && inputs.length > 2) ||
+  (command === 'scene' && inputs.length !== 1) ||
   inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')))) {
   console.error(help)
   process.exitCode = 2
 } else {
   try {
     if (command === 'links') require('./check-links.cjs')(...inputs)
+    else if (command === 'scene') require('./check-scene.cjs').scene(inputs[0])
     else if (command === 'registrations') {
       const include = inputs.filter(s => s.startsWith('--include=')).map(s => s.slice(10))
       run(inputs.filter(s => !s.startsWith('--include=')), include)

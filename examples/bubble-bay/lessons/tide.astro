@@ -16,33 +16,30 @@ import { project } from '../map.js'
     <main class="pr-container text-center">
       <section id="home" data-pr-room>
         <h1 class="pr-banner pr-display p-3">Bubble Bay</h1>
-        <pr-connected role="group" aria-label="Dive spots"></pr-connected>
+        <pr-connected id="bay" role="group" aria-label="Dive spots"></pr-connected>
         <label class="pr-cluster justify-center">
           {project.parameter}
-          <input class="pr-range" type="range" value={project.value} />
+          <input class="pr-range" type="range" data-pr-parameter="bay" value={project.value} />
         </label>
         <output aria-live="polite">Choose a dive spot.</output>
       </section>
     </main>
     <script>
       import { defineConnected } from 'playroom-theme/elements'
-      import { validateConnected } from 'playroom-theme/connected'
+      import { bindScene } from 'playroom-theme/scene-links'
       import { project } from '../map.js'
 
-      const map = document.querySelector('pr-connected')
+      const map = document.getElementById('bay')
       const log = document.querySelector('output')
       if (map && log) {
-        map.options = {
-          project: validateConnected(project),
+        bindScene(map, {
+          project,
           breakpoint: 460,
           activate(key) {
             log.value = 'You chose ' + key
           }
-        }
+        })
         defineConnected()
-
-        const dial = document.querySelector('input')
-        if (dial) dial.oninput = () => map.controller?.set(dial.valueAsNumber)
       }
     </script>
     <style>

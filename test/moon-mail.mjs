@@ -33,11 +33,11 @@ async function fallback(browser) {
     if (javaScriptEnabled) await page.route('**/*.js', route => route.abort())
     for (const path of ['preview/4/', 'preview/']) {
       await page.goto(guide + path)
-      assert.equal(await page.locator('article button:visible').count(), 0)
+      assert.equal(await page.locator('summary').getAttribute('aria-haspopup'), null)
       await page.locator('summary').press('Enter')
-      await page.locator('details[open] #message').waitFor()
-      assert.match(await page.textContent('#message'), /Love, Luna/)
-      assert.equal(await page.locator('#message').count(), 1)
+      await page.locator('details[open] [data-pr-content]').waitFor()
+      assert.match(await page.textContent('[data-pr-content]'), /Love, Luna/)
+      assert.equal(await page.locator('[data-pr-content]').count(), 1)
     }
     await page.close()
   }
@@ -51,8 +51,10 @@ async function fallback(browser) {
   await slow.locator('summary').press('Enter')
   resume()
   await slow.waitForLoadState('load')
-  await slow.locator('details[open] #message').waitFor()
-  assert.equal(await slow.locator('article button:visible').count(), 0)
+  await slow.locator('details[open] [data-pr-content]').waitFor()
+  await slow.locator('summary').press('Enter')
+  await slow.locator('summary[aria-haspopup="dialog"]').press('Enter')
+  await slow.locator('dialog[open] [data-pr-content]').waitFor()
   await slow.close()
 }
 
@@ -69,7 +71,7 @@ async function test(engine) {
     }))
     await p.goto(guide)
     const preview = p.frameLocator('#sample')
-    const open = preview.locator('article button')
+    const open = preview.locator('article summary[aria-haspopup="dialog"]')
     const dialog = preview.locator('dialog')
     await open.click()
     await dialog.waitFor()
@@ -126,7 +128,7 @@ async function test(engine) {
     // Preview changes within an iframe must not consume a Back press.
     await p.goBack()
     await p.locator('[data-step="letter"]').waitFor()
-    await preview.locator('body[data-playroom="shelf"] article button:enabled').waitFor()
+    await preview.locator('body[data-playroom="shelf"] article summary[aria-haspopup="dialog"]').waitFor()
     await p.click('#final')
     await preview.locator('article img').waitFor()
     assert.match(await p.getAttribute('#separate', 'aria-label'), /original Cosmic/)

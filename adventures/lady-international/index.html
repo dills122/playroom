@@ -27,7 +27,7 @@
         <h1 id="brand">Lady International <span>After Hours</span></h1>
       </div>
       <div class="pr-cluster utilities">
-        <button type="button" class="pr-button sound-switch" data-sound aria-label="Sound" aria-pressed="true">
+        <button type="button" class="pr-button sound-switch" data-pr-sound data-pr-cue="button" aria-label="Sound" aria-pressed="true">
           <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.25" stroke-linecap="round">
             <path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/>
             <path class="waves" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>
@@ -61,11 +61,11 @@
     </div>
 
     <nav id="directory" class="pr-cluster directory" aria-label="Explore the office">
-      <button type="button" class="pr-button" data-key="lady" data-pr-open="profile">The Lady</button>
-      <button type="button" class="pr-button" data-key="budapest" data-pr-open="file">Safe</button>
-      <button type="button" class="pr-button" data-key="warsaw" data-pr-open="file">Flip chart</button>
-      <button type="button" class="pr-button" data-key="prague" data-pr-open="file">Red phone</button>
-      <button type="button" class="pr-button" data-key="map" data-pr-open="archive">Case map</button>
+      <button type="button" class="pr-button" data-key="lady" data-pr-cue="cat" data-pr-open="profile">The Lady</button>
+      <button type="button" class="pr-button" data-key="budapest" data-pr-discovery="budapest" data-pr-cue="safe" data-pr-open="file">Safe</button>
+      <button type="button" class="pr-button" data-key="warsaw" data-pr-discovery="warsaw" data-pr-cue="chart" data-pr-open="file">Flip chart</button>
+      <button type="button" class="pr-button" data-key="prague" data-pr-discovery="prague" data-pr-cue="phone" data-pr-open="file">Red phone</button>
+      <button type="button" class="pr-button" data-key="map" data-pr-cue="folder" data-pr-open="archive">Case map</button>
     </nav>
     <footer class="pr-cluster"><span>Prague branch</span><span id="ledger">0 of 3 files opened</span></footer>
     <noscript>Office closed. Watch the films directly in <a href="films/warsaw.mp4">Warsaw</a>, <a href="films/budapest.mp4">Budapest</a> and <a href="films/prague.mp4">Prague</a>.</noscript>
@@ -74,7 +74,7 @@
     <header class="bar pr-window-title"><h2 id="film-title">Incident report</h2><button class="pr-button" data-pr-close autofocus>Close</button></header>
     <div class="paper pr-window-body">
       <div class="subhead"><strong id="stamp"></strong><span id="clock"></span>
-        <button type="button" class="pr-button sound-switch" data-sound aria-label="Sound" aria-pressed="true">
+        <button type="button" class="pr-button sound-switch" data-pr-sound data-pr-cue="button" aria-label="Sound" aria-pressed="true">
           <svg viewBox="0 0 24 24" aria-hidden="true" width="21" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.25" stroke-linecap="round">
             <path d="M3 9H7L12 4V20L7 15H3Z" fill="currentColor"/>
             <path class="waves" d="M16 8Q20 12 16 16 M19 5Q26 12 19 19"/>
@@ -104,7 +104,7 @@
         <blockquote id="paper" class="pr-card" data-pr-panel="report" data-key="witness" hidden></blockquote>
       </section>
       <div class="pager pr-dialog-actions">
-        <button class="pr-button" data-pr-open="archive">Case map</button>
+        <button class="pr-button" data-pr-cue="folder" data-pr-open="archive">Case map</button>
         <button id="next" class="pr-button">Next file →</button>
       </div>
     </div>
@@ -131,8 +131,8 @@
       <pr-sequence id="remarks">
         <blockquote id="quote" aria-live="polite" class="pr-card">“You may take notes. You may not take the chair.”</blockquote>
         <div class="pager pr-dialog-actions">
-          <button class="pr-button" id="remark">Ask her again</button>
-          <button class="pr-button" data-pr-open="archive">Case map</button>
+          <button class="pr-button" id="remark" data-pr-cue="cat">Ask her again</button>
+          <button class="pr-button" data-pr-cue="folder" data-pr-open="archive">Case map</button>
         </div>
       </pr-sequence>
     </div>

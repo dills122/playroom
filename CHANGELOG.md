@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.22.0 · Connected interactions and Layout Lab 6.3
+
+- Bind buttons or readable summaries to named dialogs with `bindDialogs`. Keyboard focus follows the opener.
+- Link a Connected drawing to range inputs, progress and Worlds with `bindScene`. Change reports include the current slider value.
+- Track unique discoveries separately from visited rooms. Several items can open the same window.
+- Coordinate optional sound cues, mute preferences and media playback with `sound`.
+- Check literal interaction targets and exported scene data. Inspect and preview links in Layout Lab 6.3, open illustrated starters and export an editable Astro project.
+- Rebuild Moon Mail, Bubble Bay and Lady International with the optional helpers. The existing imperative APIs remain available.
+
 ## 0.21.1 · Three example fixes
 
 - Bubble Bay starts its Current control at the value saved in the Layout Lab project.
