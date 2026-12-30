@@ -10,7 +10,7 @@ const root = resolve(consumer || '.')
 const cli = consumer ? resolve(root, 'node_modules/playroom-theme/src/check.cjs') : 'src/check.cjs'
 const folder = 'after-school/registrations'
 if (!consumer) mkdirSync(folder, { recursive: true })
-for (const site of ['barbie', 'fffbi', 'kids-wb', 'nick', 'playhouse']) {
+for (const site of ['barbie', 'fffbi', 'kids-wb', 'nick', 'playhouse', 'sector-v']) {
   const dynamic = site === 'nick' ? ['--include=pr-favorite'] : []
   const entry = execFileSync(process.execPath, [cli, 'registrations', 'after-school/' + site, ...dynamic], {encoding:'utf8'})
   const file = folder + '/' + site
