@@ -7,7 +7,7 @@ Catherine’s quarterly report looks suspicious. Open the flip chart, safe and r
 ## Build an illustrated room
 
 1. Give the painting and the controls the same coordinate system. The [office markup](index.html) puts the desk in a `pr-composition` and the [scene configuration](office.js) defines five controls in the painting’s 1672 × 941 space. The shelf figurine is a separate `pr-anchor`.
-2. Give each picture control and its matching directory button the same `data-key`. Playroom’s `pr-connected` in commands mode forwards picture clicks to the ordinary buttons. The keyboard, mouse and touch paths all open the same dialogs through `worlds()`.
+2. Give each picture control and its matching directory button the same `data-key`. Playroom’s `pr-connected` in commands mode forwards picture clicks to the ordinary buttons. The keyboard, mouse and touch paths all open the same dialogs through `worlds()`. Style `[data-partner]` to highlight both ends of a pair on hover or keyboard focus.
 3. Connect the two accounts with `pr-picker`, `data-pr-panel` and `autoLinks()`. Calling `restore('report', 'official')` when switching cases resets the displayed account. The profile’s `pr-sequence` cycles Catherine’s replies.
 4. Check the smallest phone view. Two overlapping regions can send the picture to the fallback directory. Keep targets at least 44 CSS pixels wide and tall without covering adjacent objects. The artwork scales independently of the shelf button’s minimum size.
 

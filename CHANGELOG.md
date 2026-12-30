@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.21.1 · Three example fixes
+
+- Bubble Bay starts its Current control at the value saved in the Layout Lab project.
+- Moon Mail keeps the letter readable when JavaScript is unavailable.
+- Lady International uses Connected’s built-in partner highlighting for the office and its menu.
+
+The examples exercise the existing 0.21 APIs. This patch keeps the public runtime unchanged.
+
 ## 0.21.0 · Connected scenes and Layout Lab 6.2
 
 - **Connect controls to content.** Use `data-pr-panel` with a key or a plain-text `data-pr-output` under the same scope as a named control. `autoLinks` can render changes and silently restore a choice supplied by the host.

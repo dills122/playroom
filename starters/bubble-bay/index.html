@@ -144,7 +144,9 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="javascript" data-part="project"></pre>
           <p>The <code>breakpoint: 460</code> in the page uses the width available to the map. Below 460 pixels, the tall frame takes over. If controls become too small or overlap, Playroom switches to a list of buttons.</p>
           <h3>3. Plug in the dial</h3>
-          <p>In <code>src/pages/index.astro</code>, put this label after <code>&lt;/pr-connected&gt;</code> and before the output.</p>
+          <p>In <code>src/pages/index.astro</code>, add this import next to the three stylesheet imports, between the dashes. Keep the same import in the browser script. Astro and the browser each need the data.</p>
+          <pre data-snippet="javascript" data-part="data"></pre>
+          <p>Put this label after <code>&lt;/pr-connected&gt;</code> and before the output. Astro reads the dial’s name and starting position from the drawing, so an edit in Layout Lab updates both the slider and the map.</p>
           <pre data-snippet="html" data-part="dial"></pre>
           <p>Insert these two lines just after <code>defineConnected()</code> in the script. Calling <code>set</code> moves the layers and recalculates the cables.</p>
           <pre data-snippet="javascript" data-part="set"></pre>
@@ -162,9 +164,7 @@ npm install astro@7.5.3</code></pre>
           <p>At the end of <code>project</code>, add a comma after the tall frame’s closing <code>])</code>. Paste the following list before the final brace. The Reef button’s destination matches the first entry’s ID exactly.</p>
           <pre data-snippet="javascript" data-part="notes"></pre>
           <h3>2. Build each window</h3>
-          <p>In <code>src/pages/index.astro</code>, add this import next to the three stylesheet imports, between the dashes. Keep the same import in the browser script. Astro and the browser each need the data.</p>
-          <pre data-snippet="javascript" data-part="data"></pre>
-          <p>Paste the following between <code>&lt;/section&gt;</code> and <code>&lt;/main&gt;</code>. Astro makes a native dialog per entry, plus a readable list if JavaScript is off.</p>
+          <p>In <code>src/pages/index.astro</code>, paste the following between <code>&lt;/section&gt;</code> and <code>&lt;/main&gt;</code>. Astro makes a native dialog per entry, plus a readable list if JavaScript is off.</p>
           <pre data-snippet="html" data-part="windows"></pre>
           <h3>3. Connect the map</h3>
           <p>Replace the whole <code>&lt;script&gt;</code> block. Worlds finds the room and its dialogs. <code>tour.open()</code> opens the selected ID, and <code>data-pr-close</code> closes it. If the browser loses focus when a dialog closes, <code>returnTarget</code> sends it back to the selected porthole. The home room counts as a visit, so we subtract one.</p>
@@ -179,7 +179,7 @@ npx astro preview</code></pre>
           <ol>
             <li><a href="bubble-bay.json" download>Download the Bubble Bay project JSON</a>. This is the drawing and its four stories. The Astro page stays in your project.</li>
             <li>In <a href="../../docs/research/layout-lab/connected.html" target="_blank" rel="noopener">Layout Lab ↗</a>, choose <b>Open JSON</b> and pick the file. Switch to <b>Wide</b> and drag Reef. Its cable follows.</li>
-            <li>Try <b>Tall</b> and <b>Test slider range</b>. Each frame has its own positions. Use <b>Export → Project JSON</b> to keep your changes.</li>
+            <li>Try <b>Tall</b> and <b>Test slider range</b>. Each frame has its own positions. Set Current to 80, then choose <b>Export → Project JSON</b>. Your rebuilt site will start at 80 too.</li>
           </ol>
           <details><summary>Use the edited drawing in Astro</summary>
             <p>Save the exported JSON as <code>src/bay.json</code>. Back up <code>src/map.js</code>, then replace it with the line below. Keep the keys and dialog destinations. Refresh your page to see the edited layout.</p>

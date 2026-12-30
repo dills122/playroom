@@ -1,1 +1,0 @@
-import{n,t}from"./elements.DvUlFxK4.js";t();var e=document.querySelector(`article button`),r=document.querySelector(`pr-dialog`);e instanceof HTMLButtonElement&&r&&n([r],()=>{e.disabled=!1,e.onclick=()=>{e.focus(),r.controller?.open()}});
