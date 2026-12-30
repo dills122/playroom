@@ -26,6 +26,7 @@
     notes: /^ +destinations: \[[\s\S]*?^ +\]$/m,
     data: /^import .*\.{2}\/map.js'$/m,
     windows: /^ +\{project\.destinations[\s\S]*?<\/noscript>/m,
+    crewLink: /^ +\{Object\.keys\(import\.meta\.glob[\s\S]*?^ +\)\}/m,
     script: /^ +<script>[\s\S]*?<\/script>/m,
   }
   let current = 0
@@ -41,7 +42,7 @@
       .replace("'Reef', 168, 128", "'Reef', " + x + ', ' + y) : map
     for (const pre of sections[current].querySelectorAll('[data-part]')) {
       const key = pre.dataset.part
-      const file = ['page', 'dial', 'progress', 'skin', 'data', 'windows', 'script'].includes(key) ? page : drawing
+      const file = ['page', 'dial', 'progress', 'skin', 'data', 'windows', 'script', 'crewLink'].includes(key) ? page : drawing
       const value = patterns[key] ? file.match(patterns[key])[0] : file
       const indent = value.match(/^ */)[0].length
       pre.textContent = value.trimEnd().split('\n').map(line => line.slice(indent)).join('\n')
@@ -174,6 +175,7 @@
   }
 
   for (const pre of document.querySelectorAll('pre[data-snippet="html"]')) pre.dataset.snippetLabel = 'Astro'
+  for (const pre of document.querySelectorAll('[data-crew]')) pre.textContent = crewFiles[pre.dataset.crew]
   for (const link of document.querySelectorAll('.mobile, .skip, #fileLink')) {
     link.onclick = event => {
       event.preventDefault()

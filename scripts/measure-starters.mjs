@@ -12,13 +12,19 @@ for (const version of [original, patch, null]) {
   const read = file => version
     ? execFileSync('git', ['show', version + ':' + file], { encoding: 'utf8' })
     : readFileSync(file, 'utf8')
-  for (const name of ['moon-mail', 'bubble-bay', 'lady-international']) {
+  const sites = ['moon-mail', 'bubble-bay', 'lady-international']
+  // Keep the optional chapter separate from the three original page totals.
+  if (!version && process.argv.includes('--crew')) sites.push('crew')
+  for (const name of sites) {
     const lady = name === 'lady-international'
-    const page = lady ? office : 'starters/' + name + '/preview'
+    const crew = name === 'crew'
+    const page = lady ? office : crew ? 'starters/bubble-bay/preview/crew' : 'starters/' + name + '/preview'
     const source = lady
       ? ['office.js', 'sound.js'].map(file => read(office + '/' + file))
+      : crew ? [read('examples/bubble-bay/src/crew.js'),
+          read('examples/bubble-bay/src/pages/crew.astro').match(/<script>([\s\S]*?)<\/script>/)[1]]
       : [read('examples/' + name + '/src/pages/index.astro').match(/<script>([\s\S]*?)<\/script>/)[1]]
-    const js = source.map(code => transformSync(code, { minify: true, loader: 'js' }).code).join('')
+    const js = source.map(code => transformSync(code, { minify: true, loader: crew ? 'ts' : 'js' }).code).join('')
     const shipped = new Map()
     function count(file) {
       if (shipped.has(file)) return

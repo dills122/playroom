@@ -50,6 +50,20 @@ Using classic scripts? Link `dist/playroom.css` and `dist/elements.css`, load `d
 
 The summary expands inline until the dialog is ready. An open letter stays open if the script arrives while someone is reading. Once the reader folds it shut, the next click or keyboard press opens the window. The helper moves the direct `data-pr-content` child into the dialog and puts it back on close. Use ordinary HTML content for this pattern. For framework-managed children that must stay mounted in one location, use the first example.
 
+## Share a reader across several letters
+
+Repeat the `details` block for each message, keeping one `pr-dialog`. Give each summary a distinct `data-key` and the same `data-pr-open`. Put `aria-labelledby` on each `data-pr-content` block pointing to its own unique heading ID. The window borrows that label while open. Its previous label returns on close.
+
+```js
+bindDialogs(document, {
+  onActivate({ opener }) {
+    opener?.querySelector('.pr-chip')?.removeAttribute('hidden')
+  }
+})
+```
+
+[Moon Mail](../examples/moon-mail/src/pages/index.astro) uses this to reveal a Read label only when a letter opens successfully. The callback receives the same `{ id, key, discovery, opener }` fields as [Worlds](interactive-worlds.md#several-routes-into-one-window). A replacement summary with the same key takes priority over unrelated triggers when focus needs restoring.
+
 ## Scopes, focus and cleanup
 
 - `bindDialogs(root, options)` accepts a document, element or shadow root. It defaults to the current document. A trigger and its host share their nearest `data-pr-scope` inside that boundary. Use unique IDs, even across scopes.

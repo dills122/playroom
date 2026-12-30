@@ -1,0 +1,140 @@
+---
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+import 'playroom-theme/connected.css'
+import { chart, notes, windows } from '../crew.js'
+import { port } from '../art.js'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Crew log · Bubble Bay</title>
+  </head>
+  <body data-playroom="shelf">
+    <main class="pr-container pr-stack">
+      <header class="pr-cluster">
+        <h1 class="pr-display">Pip’s crew log</h1>
+        <a href="../" class="pr-button" data-tone="paper">‹ Bubble Bay</a>
+      </header>
+      <section id="home" class="pr-sidebar" data-pr-room>
+        <div class="pr-window" data-variant="floating">
+          <div class="pr-window-title">
+            <span>Bubble Bay • Dive chart</span>
+            <output class="pr-chip" data-pr-progress="chart" data-pr-unit="stamps" aria-live="polite"></output>
+          </div>
+          <pr-connected id="chart" role="group" aria-label="Choose a dive spot"></pr-connected>
+          <label class="pr-cluster justify-center">
+            {chart.parameter}
+            <input class="pr-range" type="range" data-pr-parameter="chart" value={chart.value} />
+          </label>
+        </div>
+        <nav class="pr-window" data-variant="floating" aria-label="Crew log entries">
+          <h2 class="pr-window-title">Stamp book</h2>
+          <div class="pr-window-body pr-stack">
+            <p>Take a dive or pick an entry. Can you collect all four stamps?</p>
+            <div class="pr-collection">
+              {notes.map((note, index) => (
+                <button class="pr-button" data-tone="paper" data-key={note.key}
+                  data-pr-go={note.destination} data-pr-discovery={note.discovery} aria-haspopup="dialog">
+                  <svg viewBox="0 0 164 164" width="52" height="52" aria-hidden="true">
+                    <Fragment set:html={port(note.key)} />
+                    <text x="82" y="134" text-anchor="middle" font-size="44">0{index + 1}</text>
+                  </svg>
+                  {note.label}
+                  <span class="stamp"><span role="img" aria-label="Stamped">✓</span></span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </nav>
+      </section>
+
+      {windows.map(id => (
+        <dialog class="pr-dialog text-center" id={id} aria-label="Crew log">
+          {notes.filter(note => note.destination === id).map(note => (
+            <article class="pr-stack" data-note={note.key} hidden>
+              <div class="pr-section-title">{note.label} • Crew log</div>
+              <svg viewBox="0 0 164 164" width="112" height="112" aria-hidden="true">
+                <Fragment set:html={port(note.key)} />
+                <text x="82" y="133" text-anchor="middle" font-size="35">{note.label}</text>
+              </svg>
+              <h2 class="pr-heading" tabindex="-1">{note.title}</h2>
+              <p>{note.text}</p>
+              {notes.filter(other => other.destination === id && other !== note).map(other => (
+                <button class="pr-button" data-tone="blue" data-pr-go={id} data-key={other.key}
+                  data-pr-discovery={other.discovery}>Turn the page to {other.label} ›</button>
+              ))}
+            </article>
+          ))}
+          <button class="pr-button" data-pr-close>Back to the chart</button>
+        </dialog>
+      ))}
+      <section class="pr-stack" id="paper" aria-label="Crew log entries">
+        {notes.map(note => (
+          <details class="pr-card">
+            <summary>{note.label} · {note.title}</summary>
+            <p>{note.text}</p>
+          </details>
+        ))}
+      </section>
+    </main>
+
+    <script>
+      import { defineConnected } from 'playroom-theme/elements'
+      import { bindScene } from 'playroom-theme/scene-links'
+      import { worlds } from 'playroom-theme/worlds'
+      import { chart } from '../crew.js'
+
+      const map = document.getElementById('chart')
+      const site = document.querySelector('main')
+      if (map && site) {
+        const tour = worlds(site, {
+          history: false,
+          onActivate({ key, id }) {
+            const log = document.getElementById(id)
+            if (!(log instanceof HTMLDialogElement)) return
+            log.setAttribute('aria-label', key + ' crew log')
+            for (const page of log.querySelectorAll<HTMLElement>('[data-note]'))
+              page.hidden = page.dataset.note !== key
+            log.querySelector<HTMLHeadingElement>('article:not([hidden]) h2')?.focus({ preventScroll: true })
+          }
+        })
+        bindScene(map, { project: chart, world: tour, breakpoint: 440 })
+        defineConnected()
+      }
+    </script>
+
+    <style>
+      body {
+        --face: var(--pr-paper);
+        background: radial-gradient(ellipse at top, #1687a6, #103565 74%);
+        min-height: 100svh;
+        padding: clamp(.5rem, 2vw, 1.5rem);
+      }
+      main {
+        --pr-container-width: clamp(44rem, 142svh + 1rem, 70rem);
+        --pr-sidebar-width: 16rem;
+        --pr-gap: .8rem;
+      }
+      header { justify-content: space-between; }
+      h1 { font-size: clamp(2.1rem, 6vw, 4.4rem); }
+      #home:has(pr-connected:empty), main:has(pr-connected:not(:empty)) #paper { display: none; }
+      pr-connected { --blue: var(--pr-gold); background: var(--pr-sky); }
+      pr-connected :global(.pr-caption), text { font-family: var(--pr-display); fill: var(--pr-navy); }
+      pr-connected :global(.pr-thread) { stroke: var(--pr-navy); }
+      label { font: 700 1.1rem var(--pr-display); padding: .25rem; }
+      input { width: min(50%, 18rem); }
+      .pr-collection { --pr-item-min: 10rem; }
+      nav button { justify-content: flex-start; padding: .3rem .65rem; gap: .65rem; }
+      .stamp { margin-left: auto; border: 2px dashed; border-radius: 50%; width: 1.6em; }
+      .stamp span { visibility: hidden; }
+      [data-pr-discovered] .stamp { background: var(--pr-mint); border-style: solid; }
+      [data-pr-discovered] .stamp span { visibility: visible; }
+      article svg { margin: auto; }
+      [data-pr-close] { margin-top: var(--pr-gap); }
+    </style>
+  </body>
+</html>

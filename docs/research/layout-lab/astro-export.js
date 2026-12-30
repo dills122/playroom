@@ -1,10 +1,52 @@
+function astroSceneSource(mode) {
+  return `import { defineConnected } from 'playroom-theme/elements'
+import { bindScene } from 'playroom-theme/scene-links'
+import { worlds } from 'playroom-theme/worlds'
+import project from '../project.json'
+
+const site = document.querySelector('main')
+const drawing = document.getElementById('drawing')
+const notice = document.getElementById('destination')
+const stops = project.destinations ?? []
+
+function show(message) {
+  notice.textContent = message
+  notice.hidden = false
+}
+
+const activities = Object.fromEntries(stops
+  .filter(stop => stop.kind === 'activity')
+  .map(stop => [stop.id, () => show(stop.title + ' · ' + stop.text)]))
+
+site.addEventListener('pr:room', () => { notice.hidden = true })
+const tour = worlds(site, {
+  history: false,
+  destinations: stops,
+  activities,
+  returnTarget: () => drawing.querySelector('button[aria-pressed="true"]')
+})
+
+drawing.addEventListener('pr-activate', () => { notice.hidden = true })
+bindScene(drawing, {
+  project: { ...project, destinations: stops },
+  root: site,
+  world: tour,
+  breakpoint: 550,
+  mode: '${mode === 'presentation' ? 'presentation' : 'interactive'}',
+  onSelect: sign => show(sign.label + ' selected'),
+  onError: show
+})
+defineConnected()
+`
+}
+
 // Keep user-authored text, artwork and addresses entirely in data. No project
 // value is interpolated into JS, CSS, markup, filenames or install commands.
-async function exportAstro(project, key, mode) {
+async function astroFiles(project, mode, bundle = true) {
   const encode = s => new TextEncoder().encode(s)
   const files = {}
   const archive = 'playroom-theme.tgz'
-  if (location.protocol !== 'file:') {
+  if (bundle && location.protocol !== 'file:') {
     try {
       const response = await fetch('../../../starters/' + archive)
       if (response.ok) {
@@ -21,7 +63,7 @@ async function exportAstro(project, key, mode) {
     private: true,
     type: 'module',
     scripts: { dev:'astro dev', build:'astro build', preview:'astro preview' },
-    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.22.1' },
+    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.23.0' },
   }
   files['package.json'] = encode(JSON.stringify(manifest, null, 2) + '\n')
   files['project.json'] = encode(JSON.stringify(project, null, 2) + '\n')
@@ -35,7 +77,7 @@ Start with Node.js 24 and npm. Run these commands from the unzipped folder.
 Open the local URL Astro prints. Run npm run build to make the static site in dist/.
 Run npm run preview to check it. Use a web server to serve dist/.
 
-${embedded ? 'The included Playroom 0.22.1 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.22.1 from npm. Download again from the hosted editor for the bundled package.'}
+${embedded ? 'The included Playroom 0.23.0 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.23.0 from npm. Download again from the hosted editor for the bundled package.'}
 
 ## Make it yours
 
@@ -92,47 +134,7 @@ const stops = project.destinations ?? []
   </body>
 </html>
 `)
-  files['src/scene.js'] = encode(`import { defineConnected } from 'playroom-theme/elements'
-import { bindScene } from 'playroom-theme/scene-links'
-import { worlds } from 'playroom-theme/worlds'
-import project from '../project.json'
-
-const site = document.querySelector('main')
-const drawing = document.getElementById('drawing')
-const notice = document.getElementById('destination')
-const stops = project.destinations ?? []
-
-function show(message) {
-  notice.textContent = message
-  notice.hidden = false
-}
-
-const activities = Object.fromEntries(stops
-  .filter(stop => stop.kind === 'activity')
-  .map(stop => [stop.id, () => show(stop.title + ' · ' + stop.text)]))
-
-site.addEventListener('pr:room', () => { notice.hidden = true })
-const tour = worlds(site, {
-  history: false,
-  destinations: stops,
-  activities,
-  returnTarget: () => drawing.querySelector('button[aria-pressed="true"]')
-})
-
-drawing.addEventListener('pr-activate', ({ detail }) => {
-  notice.hidden = true
-  if (!detail.layer.destination) show(detail.layer.label + ' selected')
-})
-bindScene(drawing, {
-  project: { ...project, destinations: stops },
-  root: site,
-  world: tour,
-  breakpoint: 550,
-  mode: '${mode === 'presentation' ? 'presentation' : 'interactive'}',
-  onError: show
-})
-defineConnected()
-`)
+  files['src/scene.js'] = encode(astroSceneSource(mode))
   files['src/site.css'] = encode(`body { background: var(--pr-sky); min-height: 100svh; padding: .75rem; }
 main { max-width: 62rem; margin: auto; }
 h1 { text-align: center; padding: .6rem; font-size: clamp(1.7rem, 5vw, 3rem); }
@@ -161,6 +163,11 @@ dialog::backdrop { background: #092351a6; }
 nav [aria-current] { color: white; background: var(--pr-navy); }
 nav [data-pr-visited]:not([aria-current])::before { content: '★ '; }
 `)
+  return files
+}
+
+async function exportAstro(project, key, mode) {
+  const files = await astroFiles(project, mode)
   downloadZip(files, key + '-astro.zip')
-  return embedded
+  return !!files['playroom-theme.tgz']
 }

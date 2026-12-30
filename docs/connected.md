@@ -2,7 +2,7 @@
 
 Start with [Bubble Bay](research/layout-lab/connected.html#bubble-bay) or [Cloud Nine](research/layout-lab/connected.html#cloud-nine). [Edit a sign and try the result](lab63.md), then [connect the scene to a slider and progress](scene-links.md) in your project.
 
-[Open Layout Lab 6.3](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
+[Open Layout Lab 6.4](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
 
 | Starter | Try this |
 | --- | --- |

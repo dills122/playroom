@@ -1,6 +1,9 @@
 export type DialogRoot = Document | Element | ShadowRoot
+export type { Activation } from './activation.mjs'
 
 export interface DialogOptions {
+  /** Fires after the native dialog actually opens, once per activation. */
+  onActivate?: (event: import('./activation.mjs').Activation) => void
   /** Release listeners and close dialogs opened by this binding on abort. */
   signal?: AbortSignal
   /** Used only if native focus restoration did not find a focused element. */

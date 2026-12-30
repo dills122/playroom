@@ -39,6 +39,9 @@ import { project } from '../map.js'
           </details>
         ))}
       </noscript>
+      {Object.keys(import.meta.glob('./crew.astro')).length > 0 && (
+        <a class="pr-button" href="./crew/" target="_blank" rel="noopener">Pip’s crew log ↗</a>
+      )}
     </main>
     <script>
       import { defineConnected } from 'playroom-theme/elements'

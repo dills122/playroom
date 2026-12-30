@@ -1,5 +1,7 @@
 # Layout Lab 6.3
 
+For layout comparisons, sign code and export checks, see [Journeys in Layout Lab 6.4](lab64.md).
+
 Use the [scene editor](research/layout-lab/connected.html) to turn a picture into a small site. A **sign** is a clickable part of the drawing. A **destination** is what opens when you press it. The editor keeps a local draft per starter when browser storage is available. Use **Export → Project JSON** to keep a separate copy.
 
 ## Try a first edit
@@ -38,7 +40,7 @@ The discovery count normally gives one point per unique destination. To count tw
 | Starter ZIP | Get the offline version with separate local files, licenses and project JSON. |
 | Astro ZIP | Start a project with an Astro page, Playroom imports, an editable stylesheet and project JSON. |
 
-For Astro ZIP, unzip the download and run `npm install` followed by `npm run dev` in that folder with Node 24. Run `npm run build` for the static site. The hosted editor includes the Playroom package archive when available. Keep it beside `package.json`. If the editor cannot fetch that archive, the project pins `playroom-theme@0.22.1` from npm and needs that version to be published. Installing Astro 7.5.3 also needs npm access or a populated cache.
+For Astro ZIP, unzip the download and run `npm install` followed by `npm run dev` in that folder with Node 24. Run `npm run build` for the static site. The hosted editor includes the Playroom package archive when available. Keep it beside `package.json`. If the editor cannot fetch that archive, the project pins `playroom-theme@0.23.0` from npm and needs that version to be published. Installing Astro 7.5.3 also needs npm access or a populated cache.
 
 - Replace `project.json` after editing the scene. Imported project text stays in JSON.
 - `src/pages/index.astro` supplies the controls, directory and a reading fallback without JavaScript.

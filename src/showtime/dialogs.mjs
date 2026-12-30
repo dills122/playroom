@@ -1,8 +1,10 @@
+import { activation } from './activation.mjs'
+
 // The id belongs to the Web Component. Worlds owns native dialog ids.
 const triggers = 'button[data-pr-open],summary[data-pr-open]'
 const watched = triggers + ',pr-dialog,[data-pr-content]'
 
-export function bindDialogs(root = document, { signal, returnTarget } = {}) {
+export function bindDialogs(root = document, { signal, returnTarget, onActivate } = {}) {
   if (!root?.querySelectorAll || !root.addEventListener)
     throw new TypeError('bindDialogs needs a document, element or shadow root.')
   const active = new Map()
@@ -45,6 +47,10 @@ export function bindDialogs(root = document, { signal, returnTarget } = {}) {
     active.delete(dialog)
     dialog.removeEventListener('close', closed)
     const { opener, scope, id, content, marker } = entry
+    if (entry.labelledBy !== undefined) {
+      if (entry.labelledBy === null) dialog.removeAttribute('aria-labelledby')
+      else dialog.setAttribute('aria-labelledby', entry.labelledBy)
+    }
     if (marker && content.parentNode === dialog) marker.replaceWith(content)
     else marker?.remove()
 
@@ -56,8 +62,10 @@ export function bindDialogs(root = document, { signal, returnTarget } = {}) {
     const candidates = [...scope.querySelectorAll(triggers)].filter(
       el => el.dataset.prOpen === id && owner(el) === scope && !el.matches(':disabled,[aria-disabled="true"]'))
     const target = returnTarget?.(id, opener)
+    const sameKey = opener.dataset.key && candidates.find(el => el.dataset.key === opener.dataset.key)
+    if (sameKey) candidates.unshift(sameKey)
+    if (candidates.includes(opener)) candidates.unshift(opener)
     if (target) candidates.unshift(target)
-    else if (candidates.includes(opener)) candidates.unshift(opener)
     for (const el of candidates) {
       el.focus({ preventScroll: true })
       if (el.getRootNode().activeElement === el) break
@@ -93,6 +101,11 @@ export function bindDialogs(root = document, { signal, returnTarget } = {}) {
     active.set(dialog, entry)
     dialog.addEventListener('close', closed)
     if (content) {
+      const label = content.getAttribute('aria-labelledby')
+      if (label) {
+        entry.labelledBy = dialog.getAttribute('aria-labelledby')
+        dialog.setAttribute('aria-labelledby', label)
+      }
       entry.marker = dialog.ownerDocument.createComment('pr-content')
       content.before(entry.marker)
       dialog.prepend(content)
@@ -100,6 +113,7 @@ export function bindDialogs(root = document, { signal, returnTarget } = {}) {
     try {
       host.controller.open()
       event.preventDefault()
+      if (dialog.open) onActivate?.(activation(entry.id, { opener: trigger }))
     } finally {
       if (!dialog.open) finish(dialog)
     }

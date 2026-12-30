@@ -743,11 +743,14 @@
       const editLink = button('Link sign', () => linkRooms(l.key))
       editLink.disabled = !!locked
       editLink.setAttribute('aria-haspopup', 'dialog')
-      const testLink = button('Try it', () => preview(l.destination))
+      const testLink = button('Try it', () => preview(l.destination, l.key))
       testLink.setAttribute('aria-haspopup', 'dialog')
       actions.append(editLink, testLink)
       action.append(actions)
-      out.append(action)
+      const code = button('View sign code', () => journeys('code'))
+      code.id = 'signCode'
+      code.setAttribute('aria-haspopup', 'dialog')
+      out.append(action, code)
       describeAction()
     }
     if (locked) {
@@ -1110,7 +1113,7 @@
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
     $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
-    document.title = project.title + ' · Layout Lab 6.3 · Playroom'
+    document.title = project.title + ' · Layout Lab 6.4 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1323,7 +1326,7 @@
     $('connections').querySelector('summary').focus()
     $('review').scrollIntoView({ block:'start' })
   }
-  function inspectActions(comparison) {
+  function inspectActions(comparison, actions = Playroom.sceneActions(project)) {
     const routes = project.destinations || []
     const routeIds = new Set(['home', ...routes.map(d => d.id)])
     const seen = new Set(), warnings = []
@@ -1332,7 +1335,8 @@
     for (const v of ['wide','tall']) {
       const f = project[v]
       if (!f) continue
-      const visible = new Set(resolveConnected(f, project.value, project.selected).controls.map(l => l.key))
+      const visible = new Set(actions[v].map(l => l.key))
+      const direct = new Set(actions[v].filter(a => a.discovery === a.destination).map(a => a.discovery))
       const explicit = new Map()
       for (const l of f.layers.filter(target)) {
         if (l.discovery) {
@@ -1340,6 +1344,8 @@
           if (previous) warn(v, l, 'Discovery “' + l.discovery + '” already belongs to ' + previous.label + '. Give each sign its own key.')
           explicit.set(l.discovery, l)
           if (!l.destination || l.destination === 'home') warn(v, l, 'A discovery needs a destination.')
+          else if (l.discovery !== l.destination && direct.has(l.discovery))
+            warn(v, l, 'This discovery uses another destination’s ID. Give it a different key to count both.')
         }
         if (!visible.has(l.key)) {
           if (l.destination) warn(v, l, 'Hidden sign. Show it or its parent to reach this stop.')
@@ -1363,6 +1369,21 @@
     for (const id of seen) if (next.has(id)) seen.add(next.get(id))
     for (const d of routes) if (!seen.has(d.id))
       warn(null, null, d.title + ' is only in the text directory. Link a sign to it to make it reachable from the drawing.')
+    const examined = new Set()
+    for (const id of next.keys()) {
+      let step = id
+      const path = new Set()
+      while (next.has(step) && !examined.has(step)) {
+        if (path.has(step)) {
+          const name = routes.find(route => route.id === step).title
+          warn(null, null, 'Next stop loops back to ' + name + '. Visitors can still use Home.')
+          break
+        }
+        path.add(step)
+        step = next.get(step)
+      }
+      for (const visit of path) examined.add(visit)
+    }
     for (const {key, fields} of comparison.changes) {
       if (fields.includes('destination') || fields.includes('action'))
         warn('wide', project.wide.layers.find(l => l.key === key), 'Different action in tall. Link both layouts to match them.')
@@ -1719,21 +1740,56 @@
   }
   $('linkApply').onclick = () => updateLink(false)
   $('unlink').onclick = () => updateLink(true)
+  const journeys = installJourneys({
+    kinds, target,
+    read() {
+      stop()
+      const snapshot = { ...project, destinations: project.destinations ?? [] }
+      const actions = Playroom.sceneActions(snapshot)
+      return {project:snapshot, picked, variant, actions, mode:$('mode').value,
+        warnings:inspectActions(auditFrames(project), actions)}
+    },
+    locked: (v, l) => isLockedIn(l, project[v]),
+    editSign(v, id) {
+      if ($('downloads').open) $('downloads').close()
+      $(v).click()
+      pick(id, true)
+      if (resolved(id) && !isLocked(layer())) linkRooms(id)
+      else {
+        const item = $('stack').querySelector('.layer button:first-child[aria-pressed=true]')
+        item?.focus()
+        item?.scrollIntoView({block:'center'})
+      }
+    },
+    trySign(v, id, signKey) {
+      preview(id, signKey, v)
+      $('closePreview').textContent = 'Back to Journeys'
+    },
+    verify: project => verifySceneExport(project),
+  })
+  $('journeyStart').onclick = () => journeys()
+  $('checkExport').onclick = () => journeys('check')
   const previewFrame = $('sitePreview').querySelector('iframe')
-  function preview(destination = '') {
+  function preview(destination = '', signKey, targetVariant = variant) {
     stop()
     $('closePreview').textContent = $('roomBox').open ? 'Back to links' : 'Back to editor'
     $('previewSize').hidden = !project.tall
-    pressed($('previewSize'), variant === 'tall')
-    previewFrame.classList.toggle('phone', variant === 'tall')
-    previewFrame.srcdoc = html(true, { destination })
+    pressed($('previewSize'), targetVariant === 'tall')
+    previewFrame.classList.toggle('phone', targetVariant === 'tall')
+    previewFrame.srcdoc = html(true, { destination, signKey, variant: targetVariant })
     $('sitePreview').showModal()
   }
   $('preview').onclick = $('trySite').onclick = () => preview()
-  $('previewSize').onclick = () => pressed($('previewSize'), previewFrame.classList.toggle('phone'))
-  $('restartPreview').onclick = () => { previewFrame.srcdoc = html(true, {}) }
+  $('previewSize').onclick = () => {
+    const phone = previewFrame.classList.toggle('phone')
+    pressed($('previewSize'), phone)
+    previewFrame.contentWindow.postMessage({ layout: phone ? 'tall' : 'wide' }, '*')
+  }
+  $('restartPreview').onclick = () => {
+    previewFrame.srcdoc = html(true, { variant: previewFrame.classList.contains('phone') ? 'tall' : 'wide' })
+  }
   $('sitePreview').onclose = () => previewFrame.removeAttribute('srcdoc')
-  function launch(preview) {
+  function launch(preview, probe) {
     const p = JSON.parse(document.getElementById('project').textContent)
     const board = document.getElementById('drawing'),
       box = document.getElementById('home'),
@@ -1756,31 +1812,27 @@
     const world =
       entries.length &&
       Playroom.worlds(document.querySelector('main'), {
-        id: preview ? undefined : 'export-' + p.title,
-        history: !preview,
+        id: preview || probe ? undefined : 'export-' + p.title,
+        history: !preview && !probe,
         destinations: entries,
         activities,
         returnTarget: () => board.querySelector('button[aria-pressed="true"]'),
       })
-    const signs = [p.wide, p.tall].filter(Boolean).flatMap(f => f.layers)
-      .filter(l => !l.hidden && (l.type === 'control' || l.type === 'art' && l.interactive))
-    const keys = new Set(signs.map(l => l.discovery || l.destination).filter(k => k && k !== 'home'))
-    // A directory visit tells us which destination opened, not which alias was pressed.
-    const direct = new Set(signs.filter(l => !l.discovery).map(l => l.destination))
-    let visiting
-    function updateCount(state) {
+    function found(state) {
       if (state.total) progress.textContent = state.count + ' of ' + state.total + ' found'
     }
-    const seen = world && Playroom.discoveries(keys, {
-      initial: world.visited.filter(id => direct.has(id)),
-      onChange(_, state) { updateCount(state) }
+    const actions = world && Playroom.sceneInteractions({ ...p, destinations: entries }, {
+      world, root: document,
+      onDiscover(_, state) { found(state) },
+      onSelect(sign) { message(sign.label + ' selected') },
+      onError: message,
     })
-    if (seen) {
-      updateCount(seen)
-      document.addEventListener('pr:visit', ({detail}) => {
-        if (detail.world === world && detail.id !== visiting && direct.has(detail.id)) seen.mark(detail.id)
-      })
+    function message(text) {
+      status.textContent = text
+      status.hidden = false
     }
+    if (actions) found(actions.discoveries)
+    let forced = probe?.variant || preview?.variant
     document.querySelector('span').textContent = p.parameter
     dial.value = p.value
     let selected = p.selected,
@@ -1790,7 +1842,7 @@
       const w = box.clientWidth,
         h = box.clientHeight
       if (!w || !h) return
-      const next = p.tall && w / h < 1.06 ? 'tall' : 'wide',
+      const next = p.tall && (forced ? forced === 'tall' : w / h < 1.06) ? 'tall' : 'wide',
         f = p[next]
       board.style.width = Math.floor(Math.min(w, (h * f.width) / f.height)) + 'px'
       if (!controller)
@@ -1800,27 +1852,35 @@
           activate(k, l) {
             selected = k
             status.hidden = true
-            if (world && l.destination) {
-              visiting = l.destination
-              try {
-                if (world.go(l.destination)) {
-                  seen.mark(l.discovery || l.destination)
-                  return
-                }
-              } finally { visiting = undefined }
-            }
-            status.textContent = l.destination ? l.label + ' → ' + l.destination : l.label + ' selected'
-            status.hidden = false
+            if (!actions) return message(l.destination ? l.label + ' → ' + l.destination : l.label + ' selected')
+            const opener = board.querySelector('button[aria-pressed="true"]')
+            opener?.focus({ preventScroll: true })
+            actions.activate(l, opener)
           },
         })
       else if (next !== variant) controller.update({ ...p, selected, value: +dial.value }, next)
       else controller.refresh()
+      const first = !variant
       variant = next
+      if (first) ready()
     }
     dial.oninput = () => controller?.set(+dial.value)
     fit()
     new ResizeObserver(fit).observe(box)
-    if (preview?.destination && world) world.go(preview.destination)
+    if (preview) addEventListener('message', event => {
+      if (event.source !== parent || !['wide', 'tall'].includes(event.data?.layout)) return
+      forced = event.data.layout
+      fit()
+    })
+    // An embedded phone preview can start out with a zero-sized drawing.
+    // Only replay the requested click once the first fit has rendered controls.
+    function ready() {
+      if (preview?.signKey) {
+        const button = [...board.querySelectorAll('button[data-key]')].find(el => el.dataset.key === preview.signKey)
+        button?.click()
+      } else if (preview?.destination && world) world.go(preview.destination)
+      if (probe) probe.inspect(board, world, actions?.discoveries, p)
+    }
   }
   function bytes(name) {
     return Uint8Array.from(atob(LabBundle[name]), (c) => c.charCodeAt(0))
@@ -1828,7 +1888,7 @@
   function text(name) {
     return new TextDecoder().decode(bytes(name))
   }
-  function html(offline, preview) {
+  function html(offline, preview, scene = project, testVariant) {
     const font = 'fonts/fredoka-700.woff2',
       js = 'dist/connected.js',
       worlds = 'dist/worlds.js',
@@ -1871,19 +1931,101 @@ ${
       '</script>'
     : ''
 }
-<script type="application/json" id="project">${JSON.stringify(project).replaceAll(
+<script type="application/json" id="project">${JSON.stringify(scene).replaceAll(
       '<',
       '\\u003c'
     )}</script>
 ${offline ? '<script>' + text(js) + '</script>' : '<script src="' + js + '"></script>'}
 ${
-  project.destinations?.length
+  scene.destinations?.length
     ? offline
-      ? '<script>' + text(worlds) + '</script><script>' + text('dist/discoveries.js') + '</script>'
-      : '<script src="' + worlds + '"></script><script src="dist/discoveries.js"></script>'
+      ? '<script>' + text(worlds) + '</script><script>' + text('dist/scene-actions.js') + '</script>'
+      : '<script src="' + worlds + '"></script><script src="dist/scene-actions.js"></script>'
     : ''
 }
-<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')})</script></body></html>`
+<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script></body></html>`
+  }
+  // This function is serialized only into the disposable checks, never into downloads.
+  // Observe real rendered buttons and accepted visits without leaving the sandbox.
+  function inspectExport(board, world, seen, scene) {
+    let visit
+    document.addEventListener('pr:visit', event => { visit = event.detail.action })
+    const routes = new Map(scene.destinations?.map(entry => [entry.id, entry]))
+    const signs = []
+    for (const button of [...board.querySelectorAll('button[data-key]')]) {
+      const { key, destination } = button.dataset
+      const sign = { key, destination: destination || null, discovery: null }
+      signs.push(sign)
+      if (routes.get(destination)?.kind === 'link') continue
+      visit = null
+      button.click()
+      sign.destination = visit?.id || null
+      sign.discovery = visit && visit.id !== world.home ? visit.discovery : null
+      document.querySelector('dialog[open]')?.close()
+      if (world && world.current !== world.home) world.go(world.home)
+    }
+    parent.postMessage({ type: 'playroom-export-check', signs, count: seen?.count || 0 }, '*')
+  }
+  function checkPlayer(scene, variant, preview) {
+    return new Promise((resolve, reject) => {
+      const frame = document.createElement('iframe')
+      frame.sandbox = 'allow-scripts'
+      frame.inert = true
+      frame.setAttribute('aria-hidden', 'true')
+      frame.style.cssText = 'position:fixed;left:-4000px;top:0;visibility:hidden;border:none'
+      frame.width = variant === 'wide' ? 1080 : 390
+      frame.height = variant === 'wide' ? 680 : 830
+      function finish(reply) {
+        clearTimeout(timeout)
+        removeEventListener('message', receive)
+        frame.remove()
+        if (reply) resolve(reply)
+        else reject(Error('The ' + variant + ' player did not report back.'))
+      }
+      function receive(event) {
+        if (event.source === frame.contentWindow && event.data?.type === 'playroom-export-check')
+          finish(event.data)
+      }
+      frame.srcdoc = html(true, preview ? {variant} : null, scene, variant)
+      const timeout = setTimeout(() => finish(null), 8500)
+      addEventListener('message', receive)
+      document.body.append(frame)
+    })
+  }
+  async function verifySceneExport(snapshot) {
+    const scene = structuredClone(snapshot)
+    scene.destinations ??= []
+    const checks = []
+    const add = (label, ok, detail) => checks.push({ label, ok, detail })
+    const actions = Playroom.sceneActions(scene)
+    const links = new Set(scene.destinations.filter(d => d.kind === 'link').map(d => d.id))
+    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+    for (const variant of scene.tall ? ['wide','tall'] : ['wide']) {
+      const expected = actions[variant]
+      const expectedCount = new Set(expected.filter(a => !links.has(a.destination))
+        .map(a => a.discovery).filter(Boolean)).size
+      const [preview, offline] = await Promise.all([true, false].map(mode => checkPlayer(scene, variant, mode)))
+      const failed = expected.filter(action => [preview, offline].some(run => {
+        const sign = run.signs.find(s => s.key === action.key)
+        return !sign || sign.destination !== action.destination ||
+          (!links.has(action.destination) && sign.discovery !== action.discovery)
+      }))
+      const ok = !failed.length && preview.count === expectedCount && offline.count === expectedCount &&
+        preview.signs.length === expected.length && same(preview.signs, offline.signs)
+      add(variant === 'wide' ? 'Wide player' : 'Tall player', ok, ok
+        ? 'Preview and offline HTML agree on all ' + expected.length + ' signs. Web links stay closed.'
+        : failed.length ? 'Check the links for ' + failed.map(a => a.label).join(', ') + '.'
+          : 'The rendered controls or discovery totals differ from the drawing.')
+    }
+    const mode = $('mode').value
+    const files = await astroFiles(scene, mode, false)
+    const read = path => new TextDecoder().decode(files[path])
+    const data = JSON.parse(read('project.json'))
+    const ok = same(data, scene) && same(actions, Playroom.sceneActions(data)) &&
+      read('src/scene.js') === astroSceneSource(mode) && read('src/pages/index.astro').includes('../scene.js')
+    add('Astro source', ok, ok ? 'Project data and setup match. Build the ZIP in Node to test the compiled site.'
+      : 'The Astro files differ from the editor project.')
+    return { ok: checks.every(check => check.ok), checks }
   }
   function saveFile(contents, name, type) {
     const a = el('a')
@@ -1911,7 +2053,7 @@ ${
       files[name] = bytes(name)
     if (project.destinations?.length) {
       files['dist/worlds.js'] = bytes('dist/worlds.js')
-      files['dist/discoveries.js'] = bytes('dist/discoveries.js')
+      files['dist/scene-actions.js'] = bytes('dist/scene-actions.js')
     }
     downloadZip(files, key + '-starter.zip')
   }
@@ -1931,7 +2073,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.22.1. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.23.0. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {
