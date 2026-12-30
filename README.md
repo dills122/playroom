@@ -8,6 +8,8 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 **In 0.21** · [Link scenes in Layout Lab 6.2](https://dills122.github.io/playroom/docs/research/layout-lab/author.html) · [Link controls using HTML](docs/auto-links.md) · [Try the inspector](https://dills122.github.io/playroom/docs/inspector/) · [Generate a small bundle](docs/check.md) · [Add covers and camera moves](docs/effects.md) · [Compare six rebuilds](docs/research/after-school-021/README.md)
 
+**[Your first Astro site · Moon Mail](https://dills122.github.io/playroom/starters/moon-mail/)** · [Source](examples/moon-mail/src/pages/index.astro) · Start with an empty folder. Add Playroom styles, build an inbox, wire a letter to a button and try your own colors. Each step includes the working page and its code.
+
 **[Build a radio with Astro](https://dills122.github.io/playroom/starters/astro/)** · [Source](examples/astro-radio/README.md) · Connect three inputs, move a dial, save a choice and reuse the component twice. The starter includes the Playroom package it was built with.
 
 **In 0.18** · [Pair a picture with a menu](docs/connected.md#pair-a-picture-with-a-menu) · [Restore controls](docs/web-components.md#restore-a-picker-and-sequence-together) · [Search selected fields](docs/catalog-options.md) · [Print a sheet](docs/design-recipes.md#print-one-activity-inside-a-site) · [Six site reports](docs/research/after-school-018/README.md)

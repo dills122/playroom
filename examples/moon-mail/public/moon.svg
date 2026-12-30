@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 224" width="312" height="224">
+  <title>Luna riding in a winged airmail envelope</title>
+  <defs>
+    <linearGradient id="paper" x2=".35" y2="1">
+      <stop stop-color="#fffdf1"/><stop offset=".68" stop-color="#ffedbe"/><stop offset="1" stop-color="#ecad5a"/>
+    </linearGradient>
+    <linearGradient id="feather" x2="0" y2="1">
+      <stop stop-color="white"/><stop offset=".64" stop-color="#defaff"/><stop offset="1" stop-color="#78bbef"/>
+    </linearGradient>
+    <radialGradient id="gold" cx=".32" cy=".27" r=".8">
+      <stop stop-color="#ffffac"/><stop offset=".67" stop-color="#ffdc4d"/><stop offset="1" stop-color="#ec8a19"/>
+    </radialGradient>
+    <g id="wing">
+      <path fill="url(#feather)" d="M85 125Q67 114 45 103Q7 82 10 97Q11 108 33 120Q7 113 14 128Q19 136 39 141Q20 141 26 152Q34 165 82 160Z"/>
+      <path fill="none" stroke-width="3" stroke="#5194c1" d="M34 120q8 5 26 10M40 141l13 3"/>
+    </g>
+    <path id="star" d="m0-16 5 10 11 3-8 7 1 11-9-5-10 5 2-11-9-8 12-2Z" fill="url(#gold)" stroke="#38254b" stroke-width="3.5" stroke-linejoin="round"/>
+    <pattern id="stripe" width="36" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-24)">
+      <path fill="#df484e" d="M0 0h11v10H0z"/><path fill="#3068bb" d="M18 0h11v10H18z"/>
+    </pattern>
+  </defs>
+  <use href="#star" transform="translate(63 57) rotate(-14) scale(.85)"/>
+  <use href="#star" transform="translate(254 38) rotate(15)"/>
+  <use href="#star" transform="translate(258 178) rotate(8) scale(.64)"/>
+  <g stroke="#312242" stroke-linejoin="round" stroke-linecap="round" stroke-width="5" transform="rotate(-9 155 115)">
+    <use href="#wing"/><use href="#wing" transform="translate(310 0) scale(-1 1)"/>
+    <path d="M72 106 145 46Q154 38 165 46L238 106V198H72Z" fill="#bf6255"/>
+    <path d="M79 106 155 51 232 106 155 165Z" fill="#7e3b62" stroke-width="2"/>
+    <path d="M148 16C77 21 66 135 159 141Q202 139 218 98Q221 87 211 91C161 107 122 63 155 25Q161 16 148 16Z" fill="url(#gold)"/>
+    <path d="M103 58Q111 31 138 26" stroke="#fffad1" stroke-width="8" fill="none"/>
+    <path d="M99 71v2" stroke="#fffad1" stroke-width="7"/>
+    <ellipse cx="117" cy="82" rx="5" ry="9" stroke="none" fill="#312242"/>
+    <ellipse cx="149" cy="87" rx="5" ry="9" stroke="none" fill="#312242"/>
+    <path d="M121 99q6 15 19 3" fill="none" stroke-width="4"/>
+    <path d="M106 94h5m43 7h6" stroke="#ff8e6c" stroke-width="8"/>
+    <path d="M70 105 155 154 240 105 240 190Q240 200 230 200H80Q70 200 70 190Z" fill="url(#paper)"/>
+    <path d="M74 195 142 146Q155 139 168 146L236 195" fill="#fff2d1" stroke-width="4"/>
+    <path d="M76 183H234V193H76Z" stroke="none" fill="url(#stripe)"/>
+    <circle cx="155" cy="153" r="24" fill="#bd3248" stroke-width="4"/>
+    <circle cx="155" cy="150" r="20" fill="#ff5e55" stroke="none"/>
+    <use href="#star" transform="translate(155 150) scale(.82)"/>
+  </g>
+  <path d="M187 37q1 17 15 18-15 3-16 18-1-16-15-18 14-3 16-18Z" fill="#fffef5" stroke="#453058" stroke-width="3"/>
+</svg>

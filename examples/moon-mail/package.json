@@ -1,0 +1,9 @@
+{
+  "name": "moon-mail",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "astro": "7.5.3",
+    "playroom-theme": "0.21.0"
+  }
+}

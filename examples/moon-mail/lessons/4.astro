@@ -1,0 +1,55 @@
+---
+import 'playroom-theme/playroom.css'
+import 'playroom-theme/elements.css'
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Moon Mail</title>
+  </head>
+  <body data-playroom="shelf">
+    <header class="pr-banner p-5 text-center">
+      <h1 class="pr-display">Moon Mail</h1>
+    </header>
+    <main class="pr-container p-5">
+      <article class="pr-card pr-stack items-center">
+        <span class="pr-chip">1 letter</span>
+        <h2 class="pr-heading">From Luna</h2>
+        <p>Sent from the Sea of Tranquility.</p>
+        <button class="pr-button" aria-haspopup="dialog" disabled>
+          Open letter
+        </button>
+      </article>
+      <pr-dialog>
+        <dialog class="pr-dialog pr-stack" aria-labelledby="subject">
+          <h2 id="subject" class="pr-heading">Dear Earth,</h2>
+          <p>I tried to mail you a moon rock. It floated out of the
+            envelope. Look up tonight and wave if you see it!</p>
+          <p>Love, Luna</p>
+          <form method="dialog">
+            <button class="pr-button">Back to inbox</button>
+          </form>
+        </dialog>
+      </pr-dialog>
+    </main>
+    <script>
+      import { defineDialog, whenReady } from 'playroom-theme/elements'
+      defineDialog()
+
+      const button = document.querySelector('article button')
+      const letter = document.querySelector('pr-dialog')
+      if (button instanceof HTMLButtonElement && letter) {
+        whenReady([letter], () => {
+          button.disabled = false
+          button.onclick = () => {
+            button.focus()
+            letter.controller?.open()
+          }
+        })
+      }
+    </script>
+  </body>
+</html>
