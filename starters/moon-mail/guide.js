@@ -24,7 +24,7 @@
     import: /^---\n[\s\S]*?\n---/,
     body: /^  <body[\s\S]*?<\/body>/m,
     elements: /^import 'playroom-theme\/elements.css'/m,
-    button: /^ +<button [\s\S]*?<\/button>/m,
+    button: /^ +<details>[\s\S]*?<\/button>/m,
     dialog: /^ +<pr-dialog>[\s\S]*?<\/pr-dialog>/m,
     script: /^ +<script>[\s\S]*?<\/script>/m,
     palette: /^ +<body [^>]+>/m,

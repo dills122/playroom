@@ -113,20 +113,20 @@ npm install astro@7.5.3</code></pre>
           <h3>1. Add the Web Component styles</h3>
           <p>Put this below the first import, inside the dashes.</p>
           <pre data-snippet="javascript" data-source="elements"></pre>
-          <h3>2. Add the opener</h3>
-          <p>Paste this just before <code>&lt;/article&gt;</code>. The button stays disabled until its letter is ready.</p>
+          <h3>2. Write the letter</h3>
+          <p>Paste this just before <code>&lt;/article&gt;</code>. Try it now. The browser can open <code>&lt;details&gt;</code> right inside the card, even if the script never loads. The dialog button stays hidden for now.</p>
           <pre data-snippet="html" data-source="button"></pre>
-          <h3>3. Write the letter</h3>
+          <h3>3. Give the letter a window</h3>
           <p>Put this after <code>&lt;/article&gt;</code> and before <code>&lt;/main&gt;</code>. The outer <code>&lt;pr-dialog&gt;</code> gives us Playroom’s controls. The inner <code>&lt;dialog&gt;</code> handles keyboard focus and Escape.</p>
           <pre data-snippet="html" data-source="dialog"></pre>
           <p><code>aria-labelledby</code> points to the heading’s ID so the dialog has a name. A form with <code>method="dialog"</code> closes it without sending anything to a server.</p>
           <h3>4. Connect the button</h3>
           <p>Put this after <code>&lt;/main&gt;</code>, before <code>&lt;/body&gt;</code>. A script runs in your visitor’s browser, where it can react to a click.</p>
           <pre data-snippet="html" data-source="script"></pre>
-          <p><code>defineDialog()</code> registers the one Web Component we use. The selectors find the button inside the article and the letter. <code>whenReady</code> waits for the dialog controller before enabling the button and connecting the click.</p>
+          <p><code>defineDialog()</code> registers the Web Component. Once the dialog is ready, <code>whenReady</code> moves the message into it and swaps the inline opener for the button. If someone is already reading, the letter stays where it is.</p>
           <p>When you click, <code>button.focus()</code> marks where to return. <code>open()</code> on the controller shows the letter.</p>
           <p class="check"><strong>Check your work</strong> Tab to Open letter and press Enter. Press Escape and check that focus returns to the opener. Try Back to inbox with the mouse.</p>
-          <details><summary>Button still disabled?</summary><p>Check that the script sits outside the frontmatter dashes. Keep the button inside the article and the native dialog inside <code>&lt;pr-dialog&gt;</code>. The class <code>pr-dialog</code> supplies the look. The tag and script supply the behavior.</p></details>
+          <details><summary>Letter still opens in the card?</summary><p>Refresh the page with the letter closed. Check that the script sits outside the frontmatter dashes. Keep the button inside the article and the native dialog inside <code>&lt;pr-dialog&gt;</code>.</p></details>
         </section>
         <section data-step="theme" hidden>
           <h2 class="pr-heading">Make it yours</h2>

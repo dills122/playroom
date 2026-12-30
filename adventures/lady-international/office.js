@@ -73,26 +73,19 @@ let current, origin, links
 const seen = new Set()
 const welcome = byId('tip').textContent
 
-function highlight(key) {
-  const spot = spots.find(s => s[0] === key)
-  byId('tip').textContent = spot?.[1] || welcome
-  for (const layer of floor.querySelectorAll('[data-layer]')) {
-    layer.classList.toggle('pointed',layer.dataset.layer === key)
-  }
-  for (const item of directory.children) item.classList.toggle('lit',item.dataset.key === key)
-}
-
 byId('clues').onclick = event => {
   const visible = floor.classList.toggle('show')
   event.currentTarget.setAttribute('aria-pressed',String(visible))
   event.currentTarget.textContent = visible ? 'Hide hints' : 'Show hints'
 }
-for (const root of [floor,directory]) {
-  for (const type of ['focusin','pointerover']) root.addEventListener(type, event => {
-    const key = event.target.closest('[data-key]')?.dataset.key
-    if (key) highlight(key)
+// Connected marks both controls. When one loses hover, keep the keyboard tip.
+for (const type of ['focusin','focusout','pointerover','pointerout']) {
+  byId('office').addEventListener(type, event => {
+    const target = event.target.closest('[data-key]')
+    if (!target) return
+    const key = type.endsWith('out') ? directory.querySelector('[data-partner]')?.dataset.key : target.dataset.key
+    byId('tip').textContent = spots.find(spot => spot[0] === key)?.[1] || welcome
   })
-  for (const type of ['focusout','pointerleave']) root.addEventListener(type,() => highlight())
 }
 
 function present(asFrames) {

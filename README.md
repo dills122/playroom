@@ -47,7 +47,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.21.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.21.1/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, the example gallery, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk. Five framework projects need HTTP for JavaScript modules. Their offline previews include screenshots and links to the live sites.

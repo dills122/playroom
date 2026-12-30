@@ -20,16 +20,21 @@ import 'playroom-theme/elements.css'
         <span class="pr-chip">1 letter</span>
         <h2 class="pr-heading">From Luna</h2>
         <p>Sent from the Sea of Tranquility.</p>
-        <button class="pr-button" aria-haspopup="dialog" disabled>
+        <details>
+          <summary class="pr-button">Open letter</summary>
+          <div id="message" class="pr-stack">
+            <h2 id="subject" class="pr-heading">Dear Earth,</h2>
+            <p>I tried to mail you a moon rock. It floated out of the
+              envelope. Look up tonight and wave if you see it!</p>
+            <p>Love, Luna</p>
+          </div>
+        </details>
+        <button class="pr-button" aria-haspopup="dialog" hidden>
           Open letter
         </button>
       </article>
       <pr-dialog>
         <dialog class="pr-dialog pr-stack" aria-labelledby="subject">
-          <h2 id="subject" class="pr-heading">Dear Earth,</h2>
-          <p>I tried to mail you a moon rock. It floated out of the
-            envelope. Look up tonight and wave if you see it!</p>
-          <p>Love, Luna</p>
           <form method="dialog">
             <button class="pr-button">Back to inbox</button>
           </form>
@@ -41,10 +46,17 @@ import 'playroom-theme/elements.css'
       defineDialog()
 
       const button = document.querySelector('article button')
+      const inline = document.querySelector('details')
+      const message = document.querySelector('#message')
       const letter = document.querySelector('pr-dialog')
-      if (button instanceof HTMLButtonElement && letter) {
+      const dialog = letter?.querySelector('dialog')
+      if (button instanceof HTMLButtonElement && inline && message && letter && dialog) {
         whenReady([letter], () => {
-          button.disabled = false
+          if (inline.open) return
+          dialog.prepend(message)
+          button.hidden = false
+          if (inline.contains(document.activeElement)) button.focus()
+          inline.remove()
           button.onclick = () => {
             button.focus()
             letter.controller?.open()

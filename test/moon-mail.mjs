@@ -26,6 +26,36 @@ function apply(source, parts) {
   return source
 }
 
+async function fallback(browser) {
+  for (const javaScriptEnabled of [false, true]) {
+    const page = await browser.newPage({ javaScriptEnabled, viewport: { width: 320, height: 720 } })
+    page.setDefaultTimeout(6000)
+    if (javaScriptEnabled) await page.route('**/*.js', route => route.abort())
+    for (const path of ['preview/4/', 'preview/']) {
+      await page.goto(guide + path)
+      assert.equal(await page.locator('article button:visible').count(), 0)
+      await page.locator('summary').press('Enter')
+      await page.locator('details[open] #message').waitFor()
+      assert.match(await page.textContent('#message'), /Love, Luna/)
+      assert.equal(await page.locator('#message').count(), 1)
+    }
+    await page.close()
+  }
+  // A reader who opened the inline letter during download should keep reading.
+  const slow = await browser.newPage()
+  slow.setDefaultTimeout(6000)
+  let resume
+  const wait = new Promise(done => { resume = done })
+  await slow.route('**/*.js', async route => { await wait; await route.continue() })
+  await slow.goto(guide + 'preview/', { waitUntil: 'commit' })
+  await slow.locator('summary').press('Enter')
+  resume()
+  await slow.waitForLoadState('load')
+  await slow.locator('details[open] #message').waitFor()
+  assert.equal(await slow.locator('article button:visible').count(), 0)
+  await slow.close()
+}
+
 async function test(engine) {
   const browser = await engine.launch()
   try {
@@ -105,7 +135,8 @@ async function test(engine) {
     await preview.locator('body[data-playroom="shelf"] article').waitFor()
     assert.equal(await open.count(), 0)
     assert.deepEqual(errors, [])
-    console.log(engine.name(), 'Moon Mail edits, copy, six steps, keyboard, responsive widths and scoped styles passed')
+    await fallback(browser)
+    console.log(engine.name(), 'Moon Mail edits, copy, six steps, keyboard, responsive widths, scoped styles and fallback passed')
   } finally {
     await browser.close()
   }

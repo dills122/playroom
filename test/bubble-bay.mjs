@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { cpSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { chromium, firefox, webkit } from 'playwright'
 import { exampleServer } from './worlds/server.mjs'
 import { project } from '../examples/bubble-bay/src/map.js'
@@ -37,15 +41,15 @@ function edit({ page, map }, parts) {
     map = map.replace('svg: sub', 'svg: sub,\n' + parts.angle)
       .replace(buttons, parts.buttons)
       .replace(/export const project[\s\S]+/, parts.project)
-    page = page.replace('</pr-connected>', '</pr-connected>\n' + parts.dial)
+    page = page.replace('\n---', '\n' + parts.data + '\n---')
+      .replace('</pr-connected>', '</pr-connected>\n' + parts.dial)
       .replace('defineConnected()', 'defineConnected()\n' + parts.set)
       .replace('</script>', '</script>\n' + parts.skin)
   }
   if (parts.destination) {
     map = map.replace(/bind: \{ dy: .+/, '$&,\n' + parts.destination)
       .replace(/\]\)\n\}\s*$/, ']),\n' + parts.notes + '\n}')
-    page = page.replace('\n---', '\n' + parts.data + '\n---')
-      .replace('</section>', '</section>\n' + parts.windows)
+    page = page.replace('</section>', '</section>\n' + parts.windows)
       .replace(/<script>[\s\S]*?<\/script>/, parts.script)
   }
   return { page, map }
@@ -113,7 +117,10 @@ async function walk(p) {
       await p.click('#wire')
     }
     if (i >= 4) {
-      const dial = view.locator('input')
+      const dial = view.getByRole('slider', { name: project.parameter })
+      assert.equal(await dial.inputValue(), String(project.value))
+      assert.match(files.page, /value=\{project\.value\}/)
+      assert.match(files.page, /\{project\.parameter\}/)
       await dial.press('End')
       assert.equal(await width(), 800)
       await p.click('#phone')
@@ -171,6 +178,31 @@ async function explore(p) {
   await p.locator('#Reef[open]').waitFor()
 }
 
+// Run with --rebuild under Node 24 after npm ci in examples/bubble-bay.
+// The browser-only CI jobs run on Node 22 without the starter's Astro installation.
+async function rebuild(p, drawing) {
+  const cwd = mkdtempSync(join(tmpdir(), 'bubble-bay-import-'))
+  let server
+  try {
+    const starter = resolve('examples/bubble-bay')
+    for (const file of ['package.json', 'src']) cpSync(join(starter, file), join(cwd, file), { recursive: true })
+    symlinkSync(join(starter, 'node_modules'), join(cwd, 'node_modules'), 'junction')
+    writeFileSync(join(cwd, 'src/bay.json'), JSON.stringify(drawing))
+    writeFileSync(join(cwd, 'src/map.js'), "export { default as project } from './bay.json'\n")
+    execFileSync('npm', ['exec', '--', 'astro', 'build', '--base', '/playroom/'], { cwd })
+    server = await exampleServer(undefined, pathToFileURL(join(cwd, 'dist') + '/'))
+    await p.goto(server.base)
+    await p.locator(reef).waitFor()
+    assert.equal(await p.getByRole('slider', { name: drawing.parameter }).inputValue(), String(drawing.value))
+    const sub = await p.locator('pr-connected').evaluate(el =>
+      el.controller.report.layers.find(l => l.key === 'sub').angle)
+    assert.ok(Math.abs(sub - (-7 + 14 * drawing.value / 100)) < 0.001, 'Sub and dial start together')
+  } finally {
+    server?.server.close()
+    rmSync(cwd, { recursive: true, force: true })
+  }
+}
+
 async function lab(p) {
   await p.setViewportSize({ width: 1360, height: 900 })
   await p.goto(live.base + 'docs/research/layout-lab/connected.html')
@@ -189,10 +221,12 @@ async function lab(p) {
   await p.click('#tall')
   await p.click('#stress')
   assert.match(await p.textContent('#summary'), /101 slider positions/)
+  await p.locator('#dial').fill('80')
   await p.click('#save')
   assert.equal(await p.textContent('#unlinked'), '')
   const [download] = await Promise.all([p.waitForEvent('download'), p.click('#json')])
   const exported = JSON.parse(read(await download.path()))
+  assert.equal(exported.value, 80)
   const spotIn = frame => frame.layers.find(l => l.key === 'Reef')
   const moved = spotIn(exported.wide)
   assert.ok(moved.dx > 0)
@@ -208,6 +242,7 @@ async function lab(p) {
   assert.ok(Math.abs(end - (moved.x + moved.dx)) < 0.001, 'Exported hose ends at Reef')
   await p.click(reef)
   await p.locator('#Reef[open]').waitFor()
+  if (process.argv.includes('--rebuild')) await rebuild(p, exported)
 }
 
 async function test(engine) {
