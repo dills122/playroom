@@ -98,6 +98,7 @@ try {
       ['wireframe', '../../wireframes/index.html#all'],
       ['install', '#get-started'],
       ['astro', '../../starters/moon-mail/index.html'],
+      ['layout tutorial', '../../starters/bubble-bay/index.html'],
       ['pinecone fm', '../../starters/astro/index.html'],
       ['tokens', '../../showcase/index.html#tokens'],
       ['colors', '../theme-studio/index.html'],

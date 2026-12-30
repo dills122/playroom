@@ -930,6 +930,12 @@ nav {
   font-size: 14px;
   line-height: 1.4;
 }
+#help a {
+  display: inline-block;
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
 #tiles b {
   position: absolute;
   left: 5px;
