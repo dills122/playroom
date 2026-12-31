@@ -29,6 +29,7 @@ export async function sectorV(browser, site) {
     }
   })
   const rooms = ['lookout', 'command', 'bunks', 'hangar', 'workshop', 'base']
+  const focused = selector => page.locator(selector).evaluate(el => el === document.activeElement)
   const sizes = [[320,568], [390,844], [672,760], [768,1024], [1024,700], [1280,800]]
   try {
     for (const path of ['index', ...rooms, 'briefing']) {
@@ -98,10 +99,32 @@ export async function sectorV(browser, site) {
       }
     }
     await go('index')
+    // A keyboard user can enter the room immediately or dismiss the preview.
+    // The drawing and the directory share a room key, but have different openers.
+    for (const [opener, entry, other] of [
+      ['#pins [data-key=command]', '.enter-pin', '.enter-room'],
+      ['.rooms [data-room=command]', '.enter-room', '.enter-pin'],
+    ]) {
+      await page.locator(opener).press('Enter')
+      assert.ok(await focused(entry), opener + ' should focus its own entry link')
+      await page.locator(other).focus()
+      await page.keyboard.press('Escape')
+      assert.ok(await focused(opener), 'Escape should return to ' + opener + ' from either link')
+      assert.equal((await controls()).open, 0)
+    }
+    await page.locator('.rooms [data-room=hangar]').click()
+    assert.equal(await focused('.enter-room'), false, 'Pointer activation should keep the current context')
+    await page.locator('#motion').focus()
+    await page.keyboard.press('Escape')
+    assert.ok(await focused('#motion'), 'Closing a preview should leave unrelated focus alone')
+    await page.locator('#pins [data-key=hangar]').evaluate(button => button.click())
+    assert.ok(await focused('#motion'), 'Programmatic selection should not claim the keyboard')
+    await page.keyboard.press('Escape')
     await page.locator('[data-view=inside]').press('Enter')
     assert.equal((await controls()).open, 6)
     for (const key of rooms) {
       await page.locator('#pins [data-key='+key+']').press('Enter')
+      assert.ok(await focused('.enter-pin'), key + ' cutaway should focus its picture link')
       const state = await controls()
       assert.equal(state.room, key)
       assert.equal(state.active, key)
@@ -220,6 +243,12 @@ export async function sectorDependencies(browser, site) {
         assert.equal(state.fallback, asset === 'sector-v.js', why)
         if (tree && (!asset || asset === 'placement.js')) {
           await page.setViewportSize({ width:390, height:844 })
+          const button = page.locator('#pins [data-key=base]')
+          await button.press('Enter')
+          const entry = asset ? '.enter-room' : '.enter-pin'
+          assert.ok(await page.locator(entry).evaluate(el => el === document.activeElement), why)
+          await page.keyboard.press('Escape')
+          assert.ok(await button.evaluate(el => el === document.activeElement), why)
           await page.click('.rooms [data-room=base]')
           assert.equal(await page.isVisible('.enter-pin'), !asset, why)
           await page.click('.enter-room')

@@ -276,8 +276,7 @@
         protect: 0,
         ratio: 96.77,
       }
-      const pageLayout = Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
-      window.addEventListener('resize', pageLayout.refresh)
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
       const pads = [...board.querySelectorAll('button')],
         points = [],
         wire = Playroom.connect(board, { points, material: 'wire' })

@@ -30,6 +30,22 @@
     [data-reaction='stamp'] {
       --_reaction: pr-stamp;
     }
+    /* In a scrolling container, pulse inward without growing the scroll area. */
+    [data-reaction][data-pr-contained] {
+      --_reaction: pr-contained;
+    }
+    [data-reaction='shake'][data-pr-contained] {
+      --_reaction: pr-contained-hint;
+    }
+    @keyframes pr-contained {
+      0% { scale: .94; filter: brightness(1.12); }
+      60% { scale: 1; filter: brightness(1); }
+      82% { scale: .985; }
+    }
+    @keyframes pr-contained-hint {
+      25%, 75% { scale: .97; }
+      50% { scale: 1; }
+    }
     [data-reaction] {
       animation: var(--_reaction, none) var(--pr-duration) var(--pr-ease);
     }

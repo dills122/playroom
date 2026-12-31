@@ -5,17 +5,17 @@ const { gzipSync } = require('node:zlib')
 
 // Each file is served separately. Sum independent gzip streams to model a cold load.
 for (const [name, files, limit] of [
-  // Artwork projection and nested layouts live in direction. Linked menus use world.
-  ['direction', ['direction.js', 'direction.css'], 15 * 1024],
+  // 0.24 adds viewport ordering and opt-in layout diagnostics. See docs/research/examples-024.
+  ['direction', ['direction.js', 'direction.css'], 15.75 * 1024],
   // Includes the optional picture renderer and range-based editing utilities.
-  ['connected', ['connected.js', 'connected.css'], 13.5 * 1024],
+  ['connected', ['connected.js', 'connected.css'], 14.5 * 1024],
   ['worlds', ['worlds.js'], 4 * 1024],
   ['world', ['world.js', 'world.css'], 8 * 1024],
   ['art', ['art.js', 'art.css'], 4 * 1024],
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
-  ['web components', ['elements.js'], 42 * 1024],
+  ['web components', ['elements.js'], 44 * 1024],
   ['effects', ['effects.js'], 3 * 1024],
   ['motion', ['motion.js'], 2.5 * 1024],
   ['travel', ['travel.js'], 3 * 1024],

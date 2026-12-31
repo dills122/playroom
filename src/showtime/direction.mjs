@@ -1,4 +1,5 @@
 import { fitScreen } from './screen.mjs'
+import { observeViewport } from './resize.mjs'
 import {
   box,
   inspect,
@@ -122,6 +123,97 @@ export function directionRatio(options, width, viewport = options.viewport || {}
   if (Number.isFinite(ratio) && ratio > 0) return ratio / 100
 }
 
+// Report the final unresolved conflict, not the positions before settling or
+// docking. A changing width is evidence, not a new warning on every pixel.
+function diagnose(debug, previous, report, layouts, width, center, collision) {
+  const { keys, reason, variant, diagnostics } = report
+  const active = new Set()
+  function warn(code, message, extra = {}) {
+    const related = extra.keys || [extra.key, extra.to].filter((k) => k != null)
+    const id = JSON.stringify([variant, code, related, extra.edge])
+    if (active.has(id)) return
+    active.add(id)
+    if (previous?.has(id)) return
+    const text = `Playroom.direction: ${message} (${variant}, ${width}px)`
+    if (debug === true) console.warn(text)
+    else debug(text, { code, variant, width, keys: related, ...extra })
+  }
+  const unknown = new Set()
+  for (const layout of layouts) {
+    if (layout.links && !Array.isArray(layout.links)) {
+      for (const key of Object.keys(layout.links)) if (!keys.includes(key)) unknown.add(key)
+    }
+  }
+  if (unknown.size && reason !== 'empty') {
+    const missing = [...unknown]
+    warn(
+      'unknown-key',
+      'Unknown layout keys: ' + missing.join(', ') + '. Check data-key on visible anchors.',
+      { key: missing[0], keys: missing }
+    )
+  }
+  if (collision) {
+    const { boxes, w, h, gap } = collision
+    const [id, other] = report.conflicts.find(([, b]) => b === 'edge') || report.conflicts[0]
+    const name = (i) => (typeof i === 'number' ? keys[i] : i)
+    const key = name(id)
+    if (reason === 'edge') {
+      const b = boxes.find((box) => box.id === id)
+      const excess = [b.w - b.x, b.x + b.w - w, b.h - b.y, b.y + b.h - h]
+      const worst = Math.max(...excess)
+      const edge = ['left', 'right', 'top', 'bottom'][excess.indexOf(worst)]
+      if (2 * (b.w + gap) > w || 2 * (b.h + gap) > h) {
+        warn(
+          reason,
+          `"${key}" cannot fit with a ${gap}px gap. Enlarge the board or allow the label to wrap.`,
+          { key, edge }
+        )
+      } else {
+        const inset = Math.ceil(worst + gap)
+        warn(
+          reason,
+          `Move "${key}" at least ${inset}px in from the ${edge} edge to allow a ${gap}px gap.`,
+          { key, edge, inset }
+        )
+      }
+    } else {
+      const to = name(other)
+      warn(reason, `Separate "${key}" and "${to}" to leave a ${gap}px gap.`, { key, to })
+    }
+  } else if (reason === 'image') {
+    const images = center ? [...center.querySelectorAll('img')] : []
+    if (images.every((img) => img.complete))
+      warn(
+        reason,
+        images.some((img) => !img.naturalWidth)
+          ? 'The center image failed to load. Check its source.'
+          : 'Check the center artwork, crop and socket coordinates.'
+      )
+  } else if (reason === 'duplicate') {
+    const key = keys.find((key, i) => keys.indexOf(key) !== i)
+    warn(reason, `Each .pr-anchor needs a unique data-key. Repeated "${key}".`, { key })
+  } else if (reason === 'relative' && diagnostics.some((d) => d.code === 'missing-target')) {
+    for (const { code, key, to } of diagnostics)
+      if (code === 'missing-target')
+        warn(
+          code,
+          `Unknown target ${to} for ${key}. Check relative.to against data-key.`,
+          { key, to }
+        )
+  } else {
+    const advice = {
+      empty: 'No visible .pr-anchor children found. Add one directly inside the board.',
+      group: 'Choose an existing group number, or 0 for the main path.',
+      panel: 'Check panel bounds and one-based panel numbers.',
+      path: 'Check the reserved section and leave enough path for the labels.',
+      relative: 'Check attachment sides and remove circular references.',
+      zone: 'Define each protected polygon with at least three points between 0 and 100.',
+    }
+    if (advice[reason]) warn(reason, advice[reason])
+  }
+  return active
+}
+
 // Opt in per frame. No editor, timers or graphics are needed in the page.
 export function direction(root, options = {}) {
   const { gap = 8, budget = 0, wide = {}, phone, change, debug } = options
@@ -130,7 +222,7 @@ export function direction(root, options = {}) {
     task = 0,
     closed = false,
     signature = '',
-    lastWarning,
+    warnings,
     report
   const owned = new Set()
   const children = () =>
@@ -160,7 +252,7 @@ export function direction(root, options = {}) {
     }
   })
   observer.observe(root)
-  if (options.variants?.length) window.addEventListener('resize', queue)
+  const stopResize = observeViewport(root, refresh)
   const resetDock = () => {
     root.style.removeProperty('--pr-dock-height')
     root.style.removeProperty('--pr-dock-base')
@@ -219,7 +311,7 @@ export function direction(root, options = {}) {
     if (selected) root.dataset.variant = String(options.variants.indexOf(selected))
     else delete root.dataset.variant
     root.toggleAttribute('data-wrap-early', !!config.wrapEarly)
-    const finish = (reason, conflicts = [], moves = []) => {
+    const finish = (reason, conflicts = [], moves = [], collision) => {
       root.toggleAttribute('data-arranged', !reason)
       if (reason) root.dataset.fallback = reason
       else delete root.dataset.fallback
@@ -238,29 +330,19 @@ export function direction(root, options = {}) {
         variant: selected?.name || (blending ? 'fluid' : compact ? 'phone' : 'wide'),
       }
       if (probe) return report
+      if (debug)
+        warnings = diagnose(
+          debug,
+          warnings,
+          report,
+          blending ? [phone, wide] : [config],
+          width,
+          center,
+          collision
+        )
       const next = JSON.stringify(report)
       if (next !== signature) {
         signature = next
-        if (debug) {
-          const warnings = []
-          if (reason === 'empty') warnings.push('No visible .pr-anchor children found.')
-          if (reason === 'duplicate') warnings.push('Each .pr-anchor needs a unique data-key.')
-          for (const layout of blending ? [phone, wide] : [config]) {
-            if (layout.links && !Array.isArray(layout.links)) {
-              const unknown = Object.keys(layout.links).filter((key) => !keys.includes(key))
-              if (unknown.length) warnings.push('Unknown layout keys: ' + unknown.join(', '))
-            }
-          }
-          for (const issue of diagnostics)
-            if (issue.code === 'missing-target')
-              warnings.push('Unknown target ' + issue.to + ' for ' + issue.key + '.')
-          if (reason && !['empty', 'duplicate', 'width', 'image'].includes(reason))
-            warnings.push('Layout fallback: ' + reason)
-          const problem = [...new Set(warnings)].join(' ')
-          if (problem && problem !== lastWarning)
-            (debug === true ? console.warn : debug)('Playroom.direction: ' + problem)
-          lastWarning = problem
-        }
         change?.(report)
         root.dispatchEvent(new CustomEvent('pr:layout', { detail: report }))
       }
@@ -506,7 +588,9 @@ export function direction(root, options = {}) {
     if (fit.conflicts.length)
       return finish(
         fit.conflicts.some((pair) => pair.includes('edge')) ? 'edge' : 'overlap',
-        fit.conflicts
+        fit.conflicts,
+        [],
+        debug && { boxes: fit.boxes, w, h, gap }
       )
     const positionsById = new Map(fit.boxes.map((b, i) => [b.id, { ...b, move: fit.moves[i] }]))
     if (excluded.size) {
@@ -559,7 +643,7 @@ export function direction(root, options = {}) {
       closed = true
       controller.screen?.destroy()
       resetDock()
-      window.removeEventListener('resize', queue)
+      stopResize()
       cancelAnimationFrame(task)
       observer.disconnect()
       mutations.disconnect()

@@ -1,5 +1,15 @@
 # Playroom changelog
 
+## 0.24.0 · Responsive boards and Layout Lab 6.5
+
+- Direction and Connected refresh on viewport changes, including nested boards. Remove page-level resize listeners that only called refresh. Use tallWhen for an optional portrait media query.
+- Receive the actual opener, drawing or directory source, input method and active variant on activation, including through pr-connected. Optional debug callbacks explain layout issues.
+- Contain reactions inside scrolling panels and near viewport edges. Question feedback opts in automatically when using Playroom.react.
+- Worlds returns focus to the control that opened a dialog even when two pointer targets open the same window in Safari.
+- Record a visit, slow down a transition and compare layouts in Layout Lab. Keep one rehearsal per local draft, replay it after edits and jump to a mismatched sign.
+- Preserve rapid keyboard actions, verify focus return and compare discovery keys. Run the downloaded Playwright test on offline HTML or the built Astro export.
+- Exercise Maplewood, Treetop, Sonar, Planetarium Plaza, Curious Cabinet and the Sector V Treehouse with the package.
+
 ## 0.23.2 · Checking real projects
 
 - Set a deployment prefix with `playroom check dist --base /playroom/` when the local folder and public URL have different names.

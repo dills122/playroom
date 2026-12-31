@@ -86,7 +86,7 @@
     <script>
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')]
-      const pageLayout = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         fit: { minTarget: 36 },
         fluid: { from: 330, to: 460 },
         partial: true,
@@ -106,7 +106,6 @@
         },
         phone: { kind: 'orbit', rx: 35, ry: 35, start: 120, ratio: 100, artSize: 30 },
       })
-      window.addEventListener('resize', pageLayout.refresh)
       pads.forEach((pad, i) =>
         pad.style.setProperty(
           '--light',

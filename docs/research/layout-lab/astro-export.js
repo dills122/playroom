@@ -26,13 +26,21 @@ const tour = worlds(site, {
   returnTarget: () => drawing.querySelector('button[aria-pressed="true"]')
 })
 
-drawing.addEventListener('pr-activate', () => { notice.hidden = true })
+drawing.addEventListener('pr-activate', event => {
+  notice.hidden = true
+  const {label, destination} = event.detail.layer
+  if (!stops.length && destination) show(label + ' → ' + destination)
+})
 bindScene(drawing, {
   project: { ...project, destinations: stops },
   root: site,
-  world: tour,
+  world: stops.length ? tour : undefined,
   breakpoint: 550,
   mode: '${mode === 'presentation' ? 'presentation' : 'interactive'}',
+  onDiscover(_, state) {
+    const progress = site.querySelector('[data-pr-progress]')
+    if (progress) progress.dataset.prFound = state.keys.slice().sort().join(' ')
+  },
   onSelect: sign => show(sign.label + ' selected'),
   onError: show
 })
@@ -63,7 +71,7 @@ async function astroFiles(project, mode, bundle = true) {
     private: true,
     type: 'module',
     scripts: { dev:'astro dev', build:'astro build', preview:'astro preview' },
-    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.23.2' },
+    dependencies: { astro:'7.5.3', 'playroom-theme': embedded ? 'file:' + archive : '0.24.0' },
   }
   files['package.json'] = encode(JSON.stringify(manifest, null, 2) + '\n')
   files['project.json'] = encode(JSON.stringify(project, null, 2) + '\n')
@@ -77,7 +85,7 @@ Start with Node.js 24 and npm. Run these commands from the unzipped folder.
 Open the local URL Astro prints. Run npm run build to make the static site in dist/.
 Run npm run preview to check it. Use a web server to serve dist/.
 
-${embedded ? 'The included Playroom 0.23.2 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.23.2 from npm. Download again from the hosted editor for the bundled package.'}
+${embedded ? 'The included Playroom 0.24.0 archive installs alongside Astro. Keep it next to package.json.' : 'This download needs playroom-theme@0.24.0 from npm. Download again from the hosted editor for the bundled package.'}
 
 ## Make it yours
 

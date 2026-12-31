@@ -103,7 +103,7 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         threshold: 520,
         budget: 22,
         wide: {
@@ -124,7 +124,6 @@
         },
         phone: { kind: 'constellation', rx: 38, ry: 22, cy: 70, ratio: 76, artSize: 75, ay: 26 },
       })
-      window.addEventListener('resize', frame.refresh)
       const lines = [
         [3, 0, 1],
         [3, 2, 4],

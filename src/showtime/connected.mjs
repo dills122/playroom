@@ -1,6 +1,7 @@
 // Connected illustrations. Everything resolves in drawing units before the viewport fit.
 import { visibleSigns } from './visible.mjs'
 import { partners } from './partners.mjs'
+import { observeViewport } from './resize.mjs'
 import { plot } from './geometry.mjs'
 const ns = 'http://www.w3.org/2000/svg'
 const svgEl = (name) => document.createElementNS(ns, name)
@@ -484,6 +485,31 @@ function fitText(text, width) {
     text.setAttribute('textLength', Math.max(1, width))
   }
 }
+function diagnose(report, width, debug, previous) {
+  const active = new Set()
+  const scale = width / report.width
+  for (const { code, keys } of report.issues) {
+    const identity = JSON.stringify([report.variant, code, keys])
+    active.add(identity)
+    if (previous?.has(identity)) continue
+    const [key] = keys
+    const control = report.controls.find(c => c.key === key)
+    const label = control?.label || key
+    const advice = {
+      'under-44px': 'Enlarge the ' + Math.floor((control?.targetSize || 0) * scale) + 'px target to at least 44px.',
+      outside: 'Move the control inside the drawing.',
+      overlap: 'Move it away from ' + keys[1] + '.',
+      obstructed: 'Move it clear of the obstacle ' + keys[1] + '.',
+      'missing-endpoint': 'Restore the missing endpoint ' + keys[1] + '.',
+      'connector-outside': 'Move the connector inside the drawing.',
+      'zero-length': 'Separate the two connector endpoints.',
+    }
+    const message = '[Playroom] ' + label + ' (' + report.variant + ', ' + width + 'px) — ' + advice[code]
+    if (typeof debug === 'function') debug(message, { code, key, keys: [...keys], width, variant: report.variant })
+    else console.warn(message)
+  }
+  return active
+}
 export function connected(root, project, options = {}) {
   validateConnected(project)
   const canvas = document.createElement('div')
@@ -497,26 +523,40 @@ export function connected(root, project, options = {}) {
     dead = false
   const originalRatio = root.style.aspectRatio
   const nodes = new Map()
-  function press(key) {
+  function press(key, opener, event) {
     const node = nodes.get(key)
     if (dead || !node?.button || node.button.disabled) return
+    const context = {
+      opener,
+      source: opener === node.button ? 'drawing' : 'directory',
+      method: !event.isTrusted ? 'programmatic' : event.pointerType ||
+        (event.detail === 0 ? 'keyboard' : 'mouse'),
+      variant: report.variant,
+    }
     select(key)
     // Selection can synchronously replace the layer or destroy the board.
     if (nodes.get(key) !== node || report.selected !== key) return
-    options.activate?.(key, report.controls.find((c) => c.key === key))
+    options.activate?.(key, report.controls.find((c) => c.key === key), context)
   }
   const paired = options.directory || options.hints || options.attachments
     ? partners(root, options, nodes, press) : null
-  let measuredWidth, pendingResize
+  let measuredWidth, pendingResize, stopResize, diagnostics
+  const media = options.tallWhen && root.ownerDocument.defaultView?.matchMedia(options.tallWhen)
+  function activeFrame(width) {
+    const tall = options.variant ? options.variant === 'tall'
+      : media ? media.matches : width < (options.breakpoint ?? 620)
+    return project.tall && tall ? project.tall : project.wide
+  }
+  function resize() {
+    if (dead) return
+    const width = root.clientWidth
+    if (width !== measuredWidth || activeFrame(width) !== frame) refresh()
+  }
   function refresh() {
     if (dead) return
     const width = root.clientWidth
     measuredWidth = width
-    frame =
-      project.tall &&
-      (options.variant === 'tall' || (!options.variant && width < (options.breakpoint ?? 620)))
-        ? project.tall
-        : project.wide
+    frame = activeFrame(width)
     const scale = width / frame.width
     report = resolveConnected(frame, value, selected, scale, options.obstacles)
     if (selected && !report.selected && report.controls.length) {
@@ -567,11 +607,11 @@ export function connected(root, project, options = {}) {
           b.className = 'pr-hit'
           if (!link) {
             b.type = 'button'
-            b.onclick = () => {
+            b.onclick = (event) => {
               if (nodes.get(key) !== node) return
               const item = paired?.command(key)
               if (item) item.click()
-              else press(key)
+              else press(key, b, event)
             }
           }
           node.button = b
@@ -733,6 +773,7 @@ export function connected(root, project, options = {}) {
         canvas.querySelector('.pr-hit')
       )?.focus({ preventScroll: true })
     paired?.place(report, overlaps)
+    if (options.debug && width) diagnostics = diagnose(report, width, options.debug, diagnostics)
     options.change?.(report)
   }
   function select(key) {
@@ -752,6 +793,8 @@ export function connected(root, project, options = {}) {
     if (dead) return
     dead = true
     observer.disconnect()
+    stopResize?.()
+    if (media) media.removeEventListener('change', resize)
     if (pendingResize != null) cancelAnimationFrame(pendingResize)
     paired?.destroy()
     canvas.remove()
@@ -764,6 +807,8 @@ export function connected(root, project, options = {}) {
   try {
     refresh()
     observer.observe(root)
+    stopResize = observeViewport(root, resize)
+    if (media) media.addEventListener('change', resize)
   } catch (error) {
     destroy()
     throw error

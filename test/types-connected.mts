@@ -15,6 +15,12 @@ const p: ConnectedProject = {
   },
 }
 const board = connected(document.body, bundle.validateConnected(p), {
+  tallWhen: '(orientation: portrait)',
+  debug: (message, detail) => console.log(message, detail.variant, detail.keys),
+  activate: (key, layer, { opener, variant, source, method }) => {
+    opener.focus()
+    console.log(key, layer.label, variant, source, method)
+  },
   change: (r) => console.log(r.fallback),
 })
 board.select(resolveConnected(p.wide, 0).controls[0].key)

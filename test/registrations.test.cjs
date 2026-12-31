@@ -125,7 +125,7 @@ for (const [names, limit] of [
   [['definePicker'], 4800],
   [['definePicker', 'defineSequence'], 5400],
   [['defineCatalog'], 8300],
-  [['defineConnected'], 14200],
+  [['defineConnected'], 14500],
 ]) {
   test(names.join(' + ') + ' stays within its public import budget', () => {
     const entry = "import { " + names.join(', ') + " } from 'playroom-theme/elements'\n" +
@@ -149,5 +149,5 @@ test('Treehouse ships one small registration bundle across all eight routes', ()
     assert.doesNotMatch(html, /dist\/elements\.js/, route)
   }
   const size = gzipSync(readFileSync(file)).length
-  assert.ok(size <= 16 * 1024, 'Treehouse registrations reached ' + size + ' gzip bytes')
+  assert.ok(size <= 16.25 * 1024, 'Treehouse registrations reached ' + size + ' gzip bytes')
 })

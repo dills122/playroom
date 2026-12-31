@@ -398,12 +398,11 @@
       mark()
       preview()
       choose(0)
-      const pageLayout = Playroom.direction($('layout'), {
+      Playroom.direction($('layout'), {
         budget: 20,
         wide: { rx: 40, ry: 30, bend: 3 },
         phone: { dock: true },
       })
-      window.addEventListener('resize', pageLayout.refresh)
       Playroom.fitScreen(document.body)
     </script>
   </body>

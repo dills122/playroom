@@ -25,8 +25,6 @@
     return { width, height, layers }
   }
   const world = Playroom.worlds(root, { id: 'curious-cabinet' })
-  const portrait = matchMedia('(orientation: portrait)')
-  const variant = () => portrait.matches ? 'tall' : 'wide'
   const project = {
     format: 'playroom-connected', version: 1, title: document.title,
     destinations: [], value: 0, parameter: 'Light', wide: frame(1000, 646, 'wide'), tall: frame(576, 910, 'tall'),
@@ -42,7 +40,7 @@
     },
   })
   const cabinet = Playroom.connected(layout, project, {
-    variant: variant(),
+    tallWhen: '(orientation: portrait)',
     decorate(button, { key, destination }) {
       const layer = button.parentElement
       if (!layer.querySelector('.painting')) {
@@ -58,11 +56,10 @@
         layer.classList.toggle('on', active.has(key))
       }
     },
-    activate(key, layer) {
-      actions.activate(layer, layout.querySelector('[data-key="' + key + '"]'))
+    activate(key, layer, { opener }) {
+      actions.activate(layer, opener)
     },
   })
-  portrait.addEventListener('change', () => cabinet.update(project, variant()))
   root.querySelector('.pieces').hidden = true
   root.addEventListener('pr:room', ({ detail }) => {
     if (detail.id === 'cabinet') cabinet.refresh()

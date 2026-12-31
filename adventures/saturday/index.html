@@ -337,12 +337,11 @@
         }
       }
       Playroom.on($('layout'), 'go', (i, b) => page(+i, b.textContent))
-      const pageLayout = Playroom.direction($('layout'), {
+      Playroom.direction($('layout'), {
         budget: 16,
         wide: { rx: 39, ry: 46.5 },
         phone: { dock: true },
       })
-      window.addEventListener('resize', pageLayout.refresh)
       Playroom.fitScreen(document.body, { minScale: 0.6 })
     </script>
   </body>

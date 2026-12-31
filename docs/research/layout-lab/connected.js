@@ -107,27 +107,38 @@
       !!(unsaved.has(key) || session.damaged || session.disabled)
     )
   }
-  function record() {
-    unsaved.add(key)
+  function rehearsalBadge() {
+    const kept = !session.preview && validRehearsal(session.saved?.rehearsal)
+    $('rehearse').toggleAttribute('data-kept', !!kept)
+    $('rehearse').title = kept ? 'Open the saved rehearsal' : 'Record a visit'
+  }
+  // The take shares the draft's one atomic write and its stale-tab check. It
+  // never goes into project JSON, either site export or the undo history.
+  function record(rehearsal = session.saved?.rehearsal, takeOnly = false) {
+    if (!takeOnly) unsaved.add(key)
     if (session.preview || session.damaged) {
-      status('Unsaved · choose Drafts or Export')
-      return
+      if (!takeOnly) status('Unsaved · choose Drafts or Export')
+      return 'This draft is protected. Use Drafts in the editor to save your drawing first.'
     }
     try {
       if (localStorage.getItem(draftKey()) !== session.raw) {
         session.preview = true
+        rehearsalBadge()
         status('Draft changed elsewhere · choose Drafts')
-        return
+        return 'This draft changed in another tab. Use Drafts to review it before saving.'
       }
       const saved = { version: 1, ...snapshot(), source: session.source }
+      if (rehearsal) saved.rehearsal = structuredClone(rehearsal)
       const raw = JSON.stringify(saved)
       localStorage.setItem(draftKey(), raw)
       Object.assign(session, { saved, raw, disabled: false })
       unsaved.delete(key)
+      rehearsalBadge()
       status('Saved on this device')
     } catch {
       session.disabled = true
       status('Could not save · export a copy')
+      return 'Could not save on this device. Keep the window open or download your test.'
     }
   }
   // Reload can skip the focused input's change event. Commit through the
@@ -154,6 +165,7 @@
     ;({ project, variant, picked } = structuredClone(state))
     session.source = state.source || ''
     session.preview = preview
+    rehearsalBadge()
     if (!find(picked)) picked = initial()
     syncSize()
     history.length = future.length = 0
@@ -172,6 +184,7 @@
     else status('Local draft · no changes yet')
   }
   function chooseStarter(hash) {
+    if ($('rehearsal').open) $('rehearsalClose').click()
     commitPendingField()
     if (project) {
       stop()
@@ -262,6 +275,7 @@
       session.saved = disk.saved
       session.damaged = disk.damaged
       session.raw = disk.raw
+      rehearsalBadge()
     }
     $('draftTitle').textContent = starters[key].title + ' · draft'
     $('draftInfo').textContent = session.damaged
@@ -295,7 +309,7 @@
     $('save').click()
   }
   $('discard').onclick = () => {
-    if (!confirm('Discard this draft and all unsaved changes? This cannot be undone.')) return
+    if (!confirm('Discard this draft, its rehearsal and all unsaved changes? This cannot be undone.')) return
     try {
       if (session.raw !== null) {
         if (localStorage.getItem(draftKey()) !== session.raw) return manageDraft()
@@ -312,10 +326,10 @@
     }
   }
   $('replace').onclick = () => {
-    if (session.raw !== null && !confirm('Replace the saved draft with your current drawing?'))
+    if (session.raw !== null && !confirm('Replace the saved draft and its rehearsal with your current drawing?'))
       return
     session.preview = session.damaged = false
-    record()
+    record(null)
     $('draftBox').close()
   }
   for (const [id, entry] of Object.entries(illustrated)) starters[id] = entry.project
@@ -1113,7 +1127,7 @@
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
     $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
-    document.title = project.title + ' · Layout Lab 6.4 · Playroom'
+    document.title = project.title + ' · Layout Lab 6.5 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1543,7 +1557,10 @@
     try {
       if (file.size > 8000000) throw Error('Choose a project under 8 MB.')
       const next = validateSite(JSON.parse(await file.text()))
-      if (session.saved) session.preview = true
+      if (session.saved) {
+        session.preview = true
+        rehearsalBadge()
+      }
       edit(() => {
         project = next
         syncSize()
@@ -1740,6 +1757,17 @@
   }
   $('linkApply').onclick = () => updateLink(false)
   $('unlink').onclick = () => updateLink(true)
+  function editSign(v, id) {
+    if ($('downloads').open) $('downloads').close()
+    $(v).click()
+    pick(id, true)
+    if (resolved(id) && !isLocked(layer())) linkRooms(id)
+    else {
+      const item = $('stack').querySelector('.layer button:first-child[aria-pressed=true]')
+      item?.focus()
+      item?.scrollIntoView({block:'center'})
+    }
+  }
   const journeys = installJourneys({
     kinds, target,
     read() {
@@ -1750,17 +1778,7 @@
         warnings:inspectActions(auditFrames(project), actions)}
     },
     locked: (v, l) => isLockedIn(l, project[v]),
-    editSign(v, id) {
-      if ($('downloads').open) $('downloads').close()
-      $(v).click()
-      pick(id, true)
-      if (resolved(id) && !isLocked(layer())) linkRooms(id)
-      else {
-        const item = $('stack').querySelector('.layer button:first-child[aria-pressed=true]')
-        item?.focus()
-        item?.scrollIntoView({block:'center'})
-      }
-    },
+    editSign,
     trySign(v, id, signKey) {
       preview(id, signKey, v)
       $('closePreview').textContent = 'Back to Journeys'
@@ -1768,6 +1786,17 @@
     verify: project => verifySceneExport(project),
   })
   $('journeyStart').onclick = () => journeys()
+  $('rehearse').onclick = installRehearsal({
+    read() {
+      stop()
+      const rehearsal = !session.preview && !session.damaged && session.saved?.rehearsal
+      return {project:structuredClone(project), variant, key, rehearsal}
+    },
+    keep: take => record(take, true),
+    editSign,
+    render: (scene, session) => html(true, {rehearsal:session}, scene),
+    saveFile,
+  })
   $('checkExport').onclick = () => journeys('check')
   const previewFrame = $('sitePreview').querySelector('iframe')
   function preview(destination = '', signKey, targetVariant = variant) {
@@ -1819,6 +1848,7 @@
         returnTarget: () => board.querySelector('button[aria-pressed="true"]'),
       })
     function found(state) {
+      progress.dataset.prFound = state.keys.slice().sort().join(' ')
       if (state.total) progress.textContent = state.count + ' of ' + state.total + ' found'
     }
     const actions = world && Playroom.sceneInteractions({ ...p, destinations: entries }, {
@@ -1849,11 +1879,10 @@
         controller = Playroom.connected(board, p, {
           mode: document.body.dataset.mode,
           variant: next,
-          activate(k, l) {
+          activate(k, l, { opener }) {
             selected = k
             status.hidden = true
             if (!actions) return message(l.destination ? l.label + ' → ' + l.destination : l.label + ' selected')
-            const opener = board.querySelector('button[aria-pressed="true"]')
             opener?.focus({ preventScroll: true })
             actions.activate(l, opener)
           },
@@ -1862,6 +1891,7 @@
       else controller.refresh()
       const first = !variant
       variant = next
+      if (preview?.rehearsal) board.dataset.prVariant = variant
       if (first) ready()
     }
     dial.oninput = () => controller?.set(+dial.value)
@@ -1918,6 +1948,10 @@ main:has(#home[hidden])~footer{display:none}
 #drawing{margin:auto;flex:none}footer,label{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}footer{padding:10px;background:#ebf3ff}input{width:min(46vw,320px)}
 #destination{max-height:22dvh;overflow:auto;padding:10px;background:#fff9df}
 output:not(:empty){background:#fff5d7;border-radius:8px;padding-inline:6px}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes arrive {from {scale:.97;filter:brightness(1.12)} to {scale:1;filter:none}}
+  dialog[open],section[data-pr-generated]:not([hidden]),#destination:not([hidden]) {animation:arrive 340ms cubic-bezier(.2,.75,.25,1)}
+}
 </style>
 <body data-mode="${
       $('mode').value
@@ -1943,7 +1977,7 @@ ${
       : '<script src="' + worlds + '"></script><script src="dist/scene-actions.js"></script>'
     : ''
 }
-<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script></body></html>`
+<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script>${preview?.rehearsal ? '<script>(' + rehearsalPlayer.toString() + ')(' + preview.rehearsal + ')</script>' : ''}</body></html>`
   }
   // This function is serialized only into the disposable checks, never into downloads.
   // Observe real rendered buttons and accepted visits without leaving the sandbox.
@@ -2073,7 +2107,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.23.2. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.24.0. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {

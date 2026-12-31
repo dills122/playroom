@@ -137,7 +137,23 @@ export interface Attachment {
   /** Optional safePlacement policy from playroom-theme/placement. */
   placement?: import('./placement.mjs').PlacementPolicy
 }
+export interface ActivationContext {
+  opener: HTMLButtonElement
+  source: 'drawing' | 'directory'
+  /** Best effort. Older browsers may report touch or pen clicks as mouse. */
+  method: 'mouse' | 'touch' | 'pen' | 'keyboard' | 'programmatic'
+  variant: Variant
+}
+export interface ConnectedDiagnostic {
+  code: ConnectedReport['issues'][number]['code']
+  key: string
+  keys: string[]
+  width: number
+  variant: Variant
+}
 export interface ConnectedOptions {
+  /** Report new layout issues once per variant until repaired. Silent by default. */
+  debug?: boolean | ((message: string, detail: ConnectedDiagnostic) => void)
   /** Pair buttons by data-key. Commands mode mirrors native links and delegates button activation. */
   directory?: { root: HTMLElement; mode?: 'select' | 'commands' }
   /** An external overlay for generated labels. */
@@ -145,13 +161,15 @@ export interface ConnectedOptions {
   /** Offsets are fractions of the resolved target box. Omit key to follow selection. */
   attachments?: Attachment[]
   variant?: Variant
+  /** Use a CSS media query instead of the width breakpoint. Explicit variant wins. */
+  tallWhen?: string
   mode?: 'interactive' | 'presentation'
   breakpoint?: number
   change?: (
     report: ConnectedReport & { fallback: boolean; fallbackReasons: ConnectedReport['issues'] }
   ) => void
   obstacles?: Obstacles
-  activate?: (key: string, layer: ResolvedControl) => void
+  activate?: (key: string, layer: ResolvedControl, context: ActivationContext) => void
   decorate?: (button: HTMLButtonElement, layer: ResolvedControl) => void
 }
 export function validateConnected(project: unknown): ConnectedProject

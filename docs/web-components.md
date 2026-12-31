@@ -69,7 +69,7 @@ Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` reg
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
 - Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 
-A `pr-connected` map emits `pr-activate` with `detail.key` and `detail.layer` on a location press. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
+A `pr-connected` map emits `pr-activate` with `detail.key`, `detail.layer` and [`detail.context`](connected.md#follow-a-press) on a location press. Use `detail.context.opener` to return focus to the drawing or directory button that started the visit. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
 
 ### Wait for the controller
 

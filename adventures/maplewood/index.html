@@ -251,8 +251,7 @@
           title: names[i],
           lesson: $('room').querySelectorAll('template')[i],
           suffix: ' Star earned!',
-          // Keep the full-width answer inside the scrolling dialog as it animates.
-          react: (notice, cue) => Playroom.react(notice, cue === 'stamp' ? 'bounce' : cue),
+          react: Playroom.react,
           complete() {
             if (path.complete(i)) day.save()
             path.select(path.next)

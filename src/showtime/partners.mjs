@@ -49,7 +49,7 @@ export function partners(root, { directory, hints, attachments = [] }, nodes, pr
   }
   if (!commands) menu?.addEventListener('click', (event) => {
     const button = event.target.closest?.('button[data-key]')
-    if (button && menu.contains(button) && !event.defaultPrevented) press(button.dataset.key)
+    if (button && menu.contains(button) && !event.defaultPrevented) press(button.dataset.key, button, event)
   }, { signal })
 
   const positions = attachments.map(({ element }) => ({

@@ -46,6 +46,7 @@ async function check(engine) {
           },success)
           assert.equal(sample.tone, success ? 'success' : 'hint')
           assert.equal(!!sample.motion, !reduce)
+          if (!reduce) assert.equal(sample.motion, success ? 'pr-contained' : 'pr-contained-hint')
           assert.equal(sample.overflow, 'auto', 'Long questions must still scroll')
           if (sample.excess.some(n => n > 1) || sample.end[0] || sample.end[2])
             failures.push({engine:engine.name(),width,height,room,...sample})
