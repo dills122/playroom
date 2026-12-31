@@ -190,6 +190,9 @@ export function worlds(root, options = {}) {
     if (!dialog.open) {
       const opener = action.opener ?? doc.activeElement
       origin = { opener, key: action.key, map: opener?.closest('pr-connected') }
+      // Safari can leave focus on a previous sign after a pointer click.
+      // Give showModal the actual opener to restore when the dialog closes.
+      if (opener !== doc.activeElement) opener?.focus?.({ preventScroll: true })
       dialog.showModal()
     }
     mark(id, action)

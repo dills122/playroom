@@ -26,13 +26,21 @@ const tour = worlds(site, {
   returnTarget: () => drawing.querySelector('button[aria-pressed="true"]')
 })
 
-drawing.addEventListener('pr-activate', () => { notice.hidden = true })
+drawing.addEventListener('pr-activate', event => {
+  notice.hidden = true
+  const {label, destination} = event.detail.layer
+  if (!stops.length && destination) show(label + ' → ' + destination)
+})
 bindScene(drawing, {
   project: { ...project, destinations: stops },
   root: site,
-  world: tour,
+  world: stops.length ? tour : undefined,
   breakpoint: 550,
   mode: '${mode === 'presentation' ? 'presentation' : 'interactive'}',
+  onDiscover(_, state) {
+    const progress = site.querySelector('[data-pr-progress]')
+    if (progress) progress.dataset.prFound = state.keys.slice().sort().join(' ')
+  },
   onSelect: sign => show(sign.label + ' selected'),
   onError: show
 })

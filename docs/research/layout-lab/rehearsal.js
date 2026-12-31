@@ -1,131 +1,25 @@
-// Serialized only into the rehearsal iframe. Use the same controls as a visitor
-// so the layout engine, worlds, discovery state and focus handling stay real.
-function rehearsalPlayer(session) {
-  const $ = selector => document.querySelector(selector)
-  const send = (type, data = {}) => parent.postMessage({session, type, ...data}, '*')
-  const room = () => $('[data-pr-room]:not([hidden])')
-  const modal = () => $('dialog[open]')
-  const label = el => el?.getAttribute('aria-label') || el?.textContent.trim().slice(0, 64)
-  let animation, speed = 1, tick
-  function progress() {
-    cancelAnimationFrame(tick)
-    if (!animation) return
-    const duration = animation.effect.getComputedTiming().endTime
-    const running = animation.playState === 'running'
-    send('motion', {running, progress:Math.round(100 * animation.currentTime / duration)})
-    if (running) tick = requestAnimationFrame(progress)
-  }
-  function observeMotion() {
-    const entries = document.getAnimations().filter(a => a.animationName === 'arrive')
-    const entry = entries.find(a => a.effect.target === modal()) || entries.at(-1)
-    if (entry && animation !== entry) {
-      animation = entry
-      animation.playbackRate = speed
-      progress()
-    } else if (!entry && animation && !animation.effect.target.getClientRects().length) {
-      animation = null
-      send('motion', {progress:null})
+// A bad recording should never prevent someone opening the drawing that owns it.
+function validRehearsal(take) {
+  const size = s => [s.width, s.height].every(n => Number.isInteger(n) && n > 0 && n <= 4096)
+  const valid = step => {
+    if (!step?.after || typeof step.label !== 'string') return false
+    const { room, dialog, count, notice, earned } = step.after
+    if (![room, dialog, notice, earned].every(s => typeof s === 'string') ||
+        !Number.isInteger(count) || count < 0) return false
+    switch (step.type) {
+      case 'sign': return typeof step.key === 'string'
+      case 'room': case 'directory': return typeof step.id === 'string'
+      case 'close': case 'escape': return true
+      case 'resize': return size(step)
+      case 'dial': return Number.isFinite(step.value) && step.value >= 0 && step.value <= 100
+      default: return false
     }
   }
-  function diagnostics() {
-    const active = document.activeElement
-    const focus = active === document.body ? '' : active?.type === 'range' ? $('label span').textContent : label(active)
-    const surfaces = [document.documentElement, $('#map'), room(), modal(), $('#destination')].filter(Boolean)
-    const overflow = Math.max(0, ...surfaces.map(el => el.scrollWidth - el.clientWidth))
-    return {focus, overflow, width:innerWidth, height:innerHeight}
-  }
-  document.addEventListener('focusin', () => send('inspect', diagnostics()))
-  function report(step) {
-    // Normally wait for dialog cleanup and the ResizeObserver. A sandboxed
-    // frame can lose rAF when a phone user scrolls to the controls below it.
-    let sent = false
-    const settle = () => {
-      if (sent) return
-      sent = true
-      observeMotion()
-      const after = {
-        room:room()?.id || '',
-        dialog:modal()?.id || '',
-        count:parseInt($('output').textContent, 10) || 0,
-        notice:$('#destination').hidden ? '' : $('#destination').textContent,
-      }
-      send(step ? 'result' : 'ready', {step, after, ...diagnostics()})
-    }
-    requestAnimationFrame(() => requestAnimationFrame(settle))
-    setTimeout(settle, 150)
-  }
-  document.addEventListener('click', event => {
-    const el = event.target.closest('button,a')
-    if (!el) return
-    const name = label(el)
-    if (el.matches('#drawing [data-key]')) report({type:'sign', key:el.dataset.key, label:name})
-    else if (el.hasAttribute('data-pr-close')) report({type:'close', label:'Close'})
-    else if (el.hasAttribute('data-pr-go')) {
-      const id = el.dataset.prGo
-      report({type:el.closest('#map') ? 'directory' : 'room', id, label:id === 'home' ? 'Back to drawing' : name})
-    }
-  }, true)
-  const dial = $('input[type="range"]')
-  dial.addEventListener('change', () => report({
-    type:'dial', value:+dial.value, label:$('label span').textContent + ' · ' + dial.value,
-  }))
-  // Native Escape dispatches cancel on the topmost dialog. Do not intercept
-  // the visitor's key or replace the browser's default focus restoration.
-  document.addEventListener('cancel', event => {
-    if (event.target.matches('dialog')) report({type:'escape', label:'Escape'})
-  }, true)
-  function visit(step) {
-    if (step.type === 'resize') return report(step)
-    if (step.type === 'escape' && modal()) {
-      if (modal().requestClose) return modal().requestClose()
-      modal().close()
-      return report(step)
-    }
-    const scope = step.type === 'directory' ? $('#map') : modal() || room()
-    const el = step.type === 'sign' ? [...document.querySelectorAll('#drawing button[data-key]')].find(b => b.dataset.key === step.key)
-      : step.type === 'close' ? modal()?.querySelector('[data-pr-close]')
-      : step.type === 'dial' ? dial
-      : [...scope.querySelectorAll('[data-pr-go]')].find(b => b.dataset.prGo === step.id)
-    if (!el || el.disabled || !el.getClientRects().length || (modal() && !modal().contains(el))) {
-      return send('error', {message:'Can’t reach “' + step.label + '” in this layout.'})
-    }
-    el.focus({preventScroll:true})
-    if (el === dial) {
-      dial.value = step.value
-      dial.dispatchEvent(new Event('input', {bubbles:true}))
-      dial.dispatchEvent(new Event('change', {bubbles:true}))
-    } else el.click()
-  }
-  const style = document.createElement('style')
-  style.textContent = `
-    html.inspect #drawing button[data-key] {background:#f7be2880;box-shadow:inset 0 0 0 3px #0b376c}
-    html.inspect :focus {outline:4px solid #e83260;outline-offset:-4px}
-  `
-  document.head.append(style)
-  addEventListener('message', event => {
-    const data = event.data
-    if (event.source !== parent || data?.session !== session) return
-    if (data.type === 'visit') visit(data.step)
-    if (data.type === 'settings') {
-      document.documentElement.classList.toggle('inspect', data.inspect)
-      speed = data.speed
-      if (animation) animation.playbackRate = speed
-    }
-    if (data.type === 'seek' && animation) {
-      animation.pause()
-      animation.currentTime = animation.effect.getComputedTiming().endTime * data.value / 100
-      progress()
-    }
-    if (data.type === 'motion' && animation) {
-      if (data.play) animation.play()
-      else animation.pause()
-      progress()
-    }
-  })
-  document.fonts.ready.then(() => report())
+  return take?.version === 1 && size(take) && Array.isArray(take.steps) &&
+    take.steps.length > 0 && take.steps.every(valid)
 }
 
-function installRehearsal({read, render, saveFile}) {
+function installRehearsal({read, render, saveFile, keep, editSign}) {
   const dialog = document.createElement('dialog')
   dialog.id = 'rehearsal'
   dialog.setAttribute('aria-labelledby', 'rehearsalTitle')
@@ -170,14 +64,19 @@ function installRehearsal({read, render, saveFile}) {
           <button class="gold" id="rehearsalReplay">Replay</button>
           <button id="rehearsalCheck">Check both layouts</button>
         </div>
-        <p id="rehearsalReport"></p>
+        <p id="rehearsalReport" role="status"></p>
+        <button id="rehearsalFix" hidden></button>
+        <div class="row take-save">
+          <button id="rehearsalKeep">Keep rehearsal</button>
+          <button id="rehearsalForget" hidden>Remove</button>
+        </div>
+        <small id="rehearsalStorage" role="status"></small>
         <button id="rehearsalDownload">Download Playwright test</button>
         <details>
           <summary>Run your test</summary>
-          Save the matching HTML export beside your test as <code>scene.html</code>. In that folder, run
+          Save your HTML export beside your test as <code>scene.html</code>, or set <code>PLAYROOM_URL</code> to your running Astro site. Run
           <code>npm install -D playwright</code>, <code>npx playwright install chromium</code> and <code>npx playwright test</code>.
         </details>
-        <small>Download before leaving. Closing Rehearsal clears your recording.</small>
       </div>
     </div>`
   document.body.append(dialog)
@@ -187,7 +86,7 @@ function installRehearsal({read, render, saveFile}) {
   const toggled = button => button.getAttribute('aria-pressed') === 'true'
   const speed = () => toggled($('Slow')) ? .25 : 1
   let session = 0, draft, size, initial, steps, mode, ready, timer, watchdog, paused, motion
-  let run, cursor, checks, activeDialog
+  let run, cursor, checks, activeDialog, saved, kept, activeVariant, needsActivation
   const send = (type, data = {}) => frame.contentWindow.postMessage({type, session, ...data}, '*')
   const settings = () => send('settings', {inspect:toggled($('Inspect')), speed:speed()})
   function fit() {
@@ -197,7 +96,7 @@ function installRehearsal({read, render, saveFile}) {
   }
   new ResizeObserver(fit).observe(stage)
   function viewport(next) {
-    size = next
+    size = {width:next.width, height:next.height}
     frame.width = next.width
     frame.height = next.height
     $('Size').textContent = next.width + ' × ' + next.height
@@ -210,15 +109,22 @@ function installRehearsal({read, render, saveFile}) {
     const recording = mode === 'record'
     const running = mode === 'replay' || mode === 'check'
     dialog.dataset.mode = mode
-    $('State').textContent = recording ? 'Recording' : running ? (paused ? 'Paused' : mode === 'check' ? 'Checking' : 'Replaying') : 'Finished'
+    if (mode === 'saved') $('Hint').textContent = 'Choose Replay to follow your saved steps.'
+    if (mode === 'done' && $('Motion').disabled) $('Hint').textContent = 'Choose Start over to record another visit.'
+    $('State').textContent = recording ? 'Recording' : mode === 'saved' ? 'Saved visit' : running ? (paused ? 'Paused' : mode === 'check' ? 'Checking' : 'Replaying') : 'Finished'
     $('Replay').textContent = running ? (paused ? 'Resume' : 'Pause') : 'Replay'
-    $('Replay').disabled = !steps.length
+    $('Replay').disabled = needsActivation || !steps.length
     $('Check').disabled = running || !steps.length
     $('Download').disabled = !steps.length
+    $('Keep').disabled = running || kept || !steps.length
+    $('Keep').textContent = kept ? 'Saved to draft' : saved ? 'Replace saved visit' : 'Keep rehearsal'
+    $('Forget').hidden = !saved
+    $('Forget').disabled = running
     for (const id of ['Wide', 'Phone', 'Rotate']) $(id).disabled = !recording || !ready
     // Inert would also suppress the real focus restoration we want to test.
-    frame.style.pointerEvents = recording && ready ? '' : 'none'
-    frame.tabIndex = recording && ready ? 0 : -1
+    const interactive = needsActivation || (recording && ready)
+    frame.style.pointerEvents = interactive ? '' : 'none'
+    frame.tabIndex = interactive ? 0 : -1
   }
   function status(text) {
     $('Status').textContent = text
@@ -233,7 +139,22 @@ function installRehearsal({read, render, saveFile}) {
     mode = 'done'
     $('Report').textContent = reason
     $('Report').className = 'failure'
-    status('Stopped at step ' + ((run?.[cursor]?.index ?? 0) + 1) + ' · ' + $('Size').textContent)
+    const entry = run?.[cursor]
+    status(entry ? 'Stopped at step ' + (entry.index + 1) + ' · ' + $('Size').textContent : 'Preview stopped')
+    if (entry?.step.type !== 'sign') return
+    const { key, label } = entry.step
+    const variant = [activeVariant, 'wide', 'tall'].find(v =>
+      draft.project[v]?.layers.some(l => l.key === key && (l.type === 'control' || l.interactive)))
+    if (!variant) {
+      $('Report').textContent += ' Sign “' + label + '” (' + key + ') is missing from this draft.'
+      return
+    }
+    $('Fix').hidden = false
+    $('Fix').textContent = 'Review “' + label + '” · ' + variant
+    $('Fix').onclick = () => {
+      leave()
+      editSign(variant, key)
+    }
   }
   function setMotion({progress, running}) {
     motion = running
@@ -247,7 +168,11 @@ function installRehearsal({read, render, saveFile}) {
   }
   function load(next) {
     clear()
+    $('Fix').hidden = true
+    $('Fix').onclick = null
     activeDialog = false
+    activeVariant = null
+    needsActivation = false
     ready = false
     setMotion({})
     viewport(next)
@@ -260,18 +185,45 @@ function installRehearsal({read, render, saveFile}) {
     frame.srcdoc = render(draft.project, ++session)
     watchdog = setTimeout(() => fail('Preview did not start. Try again.'), 8000)
   }
-  function start() {
-    steps = []
+  function start(restore = false) {
+    kept = restore
+    steps = restore ? structuredClone(saved.steps) : []
     checks = []
-    mode = 'record'
+    mode = restore ? 'saved' : 'record'
     paused = false
     run = null
     $('Steps').replaceChildren()
+    for (const step of steps) showStep(step)
+    $('Steps').scrollTop = 0
     $('Report').textContent = ''
     $('Report').className = ''
-    initial = size
+    initial = restore ? {width:saved.width, height:saved.height} : size
     load(initial)
-    status('Try the site. Open a sign, go back or rotate. Your steps appear here.')
+    storageNote()
+    status(restore ? 'Replay your saved steps against the current drawing, or check both layouts.'
+      : 'Try the site. Open a sign, go back or rotate. Your steps appear here.')
+  }
+  function storageNote(error) {
+    $('Storage').classList.toggle('failure', !!error)
+    $('Storage').textContent = error || (kept ? 'Saved with this draft on this device.'
+      : saved ? 'The previous visit stays saved until you replace it.'
+      : 'Keep these steps with this draft to replay them after editing.')
+  }
+  function store(take) {
+    const error = keep(take)
+    if (error) return storageNote(error)
+    saved = take
+    kept = !!take
+    storageNote()
+    controls()
+    if (!take && mode === 'saved') start()
+  }
+  $('Keep').onclick = () => {
+    if (saved && !confirm('Replace the visit saved with this draft?')) return
+    store({version:1, ...initial, steps:structuredClone(steps)})
+  }
+  $('Forget').onclick = () => {
+    if (confirm('Remove the saved rehearsal? Your drawing will stay as it is.')) store(null)
   }
   function resize({width, height}) {
     if (size.width === width && size.height === height) return
@@ -284,14 +236,26 @@ function installRehearsal({read, render, saveFile}) {
       send('visit', {step})
     } else send('visit', {step:{...step, initial:true}})
   }
-  function add(step, after) {
-    steps.push({...step, after})
+  function showStep(step) {
     const li = document.createElement('li')
     const type = {sign:'Sign', room:'Room', directory:'Directory', dial:'Slider', resize:'Resize', escape:'Dialog', close:'Dialog'}
     const name = document.createElement('strong')
     name.textContent = step.label
     li.append(name, ' · ' + type[step.type])
+    if (step.keypress) {
+      const key = document.createElement('kbd')
+      key.textContent = step.keypress
+      li.append(' ', key)
+    } else if (step.method === 'pointer') li.append(' · Pointer')
     $('Steps').append(li)
+  }
+  function add(step, after) {
+    steps.push({...step, after})
+    showStep(step)
+    if (kept) {
+      kept = false
+      storageNote()
+    }
     $('Steps').scrollTop = $('Steps').scrollHeight
     status(steps.length + (steps.length === 1 ? ' step' : ' steps') + ' · Keep exploring, or replay from the start.')
   }
@@ -347,16 +311,28 @@ function installRehearsal({read, render, saveFile}) {
     activeDialog = !!data.after.dialog
     $('Found').textContent = data.after.count
     if (data.type === 'ready') settings()
+    if (mode === 'saved') return controls()
     if (mode === 'record') {
       if (data.step && !data.step.initial) add(data.step, data.after)
+      if (data.problem) {
+        $('Report').textContent = data.problem
+        $('Report').className = 'failure'
+      }
       controls()
       return
     }
+    if (data.problem) return fail(data.problem)
     if (data.overflow > 0) return fail('Horizontal overflow of ' + data.overflow + ' px.')
     if (data.step) {
+      if (!run[cursor]) return fail('Unexpected extra action. Start replay again.')
       const {step} = run[cursor]
-      const different = Object.keys(step.after).find(key => data.after[key] !== step.after[key])
-      if (different) return fail('Unexpected ' + different + ' after “' + step.label + '”.')
+      const different = ['room','dialog','earned','count','notice'].find(key => data.after[key] !== step.after[key])
+      if (different) {
+        const field = different === 'earned' ? 'discovery keys' : different
+        const describe = value => value === '' ? 'none' : '“' + String(value).slice(0,100) + '”'
+        return fail('Unexpected ' + field + ' after “' + step.label + '”. Expected ' +
+          describe(step.after[different]) + ', got ' + describe(data.after[different]) + '.')
+      }
       if (['escape','close'].includes(step.type) && !data.focus) return fail('Focus was lost when the dialog closed.')
       cursor++
     }
@@ -365,9 +341,23 @@ function installRehearsal({read, render, saveFile}) {
   addEventListener('message', event => {
     const data = event.data
     if (!dialog.open || event.source !== frame.contentWindow || data?.session !== session) return
+    if (data.variant) activeVariant = data.variant
     if (data.type === 'motion') setMotion(data)
     if (data.type === 'inspect') inspect(data)
     if (mode === 'done') return
+    if (data.type === 'needsActivation') {
+      clear()
+      needsActivation = true
+      status('Choose Start replay inside the preview to enable keyboard focus.')
+      frame.scrollIntoView({block:'nearest'})
+      frame.focus({preventScroll:true})
+    }
+    if (data.type === 'activated' && needsActivation) {
+      needsActivation = false
+      ready = true
+      controls()
+      next()
+    }
     if (data.type === 'ready' || data.type === 'result') receive(data)
     if (data.type === 'error') fail(data.message)
   })
@@ -399,7 +389,7 @@ function installRehearsal({read, render, saveFile}) {
   }
   $('Replay').onclick = () => mode === 'replay' || mode === 'check' ? pause(!paused) : replay(false)
   $('Check').onclick = () => replay(true, wide)
-  $('Reset').onclick = start
+  $('Reset').onclick = () => start()
   $('Download').onclick = () => saveFile(window.rehearsalExport({
     ...initial, title:draft.project.title, project:draft.project, steps,
   }), draft.key + '.spec.mjs', 'text/javascript')
@@ -415,7 +405,7 @@ function installRehearsal({read, render, saveFile}) {
     session++
     clear()
     frame.removeAttribute('srcdoc')
-    steps = run = draft = null
+    steps = run = draft = saved = null
     $('Steps').replaceChildren()
     dialog.querySelector('details').open = false
   }
@@ -427,6 +417,8 @@ function installRehearsal({read, render, saveFile}) {
     $('Name').textContent = draft.project.title
     size = draft.variant === 'tall' || matchMedia('(max-width:640px)').matches ? phone : wide
     dialog.showModal()
-    start()
+    saved = validRehearsal(draft.rehearsal) ? draft.rehearsal : null
+    start(!!saved)
+    if (draft.rehearsal && !saved) storageNote('Saved steps could not be read. Your drawing is intact.')
   }
 }

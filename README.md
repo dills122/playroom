@@ -6,7 +6,7 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 [![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
-**In 0.24** · [Rehearse a visit in Layout Lab 6.5](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Record and export a test](docs/lab65.md) · [Responsive boards](docs/direction-024.md) · [Use the actual opener](docs/connected.md#follow-a-press) · [See six migrations](docs/research/examples-024/README.md)
+**In 0.24** · [Rehearse a visit in Layout Lab 6.5](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Save a visit and test HTML or Astro](docs/lab65.md) · [Responsive boards](docs/direction-024.md) · [Use the actual opener](docs/connected.md#follow-a-press) · [See six migrations](docs/research/examples-024/README.md)
 
 **In 0.23** · [Follow a sign in Layout Lab 6.4](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Compare layouts and check an export](docs/lab64.md) · [Read the sign, destination and discovery](docs/scene-links.md#follow-a-sign) · [Try the three rebuilds](docs/research/three-sites-023/README.md)
 

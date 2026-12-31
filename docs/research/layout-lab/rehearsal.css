@@ -5,6 +5,14 @@
   border: 2px solid #214779;
   box-shadow: 0 2px #183860;
 }
+#rehearse[data-kept]::after {
+  content: "Saved";
+  border-radius: 12px;
+  padding: 1px 7px;
+  font-size: 12px;
+  background: #165939;
+  color: white;
+}
 #rehearsal {
   width: min(1220px, 96vw);
   max-width: none;
@@ -134,25 +142,29 @@
   text-align: center;
 }
 #rehearsalSteps strong { color: var(--pen) }
+#rehearsalSteps kbd {
+  background: #e8f2ff;
+  color: #183860;
+  border: 1px solid #8ca6c4;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 0 4px;
+  font: bold 12px/1.3 ui-monospace, monospace;
+}
 #rehearsalSteps li[aria-current] { background: #ffe489 }
 #rehearsal .take-tape .row button { flex: 1 0 auto }
 #rehearsal .take-tape #rehearsalReset { flex: none }
 #rehearsal .take-tape details { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere }
 #rehearsal .take-tape summary { cursor: pointer; color: var(--sea) }
 #rehearsal .take-tape code { font-size: 12px }
-#rehearsal[data-mode="done"] #rehearsalStage::after {
-  content: "Start over to record again";
-  position: absolute;
-  inset: auto 0 0;
-  background: #0d2a58e8;
-  color: white;
-  text-align: center;
-  padding: 8px;
-}
-#rehearsal .take-tape small { font-size: 13px; color: #5d4b32 }
+#rehearsal .take-save { border-top: 2px dashed #c8af81; padding-top: 10px }
+#rehearsal .take-tape small { font-size: 13px; color: #5d4b32; line-height: 1.3 }
+#rehearsal .take-tape #rehearsalForget { flex: none }
+#rehearsalFix, #rehearsalStatus { overflow-wrap: anywhere; white-space: normal }
+#rehearsal .take-tape { min-width: 0; gap: 9px }
 #rehearsalReport:empty { display: none }
 #rehearsalReport { color: #125838; overflow-wrap: anywhere }
-#rehearsal .failure { color: #a22c23 }
+#rehearsal .take-tape .failure, #rehearsal .take-stats .failure { color: #a22c23 }
 @media (max-width: 960px) {
   #rehearsal .take-screen, #rehearsal .take-tape { padding: 12px }
   #rehearsal .take-grid { grid-template-columns: minmax(0, 1fr) 298px }
