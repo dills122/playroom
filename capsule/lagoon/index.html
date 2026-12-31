@@ -103,7 +103,7 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         threshold: 520,
         budget: 22,
         wide: {
@@ -130,7 +130,6 @@
           boundary: 'oval',
         },
       })
-      window.addEventListener('resize', frame.refresh)
       let n = 0
       const guests = [
         ['hermit', 1, 'I borrow a shell for a home.', 'I carry my house on my back.'],

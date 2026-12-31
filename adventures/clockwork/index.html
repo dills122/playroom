@@ -235,8 +235,7 @@
           [20, 84],
         ].map((pin) => ({ pin })),
       }
-      const pageLayout = Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
-      window.addEventListener('resize', pageLayout.refresh)
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
       const path = []
       const thread = Playroom.connect(board, { points: path, material: 'dots' })
       function render() {

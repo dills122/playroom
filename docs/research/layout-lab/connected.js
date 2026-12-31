@@ -1113,7 +1113,7 @@
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
     $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
-    document.title = project.title + ' · Layout Lab 6.4 · Playroom'
+    document.title = project.title + ' · Layout Lab 6.5 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1768,6 +1768,14 @@
     verify: project => verifySceneExport(project),
   })
   $('journeyStart').onclick = () => journeys()
+  $('rehearse').onclick = installRehearsal({
+    read() {
+      stop()
+      return {project:structuredClone(project), variant, key}
+    },
+    render: (scene, session) => html(true, {rehearsal:session}, scene),
+    saveFile,
+  })
   $('checkExport').onclick = () => journeys('check')
   const previewFrame = $('sitePreview').querySelector('iframe')
   function preview(destination = '', signKey, targetVariant = variant) {
@@ -1849,11 +1857,10 @@
         controller = Playroom.connected(board, p, {
           mode: document.body.dataset.mode,
           variant: next,
-          activate(k, l) {
+          activate(k, l, { opener }) {
             selected = k
             status.hidden = true
             if (!actions) return message(l.destination ? l.label + ' → ' + l.destination : l.label + ' selected')
-            const opener = board.querySelector('button[aria-pressed="true"]')
             opener?.focus({ preventScroll: true })
             actions.activate(l, opener)
           },
@@ -1918,6 +1925,10 @@ main:has(#home[hidden])~footer{display:none}
 #drawing{margin:auto;flex:none}footer,label{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}footer{padding:10px;background:#ebf3ff}input{width:min(46vw,320px)}
 #destination{max-height:22dvh;overflow:auto;padding:10px;background:#fff9df}
 output:not(:empty){background:#fff5d7;border-radius:8px;padding-inline:6px}
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes arrive {from {scale:.97;filter:brightness(1.12)} to {scale:1;filter:none}}
+  dialog[open],section[data-pr-generated]:not([hidden]),#destination:not([hidden]) {animation:arrive 340ms cubic-bezier(.2,.75,.25,1)}
+}
 </style>
 <body data-mode="${
       $('mode').value
@@ -1943,7 +1954,7 @@ ${
       : '<script src="' + worlds + '"></script><script src="dist/scene-actions.js"></script>'
     : ''
 }
-<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script></body></html>`
+<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script>${preview?.rehearsal ? '<script>(' + rehearsalPlayer.toString() + ')(' + preview.rehearsal + ')</script>' : ''}</body></html>`
   }
   // This function is serialized only into the disposable checks, never into downloads.
   // Observe real rendered buttons and accepted visits without leaving the sandbox.
@@ -2073,7 +2084,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.23.1. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.24.0. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {

@@ -1,3 +1,5 @@
+import { observeViewport } from './resize.mjs'
+
 // One authored composition and an optional unscaled footer. Scale the completed
 // layout so link positions and container breakpoints stay in design pixels.
 export function fitScreen(
@@ -22,6 +24,7 @@ export function fitScreen(
   const print = matchMedia('print')
   const events = new AbortController()
   let result,
+    stopResize,
     disposed = false,
     forceFit = false
   let frame = 0
@@ -192,6 +195,8 @@ export function fitScreen(
     publish(fits ? scale : 1, fits, detail)
   }
   function clear() {
+    stopResize?.()
+    stopResize = undefined
     watch.disconnect()
     cancelAnimationFrame(frame)
     frame = 0
@@ -220,6 +225,7 @@ export function fitScreen(
     canvas.style.setProperty('--pr-fit-focus', focus)
     for (const el of [host, canvas, footer]) if (el) watch.observe(el, { box: 'border-box' })
     refresh()
+    if (enabled && !disposed) stopResize ??= observeViewport(host, refresh)
   }
   if (smart) {
     const schedule = () => {

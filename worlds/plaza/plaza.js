@@ -46,12 +46,10 @@
     format: 'playroom-connected', version: 1, title: 'Planetarium Plaza',
     parameter: 'Orbit', value: 0, wide: frame(false), tall: frame(true),
   }
-  const portrait = matchMedia('(max-aspect-ratio: 9/10)')
-  const variant = () => portrait.matches ? 'tall' : 'wide'
   const board = Playroom.connected($('#orbit'), project, {
-    variant: variant(),
-    activate(key, layer) {
-      world.go(layer.destination, { key, opener: $('#orbit [data-key="' + key + '"]') })
+    tallWhen: '(max-aspect-ratio: 9/10)',
+    activate(key, layer, { opener }) {
+      world.go(layer.destination, { key, opener })
     },
     decorate(button, layer) {
       button.removeAttribute('aria-pressed')
@@ -73,7 +71,6 @@
       }
     },
   })
-  portrait.addEventListener('change', () => board.update(project, variant()))
 
   function choice(stop, kind) {
     const item = document.createElement(kind)

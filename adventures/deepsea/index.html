@@ -382,8 +382,7 @@
         artSize: 84,
         protect: 0,
       }
-      const pageLayout = Playroom.direction(board, { wide: layout, phone: layout, gap: 3, budget: 8 })
-      window.addEventListener('resize', pageLayout.refresh)
+      Playroom.direction(board, { wide: layout, phone: layout, gap: 3, budget: 8 })
       const data = [
         ['15 m', 'Reef fish', 'Its stripes make it harder to spot among coral.'],
         ['400 m', 'Jellyfish', 'A jellyfish pulses its bell to swim.'],

@@ -2,7 +2,7 @@ declare namespace Playroom {
   type Select = (index: number, button: HTMLButtonElement) => void
   type PickerChange = (index: number, button: HTMLButtonElement, event: MouseEvent) => void
   function scene(container: HTMLElement): () => void
-  function react(node: HTMLElement, name: string): void
+  function react(node: HTMLElement, name: string, options?: { contain?: boolean | 'auto' }): void
   function on(
     root: HTMLElement,
     key: string,

@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { install } from './after-school-consumer/install.mjs'
 import { chromium, firefox, webkit } from 'playwright'
+import { checkRoutes } from './gallery-routes.mjs'
 import demos from '../gallery/catalog.js'
 import { exampleServer } from './worlds/server.mjs'
 
@@ -125,4 +126,5 @@ try {
   const failed = results.filter(row => row.errors.length || row.overflow.length)
   console.log(`${engine}: ${visitors.size} gallery sites, ${results.length} pages × ${sizes.length} viewports, ${failed.length} failed`)
   if (failed.length) process.exitCode = 1
+  if (engine === 'chromium') await checkRoutes(browser, live.base)
 } finally { await browser.close(); live.server.close() }

@@ -109,7 +109,7 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const pageLayout = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         fit: { minTarget: 32 },
         partial: true,
         budget: 22,
@@ -131,7 +131,6 @@
           { name: 'short', maxHeight: 512, minWidth: 640, layout: { artSize: 42, ratio: 149 } },
         ],
       })
-      window.addEventListener('resize', pageLayout.refresh)
       Playroom.place($('post'), {
         items: pads,
         undo: $('remove'),

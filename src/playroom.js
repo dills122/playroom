@@ -18,8 +18,22 @@
       if (!served) container.removeAttribute('data-ready')
     }
   }
-  function react(node, name) {
+  function needsContainment(node) {
+    const view = node.ownerDocument.defaultView
+    if (!view) return true
+    // Include a shadow host or slot when a feedback message lives in a component.
+    let parent = node
+    while ((parent = parent.assignedSlot || parent.parentElement || parent.getRootNode().host)) {
+      const style = view.getComputedStyle(parent)
+      if (style.overflowX !== 'visible' || style.overflowY !== 'visible') return true
+    }
+    const box = node.getBoundingClientRect()
+    const extra = Math.max(8, .35 * (box.width + box.height))
+    return Math.min(box.left, box.top, view.innerWidth - box.right, view.innerHeight - box.bottom) < extra
+  }
+  function react(node, name, { contain = false } = {}) {
     node.removeAttribute('data-reaction')
+    node.toggleAttribute('data-pr-contained', contain === true || (contain === 'auto' && needsContainment(node)))
     void node.offsetWidth
     node.dataset.reaction = name
   }

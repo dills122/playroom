@@ -13,7 +13,7 @@ export function question(
     title: string
     lesson: Lesson
     complete?: () => string | void
-    react?: (status: HTMLElement, action: 'stamp' | 'shake') => void
+    react?: (status: HTMLElement, action: 'stamp' | 'shake', options: { contain: 'auto' }) => void
     suffix?: string
   },
 ): void

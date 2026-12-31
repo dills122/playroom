@@ -36,7 +36,7 @@ export function question(dialog, { title, lesson, complete, react, suffix = '' }
     const success = answer.hasAttribute('data-correct')
     response.textContent = success ? '★ ' + why + suffix : hint
     response.dataset.tone = success ? 'success' : 'hint'
-    react?.(response, success ? 'stamp' : 'shake')
+    react?.(response, success ? 'stamp' : 'shake', { contain: 'auto' })
     if (!success) return
     body.onclick = null
     const label = complete?.() || 'Done'

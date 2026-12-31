@@ -378,7 +378,7 @@
       }
       update()
 
-      const pageLayout = Playroom.direction($('sky'), {
+      Playroom.direction($('sky'), {
         threshold: 540,
         budget: 24,
         wide: {
@@ -401,7 +401,6 @@
         },
         phone: { dock: true },
       })
-      window.addEventListener('resize', pageLayout.refresh)
       Playroom.fitScreen(document.body)
     </script>
   </body>

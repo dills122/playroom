@@ -129,7 +129,7 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         threshold: 520,
         budget: 22,
         wide: {
@@ -157,7 +157,6 @@
           links: { k0: { tilt: -7 }, k2: { tilt: 7 } },
         },
       })
-      window.addEventListener('resize', frame.refresh)
       let foe = 0,
         wins = 0
       const elements = ['Fire', 'Ice', 'Wind']

@@ -15,6 +15,7 @@ const board = find('#pins');
 const doors = [...document.querySelectorAll('.door')];
 const lever = find('.lever');
 let selected = '';
+let roomOpener;
 let interior = false;
 const enter = find('.enter-room');
 const flag = find('.enter-pin');
@@ -80,14 +81,21 @@ function view(inside) {
   showMenu();
 }
 
-function choose(key) {
+function choose(key, _control, activation) {
+  // Return to the actual button before placement detaches the picture link.
+  if (!key && [enter, flag].includes(document.activeElement)) roomOpener?.focus();
   const wasOpen = isOpen(key);
   selected = key && key === selected && wasOpen ? '' : key;
+  roomOpener = selected ? activation?.opener : undefined;
   if (!interior) drive(selected, false);
   // The board owns the list too. Only Escape and a repeat press need to clear it.
   const layout = board.controller;
   if (layout && layout.report.selected !== selected) layout.select(selected);
   showMenu();
+  if (selected && activation?.method === 'keyboard') {
+    const onMap = activation.source === 'drawing' && !flag.hidden && !flag.hasAttribute('data-pr-detached');
+    (onMap ? flag : enter).focus();
+  }
 }
 for (const {key,label,number} of rooms) {
   const item = document.createElement('button');

@@ -76,7 +76,7 @@
     <script>
       const $ = (id) => document.getElementById(id),
         tell = (text) => ($('msg').textContent = text)
-      const pageLayout = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         fit: { minTarget: 34 },
         fluid: { from: 340, to: 440 },
         partial: true,
@@ -85,7 +85,6 @@
         wide: { span: 270, rx: 43, ry: 42, ratio: 135, artSize: 11, boundary: 'oval' },
         phone: { span: 273, start: 15, rx: 40, ry: 43, ratio: 75, artSize: 14, boundary: 'oval' },
       })
-      window.addEventListener('resize', pageLayout.refresh)
       Playroom.match($('board'), {
         reset: $('new'),
         test: (a, b) => +a.textContent + +b.textContent === 9,

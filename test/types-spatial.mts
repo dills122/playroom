@@ -4,6 +4,7 @@ import {
   drawer,
   fitScreen,
   movable,
+  type DirectionDiagnostic,
   type DirectionOptions,
   type Layout,
 } from 'playroom-theme/direction'
@@ -52,6 +53,10 @@ const options: DirectionOptions = {
   fluid: { from: 400, to: 900 },
   fit: { host: document.body, mode: 'adaptive', smart: true, flexible: true, minTarget: 44 },
   variants: [{ name: 'landscape', maxHeight: 390, layout: { ratio: 185 } }],
+  debug(message, issue) {
+    const detail: DirectionDiagnostic = issue
+    console.log(message, detail.code, detail.width, detail.variant, detail.inset?.toFixed())
+  },
   change(report) {
     if (report.fluid !== null) console.log(report.fluid.toFixed(2))
     for (const { code, key } of report.diagnostics) console.log(code, key)
@@ -62,6 +67,7 @@ instance.screen?.set(true)
 instance.refresh()?.locations.map((p) => p.key)
 instance.destroy()
 bundle.direction(board, { wide, fluid: true, fit: true }).destroy()
+bundle.direction(board, { debug: (message: string) => console.warn(message) }).destroy()
 const screen = fitScreen(document.body, {
   canvas: board,
   change(state) {

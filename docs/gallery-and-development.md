@@ -72,11 +72,15 @@ When adding a demo, update [gallery/catalog.js](https://github.com/dills122/play
 
 Run `npm run build` and `npm run build:starters` first. Then rebuild the six independent projects against this checkout with `npm run test:sites -- --publish`. That flag refreshes the local Pages files only. Check them with `node test/sites/live.mjs`.
 
-Run `npm run test:gallery -- chromium`, then repeat with `firefox` and `webkit`. Each run installs the starter archive in a clean project, checks the three ZIPs, compares installed source, styles and fonts, and visits the gallery and its supporting pages at four viewport sizes. Set `PLAYROOM_REPORT` to a JSON filename to keep the per-page results. GitHub runs Chromium for each change and all three engines for release builds.
+Run `npm run test:gallery -- chromium`, then repeat with `firefox` and `webkit`. Each run installs the starter archive in a clean project, checks the three ZIPs, compares installed source, styles and fonts, and visits the gallery and its supporting pages at four viewport sizes. Set `PLAYROOM_REPORT` to a JSON filename to keep the per-page results. The Chromium pass also opens every fragment declared in `playroom.routes.json` to verify the resulting view. GitHub runs Chromium for each change and all three engines for release builds.
 
 The public controls keep their last published lockfiles while a candidate is under review. After publication, follow the [installed package procedure](../test/sites/README.md), update the Pinecone FM source pin, install the shared control and run `node test/gallery-upgrade.mjs chromium` for a registry comparison.
 
 ## Measure the rebuilds
+
+### Responsive sites in v0.24
+
+[Compare the six sites, rotation checks and bundle sizes](research/examples-024/README.md). Across 24 pages, Playroom now handles the resize work that used to take 25 extra listeners.
 
 ### After School in v0.18
 

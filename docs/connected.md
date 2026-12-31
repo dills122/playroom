@@ -2,7 +2,7 @@
 
 Start with [Bubble Bay](research/layout-lab/connected.html#bubble-bay) or [Cloud Nine](research/layout-lab/connected.html#cloud-nine). [Edit a sign and try the result](lab63.md), then [connect the scene to a slider and progress](scene-links.md) in your project.
 
-[Open Layout Lab 6.4](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
+[Open Layout Lab 6.5](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) and select the first twig in Idea Tree. Drag its yellow tip to a different leaf. Move the leaf and try **Reach**. The line follows the button because it references the button’s key.
 
 | Starter | Try this |
 | --- | --- |
@@ -12,6 +12,30 @@ Start with [Bubble Bay](research/layout-lab/connected.html#bubble-bay) or [Cloud
 | [Bloom Box](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#garden) | Drag a flower. Its stem begins at a socket on the planter. |
 | [Hive Mind](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#hive) | Turn on **Wireframe** to see the hexagonal targets. Select a cell to redirect the dotted line. |
 | [Idea Tree](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#tree) | Switch a branch from a curve to an elbow and try the tall layout. |
+
+## Follow a press
+
+A control in a drawing and its directory button can open the same dialog. Keep the actual button so focus can go back to it. Here’s a project with a ticket sign and a native dialog that has its own close button.
+
+```js
+const info = document.querySelector('#ticket-info')
+const board = Playroom.connected(document.querySelector('#drawing'), project, {
+  directory: { root: document.querySelector('#list') },
+  tallWhen: '(orientation: portrait)',
+  activate(key, layer, { opener, source, method, variant }) {
+    if (key !== 'ticket') return
+    console.log(layer.label, source, method, variant)
+    opener.focus({ preventScroll: true })
+    info.showModal()
+  },
+})
+```
+
+Use the same options with `<pr-connected>`. Its `pr-activate` event exposes `detail.context` alongside `key` and `layer`. Source is `drawing` or `directory`. Method is a hint for keyboard, mouse, pen, touch or programmatic input. Some browsers report touch as mouse. Keep every action usable with every input.
+
+The default breakpoint follows container width. Use `tallWhen` for a viewport media query, or force `variant` for an editor preview. An explicit variant takes precedence. Boards refresh automatically on viewport changes. Call `board.destroy()` on unmount.
+
+For a development check, set `debug: true` or supply `debug(message, { code, keys, width, variant })`. A warning about an undersized control includes its rendered target size. Repeated refreshes stay quiet until the issue clears or you switch layouts. See [Direction diagnostics](direction-024.md) and [rehearsing a visit](lab65.md).
 
 ## Test an illustrated map
 
@@ -242,7 +266,7 @@ For plain HTML load `dist/connected.css` and `dist/connected.js`, then call `Pla
 
 - `validateConnected(project)` checks the project format, dimensions, layer keys, bindings and group references. It returns the project or throws a TypeError.
 - `resolveConnected(frame, value, selected, scale)` computes the drawing without mounting it. It uses browser SVG measurements and DOMMatrix. Report coordinates are in design units. The display scale only affects target size warnings.
-- `connected(root, project, options)` accepts `variant`, `breakpoint`, `mode`, `activate(key, layer)`, `decorate(button, layer)`, `obstacles` and `change(report)`. When available, the tall frame is used below 620 px of container width unless you set a variant. The viewer and offline exports choose the variant by available aspect ratio instead. The controller exposes `report`, `set(value)`, `select(key)`, `update(project, variant)`, `refresh()` and `destroy()`.
+- `connected(root, project, options)` accepts `variant`, `tallWhen`, `breakpoint`, `mode`, `debug`, `activate(key, layer, context)`, `decorate(button, layer)`, `obstacles` and `change(report)`. When available, the tall frame is used below 620 px of container width unless you set a variant. The viewer and offline exports choose the variant by available aspect ratio instead. The controller exposes `report`, `set(value)`, `select(key)`, `update(project, variant)`, `refresh()` and `destroy()`.
 - **Interactive** is the default. The controller displays a button list if a control falls outside the frame, overlaps another target or reserved area, or measures below 44 CSS pixels. **Presentation** preserves the whole compact picture. Fit checks sample curved outlines and treat concave shapes conservatively. Inspect narrow or irregular shapes by hand as well.
 - Units are design pixels, positive angles rotate clockwise, and position refers to a layer’s center. An orbit or arc uses its bounding width and height. A trail uses four cubic control points in drawing units. Set `track` to a track key to turn x and y into offsets. Set `upright` to follow a transformed center without inheriting the group’s rotation or scale.
 - Connectors support `straight`, `elbow`, `curve`, `cable` and `stem`. Reference the current selection with `$selected`. Ports default to [50, 50]. Endpoint offsets `fx`, `fy`, `tx` and `ty` are in local units. A missing endpoint produces a warning and suppresses that line. `branch` highlights the path back to the root.

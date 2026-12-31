@@ -69,9 +69,7 @@ export function bindScene(map, {
   }
   function activate(event) {
     if (event.target !== map || dead) return
-    const active = map.getRootNode().activeElement
-    const opener = options.directory?.root?.contains(active)
-      ? active : map.querySelector('button[aria-pressed="true"]')
+    const opener = event.detail.context?.opener ?? map.querySelector('button[aria-pressed="true"]')
     if (world) opener?.focus({ preventScroll: true })
     interactions.activate(event.detail.layer, opener)
   }

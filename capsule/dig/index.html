@@ -125,13 +125,12 @@
       const $ = (id) => document.getElementById(id),
         pads = [...document.querySelectorAll('.pr-anchor')],
         tell = (text) => ($('msg').textContent = text)
-      const frame = Playroom.direction($('board'), {
+      Playroom.direction($('board'), {
         threshold: 520,
         budget: 22,
         wide: { kind: 'perspective', rx: 34, ry: 32, ratio: 135, protect: 0, artSize: 100 },
         phone: { kind: 'perspective', rx: 34, ry: 30, ratio: 135, protect: 0, artSize: 100 },
       })
-      window.addEventListener('resize', frame.refresh)
       let n = 0
       pads.forEach(
         (button, i) =>

@@ -82,6 +82,18 @@ export interface DirectionReport {
   docked: string[]
   diagnostics: Diagnostic[]
 }
+/** One unresolved issue, measured in the composition's unscaled CSS pixels. */
+export interface DirectionDiagnostic {
+  code: Exclude<FallbackReason, '' | 'width'> | 'unknown-key' | 'missing-target'
+  key?: string
+  keys: string[]
+  to?: string
+  width: number
+  variant: string
+  edge?: 'left' | 'right' | 'top' | 'bottom'
+  /** Distance to move inward, including the requested gap. */
+  inset?: number
+}
 export interface ScreenState {
   scale: number
   fits: boolean
@@ -113,8 +125,8 @@ export interface ScreenController {
   destroy(): void
 }
 export interface DirectionOptions {
-  /** Opt in to console warnings or supply a diagnostic handler. */
-  debug?: boolean | ((message: string) => void)
+  /** Warn once per active issue, or handle the message and measurements yourself. */
+  debug?: boolean | ((message: string, detail: DirectionDiagnostic) => void)
   wide?: Layout
   phone?: Layout | null
   threshold?: number

@@ -1,5 +1,13 @@
 # Playroom changelog
 
+## 0.24.0 · Responsive boards and Layout Lab 6.5
+
+- Direction and Connected refresh on viewport changes, including nested boards. Remove page-level resize listeners that only called refresh. Use tallWhen for an optional portrait media query.
+- Receive the actual opener, drawing or directory source, input method and active variant on activation, including through pr-connected. Optional debug callbacks explain layout issues.
+- Contain reactions inside scrolling panels and near viewport edges. Question feedback opts in automatically when using Playroom.react.
+- Record a visit, slow down a transition, rotate, compare layouts and export a Playwright test for the offline page in Layout Lab.
+- Exercise Maplewood, Treetop, Sonar, Planetarium Plaza, Curious Cabinet and the Sector V Treehouse with the package.
+
 ## 0.23.1 · Checking real projects
 
 - Recognize orb styles from either activities.css or world.css, named Web Component registrations in loops and styles bundled by Astro.
