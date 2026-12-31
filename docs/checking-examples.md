@@ -25,7 +25,15 @@ HTML pages follow their own linked scripts and styles. Framework source folders 
 
 ## Check an Astro build
 
-Run `playroom check src` before building. To inspect a generated preview, run `playroom check dist` explicitly. The checker recognizes selectors in local hashed `_astro` stylesheets and looks for Playroom registration calls in linked JavaScript chunks. It can follow a deployment prefix when the prefix ends with the local build directory name.
+Run `playroom check src` before building. To inspect a generated preview, run `playroom check dist` explicitly. The checker recognizes selectors in local hashed `_astro` stylesheets and looks for Playroom registration calls in linked JavaScript chunks.
+
+If your Astro configuration sets `base: '/playroom/'`, pass that value when checking the output.
+
+```sh
+npx --package playroom-theme playroom check dist --base=/playroom/
+```
+
+The local folder can have any name. Playroom maps references beginning with that prefix to the checked folder and follows linked files within it. A stylesheet elsewhere in the output cannot satisfy a missing link. Use `--base /` to explicitly check a site mounted at the domain root. Without `--base`, the checker keeps its previous behavior, including inferring an Astro prefix when it ends with the local folder name.
 
 Another build tool or minifier can change those patterns. A successful static check cannot confirm that a browser runs the scripts or displays the right styles. Open the preview and try its controls too.
 

@@ -209,6 +209,66 @@ test('Astro output uses only linked local bundle evidence and keeps source check
   assert.match(result.stderr, /unlinked\.html.*pr-button needs playroom\.css/)
   assert.match(result.stderr, /page\.astro.*pr-button needs playroom\.css/)
 })
+test('check maps a deployed Astro prefix to the checked folder regardless of its name', (t) => {
+  const files = {
+    'dist/rooms/one/index.html': '<link rel="stylesheet" href="/docs/playroom/_astro/ui.abcdef12.css?v=2">' +
+      '<script type="module" src="/docs/playroom/_astro/main-abcdef12.js"></script>' +
+      '<button class="pr-button"></button><pr-picker></pr-picker>',
+    'dist/_astro/ui.abcdef12.css': '.pr-button{display:block}pr-picker{color:blue}',
+    'dist/_astro/main-abcdef12.js': 'import "/docs/playroom/_astro/chunk.abcdef12.js"',
+    'dist/_astro/chunk.abcdef12.js': 'let c=globalThis.customElements;f("pr-picker","","",z)',
+  }
+  clean(check(t, files, 'dist', '--base', '/docs/playroom/'))
+  clean(check(t, files, '--base=/docs/playroom', 'dist'))
+  assert.equal(check(t, files, 'dist').status, 1)
+  const { ['dist/_astro/ui.abcdef12.css']: css, ...missing } = files
+  const result = check(t, { ...missing, 'dist/_astro/other.abcdef12.css': css }, 'dist', '--base=/docs/playroom/')
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /pr-button needs playroom\.css/)
+  delete files['dist/_astro/chunk.abcdef12.js']
+  assert.match(check(t, files, 'dist', '--base=/docs/playroom/').stderr, /pr-picker has no visible registration/)
+})
+
+test('an explicit base matches a whole path and never falls back to an inferred mount', (t) => {
+  const files = {
+    'playroom/index.html': '<link rel="stylesheet" href="/playroom/_astro/ui.abcdef12.css"><div class="pr-card"></div>',
+    'playroom/_astro/ui.abcdef12.css': '.pr-card{display:block}',
+  }
+  clean(check(t, files, 'playroom'))
+  clean(check(t, files, 'playroom', '--base=/playroom/'))
+  for (const value of ['/', '/play', '/another/playroom/']) {
+    const result = check(t, files, 'playroom', '--base', value)
+    assert.equal(result.status, 1)
+    assert.match(result.stderr, /pr-card needs playroom\.css/)
+  }
+})
+
+test('a deployment base keeps relative imports and looks for the linked file within the output', (t) => {
+  const files = {
+    'dist/index.html': '<link href="./styles.css" rel="stylesheet"><div class="pr-card"></div>',
+    'dist/styles.css': '@import "/gallery/_astro/theme.abc1234.css";',
+    'dist/_astro/theme.abc1234.css': '.pr-card{display:block}',
+  }
+  clean(check(t, files, 'dist', '--base=/gallery/'))
+  files['dist/index.html'] = '<link href="/gallery/playroom.css" rel="stylesheet"><div class="pr-card"></div>'
+  const missing = check(t, files, 'dist', '--base=/gallery/')
+  assert.equal(missing.status, 1)
+  assert.match(missing.stderr, /pr-card needs playroom\.css/)
+  files['dist/playroom.css'] = '.pr-card{display:block}'
+  clean(check(t, files, 'dist', '--base=/gallery/'))
+})
+
+test('invalid or repeated deployment paths are usage errors', (t) => {
+  for (const args of [
+    ['--base'], ['--base='], ['--base', 'relative'], ['--base=https://example.org/'],
+    ['--base=//example.org/'], ['--base=/x/../y/'], ['--base=/docs?site'], ['--base=/a/', '--base=/b/'],
+  ]) {
+    const result = check(t, { 'index.html': '<p>Home</p>' }, ...args)
+    assert.equal(result.status, 2, String(args))
+    assert.match(result.stderr, /--base/)
+  }
+})
+
 test('check reports missing or unsupported inputs as usage errors', (t) => {
   const result = check(t, {}, 'missing.html')
   assert.equal(result.status, 2)
