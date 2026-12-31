@@ -163,9 +163,9 @@ Dynamic factories, framework bootstraps, conditional calls, server-rendered HTML
 
 ## Where static checks stop
 
-HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph are checked together so framework routes can share layout styles. Run the command separately in each app in a monorepo.
+HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph can share layout styles within a project. In 0.23.1, a nested `package.json` separates projects. See [checking examples](checking-examples.md) for registration loops, Astro bundles and app boundaries.
 
-Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, prove that a registration ran or validate every combination of component options. Check the rendered page too.
+Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names and recognizes selectors in linked local Astro bundles. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, prove that a registration ran or validate every combination of component options. Check the rendered page too.
 
 ## Check links in a built site
 
@@ -177,5 +177,7 @@ npx --package playroom-theme playroom links dist exhibits
 ```
 
 The second command checks pages inside `dist/exhibits` while resolving links against the whole `dist` tree. A missing target reports the referring file, line and URL. For example, `playroom links . after-school` from this repository checks the six example sites together. Exit codes match `check`.
+
+If a client router handles named fragments without corresponding HTML IDs, [declare the exact routes](checking-examples.md#declare-a-client-route) in `playroom.routes.json` at the checked site root.
 
 The offline scan understands literal `a` and `area` links, directory index pages, a static base URL, local HTML IDs and legacy named anchors. The chosen root corresponds to `/`. For a deployment under a prefix, check a folder containing that prefix. Symlinks, hidden directories and node_modules stay outside the scan. Remote pages, application hashes starting with `#?` or `#/`, dynamically inserted links, redirects and server rewrites need separate browser tests. This is a static convenience check. It doesn't run the app or emulate a full HTML parser.

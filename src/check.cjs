@@ -84,12 +84,15 @@ const blank = (value) => value.replace(/[^\n]/g, ' ')
 const factory = (tag) =>
   'define' + tag.slice(3).replace(/(^|-)([a-z])/g, (_, dash, ch) => ch.toUpperCase())
 const factories = new Map(Object.keys(catalog.elements).map((tag) => [factory(tag), tag]))
+const astroAsset = /(?:^|\/)_astro\/[\w.-]+[.-][\w-]{6,}\.(?:css|js)$/
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8')
+  const compiled = astroAsset.test(file.split(path.sep).join('/'))
   const refs = [],
     scripts = [],
     uses = [],
     own = new Set(),
+    compiledTags = new Set(),
     registrations = new Set()
   function script(source) {
     // Follow a local, unminified entry declared by a static bundle. The normal
@@ -112,6 +115,27 @@ function parse(file) {
       }
     }
     const calls = code.replace(/(["'\x60])(?:\\.|(?!\1)[^\\])*\1|\/\/[^\n]*/g, blank)
+    if (compiled && calls.includes('globalThis.customElements')) {
+      // Minification renames factories but preserves the tag, class and native target.
+      for (const call of code.matchAll(
+        /\(\s*['"\x60](pr-[\w-]+)['"\x60]\s*,\s*['"\x60]([\w -]*)['"\x60]\s*,\s*['"\x60]([\w,-]*)['"\x60]/g
+      )) {
+        const [, tag, cls, native] = call
+        const meta = catalog.elements[tag]
+        if (calls[call.index] === '(' && meta && meta.class === cls && meta.native === native)
+          compiledTags.add(tag)
+      }
+    }
+    // Only count literal lists of imported factories called by the loop itself.
+    for (const [, , list] of calls.matchAll(
+      /\bfor\s*\(\s*const\s+([$\w]+)\s+of\s+\[([$\w,\s]+)\]\s*\)\s*\{?\s*\1\s*\(\s*\)/g
+    )) {
+      for (const item of list.split(',')) {
+        const name = imports.get(item.trim())
+        if (factories.has(name)) registrations.add(factories.get(name))
+        if (name === 'definePlayroom') registrations.add('*')
+      }
+    }
     for (const call of calls.matchAll(/\b([$\w]+)\s*\(/g)) {
       const name = imports.get(call[1]) || call[1]
       if (factories.has(name)) registrations.add(factories.get(name))
@@ -141,6 +165,13 @@ function parse(file) {
     if (/@tailwind\s+utilities/.test(sheet)) refs.push('tailwindcss')
     for (const [, name] of sheet.matchAll(/\.((?:\\:|[\w-])+)(?=[\s,.#:{>])/g))
       own.add(name.replaceAll('\\:', ':'))
+    if (compiled) {
+      // Some core hosts have no corresponding class. Keep tag selectors distinct.
+      for (const [, tag] of sheet.matchAll(/(?:^|[,({}\s])(pr-[\w-]+)(?=[,\s:{)])/g)) {
+        const meta = catalog.elements[tag]
+        if (meta?.style === 'playroom.css' && !meta.class) own.add('<' + tag)
+      }
+    }
     for (const [, name] of sheet.matchAll(/\[(data-[\w-]+\s*=\s*['"]?[\w-]+)/g))
       own.add(name.replace(/[\s"']/g, ''))
   }
@@ -298,7 +329,7 @@ function parse(file) {
     if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
     markup(text)
   }
-  return { file, text, refs, uses, own, registrations, scripts }
+  return { file, text, refs, uses, own, registrations, scripts, compiled, compiledTags }
 }
 
 // Limit this check to direct classic scripts in a single page. An opaque bundle
@@ -355,7 +386,7 @@ function location(node, pos) {
   return path.relative(process.cwd(), node.file) + ':' + line + ':' + column
 }
 
-function checkUse(use, styles, custom) {
+function checkUse(use, styles, custom, bundled) {
   const { kind, name, values } = use
   if (kind === 'configuration') return name + ' · ' + use.reason
   if (values) {
@@ -393,7 +424,9 @@ function checkUse(use, styles, custom) {
       hint(name, Object.keys(catalog[kind]))
     )
   }
-  // These two variants live in different optional sheets.
+  // A compiled Astro stylesheet no longer has the original import names.
+  if (bundled.has(entry.class || name) || (kind === 'elements' && bundled.has('<' + name))) return
+  // These variants live in different optional sheets.
   let style = entry.style
   if (name === 'pr-counter' && use.look === 'led') style = 'activities.css'
   if (kind === 'classes' && name === 'pr-stamp' && !use.button) style = 'scene.css'
@@ -427,18 +460,24 @@ function run(inputs, include) {
     pages = [],
     roots = []
   const issues = new Set()
-  function add(file) {
+  function add(file, project) {
     if (files.has(file)) return
     const node = parse(file)
+    node.project = project
     files.set(file, node)
     if (/\.html?$/.test(file)) pages.push(node)
   }
-  function scan(entry, explicit) {
+  function scan(entry, explicit, project) {
     const info = fs.lstatSync(entry)
     if (info.isDirectory()) {
-      for (const name of fs.readdirSync(entry).sort())
-        if (!ignore.has(name) && !name.startsWith('.')) scan(path.join(entry, name), false)
-    } else if (info.isFile() && extensions.includes(path.extname(entry))) add(entry)
+      // Sibling source folders can share a layout. Distinct packages cannot
+      // satisfy each other's missing registrations or styles by coincidence.
+      const names = fs.readdirSync(entry).sort()
+      if (names.includes('package.json')) project = entry
+      else if (explicit) project = path.dirname(entry)
+      for (const name of names)
+        if (!ignore.has(name) && !name.startsWith('.')) scan(path.join(entry, name), false, project)
+    } else if (info.isFile() && extensions.includes(path.extname(entry))) add(entry, project)
     else if (explicit) throw Error('Unsupported input ' + entry)
   }
   for (const input of inputs.length ? inputs : ['.']) {
@@ -480,9 +519,21 @@ function run(inputs, include) {
       if (style === 'world.css') node.styles.add('activities.css')
       if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
       if (!root || /^(?:[\w+-]+:|\/\/|playroom-theme(?:\/|$))/.test(spec)) continue
-      const base = spec.startsWith('/')
+      let base = spec.startsWith('/')
         ? path.join(root, spec)
         : path.resolve(path.dirname(node.file), spec)
+      // An Astro build can mount below a prefix (e.g. /docs/demo/_astro/).
+      // Resolve that prefix only to a matching ancestor in the checked tree.
+      if (/\.html?$/.test(node.file) && spec.startsWith('/') && astroAsset.test(spec)) {
+        const mount = spec.slice(0, spec.lastIndexOf('/_astro/'))
+        for (let dir = path.dirname(node.file); mount && inside(dir, root); dir = path.dirname(dir)) {
+          if (mount.endsWith('/' + path.basename(dir))) {
+            base = path.join(dir, '_astro', path.basename(spec))
+            break
+          }
+          if (dir === root) break
+        }
+      }
       if (!inside(base, root)) continue
       for (const suffix of path.extname(base) ? [''] : suffixes) {
         const file = base + suffix
@@ -493,7 +544,7 @@ function run(inputs, include) {
             !inside(fs.realpathSync(file), root)
           )
             continue
-          add(file)
+          add(file, node.project)
         }
         node.deps.set(ref, files.get(file))
         break
@@ -519,17 +570,23 @@ function run(inputs, include) {
     const nodes = new Set(entries)
     const styles = new Set(),
       custom = new Set(),
+      bundled = new Set(),
       registered = new Set()
+    const html = entries.length === 1 && /\.html?$/.test(entries[0].file)
     for (const node of nodes) {
       reached.add(node)
       for (const dep of node.deps.values()) nodes.add(dep)
       for (const style of node.styles) styles.add(style)
       for (const tag of node.registrations) registered.add(tag)
       for (const name of node.own) custom.add(name)
+      if (html && node.compiled) {
+        for (const name of node.own) bundled.add(name)
+        for (const tag of node.compiledTags) registered.add(tag)
+      }
     }
     for (const node of nodes)
       for (const use of node.uses) {
-        let message = checkUse(use, styles, custom)
+        let message = checkUse(use, styles, custom, bundled)
         if (
           !message &&
           use.kind === 'elements' &&
@@ -555,8 +612,14 @@ function run(inputs, include) {
       )
   }
   // Framework routes often inherit styles from a shared layout without importing it directly.
-  const other = [...files.values()].filter((node) => !reached.has(node))
-  if (other.length) inspect(other)
+  const groups = new Map()
+  for (const node of files.values()) {
+    if (reached.has(node)) continue
+    const project = node.compiled ? path.dirname(node.file) : node.project
+    if (!groups.has(project)) groups.set(project, [])
+    groups.get(project).push(node)
+  }
+  for (const group of groups.values()) inspect(group)
   for (const issue of issues) console.error(issue)
   if (issues.size) process.exitCode = 1
 }

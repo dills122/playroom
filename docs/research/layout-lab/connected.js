@@ -2073,7 +2073,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.23.0. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.23.1. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {

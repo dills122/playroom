@@ -60,6 +60,21 @@ module.exports = function checkLinks(directory = '.', start = '.') {
   }
   const scan = path.relative(root, path.resolve(root, start))
   if (!stat(scan)?.isDirectory()) throw Error('Choose a directory inside the site root.')
+  // A client router may handle a literal fragment without rendering an id.
+  // Declarations are data only, scoped to the exact destination and query.
+  const routes = new Map(), manifest = 'playroom.routes.json'
+  if (stat(manifest)?.isFile()) {
+    const data = JSON.parse(fs.readFileSync(path.join(root, manifest), 'utf8'))
+    if (!data || typeof data !== 'object' || Array.isArray(data))
+      throw Error(manifest + ' must map HTML paths to arrays of literal fragments.')
+    for (const [file, ids] of Object.entries(data)) {
+      if (!html.test(file) || file.split('/').some(part => !part || part.startsWith('.')) ||
+          /[\\?#*]/.test(file) || !Array.isArray(ids) ||
+          ids.some(id => typeof id !== 'string' || !id || id.startsWith('#') || id.includes('*')))
+        throw Error('Invalid route declaration for ' + JSON.stringify(file) + ' in ' + manifest)
+      routes.set(file, new Set(ids))
+    }
+  }
   collect(scan)
   if (!files.length) throw Error('No static HTML pages found.')
   function page(file) {
@@ -89,7 +104,8 @@ module.exports = function checkLinks(directory = '.', start = '.') {
       if (/[\0\\]/.test(target)) { report('Invalid path'); continue }
       if (stat(target)?.isDirectory()) target = path.join(target, 'index.html')
       if (!stat(target)?.isFile()) report('Missing local file')
-      else if (id && !/^[?/]/.test(id) && html.test(target) && id.toLowerCase() !== 'top' && !page(target).ids.has(id))
+      else if (id && !/^[?/]/.test(id) && html.test(target) && id.toLowerCase() !== 'top' &&
+               !page(target).ids.has(id) && !routes.get(target.split(path.sep).join('/'))?.has(id))
         report('Missing fragment in ' + target + ' for')
     }
   }

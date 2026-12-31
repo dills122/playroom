@@ -144,6 +144,71 @@ test('check follows Astro frontmatter and style imports and ignores script templ
     )
   )
 })
+test('both activities and world style the orb class and element', (t) => {
+  const catalog = require('../catalog.json')
+  assert.equal(catalog.classes['pr-orb'].style, 'activities.css')
+  assert.equal(catalog.elements['pr-orb'].style, 'activities.css')
+  const usage = core + '<script src="elements.js"></script><button class="pr-button pr-orb"></button><pr-orb></pr-orb>'
+  clean(check(t, {
+    'activities.html': '<link href="activities.css">' + usage,
+    'world.html': '<link href="world.css">' + usage,
+  }))
+  const result = check(t, { 'missing.html': usage })
+  assert.equal(result.status, 1)
+  assert.equal(result.stderr.match(/pr-orb needs activities\.css/g)?.length, 2)
+})
+
+test('recognizes called imports in literal loops without sharing unrelated project registrations', (t) => {
+  const result = check(t, {
+    'react/package.json': '{}',
+    'vue/package.json': '{}',
+    'react/main.tsx': "import 'playroom-theme/native.css'\n" +
+      "import { defineButton as mount, defineCard } from 'playroom-theme/elements'\n" +
+      'for (const register of [mount, defineCard]) register()\n' +
+      'const app = <pr-card><pr-button/></pr-card>',
+    'vue/main.js': "import 'playroom-theme/native.css'\n" +
+      "import { defineCard, defineButton } from 'playroom-theme/elements'\n" +
+      'for (const bind of [\n  defineCard,\n]) { bind() }\n' +
+      'for (const bind of [defineButton]) inspect(bind)\n' +
+      'for (const bind of [defineButton]) other()\n' +
+      '/* for (const f of [defineButton]) f() */\n' +
+      'const sample = "for (const f of [defineButton]) f()"',
+    'vue/App.vue': '<template><pr-card><pr-button/></pr-card></template>',
+  }, 'react', 'vue')
+  assert.equal(result.status, 1)
+  assert.equal(result.stderr.trim().split('\n').length, 1)
+  assert.match(result.stderr, /App\.vue.*defineButton\(\)/)
+})
+
+test('sibling source folders in one app can still share their layout', (t) => {
+  clean(check(t, {
+    'src/base.js': "import 'playroom-theme/native.css'; defineButton()",
+    'pages/index.tsx': 'const app = <pr-button/>',
+  }, 'src', 'pages'))
+})
+
+test('Astro output uses only linked local bundle evidence and keeps source checks independent', (t) => {
+  const head = '<link rel="stylesheet" href="/docs/site/_astro/ui.abcdef12.css">' +
+    '<script type="module" src="/docs/site/_astro/main-abcdef12.js"></script>'
+  const result = check(t, {
+    'site/_astro/ui.abcdef12.css': '.pr-button,.pr-dialog{display:block}pr-picker{color:blue}',
+    'site/_astro/unlinked.abcdef12.css': '.pr-card{display:block}',
+    'site/_astro/main-abcdef12.js': 'import{p}from"./chunk.abcdef12.js";p()',
+    'site/_astro/chunk.abcdef12.js': 'let c=globalThis.customElements;function p(){return f("pr-picker","","",z)}' +
+      'f("pr-dialog","wrong","dialog");export{p}',
+    'site/room/index.html': head + '<button class="pr-button"></button><pr-picker></pr-picker>',
+    'site/oops.html': head + '<pr-dialog></pr-dialog><div class="pr-card pr-buton"></div>',
+    'site/unlinked.html': '<button class="pr-button"></button>',
+    'site/src/page.astro': '<button class="pr-button"></button>',
+  })
+  assert.equal(result.status, 1)
+  assert.doesNotMatch(result.stderr, /index\.html/)
+  assert.match(result.stderr, /oops\.html.*defineDialog\(\)/)
+  assert.match(result.stderr, /oops\.html.*pr-card needs playroom\.css/)
+  assert.match(result.stderr, /oops\.html.*pr-buton is an unknown/)
+  assert.match(result.stderr, /unlinked\.html.*pr-button needs playroom\.css/)
+  assert.match(result.stderr, /page\.astro.*pr-button needs playroom\.css/)
+})
 test('check reports missing or unsupported inputs as usage errors', (t) => {
   const result = check(t, {}, 'missing.html')
   assert.equal(result.status, 2)

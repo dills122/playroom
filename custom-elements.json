@@ -6004,7 +6004,7 @@
           "kind": "class",
           "name": "PlayroomOrb",
           "tagName": "pr-orb",
-          "description": "Connect steps that belong in a sequence. A plain navigation list works better for unrelated destinations. Load world.css. Wrap a native child matching button,a.",
+          "description": "Connect steps that belong in a sequence. A plain navigation list works better for unrelated destinations. Load activities.css. Wrap a native child matching button,a.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"

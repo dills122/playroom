@@ -49,7 +49,7 @@ jobs:
 
   example-sites:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -60,8 +60,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:sites
+      - run: npm run test:sites -- --publish
       - run: node test/sites/live.mjs
+      - run: npm run test:gallery -- chromium
+      - name: Check Firefox and WebKit on release builds
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        run: |
+          npx playwright install --with-deps firefox webkit
+          npm run test:gallery -- firefox
+          npm run test:gallery -- webkit
 
   transitions:
     runs-on: ubuntu-latest
