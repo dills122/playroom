@@ -94,7 +94,7 @@
     <script>
       const $ = (id) => document.getElementById(id),
         tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      const pageLayout = Playroom.direction($('board'), {
         fit: { minTarget: 34 },
         partial: true,
         threshold: 400,
@@ -127,6 +127,7 @@
           ],
         },
       })
+      window.addEventListener('resize', pageLayout.refresh)
       Playroom.route($('board'), {
         disable: true,
         reset: $('reset'),

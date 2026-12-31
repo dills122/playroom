@@ -32,36 +32,24 @@ function view(inside) {
 }
 switches.forEach(button=>button.addEventListener('click',()=>view(button.dataset.view==='inside')));
 let layout;
-function highlight(key) {
-  for (const el of document.querySelectorAll('[data-room], [data-layer]')) {
-    el.classList.toggle('lit', (el.dataset.room || el.dataset.layer) === key);
-  }
-}
 function choose(key) {
   selected = key === selected ? '' : key;
-  layout?.select(selected);
-  for (const button of menu.children) {
-    button.setAttribute('aria-pressed', String(button.dataset.room === selected));
+  if (layout) {
+    if (!selected) layout.select(null);
+  } else {
+    for (const button of menu.children) button.setAttribute('aria-pressed', String(button.dataset.key === selected));
   }
-  highlight('');
   describe();
-}
-function pair(button,key) {
-  button.onpointerenter=()=>highlight(key);
-  button.onpointerleave=()=>highlight('');
-  button.onfocus=()=>highlight(key);
-  button.onblur=()=>highlight('');
 }
 for (const {key,label,number} of rooms) {
   const item = document.createElement('button');
   item.type='button';
-  item.dataset.room=key;
+  item.dataset.key=key;
   item.setAttribute('aria-pressed','false');
   const n=document.createElement('b');
   n.textContent=number;
   item.append(n, label);
-  item.addEventListener('click',()=>choose(key));
-  pair(item,key);
+  if (!window.Playroom?.connected) item.addEventListener('click', () => choose(key));
   menu.append(item);
 }
 if (window.Playroom?.connected) {
@@ -76,6 +64,7 @@ if (window.Playroom?.connected) {
     format:'playroom-connected', version:1, title:'Sector V', parameter:'View', value:0, wide
   }, {
     mode:'presentation',
+    directory:{root:menu},
     activate:choose,
     decorate(button,{key}) {
       const layer=button.parentElement;
@@ -84,10 +73,7 @@ if (window.Playroom?.connected) {
         pin.setAttribute('aria-hidden','true');
         pin.textContent = byKey(key).number;
         layer.insertBefore(pin,button);
-        pair(button,key);
       }
-      button.setAttribute('aria-pressed',String(key===selected));
-      layer.classList.toggle('picked',key===selected);
     },
   });
 }

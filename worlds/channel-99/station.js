@@ -71,8 +71,7 @@
   const tuner = Playroom.connected(one('#tuner'), remote, {
     variant: variant(),
     activate(key, layer) {
-      if (world.current === key) tune(key)
-      else world.go(layer.destination)
+      world.go(layer.destination, { key })
     },
     decorate(button, layer) {
       button.dataset.channel = document.getElementById(layer.key).dataset.channel
@@ -97,8 +96,7 @@
       const item = action(show.number + ' • ' + episode.title, () => {
         guide.close()
         state[show.id] = i
-        if (world.current === show.id) tune(show.id)
-        else world.go(show.id)
+        world.go(show.id)
         play.focus({ preventScroll: true })
       })
       item.dataset.show = show.id
@@ -180,17 +178,17 @@
     tune(station.id)
   }
 
-  // A directory link for the current show also returns to its title card.
-  one('[data-pr-directory]').addEventListener('click', event => {
-    if (event.target.dataset.prGo === world.current) {
+  // A visit also fires when the viewer picks the channel already playing.
+  root.addEventListener('pr:visit', ({ detail: { id, action } }) => {
+    if (id !== world.current) return
+    tune(id)
+    if (action?.opener && guide.contains(action.opener)) {
       guide.close()
-      tune(world.current)
       play.focus({ preventScroll: true })
     }
   })
   play.addEventListener('click', start)
   one('#prev').addEventListener('click', () => advance(-1))
   one('#next').addEventListener('click', () => advance(1))
-  root.addEventListener('pr:room', event => tune(event.detail.id))
   tune(world.current)
 })()

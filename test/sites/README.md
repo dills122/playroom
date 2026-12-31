@@ -18,10 +18,10 @@ npm run test:sites -- rindbook heather-hives
 
 ## The live copies
 
-[The gallery](https://dills122.github.io/playroom/sites/) serves built copies from `sites/`. After a release, run `npm run test:sites -- --publish` and commit the result. Only sites that pass are copied. `node test/sites/live.mjs` then follows every step of the [device checklist](https://dills122.github.io/playroom/sites/device-check.html) on those copies, so its instructions stay true.
+[The gallery](https://dills122.github.io/playroom/sites/) serves built copies from `sites/`. After a release, pin all six projects and the [shared consumer](../after-school-consumer/package.json) to the same published version and update their lockfiles. Run `npm run test:sites -- --locked --publish` to refresh the local copies for review. Only sites that pass are copied. `node test/sites/live.mjs` then follows every step of the [device checklist](https://dills122.github.io/playroom/sites/device-check.html) on those copies, so its instructions stay true.
 
 ## How it works
 
-The runner packs this checkout, installs it over the published version named in each lockfile, builds the site and runs its `check.cjs` in Chromium.
+By default the runner packs this checkout and substitutes the candidate after npm ci. Pass `--locked` to keep the actual registry installation and check its version against the shared consumer. Both modes build each site and run its browser checks in Chromium. The publish flag only copies files locally. It never deploys or publishes to npm.
 
 These sites stand in for people upgrading. If a check fails after a Playroom change, first ask whether the change would break a real site. Edit the site only when the new behavior is intended and the changelog says so. Some sites still carry workarounds for bugs that have since been fixed. Leave them, since real sites keep theirs too.

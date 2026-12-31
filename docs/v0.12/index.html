@@ -72,6 +72,7 @@
         gap, budget, threshold
       }
       const director = Playroom.direction(stage, settings)
+      window.addEventListener('resize', director.refresh)
       Playroom.directory(stage, document.querySelector('.pr-directory'), document.querySelector('[data-text-only]'))
       radioClub(stage, director, settings, radioEvents(keyed(links)), true)
     </script>

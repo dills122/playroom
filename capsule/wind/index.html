@@ -129,6 +129,7 @@
         },
         phone: { kind: 'ribbon', rx: 38, cy: 73, ry: 20, ratio: 86, artSize: 92, ay: 26 },
       })
+      window.addEventListener('resize', frame.refresh)
       let mark = 5,
         target = 9
       pads.forEach(

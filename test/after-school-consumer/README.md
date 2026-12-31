@@ -8,7 +8,7 @@ npm run test:after-school -- --npm
 node test/after-school-consumer/measure.mjs f83f846
 ```
 
-The [temporary consumer](install.mjs) packs the current project and installs that archive in an empty directory, runs the installed checker and removes the directory on exit. To reuse a clean installation, set `PLAYROOM_CONSUMER` to the absolute path of the consuming project. The [lockfile](package-lock.json) in this folder records the 0.17.0 control for the first study. Reproduce that study at commit `f83f846`.
+The [temporary consumer](install.mjs) packs the current project and installs that archive in an empty directory, runs the installed checker and removes the directory on exit. To reuse a clean installation, set `PLAYROOM_CONSUMER` to the absolute path of the consuming project. The [lockfile](package-lock.json) pins the public version used for [gallery checks](../../docs/research/examples-023/README.md). Reproduce the original 0.17.0 control at commit `f83f846`.
 
 The [browser test](../after-school.mjs) verifies the installed version matches the repository and [serves](../worlds/server.mjs) all `dist/` and `fonts/` URLs from that installation. A missing file returns 404. Use `npm run test:after-school` for the repository build or `npm run test:after-school -- --npm chromium` for a quicker package run.
 

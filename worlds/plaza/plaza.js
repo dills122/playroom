@@ -1,6 +1,7 @@
 (() => {
   const $ = (selector) => document.querySelector(selector)
   const main = $('main')
+  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.discoveries) return
   const stops = [
     { id: 'moon', art: 'moon', label: 'Moon Lab', tip: 'Turn the Moon from new to full.' },
     { id: 'poll', art: 'poll', label: 'Space Poll', tip: 'Vote for your favorite stop.' },
@@ -50,7 +51,7 @@
   const board = Playroom.connected($('#orbit'), project, {
     variant: variant(),
     activate(key, layer) {
-      world.go(layer.destination)
+      world.go(layer.destination, { key, opener: $('#orbit [data-key="' + key + '"]') })
     },
     decorate(button, layer) {
       button.removeAttribute('aria-pressed')
@@ -58,6 +59,7 @@
       if (!parent.querySelector('.stop')) {
         const { id, label, art } = stops.find((stop) => stop.id === layer.destination)
         if ($('#' + id).matches('dialog')) button.setAttribute('aria-haspopup', 'dialog')
+        else parent.dataset.prDiscovery = id
         const stop = document.createElement('span')
         stop.className = 'stop'
         stop.setAttribute('aria-hidden', 'true')
@@ -100,33 +102,29 @@
     const stamp = choice(room, 'a')
     stamp.href = '#' + room.id
     stamp.dataset.prGo = room.id
+    stamp.dataset.prDiscovery = room.id
     $('#book .choices').append(stamp)
   }
   let vote
   try { vote = localStorage.getItem(ballot) } catch {}
   showPick(vote)
 
+  // Only the four activity rooms count, regardless of how the visitor gets there.
+  const stamps = Playroom.discoveries(rooms.map(room => room.id), { root: main, initial: world.visited })
   function refreshRoom() {
     const here = world.current
     document.title = here === 'plaza'
       ? 'Planetarium Plaza'
       : $('#' + here).getAttribute('aria-label') + ' · Planetarium Plaza'
-    const seen = world.visited
-    const total = rooms.filter(({ id }) => seen.includes(id)).length
-    $('#book p').textContent = total === rooms.length
+    stamps.mark(here)
+    $('#book p').textContent = stamps.count === stamps.total
       ? 'Four out of four! You’ve been everywhere.'
-      : total + ' of 4 stamps. Visit any stop to collect its stamp.'
+      : stamps.count + ' of ' + stamps.total + ' stamps. Visit any stop to collect its stamp.'
     for (const stamp of $('#book .choices').children) {
-      const filled = seen.includes(stamp.dataset.prGo)
-      stamp.toggleAttribute('data-pr-visited', filled)
+      const filled = stamps.has(stamp.dataset.prDiscovery)
       stamp.setAttribute('aria-description', filled ? 'Stamp collected' : 'Not visited yet')
     }
-    if (here === 'plaza') {
-      board.refresh()
-      for (const {id} of rooms) {
-        $('#orbit [data-layer="' + id + '"]').toggleAttribute('data-stamped', seen.includes(id))
-      }
-    }
+    if (here === 'plaza') board.refresh()
   }
   main.addEventListener('pr:room', refreshRoom)
   refreshRoom()

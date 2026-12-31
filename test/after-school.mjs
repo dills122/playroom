@@ -353,6 +353,30 @@ async function pages(browser) {
   )
 }
 
+async function sketch(browser) {
+  const page = await browser.newPage()
+  try {
+    await page.goto(base + 'after-school/sector-v-sketch/')
+    const pin = page.locator('#pins [data-key="command"]')
+    const entry = page.locator('.rooms [data-key="command"]')
+    await entry.press('Enter')
+    assert.equal(await pin.getAttribute('aria-pressed'), 'true')
+    assert.equal(await page.locator('#pins [data-layer=command][data-partner]').count(), 1)
+    for (const [width, height] of [[375,740], [740,375], [320,568]]) {
+      await page.setViewportSize({ width, height })
+      await page.locator('[data-view=inside]').click()
+      assert.equal(await page.locator('.memo h2').textContent(), 'Command center')
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    }
+    await pin.press('Escape')
+    assert.equal(await entry.getAttribute('aria-pressed'), 'false')
+    await pin.click()
+    assert.equal(await entry.getAttribute('aria-pressed'), 'true')
+    await entry.press('Enter')
+    assert.equal(await pin.getAttribute('aria-pressed'), 'false')
+  } finally { await page.close() }
+}
+
 async function doorway(browser) {
   const root = base + 'starters/doorway/'
   const context = await browser.newContext({ viewport: size(890) })
@@ -435,6 +459,7 @@ try {
       if (engine === chromium) await sectorDependencies(browser, base)
       await journeys(browser)
       await paired(browser)
+      await sketch(browser)
       await doorway(browser)
       if (engine === chromium) await pages(browser)
       console.log(

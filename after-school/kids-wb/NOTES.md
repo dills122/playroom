@@ -10,7 +10,7 @@ The [2005 reference](https://www.webdesignmuseum.org/uploaded/fullscreen/2005/ki
 
 ## Package and site
 
-Use the public `dist/` and `fonts/` directories from `playroom-theme@0.18.0` side by side, two levels above this folder’s index. The [0.18 field report](../../docs/research/after-school-018/kids-wb.md) compares this version with the [original npm field test](../../docs/research/after-school-field-test/kids-wb.md).
+Use the public `dist/` and `fonts/` directories from [the pinned Playroom package](../../test/after-school-consumer/package.json) side by side, two levels above this folder’s index. The [0.18 field report](../../docs/research/after-school-018/kids-wb.md) compares that release with the [original npm field test](../../docs/research/after-school-field-test/kids-wb.md).
 
 - [Portraits](portraits.js) sets a shallow trail on all 32 pages. Playroom measures the five tilted buttons or native links, chooses positions and can return them to normal flow.
 - The [TV](saturday.js) uses [linkControls](../../docs/link-controls.md) to keep the portraits, lineup, on-screen guide and channel arrows on one show slug. The mode picker and comic sequence stay independent. The site chooses when to move focus and which panel to restore after Back.

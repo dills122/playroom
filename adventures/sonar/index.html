@@ -198,13 +198,15 @@
         protect: 0,
         ratio: 100,
       }
-      Playroom.direction(scope, { wide: inner, phone: inner, gap: 2, budget: 10 })
-      Playroom.direction(board, {
+      const scopeLayout = Playroom.direction(scope, { wide: inner, phone: inner, gap: 2, budget: 10 })
+      const pageLayout = Playroom.direction(board, {
         wide: outer(77),
         phone: outer(83),
         fluid: { from: 320, to: 560 },
         gap: 2,
       })
+      window.addEventListener('resize', pageLayout.refresh)
+      window.addEventListener('resize', scopeLayout.refresh)
       const tuner = Playroom.sceneDial(board, {
         start: -65,
         sweep: 130,

@@ -57,6 +57,16 @@ try {
   await page.keyboard.press('Escape')
   assert.equal(await guide.isVisible(), false)
 
+  // Replaying through the directory must also close the guide on the current channel.
+  await play.click()
+  await page.click('.guide')
+  await guide.getByText('Cloud Club!', { exact: true }).click()
+  assert.equal(await guide.isVisible(), false)
+  assert.ok(await play.evaluate(el => document.activeElement === el))
+  await play.click()
+  await channels.last().press('Enter')
+  assert.ok(await play.isVisible())
+
   // Exercise both branches of each episode on the smallest phone.
   for (let i = 0; i < 9; i++) {
     await page.click('.guide')

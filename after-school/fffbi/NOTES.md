@@ -12,7 +12,7 @@ The [Case Archives](archive.html) hold three complete trails. The yellow button 
 - [The Ghost Train](cases/041.html) starts with a midnight whistle. Compare two chalk marks, a recording and the feather in the announcer’s booth.
 - [The Upstream Ducks](cases/040.html) follows a race back to the starting line. Read the two-duck test and see what happens when Buck swaps the flags.
 
-The 33 interior documents use relative links, individual titles and native browser history. They work with JavaScript disabled. The site expects the public files from `playroom-theme@0.18.0` in `dist/` and `fonts/` two levels above this directory. On a nested report the relative path is one level longer. No setup, network service or account is required to read a complete copy.
+The 33 interior documents use relative links, individual titles and native browser history. They work with JavaScript disabled. The site expects the public files from [the pinned Playroom package](../../test/after-school-consumer/package.json) in `dist/` and `fonts/` two levels above this directory. On a nested report the relative path is one level longer. No setup, network service or account is required to read a complete copy.
 
 ## What Playroom does
 

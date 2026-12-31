@@ -157,6 +157,7 @@
           links: { k0: { tilt: -7 }, k2: { tilt: 7 } },
         },
       })
+      window.addEventListener('resize', frame.refresh)
       let foe = 0,
         wins = 0
       const elements = ['Fire', 'Ice', 'Wind']

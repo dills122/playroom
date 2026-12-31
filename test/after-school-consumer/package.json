@@ -2,7 +2,7 @@
   "name": "playroom-after-school-consumer",
   "private": true,
   "dependencies": {
-    "playroom-theme": "0.17.0"
+    "playroom-theme": "0.23.0"
   },
   "scripts": {
     "check": "playroom check ../../after-school",

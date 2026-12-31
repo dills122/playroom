@@ -1,6 +1,7 @@
 // Run after npm run build && npm run build:starters. Requires npm and unzip.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -10,14 +11,16 @@ const dir = mkdtempSync(join(tmpdir(), 'playroom-office-'))
 try {
   const archive = resolve('starters/playroom-theme.tgz')
   const bytes = readFileSync(archive)
-  for (const lesson of ['moon-mail', 'bubble-bay']) {
-    const zip = `starters/${lesson}/${lesson}.zip`
+  const integrity = 'sha512-' + createHash('sha512').update(bytes).digest('base64')
+  for (const lesson of ['astro/pinecone-fm', 'moon-mail/moon-mail', 'bubble-bay/bubble-bay']) {
+    const zip = `starters/${lesson}.zip`
     const read = path => execFileSync('unzip', ['-p', zip, path], { maxBuffer: 4 * 1024 * 1024 })
     assert.ok(read('playroom-theme.tgz').equals(bytes), lesson + ' ZIP has a stale package')
     assert.equal(JSON.parse(read('package.json')).dependencies['playroom-theme'], 'file:playroom-theme.tgz')
     const lock = JSON.parse(read('package-lock.json'))
     const entry = lock.packages['node_modules/playroom-theme']
     assert.equal(entry.resolved, 'file:playroom-theme.tgz')
+    assert.equal(entry.integrity, integrity, lesson + ' ZIP has a stale lockfile')
     assert.equal(entry.version, JSON.parse(readFileSync('package.json')).version)
   }
   writeFileSync(join(dir, 'package.json'), '{"private":true}')
@@ -40,7 +43,7 @@ try {
     const file = `dist/${css}.css`
     assert.ok(readFileSync(join(dir, 'node_modules/playroom-theme', file)).equals(readFileSync(file)), file)
   }
-  console.log('Both Astro ZIPs contain the same package and the installed office build matches byte for byte.')
+  console.log('All three Astro ZIPs contain the same package and the installed office build matches byte for byte.')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

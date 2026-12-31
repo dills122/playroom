@@ -124,6 +124,7 @@
         },
         phone: { kind: 'constellation', rx: 38, ry: 22, cy: 70, ratio: 76, artSize: 75, ay: 26 },
       })
+      window.addEventListener('resize', frame.refresh)
       const lines = [
         [3, 0, 1],
         [3, 2, 4],

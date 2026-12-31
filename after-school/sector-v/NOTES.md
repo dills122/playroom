@@ -26,7 +26,7 @@ Start at [the treehouse](index.html). Open room 2 and choose **Enter** to fly th
 
 ## Which parts come from Playroom?
 
-This example targets the public files in `playroom-theme@0.19.0`. The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css`, `elements.js`, `travel.js` and `progress.js`. The tree adds `composition.css`, `connected.css`, `motion.js` and `placement.js`. The same markup works with the matching files from npm or with the repository build.
+This example targets the public files in [the pinned Playroom package](../../test/after-school-consumer/package.json). The example folder sits two levels below the shared `dist/` and `fonts/` directories. Keep those two directories side by side. All eight documents import `playroom.css`, `world.css`, `stage.css`, `elements.css`, `elements.js`, `travel.js` and `progress.js`. The tree adds `composition.css`, `connected.css`, `motion.js` and `placement.js`. The same markup works with the matching files from npm or with the repository build.
 
 | Look here | Playroom supplies | Sector V supplies |
 | --- | --- | --- |

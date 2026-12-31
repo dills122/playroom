@@ -131,6 +131,7 @@
         wide: { kind: 'perspective', rx: 34, ry: 32, ratio: 135, protect: 0, artSize: 100 },
         phone: { kind: 'perspective', rx: 34, ry: 30, ratio: 135, protect: 0, artSize: 100 },
       })
+      window.addEventListener('resize', frame.refresh)
       let n = 0
       pads.forEach(
         (button, i) =>

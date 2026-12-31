@@ -12,7 +12,7 @@
 
 ## How to run it
 
-Keep the 52 HTML documents and their `art/` folder together. The folder sits two levels below the matching `dist/` and `fonts/` directories from `playroom-theme@0.18.0`. Use one local HTTP origin for shared favorites. File URL storage varies by browser.
+Keep the 52 HTML documents and their `art/` folder together. The folder sits two levels below the matching `dist/` and `fonts/` directories from [the pinned Playroom package](../../test/after-school-consumer/package.json). Use one local HTTP origin for shared favorites. File URL storage varies by browser.
 
 | Part | Playroom | Nick |
 | --- | --- | --- |
