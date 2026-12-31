@@ -1,5 +1,5 @@
 'use strict'
-const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.23.1/dist/'
+const sceneCdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.23.2/dist/'
 
 // Replace only our own resource tags. Destination links and user-supplied
 // text stay intact. Use replacement callbacks so "$&" and "$'" in library

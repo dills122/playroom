@@ -12,7 +12,7 @@ For CI, put `"check:playroom": "playroom check"` in your package scripts and run
 
 ## Check a site published under a URL prefix
 
-In Playroom 0.23.1 or later, use `--base` when the deployed site lives below the domain root. For example, if your Astro build goes into `dist/` and visitors open `https://example.org/playroom/`, run the following after building.
+In Playroom 0.23.2 or later, use `--base` when the deployed site lives below the domain root. For example, if your Astro build goes into `dist/` and visitors open `https://example.org/playroom/`, run the following after building.
 
 ```sh
 npx --package playroom-theme playroom check dist --base /playroom/
@@ -175,7 +175,7 @@ Dynamic factories, framework bootstraps, conditional calls, server-rendered HTML
 
 ## Where static checks stop
 
-HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph can share layout styles within a project. In 0.23.1, a nested `package.json` separates projects. See [checking examples](checking-examples.md) for registration loops, Astro bundles and app boundaries.
+HTML entry points are checked separately. The checker follows relative imports, a literal Vite `root` within the scanned directory, ordinary extensionless Vite modules and root-relative paths inside the requested tree. It reads markup in HTML, JSX, TSX, Astro, Vue and Svelte files. JavaScript and TypeScript modules contribute imports. Source files outside any HTML import graph can share layout styles within a project. In 0.23.2, a nested `package.json` separates projects. See [checking examples](checking-examples.md) for registration loops, Astro bundles and app boundaries.
 
 Directory scans skip hidden entries, symlinks, dependencies and common build folders. You can name a generated HTML entry explicitly. The checker identifies styles by import names and recognizes selectors in linked local Astro bundles. It cannot verify a remote file, resolve every bundler alias, infer dynamic classes or prove that every utility is generated. It does not execute a build, follow JavaScript-generated markup, prove that a registration ran or validate every combination of component options. Check the rendered page too.
 
