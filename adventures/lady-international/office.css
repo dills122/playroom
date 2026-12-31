@@ -17,7 +17,7 @@ body {
 h1, h2, h3, blockquote, p { margin: 0 }
 h1 { overflow-wrap:anywhere; font: bold clamp(1.55rem,3vw,2.7rem)/1 Georgia,serif; color:var(--lamplight); text-shadow:0 3px var(--color-letter-shadow) }
 h1 span { display:inline-block; color: var(--gilt); font: italic 700 .75em Georgia,serif; margin-left:.25em }
-.utilities.pr-cluster { flex-wrap:nowrap; gap:var(--space-sm) }
+.utilities.pr-cluster { flex:none; flex-wrap:nowrap; gap:var(--space-sm) }
 .sound-switch.pr-button { white-space:nowrap; --pr-control-pad:.45em .72em }
 .sound-switch[aria-pressed=true] .cross,
 .sound-switch[aria-pressed=false] .waves { display:none }
