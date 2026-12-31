@@ -9,12 +9,9 @@
       'aria-label': `Star ${c.name}`, 'data-on': '★', 'data-off': '☆' })
     stars.mark(button, c.id)
     button.onclick = async () => {
-      const saving = stars.toggleAsync(c.id)
-      await saving
-      if (only.checked) {
-        list.update()
-        if (!button.isConnected) $('#found').focus()
-      } else stars.mark(button, c.id)
+      await stars.toggleAsync(c.id)
+      if (only.checked) list.update()
+      else stars.mark(button, c.id)
     }
     return button
   }
@@ -35,6 +32,7 @@
     list: $('#list'), empty: $('#empty'), search: $('#search'), sort: $('#sort'),
     filters: { dance: $('#dance'), night: $('#night'), level: $('#level'), solo: $('#solo') },
     rankBy: 'name', plurals: true, saved: stars, only: () => only.checked, params, render,
+    focusOnRemove: $('#found'),
     change(found) {
       $('#found').textContent = `${found.length} of ${Floor.classes.length} classes`
       if (only.checked) params.set('starred', '1')
