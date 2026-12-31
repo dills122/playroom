@@ -12,6 +12,10 @@ try {
     'pack', '--ignore-scripts', '--json', '--pack-destination', tmp
   ], { cwd: repo, encoding: 'utf8' }))
   cpSync(join(tmp, archive.filename), join(repo, 'starters/playroom-theme.tgz'))
+  // Pinecone FM has its own builder but ships the very same offline package.
+  execFileSync(process.execPath, ['scripts/build-astro.mjs', join(tmp, archive.filename)], {
+    cwd: repo, stdio: 'inherit'
+  })
   for (const name of ['moon-mail', 'bubble-bay']) {
     const cwd = join(repo, 'examples', name)
     const lock = join(cwd, 'package-lock.json')

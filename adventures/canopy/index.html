@@ -78,13 +78,14 @@
           },
         ],
       })
-      Playroom.direction(tree, {
+      const pageLayout = Playroom.direction(tree, {
         wide: scene(59, 71),
         phone: scene(69, 79),
         fluid: { from: 370, to: 780 },
         gap: 3,
         budget: 10,
       })
+      window.addEventListener('resize', pageLayout.refresh)
       Playroom.thread(tree, { material: 'rope', sag: 19 })
       const letters = [
         ['bee', 'Who makes honey for my tea?', 'Look for a pair of antennae.'],

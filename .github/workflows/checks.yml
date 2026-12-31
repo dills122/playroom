@@ -87,6 +87,7 @@ jobs:
           echo "PLAYROOM_THEME=$dir/node_modules/playroom-theme" >> "$GITHUB_ENV"
           echo "PLAYROOM_QA_OUT=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
       - run: npm run test:transitions
+      - run: node test/maplewood-motion.mjs
       - name: Keep transition screenshots for diagnosis
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

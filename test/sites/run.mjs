@@ -1,6 +1,7 @@
 // Build six complete sites against this checkout's package, then use them like a visitor.
 //   npm run test:sites                 every site
 //   npm run test:sites -- rindbook     one or more by name
+//   npm run test:sites -- --locked     use the public package from each site's lockfile
 //   npm run test:sites -- --publish    also copy each site that passes to sites/, which Pages serves
 import { execFile } from 'node:child_process'
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs'
@@ -13,7 +14,8 @@ const run = promisify(execFile)
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../..')
 const all = readdirSync(here).filter((name) => existsSync(join(here, name, 'package.json')))
 const publish = process.argv.includes('--publish')
-const names = process.argv.slice(2).filter((name) => name !== '--publish')
+const locked = process.argv.includes('--locked')
+const names = process.argv.slice(2).filter((name) => !['--publish', '--locked'].includes(name))
 const unknown = names.filter((name) => !all.includes(name))
 if (unknown.length) throw new Error(`Unknown site ${unknown.join(', ')}. Choose from ${all.join(', ')}`)
 
@@ -21,14 +23,25 @@ const temp = mkdtempSync(join(tmpdir(), 'playroom-sites-'))
 const started = Date.now()
 const queue = names.length ? [...names] : [...all]
 const failed = []
+const readPackage = dir => JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
+const version = locked
+  ? readPackage(join(here, '../after-school-consumer')).dependencies['playroom-theme']
+  : readPackage(root).version
 
 async function test(name) {
   const cwd = join(here, name), installed = join(cwd, 'node_modules/playroom-theme')
+  if (locked && readPackage(cwd).dependencies['playroom-theme'] !== version)
+    throw Error(name + ' must pin the shared public version ' + version)
   const step = (file, args, timeout = 240000) => run(file, args, { cwd, timeout, maxBuffer: 2 ** 26 })
   await step('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'])
-  // The lockfile names a published version. Use the package from this checkout instead.
-  rmSync(installed, { recursive: true, force: true })
-  cpSync(join(temp, 'package'), installed, { recursive: true })
+  // Candidate checks cover the next release. Locked checks cover the public download.
+  if (!locked) {
+    rmSync(installed, { recursive: true, force: true })
+    cpSync(join(temp, 'package'), installed, { recursive: true })
+  }
+  const actual = readPackage(installed)
+  if (actual.name !== 'playroom-theme' || actual.version !== version)
+    throw Error(name + ' installed ' + actual.name + '@' + actual.version + ', expected playroom-theme@' + version)
   await step('npm', ['run', 'build'])
   const { stdout } = await step(process.execPath, ['check.cjs'])
   if (publish) {
@@ -57,10 +70,11 @@ async function worker() {
 }
 
 try {
-  const { stdout } = await run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp], { cwd: root, maxBuffer: 2 ** 26 })
-  await run('tar', ['-xzf', join(temp, JSON.parse(stdout)[0].filename), '-C', temp])
-  const { version } = JSON.parse(readFileSync(join(temp, 'package/package.json')))
-  console.log(`Testing playroom-theme ${version} from this checkout`)
+  if (!locked) {
+    const { stdout } = await run('npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', temp], { cwd: root, maxBuffer: 2 ** 26 })
+    await run('tar', ['-xzf', join(temp, JSON.parse(stdout)[0].filename), '-C', temp])
+  }
+  console.log(`Testing playroom-theme ${version} from ${locked ? 'the npm lockfiles' : 'this checkout'}`)
   await Promise.all([worker(), worker(), worker()])
 } finally {
   rmSync(temp, { recursive: true, force: true })

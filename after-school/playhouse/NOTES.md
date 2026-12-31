@@ -6,7 +6,7 @@ Start at [the valley](index.html) and pick the sun. Find the [Big Blue House](be
 
 ## What runs the site
 
-The 58 HTML documents use public assets from `playroom-theme@0.18.0`. Keep the local `illustrations/` folder with the pages and preserve the relative paths to `../../dist/` and `../../fonts/`. The [migration report](../../docs/research/after-school-018/playhouse.md) records tests against the installed package.
+The 58 HTML documents use public assets from [the pinned Playroom package](../../test/after-school-consumer/package.json). Keep the local `illustrations/` folder with the pages and preserve the relative paths to `../../dist/` and `../../fonts/`. The [migration report](../../docs/research/after-school-018/playhouse.md) records tests against the installed package.
 
 - **Home.** World places the heading, stage and adult rail. Composition checks the illustrated links against one another and the frame. A narrow or crowded scene becomes a list using those same anchors. Guide displays hints on hover and focus. Sequence cycles the sun and moon. The day picture and six destination links live in the HTML.
 - **Inside.** Two Sidebar layouts hold the show directory, Window, story and notes. Nav lays out the main menu, show tabs and footer. Collections arrange the grown-ups’ links and paper cards. List items carry pictures and copy, including the illustrated craft steps. Spotlight frames the five entrance signs.

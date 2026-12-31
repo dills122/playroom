@@ -125,7 +125,7 @@ h1 svg { display: block; width: 100%; margin-top: -14%; overflow: visible; posit
 #orbit [data-layer=comet] .stop { --c: #98f9ff; --tilt: -5deg }
 #orbit [data-layer=poll] .stop { --c: #ff9bdb; --tilt: 5deg }
 #orbit [data-layer=book] .stop { --c: #90f596; --tilt: 3deg }
-[data-stamped] b::after {
+[data-pr-discovered] b::after {
   content: '★';
   position: absolute;
   right: -.4em;
@@ -309,13 +309,13 @@ dialog p { margin: 12px 0; text-wrap: balance }
   border-radius: 12px;
 }
 .choices img { width: 80px; height: 72px; object-fit: contain; display: block; margin: 4px auto }
-.choices a:not([data-pr-visited]) img { filter: grayscale(1); opacity: .4 }
-.choices [aria-pressed=true], .choices [data-pr-visited], .choices > :hover {
+.choices a:not([data-pr-discovered]) img { filter: grayscale(1); opacity: .4 }
+.choices [aria-pressed=true], .choices [data-pr-discovered], .choices > :hover {
   background: #fff4ac;
   border-style: solid;
   border-color: #db8123;
 }
-.choices [aria-pressed=true]::after, .choices [data-pr-visited]::after {
+.choices [aria-pressed=true]::after, .choices [data-pr-discovered]::after {
   content: '★';
   position: absolute;
   right: 4px;

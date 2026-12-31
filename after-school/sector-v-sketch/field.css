@@ -30,7 +30,7 @@ h1 strong {display:table;background:var(--sun);padding:3px 9px;font-size:.71em;l
 .index {grid-area:rooms;align-self:start;padding-top:22px}
 .rooms {display:grid}
 .rooms button {padding:4px 5px;display:flex;gap:10px;align-items:center;border-bottom:1px dashed #20324662;min-height:44px;font-size:clamp(16px,1.45vw,21px);line-height:1.1}
-.rooms button.lit,.rooms button:hover {background:#ffe8a8}
+.rooms button[data-partner],.rooms button:hover {background:#ffe8a8}
 .rooms button[aria-pressed=true] {background:#ffd55b}
 b {font:700 17px/1 var(--pr-display);display:grid;place-items:center;width:28px;aspect-ratio:1;flex:none;background:var(--paper);border:2px solid var(--ink);border-radius:50%}
 .rooms button[aria-pressed=true] b {color:white;background:var(--red)}
@@ -44,13 +44,13 @@ small {grid-area:foot;text-align:right;font-size:12px;opacity:.78;letter-spacing
 .sheet img {display:block;width:100%;height:auto;user-select:none}
 .sheet .drawing,#pins {position:absolute;inset:0}
 .sheet .drawing[hidden] {display:none}
-#pins {--blue:var(--red);--ink:#1d3144;overflow:visible}
+#pins {--blue:var(--red);--ink:#1d3144}
 #pins .pr-drawing-layer {isolation:isolate}
 #pins .pr-hit-ring {stroke:var(--red);stroke-width:3;filter:none;stroke-dasharray:7 5}
 #pins b {position:absolute;top:5%;left:0;font-size:30px;width:50px;background:var(--paper);color:var(--ink);box-shadow:3px 3px var(--ink);border:3px solid var(--ink);rotate:-8deg;outline:3px solid var(--paper)}
 #pins .pr-drawing-layer:nth-child(even) b {rotate:7deg;left:auto;right:0}
-#pins .lit b {background:var(--sun)}
-#pins .picked b {color:white;background:var(--red)}
+#pins [data-partner] b {background:var(--sun)}
+#pins [data-active] b {color:white;background:var(--red)}
 #pins .pr-drawing-layer:focus-within .pr-hit-ring {display:block}
 #pins .pr-drawing-layer:has(.pr-hit:not(:focus-visible)) .pr-hit-ring {display:none}
 #pins .pr-hit {outline:none}

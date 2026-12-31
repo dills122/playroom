@@ -22,6 +22,9 @@ try {
   }
   await page.goto(url)
   await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => document.addEventListener('pr:visit', ({ detail: {action} }) => {
+    window.lastVisit = action && [action.id, action.key, action.opener?.dataset.key]
+  }))
   for (const [width, height] of [[1366, 768], [320, 568], [740, 365], [390, 844]]) {
     await page.setViewportSize({ width, height })
     await page.waitForFunction(tall => {
@@ -57,6 +60,7 @@ try {
     assert.equal(await page.evaluate(() => document.activeElement.dataset.key), 'jar')
     await item('door').click()
     await room('moon-door')
+    assert.deepEqual(await page.evaluate(() => window.lastVisit), ['moon-door', 'door', 'door'])
     for (const value of ['cat', 'fish', 'moth']) await pick(value)
     const stars = await page.locator('#moon-door .kitten, #moon-door .fish, #moon-door .butterfly')
       .evaluateAll(all => all.map(el => getComputedStyle(el).stroke))
@@ -70,6 +74,7 @@ try {
     await page.locator('#tank .pr-button').click()
     await item('mail').click()
     await room('post')
+    assert.deepEqual(await page.evaluate(() => window.lastVisit), ['post', 'mail', 'mail'])
     for (const value of ['one', 'two', 'three']) {
       await pick(value)
       assert.equal(await page.locator('.note article:visible').getAttribute('class'), value)

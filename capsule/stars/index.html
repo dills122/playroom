@@ -87,7 +87,7 @@
     <script>
       const $ = (id) => document.getElementById(id),
         tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      const pageLayout = Playroom.direction($('board'), {
         fit: { minTarget: 36 },
         fluid: { from: 360, to: 580 },
         gap: 5,
@@ -117,6 +117,7 @@
           ],
         },
       })
+      window.addEventListener('resize', pageLayout.refresh)
       Playroom.route($('board'), {
         reset: $('clear'),
         connection: Playroom.connect($('board'), { points: [0, 1, 2, 3, 4, 5, 6, 3], progress: 0 }),

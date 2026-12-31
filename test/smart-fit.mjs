@@ -110,6 +110,23 @@ try {
   console.log(engine.name(), count, '/', starters.length, 'illustrated starters fit 844 × 390')
   if (count < starters.length) console.log(totals)
   assert.equal(count, starters.length, 'Landscape fitting regression')
+  // The settled layout can be correct while a previous landscape frame is still
+  // wider than the screen. Sample the first frames instead of waiting for ready().
+  for (const path of ['adventures/treetop', 'adventures/sonar', 'capsule/lagoon', 'docs/v0.12']) {
+    await p.setViewportSize({ width: 740, height: 375 })
+    await p.goto(pathToFileURL(path + '/index.html').href)
+    await ready(p)
+    await p.setViewportSize({ width: 320, height: 568 })
+    const excess = await p.evaluate(async () => {
+      const frames = []
+      for (let i = 0; i < 4; i++) {
+        await new Promise(requestAnimationFrame)
+        frames.push(document.documentElement.scrollWidth - innerWidth)
+      }
+      return frames
+    })
+    assert.ok(excess.every(px => px <= 1), path + ' overflow during rotation: ' + excess)
+  }
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

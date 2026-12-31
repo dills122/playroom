@@ -1,6 +1,6 @@
 // A single set of illustrations serves both the link shelf and the two arranged scenes.
 (() => {
-  if (!window.Playroom?.worlds || !Playroom.connected) return
+  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.sceneInteractions) return
   const root = document.getElementById('museum')
   const layout = document.getElementById('layout')
   const pieces = new Map([...root.querySelectorAll('[data-piece]')].map(el => [el.dataset.piece, el]))
@@ -29,8 +29,18 @@
   const variant = () => portrait.matches ? 'tall' : 'wide'
   const project = {
     format: 'playroom-connected', version: 1, title: document.title,
-    value: 0, parameter: 'Light', wide: frame(1000, 646, 'wide'), tall: frame(576, 910, 'tall'),
+    destinations: [], value: 0, parameter: 'Light', wide: frame(1000, 646, 'wide'), tall: frame(576, 910, 'tall'),
   }
+  // Worlds owns the rooms. Unlinked objects only react inside this cabinet.
+  const actions = Playroom.sceneInteractions(project, {
+    root, world,
+    onSelect({ key }) {
+      if (active.has(key)) active.delete(key)
+      else active.add(key)
+      voice.textContent = reactions[key][active.has(key) ? 0 : 1]
+      cabinet.refresh()
+    },
+  })
   const cabinet = Playroom.connected(layout, project, {
     variant: variant(),
     decorate(button, { key, destination }) {
@@ -48,12 +58,8 @@
         layer.classList.toggle('on', active.has(key))
       }
     },
-    activate(key, { destination }) {
-      if (destination) return world.go(destination)
-      if (active.has(key)) active.delete(key)
-      else active.add(key)
-      voice.textContent = reactions[key][active.has(key) ? 0 : 1]
-      cabinet.refresh()
+    activate(key, layer) {
+      actions.activate(layer, layout.querySelector('[data-key="' + key + '"]'))
     },
   })
   portrait.addEventListener('change', () => cabinet.update(project, variant()))

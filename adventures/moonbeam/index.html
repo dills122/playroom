@@ -388,11 +388,12 @@
           found.items.forEach(word)
         } else book.reset()
       })
-      Playroom.direction($('layout'), {
+      const pageLayout = Playroom.direction($('layout'), {
         budget: 20,
         wide: { cy: 55, ay: 55, ry: 53, start: 180, span: 180 },
         phone: { dock: true },
       })
+      window.addEventListener('resize', pageLayout.refresh)
       Playroom.fitScreen(document.body)
     </script>
   </body>
