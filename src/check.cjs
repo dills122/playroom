@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\n       playroom scene project.json\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets, HTML bindings and classic interaction helper imports. Defaults to this directory.\nUse scene to check a Layout Lab JSON export for broken destinations and mismatched controls.'
+  'Usage: playroom check [file or directory ...] [--base /path/]\n       playroom scene project.json\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets, HTML bindings and classic interaction helper imports. Defaults to this directory.\nUse --base to map a deployed URL path to the checked output folder.\nUse scene to check a Layout Lab JSON export for broken destinations and mismatched controls.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -84,12 +84,15 @@ const blank = (value) => value.replace(/[^\n]/g, ' ')
 const factory = (tag) =>
   'define' + tag.slice(3).replace(/(^|-)([a-z])/g, (_, dash, ch) => ch.toUpperCase())
 const factories = new Map(Object.keys(catalog.elements).map((tag) => [factory(tag), tag]))
+const astroAsset = /(?:^|\/)_astro\/[\w.-]+[.-][\w-]{6,}\.(?:css|js)$/
 function parse(file) {
   const text = fs.readFileSync(file, 'utf8')
+  const compiled = astroAsset.test(file.split(path.sep).join('/'))
   const refs = [],
     scripts = [],
     uses = [],
     own = new Set(),
+    compiledTags = new Set(),
     registrations = new Set()
   function script(source) {
     // Follow a local, unminified entry declared by a static bundle. The normal
@@ -112,6 +115,27 @@ function parse(file) {
       }
     }
     const calls = code.replace(/(["'\x60])(?:\\.|(?!\1)[^\\])*\1|\/\/[^\n]*/g, blank)
+    if (compiled && calls.includes('globalThis.customElements')) {
+      // Minification renames factories but preserves the tag, class and native target.
+      for (const call of code.matchAll(
+        /\(\s*['"\x60](pr-[\w-]+)['"\x60]\s*,\s*['"\x60]([\w -]*)['"\x60]\s*,\s*['"\x60]([\w,-]*)['"\x60]/g
+      )) {
+        const [, tag, cls, native] = call
+        const meta = catalog.elements[tag]
+        if (calls[call.index] === '(' && meta && meta.class === cls && meta.native === native)
+          compiledTags.add(tag)
+      }
+    }
+    // Only count literal lists of imported factories called by the loop itself.
+    for (const [, , list] of calls.matchAll(
+      /\bfor\s*\(\s*const\s+([$\w]+)\s+of\s+\[([$\w,\s]+)\]\s*\)\s*\{?\s*\1\s*\(\s*\)/g
+    )) {
+      for (const item of list.split(',')) {
+        const name = imports.get(item.trim())
+        if (factories.has(name)) registrations.add(factories.get(name))
+        if (name === 'definePlayroom') registrations.add('*')
+      }
+    }
     for (const call of calls.matchAll(/\b([$\w]+)\s*\(/g)) {
       const name = imports.get(call[1]) || call[1]
       if (factories.has(name)) registrations.add(factories.get(name))
@@ -141,6 +165,13 @@ function parse(file) {
     if (/@tailwind\s+utilities/.test(sheet)) refs.push('tailwindcss')
     for (const [, name] of sheet.matchAll(/\.((?:\\:|[\w-])+)(?=[\s,.#:{>])/g))
       own.add(name.replaceAll('\\:', ':'))
+    if (compiled) {
+      // Some core hosts have no corresponding class. Keep tag selectors distinct.
+      for (const [, tag] of sheet.matchAll(/(?:^|[,({}\s])(pr-[\w-]+)(?=[,\s:{)])/g)) {
+        const meta = catalog.elements[tag]
+        if (meta?.style === 'playroom.css' && !meta.class) own.add('<' + tag)
+      }
+    }
     for (const [, name] of sheet.matchAll(/\[(data-[\w-]+\s*=\s*['"]?[\w-]+)/g))
       own.add(name.replace(/[\s"']/g, ''))
   }
@@ -298,7 +329,7 @@ function parse(file) {
     if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
     markup(text)
   }
-  return { file, text, refs, uses, own, registrations, scripts }
+  return { file, text, refs, uses, own, registrations, scripts, compiled, compiledTags }
 }
 
 // Limit this check to direct classic scripts in a single page. An opaque bundle
@@ -355,7 +386,7 @@ function location(node, pos) {
   return path.relative(process.cwd(), node.file) + ':' + line + ':' + column
 }
 
-function checkUse(use, styles, custom) {
+function checkUse(use, styles, custom, bundled) {
   const { kind, name, values } = use
   if (kind === 'configuration') return name + ' · ' + use.reason
   if (values) {
@@ -393,7 +424,9 @@ function checkUse(use, styles, custom) {
       hint(name, Object.keys(catalog[kind]))
     )
   }
-  // These two variants live in different optional sheets.
+  // A compiled Astro stylesheet no longer has the original import names.
+  if (bundled.has(entry.class || name) || (kind === 'elements' && bundled.has('<' + name))) return
+  // These variants live in different optional sheets.
   let style = entry.style
   if (name === 'pr-counter' && use.look === 'led') style = 'activities.css'
   if (kind === 'classes' && name === 'pr-stamp' && !use.button) style = 'scene.css'
@@ -422,23 +455,37 @@ function checkUse(use, styles, custom) {
   return name + ' needs ' + style + '. Import "playroom-theme/' + style + '".'
 }
 
-function run(inputs, include) {
+function recordImport(node, spec) {
+  if (/(?:^|\/)elements\.js$/.test(spec)) node.registrations.add('*')
+  const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
+  if (style) node.styles.add(style)
+  if (style === 'world.css') node.styles.add('activities.css')
+  if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
+}
+
+function run(inputs, include, deployment) {
   const files = new Map(),
     pages = [],
     roots = []
   const issues = new Set()
-  function add(file) {
+  function add(file, project) {
     if (files.has(file)) return
     const node = parse(file)
+    node.project = project
     files.set(file, node)
     if (/\.html?$/.test(file)) pages.push(node)
   }
-  function scan(entry, explicit) {
+  function scan(entry, explicit, project) {
     const info = fs.lstatSync(entry)
     if (info.isDirectory()) {
-      for (const name of fs.readdirSync(entry).sort())
-        if (!ignore.has(name) && !name.startsWith('.')) scan(path.join(entry, name), false)
-    } else if (info.isFile() && extensions.includes(path.extname(entry))) add(entry)
+      // Sibling source folders can share a layout. Distinct packages cannot
+      // satisfy each other's missing registrations or styles by coincidence.
+      const names = fs.readdirSync(entry).sort()
+      if (names.includes('package.json')) project = entry
+      else if (explicit) project = path.dirname(entry)
+      for (const name of names)
+        if (!ignore.has(name) && !name.startsWith('.')) scan(path.join(entry, name), false, project)
+    } else if (info.isFile() && extensions.includes(path.extname(entry))) add(entry, project)
     else if (explicit) throw Error('Unsupported input ' + entry)
   }
   for (const input of inputs.length ? inputs : ['.']) {
@@ -474,15 +521,27 @@ function run(inputs, include) {
     for (const ref of node.refs) {
       const spec = ref.split(/[?#]/)[0]
       if (!spec) continue
-      if (/(?:^|\/)elements\.js$/.test(spec)) node.registrations.add('*')
-      const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
-      if (style) node.styles.add(style)
-      if (style === 'world.css') node.styles.add('activities.css')
-      if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
+      // With an explicit mount, only count root-relative assets that actually
+      // resolve beneath it. Keep package imports and relative references intact.
+      const mounted = deployment && spec.startsWith('/') && !spec.startsWith('//')
+      if (mounted && !spec.startsWith(deployment)) continue
+      if (!mounted) recordImport(node, spec)
       if (!root || /^(?:[\w+-]+:|\/\/|playroom-theme(?:\/|$))/.test(spec)) continue
-      const base = spec.startsWith('/')
-        ? path.join(root, spec)
+      let base = spec.startsWith('/')
+        ? path.join(root, mounted ? spec.slice(deployment.length) : spec)
         : path.resolve(path.dirname(node.file), spec)
+      // An Astro build can mount below a prefix (e.g. /docs/demo/_astro/).
+      // Resolve that prefix only to a matching ancestor in the checked tree.
+      if (!deployment && /\.html?$/.test(node.file) && spec.startsWith('/') && astroAsset.test(spec)) {
+        const mount = spec.slice(0, spec.lastIndexOf('/_astro/'))
+        for (let dir = path.dirname(node.file); mount && inside(dir, root); dir = path.dirname(dir)) {
+          if (mount.endsWith('/' + path.basename(dir))) {
+            base = path.join(dir, '_astro', path.basename(spec))
+            break
+          }
+          if (dir === root) break
+        }
+      }
       if (!inside(base, root)) continue
       for (const suffix of path.extname(base) ? [''] : suffixes) {
         const file = base + suffix
@@ -493,8 +552,9 @@ function run(inputs, include) {
             !inside(fs.realpathSync(file), root)
           )
             continue
-          add(file)
+          add(file, node.project)
         }
+        if (mounted) recordImport(node, spec)
         node.deps.set(ref, files.get(file))
         break
       }
@@ -519,17 +579,23 @@ function run(inputs, include) {
     const nodes = new Set(entries)
     const styles = new Set(),
       custom = new Set(),
+      bundled = new Set(),
       registered = new Set()
+    const html = entries.length === 1 && /\.html?$/.test(entries[0].file)
     for (const node of nodes) {
       reached.add(node)
       for (const dep of node.deps.values()) nodes.add(dep)
       for (const style of node.styles) styles.add(style)
       for (const tag of node.registrations) registered.add(tag)
       for (const name of node.own) custom.add(name)
+      if (html && node.compiled) {
+        for (const name of node.own) bundled.add(name)
+        for (const tag of node.compiledTags) registered.add(tag)
+      }
     }
     for (const node of nodes)
       for (const use of node.uses) {
-        let message = checkUse(use, styles, custom)
+        let message = checkUse(use, styles, custom, bundled)
         if (
           !message &&
           use.kind === 'elements' &&
@@ -555,10 +621,35 @@ function run(inputs, include) {
       )
   }
   // Framework routes often inherit styles from a shared layout without importing it directly.
-  const other = [...files.values()].filter((node) => !reached.has(node))
-  if (other.length) inspect(other)
+  const groups = new Map()
+  for (const node of files.values()) {
+    if (reached.has(node)) continue
+    const project = node.compiled ? path.dirname(node.file) : node.project
+    if (!groups.has(project)) groups.set(project, [])
+    groups.get(project).push(node)
+  }
+  for (const group of groups.values()) inspect(group)
   for (const issue of issues) console.error(issue)
   if (issues.size) process.exitCode = 1
+}
+
+const baseOption = arg => arg === '--base' || arg.startsWith('--base=')
+function check(args) {
+  const paths = []
+  let deployment
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (!baseOption(arg)) {
+      paths.push(arg)
+      continue
+    }
+    if (deployment) throw Error('Use --base only once.')
+    const value = arg === '--base' ? args[++i] : arg.slice(7)
+    if (!/^\/[\w.~/-]*$/.test(value) || value.includes('//') || value.split('/').some(s => s === '.' || s === '..'))
+      throw Error('Expected a local URL path such as --base /playroom/.')
+    deployment = value.endsWith('/') ? value : value + '/'
+  }
+  run(paths, undefined, deployment)
 }
 
 const [command, ...inputs] = process.argv.slice(2)
@@ -566,7 +657,8 @@ if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.in
   console.log(help)
 else if (!['check', 'scene', 'registrations', 'links'].includes(command) || (command === 'links' && inputs.length > 2) ||
   (command === 'scene' && inputs.length !== 1) ||
-  inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')))) {
+  inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')) &&
+    !(command === 'check' && baseOption(s)))) {
   console.error(help)
   process.exitCode = 2
 } else {
@@ -576,7 +668,7 @@ else if (!['check', 'scene', 'registrations', 'links'].includes(command) || (com
     else if (command === 'registrations') {
       const include = inputs.filter(s => s.startsWith('--include=')).map(s => s.slice(10))
       run(inputs.filter(s => !s.startsWith('--include=')), include)
-    } else run(inputs)
+    } else check(inputs)
   } catch (error) {
     console.error('playroom ' + command + ': ' + error.message)
     process.exitCode = 2

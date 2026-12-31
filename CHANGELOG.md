@@ -1,5 +1,12 @@
 # Playroom changelog
 
+## 0.23.1 · Checking real projects
+
+- Set a deployment prefix with `playroom check dist --base /playroom/` when the local folder and public URL have different names.
+- Recognize orb styles from either activities.css or world.css, named Web Component registrations in loops and styles bundled by Astro.
+- Check declared local fragment routes while still reporting missing anchors and files.
+- Install the tutorial archive in a clean project and exercise the gallery on candidate builds. Check all three browser engines on releases.
+
 ## 0.23.0 · Shared scene actions and Layout Lab 6.4
 
 - Use the same interaction logic in scene bindings, HTML players and Astro downloads. Inspect a sign with `sceneAction` or compare layouts with `sceneActions`.

@@ -1,0 +1,62 @@
+{
+  "docs/components/index.html": [
+    "browse-results",
+    "link-controls"
+  ],
+  "docs/research/layout-lab/connected.html": [
+    "orbit?rooms=1"
+  ],
+  "gallery/index.html": [
+    "blink?collection=Time+capsule",
+    "clockwork?collection=Adventure",
+    "deepsea?collection=Adventure",
+    "dig?collection=Time+capsule",
+    "drakes?collection=Time+capsule",
+    "lagoon?collection=Time+capsule",
+    "moonbeam",
+    "orbit?collection=Time+capsule",
+    "pixel",
+    "rail?collection=Time+capsule",
+    "saturday",
+    "scoops?collection=Time+capsule",
+    "show?collection=Time+capsule",
+    "skate?collection=Time+capsule",
+    "starhopper",
+    "stars?collection=Time+capsule",
+    "stick?collection=Time+capsule",
+    "switchboard?collection=Adventure",
+    "treetop",
+    "wind?collection=Time+capsule",
+    "workshop"
+  ],
+  "web/fizz/index.html": [
+    "codes",
+    "mix",
+    "swag"
+  ],
+  "web/kit/index.html": [
+    "adopt",
+    "awards",
+    "guestbook",
+    "home",
+    "links"
+  ],
+  "web/rush/index.html": [
+    "action",
+    "brain",
+    "game0",
+    "game1",
+    "game2",
+    "game3",
+    "game4",
+    "game5",
+    "random",
+    "sports"
+  ],
+  "web/zap/index.html": [
+    "cast",
+    "guide",
+    "shows",
+    "vote"
+  ]
+}

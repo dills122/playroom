@@ -31,6 +31,7 @@ const aliases = {
   'pr-plane': 'depth-scene',
 }
 const owners = {
+  'pr-orb': 'activities.css',
   'pr-stamp': 'activities.css',
   'pr-guide': 'stage.css',
   'pr-marker': 'activities.css',

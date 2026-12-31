@@ -4,32 +4,43 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { pathToFileURL } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { install } from './after-school-consumer/install.mjs'
 import { chromium, firefox, webkit } from 'playwright'
 import demos from '../gallery/catalog.js'
 import { exampleServer } from './worlds/server.mjs'
 
 const read = file => JSON.parse(readFileSync(file))
 const control = 'test/after-school-consumer'
-const installed = resolve(process.env.PLAYROOM_CONSUMER || control, 'node_modules/playroom-theme')
+const candidate = process.argv.includes('--candidate')
+const project = candidate ? fileURLToPath(install('starters/playroom-theme.tgz')) : process.env.PLAYROOM_CONSUMER || control
+const installed = resolve(project, 'node_modules/playroom-theme')
 const version = read(installed + '/package.json').version
 const archive = readFileSync('starters/playroom-theme.tgz')
 const integrity = 'sha512-' + createHash('sha512').update(archive).digest('base64')
 const visitors = new Set(demos.map(d => d.path))
 const sites = demos.filter(d => d.path.startsWith('sites/')).map(d => d.path.split('/')[1])
 const engines = { chromium, firefox, webkit }
-const engine = process.argv[2] || 'chromium'
+const engine = process.argv.slice(2).find(arg => arg !== '--candidate') || 'chromium'
+assert.ok(Object.hasOwn(engines, engine), 'Choose chromium, firefox or webkit')
 const sizes = [[1366,768], [375,740], [740,375], [320,568]]
 
 function checkPackages() {
-  assert.equal(version, read('package.json').version, 'Install the released version under ' + control)
-  assert.equal(read('examples/astro-radio/package.json').dependencies['playroom-theme'], version, 'Pinecone FM')
+  assert.equal(version, read('package.json').version, 'The installed gallery package is stale')
+  // The six independent npm projects must still install before a new tag exists.
+  // Keep the published controls pinned together and audit the candidate separately.
+  const baseline = read(control + '/package-lock.json').packages['node_modules/playroom-theme']
+  assert.equal(read('examples/astro-radio/package.json').dependencies['playroom-theme'], baseline.version, 'Pinecone FM')
+  if (!candidate) {
+    assert.equal(baseline.version, version)
+    assert.equal(baseline.integrity, integrity)
+  }
   assert.equal(visitors.size, demos.length, 'Duplicate gallery path')
   for (const path of [control, ...sites.map(id => 'test/sites/' + id)]) {
     const lock = read(path + '/package-lock.json').packages['node_modules/playroom-theme']
-    assert.equal(read(path + '/package.json').dependencies['playroom-theme'], version, path)
-    assert.equal(lock.version, version, path)
-    assert.equal(lock.integrity, integrity, path + ' must use the same archive as the starters')
+    assert.equal(read(path + '/package.json').dependencies['playroom-theme'], baseline.version, path)
+    assert.equal(lock.version, baseline.version, path)
+    assert.equal(lock.integrity, baseline.integrity, path + ' uses a different public package')
   }
   for (const zip of ['astro/pinecone-fm','bubble-bay/bubble-bay','moon-mail/moon-mail']) {
     const extract = name => execFileSync('unzip', ['-p', 'starters/' + zip + '.zip', name], {maxBuffer: 4e6})
@@ -38,14 +49,14 @@ function checkPackages() {
     assert.equal(lock.integrity, integrity, zip)
     assert.ok(archive.equals(extract('playroom-theme.tgz')), zip)
   }
-  for (const dir of ['dist', 'fonts']) {
+  for (const dir of ['src', 'dist', 'fonts']) {
     for (const name of readdirSync(installed + '/' + dir, {recursive:true, withFileTypes:true})) {
       if (!name.isFile()) continue
       const path = (name.parentPath + '/' + name.name).slice(installed.length + 1)
-      assert.ok(readFileSync(path).equals(readFileSync(installed + '/' + path)), path + ' differs from npm')
+      assert.ok(readFileSync(path).equals(readFileSync(installed + '/' + path)), path + ' differs from the installed package')
     }
   }
-  console.log(`Playroom ${version} · ${sites.length} build projects, After School, 3 ZIPs, shared dist and fonts match`)
+  console.log(`Playroom ${version} from ${candidate ? 'starter archive' : 'npm'} · three ZIPs, source, dist and fonts match. ${sites.length} projects and After School pin ${baseline.version}.`)
 }
 
 function pages(dir) {

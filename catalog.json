@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.23.0",
+  "version": "0.23.1",
   "styles": [
     "activities.css",
     "art.css",
@@ -740,7 +740,7 @@
     },
     "pr-orb": {
       "guide": "orb",
-      "style": "world.css"
+      "style": "activities.css"
     },
     "pr-light-pad": {
       "guide": "light-pad",
@@ -3896,7 +3896,7 @@
     },
     "pr-orb": {
       "guide": "orb",
-      "style": "world.css",
+      "style": "activities.css",
       "class": "pr-orb",
       "native": "button,a",
       "attributes": [

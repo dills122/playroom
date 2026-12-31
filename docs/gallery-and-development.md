@@ -68,6 +68,14 @@ To add a reference page, edit [library.js](https://github.com/dills122/playroom/
 
 When adding a demo, update [gallery/catalog.js](https://github.com/dills122/playroom/blob/main/gallery/catalog.js). Run `npm run gallery:previews` with Chromium and the `cwebp` command installed to refresh the screenshots. Run `npm run build` to rebuild the component index, counts and the links shown with scripts disabled. The browser suite checks the links, component index, filters and live previews. The gallery uses the source templates for framework projects and includes interior pages of the After School sites.
 
+### Check the gallery before a release
+
+Run `npm run build` and `npm run build:starters` first. Then rebuild the six independent projects against this checkout with `npm run test:sites -- --publish`. That flag refreshes the local Pages files only. Check them with `node test/sites/live.mjs`.
+
+Run `npm run test:gallery -- chromium`, then repeat with `firefox` and `webkit`. Each run installs the starter archive in a clean project, checks the three ZIPs, compares installed source, styles and fonts, and visits the gallery and its supporting pages at four viewport sizes. Set `PLAYROOM_REPORT` to a JSON filename to keep the per-page results. GitHub runs Chromium for each change and all three engines for release builds.
+
+The public controls keep their last published lockfiles while a candidate is under review. After publication, follow the [installed package procedure](../test/sites/README.md), update the Pinecone FM source pin, install the shared control and run `node test/gallery-upgrade.mjs chromium` for a registry comparison.
+
 ## Measure the rebuilds
 
 ### After School in v0.18
