@@ -135,9 +135,14 @@ async function test(engine) {
     await other.frameLocator('#rehearsalFrame').locator('[data-pr-directory] [data-pr-go=mail]').press('Space')
     await other.waitForSelector('#rehearsalKeep:enabled')
     await other.click('#rehearsalKeep')
-    const newer = await read(cloud)
+    await other.locator('#rehearsalStorage', {hasText:'Saved with this draft'}).waitFor()
+    const raw = await other.evaluate(k => localStorage.getItem(k), cloud)
+    const newer = JSON.parse(raw)
     assert.equal(newer.rehearsal.steps[0].keypress, 'Space')
     await other.close()
+    // WebKit can still show the old value in the first tab when the writer finishes.
+    // Exercise the stale draft only once this tab sees the exact replacement.
+    await p.waitForFunction(([k, value]) => localStorage.getItem(k) === value, [cloud, raw])
     await take('Keep').click()
     await matches('Storage', 'another tab')
     assert.deepEqual(await read(cloud), newer)
