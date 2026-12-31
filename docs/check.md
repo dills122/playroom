@@ -10,6 +10,18 @@ npx --package playroom-theme playroom check src pages
 
 For CI, put `"check:playroom": "playroom check"` in your package scripts and run `npm run check:playroom`. A clean run prints nothing and exits with code 0. Findings go to standard error with exit code 1. A bad command, unreadable input or empty source tree returns 2. Use `playroom check --help` for usage.
 
+## Check a site published under a URL prefix
+
+In Playroom 0.23.1 or later, use `--base` when the deployed site lives below the domain root. For example, if your Astro build goes into `dist/` and visitors open `https://example.org/playroom/`, run the following after building.
+
+```sh
+npx --package playroom-theme playroom check dist --base /playroom/
+```
+
+The checker looks for `/playroom/_astro/site.abc1234.css` at `dist/_astro/site.abc1234.css`. Use the URL path alone. Both `--base /playroom/` and `--base=/playroom/` work. For a nested site, use the full prefix, such as `--base /museum/playroom/`. Relative imports stay relative to their own file.
+
+See [checking an Astro build](checking-examples.md#check-an-astro-build) for details.
+
 ## Check a button or slider in 0.22
 
 Run `playroom check index.html` on the rendered page. Each finding points to the file, line and column of the control. The checker looks for literal IDs on the same HTML page.

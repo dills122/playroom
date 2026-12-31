@@ -32,7 +32,7 @@ const extensions = [
 ]
 const ignore = new Set(['node_modules', 'vendor', 'dist', 'build', 'coverage'])
 const help =
-  'Usage: playroom check [file or directory ...]\n       playroom scene project.json\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets, HTML bindings and classic interaction helper imports. Defaults to this directory.\nUse scene to check a Layout Lab JSON export for broken destinations and mismatched controls.'
+  'Usage: playroom check [file or directory ...] [--base /path/]\n       playroom scene project.json\n       playroom links [site-root [subdirectory]]\n       playroom registrations [--include=pr-name] [file or directory ...]\nPrint named registrations for literal Playroom tags with registrations.\nCheck literal Playroom classes, element registration, attributes, stylesheets, HTML bindings and classic interaction helper imports. Defaults to this directory.\nUse --base to map a deployed URL path to the checked output folder.\nUse scene to check a Layout Lab JSON export for broken destinations and mismatched controls.'
 
 // Suggestions are only useful for nearby names, including a pair of swapped letters.
 function hint(name, candidates) {
@@ -455,7 +455,15 @@ function checkUse(use, styles, custom, bundled) {
   return name + ' needs ' + style + '. Import "playroom-theme/' + style + '".'
 }
 
-function run(inputs, include) {
+function recordImport(node, spec) {
+  if (/(?:^|\/)elements\.js$/.test(spec)) node.registrations.add('*')
+  const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
+  if (style) node.styles.add(style)
+  if (style === 'world.css') node.styles.add('activities.css')
+  if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
+}
+
+function run(inputs, include, deployment) {
   const files = new Map(),
     pages = [],
     roots = []
@@ -513,18 +521,18 @@ function run(inputs, include) {
     for (const ref of node.refs) {
       const spec = ref.split(/[?#]/)[0]
       if (!spec) continue
-      if (/(?:^|\/)elements\.js$/.test(spec)) node.registrations.add('*')
-      const style = catalog.styles.find((s) => spec === s || spec.endsWith('/' + s))
-      if (style) node.styles.add(style)
-      if (style === 'world.css') node.styles.add('activities.css')
-      if (spec === 'playroom-theme' || spec === 'tailwindcss') node.styles.add(spec)
+      // With an explicit mount, only count root-relative assets that actually
+      // resolve beneath it. Keep package imports and relative references intact.
+      const mounted = deployment && spec.startsWith('/') && !spec.startsWith('//')
+      if (mounted && !spec.startsWith(deployment)) continue
+      if (!mounted) recordImport(node, spec)
       if (!root || /^(?:[\w+-]+:|\/\/|playroom-theme(?:\/|$))/.test(spec)) continue
       let base = spec.startsWith('/')
-        ? path.join(root, spec)
+        ? path.join(root, mounted ? spec.slice(deployment.length) : spec)
         : path.resolve(path.dirname(node.file), spec)
       // An Astro build can mount below a prefix (e.g. /docs/demo/_astro/).
       // Resolve that prefix only to a matching ancestor in the checked tree.
-      if (/\.html?$/.test(node.file) && spec.startsWith('/') && astroAsset.test(spec)) {
+      if (!deployment && /\.html?$/.test(node.file) && spec.startsWith('/') && astroAsset.test(spec)) {
         const mount = spec.slice(0, spec.lastIndexOf('/_astro/'))
         for (let dir = path.dirname(node.file); mount && inside(dir, root); dir = path.dirname(dir)) {
           if (mount.endsWith('/' + path.basename(dir))) {
@@ -546,6 +554,7 @@ function run(inputs, include) {
             continue
           add(file, node.project)
         }
+        if (mounted) recordImport(node, spec)
         node.deps.set(ref, files.get(file))
         break
       }
@@ -624,12 +633,32 @@ function run(inputs, include) {
   if (issues.size) process.exitCode = 1
 }
 
+const baseOption = arg => arg === '--base' || arg.startsWith('--base=')
+function check(args) {
+  const paths = []
+  let deployment
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (!baseOption(arg)) {
+      paths.push(arg)
+      continue
+    }
+    if (deployment) throw Error('Use --base only once.')
+    const value = arg === '--base' ? args[++i] : arg.slice(7)
+    if (!/^\/[\w.~/-]*$/.test(value) || value.includes('//') || value.split('/').some(s => s === '.' || s === '..'))
+      throw Error('Expected a local URL path such as --base /playroom/.')
+    deployment = value.endsWith('/') ? value : value + '/'
+  }
+  run(paths, undefined, deployment)
+}
+
 const [command, ...inputs] = process.argv.slice(2)
 if (['-h', '--help'].includes(command) || inputs.includes('--help') || inputs.includes('-h'))
   console.log(help)
 else if (!['check', 'scene', 'registrations', 'links'].includes(command) || (command === 'links' && inputs.length > 2) ||
   (command === 'scene' && inputs.length !== 1) ||
-  inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')))) {
+  inputs.some(s => s.startsWith('-') && !(command === 'registrations' && s.startsWith('--include=')) &&
+    !(command === 'check' && baseOption(s)))) {
   console.error(help)
   process.exitCode = 2
 } else {
@@ -639,7 +668,7 @@ else if (!['check', 'scene', 'registrations', 'links'].includes(command) || (com
     else if (command === 'registrations') {
       const include = inputs.filter(s => s.startsWith('--include=')).map(s => s.slice(10))
       run(inputs.filter(s => !s.startsWith('--include=')), include)
-    } else run(inputs)
+    } else check(inputs)
   } catch (error) {
     console.error('playroom ' + command + ': ' + error.message)
     process.exitCode = 2
