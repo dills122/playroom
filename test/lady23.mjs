@@ -26,6 +26,25 @@ async function exercise(engine) {
     })
     await page.goto(live.base + 'adventures/lady-international/')
     await page.waitForSelector('#floor .pr-hit')
+    await page.evaluate(() => document.fonts.ready)
+    const initial = page.viewportSize()
+    for (const [width,height] of [[375,740], [320,568]]) {
+      await page.setViewportSize({width,height})
+      // Wider fallback fonts can push the hints button past the viewport.
+      // Check the toolbar itself, even when the page margin hides the defect.
+      const fits = await page.locator('.mast .utilities').evaluate(async controls => {
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))
+        const doc = document.documentElement
+        const bounds = controls.closest('.mast').getBoundingClientRect()
+        return doc.scrollWidth <= doc.clientWidth + 1 && controls.scrollWidth <= controls.clientWidth + 1 &&
+          [...controls.querySelectorAll('button:not([hidden])')].every(button => {
+            const rect = button.getBoundingClientRect()
+            return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1
+          })
+      })
+      assert.ok(fits, engine.name() + ' office controls exceed the header at ' + width)
+    }
+    await page.setViewportSize(initial)
     const enter = selector => page.press(selector, 'Enter')
     const check = async (id, count) => {
       assert.equal(await page.locator('dialog[open]').getAttribute('id'), 'file')
