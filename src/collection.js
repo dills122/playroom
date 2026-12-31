@@ -144,6 +144,7 @@
       search,
       searchFields,
       restoreOnShow = false,
+      focusOnRemove,
       filters = {},
       predicates = {},
       rankBy,
@@ -223,9 +224,40 @@
     }
     // New tiles replace the old ones. Keep focus on the same control of the same item.
     let tiles = [], focusing
+    // Recover after the empty state, count and the page's change handler have settled.
+    function removed(old, active, index, current) {
+      const action = active.getAttribute('data-action')
+      const neighbor = step => {
+        if (!action) return null
+        for (let i = step === 1 ? index : Math.min(index, current.length) - 1; current[i]; i += step) {
+          const matches = current[i].roots.flatMap(root => [root, ...root.querySelectorAll('[data-action]')])
+            .filter(el => el.localName === active.localName && el.type === active.type &&
+              el.getAttribute('data-action') === action && !el.matches(':disabled,[aria-disabled="true"]') &&
+              !el.closest('[hidden],[inert]'))
+          if (matches.length === 1) return matches[0]
+        }
+        return null
+      }
+      const available = () => {
+        const doc = list.ownerDocument
+        return current === tiles && list.isConnected &&
+          (!doc.activeElement || doc.activeElement === doc.body)
+      }
+      if (!available()) return
+      focusing = true
+      try {
+        const target = typeof focusOnRemove === 'function'
+          ? focusOnRemove({ key: old.key, index, action, control: active, next: neighbor(1), previous: neighbor(-1) })
+          : focusOnRemove
+        if (available()) target?.focus()
+      } finally {
+        focusing = false
+      }
+    }
     function draw(nodes) {
       const active = !focusing && list.getRootNode().activeElement
       const old = active && tiles.find((tile) => tile.roots.some((el) => el.contains(active)))
+      const index = old && focusOnRemove ? tiles.indexOf(old) : -1
       // A fragment empties on insertion, so note its children first.
       tiles = nodes.map((node, i) => ({
         key: visible[i]?.id ?? visible[i],
@@ -234,7 +266,10 @@
       list.replaceChildren(...nodes)
       if (!old) return
       const tile = tiles.find((candidate) => candidate.key === old.key)
-      if (!tile) return
+      if (!tile) {
+        const current = tiles
+        return focusOnRemove ? () => removed(old, active, index, current) : undefined
+      }
       // A reused ID doesn't make a checkbox and a submit button the same action.
       const keys = ['id', 'data-action', 'name', 'href', 'formaction', 'value']
       const controls = ({ roots }) => roots.flatMap(el => [el, ...el.querySelectorAll('*')])
@@ -324,8 +359,9 @@
         }
         visible.sort((a, b) => score(b) - score(a))
       }
+      let recover
       if (list && (render || template))
-        draw(
+        recover = draw(
           visible.map((item) => {
             if (!template) return render(item)
             const entry = template.content.firstElementChild.cloneNode(true)
@@ -338,6 +374,7 @@
       if (empty) empty.hidden = !!visible.length
       if (total) total.textContent = visible.length + ' of ' + items.length
       change?.(visible)
+      recover?.()
       return visible
     }
     function reset() {

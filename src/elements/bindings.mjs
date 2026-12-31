@@ -1,5 +1,6 @@
 // Keep instance state in the existing public helpers. Each binding returns its cleanup handle.
 import * as controls from 'playroom-theme/playroom'
+import { ownedButtons } from '../owned-buttons.mjs'
 import * as lists from 'playroom-theme/collection'
 import * as progress from 'playroom-theme/progress'
 import { tabs as bindTabs, toastQueue } from '../showtime/studio.mjs'
@@ -53,7 +54,25 @@ export function guide(node, options) {
 }
 
 export const scene = (node) => controls.scene(node)
-export const picker = (node, o) => controls.picker(node, o.active ?? 0, o.change)
+// Keep observation out of unrelated registrations. Compare actual button
+// identities, so editing a label or a nested picker never resets the parent.
+const redraw = new WeakMap()
+export function picker(node, o, host) {
+  const buttons = ownedButtons(node)
+  const key = redraw.get(host)
+  const index = key == null ? -1 : buttons.findIndex(el => el.dataset.key === key)
+  const bound = controls.picker(node, index < 0 ? o.active ?? 0 : index, o.change)
+  const observer = new MutationObserver(() => {
+    const next = ownedButtons(node)
+    if (!host.contains(node) || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
+    redraw.set(host, buttons[bound.index]?.dataset.key)
+    try { host.refresh() } finally { redraw.delete(host) }
+  })
+  observer.observe(node, {
+    childList: true, subtree: true, attributeFilter: ['data-pr-scope', 'data-pr-command'],
+  })
+  return cleanup(bound, () => observer.disconnect())
+}
 export const grid = (node, o) => controls.grid(node, o.columns || 1)
 export function path(node, options) {
   const contents = options.labels && [...node.childNodes]

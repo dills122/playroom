@@ -4,6 +4,7 @@ Open these HTML files in a browser after cloning or extracting the repository. T
 
 | Guide | Where to start |
 | --- | --- |
+| [Connecting components in 0.25](composition-025/README.md) | Compare six migrations, nine independent author and QA trials and the cost of the new behavior. Try the radios and trace a visit in Layout Lab 6.6. |
 | [Upgrading the gallery](examples-023/README.md) | Check 69 examples against the npm release. Follow the Maplewood bug, responsive layouts and three World migrations. |
 | [Three sites with Playroom 0.23](three-sites-023/README.md) | Try several controls opening a single window. Compare costs and follow a sign through every export. |
 | [Three sites with Playroom 0.22](three-sites-022/README.md) | Trace Moon Mail, Bubble Bay and Lady International from the 0.21.1 fixes to the new helpers. Compare author code and delivered JavaScript. |

@@ -54,10 +54,23 @@ export function bindScene(map, {
       .filter(el => matches(el, 'data-pr-parameter'))
     outputs = [...root.querySelectorAll('output[data-pr-progress]')]
       .filter(el => matches(el, 'data-pr-progress'))
+    for (const [el, text] of previous) if (!outputs.includes(el)) {
+      if (!el.isConnected || matches(el, 'data-pr-progress')) el.textContent = text
+      previous.delete(el)
+    }
     sync(map.controller?.report.value ?? project.value)
     seen.refresh()
     progress(seen)
   }
+  // Only authored parameters and outputs matter. Ignore the map's own redraws
+  // and text mutations from the progress display itself.
+  const selector = 'input[data-pr-parameter],output[data-pr-progress]'
+  const observer = new MutationObserver(records => {
+    if (records.some(record => record.type === 'attributes' ||
+      [...record.addedNodes, ...record.removedNodes].some(node =>
+        node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector)))))
+      refresh()
+  })
   function input(event) {
     const el = event.target
     if (el.matches?.('input[type=range]') && matches(el, 'data-pr-parameter'))
@@ -76,6 +89,7 @@ export function bindScene(map, {
   function destroy() {
     if (dead) return
     dead = true
+    observer.disconnect()
     bindings.delete(map)
     if (!wasBound) map.removeAttribute('data-pr-scene-bound')
     signal?.removeEventListener('abort', destroy)
@@ -91,6 +105,8 @@ export function bindScene(map, {
   bindings.set(map, api)
   map.setAttribute('data-pr-scene-bound', '')
   refresh()
+  observer.observe(root, { subtree: true, childList: true,
+    attributeFilter: ['data-pr-parameter', 'data-pr-progress', 'data-pr-unit'] })
   root.addEventListener('input', input)
   map.addEventListener('pr-change', change)
   map.addEventListener('pr-activate', activate)

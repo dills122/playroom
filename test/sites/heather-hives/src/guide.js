@@ -12,6 +12,7 @@ only.checked = params.get('pinned') === 'yes'
 const list = catalog(SIGNS, {
   search: $('#q'), filters: { where: $('#f-where'), mood: $('#f-mood') }, rankBy: 'name', plurals: true, params,
   saved: pins, only: () => only.checked, list: $('#signs'), empty: $('#none'), render: draw,
+  focusOnRemove: ({ next, previous }) => next || previous || only,
   change(found) {
     if (only.checked) params.set('pinned', 'yes'); else params.delete('pinned')
     history.replaceState(history.state, '', location.pathname + (params.size ? '?' + params : '') + location.hash)
@@ -25,11 +26,9 @@ function star(s) {
   const b = el(`<button type="button" class="pr-favorite" data-action="pin" aria-label="Pin ${s.name}">★</button>`)
   pins.mark(b, s.id)
   b.onclick = async () => {
-    const card = b.closest('.sign'), near = (card?.nextElementSibling || card?.previousElementSibling)?.dataset.id
     let on
     const saved = commit(() => { pins.refresh(); on = pins.toggle(s.id) && pins.has(s.id) })
     pins.mark(b, s.id)
-    if (card && only.checked && !on) ($(`#signs [data-id="${near}"] .pr-favorite`) || only).focus()
     if (await saved) toast(on ? `Pinned. ${s.name} will be beside you on inspections.` : `Unpinned ${s.name}.`)
   }
   return b

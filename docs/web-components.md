@@ -6,6 +6,8 @@ Start with [Night watch](elements/index.html). Log a star, undo it, sort the tab
 
 [Generate named registrations](check.md) with `playroom registrations`, [connect controls in HTML](auto-links.md) and [inspect a working radio](inspector/index.html).
 
+For a first build, [connect a picker, menu and nested panels in HTML or Astro](../COMPOSING.md). The guide covers scoped refresh, typed controllers and teardown in React, Vue and Angular.
+
 ## Choose an entry point
 
 | Project | CSS | JavaScript |

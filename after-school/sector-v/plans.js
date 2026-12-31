@@ -15,7 +15,7 @@ const board = find('#pins');
 const doors = [...document.querySelectorAll('.door')];
 const lever = find('.lever');
 let selected = '';
-let roomOpener;
+let roomOpener, layout;
 let interior = false;
 const enter = find('.enter-room');
 const flag = find('.enter-pin');
@@ -89,8 +89,7 @@ function choose(key, _control, activation) {
   roomOpener = selected ? activation?.opener : undefined;
   if (!interior) drive(selected, false);
   // The board owns the list too. Only Escape and a repeat press need to clear it.
-  const layout = board.controller;
-  if (layout && layout.report.selected !== selected) layout.select(selected);
+  if (!selected) layout?.select('');
   showMenu();
   if (selected && activation?.method === 'keyboard') {
     const onMap = activation.source === 'drawing' && !flag.hidden && !flag.hasAttribute('data-pr-detached');
@@ -112,7 +111,7 @@ for (const {key,label,number} of rooms) {
   menu.append(item);
 }
 function setupMap() {
-  lever.options = { active: Number(interior), change: index => view(index === 1) };
+  lever.options = { change: (_, button) => view(button.dataset.key === 'inside') };
   const wide = {
     width:900, height:750,
     layers:rooms.map(({key,label,number,left,top,width,height})=>({
@@ -136,8 +135,7 @@ function setupMap() {
       }),
     }],
     decorate(button,{key}) {
-      const layer=button.parentElement;
-      if (!layer.querySelector('b')) {
+      if (!button.nextElementSibling?.matches('.pr-chip')) {
         const pin = document.createElement('b');
         pin.className='pr-chip';
         pin.setAttribute('aria-hidden','true');
@@ -156,7 +154,12 @@ if (byKey(start.get('room'))) choose(start.get('room'));
 if (start.has('closed')) view(false);
 setupMap();
 document.addEventListener('DOMContentLoaded', () => {
-  window.Playroom?.whenReady?.([board, lever], () => document.documentElement.classList.add('online'));
+  window.Playroom?.whenReady?.([board, lever], (drawing, viewPicker) => {
+    layout = drawing;
+    // Restore the lever by its key. A reload should never operate a hatch.
+    viewPicker.selectKey(interior ? 'inside' : 'outside');
+    document.documentElement.classList.add('online');
+  });
 });
 showMenu();
 addEventListener('pageshow',event=>{ if(event.persisted){ Sector.sync();showMenu() } });

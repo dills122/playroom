@@ -27,7 +27,7 @@ const changedKeys = (a, b) =>
 const sameList = (a, b) => a?.length === b?.length && a?.every((item, i) => item === b[i])
 // Functions that can be replaced in place, besides change.
 const swappable = {
-  'pr-catalog': ['render', 'only'],
+  'pr-catalog': ['render', 'only', 'focusOnRemove'],
   'pr-path': ['onSelect'],
   'pr-command': ['run'],
 }

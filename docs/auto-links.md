@@ -37,6 +37,19 @@ const links = autoLinks(radio)
 
 In plain HTML, link `dist/native.css` and `dist/elements.css` and load `dist/elements.js` and `dist/auto-links.js`. Call `Playroom.autoLinks()` after both scripts and the markup load. The classic helper includes its own copy of the linking logic.
 
+## Restore a choice on first load
+
+A Web Component can finish registering after your script runs. Replace the last line of the module above with this setup to start on Acorn FM.
+
+```js
+const links = autoLinks(radio)
+const cancel = links.whenReady('station', ({ name, scope }) => {
+  links.restore(name, 'acorn', scope)
+})
+```
+
+`whenReady` runs once, immediately if the group is already ready. It waits for a usable group, including late registration or a repaired key. Call the returned `cancel()` to withdraw the request, or `links.destroy()` to stop everything. Use `links.restore(name, key, scope)` directly after startup. It returns false when the group or key is unavailable. Neither path saves or plays a sound.
+
 ## Connect a display
 
 A single menu and an output or panel are enough. Try removing the picker from this example. Choose **Channel 2** and the output reads `acorn` while the active section shows **Story hour**.
@@ -49,19 +62,75 @@ A single menu and an output or panel are enough. Try removing the picker from th
 
 ## Put two radios on one page
 
+Try [Treehouse Radio](composing/index.html) for a complete, copyable HTML example. Change episodes independently, then disconnect and reconnect one radio. Its saved station and episodes return silently.
+
 Copy the section and give the copy a different ID. Replace the single-radio setup with this module after registering the picker.
 
 ```js
-import { whenReady } from 'playroom-theme/elements'
-
 const first = document.querySelector('#radio')
-whenReady([first.querySelector('pr-picker')], () => {
-  const links = autoLinks(document)
+const links = autoLinks(document)
+links.whenReady('station', () => {
   links.restore('station', 'acorn', first)
-})
+}, first)
 ```
 
 Each section has its own `data-pr-scope`. The nearest marked ancestor inside the root owns the group. Without one, the root owns it. The name can repeat in a different scope. Call the helper once per non-overlapping root. To connect hosts inside a shadow tree, pass its shadow root.
+
+## Give a panel its own controls
+
+A channel can show an episode list that remembers its place. Put the panel **outside** the child scope. The panel listens to the channel group and everything inside the scope uses its own episode keys. Copy a second child scope into another channel to give each a separate memory while the page stays mounted.
+
+```html
+<main id="tv">
+  <label>Channel
+    <select data-pr-link="channel">
+      <option value="red">Red</option>
+      <option value="blue">Blue</option>
+    </select>
+  </label>
+  <section data-pr-panel="channel" data-key="red">
+    <div data-pr-scope>
+      <label>Episode
+        <select data-pr-link="episode">
+          <option value="kite">Kite day</option>
+          <option value="owl">Night flight</option>
+        </select>
+      </label>
+      <output data-pr-output="episode">kite</output>
+    </div>
+  </section>
+  <section data-pr-panel="channel" data-key="blue" hidden>Live TV</section>
+</main>
+```
+
+```js
+import { autoLinks } from 'playroom-theme/auto-links'
+
+const tv = document.querySelector('#tv')
+const channels = autoLinks(tv)
+const strip = tv.querySelector('[data-pr-scope]')
+channels.whenReady('episode', () => channels.restore('episode', 'owl', strip), strip)
+```
+
+A panel with its own `data-pr-scope` looks for the channel inside itself. Move that scope one level inward if the channel changes and the panel stays put. Inside a picker, nest another picker or a separate scope to isolate its buttons. Put `data-pr-command` on an unrelated action like Help. Alternatively wrap only the picker’s own buttons in `<div data-pr-root>`.
+
+## Read a child after changing its options
+
+If you reuse one pair of episode menus for several channels, finish updating both menus before reading the child. A channel’s `onChange` guarantees the channel controls agree. Child controls changed by your own rendering may still be waiting for the next automatic scan.
+
+```js
+// Call after both lists have been rendered.
+function saveEpisode() {
+  const episode = channels.refresh('episode', strip)
+  if (episode.status === 'ready') {
+    console.log('Save this episode', episode.value)
+  } else {
+    console.warn(episode.message)
+  }
+}
+```
+
+`refresh(name, scope)` checks one group synchronously. It returns a snapshot with a string `value` when ready, or a `message` when waiting or in error. The scope is the element marked `data-pr-scope` or the mounted root by default. A missing group reports `waiting`. If a framework owns the menus, call this after it commits both changes. The method cannot wait for network requests or future renders. Use `refresh()` without arguments for a full rescan after moving controls between groups.
 
 ## Choose the keys
 
@@ -78,7 +147,7 @@ The helper waits for controllers to become ready. On initial connection it prefe
 
 ## Update a group
 
-Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
+Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. When that choice disappears or becomes disabled, Playroom tries the first native menu's explicit HTML default (`selected`), then the first control's first key enabled on all partners. This keeps a browser’s temporary selection during a DOM patch from deciding the fallback. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
 
 Call `links.refresh()` to rescan immediately after a DOM edit. When a Web Component still needs to initialize, its `pr-ready` event triggers another pass. The helper preserves your HTML fallback until the first connection. If that connection later loses all usable choices, it clears its outputs and hides its panels until it can reconnect. For a playlist whose steps depend on a search result, use the [changing list recipe](link-controls.md#when-the-list-itself-changes).
 
@@ -103,7 +172,7 @@ Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a pa
 
 When an app removes the root itself, call `links.destroy()` or pass a lifetime `signal` to `autoLinks` and abort it during component cleanup. Removing a control inside a running root is handled automatically. The controls keep their own actions when linking stops.
 
-Use [linkControls](link-controls.md) directly for an explicit initial choice, grouped form resets or built-in hash history. Give each control one owner.
+Use [linkControls](link-controls.md) directly for an explicit initial choice, grouped form resets or built-in hash history. Give each control one owner. Two overlapping mounts can reach the same input, even through a `pr-select` wrapper. Playroom keeps the first binding and reports the conflict on the second. Stop the first owner and call `links.refresh(name, scope)` on the second to retry, or remove the redundant mount. Use a single `autoLinks` owner around repeated widgets and give each widget its own `data-pr-scope`.
 
 ## Refresh a separate label after deleting a choice
 

@@ -40,7 +40,7 @@ The discovery count normally gives one point per unique destination. To count tw
 | Starter ZIP | Get the offline version with separate local files, licenses and project JSON. |
 | Astro ZIP | Start a project with an Astro page, Playroom imports, an editable stylesheet and project JSON. |
 
-For Astro ZIP, unzip the download and run `npm install` followed by `npm run dev` in that folder with Node 24. Run `npm run build` for the static site. The hosted editor includes the Playroom package archive when available. Keep it beside `package.json`. If the editor cannot fetch that archive, the project pins `playroom-theme@0.24.0` from npm and needs that version to be published. Installing Astro 7.5.3 also needs npm access or a populated cache.
+For Astro ZIP, unzip the download and run `npm install` followed by `npm run dev` in that folder with Node 24. Run `npm run build` for the static site. The hosted editor includes the Playroom package archive when available. Keep it beside `package.json`. If the editor cannot fetch that archive, the project pins `playroom-theme@0.25.0` from npm and needs that version to be published. Installing Astro 7.5.3 also needs npm access or a populated cache.
 
 - Replace `project.json` after editing the scene. Imported project text stays in JSON.
 - `src/pages/index.astro` supplies the controls, directory and a reading fallback without JavaScript.

@@ -1,5 +1,12 @@
+import type { PlayroomTags } from '../../dist/elements.mjs'
+
+/** A known selectable control, or an untyped host that will be checked at runtime. */
+export type SelectionControl = HTMLSelectElement
+  | PlayroomTags['pr-picker' | 'pr-select' | 'pr-connected' | 'pr-sequence' | 'pr-tabs']
+  | (HTMLElement & { readonly control?: never; readonly controller?: never })
+
 /** Each property names one choice. Linked views use the same set of string keys. */
-export type ControlGroups = Record<string, HTMLElement | readonly HTMLElement[]>
+export type ControlGroups = Record<string, SelectionControl | readonly SelectionControl[]>
 export type Selection<G extends ControlGroups> = Readonly<{ [K in keyof G]: string }>
 export interface SelectionChange<G extends ControlGroups> {
   readonly previous: Selection<G>

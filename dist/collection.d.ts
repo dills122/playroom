@@ -54,6 +54,15 @@ declare namespace Collection {
     sort?: Field | null
     saved?: { has(id: T extends { id: infer K } ? K : Id): boolean }
     list?: HTMLElement | null
+    /** Only used when the focused result disappears. Return a target or decline. */
+    focusOnRemove?: HTMLElement | ((context: {
+      key: unknown
+      index: number
+      control: HTMLElement
+      action: string | null
+      next: HTMLElement | null
+      previous: HTMLElement | null
+    }) => HTMLElement | null | undefined)
     empty?: HTMLElement | null
     total?: HTMLElement | null
     change?: (visible: T[]) => void

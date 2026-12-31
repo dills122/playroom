@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.25.0 · Connecting components and Layout Lab 6.6
+
+- Follow [the composition guide](COMPOSING.md) included in the package. Start with one choice, reuse it in two widgets and connect a nested choice.
+- Wait for a named group with `autoLinks().whenReady` and reconcile a changed group with `refresh(name, scope)`. Replacing buttons preserves surviving keys. A missing selection falls back silently to a shared enabled default or the first shared enabled key in the first control.
+- Linked menus follow their current form on Reset. A detached menu cannot save to its old group. Late scene controls and outputs join an existing scene.
+- Receive typed controllers in order with `whenReady`. Subscribe to the host's own events with `onHost`. Choose a destination with `focusOnRemove` when deleting a focused result.
+- Follow a sign through its owner, linked controls, destination and focus return in Layout Lab 6.6. Compare visits across layouts and copy HTML or Astro.
+- **Check on upgrade.** Give each control one owner and each page one hash writer. Destroy an old mount before mounting a replacement. Mark nested worlds with `data-pr-world` and pass `history: false` for local navigation. Nested controls and child scopes are independent of outer pickers. Mark other commands with `data-pr-command`.
+
 ## 0.24.0 · Responsive boards and Layout Lab 6.5
 
 - Direction and Connected refresh on viewport changes, including nested boards. Remove page-level resize listeners that only called refresh. Use tallWhen for an optional portrait media query.

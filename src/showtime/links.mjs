@@ -1,3 +1,10 @@
+import { ownedButtons } from '../owned-buttons.mjs'
+import { claimHash } from './hash-owner.mjs'
+
+// Each classic bundle includes its own module copy. Store a non-enumerable
+// claim on the actual input so a wrapper and its native select share a claim.
+const owner = Symbol.for('playroom.selection.owner')
+
 // Link choices, not all changes. A map measures on resize, a sequence reports
 // an item and a picker reports an index. Only keys cross control boundaries.
 function check(ok, message) {
@@ -13,7 +20,7 @@ function member(host, name) {
   const label = name + ' <' + (tag || 'missing control') + '>' + (host?.id ? ' #' + host.id : '')
   check(native || map || steps || tabs || tag === 'pr-picker', label + ' cannot share a selection')
   const select = () => tag === 'select' ? host : host.querySelector('select')
-  const buttons = () => Array.from(host.control.querySelectorAll(tabs ? '[role="tab"]' : 'button'))
+  const buttons = () => ownedButtons(host.control, tabs ? '[role="tab"]' : 'button')
   let keys
   function read() {
     if (native) {
@@ -42,6 +49,10 @@ function member(host, name) {
   return {
     host, name, label, read,
     field: native ? select : null,
+    layout: map && (() => {
+      const controls = host.controller?.report.controls
+      return !keys || !controls || (keys.length === controls.length && controls.every(c => keys.includes(c.key)))
+    }),
     event: native ? 'change' : map ? 'pr-activate' : 'pr-change',
     ready: () => native || !!host.controller,
     key(event) {
@@ -70,7 +81,7 @@ function member(host, name) {
 
 // A group has one key and one or more views. Each view can use a different
 // order. Never replace an author's options, controllers or event handlers.
-export function linkControls(groups, { initial = {}, render, onChange, hash, signal } = {}) {
+export function linkControls(groups, { initial = {}, render, onChange, hash, signal } = {}, owns) {
   const names = Object.keys(groups)
   check(names.length, 'provide at least one group')
   check(!hash || /^[\w-]+$/.test(hash), 'hash must be a simple prefix without #')
@@ -87,7 +98,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
   const listen = (target, type, fn) => target.addEventListener(type, fn, { signal: life.signal })
   const prefix = '#' + hash + '/'
   let lastHash = hash && win.location.hash
-  const forms = new Set()
+  const trees = new Set()
+  const claims = []
   let value, defaults, work, busy = false
   const ready = () => members.every(m => m.ready())
   const allowed = next => members.every(m => m.enabled(next[m.name]))
@@ -140,7 +152,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
   // The browser resets fields after dispatching reset, without a change event.
   // Reconcile the whole form in one render. Honor prevented resets and teardown.
   function reset(event) {
-    const form = event.currentTarget
+    const form = event.target
+    if (!members.some(m => m.field?.()?.form === form)) return
     win.setTimeout(() => {
       if (event.defaultPrevented || life.signal.aborted || !value) return
       const next = { ...value }
@@ -159,10 +172,13 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     const first = new Map()
     for (const m of members) {
       const keys = m.read()
-      const form = m.field?.().form
-      if (form && !forms.has(form)) {
-        forms.add(form)
-        listen(form, 'reset', reset)
+      // A form can appear outside the widget after mount or acquire its ID
+      // later. Capture in the current document or shadow tree and use the
+      // field's live form association when the reset actually occurs.
+      const tree = m.field?.().getRootNode()
+      if (tree && !trees.has(tree)) {
+        trees.add(tree)
+        tree.addEventListener('reset', reset, { capture: true, signal: life.signal })
       }
       if (!first.has(m.name)) first.set(m.name, new Set(keys))
       const expected = first.get(m.name)
@@ -184,15 +200,38 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     for (const host of hidden) if (host.control?.clientWidth) host.controller?.refresh()
   }
   function destroy() {
+    for (const node of claims) delete node[owner]
+    claims.length = 0
     life.abort()
     work?.abort()
-    forms.clear()
+    trees.clear()
     signal?.removeEventListener('abort', destroy)
   }
   const api = { get value() { return value }, restore, destroy }
   if (signal?.aborted) return api
+  try {
+    if (hash) claimHash(win, 'linkControls #' + hash, life.signal)
+    for (const m of members) {
+      const node = m.field?.() || m.host
+      if (node[owner]) check(false, m.label + ' is already linked by "' + node[owner] +
+        '". Use one owner. Destroy the previous link or remove data-pr-link before mounting.')
+      Object.defineProperty(node, owner, { value: m.name, configurable: true })
+      claims.push(node)
+    }
+  } catch (error) {
+    destroy()
+    throw error
+  }
   signal?.addEventListener('abort', destroy, { once: true })
   for (const m of members) {
+    // Automatic links retire changed members in capture phase. An explicit
+    // link has fixed keys, so a different frame must fail before more input.
+    if (m.layout) listen(m.host, 'pr-change', event => {
+      if (event.target !== m.host || m.layout()) return
+      destroy()
+      const error = new TypeError('linkControls: ' + m.label + ' changed keys. Keep the same keys in both frames and reconnect.')
+      m.host.dispatchEvent(new CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
+    })
     listen(m.host, 'pr-ready', event => {
       if (event.target !== m.host) return
       try {
@@ -204,6 +243,9 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     })
     listen(m.host, m.event, event => {
       if (!value || busy || !ready()) return
+      // An earlier listener can move the event target before a DOM observer
+      // gets its turn. Never apply the event to the source's previous scope.
+      if (owns && !owns(m.host)) return
       const key = m.key(event)
       if (key !== undefined) paint({ ...value, [m.name]: key }, m.host)
     })

@@ -1,4 +1,7 @@
 import { activation } from './activation.mjs'
+import { claimHash } from './hash-owner.mjs'
+
+const owner = Symbol.for('playroom.world.owner')
 
 // An opt-in navigator for real sections, dialogs and connected drawings.
 // Without this module, hand-authored sections and fragment links still work.
@@ -34,9 +37,24 @@ export function validateDestinations(entries, existing = []) {
 
 export function worlds(root, options = {}) {
   check(root?.querySelectorAll, 'root')
+  check(!root[owner], 'this root already has a world. Destroy it before mounting again.')
+  if (options.signal?.aborted) throw options.signal.reason
   const doc = root.ownerDocument,
     win = doc.defaultView
-  const all = (q) => [...root.querySelectorAll(q)]
+  // A scope inside a room can host its own rooms. An ordinary picker scope
+  // without rooms must still be able to open destinations in this world.
+  const embedded = new Set()
+  for (const room of root.querySelectorAll('[data-pr-room]')) {
+    const scope = room.parentElement?.closest('[data-pr-scope]')
+    const outer = scope?.parentElement?.closest('[data-pr-room]')
+    if (scope && scope !== root && outer && root.contains(outer)) embedded.add(scope)
+  }
+  function owns(node) {
+    for (let parent = node; parent && parent !== root; parent = parent.parentElement)
+      if (parent.hasAttribute('data-pr-world') || embedded.has(parent)) return false
+    return root.contains(node)
+  }
+  const all = (q) => [...root.querySelectorAll(q)].filter(owns)
   const rooms = new Map(),
     dialogs = new Map(),
     routes = new Map()
@@ -63,7 +81,12 @@ export function worlds(root, options = {}) {
       initial.push([node, node.hidden, node.getAttribute('tabindex')])
     } else dialogs.set(id, node)
   }
-  for (const node of all('[data-pr-room]')) register(node, 'room')
+  for (const node of all('[data-pr-room]')) {
+    const outer = node.parentElement?.closest('[data-pr-room]')
+    check(!outer || outer === root || !root.contains(outer),
+      'put data-pr-world on a container around nested room ' + node.id)
+    register(node, 'room')
+  }
   for (const node of all('dialog[id]')) register(node, 'dialog')
   const home = rooms.keys().next().value
   check(home, 'provide a room with an id')
@@ -92,6 +115,8 @@ export function worlds(root, options = {}) {
     if (entry.kind === 'dialog') el.setAttribute('aria-haspopup', 'dialog')
     return el
   }
+  const releaseHash = track && claimHash(win, 'worlds(#' + home + ')')
+  root[owner] = true
   for (const { id, title, kind, text, next } of entries) {
     if (!['room', 'dialog'].includes(kind)) continue
     const node = element(kind === 'room' ? 'section' : 'dialog')
@@ -234,7 +259,7 @@ export function worlds(root, options = {}) {
   function click(e) {
     if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return
     const node = e.target.closest?.('[data-pr-go],[data-pr-open],[data-pr-close]')
-    if (!node || !root.contains(node) || node.hasAttribute('download') || node.target) return
+    if (!node || !owns(node) || node.hasAttribute('download') || node.target) return
     if (node.hasAttribute('data-pr-close')) node.closest('dialog')?.close()
     else if (!go(node.dataset.prGo || node.dataset.prOpen, { opener: node })) return
     e.preventDefault()
@@ -284,6 +309,9 @@ export function worlds(root, options = {}) {
     destroy() {
       if (dead) return
       dead = true
+      delete root[owner]
+      if (releaseHash) releaseHash()
+      options.signal?.removeEventListener('abort', api.destroy)
       root.removeEventListener('click', click)
       root.removeEventListener('close', closed, true)
       win.removeEventListener('popstate', sync)
@@ -301,6 +329,7 @@ export function worlds(root, options = {}) {
     },
   }
   root.addEventListener('click', click)
+  options.signal?.addEventListener('abort', api.destroy, { once: true })
   root.addEventListener('close', closed, true)
   if (track) {
     win.addEventListener('popstate', sync)

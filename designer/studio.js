@@ -70,7 +70,7 @@ function update() {
     link.removeAttribute('data-editing')
   }
   if (filename) clone.querySelector('img').setAttribute('src', encodeURIComponent(filename))
-  const cdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.24.0/dist/'
+  const cdn = 'https://cdn.jsdelivr.net/npm/playroom-theme@0.25.0/dist/'
   $('source').value = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">

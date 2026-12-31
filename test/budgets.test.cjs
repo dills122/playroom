@@ -15,19 +15,20 @@ for (const [name, files, limit] of [
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
-  ['web components', ['elements.js'], 44 * 1024],
+  ['web components', ['elements.js'], 44.75 * 1024],
   ['effects', ['effects.js'], 3 * 1024],
   ['motion', ['motion.js'], 2.5 * 1024],
   ['travel', ['travel.js'], 3 * 1024],
   ['placement', ['placement.js'], 2.5 * 1024],
   ['inspector', ['devtools.js'], 7 * 1024],
-  ['automatic connections', ['auto-links.js'], 5 * 1024],
+  // 0.25 includes owner checks, group readiness and incremental refresh.
+  ['automatic connections', ['auto-links.js'], 6 * 1024],
   ['dialog triggers', ['dialogs.js'], 2.5 * 1024],
   ['scene actions', ['scene-actions.js'], 2 * 1024],
-  ['scene connections', ['scene-links.js'], 2.5 * 1024],
+  ['scene connections', ['scene-links.js'], 2.75 * 1024],
   ['discovery tracking', ['discoveries.js'], 1.5 * 1024],
   ['sound cues', ['sound.js'], 2 * 1024],
-  ['linked controls', ['links.js'], 3 * 1024],
+  ['linked controls', ['links.js'], 3.25 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {

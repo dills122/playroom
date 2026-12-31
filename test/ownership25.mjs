@@ -1,0 +1,247 @@
+// A lone click should reach exactly one choice or command, even across redraws.
+import assert from 'node:assert/strict'
+import { resolve } from 'node:path'
+import { chromium, firefox, webkit } from 'playwright'
+const pkg = process.env.PLAYROOM_CONSUMER
+  ? resolve(process.env.PLAYROOM_CONSUMER, 'node_modules/playroom-theme')
+  : process.cwd()
+
+for (const engine of [chromium, firefox, webkit]) {
+  const browser = await engine.launch()
+  try {
+    for (const test of [ownership, worlds, remount, scene]) {
+      const page = await browser.newPage()
+      const errors = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      page.setDefaultTimeout(5000)
+      await page.setContent('<main></main>')
+      for (const file of ['elements', 'auto-links', 'links', 'worlds', 'scene-links'])
+        await page.addScriptTag({ path: resolve(pkg, 'dist', file + '.js') })
+      await test(page)
+      assert.deepEqual(errors, [], test.name)
+      await page.close()
+    }
+    console.log(
+      engine.name(),
+      'ownership, redraws, typed host events, navigation cleanup, scoped progress and 96 state transitions passed'
+    )
+  } finally {
+    await browser.close()
+  }
+}
+
+async function ownership(p) {
+  await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    root.innerHTML = `<pr-picker id="parentChoice" data-pr-link="outer">
+      <button data-key="a">A</button><button data-key="b">B</button>
+      <button data-pr-command id="help">Help</button>
+      <section data-pr-scope><pr-picker id="childChoice" data-pr-link="inner">
+        <button data-key="a">A</button><button data-key="b">B</button>
+      </pr-picker><output data-pr-output="inner"></output></section>
+    </pr-picker><output data-pr-output="outer"></output>
+    <pr-picker id="solo"><div><button data-key="red">Red</button><button data-key="blue">Blue</button></div></pr-picker>`
+    window.calls = []
+    window.ready = []
+    window.life = new AbortController()
+    Playroom.whenReady([parentChoice, childChoice, childChoice], (parent, child, again) => {
+      ready.push(parent === parentChoice.controller, child === childChoice.controller, child === again)
+    })
+    Playroom.onHost(parentChoice, 'pr-change', ({ value }) => calls.push('press ' + value), life)
+    window.owner = Playroom.autoLinks(root, { onChange: (e) => calls.push(e.name + ' ' + e.value) })
+  })
+  await p.locator('#childChoice [data-key=b]').press('Enter')
+  await p.click('#help')
+  assert.deepEqual(
+    await p.evaluate(() => [
+      ...ready,
+      calls,
+      help.getAttribute('aria-pressed'),
+      parentChoice.controller.index,
+      childChoice.controller.index,
+    ]),
+    [true, true, true, ['inner b'], null, 0, 1]
+  )
+  await p.locator('#parentChoice > [data-key=b]').press('Space')
+  assert.deepEqual(await p.evaluate(() => calls), ['inner b', 'press 1', 'outer b'])
+  await p.evaluate(() => {
+    life.abort()
+    solo.controller.selectKey('blue')
+    solo.firstElementChild.innerHTML =
+      '<button data-key="blue">Blue</button><button data-key="red">Red</button>'
+  })
+  assert.equal(await p.getAttribute('#solo [data-key=blue]', 'aria-pressed'), 'true')
+  await p.locator('#solo [data-key=red]').press('Enter')
+  await p.click('#parentChoice > [data-key=a]')
+  assert.deepEqual(await p.evaluate(() => [solo.controller.index, calls]), [
+    1,
+    ['inner b', 'press 1', 'outer b', 'outer a'],
+  ])
+}
+
+async function worlds(p) {
+  const result = await p.evaluate(() => {
+    const root = document.querySelector('main')
+    const results = []
+    for (const flag of ['data-pr-scope', 'data-pr-world'])
+      for (const reverse of [true, false]) {
+        root.innerHTML = `<section data-pr-room id="house">
+        <section data-pr-scope><button id="exitRoom" data-pr-go="yard">Exit</button></section>
+        <article ${flag} id="child">
+          <section data-pr-room id="hall"><button data-pr-go="tower">Up</button></section>
+          <section data-pr-room id="tower">Tower</section><nav data-pr-directory></nav>
+        </article></section><section data-pr-room id="yard">Yard</section>`
+        const life = new AbortController()
+        const make = (node) => Playroom.worlds(node, { history: false, signal: life.signal })
+        const [first, last] = reverse ? [make(child), make(root)] : [make(root), make(child)]
+        const [parent, embedded] = reverse ? [last, first] : [first, last]
+        const initial = !hall.hidden && tower.hidden && !parent.go('tower')
+        child.querySelector('button').click()
+        const up = parent.current === 'house' && embedded.current === 'tower' && !tower.hidden
+        exitRoom.click()
+        const count = child.querySelectorAll('nav a').length
+        life.abort()
+        results.push([initial, up, parent.current, count, child.querySelectorAll('nav a').length])
+      }
+    root.innerHTML = '<section id="loft" data-pr-room></section><select><option>a</option></select>'
+    const top = Playroom.worlds(root)
+    let collision = ''
+    const link = () =>
+      Playroom.linkControls({ station: root.querySelector('select') }, { hash: 'station' })
+    try {
+      link()
+    } catch (e) {
+      collision = e.message
+    }
+    top.destroy()
+    const owner = link()
+    let reverse = ''
+    try {
+      Playroom.worlds(root)
+    } catch (e) {
+      reverse = e.message
+    }
+    owner.destroy()
+    Playroom.worlds(root).destroy()
+    return [results, collision, reverse]
+  })
+  assert.deepEqual(result[0], Array(4).fill([true, true, 'yard', 2, 0]))
+  for (const message of result.slice(1)) assert.match(message, /hash.*history: false/)
+}
+
+async function remount(p) {
+  // Generated actions against an independent two-copy model. Keys intentionally repeat.
+  const report = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    root.innerHTML = ['left', 'right']
+      .map(
+        (id) => `<section data-pr-scope id="${id}"><select data-pr-link="x">
+      <option>a</option><option>b</option><option>c</option></select>
+      <pr-picker data-pr-link="x"><button data-key="a">A</button><button data-key="b">B</button><button data-key="c">C</button></pr-picker>
+      <output data-pr-output="x"></output></section>`
+      )
+      .join('')
+    await Promise.resolve()
+    let effects = [],
+      expected = [],
+      seed = 2541
+    const random = (n) => {
+      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
+      return seed % n
+    }
+    const mount = () =>
+      Playroom.autoLinks(root, {
+        onChange({ scope, value }) {
+          effects.push(scope.id + value)
+        },
+      })
+    let links = mount()
+    const state = { left: 'a', right: 'a' }
+    for (let i = 0; i < 96; i++) {
+      const scope = root.children[random(2)]
+      const picker = scope.querySelector('pr-picker')
+      const key = 'abc'[random(3)]
+      const step = random(5)
+      if (step === 0) {
+        links.restore('x', key, scope)
+        state[scope.id] = key
+      } else if (step === 1) {
+        links.destroy()
+        links = mount()
+      } else if (step === 2) {
+        picker.replaceChildren(
+          ...Array.from(picker.children)
+            .reverse()
+            .map((node) => node.cloneNode(true))
+        )
+      } else {
+        if (state[scope.id] !== key) expected.push(scope.id + key)
+        state[scope.id] = key
+        if (step === 3) picker.querySelector('[data-key="' + key + '"]').click()
+        else {
+          const menu = scope.querySelector('select')
+          menu.value = key
+          menu.dispatchEvent(new Event('change', { bubbles: true }))
+        }
+      }
+      await new Promise((r) => setTimeout(r, 0))
+      for (const copy of root.children) {
+        const actual = [
+          copy.querySelector('select').value,
+          copy.querySelector('[aria-pressed=true]')?.dataset.key,
+          copy.querySelector('output').textContent,
+        ]
+        if (!actual.every((x) => x === state[copy.id]) || expected.join() !== effects.join())
+          return { i, step, key, state, actual, expected, effects }
+      }
+    }
+    return 'ok'
+  })
+  assert.equal(JSON.stringify(report), '"ok"')
+}
+
+async function scene(p) {
+  await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    root.innerHTML =
+      '<section id="home" data-pr-room><pr-connected id="bay" style="display:block;width:480px"></pr-connected></section><dialog id="cave"><button data-pr-close>Done</button></dialog>'
+    const project = {
+      format: 'playroom-connected',
+      version: 1,
+      title: 'Bay',
+      parameter: 'Day',
+      value: 0,
+      wide: {
+        width: 480,
+        height: 180,
+        layers: [
+          {
+            key: 'coral',
+            destination: 'cave',
+            type: 'control',
+            label: 'Coral',
+            x: 150,
+            y: 90,
+            width: 90,
+            height: 70,
+          },
+        ],
+      },
+    }
+    const world = Playroom.worlds(root, { history: false })
+    window.binding = Playroom.bindScene(bay, { project, world })
+  })
+  await p.click('#bay [data-key=coral]')
+  await p.evaluate(() =>
+    document
+      .querySelector('main')
+      .insertAdjacentHTML(
+        'beforeend',
+        '<section><output data-pr-progress="bay">Waiting</output><input data-pr-parameter="bay" type="range"></section>'
+      )
+  )
+  await p.getByText('1 of 1 visited').waitFor()
+  assert.equal(await p.locator('input').inputValue(), '0')
+  await p.evaluate(() => binding.destroy())
+  assert.equal(await p.locator('output').textContent(), 'Waiting')
+}

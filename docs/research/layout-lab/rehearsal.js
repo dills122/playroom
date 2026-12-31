@@ -41,6 +41,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
         <div id="rehearsalStage">
           <iframe title="Interactive visitor recording" id="rehearsalFrame" sandbox="allow-scripts" allow="focus-without-user-activation *"></iframe>
         </div>
+        <button id="traceJump" aria-controls="rehearsalTrace">See trace ↓</button>
         <div class="row take-motion" role="group" aria-label="Arrival animation">
           <button id="rehearsalMotion" disabled>Play motion</button>
           <input id="rehearsalScrub" type="range" min="0" max="100" value="0" disabled aria-label="Arrival animation position">
@@ -59,7 +60,12 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
           <button id="rehearsalReset">Start over</button>
         </div>
         <p id="rehearsalStatus" role="status"></p>
-        <ol id="rehearsalSteps" aria-label="Recorded steps"></ol>
+        <pr-picker class="trace-tabs" data-pr-link="view" role="group" aria-label="Inspect this visit">
+          <button data-key="steps">Steps</button>
+          <button data-key="connections">Connections</button>
+        </pr-picker>
+        <ol id="rehearsalSteps" data-pr-panel="view" data-key="steps" aria-label="Recorded steps"></ol>
+        <section id="rehearsalTrace" data-pr-panel="view" data-key="connections" aria-label="Connection trace" hidden></section>
         <div class="row">
           <button class="gold" id="rehearsalReplay">Replay</button>
           <button id="rehearsalCheck">Check both layouts</button>
@@ -71,12 +77,14 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
           <button id="rehearsalForget" hidden>Remove</button>
         </div>
         <small id="rehearsalStorage" role="status"></small>
+        <div class="take-test" data-pr-panel="view" data-key="steps">
         <button id="rehearsalDownload">Download Playwright test</button>
         <details>
           <summary>Run your test</summary>
           Save your HTML export beside your test as <code>scene.html</code>, or set <code>PLAYROOM_URL</code> to your running Astro site. Run
           <code>npm install -D playwright</code>, <code>npx playwright install chromium</code> and <code>npx playwright test</code>.
         </details>
+        </div>
       </div>
     </div>`
   document.body.append(dialog)
@@ -88,6 +96,10 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
   let session = 0, draft, size, initial, steps, mode, ready, timer, watchdog, paused, motion
   let run, cursor, checks, activeDialog, saved, kept, activeVariant, needsActivation
   const send = (type, data = {}) => frame.contentWindow.postMessage({type, session, ...data}, '*')
+  const trace = installConnectionTrace(dialog, send, (v, key) => {
+    leave()
+    editSign(v, key)
+  })
   const settings = () => send('settings', {inspect:toggled($('Inspect')), speed:speed()})
   function fit() {
     if (!size || !dialog.open) return
@@ -182,6 +194,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     if (screen.bottom < bounds.top + 32 || screen.top > bounds.bottom - 32) {
       stage.scrollIntoView({block:'nearest'})
     }
+    trace.reset(draft, mode === 'saved', mode === 'check' && checks.length === 1)
     frame.srcdoc = render(draft.project, ++session)
     watchdog = setTimeout(() => fail('Preview did not start. Try again.'), 8000)
   }
@@ -201,7 +214,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     load(initial)
     storageNote()
     status(restore ? 'Replay your saved steps against the current drawing, or check both layouts.'
-      : 'Try the site. Open a sign, go back or rotate. Your steps appear here.')
+      : 'Open a sign, go back or rotate. Switch views to inspect each step.')
   }
   function storageNote(error) {
     $('Storage').classList.toggle('failure', !!error)
@@ -311,6 +324,8 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     activeDialog = !!data.after.dialog
     $('Found').textContent = data.after.count
     if (data.type === 'ready') settings()
+    if (!data.step || data.step.initial) trace.ready(data.variant)
+    if (data.step && !data.step.initial) trace.record(data, mode === 'record' ? steps.length : run?.[cursor]?.index)
     if (mode === 'saved') return controls()
     if (mode === 'record') {
       if (data.step && !data.step.initial) add(data.step, data.after)
@@ -407,7 +422,8 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     frame.removeAttribute('srcdoc')
     steps = run = draft = saved = null
     $('Steps').replaceChildren()
-    dialog.querySelector('details').open = false
+    trace.close()
+    dialog.querySelector('.take-test details').open = false
   }
   return event => {
     // Safari leaves pointer-activated buttons unfocused. Set a reliable
@@ -419,6 +435,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     dialog.showModal()
     saved = validRehearsal(draft.rehearsal) ? draft.rehearsal : null
     start(!!saved)
+    trace.show(event.currentTarget.id === 'traceConnections')
     if (draft.rehearsal && !saved) storageNote('Saved steps could not be read. Your drawing is intact.')
   }
 }
