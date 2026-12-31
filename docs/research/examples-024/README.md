@@ -15,7 +15,7 @@ The biggest gain is that a site can let Playroom handle a resize, then use the s
 | [The Curious Cabinet](../../../worlds/cabinet/index.html) · [JS](../../../worlds/cabinet/cabinet.js) | Connected observes the portrait query and supplies the button to scene interactions. | Pick an object, visit a room, then return to portrait. | 3,075 → 2,866 |
 | [Sector V Treehouse](../../../after-school/sector-v/index.html) · [JS](../../../after-school/sector-v/plans.js) | The Web Component supplies the method, source and opener. An Enter press moves to the entry link. Escape returns to the original pin or directory button. | Try the same hatch from the drawing and from the list. Check the fallback link when the label has no room. | 6,100 → 6,560 |
 
-The six changed scripts total **26,255 → 25,921 bytes**, a reduction of 334 bytes (1.3%). The first five save 794 bytes and the Treehouse adds 460. Their custom CSS is unchanged. These counts use uncompressed UTF-8 source from 0.23.1 and 0.24.0. For the first three, count inline script bodies. For the others, count the linked JS files. Exclude art, generated bundles and untouched pages.
+The six changed scripts total **26,255 → 25,921 bytes**, a reduction of 334 bytes (1.3%). The first five save 794 bytes and the Treehouse adds 460. Their custom CSS is unchanged. These counts use uncompressed UTF-8 source from 0.23.2 and 0.24.0. For the first three, count inline script bodies. For the others, count the linked JS files. Exclude art, generated bundles and untouched pages.
 
 ## What the wider migration taught us
 
@@ -27,7 +27,7 @@ Keep a controller for edits and cleanup. A plain resize no longer needs a page l
 
 Gzip sizes below use independent streams from Node’s `gzipSync`. The complete elements bundle already includes these helpers. Adding every row would double count them.
 
-| Deliverable | 0.23.1 | 0.24.0 | Change |
+| Deliverable | 0.23.2 | 0.24.0 | Change |
 | --- | ---: | ---: | ---: |
 | Main CSS | 12,559 | 12,559 | 0 |
 | Reactions CSS | 501 | 565 | +64 |

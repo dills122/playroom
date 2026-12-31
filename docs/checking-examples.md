@@ -1,6 +1,6 @@
 # Check example sites
 
-Use Playroom 0.23.1 or later. Start with the authored markup and imports, then check links in the finished site.
+Use Playroom 0.23.2 or later. Start with the authored markup and imports, then check links in the finished site.
 
 ```sh
 npx --package playroom-theme playroom check src

@@ -10,12 +10,17 @@
 - Preserve rapid keyboard actions, verify focus return and compare discovery keys. Run the downloaded Playwright test on offline HTML or the built Astro export.
 - Exercise Maplewood, Treetop, Sonar, Planetarium Plaza, Curious Cabinet and the Sector V Treehouse with the package.
 
-## 0.23.1 · Checking real projects
+## 0.23.2 · Checking real projects
 
 - Set a deployment prefix with `playroom check dist --base /playroom/` when the local folder and public URL have different names.
 - Recognize orb styles from either activities.css or world.css, named Web Component registrations in loops and styles bundled by Astro.
 - Check declared local fragment routes while still reporting missing anchors and files.
 - Install the tutorial archive in a clean project and exercise the gallery on candidate builds. Check all three browser engines on releases.
+- Keep the sound and hints buttons inside the Lady International header on small screens.
+
+## 0.23.1 · Unpublished
+
+The gallery check stopped publication before the npm upload. Version 0.23.2 includes the checker improvements and the corrected example.
 
 ## 0.23.0 · Shared scene actions and Layout Lab 6.4
 
