@@ -275,8 +275,11 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           keep.add(before)
           return before
         }
+        // A group out of step, such as one whose options arrive a control at a
+        // time, has no link. It keeps its last choice until it has one again.
         const previous = before?.controls.some(el => group.controls.includes(el))
-          ? before.link?.value?.[group.name] : undefined
+          ? before.link?.value?.[group.name] ?? before.last : undefined
+        group.last = previous
         start.push([group, previous, before?.link])
         return group
       })

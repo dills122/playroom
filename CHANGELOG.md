@@ -6,6 +6,7 @@
 - Wait for a named group with `autoLinks().whenReady` and reconcile a changed group with `refresh(name, scope)`. Replacing buttons preserves surviving keys. A missing selection falls back silently to a shared enabled default or the first shared enabled key in the first control.
 - A `pr-picker` keeps its controller when its buttons change, so a reference from `whenReady` stays usable. It emits `pr-redraw` instead of a second `pr-ready`.
 - A nested `autoLinks` root keeps its own controls, so a self-contained component can live inside a page with its own owner.
+- A group keeps its last choice while options arrive one control at a time.
 - Linked menus follow their current form on Reset. A detached menu cannot save to its old group. Late scene controls and outputs join an existing scene.
 - Receive typed controllers in order with `whenReady`. Subscribe to the host's own events with `onHost`. Choose a destination with `focusOnRemove` when deleting a focused result.
 - Follow a sign through its owner, linked controls, destination and focus return in Layout Lab 6.6. Compare visits across layouts and copy HTML or Astro.

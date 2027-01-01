@@ -9,7 +9,7 @@ const pkg = process.env.PLAYROOM_CONSUMER
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
-    for (const test of [ownership, worlds, remount, scene, held, nested]) {
+    for (const test of [ownership, worlds, remount, scene, held, nested, staged]) {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -188,6 +188,59 @@ async function nested(p) {
       order
     )
   }
+}
+
+// Options that arrive one control at a time must not forget the visitor's choice.
+async function staged(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const options = (...keys) => keys.map((key) => `<option>${key}</option>`).join('')
+    const button = (key) => `<button data-key="${key}">${key}</button>`
+    root.innerHTML = `<pr-picker data-pr-link="show">${button('red')}${button('blue')}</pr-picker>
+      <select data-pr-link="show">${options('red', 'blue')}</select><output data-pr-output="show"></output>`
+    await tick()
+    const saves = []
+    const owner = Playroom.autoLinks(root, { onChange: (e) => saves.push(e.value) })
+    const picker = root.querySelector('pr-picker')
+    const menu = root.querySelector('select')
+    const chosen = () => [owner.groups[0].value, menu.value, root.querySelector('output').value]
+    picker.querySelector('[data-key=blue]').click()
+
+    menu.innerHTML = options('red', 'blue', 'green')
+    await tick()
+    const between = owner.groups[0].status
+    picker.insertAdjacentHTML('beforeend', button('green'))
+    await tick()
+    const oneAtATime = chosen()
+
+    menu.innerHTML = ''
+    const loading = owner.refresh('show').status
+    menu.innerHTML = options('red', 'blue', 'green')
+    const loaded = owner.refresh('show').value
+
+    picker.querySelector('[data-key=blue]').remove()
+    await tick()
+    menu.options[1].remove()
+    await tick()
+    const removed = chosen()
+
+    picker.insertAdjacentHTML('beforeend', button('blue'))
+    menu.add(new Option('blue'))
+    await tick()
+    const returned = chosen()
+    owner.destroy()
+    return { saves, between, oneAtATime, loading, loaded, removed, returned }
+  })
+  assert.deepEqual(result, {
+    saves: ['blue'],
+    between: 'error',
+    oneAtATime: ['blue', 'blue', 'blue'],
+    loading: 'error',
+    loaded: 'blue',
+    removed: ['red', 'red', 'red'],
+    returned: ['red', 'red', 'red'],
+  })
 }
 
 async function worlds(p) {

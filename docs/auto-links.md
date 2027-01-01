@@ -151,6 +151,8 @@ The helper waits for controllers to become ready. On initial connection it prefe
 
 Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. When that choice disappears or becomes disabled, Playroom tries the first native menu's explicit HTML default (`selected`), then the first control's first key enabled on all partners. This keeps a browser’s temporary selection during a DOM patch from deciding the fallback. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
 
+Options can arrive one control at a time. While their keys differ, the group reports `error` and saves nothing. It keeps the last choice and restores it when the keys agree again. A choice that is gone from the finished set falls back as above, and is not restored if the key returns later.
+
 Call `links.refresh()` to rescan immediately after a DOM edit. When a Web Component still needs to initialize, its `pr-ready` event triggers another pass. The helper preserves your HTML fallback until the first connection. If that connection later loses all usable choices, it clears its outputs and hides its panels until it can reconnect. For a playlist whose steps depend on a search result, use the [changing list recipe](link-controls.md#when-the-list-itself-changes).
 
 ## Diagnose a connection
