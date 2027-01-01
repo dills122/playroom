@@ -59,6 +59,27 @@ async function handoff(p, html, astro) {
   try { await usePage(p, preview.base + 'trace/') } finally { preview.server.close() }
   console.log('Layout Lab 6.6 · Astro project built and exercised')
 }
+// An off-screen preview can report before its ResizeObserver runs. The trace
+// must still name the layout that is being drawn.
+async function lateResize(browser) {
+  const p = await browser.newPage({viewport:{width:320,height:675}})
+  p.setDefaultTimeout(7500)
+  await p.addInitScript(() => {
+    if (window === top) return
+    const Observer = window.ResizeObserver
+    window.ResizeObserver = class extends Observer {
+      constructor(callback) { super((...args) => setTimeout(callback, 2000, ...args)) }
+    }
+  })
+  await p.goto(lab)
+  await p.locator('#traceConnections').press('Enter')
+  await p.waitForSelector('#rehearsalRotate:enabled')
+  await p.selectOption('#traceSource', 'sign-mail')
+  await p.locator('#tracePath', {hasText:'mail · tall'}).waitFor()
+  await p.locator('#rehearsalWide').press('Enter')
+  await p.locator('#tracePath', {hasText:'mail · wide'}).waitFor()
+  await p.close()
+}
 async function test(engine) {
   const browser = await engine.launch()
   const p = await browser.newPage({viewport:{width:1280,height:820}})
@@ -74,6 +95,7 @@ async function test(engine) {
   const key = id => p.locator('#'+id).press('Enter')
   const noOverflow = async id => assert.ok(await p.locator(id).evaluate(el=>el.scrollWidth <= el.clientWidth+1), id)
   try {
+    await lateResize(browser)
     await p.goto(lab)
     await key('traceConnections')
     await ready()

@@ -1897,6 +1897,8 @@
     dial.oninput = () => controller?.set(+dial.value)
     fit()
     new ResizeObserver(fit).observe(box)
+    // A rehearsal reports what is drawn. Off screen, the observer can arrive late.
+    if (preview?.rehearsal) document.addEventListener('lab:fit', fit)
     if (preview) addEventListener('message', event => {
       if (event.source !== parent || !['wide', 'tall'].includes(event.data?.layout)) return
       forced = event.data.layout
