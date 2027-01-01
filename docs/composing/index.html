@@ -52,9 +52,10 @@
     <h2 class="pr-heading">Two radios, one reusable component</h2>
     <p>Choose a station on the porch, pick an episode and try the loft. Both radios use the same keys. Each remembers its own station and the last episode for each station. The display simulates tuning without playing audio.</p>
     <div class="pr-cluster">
+      <button id="preview" type="button" class="pr-button">Preview other station</button>
       <button id="remount" type="button" class="pr-button">Reconnect porch</button>
       <strong id="counter" class="pr-chip" aria-live="polite">Changes · 0</strong>
-      <span id="status" role="status">Try pressing the same station twice.</span>
+      <span id="status" role="status">Preview changes the porch radio without saving.</span>
     </div>
     <div class="pr-collection" id="radios">
     <section class="pr-card pr-stack" aria-labelledby="porch-title">
@@ -72,6 +73,7 @@
         <li><b>Share a choice.</b> A station button and a menu option use the same key. Either control changes the visible panel.</li>
         <li><b>Nest a choice.</b> The station panel listens to its radio. A scope inside the panel owns its episode menu. A scope on the panel itself would hide the parent connection.</li>
         <li><b>Save once.</b> Only the changed group writes. Each storage key includes the radio, the group and the station when needed.</li>
+        <li><b>Preview from code.</b> Try Preview other station. <code>picker.controller.selectKey(key)</code> changes the porch menu and panel. The counter stays put. Choose a different station on the radio itself to trigger a save.</li>
         <li><b>Reconnect.</b> Choose Reconnect porch. The previous owner stops, the new one waits for each group and restores it. The counter should stay put.</li>
       </ol>
       <p>Tab between controls. Use Space or Enter on a station button. Native menus use your system’s keyboard controls. For an arrow-key tab list with associated panels, use <a href="../components/index.html#tabs">Tabs</a>.</p>
@@ -152,6 +154,12 @@
     const statusLine = document.querySelector('#status')
     const count = document.querySelector('#counter')
     let changes = 0
+    document.querySelector('#preview').onclick = () => {
+      const picker = porch.querySelector('pr-picker')
+      const key = porch.querySelector('select').value === 'marsh' ? 'trail' : 'marsh'
+      picker.controller.selectKey(key)
+      statusLine.textContent = 'Previewing ' + (key === 'marsh' ? 'Marsh FM' : 'Trail AM') + ' on the porch. No save.'
+    }
     document.querySelector('#radios').addEventListener('pr-link-change', ({ detail }) => {
       count.textContent = 'Changes · ' + ++changes
       statusLine.textContent = detail.name + ' → ' + detail.value

@@ -12,9 +12,11 @@ A picker marks a button as pressed. A sequence moves through a list and can upda
 | `.select(i)` | Silent. The original callable form `pick(i)` works too. | Calls `change`, even for the same index |
 | Restore from Back | `.selectKey(key)` or `.select(i)` | `.select(i, { silent: true })` |
 
+On `pr-picker` and `pr-sequence`, each of these `change` calls also emits `pr-update`. `pr-change` is narrower: the visitor chose something new. Save on that. See [when a change event fires](events.md).
+
 The picker updates `aria-pressed` and its read-only `.index` before handing your callback the original click event. You can inspect `event.detail` during the callback. A zero click count can come from keyboard activation or a scripted click. Existing two-argument callbacks still work. The separate `buttons()` helper continues to call `activate(index, button)`.
 
-Use `pick.select(-1)` to clear every button. The index is then `-1`. For two pickers in different orders, call `other.selectKey(button.dataset.key)` from the first picker's callback. It reads the bound buttons' current `data-key` values and selects the first exact string match silently. It returns `true` on success. A missing key returns `false` and leaves the selection alone. Rebind after adding, removing or reordering buttons.
+On an unlinked picker, use `pick.select(-1)` to clear every button. The index is then `-1`. A linked picker always keeps one shared key. To coordinate two pickers yourself, call `other.selectKey(button.dataset.key)` from the first picker's callback. It reads the bound buttons' current `data-key` values and selects the first exact string match silently. It returns `true` on success. A missing key returns `false` and leaves the selection alone. Rebind after adding, removing or reordering buttons.
 
 Silent sequence selection still updates `.index`, `caption`, `position`, disabled states and the final button label. Only that call skips `change`. Render any app-owned artwork yourself during restoration.
 

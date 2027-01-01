@@ -123,8 +123,9 @@ test('check identifies classic autoLinks and inspect calls independently and ign
 for (const [names, limit] of [
   [['defineButton'], 3500],
   // Only picker registrations pay for watching replaced choices.
-  [['definePicker'], 5120],
-  [['definePicker', 'defineSequence'], 5650],
+  // 0.26 adds pr-update, visitor-only pr-change and stale binding checks.
+  [['definePicker'], 5400],
+  [['definePicker', 'defineSequence'], 6000],
   [['defineCatalog'], 8300],
   [['defineConnected'], 14500],
 ]) {
@@ -150,5 +151,5 @@ test('Treehouse ships one small registration bundle across all eight routes', ()
     assert.doesNotMatch(html, /dist\/elements\.js/, route)
   }
   const size = gzipSync(readFileSync(file)).length
-  assert.ok(size <= 16.75 * 1024, 'Treehouse registrations reached ' + size + ' gzip bytes')
+  assert.ok(size <= 17.25 * 1024, 'Treehouse registrations reached ' + size + ' gzip bytes')
 })

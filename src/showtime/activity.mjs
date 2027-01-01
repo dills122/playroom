@@ -1,5 +1,7 @@
 // All callbacks scheduled through this instance belong to one play session.
-export function activity(root, { start, play, change, focus, replay = 'Play again' } = {}) {
+export function activity(root, {
+  start, play, change, focus, replay = 'Play again', [Symbol.for('playroom.pick')]: pick,
+} = {}) {
   let state,
     label = start?.textContent
   const jobs = new Set()
@@ -56,7 +58,13 @@ export function activity(root, { start, play, change, focus, replay = 'Play agai
   function begin() {
     set('playing')
   }
-  start?.addEventListener('click', begin)
+  // The button is the visitor. start() and resume() are code.
+  function press() {
+    const from = state
+    begin()
+    pick?.(from === 'playing' ? 'again' : 'new', 'playing')
+  }
+  start?.addEventListener('click', press)
   set('ready')
   return {
     get state() {
@@ -75,7 +83,7 @@ export function activity(root, { start, play, change, focus, replay = 'Play agai
     destroy() {
       cancel()
       state = null
-      start?.removeEventListener('click', begin)
+      start?.removeEventListener('click', press)
     },
   }
 }

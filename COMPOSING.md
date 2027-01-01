@@ -62,7 +62,7 @@ Plain HTML can serve the installed package’s `dist/` and `fonts/` together und
 </script>
 ```
 
-Choose Blue, then press Enter on Blue again. The second press keeps the same selection. Use `onChange` for saves and `render` for a custom drawing. Restoration, initialization and fallback can repaint without another save. A single press on a connected drawing emits `pr-activate`. A map's `pr-change` includes measurements during layout.
+Choose Blue, then press Enter on Blue again. The second press keeps the same selection. Use `onChange` for saves and `render` for a custom drawing. Restoration, initialization and fallback can repaint without another save. A single press on a connected drawing emits `pr-activate`. A map's `pr-update` includes measurements during layout. Its `pr-change` is only a press that selects another place.
 
 For a local file beside `node_modules`, change `/playroom/dist/` to `./node_modules/playroom-theme/dist/` in the stylesheet and script URLs. On a public site serve the package assets from your own static directory.
 
@@ -89,6 +89,12 @@ Replace the Red studio panel with this fragment. For a second channel, change th
 ```
 
 A picker owns its own buttons. Nested pickers and controls inside child scopes are separate. A dialog, catalog or favorite can hold choices or helpers, so a button there counts when it has `data-key`, or when the picker has nothing else to choose. A Close, Remove or Keep button without a key stays out of the way. A grid moves across every button. To exclude a Help button from a picker, put `data-pr-command` on it. For irregular markup, wrap only the intended controls in a direct child with `data-pr-root`. A scope goes **inside** a panel that listens outside it. A nested world uses a separate `data-pr-world` wrapper with `history: false`. Use unique HTML ids across the whole document.
+
+## Choose when to draw or save
+
+Use `change` or `pr-update` to draw, including when a component starts. Use `pr-change` to save a new visitor choice on one element. For a linked group, save in one place with `onChange` or `pr-link-change`. Selecting from code moves the other controls silently. Setting a native field’s `value` directly sends no event. Use `links.restore()` to move the group, including while a control is disabled.
+
+`whenReady([picker], callback, { signal })` waits for element controllers. `links.whenReady('channel', callback, scope)` waits until the group has matching keys and supplies a ready group. Both return a function to cancel the wait. Register a fresh link owner for each mount. Passing an already aborted signal to a link owner creates an inert owner. The scene helpers `worlds` and `bindScene` require a live signal.
 
 ## Restore a group or replace its options
 
@@ -224,7 +230,7 @@ For plain HTML, use the same two stylesheets and the `main` from this example. R
 
 ## Use a controller directly
 
-Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Do not silently select one member of a linked group to change the others. Use its owner's `restore` for that.
+Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Calling `select()` on one member of a linked group moves the whole group and reports no change. Use the owner's `restore` to set a group by key.
 
 ```ts
 import { whenReady, onHost } from 'playroom-theme/elements'
@@ -238,7 +244,7 @@ onHost(picker, 'pr-change', ({ value, args }) => {
 // On unmount, life.abort()
 ```
 
-An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree, and `onHost` on any control in the group hears it. Use one place to save, either that event or `onChange`.
+An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree, and `onHost` on any control in the group hears it. Use one place to save, either a parent listener for that event or `onChange`. [When a change event fires](https://github.com/dills122/playroom/blob/main/docs/events.md) lists every case.
 
 ## Host the same markup in a framework
 
@@ -257,8 +263,10 @@ onMounted(() => { owner = autoLinks(root.value) })
 onBeforeUnmount(() => owner?.destroy())
 
 // Angular. root is a ViewChild ElementRef. Use CUSTOM_ELEMENTS_SCHEMA.
-ngAfterViewInit() { this.owner = autoLinks(this.root.nativeElement) }
-ngOnDestroy() { this.owner?.destroy() }
+class ChannelView {
+  ngAfterViewInit() { this.owner = autoLinks(this.root.nativeElement) }
+  ngOnDestroy() { this.owner?.destroy() }
+}
 ```
 
 In Astro with client-side navigation, create the owner on `astro:page-load` and destroy it on `astro:before-swap`. In React use a post-commit effect for a child refresh, in Vue wait for `nextTick()`, and in Angular use the render callback. Avoid arbitrary delays. Keep fetching, URL policy and data persistence in your app.

@@ -149,6 +149,10 @@ Give a control a partner, a panel or an output. All controls in a group need the
 
 The helper waits for controllers to become ready. On initial connection it prefers the first native field's current value, then the first available shared key. A group without a native field starts from the first control's selection if available. A disabled `select` still counts, so a saved value in a read-only or loading form stays. A picker or tabs with every button disabled does not. If a script gives a `select` a new value, dispatch `change` so the others follow, even while it is disabled.
 
+Native radio buttons and checkboxes cannot join a group directly. Use a `pr-picker` for visible buttons or a single `select` for a form field. Keep native radios if you need their semantics and use your form’s change handler to call `links.restore(name, value)`. That updates the linked views silently. Save the native choice in your handler.
+
+A `pr-grid` inside a picker arranges its choices. Buttons owned by `pr-command`, `pr-toast`, `pr-actions`, `pr-path` and `pr-inspector` are separate controls. Mark your own extra button with `data-pr-command`. A nested picker owns its own buttons.
+
 ## Update a group
 
 Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. When that choice disappears or becomes disabled, Playroom tries the first native menu's explicit HTML default (`selected`), then the first control's first key enabled on all partners. This keeps a browser’s temporary selection during a DOM patch from deciding the fallback. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
@@ -172,11 +176,17 @@ console.table(links.groups.map(({ name, status, value, message }) =>
 
 An optional `onError(group)` callback receives an error snapshot. The same details are available on the bubbling `pr-link-error` event.
 
+A group that stays unconnected for five seconds also logs a console warning. [Find a broken connection](wiring-warnings.md) lists each warning code and how to silence the ones your page already handles.
+
 ## Save once and clean up
+
+Use `onChange` or `pr-link-change` once per group for new visitor choices. `select()` and `selectKey()` on a linked controller synchronize the group silently. Use `links.restore()` for a saved value. Native property assignments send no browser event. See [when a change event fires](events.md).
 
 Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a parent. The detail includes `name`, `scope`, `source`, `value`, `previous` and an abort `signal`. It fires after the controls agree, once per changed group on input or form reset. Repeated presses, initial setup, fallback and restoration are silent. Use the signal to cancel work when a new choice arrives, the group reconnects or the owner stops.
 
-`onHost(control, 'pr-link-change')` on any control in the group hears a choice made on its partners, while a parent listener hears it once.
+Calling `select()` on one of the controls moves its group without either. `onHost(control, 'pr-link-change')` on any control in the group hears a choice made on its partners, while a parent listener hears it once. See [when a change event fires](events.md#linked-groups).
+
+Replacing or reordering picker and tab buttons under the same controller with the same keys preserves a pending save and a queued `selectKey()`. If the selected key disappears, the group reconnects and the old signal is aborted. For a save that must outlive the group, let the page own the request.
 
 When an app removes the root itself, call `links.destroy()` or pass a lifetime `signal` to `autoLinks` and abort it during component cleanup. Removing a control inside a running root is handled automatically. The controls keep their own actions when linking stops.
 

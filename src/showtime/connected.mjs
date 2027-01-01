@@ -533,10 +533,12 @@ export function connected(root, project, options = {}) {
         (event.detail === 0 ? 'keyboard' : 'mouse'),
       variant: report.variant,
     }
+    const fresh = key !== report.selected
     select(key)
     // Selection can synchronously replace the layer or destroy the board.
     if (nodes.get(key) !== node || report.selected !== key) return
     options.activate?.(key, report.controls.find((c) => c.key === key), context)
+    options[Symbol.for('playroom.pick')]?.(fresh ? 'new' : 'again', report)
   }
   const paired = options.directory || options.hints || options.attachments
     ? partners(root, options, nodes, press) : null
@@ -821,7 +823,10 @@ export function connected(root, project, options = {}) {
       if (Number.isFinite(v)) value = cap(v, 0, 100)
       refresh()
     },
-    select,
+    select(key) {
+      select(key)
+      options[Symbol.for('playroom.pick')]?.('code', report)
+    },
     refresh,
     update(next, variant = options.variant) {
       validateConnected(next)

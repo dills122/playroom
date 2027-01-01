@@ -94,7 +94,7 @@ export function bindScene(map, {
     if (!wasBound) map.removeAttribute('data-pr-scene-bound')
     signal?.removeEventListener('abort', destroy)
     root.removeEventListener('input', input)
-    map.removeEventListener('pr-change', change)
+    map.removeEventListener('pr-update', change)
     map.removeEventListener('pr-activate', activate)
     map.removeEventListener('pr-ready', refresh)
     interactions.destroy()
@@ -108,7 +108,7 @@ export function bindScene(map, {
   observer.observe(root, { subtree: true, childList: true,
     attributeFilter: ['data-pr-parameter', 'data-pr-progress', 'data-pr-unit'] })
   root.addEventListener('input', input)
-  map.addEventListener('pr-change', change)
+  map.addEventListener('pr-update', change)
   map.addEventListener('pr-activate', activate)
   map.addEventListener('pr-ready', refresh)
   signal?.addEventListener('abort', destroy, { once: true })

@@ -65,11 +65,14 @@ for (const engine of [chromium, firefox, webkit]) {
             window.tags = hosts
             window.setup = []
             window.calls = {}
+            window.updates = {}
             for (const h of hosts) {
               const key = h.localName
               calls[key] = []
               h.addEventListener('pr-error', (e) => setup.push([key, e.detail.error.message]))
               h.addEventListener('pr-change', (e) => calls[key].push(e.detail.value))
+              updates[key] = []
+              h.addEventListener('pr-update', (e) => updates[key].push(e.detail.value))
             }
           },
           { factory: String(createFixtures), elements: active, preset }
@@ -238,7 +241,9 @@ for (const engine of [chromium, firefox, webkit]) {
               check(!q('button').hasAttribute('data-earned'))
             },
             routes(c, q, h) {
-              check(calls[h.localName].at(-1) === 'home' && !q('[data-page]').hidden)
+              // The first page is something to show, not a choice by the visitor.
+              check(updates[h.localName].at(-1) === 'home' && !calls[h.localName].length)
+              check(!q('[data-page]').hidden)
             },
             scene(c, q, h) {
               check(h.hasAttribute('data-ready'))
@@ -308,7 +313,9 @@ for (const engine of [chromium, firefox, webkit]) {
           const churn = {}
           for (const id of ['pr-favorite', 'pr-picker', 'pr-tabs']) {
             const h = document.querySelector(id),
-              b = h.querySelector('button')
+              // Pressing the chosen button again is not a change, so a press after
+              // a reconnect uses a second button where there is one.
+              [b, other = b] = h.querySelectorAll('button')
             let connected = 0,
               detached = 0
             for (let n = 0; n < 300; n++) {
@@ -319,7 +326,7 @@ for (const engine of [chromium, firefox, webkit]) {
               document.body.append(h)
               await Promise.resolve()
               const bound = calls[id].length
-              b.click()
+              other.click()
               connected += calls[id].length - bound
             }
             churn[id] = { connected, detached }

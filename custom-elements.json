@@ -73,12 +73,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -154,6 +148,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -449,12 +449,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -530,6 +524,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -1337,6 +1337,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -1925,12 +1931,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -2005,7 +2005,7 @@
               }
             },
             {
-              "name": "pr-change",
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -2078,12 +2078,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -2162,6 +2156,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -2761,12 +2761,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -3221,12 +3215,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": [
@@ -3449,7 +3437,7 @@
               }
             },
             {
-              "name": "pr-change",
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -3522,12 +3510,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -3678,12 +3660,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -3840,6 +3816,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -4145,7 +4127,7 @@
               }
             },
             {
-              "name": "pr-change",
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -4309,12 +4291,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -4456,12 +4432,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -4840,6 +4810,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -5451,6 +5427,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -5670,12 +5652,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -6306,6 +6282,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -6528,6 +6510,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -6597,12 +6585,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -6692,6 +6674,12 @@
               }
             },
             {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
               "name": "pr-redraw",
               "type": {
                 "text": "CustomEvent"
@@ -6771,12 +6759,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -6940,6 +6922,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -7532,12 +7520,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -8139,6 +8121,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -8213,7 +8201,7 @@
               }
             },
             {
-              "name": "pr-change",
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -8361,12 +8349,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -8442,6 +8424,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -8827,6 +8815,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -9419,6 +9413,12 @@
             },
             {
               "name": "pr-change",
+              "type": {
+                "text": "CustomEvent"
+              }
+            },
+            {
+              "name": "pr-update",
               "type": {
                 "text": "CustomEvent"
               }
@@ -10088,12 +10088,6 @@
               "type": {
                 "text": "CustomEvent"
               }
-            },
-            {
-              "name": "pr-change",
-              "type": {
-                "text": "CustomEvent"
-              }
             }
           ],
           "cssProperties": []
@@ -10334,6 +10328,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -10403,12 +10403,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -10650,12 +10644,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }
@@ -10965,6 +10953,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-update",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
@@ -11040,12 +11034,6 @@
             },
             {
               "name": "pr-error",
-              "type": {
-                "text": "CustomEvent"
-              }
-            },
-            {
-              "name": "pr-change",
               "type": {
                 "text": "CustomEvent"
               }

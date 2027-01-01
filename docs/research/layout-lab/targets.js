@@ -133,7 +133,7 @@ async function createView(index, site, url) {
       attributes: true,
       attributeFilter: ['class', 'data-directory', 'data-fallback'],
     })
-    board.addEventListener('pr-change', resize)
+    board.addEventListener('pr-update', resize)
   }
   const art = site.art && doc.querySelector(site.art)
   if (art) new ResizeObserver(resize).observe(art)

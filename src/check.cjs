@@ -83,6 +83,8 @@ const properties = [
 const blank = (value) => value.replace(/[^\n]/g, ' ')
 const factory = (tag) =>
   'define' + tag.slice(3).replace(/(^|-)([a-z])/g, (_, dash, ch) => ch.toUpperCase())
+// Elements that data-pr-link can connect.
+const linkable = new Set(['select', 'pr-select', 'pr-picker', 'pr-tabs', 'pr-sequence', 'pr-connected'])
 const factories = new Map(Object.keys(catalog.elements).map((tag) => [factory(tag), tag]))
 const astroAsset = /(?:^|\/)_astro\/[\w.-]+[.-][\w-]{6,}\.(?:css|js)$/
 function parse(file) {
@@ -94,7 +96,7 @@ function parse(file) {
     own = new Set(),
     compiledTags = new Set(),
     registrations = new Set()
-  function script(source) {
+  function script(source, offset = 0) {
     // Follow a local, unminified entry declared by a static bundle. The normal
     // path and symlink boundaries still apply. Never run it or trust a tag list.
     const entry = /^\/\/ playroom-source: (\.\/[\w.-]+\.m?js)\s*$/m.exec(source)
@@ -147,6 +149,23 @@ function parse(file) {
       if (!args.trim()) registrations.add('*')
       else for (const [, tag] of args.matchAll(/['"](pr-[\w-]+)['"]/g)) registrations.add(tag)
     }
+    // refresh() passed as a listener receives the event and rescans nothing.
+    for (const [, owner] of calls.matchAll(
+      /([$\w]+)\s*=\s*(?:(?:window|globalThis)\s*\.\s*)?(?:Playroom\s*\.\s*)?autoLinks\s*\(/g
+    )) {
+      const passed = new RegExp(
+        '(?:addEventListener\\s*\\([^()]*?,|\\.on\\w+\\s*=|\\son[A-Z]\\w*\\s*=\\s*\\{)\\s*(?:[$\\w]+\\.)*' +
+          owner.replaceAll('$', '\\$') + '\\.refresh(?![\\w$.]|\\s*\\()',
+        'g'
+      )
+      for (const match of calls.matchAll(passed))
+        uses.push({
+          kind: 'configuration',
+          name: 'PR-W4',
+          pos: offset + match.index + match[0].lastIndexOf(owner),
+          reason: owner + '.refresh receives an event and refreshes every group. Use () => ' + owner + '.refresh().',
+        })
+    }
     return code
   }
   function variables(source, offset = 0) {
@@ -185,14 +204,14 @@ function parse(file) {
         (whole, tag, attrs, body, start) => {
           if (tag.toLowerCase() === 'style') css(body, start + whole.indexOf('>') + 1)
           else {
-            script(body)
+            script(body, start + whole.indexOf('>') + 1)
             if (body.includes('Playroom'))
               inline.set(start, { body, pos: start + whole.indexOf('>') + 1 })
           }
           return '<' + tag + attrs + '>' + blank(whole.slice(tag.length + attrs.length + 2))
         }
       )
-    if (/\.html?$/.test(file) && /\sdata-pr-(open|parameter|progress)\b/i.test(source))
+    if (/\.html?$/.test(file))
       require('./check-scene.cjs').bindings(source, (pos, name, reason) =>
         uses.push({ kind: 'configuration', name, pos, reason }))
     // Allow an arrow function or an inline style before a literal JSX className.
@@ -225,6 +244,19 @@ function parse(file) {
           if (src) scripts.push({ src })
           else if (inline.has(tag.index)) scripts.push(inline.get(tag.index))
         }
+      }
+      const link = attrs.get('data-pr-link')
+      // A capitalized or custom component may hand the attribute to a control.
+      const element = /\.html?$/.test(file) ? name : tag[1]
+      if (link && /^(?:[a-z][a-z0-9]*|pr-[\w-]+)$/.test(element) && !linkable.has(element)) {
+        const type = attrs.get('type')?.val
+        uses.push({
+          kind: 'configuration',
+          name: 'PR-W2',
+          pos: link.pos,
+          reason: 'data-pr-link cannot link <' + element + (type ? ' type="' + type + '"' : '') +
+            '>. Use select, pr-select, pr-picker, pr-tabs, pr-sequence or pr-connected.',
+        })
       }
       let themed = name.startsWith('pr-')
       const look = attrs.get('data-look')?.val
@@ -326,7 +358,7 @@ function parse(file) {
   else if (/\.[jt]sx$/.test(file)) markup(script(text))
   else if (/\.[cm]?[jt]s$/.test(file)) script(text)
   else {
-    if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1])
+    if (file.endsWith('.astro') && text.startsWith('---')) script(text.split('---')[1], 3)
     markup(text)
   }
   return { file, text, refs, uses, own, registrations, scripts, compiled, compiledTags }

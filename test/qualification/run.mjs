@@ -311,9 +311,10 @@ function schedule(tgz) {
   })
   job('links', 'behavior', 'Linked control diagnostics', async () => {
     await run(node, ['test/linked-controls.mjs'], 'links')
+    await run(node, ['test/redraw26.mjs'], 'redraw')
     return single(
       'Linked controls',
-      'Checked bidirectional selection, late registration, history and diagnostic messages.',
+      'Checked bidirectional selection, late registration, history, diagnostics, same-key redraws, save lifetimes and form resets.',
       ['pr-connected', 'pr-select', 'pr-sequence', 'pr-picker', 'pr-tabs'],
       engines
     )

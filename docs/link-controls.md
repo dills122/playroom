@@ -67,6 +67,8 @@ Try renaming Acorn FM or moving it to the top of the menu. Keep the key `acorn` 
 | `pr-sequence` | A fixed array of strings in `options.items`. Use `initial: false` to let the group set the starting position |
 | `pr-connected` | Selectable control keys in the map. The paired text directory already follows the map |
 
+Use a single `select` or a `pr-picker` for one choice. Native radios and checkboxes cannot be direct members. A `pr-grid` inside a picker keeps its buttons as choices. A [helper inside the picker](auto-links.md#choose-the-keys) owns its own buttons.
+
 Set each host's options as usual. A group accepts one element or an array of elements. Use unique, nonempty string keys. All views in a group need the same set, including across map layouts. Keep keys consistent when refreshing a component. To switch to a different set, destroy the link and create a new one.
 
 Two controls can list keys in opposite orders. Wide and tall maps can do the same. A frame that adds or removes keys invalidates an explicit link. Playroom releases the link and emits `pr-error` on the map so you can repair the project and reconnect. [Automatic links](auto-links.md#diagnose-a-connection) report mismatches and recover when the keys match again.
@@ -76,6 +78,8 @@ A link you make with `linkControls` refuses a choice that one of its controls ca
 A control can only have one selection owner. A `pr-select` and the native `select` inside it share this limit. Before switching from automatic linking to explicit linking, remove the `data-pr-link` markers and destroy or refresh the automatic owner. A second owner throws during setup and leaves the first one running. TypeScript checks known Playroom tag names, and Playroom checks untyped DOM references at runtime.
 
 ## Restore a visit
+
+Calling `select()` or `selectKey()` on a linked control updates its partners without calling `onChange` or writing to the URL. For multiple keys, prefer one `restore()`. Direct assignments to a native field’s `value` do not dispatch a browser event. [Read the event guide](events.md).
 
 ```js
 const trail = linkControls({ stop: [map, walk], shift: time }, {
@@ -93,7 +97,7 @@ const trail = linkControls({ stop: [map, walk], shift: time }, {
 Here `showNote` and `recordVisit` are site functions. [See the complete trail](components/helper-recipes.js). A valid address like `#trail/pond/night` overrides the initial choices. Group order determines the order in the address, so keep it stable. Omit `hash` if your router already manages the address. If a Playroom world already writes the URL, omit `hash` here or give that world `history: false`. Playroom rejects competing writers even when their prefixes differ.
 
 - The link waits for all participating controllers. `value` is undefined until they are ready. The default is the first key of each group's first control.
-- `render(value, source)` runs after the views agree. The source is the originating control on input, including a repeat press. It is null on startup, Back, Forward and `restore`. Map measurement does not count as input.
+- `render(value, source)` runs after the views agree. The source is the originating control on input, including a repeat press. It is null on startup, Back, Forward, `restore` and a selection made by code. Map measurement does not count as input.
 - `trail.restore({ shift: 'night' })` updates the group and calls render without writing history. It returns false for an unknown or unavailable key. Use this to follow an app router. Avoid setting the same controls again inside render.
 - `trail.destroy()` or an `AbortSignal` passed as `signal` releases the listeners. The original components keep working. Unmount the link before replacing hosts in a framework.
 - Invalid groups throw during immediate setup. If a host upgrades later, listen for the bubbling `pr-error` event and read `event.detail.error`. An element with `manual` will wait until you mount it.
@@ -107,7 +111,9 @@ Here `showNote` and `recordVisit` are site functions. [See the complete trail](c
 | Initial display or a valid restore | Runs with a null source | Silent |
 | A visitor picks a new value | Runs after all the controls agree | Once, after render |
 | A control reports the same selection again | Runs with that control | Silent |
+| Your code selects on one control | Runs with a null source | Silent |
 | Form reset changes two groups | Runs once | Once with both names in `changed` |
+| Form reset lands on an unavailable default | Shows the first shared enabled option in the resetting menu | Silent for that group |
 | History restores a different selection | Runs with a null source | Silent |
 | An invalid key or a resize | Silent | Silent |
 

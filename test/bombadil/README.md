@@ -1,0 +1,62 @@
+# Nightly browser exploration
+
+[GitHub Actions](../../.github/workflows/bombadil.yml) runs four independent jobs at 07:23 UTC on the default branch and on manual dispatch. Each job builds Playroom, packs it, installs the archive in an empty consumer and serves the test pages on loopback. The package supplies the scripts, CSS, fonts and component catalog. The jobs have read-only repository access and run independently of PR and release checks.
+
+## Run it locally
+
+Use Node 24 and Chrome on a platform supported by the pinned Bombadil CLI. Its dependencies and lockfile live in this directory. The published library has no Bombadil dependency.
+
+```sh
+npm ci
+npm ci --prefix test/bombadil --ignore-scripts
+npm run build
+npm run test:bombadil -- --smoke --target chain
+npm run test:bombadil -- --suite partners
+npm run test:bombadil -- --faults
+```
+
+Use `npm run test:bombadil` for all 17 targets in sequence. Allow about 13 minutes plus browser startup. A normal run gives each target 45 seconds. Add `--smoke` before a target or suite for a four-second wiring check. Set `PLAYROOM_THEME` to the absolute path of an installed `playroom-theme` directory to exercise that package instead of the local build.
+
+## What gets exercised
+
+| Suite | Targets | What a passing run means |
+| --- | --- | --- |
+| selection | `auto`, `explicit` | Picker, tabs, panel, field and mirror follow the requested key through reset, refresh and redraw. Save counts and recent keys match visitor choices. |
+| selection | `redraw-auto`, `redraw-explicit` | The visitor chooses B. The save callback redraws the picker and selects C. The display ends on C, with one save for B. A clone or reorder keeps active work alive. |
+| partners | `chain`, `chain-manual`, `chain-late` | A wrapped menu, grid picker, tabs, sequence and map use different key orders. Switch by map, directory, tab keys, native menu keys, paging, restore or code. Check key, visible panel, counter, source, previous value and save history across reconnects. The late variant links before custom elements register. |
+| partners | `recovery` | Interrupt a reload with mismatched keys, diagnose it, retire the old output and repair it. Check one readiness callback per repair, rejected restores during the mismatch, canceled resets and the disabled-default fallback. |
+| ownership | `scopes`, `inner-first`, `outer-first` | Two groups named channel nest inside one another. Move a catalog between containers, redraw its parent and remount the owner. Check each selection and exactly one callback and public event per visitor change. |
+| ownership | `helpers` | A picker contains a favorite, toggle, dialog, command palette and undo toast. Check focus containment and return, toast reachability, independent actions and silent programmatic choices. |
+| ownership | `lifecycle` | Mount every interactive tag in the installed catalog. Move, reorder, disconnect, remount and change palettes. Verify controller identity on moves, disposal after removal and listener counts on a refreshed favorite. This covers lifecycle across all bindings. Only selected components get detailed behavior models. |
+| examples | `radio` | Two Treehouse Radio receivers keep their station, picker, panel and scoped episode outputs in sync across keyboard use, previews and reconnection. |
+| examples | `library` | Search inside stories, clear the search, open a result, turn pages, finish and escape. Check the filtered shelf, reader focus, illustration, caption and counter. |
+| examples | `postcard` | Edit the three fields and choose pictures with the picker and sequence. Check the preview, alt text, page counter and picture-only URL. |
+| examples | `weather` | Edit temperatures, save, clear samples and remove readings. Check selected day, chart labels, bars, count and extrema. |
+
+The examples run unmodified. Generators target visible controls and avoid links, print and external actions. The dedicated fixtures also maintain a small model of user intent. Agreement between partners alone would miss the case where all of them switch to the same wrong key. [The shared probe](probe.js) waits for the browser to process a turn before checking the model. A bounded liveness property catches a page that never settles.
+
+## Trusting a run
+
+A timed target must finish, click at least ten times and exercise at least two distinct controls. Full runs must also hit the required interactions for that target in [run.mjs](run.mjs). If a changed layout hides the map or stops the keyboard generator reaching a menu, the run fails even when no assertion fired. The smoke run skips this longer checklist.
+
+`--faults` deliberately miswires five test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners and ownership jobs run these checks before exploring the healthy pages.
+
+| Target | Injected fault | Expected property |
+| --- | --- | --- |
+| chain | Leave the output stale | `selectionMatches` |
+| recovery | Destroy the owner | `ownershipMatches` |
+| scopes | Save a choice twice | `reportsMatch` |
+| helpers | Close the modal immediately | `focusMatches` |
+| lifecycle | Remove a live component | `bindingsMatch` |
+
+## Investigate a failure
+
+On GitHub, the job summary lists the action counts, failed properties and missed interactions. Start with `summary.json` and the target log under `test-results/bombadil/run-*/`. Each run retains its own original traces. GitHub retains artifacts per suite for 14 days. Replay with the same code and package.
+
+```sh
+npm run test:bombadil -- --replay recovery /absolute/path/to/recovery.trace
+```
+
+The runner supplies the URL, viewport and spec. Exploration omits screenshots to limit trace size. Replay captures them. A reproduced violation exits nonzero. Keep the full trace even if reduction finds a shorter example. [Replay is best effort](https://antithesishq.github.io/bombadil/browser/4.1-reproducing-violations.html). A timing change can cause the replay to diverge.
+
+Confirm a failure with a short, repeatable browser test. The disabled-default reset and reorder lives in [redraw26.mjs](../redraw26.mjs). The pager focus regression lives in [composition26.mjs](../composition26.mjs) and the [storybook qualification](../qualification/behavior.mjs). Playwright runs these checks in Chromium, Firefox and WebKit. Randomized Chrome runs complement that cross-browser coverage.

@@ -15,7 +15,7 @@
     "@fontsource-variable/sofia-sans-semi-condensed": "^6.0.0",
     "@fontsource/saira-stencil-one": "^6.0.1",
     "@tailwindcss/vite": "^4.3.5",
-    "playroom-theme": "0.23.0",
+    "playroom-theme": "0.25.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

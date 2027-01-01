@@ -55,7 +55,9 @@ const restore = (el, attribute) => {
 }
 
 // Numbered buttons work with a pointer, Tab and Enter, or the arrow keys.
-export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, change } = {}) {
+export function sceneDial(root, {
+  items, index = 0, start = 0, sweep = 360, change, [Symbol.for('playroom.pick')]: pick,
+} = {}) {
   const buttons = Array.from(items || root.querySelectorAll('[data-station]'))
   const life = new AbortController()
   const saved = buttons.flatMap((el) => [restore(el, 'aria-pressed'), restore(el, 'tabindex')])
@@ -81,8 +83,15 @@ export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, chan
     change?.(i, buttons[i])
     return true
   }
+  // A press or an arrow key.
+  function choose(i) {
+    const from = active
+    const found = select(i)
+    if (found && active !== from) pick?.('new', active, buttons[active])
+    return found
+  }
   buttons.forEach((el, i) => {
-    el.addEventListener('click', () => select(i), { signal: life.signal })
+    el.addEventListener('click', () => choose(i), { signal: life.signal })
     el.addEventListener(
       'keydown',
       (e) => {
@@ -94,7 +103,7 @@ export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, chan
         let j = e.key === 'Home' ? -1 : e.key === 'End' ? buttons.length : i
         for (let n = 0; n < buttons.length; n++) {
           j = (j + dir + buttons.length) % buttons.length
-          if (select(j)) {
+          if (choose(j)) {
             buttons[j].focus()
             break
           }
@@ -118,7 +127,9 @@ export function sceneDial(root, { items, index = 0, start = 0, sweep = 360, chan
 }
 
 // Animate only the arriving panel. The previous page immediately leaves the tab order.
-export function turnPage(root, { index = 0, loop = false, change } = {}) {
+export function turnPage(root, {
+  index = 0, loop = false, change, [Symbol.for('playroom.pick')]: pick,
+} = {}) {
   const pages = [...root.querySelectorAll('[data-page]')]
   const prev = root.querySelector('[data-prev]')
   const next = root.querySelector('[data-next]')
@@ -159,8 +170,12 @@ export function turnPage(root, { index = 0, loop = false, change } = {}) {
     change?.(i, pages[i])
     return true
   }
-  prev?.addEventListener('click', () => select(active - 1), { signal: life.signal })
-  next?.addEventListener('click', () => select(active + 1), { signal: life.signal })
+  function turn(step) {
+    const from = active
+    if (select(active + step) && active !== from) pick?.('new', active, pages[active])
+  }
+  prev?.addEventListener('click', () => turn(-1), { signal: life.signal })
+  next?.addEventListener('click', () => turn(1), { signal: life.signal })
   if (!select(index)) select(0)
   return {
     get index() {
