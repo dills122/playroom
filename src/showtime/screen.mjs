@@ -118,7 +118,7 @@ export function fitScreen(
         w,
         scale,
         floor,
-        target: smallest === Infinity ? null : smallest * scale,
+        target: smallest === Infinity ? null : smallest,
         fallback: surfaces.some((el) => el.hasAttribute('data-fallback')),
         docked: search ? canvas.querySelectorAll('[data-docked]').length : 0,
         overflow: search && canvas.scrollWidth > w + 1,
@@ -180,19 +180,19 @@ export function fitScreen(
     const { scale, floor } = best
     if (scale >= floor) forceFit = false
     const fits = scale > 0 && (forceFit || mode === 'kiosk' || mode === 'cover' || safe(best))
+    const appliedScale = fits ? scale : 1
     host.dataset.prFit = fits ? 'on' : 'flow'
-    canvas.style.setProperty('--pr-screen-scale', fits ? scale : 1)
+    canvas.style.setProperty('--pr-screen-scale', appliedScale)
     const detail = search
       ? {
           strategy: fits ? (best.ratio ? 'reshape' : best.limit ? 'reflow' : 'scale') : 'flow',
           width: best.w,
           trials,
-          minTarget:
-            best.target === null ? null : Math.floor(best.target / (fits ? 1 : scale || 1)),
+          minTarget: best.target === null ? null : Math.floor(best.target * appliedScale),
           reason: fits ? null : best.overflow ? 'overflow' : scale < minScale ? 'scale' : 'target',
         }
       : {}
-    publish(fits ? scale : 1, fits, detail)
+    publish(appliedScale, fits, detail)
   }
   function clear() {
     stopResize?.()

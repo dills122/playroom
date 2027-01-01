@@ -13,6 +13,39 @@ const errors = []
 try {
   const p = await browser.newPage({ viewport: { width: 1260, height: 930 }, offline: true })
   p.on('pageerror', (e) => errors.push(e.message))
+  // A 0.7 trial scale would shrink this 48px target below the smart-fit threshold.
+  await p.setContent(`<!doctype html>
+    <body style="height:210px">
+      <main style="width:600px;height:300px">
+        <button style="width:80px;height:48px">Play</button>
+      </main>
+    </body>`)
+  await p.addStyleTag({ path: 'dist/direction.css' })
+  await p.addScriptTag({ path: 'dist/direction.js' })
+  const targets = await p.evaluate(() => {
+    const fit = Playroom.fitScreen(document.body, { smart: true, flexible: false })
+    const flow = fit.state
+    document.body.style.height = '0px'
+    fit.refresh()
+    const collapsed = fit.state
+    document.body.style.height = '210px'
+    fit.set(true, true)
+    const forced = fit.state
+    document.querySelector('button').remove()
+    fit.refresh()
+    const empty = fit.state
+    fit.destroy()
+    return { flow, collapsed, forced, empty }
+  })
+  assert.equal(targets.flow.reason, 'target')
+  assert.equal(targets.flow.scale, 1)
+  assert.equal(targets.flow.minTarget, 48)
+  assert.equal(targets.collapsed.reason, 'scale')
+  assert.equal(targets.collapsed.minTarget, 48)
+  assert.equal(targets.forced.scale, 0.7)
+  assert.equal(targets.forced.minTarget, 33)
+  assert.equal(targets.empty.minTarget, null)
+
   await p.goto(pathToFileURL('docs/research/layout-lab/index.html').href)
   const starters = await p.evaluate(async () => {
     await document.fonts.ready
