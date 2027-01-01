@@ -132,7 +132,7 @@ function saveEpisode() {
 }
 ```
 
-`refresh(name, scope)` checks one group synchronously. It returns a snapshot with a string `value` when ready, or a `message` when waiting or in error. The scope is the element marked `data-pr-scope` or the mounted root by default. A missing group reports `waiting`. If a framework owns the menus, call this after it commits both changes. The method cannot wait for network requests or future renders. Use `refresh()` without arguments for a full rescan after moving controls between groups.
+`refresh(name, scope)` checks one group synchronously. It returns a snapshot with a string `value` when ready, or a `message` when waiting or in error. The scope is the element marked `data-pr-scope` or the mounted root. Leave it out to use the root’s group, or else the only group with that name. A missing group reports `waiting`, and so does a name found in several scopes. If a framework owns the menus, call this after it commits both changes. The method cannot wait for network requests or future renders. Use `refresh()` without arguments for a full rescan after moving controls between groups.
 
 ## Choose the keys
 
@@ -202,7 +202,7 @@ const restored = links.restore('station', 'acorn')
 if (!restored) console.log('Keeping the current station')
 ```
 
-`restore(name, key, scope)` targets one ready group. Its scope defaults to the root passed to `autoLinks`. Pass the exact `data-pr-scope` element for a nested group. A successful restore returns `true`, cancels the group's pending work and renders with a null source. It never emits a change or writes history. A missing group, a waiting controller or an unavailable key returns `false`. When controls load late, initialize the group after [the components are ready](#put-two-radios-on-one-page).
+`restore(name, key, scope)` targets one ready group. Without a scope it uses the root’s group, or else the only group with that name. Pass the exact `data-pr-scope` element when several scopes share the name, or it warns and returns `false`. A successful restore returns `true`, cancels the group's pending work and renders with a null source. It never emits a change or writes history. A missing group, a waiting controller or an unavailable key returns `false`. When controls load late, initialize the group after [the components are ready](#put-two-radios-on-one-page).
 
 ## Mount the radio in Astro
 

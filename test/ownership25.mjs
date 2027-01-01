@@ -9,7 +9,7 @@ const pkg = process.env.PLAYROOM_CONSUMER
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
-    for (const test of [ownership, worlds, remount, scene, held, nested, staged]) {
+    for (const test of [ownership, worlds, remount, scene, held, nested, staged, omitted]) {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -240,6 +240,62 @@ async function staged(p) {
     loaded: 'blue',
     removed: ['red', 'red', 'red'],
     returned: ['red', 'red', 'red'],
+  })
+}
+
+// Leaving out the scope finds the only group of that name, or says why not.
+async function omitted(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const warnings = []
+    const warn = console.warn
+    console.warn = (message) => warnings.push(message)
+    const menu = (name) => `<select data-pr-link="${name}"><option>red</option><option>blue</option></select>
+      <output data-pr-output="${name}"></output>`
+    const scoped = (id, name) => `<section data-pr-scope id="${id}">${menu(name)}</section>`
+    const shown = (id) => document.querySelector(`#${id} output`).value
+
+    root.innerHTML = scoped('tv', 'channel')
+    const owner = Playroom.autoLinks(root)
+    let seen
+    owner.whenReady('channel', (group) => (seen = group.scope.id))
+    const one = [seen, owner.restore('channel', 'blue'), shown('tv'), owner.refresh('channel').status]
+    const quiet = warnings.length
+
+    root.insertAdjacentHTML('beforeend', scoped('copy', 'channel'))
+    await tick()
+    let fired = 0
+    owner.whenReady('channel', () => fired++)
+    const restored = owner.restore('channel', 'red')
+    const now = owner.refresh('channel')
+    await tick()
+    const two = [restored, fired, now.status, /more than one scope/.test(now.message), shown('tv'), shown('copy')]
+    const explicit = [owner.restore('channel', 'red', document.querySelector('#tv')), shown('tv')]
+    const said = warnings.map((text) => /"channel" is in more than one scope/.test(text))
+
+    root.innerHTML = ''
+    await tick()
+    let late
+    owner.whenReady('episode', (group) => (late = group.scope.id))
+    root.innerHTML = scoped('strip', 'episode')
+    await tick()
+
+    root.innerHTML = `<div id="own">${menu('station')}</div>` + scoped('inner', 'station')
+    await tick()
+    const nearest = [owner.restore('station', 'blue'), shown('own'), shown('inner')]
+    owner.destroy()
+    console.warn = warn
+    return { one, quiet, two, explicit, said, late, nearest }
+  })
+  assert.deepEqual(result, {
+    one: ['tv', true, 'blue', 'ready'],
+    quiet: 0,
+    two: [false, 0, 'waiting', true, 'blue', 'red'],
+    explicit: [true, 'red'],
+    said: [true, true],
+    late: 'strip',
+    nearest: [true, 'blue', 'red'],
   })
 }
 

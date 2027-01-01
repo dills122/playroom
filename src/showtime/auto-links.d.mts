@@ -36,7 +36,11 @@ export interface AutoLinkChange extends AutoLinkRender {
 export interface AutoLinks {
   /** A new snapshot on each read. */
   readonly groups: readonly AutoLinkGroup[]
-  /** Silently repaint a ready group. Scope defaults to the mounted root. */
+  /**
+   * Silently repaint a ready group. Without a scope, this and the methods below
+   * use the root's group, or else the only group with that name. A name in
+   * several scopes needs one.
+   */
   restore(name: string, value: string, scope?: AutoLinkRoot): boolean
   /** Run once when a group is usable, including after late registration. Returns a cancellation function. */
   whenReady(name: string, callback: (group: ReadyLinkGroup) => void, scope?: AutoLinkRoot): () => void

@@ -92,7 +92,7 @@ A picker owns its own buttons. Nested pickers and controls inside child scopes a
 
 ## Restore a group or replace its options
 
-Wait for the **group** when restoring a choice before scripts finish loading. Pass the actual scope, which defaults to the root you mounted. Register once per instance.
+Wait for the **group** when restoring a choice before scripts finish loading. You can leave out the scope while the name appears in one place. With two copies, pass each copy’s scope element, or the call warns and does nothing. Register once per instance.
 
 ```js
 const tv = document.querySelector('[data-pr-scope]')

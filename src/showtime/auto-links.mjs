@@ -4,6 +4,7 @@ import { linkControls } from './links.mjs'
 const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
 const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
+const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
@@ -87,22 +88,41 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         Array.from(node.querySelectorAll(marker)).some(el => nameOf(el) === name))) return true
     return false
   }
+  // An omitted scope means the root's own group, or else the only one with
+  // that name. Null when several scopes have it and none is the root.
+  function locate(name) {
+    const found = new Set(Array.from(root.querySelectorAll(marker))
+      .filter(host => nameOf(host) === name && !foreign(host, name)).map(scopeOf))
+    if (found.has(root) || !found.size) return root
+    return found.size === 1 ? [...found][0] : null
+  }
   const api = {
     get groups() { return groups.map(snapshot) },
-    restore(name, value, scope = root) {
+    restore(name, value, scope = locate(name)) {
+      if (!scope) console.warn(ambiguous(name))
       return find(name, scope)?.link?.restore({ [name]: value }) ?? false
     },
-    whenReady(name, callback, scope = root) {
+    whenReady(name, callback, scope) {
       const cancel = () => { waiting.delete(check) }
+      let warned = false
       function check() {
-        const group = find(name, scope)
+        const at = scope ?? locate(name)
+        if (!at && !warned) {
+          warned = true
+          console.warn(ambiguous(name))
+        }
+        const group = find(name, at)
         if (group?.status !== 'ready') return
         cancel()
         callback(snapshot(group))
       }
       if (!stopped) {
         waiting.add(check)
-        if (!scanning) refresh(name, scope)
+        if (!scanning) {
+          refresh(name, scope)
+          // Nothing was rescanned when the scope is ambiguous.
+          if (waiting.has(check)) check()
+        }
       }
       return cancel
     },
@@ -224,16 +244,18 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       problem(error.message)
     }
   }
-  function refresh(name, scope = root) {
+  function refresh(name, scope) {
     const named = name !== undefined
-    if (!stopped && !scanning) scan(named && { name, scope })
+    const at = named ? scope ?? locate(name) : root
+    if (!stopped && !scanning && at) scan(named && { name, scope: at })
     if (!named) return
-    const group = find(name, scope)
+    const group = find(name, at)
     if (group && !scanning) return snapshot(group)
     const message = stopped ? 'This link owner was destroyed.' : scanning
       ? 'Refresh after rendering finishes.'
+      : !at ? ambiguous(name)
       : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
-    return { name, scope, controls: [], status: 'waiting', message, value: undefined }
+    return { name, scope: at || root, controls: [], status: 'waiting', message, value: undefined }
   }
   function scan(target) {
     scanning = true
