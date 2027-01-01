@@ -91,14 +91,12 @@
     </footer>
     <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         fit: { minTarget: 34 },
         partial: true,
         threshold: 400,
-        budget: 22,
         wide: {
           kind: 'drawn',
           spacing: 'labels',
@@ -127,15 +125,16 @@
           ],
         },
       })
-      Playroom.route($('board'), {
+      Playroom.route(board, {
         disable: true,
         reset: $('reset'),
-        connection: Playroom.connect($('board'), {
+        connection: Playroom.connect(board, {
           material: 'railroad',
           path: 'smooth',
           marker: $('train'),
         }),
         change(n, next, wrong) {
+          if (n && !wrong) (next || $('reset')).focus()
           tell(
             !next
               ? 'Welcome to the pier! All five stops punched.'

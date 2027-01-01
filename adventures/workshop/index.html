@@ -123,11 +123,7 @@
         max-width: 54rem;
       }
       #controls label {
-        display: flex;
-        align-items: center;
-        gap: 0.6rem;
-        flex-wrap: wrap;
-        justify-content: center;
+        --pr-cluster-gap: 0.6rem;
       }
       #controls input {
         width: 8rem;
@@ -185,7 +181,7 @@
               src="art.webp"
               alt="Professor Pickle, wrench in hand, beside a little brass robot in his attic lab."
             /><span class="pr-overlay" id="beam" aria-hidden="true">Z</span
-            ><button class="pr-overlay" id="fire">Run!</button>
+            ><button class="pr-overlay" id="fire" data-pr-command>Run!</button>
           </div>
         </div>
         <button
@@ -219,14 +215,14 @@
         ><button
           class="pr-button pr-anchor pr-sign"
           data-material="metal"
-          data-action="4"
+          data-action="4" data-pr-command id="hint"
           style="--pr-tilt: -5deg"
         >
           Get a hint</button
         ><button
           class="pr-button pr-anchor pr-sign"
           data-material="metal"
-          data-action="5"
+          data-action="5" data-pr-command id="reset"
           style="--pr-tilt: 5deg"
         >
           Reset
@@ -251,7 +247,7 @@
         >
           Bell
         </button>
-        <label for="speed"
+        <label class="pr-cluster justify-center" for="speed"
           >Motor <input id="speed" class="pr-range" type="range" min="0" max="3" value="1" /><output
             class="pr-readout"
             id="rpm"
@@ -315,7 +311,6 @@
           3,
         ],
       ]
-      let mission = 0
       const finished = Playroom.collection([1, 2, 3], {
         key: 'playroom.pickle',
         notice: $('memory'),
@@ -325,17 +320,16 @@
       })
       const switches = [$('lamp'), $('bell')]
       const on = (b) => b.getAttribute('aria-checked') === 'true'
-      const professor = Playroom.guide($('report'), { repeat: $('repeat') })
-      const options = [...document.querySelectorAll('[data-action]')]
+      const hints = []
+      const professor = Playroom.guide($('report'), { repeat: $('repeat'), hint: $('hint'), hints })
+      const mission = Playroom.picker($('layout'), 0, choose)
+      const machines = document.querySelectorAll('[data-action]:not([data-pr-command])')
+      const labels = Array.from(machines, (button) => button.textContent.trim())
       function mark() {
         $('diploma').hidden = finished.size < 3
-        options
-          .slice(1, 4)
-          .forEach(
-            (b, i) =>
-              (b.textContent =
-                ['Bell bot', 'Night light', 'Windmill'][i] + (finished.has(i + 1) ? ' ✓' : ''))
-          )
+        machines.forEach((button, i) => {
+          if (i) button.textContent = labels[i] + (finished.has(i) ? ' ✓' : '')
+        })
       }
       function preview() {
         $('rpm').textContent = $('speed').value
@@ -349,37 +343,28 @@
         }
       $('speed').oninput = preview
       function choose(id) {
-        mission = id
-        options.slice(0, 4).forEach((b, i) => b.setAttribute('aria-pressed', i === id))
-        professor.say(tasks[id][0])
+        const [task, first, second] = tasks[id]
+        hints.splice(0, hints.length, first, second)
+        professor.say(task)
       }
-      let clue = 1
-      Playroom.on($('layout'), 'action', (n) => {
-        if (n === '4') {
-          professor.hint(tasks[mission][clue])
-          clue = 2
-          return
-        }
-        clue = 1
-        if (n === '5') {
-          for (const b of switches) b.setAttribute('aria-checked', 'false')
-          $('speed').value = 1
-          preview()
-          choose(mission)
-        } else choose(+n)
-      })
+      $('reset').onclick = () => {
+        for (const b of switches) b.setAttribute('aria-checked', 'false')
+        $('speed').value = 1
+        preview()
+        choose(mission.index)
+      }
       $('fire').onclick = () => {
         const speed = +$('speed').value,
           lit = on($('lamp')),
           ring = on($('bell'))
-        const [, , , l, b, s] = tasks[mission]
+        const [, , , l, b, s] = tasks[mission.index]
         const report =
           (ring ? 'Ding ding! ' : 'Quiet! ') +
           (lit ? 'The lamp glows. ' : 'The lamp is dark. ') +
           ['Wheels stopped.', 'Creeping along.', 'Picking up speed.', 'Full power!'][speed]
-        if (!mission) professor.say(report, 'discovery')
+        if (!mission.index) professor.say(report, 'discovery')
         else if (l === lit && b === ring && s === speed) {
-          finished.add(mission)
+          finished.add(mission.index)
           professor.celebrate(
             'It works! ' +
               report +

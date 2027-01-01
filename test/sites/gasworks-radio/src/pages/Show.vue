@@ -40,7 +40,7 @@ const ask = (x) => '#/request?' + new URLSearchParams({ song: x.title, artist: x
         </dl>
         <p class="pr-cluster">
           <a v-if="tonight" class="pr-button" :href="'#/request?hour=' + tonight.key">Ask for a song tonight</a>
-          <pr-favorite :options="{ change: star }"><button type="button" class="pr-favorite" :aria-pressed="String(saved)" :aria-label="'Save ' + show.name">★</button></pr-favorite>
+          <pr-favorite @pr-change.self="star($event.detail.value)"><button type="button" class="pr-favorite" :aria-pressed="String(saved)" :aria-label="'Save ' + show.name">★</button></pr-favorite>
           <span>{{ saved ? 'In your shows' : 'Save this show' }}</span>
         </p>
       </div>

@@ -3,10 +3,10 @@
   const tabs = ['booked', 'starred', 'footwork']
   const bar = $('pr-tabs')
   const wanted = () => Math.max(0, tabs.indexOf(location.hash.slice(1)))
-  bar.options = { active: wanted(), change(i) {
-    const url = location.pathname + location.search + (i ? '#' + tabs[i] : '')
-    if (tabs[i] !== (location.hash.slice(1) || 'booked')) history.replaceState(null, '', url)
-  } }
+  bar.options = { active: wanted() }
+  Playroom.onHost(bar, 'pr-change', ({ value }) => {
+    history.replaceState(null, '', location.pathname + location.search + (value ? '#' + tabs[value] : ''))
+  })
   addEventListener('hashchange', () => bar.controller?.select(wanted()))
 
   const just = new URLSearchParams(location.search).get('booked')

@@ -252,7 +252,7 @@
               <label
                 >Filter
                 <select class="pr-input" id="type">
-                  <option>All</option>
+                  <option value="">All</option>
                   <option>Flame</option>
                   <option>Wave</option>
                   <option>Leaf</option>
@@ -356,18 +356,19 @@
         details: { bio: $('bio') },
         change: (i) => ($('featured').innerHTML = card(i)),
       })
-      function binder() {
-        const type = $('type').selectedIndex - 1
-        $('cards').innerHTML = names
-          .map((_, i) =>
-            type !== -1 && clan(i) !== type
-              ? ''
-              : album.has(i)
-              ? card(i)
-              : `<div class="pr-slot">#0${i + 1}<br>Missing</div>`
-          )
-          .join('')
-      }
+      const binder = Playroom.catalog(
+        ids.map((id) => ({ id, clan: clans[clan(id)] })),
+        {
+          filters: { clan: $('type') },
+          restoreOnShow: true,
+          change(rows) {
+            $('cards').innerHTML = rows.map(({ id }) =>
+              album.has(id) ? card(id) : `<div class="pr-slot">#0${id + 1}<br>Missing</div>`
+            ).join('')
+          },
+        }
+      )
+      binder.update()
       function stats(changed = true) {
         $('collection').textContent = game.owned.length + '/9 beasts'
         $('wins').textContent = game.wins + (game.wins === 1 ? ' win' : ' wins')
@@ -376,7 +377,6 @@
         const info = $('packInfo')
         info.textContent =
           info.dataset[game.owned.length === 9 ? 'complete' : game.packs ? 'ready' : 'empty']
-        binder()
         if (changed) save()
       }
       $('openPack').onclick = () => {
@@ -389,6 +389,7 @@
         game.packs--
         $('pack').innerHTML = newCards.map(card).join('')
         stats()
+        binder.update()
         profile.select(newCards[0])
       }
       function prepare() {
@@ -424,7 +425,6 @@
         stats()
       }
       $('again').onclick = prepare
-      $('type').onchange = binder
       stats(false)
       Playroom.pages(document.querySelector('main'), {
         change(page) {

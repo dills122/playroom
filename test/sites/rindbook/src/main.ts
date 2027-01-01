@@ -1,7 +1,7 @@
 import { on } from 'playroom-theme/playroom'
 import { pages } from 'playroom-theme/progress'
 import { commands } from 'playroom-theme/studio'
-import { defineDialog, defineNav, defineTabs, defineToast, type PlayroomTags } from 'playroom-theme/elements'
+import { defineDialog, defineNav, defineTabs, defineToast, onHost, whenReady } from 'playroom-theme/elements'
 import { book, commit, inCave, note, onChange, startAgain, wheel } from './store'
 import { age, canSell, caveOf, caves, cheeseOf, cheeses, day, emptyDraft, expected, isDue, kilos, money, plural, plusDays, round2, shops, spotName, SPOTS, stageOf, today, weight, type CaveId, type Cheese, type Order, type Wheel } from './domain'
 import { $, art, chip, closeDialog, esc, num, openDialog, say, showErrors } from './ui'
@@ -19,7 +19,7 @@ const parse = (hash: string) => {
 }
 const section: Record<string, string> = { wheel: 'ledger', order: 'orders', build: 'orders' }
 const tabNames = ['cheese', 'cave', 'journal']
-const tabs = $('#yield-tabs') as unknown as PlayroomTags['pr-tabs']
+const tabs = $<HTMLElementTagNameMap['pr-tabs']>('#yield-tabs')
 
 function draw() {
   document.body.dataset.playroom = book.theme === 'cave' ? 'midnight' : 'rind'
@@ -40,17 +40,15 @@ function draw() {
 }
 onChange(draw)
 
-const urlForYield = () => {
+const urlForYield = (tab = 'journal') => {
   const q = new URLSearchParams()
-  const tab = tabNames[[...tabs.querySelectorAll('[role=tab]')].findIndex((t) => t.getAttribute('aria-selected') === 'true')]
   if (tab && tab !== 'cheese') q.set('tab', tab)
   if (tab === 'journal') { if (view.page > 1) q.set('page', String(view.page)); if (view.kind) q.set('kind', view.kind) }
   history.replaceState(null, '', '#yield' + (q.size ? '?' + q : ''))
 }
-tabs.addEventListener('pr-ready', () => {
-  if (here.name === 'yield') tabs.controller!.select(Math.max(0, tabNames.indexOf(here.query.get('tab') ?? '')))
-  tabs.addEventListener('pr-change', () => { if (here.name === 'yield' && location.hash.startsWith('#yield')) urlForYield() })
-}, { once: true })
+onHost(tabs, 'pr-change', ({ value }) => {
+  if (here.name === 'yield' && location.hash.startsWith('#yield')) urlForYield(tabNames[value])
+})
 
 $('#skip').addEventListener('click', (e) => { e.preventDefault(); $('#main').focus() })
 
@@ -389,7 +387,9 @@ pages($('#app'), {
     if (name === 'weigh') view.drawWeigh(caves.find((c) => c.id === here.arg)?.id ?? 'north')
     if (name === 'yield') {
       view.setJournal(Number(here.query.get('page')) || 1, here.query.get('kind') ?? '')
-      tabs.controller?.select(Math.max(0, tabNames.indexOf(here.query.get('tab') ?? '')))
+      whenReady([tabs], controller => {
+        if (here.name === 'yield') controller.select(Math.max(0, tabNames.indexOf(here.query.get('tab') ?? '')))
+      })
     }
     if (name === 'make') startMake(here.query.get('cave') as CaveId | null)
     if (name !== 'ledger' && name !== 'weigh' && name !== 'make') draw()

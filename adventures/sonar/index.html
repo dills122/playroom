@@ -8,10 +8,11 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="../footer.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body data-playroom="cosmic">
-    <main>
+    <main class="pr-container">
       <header>
         <h1>SONAR <span>STATION</span> <b>99</b></h1>
         <p>Ocean Patrol &nbsp;★&nbsp; Research vessel 04</p>
@@ -38,13 +39,13 @@
           <div class="grille" aria-hidden="true"></div>
         </section>
         <div id="radio" class="pr-composition" role="group" aria-label="Tune to a signal">
-          <button type="button" class="pr-anchor station" data-station aria-label="Channel 1">
+          <button type="button" class="pr-anchor station" data-station data-pr-discovery="squid" aria-label="Channel 1">
             1
           </button>
-          <button type="button" class="pr-anchor station" data-station aria-label="Channel 2">
+          <button type="button" class="pr-anchor station" data-station data-pr-discovery="turtle" aria-label="Channel 2">
             2
           </button>
-          <button type="button" class="pr-anchor station" data-station aria-label="Channel 3">
+          <button type="button" class="pr-anchor station" data-station data-pr-discovery="ray" aria-label="Channel 3">
             3
           </button>
           <div class="pr-center">
@@ -135,9 +136,9 @@
                   </g>
                 </svg>
               </div>
-              <button type="button" class="answer pr-anchor">Ray</button>
-              <button type="button" class="answer pr-anchor">Turtle</button>
-              <button type="button" class="answer pr-anchor">Squid</button>
+              <button type="button" class="answer pr-anchor" data-animal="ray">Ray</button>
+              <button type="button" class="answer pr-anchor" data-animal="turtle">Turtle</button>
+              <button type="button" class="answer pr-anchor" data-animal="squid">Squid</button>
             </div>
           </div>
         </div>
@@ -155,25 +156,32 @@
         <span id="message"></span>
       </div>
     </main>
-    <footer>
+    <footer class="pr-cluster justify-center">
       <a href="../../gallery/index.html">All adventures</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
       <a href="../papermoon/index.html">Paper Moon Theater ›</a>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/art.js"></script>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/discoveries.js"></script>
     <script>
       const $ = (id) => document.getElementById(id)
       const board = $('radio')
       const scope = board.querySelector('.scope')
-      const stations = [...board.querySelectorAll('[data-station]')]
-      const answers = [...scope.querySelectorAll('.answer')]
-      const log = new Set()
       const fish = [
         ['squid', 'I shoot water from a funnel to zip away.'],
         ['turtle', 'I breathe air and carry a shell on my back.'],
         ['ray', 'My wide fins flap like wings under water.'],
       ]
+      const log = Playroom.discoveries(fish.map(([id]) => id), {
+        root: board,
+        onChange(_, state) {
+          fish.forEach(([id], i) => $('lights').children[i].classList.toggle('lit', state.has(id)))
+          $('count').textContent = state.count + ' of ' + state.total + ' logged'
+          $('reset').hidden = state.count !== state.total
+        },
+      })
       const outer = (size) => ({
         kind: 'arc',
         start: 205,
@@ -214,36 +222,24 @@
           $('screen').style.setProperty('--pr-look-x', (1 - i) * 10 + '%')
           fish.forEach(([id], j) => ($(id).style.display = i === j ? '' : 'none'))
           $('info').textContent = 'Signal ' + (i + 1) + ' • ' + fish[i][1]
-          $('message').textContent = log.has(i) ? 'Already logged.' : 'Who am I?'
+          $('message').textContent = log.has(fish[i][0]) ? 'Already logged.' : 'Who am I?'
         },
       })
-      for (const answer of answers)
-        answer.onclick = () => {
-          const i = tuner.index
-          const correct = fish[i][0] === answer.textContent.toLowerCase()
-          if (!correct) {
-            $('message').textContent = 'Try another animal.'
-            return
-          }
-          log.add(i)
-          $('lights').children[i].className = 'lit'
-          stations[i].dataset.logged = ''
-          $('count').textContent = log.size + ' of 3 logged'
-          $('message').textContent =
-            log.size === 3
-              ? 'Mission complete! All signals logged.'
-              : answer.textContent + ' logged! Try another channel.'
-          $('reset').hidden = log.size < 3
+      Playroom.on(scope, 'animal', (id, answer) => {
+        if (fish[tuner.index][0] !== id) {
+          $('message').textContent = 'Try another animal.'
+          return
         }
+        log.mark(id)
+        $('message').textContent = log.count === log.total
+          ? 'Mission complete! All signals logged.'
+          : answer.textContent + ' logged! Try another channel.'
+      })
       $('reset').onclick = () => {
-        log.clear()
-        for (const station of stations) delete station.dataset.logged
-        for (const light of $('lights').children) light.className = ''
-        $('count').textContent = '0 of 3 logged'
-        $('reset').hidden = true
+        log.reset()
         tuner.select(0)
         $('message').textContent = 'Who am I?'
-        stations[0].focus()
+        board.querySelector('[data-station]').focus()
       }
       Playroom.fitScreen(document.body, {
         smart: true,

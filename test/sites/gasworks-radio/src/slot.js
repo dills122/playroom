@@ -32,8 +32,7 @@ export function useSlot(key, seed, options = {}) {
     waiting++
     let ok = false
     try {
-      // One save at a time. Playroom 0.16.3 can take a full second when a save starts just
-      // as this tab's previous one is finishing.
+      // Serialize saves so each completion clears only the edits it included.
       const turn = last.then(() => {
         waiting--
         count = dirty.value

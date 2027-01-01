@@ -1,6 +1,6 @@
 // A single set of illustrations serves both the link shelf and the two arranged scenes.
 (() => {
-  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.sceneInteractions) return
+  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.sceneInteractions || !Playroom.collection) return
   const root = document.getElementById('museum')
   const layout = document.getElementById('layout')
   const pieces = new Map([...root.querySelectorAll('[data-piece]')].map(el => [el.dataset.piece, el]))
@@ -10,7 +10,7 @@
     plant: ['One drop of water and four new flowers!', 'Seeds for next spring.'],
     trick: ['Ribbit! You found the sock thief!', 'Who, me? I never touched it.'],
   }
-  const active = new Set()
+  const active = Playroom.collection(Object.keys(reactions))
   function frame(width, height, size) {
     const layers = []
     for (const [key, piece] of pieces) {
@@ -33,8 +33,7 @@
   const actions = Playroom.sceneInteractions(project, {
     root, world,
     onSelect({ key }) {
-      if (active.has(key)) active.delete(key)
-      else active.add(key)
+      active.toggle(key)
       voice.textContent = reactions[key][active.has(key) ? 0 : 1]
       cabinet.refresh()
     },
@@ -52,7 +51,7 @@
       }
       if (destination) button.removeAttribute('aria-pressed')
       else {
-        button.setAttribute('aria-pressed', String(active.has(key)))
+        active.mark(button, key)
         layer.classList.toggle('on', active.has(key))
       }
     },

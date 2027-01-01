@@ -108,14 +108,12 @@
       ><a href="../orbit/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         threshold: 520,
-        budget: 22,
         wide: {
           kind: 'ribbon',
           start: 0,
@@ -131,18 +129,15 @@
       })
       let mark = 5,
         target = 9
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            mark = i === 2 ? 5 : Math.min(9, Math.max(1, mark + [-3, -1, 0, 1, 3][i]))
-            $('ship').style.left = mark * 10 + '%'
-            if (mark === target) {
-              target = target === 9 ? 2 : 9
-              tell('Perfect landing at ' + mark + '! Fly to ' + target + ' next.')
-            } else tell('Current marker ' + mark + '. Fly to marker ' + target + '.')
-          })
-      )
-      Playroom.fitScreen(document.body)
+      Playroom.on(board, 'key', (_, button) => {
+        const i = pads.indexOf(button)
+        mark = i === 2 ? 5 : Math.min(9, Math.max(1, mark + [-3, -1, 0, 1, 3][i]))
+        $('ship').style.left = mark * 10 + '%'
+        if (mark === target) {
+          target = target === 9 ? 2 : 9
+          tell('Perfect landing at ' + mark + '! Fly to ' + target + ' next.')
+        } else tell('Current marker ' + mark + '. Fly to marker ' + target + '.')
+      })
     </script>
   </body>
 </html>

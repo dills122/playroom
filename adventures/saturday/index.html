@@ -256,7 +256,11 @@
       const { data, save } = Playroom.saveSlot(
         'playroom.saturday',
         { vote: -1 },
-        { notice: $('saveNotice'), validate: (p) => [-1, 0, 1].includes(p.vote) }
+        {
+          notice: $('saveNotice'),
+          latest: ['vote'],
+          validate: ({ vote }) => vote === -1 || (Number.isInteger(vote) && !!shows[vote]),
+        }
       )
       let ch = 0
       const reel = Playroom.sequence({
@@ -305,8 +309,7 @@
         }
         if (i === 0) {
           text('Saturday • Pick a show to tune in.')
-          play('8 AM • Flip in Space', 0)
-          play('9 AM • Parcel Pete', 1)
+          shows.forEach((show, id) => play(8 + id + ' AM • ' + show.name, id))
           if (data.vote >= 0) play('10 AM • Your pick • ' + shows[data.vote].name, data.vote)
           else text('10 AM • Vote for your encore!')
         } else if (i === 1)
@@ -325,10 +328,8 @@
           })
         } else {
           text('Pick next Saturday’s 10 AM encore on this TV.')
-          Playroom.buttons(
-            list,
-            shows.map((s) => s.name)
-          )
+          Playroom.buttons(list, shows.map((s) => s.name))
+          Playroom.grid(list, 1)
           Playroom.picker(list, data.vote, (n) => {
             data.vote = n
             save()

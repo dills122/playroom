@@ -120,43 +120,36 @@
       ><a href="../show/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         threshold: 520,
-        budget: 22,
         wide: { kind: 'perspective', rx: 34, ry: 32, ratio: 135, protect: 0, artSize: 100 },
         phone: { kind: 'perspective', rx: 34, ry: 30, ratio: 135, protect: 0, artSize: 100 },
       })
-      let n = 0
-      pads.forEach(
-        (button, i) =>
-          (button.onclick = () => {
-            button.disabled = true
-            n++
-            $('count').textContent = n + ' / 9 rocks'
-            tell(
-              n === 9
-                ? 'Excavation complete! Count the three horns on this Triceratops.'
-                : [
-                    'Look for a long tail.',
-                    'Can you see the frill?',
-                    'Look for ribs under the backbone.',
-                  ][i % 3]
-            )
-            pads.find((el) => !el.disabled)?.focus()
-          })
-      )
+      Playroom.on(board, 'key', (_, button) => {
+        const i = pads.indexOf(button)
+        button.disabled = true
+        const remaining = pads.filter((pad) => !pad.disabled)
+        $('count').textContent = pads.length - remaining.length + ' / ' + pads.length + ' rocks'
+        tell(
+          !remaining.length
+            ? 'Excavation complete! Count the three horns on this Triceratops.'
+            : [
+                'Look for a long tail.',
+                'Can you see the frill?',
+                'Look for ribs under the backbone.',
+              ][i % 3]
+        )
+        ;(remaining[0] || $('reset')).focus()
+      })
       $('reset').onclick = () => {
-        n = 0
         pads.forEach((el) => (el.disabled = false))
-        $('count').textContent = '0 / 9 rocks'
+        $('count').textContent = '0 / ' + pads.length + ' rocks'
         tell('A fresh dig!')
       }
-      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

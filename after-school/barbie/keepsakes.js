@@ -22,10 +22,21 @@ const keepsakes = (() => {
     data[key] = value
     return slot?.save() ?? false
   }
+  // The bedroom and print shop share palette choices. Only a press writes one.
+  const swatches = new Map()
+  function palette(next,key,repaint){
+    const host = next.closest('pr-sequence')
+    const items = key==='top' || key==='skirt' ? colors : palettes
+    host.options = {items,next,end:'wrap',initial:data[key]}
+    host.addEventListener('pr-change', ({detail}) => repaint(write(key,detail.args[1])))
+    swatches.set(key,host)
+    return host
+  }
   const saved = () => slot?.status==='saved' || slot?.status==='empty'
   // A successful refresh discards drafts. Keep a failed write in this document.
   function refresh(){
     if(saved()) slot.refresh()
+    for(const [key,host] of swatches) host.controller?.select(data[key],{silent:true})
   }
-  return {colors,palettes,data,write,saved,refresh}
+  return {colors,palettes,data,write,saved,refresh,palette}
 })()

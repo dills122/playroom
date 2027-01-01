@@ -41,7 +41,6 @@
     const heading = sheet.querySelector('h2')
     dialog.setAttribute('aria-labelledby', heading.id)
     get('tab').textContent = label
-    if (!dialog.open) dossier.controller.open()
     dialog.scrollTop = 0
     heading.focus({ preventScroll: true })
   }
@@ -59,7 +58,6 @@
   desks.removeAttribute('manual')
 
   function openFile(key) {
-    if (key === 'home') return dossier.controller.close()
     const index = reports.findIndex(report => report.dataset.agent === key)
     const current = index < 0 ? get(key) : desks
     sheets.forEach(sheet => { sheet.hidden = sheet !== current })
@@ -72,16 +70,15 @@
   document.addEventListener('DOMContentLoaded', () => {
     window.Playroom?.whenReady?.([memo], () => { get('next').hidden = false })
     window.Playroom?.whenReady?.([dossier, desks, exhibits], () => {
-      document.querySelectorAll('footer [data-file]').forEach(button => { button.hidden = false })
+      if (!Playroom.bindDialogs) return
+      Playroom.bindDialogs(document, { onActivate: ({ opener }) => openFile(opener.dataset.file) })
+      document.querySelectorAll('[data-pr-open]').forEach(button => { button.hidden = false })
     })
   })
 
-  document.addEventListener('click', event => {
+  dialog.addEventListener('click', event => {
     if (event.target === dialog) return dossier.controller.close()
     const button = event.target.closest('button[data-file]')
-    if (!button) return
-    // WebKit may leave pointer focus behind. Give the native dialog its opener.
-    if (!dialog.open) button.focus({ preventScroll: true })
-    openFile(button.dataset.file)
+    if (button) openFile(button.dataset.file)
   })
 })()

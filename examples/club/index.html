@@ -165,22 +165,23 @@
     <script>
       'use strict'
       const form = document.querySelector('form')
-      const slots = [...form.querySelectorAll('fieldset')]
+      const slots = Array.from(form.querySelectorAll('fieldset'), (slot) => {
+        const item = document.createElement('li')
+        const time = document.createElement('strong')
+        time.textContent = slot.querySelector('legend').textContent
+        const craft = document.createTextNode('')
+        item.append(time, craft)
+        document.querySelector('ol').append(item)
+        return { name: slot.querySelector('input').name, craft }
+      })
+      const progress = document.querySelector('progress')
+      progress.max = slots.length
       function build() {
-        const data = new FormData(form)
-        const list = document.querySelector('ol')
-        const count = form.querySelectorAll(':checked').length
-        list.replaceChildren()
-        slots.forEach((slot, i) => {
-          const item = document.createElement('li')
-          const time = document.createElement('strong')
-          time.textContent = slot.querySelector('legend').textContent
-          item.append(time, data.get('slot' + i) || 'Choose a craft')
-          list.append(item)
-        })
-        document.querySelector('progress').value = count
-        document.getElementById('print').disabled = count < slots.length
-        document.getElementById('reset').disabled = count === 0
+        const choices = new FormData(form)
+        for (const { name, craft } of slots) craft.data = choices.get(name) || 'Choose a craft'
+        progress.value = [...choices].length
+        document.getElementById('print').disabled = progress.value < progress.max
+        document.getElementById('reset').disabled = !progress.value
       }
       form.onchange = build
       document.getElementById('print').onclick = () => window.print()

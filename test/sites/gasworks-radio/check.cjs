@@ -32,6 +32,37 @@ const results = []
   const titles = (page, hour) => page.locator(`#panel-${hour} .items .what strong`).allTextContents()
   const stored = (page) => page.evaluate(() => JSON.parse(localStorage['gasworks-desk'] || 'null'))
 
+  await step('The divider saves once on release, never on nested tab input', async () => {
+    const { context, page } = await fresh()
+    try {
+      await page.addInitScript(() => {
+        window.paneWrites = []
+        const write = Storage.prototype.setItem
+        Storage.prototype.setItem = function(key, value) {
+          if (key === 'gasworks-listener') window.paneWrites.push(JSON.parse(value).pane)
+          return write.call(this, key, value)
+        }
+      })
+      await go(page, '/desk')
+      const separator = page.getByRole('separator', { name: 'Resize the running order' })
+      await page.getByRole('tab', { name: '9pm' }).click()
+      await page.waitForURL(/hour=h21/)
+      await separator.hover()
+      const box = await separator.boundingBox()
+      await page.mouse.down()
+      await page.mouse.move(box.x - 95, box.y + 25, { steps: 8 })
+      const size = Number(await separator.getAttribute('aria-valuenow'))
+      assert(size < 64)
+      assert.deepEqual(await page.evaluate(() => window.paneWrites), [])
+      await page.mouse.up()
+      await page.waitForFunction(() => window.paneWrites.length)
+      assert.deepEqual(await page.evaluate(() => window.paneWrites), [size])
+      await page.reload()
+      await until(async () => Number(await separator.getAttribute('aria-valuenow')) === size, 'pane restored')
+      assert.deepEqual(await page.evaluate(() => window.paneWrites), [])
+    } finally { await context.close() }
+  })
+
   await step('Shows: search, filters, URL, reload, clear, empty state', async () => {
     const { context, page } = await fresh()
     await go(page, '/shows')

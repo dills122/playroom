@@ -9,18 +9,9 @@
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/world.css" />
     <link rel="stylesheet" href="../../dist/motion.css" />
+    <link rel="stylesheet" href="../footer.css" />
     <style>
       /* Hallmark · Professor Periwinkle’s Deep Sea Explorer · P5 H5 E5 S5 R4 V5 */
-      footer {
-        font-size: 0.91rem;
-      }
-      footer button {
-        cursor: pointer;
-        text-decoration: underline;
-      }
-      footer button[aria-pressed='true']:not([data-fit-toggle]) {
-        color: #ffdc60;
-      }
       body {
         background: repeating-linear-gradient(96deg, #152a47 0 5px, #0e223b 6px 10px);
         color: #eafcff;
@@ -368,6 +359,8 @@
     </footer>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/world.js"></script>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
         board = $('stage')
@@ -388,22 +381,19 @@
         ['400 m', 'Jellyfish', 'A jellyfish pulses its bell to swim.'],
         ['1,200 m', 'Anglerfish', 'A glowing lure attracts prey in the dark.'],
       ]
-      const seen = new Set(),
-        pads = [...board.querySelectorAll('button')]
-      let level = 0
+      const pads = board.querySelectorAll('button')
+      const level = Playroom.picker(board, 0, dive)
+      const seen = Playroom.collection(data.map((_, i) => i), { total: $('count'), unit: 'found' })
       function dive(i) {
-        level = i
         board.dataset.depth = i
         const [depth, name, fact] = data[i]
         $('depth').textContent = depth
         $('needle').style.setProperty('--depth', i * 46 + '%')
-        pads.forEach((b, j) => b.setAttribute('aria-pressed', i === j))
         $('record').disabled = seen.has(i)
         $('record').textContent = seen.has(i) ? 'Logged ✓' : 'Log find'
-        $('count').textContent = seen.size + ' of 3 found'
         Playroom.announce(
           $('read'),
-          (seen.size === 3
+          (seen.size === data.length
             ? 'Mission complete! '
             : seen.has(i)
             ? 'Choose another level. '
@@ -413,11 +403,10 @@
             fact
         )
       }
-      pads.forEach((b, i) => (b.onclick = () => dive(i)))
       $('record').onclick = () => {
-        seen.add(level)
-        dive(level)
-        pads[(level + 1) % 3].focus()
+        seen.add(level.index)
+        dive(level.index)
+        pads[(level.index + 1) % pads.length].focus()
       }
       dive(0)
       Playroom.motion(document.querySelector('main'), $('pause'))

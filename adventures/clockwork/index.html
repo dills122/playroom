@@ -9,19 +9,9 @@
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/world.css" />
     <link rel="stylesheet" href="../../dist/motion.css" />
+    <link rel="stylesheet" href="../footer.css" />
     <style>
       /* Hallmark · The Clockwork Curiosity Museum · P5 H5 E5 S5 R4 V5 */
-      footer {
-        font-size: 0.91rem;
-      }
-      footer button {
-        cursor: pointer;
-        text-decoration: underline;
-      }
-      footer button[aria-pressed='true']:not([data-fit-toggle]) {
-        color: #ffdc60;
-      }
-
       body {
         background: radial-gradient(ellipse, #493070, #191332 75%);
         color: #ffe49b;
@@ -170,11 +160,9 @@
     <dialog id="question" aria-labelledby="room">
       <h2 id="room"></h2>
       <p id="prompt"></p>
-      <div class="pr-toolbox">
-        <button class="pr-button" id="a"></button><button class="pr-button" id="b"></button>
-      </div>
+      <div class="pr-toolbox" id="answers"></div>
       <p id="hint" role="status"></p>
-      <button class="pr-button" id="close">Back to the clock</button>
+      <form method="dialog"><button class="pr-button" id="close">Back to the clock</button></form>
     </dialog>
     <footer>
       <a href="../../gallery/index.html#clockwork?collection=Adventure">« Gallery · 2005</a
@@ -182,6 +170,8 @@
     </footer>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/world.js"></script>
+    <script src="../../dist/collection.js"></script>
+    <script src="../../dist/playroom.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
         board = $('stage')
@@ -215,14 +205,12 @@
           'Choose something that leaves a shape.',
         ],
       ]
-      const pads = [...board.querySelectorAll('button')],
-        key = 'playroom.curiosity.passport.v1'
-      let stamps = new Set()
-      try {
-        stamps = new Set(
-          JSON.parse(localStorage.getItem(key) || '[]').filter((n) => pads[n] && Number.isInteger(n))
-        )
-      } catch {}
+      const pads = board.querySelectorAll('button')
+      const path = []
+      const stamps = Playroom.collection(puzzles.map((_, i) => i), {
+        key: 'playroom.curiosity.passport.v1',
+        owned: path,
+      })
       const layout = {
         kind: 'free',
         ratio: 150,
@@ -236,10 +224,8 @@
         ].map((pin) => ({ pin })),
       }
       Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
-      const path = []
       const thread = Playroom.connect(board, { points: path, material: 'dots' })
       function render() {
-        path.splice(0, path.length, ...stamps)
         thread.refresh()
         pads.forEach((pad, i) => {
           const earned = stamps.has(i)
@@ -254,33 +240,27 @@
             ? stamps.size + ' of 4 stamps. Visit another room.'
             : 'Pick a room to earn a stamp.'
         $('reset').hidden = !stamps.size
-        try {
-          localStorage.setItem(key, JSON.stringify([...stamps]))
-        } catch {}
       }
-      pads.forEach(
-        (pad, i) =>
-          (pad.onclick = () => {
-            const [q, a, b, right, hint] = puzzles[i]
-            $('room').textContent = pad.textContent
-            $('prompt').textContent = q
-            $('hint').textContent = ''
-            ;[a, b].forEach((label, n) => {
-              const el = $(n ? 'b' : 'a')
-              el.textContent = label
-              el.onclick = () => {
-                if (n !== right) return Playroom.announce($('hint'), hint + ' Try again.')
-                stamps.add(i)
-                render()
-                $('question').close()
-              }
-            })
-            $('question').showModal()
+      pads.forEach((pad, i) => {
+        pad.onclick = () => {
+          const [q, a, b, right, hint] = puzzles[i]
+          $('room').textContent = pad.textContent
+          $('prompt').textContent = q
+          $('hint').textContent = ''
+          $('answers').replaceChildren()
+          const buttons = Playroom.buttons($('answers'), [a, b], (n) => {
+            if (n !== right) return Playroom.announce($('hint'), hint + ' Try again.')
+            stamps.add(i)
+            render()
+            $('question').close()
           })
-      )
-      $('close').onclick = () => $('question').close()
+          buttons[0].id = 'a'
+          buttons[1].id = 'b'
+          $('question').showModal()
+        }
+      })
       $('reset').onclick = () => {
-        stamps.clear()
+        stamps.items.forEach(stamps.remove)
         render()
         pads[0].focus()
       }

@@ -142,20 +142,12 @@ function read(item, opener) {
 }
 
 for (const item of files) {
-  const button = document.createElement('button')
-  button.className = 'pr-button'
-  button.dataset.prOpen = 'file'
-  button.dataset.prDiscovery = item.id
-  const image = new Image()
-  image.src = asset('films/' + item.id + '-1.jpg')
-  image.alt = ''
-  const info = document.createElement('span')
-  const city = document.createElement('small')
-  city.textContent = item.city + ' • ' + item.seconds + ' sec'
-  info.append(city,item.title)
-  button.append(image,info)
-  button.dataset.prCue = 'folder'
-  byId('trips').append(button)
+  const ticket = byId('ticket').content.firstElementChild.cloneNode(true)
+  ticket.dataset.prDiscovery = item.id
+  ticket.querySelector('img').src = asset('films/' + item.id + '-1.jpg')
+  ticket.querySelector('small').textContent = item.city + ' • ' + item.seconds + ' sec'
+  ticket.querySelector('span').append(item.title)
+  byId('trips').append(ticket)
 }
 
 // Mark both copies of a city only after its case opens, regardless of the route.

@@ -10,18 +10,19 @@ const router = useRouter()
 const visible = shallowRef(SHOWS)
 const catalog = ref(null)
 const options = shallowRef()
-const fields = { search: {}, genre: {}, day: {}, saved: {}, order: {} }
+const filters = ref(null)
 const params = new URLSearchParams(route.query)
 let mounted = true
 
 onMounted(() => {
   // The catalog reads real form controls, so its options need mounted elements.
+  const { search, genre, day, saved, order } = filters.value.elements
   options.value = {
     items: SHOWS,
-    search: fields.search.value,
-    filters: { genre: fields.genre.value, days: fields.day.value, saved: fields.saved.value },
+    search,
+    filters: { genre, days: day, saved },
     predicates: { saved: (show) => me.view.value.saved.includes(show.id) },
-    sort: fields.order.value,
+    sort: order,
     rankBy: 'name',
     plurals: true,
     params,
@@ -45,12 +46,12 @@ const time = (h) => (h % 12 || 12) + (h < 12 ? 'am' : 'pm')
 <template>
   <section class="page">
     <div class="page-head"><h1 class="pr-heading" tabindex="-1">Shows</h1><p>Sixteen programmes, all made in the old meter house.</p></div>
-    <form class="pr-filter-bar filters" role="search" @submit.prevent>
-      <label class="wide">Search<input :ref="(el) => { fields.search.value = el }" type="search" class="pr-input" placeholder="Show, host or subject"></label>
-      <label>Kind<select :ref="(el) => { fields.genre.value = el }" class="pr-input"><option value="">All kinds</option><option v-for="g in GENRES" :key="g">{{ g }}</option></select></label>
-      <label>Day<select :ref="(el) => { fields.day.value = el }" class="pr-input"><option value="">Any day</option><option v-for="d in DAYS" :key="d">{{ d }}</option></select></label>
-      <label>Sort by<select :ref="(el) => { fields.order.value = el }" class="pr-input"><option value="start">Start time</option><option value="name">Name</option><option value="-hours">Longest first</option></select></label>
-      <label class="pr-choice"><input :ref="(el) => { fields.saved.value = el }" type="checkbox" value="yes"> Only saved</label>
+    <form ref="filters" class="pr-filter-bar filters" role="search" @submit.prevent>
+      <label class="wide">Search<input name="search" type="search" class="pr-input" placeholder="Show, host or subject"></label>
+      <label>Kind<select name="genre" class="pr-input"><option value="">All kinds</option><option v-for="g in GENRES" :key="g">{{ g }}</option></select></label>
+      <label>Day<select name="day" class="pr-input"><option value="">Any day</option><option v-for="d in DAYS" :key="d">{{ d }}</option></select></label>
+      <label>Sort by<select name="order" class="pr-input"><option value="start">Start time</option><option value="name">Name</option><option value="-hours">Longest first</option></select></label>
+      <label class="pr-choice"><input name="saved" type="checkbox" value="yes"> Only saved</label>
       <button type="reset" class="pr-button" data-tone="paper">Clear</button>
     </form>
     <p class="count" role="status">{{ visible.length }} of {{ SHOWS.length }} shows</p>
@@ -60,7 +61,7 @@ const time = (h) => (h % 12 || 12) + (h < 12 ? 'am' : 'pm')
         <p class="when">{{ s.days.length === 7 ? 'Every night' : s.days.length === 5 ? 'Weekdays' : s.days.join(', ') }}, {{ time(s.start) }}. {{ s.genre }}.</p>
         <p>{{ s.blurb }}</p>
         <div class="card-foot"><span>{{ s.host }}</span>
-          <pr-favorite :options="{ change: (on) => star(s, on) }"><button type="button" class="pr-favorite" :aria-pressed="String(isSaved(s.id))" :aria-label="'Save ' + s.name">★</button></pr-favorite>
+          <pr-favorite @pr-change.self="star(s, $event.detail.value)"><button type="button" class="pr-favorite" :aria-pressed="String(isSaved(s.id))" :aria-label="'Save ' + s.name">★</button></pr-favorite>
         </div>
       </article>
     </pr-catalog>

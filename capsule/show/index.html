@@ -84,13 +84,12 @@
     </footer>
     <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id)
-      Playroom.direction($('board'), {
+      arrange({
         fit: { minTarget: 32 },
         partial: true,
         threshold: 540,
-        budget: 22,
         wide: {
           spacing: 'labels',
           start: 180,
@@ -129,7 +128,7 @@
         'Nobody could catch it.',
         'Time for a snack!',
       ]
-      Playroom.storyboard($('board'), {
+      Playroom.storyboard(board, {
         image: $('still'),
         caption: $('caption'),
         frames: lines.map((line, i) => ['../../web/art/tv' + i + '.webp', line]),

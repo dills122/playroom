@@ -1,3 +1,4 @@
+import { whenReady } from 'playroom-theme/elements'
 import { root as base } from './root.js'
 export const $ = (s, el = document) => el.querySelector(s)
 export const $$ = (s, el = document) => [...el.querySelectorAll(s)]
@@ -31,10 +32,10 @@ export function mark(input, message) {
   note.hidden = !message
   return !message
 }
-let toaster
 export function toast(text, options) {
-  toaster ??= document.querySelector('pr-toast')
-  if (toaster.controller) { toaster.controller.dismiss(); toaster.controller.push(text, options) }
-  else toaster.addEventListener('pr-ready', () => toaster.controller.push(text, options), { once: true })
+  whenReady([$('pr-toast')], queue => {
+    queue.dismiss()
+    queue.push(text, options)
+  })
 }
 export const undo = (text, run) => toast(text, { duration: 9000, action: { label: 'Undo', run } })

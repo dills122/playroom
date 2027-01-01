@@ -24,13 +24,11 @@
   const star = $('#star'), button = star.querySelector('button')
   const face = () => { stars.mark(button, c.id) }
   button.setAttribute('aria-label', 'Star ' + c.name)
-  // Setting options binds the star again and puts back its original aria-pressed, so paint once it is ready.
-  star.addEventListener('pr-ready', face)
-  star.options = { change: async () => {
+  Playroom.onHost(star, 'pr-change', async () => {
     await stars.toggleAsync(c.id)
     face()
     Floor.toast(stars.has(c.id) ? 'Starred. Find it on your card.' : 'Star removed.')
-  } }
+  })
   Floor.onPaint(face)
 
   const form = $('#book')

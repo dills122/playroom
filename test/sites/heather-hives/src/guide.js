@@ -7,20 +7,18 @@ import { signArt } from './art.js'
 const MOODS = { Good: ['Good sign', 'mint'], Watch: ['Keep an eye', 'gold'], Act: ['Act now', 'rose'] }
 const pins = collection(SIGNS.map((s) => s.id), { owned: db.pins })
 const params = new URLSearchParams(location.search), only = $('#f-pins')
-only.checked = params.get('pinned') === 'yes'
 
 const list = catalog(SIGNS, {
-  search: $('#q'), filters: { where: $('#f-where'), mood: $('#f-mood') }, rankBy: 'name', plurals: true, params,
-  saved: pins, only: () => only.checked, list: $('#signs'), empty: $('#none'), render: draw,
+  search: $('#q'), filters: { where: $('#f-where'), mood: $('#f-mood'), pinned: only }, rankBy: 'name', plurals: true, params,
+  list: $('#signs'), empty: $('#none'), render: draw,
+  predicates: { pinned: sign => pins.has(sign.id) },
   focusOnRemove: ({ next, previous }) => next || previous || only,
   change(found) {
-    if (only.checked) params.set('pinned', 'yes'); else params.delete('pinned')
     history.replaceState(history.state, '', location.pathname + (params.size ? '?' + params : '') + location.hash)
     $('#count').textContent = `${found.length} of ${SIGNS.length} signs`
     $('#none').innerHTML = only.checked && !pins.size ? '<p>No pins yet. Use the star on any card.</p>' : '<p>Nothing matches. Try one plain word, like “white”.</p>'
   },
 })
-only.onchange = () => list.update()
 
 function star(s) {
   const b = el(`<button type="button" class="pr-favorite" data-action="pin" aria-label="Pin ${s.name}">★</button>`)

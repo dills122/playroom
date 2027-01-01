@@ -9,6 +9,6 @@
   },
   "dependencies": {
     "astro": "7.5.3",
-    "playroom-theme": "0.25.0"
+    "playroom-theme": "0.26.0"
   }
 }

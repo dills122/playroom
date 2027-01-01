@@ -24,10 +24,10 @@
         border-width: 3px;
         z-index: 1;
       }
-      .drawing-page > footer { display: flex; flex-wrap: wrap; align-items: center }
       .drawing-page dialog { margin: auto; max-width: 90vw }
       .drawing-page dialog::backdrop { background: #191634aa }
     </style>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/world.js"></script>
     <script src="../research/layout-lab/radio.js"></script>
@@ -38,7 +38,7 @@
     <nav id="artboard" class="pr-composition drawing-example" data-playroom="shelf" aria-label="Radio Club">
       <div class="pr-center"><img data-radio-image alt="" /></div>
     </nav>
-    <footer><nav class="pr-directory" aria-label="Directory"></nav></footer>
+    <footer class="pr-cluster"><nav class="pr-directory" aria-label="Directory"></nav></footer>
     <script>
       // Use the same starter and activities as the editor, without loading the Lab.
       const [kind, , [ax, ay, artSize], names, picture, alt] = radioStarter
@@ -57,15 +57,9 @@
       const image = stage.querySelector('img')
       image.alt = alt
       image.src = picture
-      const keys = links.map((link, i) => {
-        const button = document.createElement('button')
-        button.className = 'pr-button pr-anchor'
-        button.dataset.key = 'sign' + (i + 1)
-        button.textContent = link.name
-        stage.append(button)
-        return button.dataset.key
-      })
-      const keyed = items => Object.fromEntries(keys.map((key, i) => [key, items[i]]))
+      const signs = Playroom.buttons(stage, names, null, 'pr-button pr-anchor')
+      signs.forEach((sign, i) => { sign.dataset.key = 'sign' + (i + 1) })
+      const keyed = items => Object.fromEntries(signs.map((sign, i) => [sign.dataset.key, items[i]]))
       const settings = {
         wide: { ...wide, links: keyed(wide.links) },
         phone: { ...phone, links: keyed(phone.links) },

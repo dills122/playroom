@@ -7,52 +7,9 @@
     <link rel="stylesheet" href="../../dist/playroom.css" />
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
+    <link rel="stylesheet" href="../quiz-map.css" />
     <style>
       /* Hallmark · illustrated starhopper · pre-emit critique P5 H5 E4 S5 R4 V5 */
-      .pr-anchor[data-earned]::before {
-        content: '★';
-        color: var(--pr-blue);
-      }
-      .pr-drawer {
-        font-size: 1.14rem;
-        line-height: 1.5;
-      }
-      .pr-drawer p {
-        margin-block: 1em;
-      }
-      #response {
-        min-height: 3em;
-      }
-      .report {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        font-size: clamp(1rem, 1.9vw, 1.3rem);
-        margin-top: 1rem;
-      }
-      #meter {
-        font: 700 1.28rem var(--pr-display);
-        border: 2px solid;
-        border-radius: 2em;
-        padding: 0.18em 0.75em;
-      }
-      #finish {
-        background: var(--pr-paper);
-        color: var(--pr-navy);
-        margin: 1rem auto;
-        padding: 1rem;
-        border: 6px double var(--pr-brown);
-        max-width: 36rem;
-      }
-      #finish p {
-        margin-block: 1rem;
-      }
-      .pr-anchor:focus-visible {
-        outline: 4px solid white;
-        box-shadow: 0 0 0 8px var(--pr-navy);
-      }
       body {
         --pr-page-width: 62rem;
         --pr-page-pad: 1rem;
@@ -256,7 +213,7 @@
           <span></span>Launch
         </button>
       </section>
-      <div class="report">
+      <div class="report pr-cluster">
         <strong id="meter"></strong
         ><span
           id="log"
@@ -289,96 +246,50 @@
     <script src="../../dist/question.js"></script>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/progress.js"></script>
+    <script src="../quiz-map.js"></script>
     <script>
       'use strict'
-      const $ = (id) => document.getElementById(id)
+      const board = document.getElementById('sky')
+      const challenges = [
+        [
+          'The tank needs 12 cells. It has 7. How many more?',
+          ['4 cells', '5 cells', '7 cells'],
+          1,
+          'Count up from seven to twelve.',
+          'Fuel cells installed!',
+        ],
+        [
+          'Which object gives the Moon its familiar glow?',
+          ['The Sun', 'Earth’s core', 'Our station'],
+          0,
+          'Think about reflected light.',
+          'The Moon reflects sunlight. The panels are working!',
+        ],
+        [
+          'Our scanner shows a repeating signal. ✦ • • ✦ • • ✦ … What comes next?',
+          ['✦ ✦', '• ✦', '• •'],
+          2,
+          'The pattern is three symbols long.',
+          'Signal locked. Radar is online.',
+        ],
+        [
+          'Zuzu sends one postcard to each planet in our solar system. How many stamps?',
+          ['7', '8', '9'],
+          1,
+          'Pluto is a dwarf planet.',
+          'Eight postcards are on the way.',
+        ],
+        [
+          'The countdown goes 15, 12, 9, 6 … What comes next?',
+          ['3', '4', '5'],
+          0,
+          'Each number drops by three.',
+          'Blast off! The ignition works.',
+        ],
+      ]
+      quizMap(board, 'playroom.starhopper', challenges, 'All systems go. Zuzu made it home!')
 
-      const names = ['Fuel Bay', 'Moon Lab', 'Radar', 'Star Mail', 'Launch'],
-        challenges = [
-          [
-            'The tank needs 12 cells. It has 7. How many more?',
-            ['4 cells', '5 cells', '7 cells'],
-            1,
-            'Count up from seven to twelve.',
-            'Fuel cells installed!',
-          ],
-          [
-            'Which object gives the Moon its familiar glow?',
-            ['The Sun', 'Earth’s core', 'Our station'],
-            0,
-            'Think about reflected light.',
-            'The Moon reflects sunlight. The panels are working!',
-          ],
-          [
-            'Our scanner shows a repeating signal. ✦ • • ✦ • • ✦ … What comes next?',
-            ['✦ ✦', '• ✦', '• •'],
-            2,
-            'The pattern is three symbols long.',
-            'Signal locked. Radar is online.',
-          ],
-          [
-            'Zuzu sends one postcard to each planet in our solar system. How many stamps?',
-            ['7', '8', '9'],
-            1,
-            'Pluto is a dwarf planet.',
-            'Eight postcards are on the way.',
-          ],
-          [
-            'The countdown goes 15, 12, 9, 6 … What comes next?',
-            ['3', '4', '5'],
-            0,
-            'Each number drops by three.',
-            'Blast off! The ignition works.',
-          ],
-        ]
-      const slot = Playroom.saveSlot(
-        'playroom.starhopper',
-        { done: [] },
-        {
-          notice: $('memory'),
-          validate: (s) => Array.isArray(s?.done) && Playroom.indices(s.done, names.length),
-        }
-      )
-      const done = slot.data.done,
-        signs = [...document.querySelectorAll('.pr-anchor')]
-      function update() {
-        signs.forEach((b, i) => {
-          b.toggleAttribute('data-earned', done.includes(i))
-          b.setAttribute('aria-label', names[i] + (done.includes(i) ? ' • Complete' : ''))
-        })
-        $('meter').textContent = done.length + ' / ' + names.length
-        $('finish').hidden = done.length !== names.length
-        $('log').textContent =
-          done.length === names.length
-            ? 'All systems go. Zuzu made it home!'
-            : done.length
-            ? 'Next stop • ' + names.find((_, i) => !done.includes(i))
-            : $('log').dataset.start
-      }
-      function enter(i) {
-        Playroom.question($('room'), {
-          title: names[i],
-          lesson: challenges[i],
-          complete() {
-            if (!done.includes(i)) {
-              done.push(i)
-              slot.save()
-              update()
-            }
-            return done.length === names.length ? 'See award' : 'Back to map'
-          },
-        })
-      }
-      signs.forEach((b, i) => (b.onclick = () => enter(i)))
-      $('again').onclick = () => {
-        done.length = 0
-        slot.save()
-        update()
-        signs[0].focus()
-      }
-      update()
-
-      Playroom.direction($('sky'), {
+      Playroom.direction(board, {
         threshold: 540,
         budget: 24,
         wide: {

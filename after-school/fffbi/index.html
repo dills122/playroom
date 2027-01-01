@@ -16,6 +16,7 @@
   <script src="../../dist/travel.js"></script>
   <script src="../../dist/effects.js"></script>
   <script src="filing.js"></script>
+  <script defer src="../../dist/dialogs.js"></script>
   <script defer src="bureau.js"></script>
   <script defer src="../registrations/fffbi.js"></script>
 </head>
@@ -77,18 +78,18 @@
     <nav class="pr-nav" aria-label="Bureau information">
       <a class="archive-home" href="archive.html">Case Archives »</a>
       <a href="agents.html">Agent Directory</a>
-      <button hidden aria-haspopup="dialog" data-file="case">Quick Reports</button>
-      <button hidden aria-haspopup="dialog" data-file="about">About the Bureau</button>
-      <button hidden aria-haspopup="dialog" data-file="help">Help</button>
+      <button hidden data-pr-open="reports" data-file="case">Quick Reports</button>
+      <button hidden data-pr-open="reports" data-file="about">About the Bureau</button>
+      <button hidden data-pr-open="reports" data-file="help">Help</button>
     </nav>
     <p>FFFBI &nbsp;·&nbsp; HEADQUARTERS &nbsp;·&nbsp; 2004</p>
   </footer>
 </main>
-<pr-dialog>
+<pr-dialog id="reports">
   <dialog class="pr-dialog" id="dossier" aria-label="Quick Reports">
     <div class="pr-stage folder" data-variant="studio">
       <div class="folder-tab">FFFBI &nbsp;/&nbsp; <span id="tab"></span></div>
-      <button class="pr-tool-button" id="close" data-file="home" aria-label="Close file">×</button>
+      <button class="pr-tool-button" id="close" data-pr-close aria-label="Close file">×</button>
 
       <section id="case" data-sheet="Case #042" hidden>
         <article class="pr-card paper">
@@ -311,7 +312,7 @@
           </div>
         </article>
         <nav class="pr-controls file-actions" aria-label="File navigation">
-          <button class="pr-button" data-tone="paper" data-file="home">Back to HQ</button>
+          <button class="pr-button" data-tone="paper" data-pr-close>Back to HQ</button>
           <button class="pr-button" data-file="case">Open case #042 »</button>
         </nav>
       </section>
@@ -370,7 +371,7 @@
         <nav class="pr-controls file-actions" aria-label="File navigation">
           <button class="pr-button" data-tone="paper" data-file="case">Case file</button>
           <button class="pr-button" data-tone="paper" data-file="directory">All desks</button>
-          <button class="pr-button" data-file="home">Back to HQ »</button>
+          <button class="pr-button" data-pr-close>Back to HQ »</button>
         </nav>
       </section>
 

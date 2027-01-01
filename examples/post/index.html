@@ -106,42 +106,39 @@
         <div class="desk grid gap-6 mt-6 items-start">
           <section class="grid gap-4 no-print">
             <h2 class="pr-heading">Choose a picture</h2>
-            <pr-picker
-              id="scenes"
-              class="grid grid-cols-4 gap-2"
-              role="group"
-              aria-label="Choose a scene"
-            >
-              <button data-key="harbor" aria-pressed="true">
-                <img src="../art/tug.webp" alt="Harbor" />
-              </button>
-              <button data-key="moon" aria-pressed="false">
-                <img src="../art/rabbit.webp" alt="Moonlit hill" />
-              </button>
-              <button data-key="balloon" aria-pressed="false">
-                <img src="../art/balloon.webp" alt="Balloon ride" />
-              </button>
-              <button data-key="woods" aria-pressed="false">
-                <img src="../art/fox.webp" alt="Woodland" />
-              </button>
+            <pr-picker id="scenes" role="group" aria-label="Choose a scene">
+              <pr-grid columns="4" class="grid grid-cols-4 gap-2">
+                <button data-key="harbor" aria-pressed="true">
+                  <img src="../art/tug.webp" alt="Harbor" />
+                </button>
+                <button data-key="moon" aria-pressed="false">
+                  <img src="../art/rabbit.webp" alt="Moonlit hill" />
+                </button>
+                <button data-key="balloon" aria-pressed="false">
+                  <img src="../art/balloon.webp" alt="Balloon ride" />
+                </button>
+                <button data-key="woods" aria-pressed="false">
+                  <img src="../art/fox.webp" alt="Woodland" />
+                </button>
+              </pr-grid>
             </pr-picker>
             <label class="grid gap-2 font-bold">
               To
-              <input id="to" class="pr-input" maxlength="32" placeholder="Grandma" />
+              <input id="to" data-copy="friend" class="pr-input" maxlength="32" placeholder="Grandma" />
             </label>
             <label class="grid gap-2 font-bold">
               Your message
               <textarea
                 class="pr-input"
                 rows="4"
-                id="message"
+                id="message" data-copy="copy"
                 maxlength="160"
                 placeholder="Today I saw a tiny tugboat…"
               ></textarea>
             </label>
             <label class="grid gap-2 font-bold">
               From
-              <input id="from" class="pr-input" maxlength="32" placeholder="Sam" />
+              <input id="from" data-copy="signature" class="pr-input" maxlength="32" placeholder="Sam" />
             </label>
             <p class="byline">Print a keepsake or save it as a PDF. Nothing is sent.</p>
           </section>
@@ -194,14 +191,9 @@
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
-      const pictures = new Map(
-        Array.from($('scenes').children, (button) => [
-          button.dataset.key,
-          button.querySelector('img'),
-        ])
-      )
+      const scenes = $('scenes')
       $('pictures').options = {
-        items: [...pictures.keys()],
+        items: Array.from(scenes.querySelectorAll('button'), (button) => button.dataset.key),
         initial: false,
         previous: $('prev'),
         next: $('next'),
@@ -209,23 +201,19 @@
         end: 'wrap',
       }
       Playroom.linkControls(
-        { picture: [$('scenes'), $('pictures')] },
+        { picture: [scenes, $('pictures')] },
         {
           hash: 'picture',
-          render({ picture }) {
-            const image = pictures.get(picture)
+          render() {
+            const image = scenes.querySelector('[aria-pressed="true"] img')
             $('front').src = image.src
             $('front').alt = image.alt
           },
         }
       )
-      for (const [field, preview] of [
-        ['to', 'friend'],
-        ['message', 'copy'],
-        ['from', 'signature'],
-      ]) {
-        const input = $(field)
-        input.oninput = () => ($(preview).textContent = input.value.trim() || input.placeholder)
+      for (const input of document.querySelectorAll('[data-copy]')) {
+        const preview = $(input.dataset.copy)
+        input.oninput = () => (preview.textContent = input.value.trim() || input.placeholder)
         input.oninput()
       }
       $('print').onclick = () => window.print()

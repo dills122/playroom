@@ -98,14 +98,12 @@
       ><a href="../lagoon/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         threshold: 520,
-        budget: 22,
         wide: {
           kind: 'constellation',
           rx: 39,
@@ -137,25 +135,22 @@
           .map((i) => pads[i].textContent)
           .join(' → ')
       $('skip').onclick = () => {
-        n = (n + 1) % 3
+        n = (n + 1) % lines.length
         step = 0
         tell(clue())
       }
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            if (i !== lines[n][step]) {
-              step = 0
-              tell('Wipeout! ' + clue())
-              return
-            }
-            if (++step === lines[n].length) {
-              tell('Clean landing! ' + step * 100 + ' pts. Try a new line.')
-              step = 0
-            } else tell('Next • ' + clue())
-          })
-      )
-      Playroom.fitScreen(document.body)
+      Playroom.on(board, 'key', (_, button) => {
+        const i = pads.indexOf(button)
+        if (i !== lines[n][step]) {
+          step = 0
+          tell('Wipeout! ' + clue())
+          return
+        }
+        if (++step === lines[n].length) {
+          tell('Clean landing! ' + step * 100 + ' pts. Try a new line.')
+          step = 0
+        } else tell('Next • ' + clue())
+      })
     </script>
   </body>
 </html>

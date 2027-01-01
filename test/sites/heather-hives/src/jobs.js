@@ -10,6 +10,7 @@ const job = (id) => db.jobs.find((j) => j.id === id)
 const list = catalog(rows(), {
   search: $('#q'), sort: $('#f-sort'), filters: { hive: $('#f-hive'), kind: $('#f-kind'), state: $('#f-state') },
   plurals: true, params, list: $('#jobs'), empty: $('#none'), render: draw,
+  focusOnRemove: ({ next, previous }) => next || previous || $('#count'),
   change(found) {
     history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''))
     $('#count').textContent = `${found.length} ${found.length === 1 ? 'job' : 'jobs'}`
@@ -22,28 +23,19 @@ watch(() => list.replace(rows(), {}))
 function draw(row) {
   const j = job(row.id), late = !j.done && j.due <= day()
   const li = el(`<li class="job" data-id="${j.id}"${j.done ? ' data-done' : ''}><label><input type="checkbox" class="tick" data-action="done"${j.done ? ' checked' : ''}><span><b>${esc(j.title)}</b><small><a href="hive.html?id=${j.hive}">${row.hiveName}</a> · ${row.kindName}${j.sign ? ` · <a href="guide.html#${j.sign}">${esc(signBy(j.sign).name)}</a>` : ''}</small></span></label><span class="pr-chip" data-tone="${j.done ? 'success' : late ? 'danger' : 'mint'}">${j.done ? 'Done ' + nice(j.done) : due(j.due)}</span><span class="row-tools"><button type="button" class="pr-button" data-tone="paper" data-action="edit" aria-label="Edit ${esc(j.title)}">Edit</button><button type="button" class="pr-button" data-tone="paper" data-action="delete" aria-label="Delete ${esc(j.title)}">Delete</button></span></li>`)
-  $('input', li).onchange = (e) => tick(j.id, e.target.checked, li)
+  $('input', li).onchange = (e) => tick(j.id, e.target.checked)
   $('[data-action=edit]', li).onclick = () => open(j)
-  $('[data-action=delete]', li).onclick = () => remove(j.id, li)
+  $('[data-action=delete]', li).onclick = () => remove(j.id)
   return li
 }
-// A row that leaves the list takes focus with it, so hand it to a neighbour.
-function neighbour(li) { return (li.nextElementSibling || li.previousElementSibling)?.dataset.id }
-function land(id, was) {
-  if (document.querySelector(`[data-id="${was}"]`)) return
-  const to = id && $(`[data-id="${id}"] input`)
-  if (to) to.focus(); else { $('#count').tabIndex = -1; $('#count').focus() }
-}
-async function tick(id, on, li) {
-  const next = neighbour(li), title = job(id).title
+async function tick(id, on) {
+  const title = job(id).title
   const saved = commit(() => { job(id).done = on ? day() : '' })
-  land(next, id)
   if (await saved) toast(on ? 'Done: ' + title : 'Back on the list: ' + title, { action: { label: 'Undo', run: () => commit(() => { if (job(id)) job(id).done = on ? '' : day() }) } })
 }
-async function remove(id, li) {
-  const next = neighbour(li), gone = { ...job(id) }
+async function remove(id) {
+  const gone = { ...job(id) }
   const saved = commit((d) => d.jobs.splice(d.jobs.findIndex((j) => j.id === id), 1))
-  land(next, id)
   if (await saved) toast('Deleted: ' + gone.title, { action: { label: 'Undo', run: () => commit((d) => d.jobs.push(gone)) } })
 }
 

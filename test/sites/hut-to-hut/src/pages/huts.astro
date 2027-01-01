@@ -12,7 +12,7 @@ const areas = [...new Set(huts.map((h) => h.area))].sort()
     <label>Open in<select class="pr-input" id="month"><option value="">Any month</option>{[['05', 'May'], ['06', 'June'], ['07', 'July'], ['08', 'August'], ['09', 'September'], ['10', 'October']].map(([v, l]) => <option value={v}>{l}</option>)}</select></label>
     <label>Must have<select class="pr-input" id="features"><option value="">Anything</option>{Object.entries(FEATURES).map(([k, v]) => <option value={k}>{v}</option>)}</select></label>
     <label>Order<select class="pr-input" id="order"><option value="featured">North to south</option><option value="name">Name</option><option value="price">Cheapest bunk</option><option value="-alt">Highest</option><option value="-bunks">Most bunks</option></select></label>
-    <label class="pr-choice"><input type="checkbox" id="only">Only huts I saved</label>
+    <label class="pr-choice"><input type="checkbox" id="only" value="1">Only huts I saved</label>
     <button class="pr-button" data-tone="paper" type="reset">Clear</button>
   </form>
   <div class="pr-cluster between">

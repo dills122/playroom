@@ -206,6 +206,7 @@
           </div>
         </aside>
       </div>
+      <p class="save-note pr-notice" id="memory" role="status" hidden></p>
       <dialog
         id="activity"
         class="pr-dialog pr-stack pr-stage"
@@ -257,28 +258,34 @@
     </footer>
     <script src="../../dist/atlas.js"></script>
     <script src="../../dist/playroom.js"></script>
-    <script src="../../web/shared.js"></script>
-    <script src="../../web/web.js"></script>
+    <script src="../../dist/progress.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script src="../../dist/guide.js"></script>
     <script>
       'use strict'
 
-      const map = Playroom.atlas($('map'), 'zone', visit),
-        names = map.labels
+      const $ = (id) => document.getElementById(id)
+      const map = Playroom.atlas($('map'), 'zone', visit)
       const response = Playroom.guide($('result'))
-      const badges = all('#items span')
+      const badges = document.querySelectorAll('#items span')
       const quests = [
         ['Copy the constellation from left to right.', '★ ☾ ✦', '☾ ★ ✦ ★'],
         ['Open the crystal lock. Tap the numbers from smallest to largest.', '5 2 8', '8 2 5'],
         ['Mushrooms grow in pairs. Double each symbol, starting on the left.', '♦ ♣ ♥', '♣ ♥ ♦'],
         ['Follow the ripples back home. Read the path from right to left.', '↑ → ↓', '↑ ↓ ↑ →'],
       ]
-      const [planet, save] = remember('wishflower', { bag: [], awake: false })
+      const slot = Playroom.saveSlot('playroom.web.wishflower', { bag: [], awake: false }, {
+        notice: $('memory'),
+        sets: ['bag'],
+        validate: ({ bag, awake }) => Playroom.indices(bag, quests.length) && (!awake || bag.length === quests.length),
+      })
+      const planet = slot.data
+      const charms = Playroom.collection(quests.map((_, i) => i), { owned: planet.bag, change: slot.save })
       function draw() {
-        const full = planet.bag.length === 4
+        const full = !charms.missing.length
 
         map.mark(planet.bag, { marks: badges, symbols: '★♦♣☾', suffix: ' ★' })
-        $('count').textContent = planet.bag.length + ' / 4 found'
+        $('count').textContent = charms.size + ' / ' + quests.length + ' found'
         $('wake').hidden = !full
         $('wake').textContent = planet.awake ? 'Visit the flower' : 'Wake the flower'
         $('log').textContent = planet.awake
@@ -296,7 +303,7 @@
           steps.flatMap((s) => [s, s]),
           [...steps].reverse(),
         ][i]
-        $('title').textContent = names[i]
+        $('title').textContent = map.labels[i]
         $('move').textContent = code
         $('task').textContent = prompt
         response.say('')
@@ -314,11 +321,7 @@
           $('sequence').children[n++].textContent = button.textContent
           response.say(n + ' of ' + solution.length + ' in place.', 'partial')
           if (n !== solution.length) return
-          if (!planet.bag.includes(i)) {
-            planet.bag.push(i)
-            save()
-            draw()
-          }
+          if (charms.add(i)) draw()
           response.celebrate('★ ' + badges[i].nextSibling.textContent + ' is in your bag!')
           Playroom.react($('result'), 'sparkle')
           $('keys').replaceChildren()
@@ -329,20 +332,18 @@
       }
       $('done').onclick = () => {
         $('activity').close()
-        if (planet.bag.length === 4) $('wake').focus()
+        if (!charms.missing.length) $('wake').focus()
         Playroom.react($('count'), 'bounce')
       }
       $('wake').onclick = () => {
         planet.awake = true
-        save()
+        slot.save()
         draw()
         $('flower').showModal()
         Playroom.react(document.querySelector('#flower svg'), 'sparkle')
       }
       $('new').onclick = () => {
-        planet.bag = []
-        planet.awake = false
-        save()
+        slot.reset()
         draw()
       }
       draw()

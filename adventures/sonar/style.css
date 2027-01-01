@@ -1,34 +1,3 @@
-* {
-  box-sizing: border-box;
-}
-main,
-footer {
-  margin-inline: auto;
-}
-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 1.1rem;
-  margin-block: 0.5rem;
-  color: #fff9bf;
-  font-size: clamp(0.8rem, 2.4vw, 1rem);
-  font-weight: 700;
-}
-footer :is(a, button) {
-  padding-block: 0.45rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-button {
-  cursor: pointer;
-}
-:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 7px #17274b;
-}
 body {
   text-align: center;
   color: #eafffb;
@@ -230,7 +199,7 @@ h2 {
   background: linear-gradient(#ffe478, #ffab23 62%, #ff7915);
   box-shadow: inset 0 3px #ec6111, inset 0 -1px #fff5a7, 0 0 0 4px #ffdb61, 0 0 1em #ffc216;
 }
-.station[data-logged]::after {
+.station[data-pr-discovered]::after {
   content: '✓';
   position: absolute;
   inset: 0 -0.6rem auto auto;

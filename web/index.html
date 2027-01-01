@@ -310,25 +310,28 @@
 
     <script src="shared.js"></script>
     <script src="art/stickers.js"></script>
-    <script src="../dist/playroom.js"></script>
+    <script src="../dist/collection.js"></script>
     <script>
       'use strict'
       const sites = all('.entry')
-      const q = $('q')
-      function find() {
-        const term = q.value.trim().toLowerCase()
-        let count = 0
-        for (const a of sites) {
-          a.hidden = !(a.textContent + ' ' + a.dataset.words).toLowerCase().includes(term)
-          if (!a.hidden) count++
+      const directory = Playroom.catalog(
+        sites.map((link) => ({ link, text: link.textContent + ' ' + link.dataset.words })),
+        {
+          list: document.querySelector('.directory .pr-collection'),
+          search: $('q'),
+          searchFields: ['text'],
+          restoreOnShow: true,
+          empty: $('nothing'),
+          render: ({ link }) => link,
+          change({ length }) {
+            $('count').textContent = length + (length === 1 ? ' site' : ' sites')
+          },
         }
-        $('count').textContent = count + (count === 1 ? ' site' : ' sites')
-        $('nothing').hidden = !!count
-      }
-      q.oninput = find
+      )
+      directory.update()
       $('find').onsubmit = (e) => {
         e.preventDefault()
-        find()
+        directory.update()
         document.querySelector('.directory').scrollIntoView()
       }
       $('random').onclick = () => {
@@ -354,7 +357,6 @@
         $('quiz').reset()
         $('quiz').querySelector('input').focus()
       }
-      find()
     </script>
   </body>
 </html>

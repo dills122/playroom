@@ -75,7 +75,15 @@
         color: #38ffff;
         font-weight: bold;
       }
+      nav {
+        display: block;
+        background: transparent;
+        font: inherit;
+      }
       nav a {
+        flex: none;
+        min-height: 0;
+        text-decoration: underline;
         display: block;
         background: #420584;
         border: 3px outset #b684ff;
@@ -242,7 +250,7 @@
       <div class="layout">
         <aside class="stack">
           <h2>☆ Site Menu ☆</h2>
-          <nav class="stack">
+          <nav class="pr-nav stack">
             <a href="#home">My homepage</a><a href="#adopt">Adopt a pixel</a
             ><a href="#awards">My awards</a><a href="#guestbook">Guestbook</a
             ><a href="#links">Cool links</a>
@@ -329,17 +337,27 @@
         Made with a mouse and a LOT of grape soda.<br />Best viewed at 800 × 600 • Last updated November
         18, 2000
       </p>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2000</strong> <a href="../vault/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../zap/index.html">Next »</a>
     </footer>
     <script src="../shared.js"></script>
-    <script src="../web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../art/stickers.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
-      const [kit, save] = remember('kit', { visits: 0, star: false, notes: [] })
+      const { data: kit, save } = Playroom.saveSlot(
+        'playroom.web.kit',
+        { visits: 0, star: false, notes: [] },
+        {
+          notice: $('saving'),
+          validate: ({ visits, notes }) =>
+            Number.isSafeInteger(visits) && visits >= 0 && notes.every((note) => typeof note === 'string'),
+        }
+      )
       $('counter').textContent = String(++kit.visits).padStart(6, '0')
       save()
       function reveal() {
@@ -414,8 +432,7 @@
           ],
         ],
       ]
-      let picked
-      patterns.forEach(([name, story, color, rows], i) => {
+      patterns.forEach(([name, story, color, rows]) => {
         const button = document.createElement('button')
         const c = document.createElement('canvas')
         c.width = c.height = 80
@@ -426,19 +443,15 @@
             if (s === '1') ctx.fillRect(8 + x * 8, 8 + y * 8, 8, 8)
           })
         )
+        button.dataset.story = name + ' • ' + story
         button.append(c, name)
         $('pixels').append(button)
-        button.onclick = () => {
-          picked = c
-          $('papers').textContent = name + ' • ' + story
-          all('#pixels button').forEach((b) => b.setAttribute('aria-pressed', b === button))
-        }
       })
-      $('pixels').firstElementChild.click()
-      $('download').onclick = () => downloadCanvas(picked, 'pixel-pet')
+      const pet = Playroom.inspector($('pixels'), { details: { story: $('papers') } })
+      $('download').onclick = () => downloadCanvas($('pixels').children[pet.current].firstChild, 'pixel-pet')
       notes()
       reveal()
-      navigate()
+      Playroom.pages(document.querySelector('main'))
     </script>
   </body>
 </html>

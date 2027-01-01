@@ -32,11 +32,6 @@
         color: var(--pr-ink);
       }
       header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.75rem;
         padding-bottom: 0.8rem;
       }
       header h1.pr-marquee {
@@ -44,12 +39,6 @@
         text-shadow: 0 0.08em var(--pr-ink), 0.04em 0 var(--pr-ink), -0.04em 0 var(--pr-ink);
         font-size: clamp(1.8rem, 4vw, 2.95rem);
         margin: 0;
-      }
-      nav {
-        display: flex;
-        gap: 0.5rem;
-        flex-wrap: wrap;
-        justify-content: center;
       }
       nav .pr-button {
         font-size: 1rem;
@@ -219,9 +208,9 @@
   </head>
   <body class="pr-adventure" data-playroom="bubblegum">
     <main>
-      <header>
+      <header class="pr-cluster justify-between">
         <h1 class="pr-marquee">Professor Pixel’s Desktop</h1>
-        <nav aria-label="Desktop tools">
+        <nav class="pr-cluster justify-center gap-2" aria-label="Desktop tools">
           <button class="pr-button" data-win="paint">Paint</button
           ><button class="pr-button" data-win="mail">Postcard</button
           ><button class="pr-button" id="tidy">Tidy up</button>
@@ -259,7 +248,7 @@
           <div class="content">
             <div id="inks" role="group" aria-label="Ink colors"></div>
             <div id="pixels" role="group" aria-label="Stamp grid"></div>
-            <nav aria-label="Edit stamp">
+            <nav class="pr-cluster justify-center gap-2" aria-label="Edit stamp">
               <button class="pr-button" id="clear">Clear</button
               ><button class="pr-button" id="undo">Undo</button
               ><button class="pr-button" id="sample">Smiley</button>
@@ -307,11 +296,8 @@ Sending you a pocket full of sunshine!</textarea
         {
           notice: $('memory'),
           validate: (s) =>
-            s &&
-            Array.isArray(s.stamp) &&
             s.stamp.length === 64 &&
             [...s.stamp, s.color].every((v) => Number.isInteger(v) && v >= 0 && v < 6) &&
-            typeof s.text === 'string' &&
             s.text.length <= 120,
         }
       )
@@ -322,10 +308,7 @@ Sending you a pocket full of sunshine!</textarea
       const colors = Playroom.buttons(
         $('inks'),
         ['Cream', 'Plum', 'Gold', 'Pink', 'Mint', 'Violet'],
-        (i) => {
-          data.color = i
-          draw()
-        },
+        null,
         ''
       )
       colors.forEach((b, i) => {
@@ -333,6 +316,11 @@ Sending you a pocket full of sunshine!</textarea
         b.textContent = ''
         b.style.setProperty('--color', inks[i])
       })
+      Playroom.picker($('inks'), data.color, (i) => {
+        data.color = i
+        save()
+      })
+      Playroom.grid($('inks'), inks.length)
       const pixels = Playroom.buttons(
         $('pixels'),
         Array(64).fill(''),
@@ -356,7 +344,6 @@ Sending you a pocket full of sunshine!</textarea
               colors[v].getAttribute('aria-label')
           )
         })
-        colors.forEach((el, i) => el.setAttribute('aria-pressed', i === data.color))
         $('undo').disabled = !past.length
         const out = document.createElement('canvas')
         out.width = 800

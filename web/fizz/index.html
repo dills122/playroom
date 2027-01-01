@@ -317,13 +317,14 @@
       <footer class="pr-stat mt-4 px-4 py-2 rounded-3xl bg-pr-navy text-white text-xs flex-wrap">
         <strong id="tally"></strong><span>FizzFrenzy • Bottled in cyberspace • 2004</span>
       </footer>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2004</strong> <a href="../rush/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../buddy/index.html">Next »</a>
     </footer>
     <script src="../shared.js"></script>
-    <script src="../web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../art/stickers.js"></script>
     <script src="../../dist/collection.js"></script>
     <script>
@@ -332,13 +333,13 @@
       const codes = ['FUZZ04', 'GLOOP7', 'PUFF99']
       const colors = ['#f82b8d', '#9ddb0b', '#ff7907']
       const dark = ['#950341', '#17621a', '#ab3106']
-      const [club, save] = remember('frenzy', { unlocked: [] })
+      const { data: club, save } = Playroom.saveSlot('playroom.web.frenzy', { unlocked: [] }, {
+        notice: $('saving'),
+      })
+      // Older saves can have duplicates and retired prizes. Let collection clean the array before saving.
       const caps = Playroom.collection([0, 1, 2], {
-        initial: club.unlocked,
-        change: () => {
-          club.unlocked = caps.items
-          save()
-        },
+        owned: club.unlocked,
+        change: save,
         rewards: $('prizes'),
         total: $('tally'),
         unit: 'caps collected',
@@ -424,7 +425,7 @@
         $('result').textContent = flavors[index] + ' unlocked! Look in Free Stuff.'
       }
       mix()
-      navigate()
+      Playroom.pages(document.querySelector('main'))
     </script>
   </body>
 </html>

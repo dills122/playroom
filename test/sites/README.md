@@ -24,4 +24,4 @@ npm run test:sites -- rindbook heather-hives
 
 By default the runner packs this checkout and substitutes the candidate after npm ci. Pass `--locked` to keep the actual registry installation and check its version against the shared consumer. Both modes build each site and run its browser checks in Chromium. The publish flag only copies files locally. It never deploys or publishes to npm.
 
-These sites stand in for people upgrading. If a check fails after a Playroom change, first ask whether the change would break a real site. Edit the site only when the new behavior is intended and the changelog says so. Some sites still carry workarounds for bugs that have since been fixed. Leave them, since real sites keep theirs too.
+These sites stand in for people upgrading. If a check fails after a Playroom change, first ask whether the change would break a real site. Keep the consumer unchanged while testing compatibility. During a deliberate migration, retire workarounds only after checking the original behavior and adding coverage for the replacement. The [0.26 gallery review](../../docs/research/examples-026/README.md) records the current baseline.

@@ -113,6 +113,7 @@
     </footer>
     <script src="../../dist/sequence.js"></script>
     <script src="../../dist/guide.js"></script>
+    <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -158,13 +159,7 @@
         track.replaceChildren()
         yard.replaceChildren()
         const words = line.split(' ')
-        for (const i of [2, 4, 1, 3, 0]) {
-          const tile = document.createElement('button')
-          tile.textContent = words[i]
-          tile.className = 'pr-button'
-          tile.onclick = () => move(tile)
-          yard.append(tile)
-        }
+        Playroom.buttons(yard, [2, 4, 1, 3, 0].map((i) => words[i]), (_, tile) => move(tile))
         conductor.say('')
         move()
         if (focus) yard.firstElementChild.focus()

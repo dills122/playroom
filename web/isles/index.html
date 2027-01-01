@@ -203,27 +203,32 @@
         <div id="things" class="pr-stack"></div>
         <p id="feedback" class="pr-notice font-bold" role="status"></p>
       </dialog>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2002</strong> <a href="../zap/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../rush/index.html">Next »</a>
     </footer>
     <script src="../shared.js"></script>
-    <script src="../web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../art/stickers.js"></script>
     <script src="../../dist/atlas.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
-      const [player, save] = remember('sprouts', {
-        pet: 0,
-        coins: 10,
-        full: 2,
-        happy: 2,
-        visited: [],
-        treasures: [],
-      })
+      const { data: player, save } = Playroom.saveSlot(
+        'playroom.web.sprouts',
+        { pet: 0, coins: 10, full: 2, happy: 2, visited: [], treasures: [] },
+        {
+          notice: $('saving'),
+          sets: ['visited'],
+          validate: (p) =>
+            Playroom.indices([p.pet], 3) && Playroom.indices(p.visited, 4) &&
+            Playroom.indices(p.treasures, 3) && Number.isSafeInteger(p.coins) && p.coins >= 0 &&
+            [p.full, p.happy].every((n) => Number.isInteger(n) && n >= 0 && n <= 5),
+        }
+      )
       const group = document.querySelector('.critters')
       const pets = all('.critters button').map((b) => b.textContent.trim())
       Playroom.picker(group, player.pet, (i) => {
@@ -238,14 +243,12 @@
       const empty = document.createElement('div')
       empty.className = 'pr-slot'
       empty.textContent = 'Empty'
-      const shelf = Playroom.collection([0, 1, 2], {
-        initial: player.treasures,
-        change: () => (player.treasures = shelf.items),
-      })
+      const shelf = Playroom.collection([0, 1, 2], { owned: player.treasures })
       const tray = $('shelf'),
         hint = $('emptyShelf'),
         passport = $('passport')
-      function paint() {
+      function paint(changed = true) {
+        if (changed) save()
         islands.mark(player.visited)
         $('money').textContent = player.coins
         $('pet').src = stickers[player.pet]
@@ -258,14 +261,14 @@
           player.visited.length === 4
             ? 'Golden passport!'
             : player.visited.length + ' of 4 places visited'
-        save()
       }
       function say(message) {
         $('feedback').textContent = $('news').textContent = message
         paint()
       }
       function visit(i) {
-        if (i < 4 && !player.visited.includes(i)) player.visited.push(i)
+        const firstVisit = i < 4 && !player.visited.includes(i)
+        if (firstVisit) player.visited.push(i)
         $('title').textContent = names[i]
         $('feedback').textContent = ''
         $('things').replaceChildren(rooms[i])
@@ -287,7 +290,7 @@
             }
           })
         }
-        paint()
+        paint(firstVisit)
         $('place').showModal()
       }
       $('nap').onclick = () => {
@@ -324,7 +327,7 @@
       }
       const map = document.querySelector('.pr-scene')
       const islands = Playroom.atlas(map, 'place', visit)
-      paint()
+      paint(false)
     </script>
   </body>
 </html>

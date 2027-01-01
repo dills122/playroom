@@ -14,13 +14,11 @@
   </header>
 
   <main class="mx-auto grid max-w-4xl gap-6 px-5 py-8">
-    <div class="pr-panel flex flex-wrap items-center justify-between gap-4">
-      <label class="flex flex-wrap items-center gap-3">
+    <div class="pr-panel pr-cluster justify-between gap-4">
+      <label class="pr-cluster">
         <span class="pr-label">Palette</span>
         <select class="pr-input" id="palette">
           <option value="shelf">Shelf</option>
-          <option value="arcade">Arcade</option>
-          <option value="garden">Garden</option>
         </select>
       </label>
       <button type="button" class="pr-button" id="spin">
@@ -50,10 +48,14 @@
     <textarea class="pr-input w-full" rows="3" aria-label="Your opening line" placeholder="Once upon a time…"></textarea>
   </main>
 
+  <script src="theme.js"></script>
   <script>
-    document.querySelector("#palette").addEventListener("change", event => {
-      document.body.dataset.playroom = event.target.value;
-    });
+    const palette = document.querySelector("#palette");
+    for (const name of PlayroomTheme.presets) {
+      if (name === palette.value) continue;
+      palette.add(new Option(name[0].toUpperCase() + name.slice(1), name));
+    }
+    palette.addEventListener("change", () => PlayroomTheme.apply(document.body, palette.value));
     const clues = [
       ["A sleepy pirate", "A dancing snail", "A tiny giant", "A nervous wizard"],
       ["A cloud bakery", "A moon motel", "A secret beach", "A toy hospital"],

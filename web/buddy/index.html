@@ -263,27 +263,22 @@
         }
         $('signature').textContent = icon.parentElement.getAttribute('aria-label') + ' • ' + pic.mood
       }
+      const setIcon = Playroom.picker($('pals'), pic.icon, update)
+      const setColor = Playroom.picker($('colors'), pic.color, update)
+      Playroom.grid($('pals'), 5)
+      all('#colors button').forEach((b, i) => b.style.setProperty('--pr-swatch', colors[i]))
       function update() {
+        pic.icon = setIcon.index
+        pic.color = setColor.index
+        pic.mood = $('mood').value
+        pic.glitter = $('glitter').checked
         save()
         draw()
       }
-      function bind(group, key) {
-        return Playroom.picker($(group), pic[key], (i) => {
-          pic[key] = i
-          update()
-        })
-      }
-      const setIcon = bind('pals', 'icon')
-      const setColor = bind('colors', 'color')
-      all('#colors button').forEach((b, i) => b.style.setProperty('--pr-swatch', colors[i]))
-      $('mood').onchange = $('glitter').onchange = () => {
-        pic.mood = $('mood').value
-        pic.glitter = $('glitter').checked
-        update()
-      }
+      $('mood').onchange = $('glitter').onchange = update
       $('random').onclick = () => {
-        setIcon((pic.icon = (pic.icon + 1 + Math.floor(8 * Math.random())) % 9))
-        setColor((pic.color = (pic.color + 1) % 5))
+        setIcon((pic.icon + 1 + Math.floor(8 * Math.random())) % icons.length)
+        setColor((pic.color + 1) % colors.length)
         Playroom.react(canvas, 'wiggle')
         update()
       }
