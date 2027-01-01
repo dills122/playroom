@@ -23,6 +23,8 @@ export { activity } from '../showtime/activity.mjs'
 export { viewport } from '../showtime/viewport.mjs'
 export { viewer } from '../showtime/viewer.mjs'
 import { guide as bindGuide } from '../showtime/guide.mjs'
+// See runtime.mjs. Called after change() when the call was a selection.
+const PICK = Symbol.for('playroom.pick')
 // Restore only attributes and children these helpers own, keeping author node identity.
 function restore(nodes, names) {
   const snapshots = Array.from(nodes, (node) => [node, names.map((key) => node.getAttribute(key))])
@@ -58,18 +60,36 @@ export const scene = (node) => controls.scene(node)
 // never the function itself. The selected button, or its key, stays selected.
 export function picker(node, o, host, emit) {
   // kept is the last choice seen, or null once it was cleared with select(-1).
-  let buttons, bound, dead, shown, kept
+  let buttons, bound, dead, shown, kept, chosen
   const start = o.active ?? 0
+  function press(i, button, event) {
+    const fresh = i !== chosen
+    chosen = i
+    o.change(i, button, event)
+    o[PICK]?.(fresh ? 'new' : 'again', i, button, event)
+  }
   function bind(initial) {
     buttons = ownedButtons(node)
-    bound = controls.picker(node, initial, o.change)
-    shown = bound.index
+    bound = controls.picker(node, initial, press)
+    shown = chosen = bound.index
   }
   bind(start)
-  const control = (index) => bound(index)
+  // Code moved the choice. Links follow it, and nothing reports it as a change.
+  function moved() {
+    chosen = bound.index
+    o[PICK]?.('code', chosen, buttons[chosen])
+  }
+  const control = (index) => {
+    bound(index)
+    moved()
+  }
   Object.defineProperty(control, 'index', { get: () => bound.index })
   control.select = control
-  control.selectKey = (key) => bound.selectKey(key)
+  control.selectKey = (key) => {
+    const found = bound.selectKey(key)
+    if (found) moved()
+    return found
+  }
   control.rebind = () => {
     const next = ownedButtons(node)
     if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
@@ -108,7 +128,31 @@ export function path(node, options) {
     'disabled',
     'data-earned',
   ])
-  return cleanup(progress.path(node, options), () => {
+  const life = new AbortController()
+  let handle, before
+  // Runs ahead of the path's own click handler, which moves the current stop.
+  node.addEventListener('click', () => (before = handle.current), { capture: true, signal: life.signal })
+  handle = progress.path(node, {
+    ...options,
+    onSelect(i) {
+      if (!node.isConnected) return
+      options.onSelect?.(i)
+      options.change(i)
+      options[PICK]?.(i === before ? 'again' : 'new', i)
+    },
+  })
+  const { select, reset } = handle
+  handle.select = (i) => {
+    const found = select(i)
+    if (found) options.change(i)
+    return found
+  }
+  handle.reset = () => {
+    reset()
+    options.change(handle.current)
+  }
+  return cleanup(handle, () => {
+    life.abort()
     if (contents) node.replaceChildren(...contents)
     undo()
   })
@@ -118,7 +162,11 @@ export function inspector(node, options) {
   const undo = restore(node.querySelectorAll('button'), ['aria-pressed'])
   return cleanup(lists.inspector(node.querySelector('select') || node, options), undo)
 }
-export const atlas = (node, o) => bindAtlas(node, o.key || 'key', o.change)
+// A pin has no selected state, so every press is a new one.
+export const atlas = (node, o) => bindAtlas(node, o.key || 'key', (...args) => {
+  o.change(...args)
+  o[PICK]?.('new', ...args)
+})
 export const directory = (node, o) => bindDirectory(o.board, node, o.toggle)
 export const actions = (node, o) => bindActions(node, o.commands, o)
 export const movable = (node, o) => bindMovable(node, o.handle)
@@ -150,8 +198,8 @@ export function catalog(node, { items, ...options }) {
     throw error
   }
 }
-export function tabs(node, { active, change }) {
-  return bindTabs(node, { active, change })
+export function tabs(node, options) {
+  return bindTabs(node, options)
 }
 export function toast(node, options) {
   const contents = [...node.childNodes]
@@ -202,8 +250,12 @@ export function favorite(node, options) {
     const pressed = node.getAttribute('aria-pressed') !== 'true'
     node.setAttribute('aria-pressed', String(pressed))
     options.change(pressed, node)
+    return pressed
   }
-  node.addEventListener('click', toggle, life)
+  node.addEventListener('click', () => {
+    const pressed = toggle()
+    options[PICK]?.('new', pressed, node)
+  }, life)
   return {
     toggle,
     destroy() {

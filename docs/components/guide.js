@@ -254,7 +254,7 @@ ${indent(html, 6)}
         $('optionKey').textContent = 'value="' + value + '"'
         $('sharedKey').textContent = key === value ? 'station = "' + key + '"' : 'Waiting for a match'
       }
-      doc.addEventListener('pr-change', read)
+      doc.addEventListener('pr-update', read)
       doc.addEventListener('change', read)
       read()
     }

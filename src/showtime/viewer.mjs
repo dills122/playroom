@@ -1,7 +1,7 @@
 import { sequence } from './sequence.mjs'
 import { viewport } from './viewport.mjs'
 // Use with trusted, local example URLs. The caller supplies the catalog and its ordering.
-export function viewer(dialog, { items, url, change }) {
+export function viewer(dialog, { items, url, change, [Symbol.for('playroom.pick')]: pick }) {
   const get = (name) => dialog.querySelector('[data-view="' + name + '"]')
   const widths = Array.from(dialog.querySelectorAll('[data-width]'))
   const preview = viewport(dialog.querySelector('iframe'))
@@ -17,7 +17,10 @@ export function viewer(dialog, { items, url, change }) {
       widths.find((b) => matchMedia('(max-width:42rem)').matches && Number(b.dataset.width) <= 420) ||
         widths[0]
     )
+  // What the visitor used to close it. dialog.close() from code leaves this empty.
+  let closer
   const reel = sequence({
+    [Symbol.for('playroom.pick')]: (kind, item) => pick?.(kind, item),
     items,
     initial: false,
     end: 'wrap',
@@ -28,19 +31,34 @@ export function viewer(dialog, { items, url, change }) {
       get('title').textContent = item.name
       get('hint').textContent = item.features || ''
       get('launch').href = url(item)
+      closer = undefined
       if (!dialog.open) dialog.showModal()
       preview.open(get('launch').href, 'Try ' + item.name)
       change?.(item)
     },
   })
-  get('close').addEventListener('click', () => dialog.close(), options)
+  get('close').addEventListener('click', () => {
+    closer = true
+    dialog.close()
+  }, options)
+  // Escape, the back gesture and a dialog form.
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closer = event
+  }, options)
+  dialog.addEventListener('cancel', (event) => (closer = event), options)
+  dialog.addEventListener('submit', (event) => {
+    if (event.target.method === 'dialog') closer = event
+  }, options)
   dialog.addEventListener(
     'close',
     () => {
       // The close event is queued. Forward may already have reopened it.
       if (dialog.open) return
+      const visitor = closer && !closer.defaultPrevented
+      closer = undefined
       preview.clear()
       change?.(null)
+      if (visitor) pick?.('new', null)
     },
     options
   )

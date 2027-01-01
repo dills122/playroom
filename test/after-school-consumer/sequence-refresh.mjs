@@ -47,6 +47,8 @@ for (const engine of [chromium, firefox, webkit]) {
           if (action === 'refresh') host.refresh()
           else {
             host.remove()
+            // Moving keeps the controller. Wait for the removal, so this binds again.
+            await null
             await attach()
           }
           host.controller.select(0)

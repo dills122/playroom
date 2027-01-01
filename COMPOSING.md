@@ -62,7 +62,7 @@ Plain HTML can serve the installed package’s `dist/` and `fonts/` together und
 </script>
 ```
 
-Choose Blue, then press Enter on Blue again. The second press keeps the same selection. Use `onChange` for saves and `render` for a custom drawing. Restoration, initialization and fallback can repaint without another save. A single press on a connected drawing emits `pr-activate`. A map's `pr-change` includes measurements during layout.
+Choose Blue, then press Enter on Blue again. The second press keeps the same selection. Use `onChange` for saves and `render` for a custom drawing. Restoration, initialization and fallback can repaint without another save. A single press on a connected drawing emits `pr-activate`. A map's `pr-update` includes measurements during layout. Its `pr-change` is only a press that selects another place.
 
 For a local file beside `node_modules`, change `/playroom/dist/` to `./node_modules/playroom-theme/dist/` in the stylesheet and script URLs. On a public site serve the package assets from your own static directory.
 
@@ -224,7 +224,7 @@ For plain HTML, use the same two stylesheets and the `main` from this example. R
 
 ## Use a controller directly
 
-Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Do not silently select one member of a linked group to change the others. Use its owner's `restore` for that.
+Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Calling `select()` on one member of a linked group moves the whole group and reports no change. Use the owner's `restore` to set a group by key.
 
 ```ts
 import { whenReady, onHost } from 'playroom-theme/elements'
@@ -238,7 +238,7 @@ onHost(picker, 'pr-change', ({ value, args }) => {
 // On unmount, life.abort()
 ```
 
-An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree. Use one place to save, either that event or `onChange`.
+An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree, and `onHost` on any control in the group hears it. Use one place to save, either a parent listener for that event or `onChange`. [When a change event fires](https://github.com/dills122/playroom/blob/main/docs/events.md) lists every case.
 
 ## Host the same markup in a framework
 

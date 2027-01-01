@@ -11,7 +11,18 @@
 - Linked menus follow their current form on Reset. A detached menu cannot save to its old group. Late scene controls and outputs join an existing scene.
 - Receive typed controllers in order with `whenReady`. Subscribe to the host's own events with `onHost`. Choose a destination with `focusOnRemove` when deleting a focused result.
 - Follow a sign through its owner, linked controls, destination and focus return in Layout Lab 6.6. Compare visits across layouts and copy HTML or Astro.
+- Save on `pr-change`, `pr-link-change` or `onChange`: they now mean the visitor chose something new. Draw on `change` or the new `pr-update` event. [Every element, case by case](https://github.com/dills122/playroom/blob/main/docs/events.md).
 - **Check on upgrade.** Give each control one owner and each page one hash writer. Destroy an old mount before mounting a replacement. Mark nested worlds with `data-pr-world` and pass `history: false` for local navigation. Nested controls and child scopes are independent of outer pickers. Mark other commands with `data-pr-command`.
+
+### Upgrade notes for change events
+
+- **`pr-change` is visitor input only.** It no longer fires on mount, `refresh()`, new options, a move, a resize or a call from your code. To read starting results, layout reports or positions set by code, listen for `pr-update`, which has the same `detail`. `pr-composition`, `pr-direction`, `pr-fit-screen` and `pr-routes` never emit `pr-change`. `pr-activity` emits it for the start button only, so save a finished score from `change` or `pr-update`. The `change` option is called as before.
+- **The same value again is not a change.** Repeat presses on a picker, tabs or inspector, a wrong route stop, a missed match, a split key at its limit and typing that leaves the same search results no longer emit `pr-change`. A map press on the selected place still emits `pr-activate`.
+- **A `pr-split` drag emits `pr-change` once**, on release. `change` and `pr-update` follow the drag.
+- **A moved element keeps its controller and state.** It no longer binds again or emits a second `pr-ready`. A removed element still loses its `controller` at once, and your markup is restored a microtask later.
+- **`select()` on a linked control moves its group**, with no `onChange`, `pr-link-change` or address change. Read a group's new value from `onChange` or `pr-link-change`.
+- **`onHost(control, 'pr-link-change')` hears every change in that control's group.** If you subscribed two partners in order to save, save once from `onChange` or a parent listener.
+- **`pr-path` now reports.** Pressing a stop, `select()` and `reset()` call `change` and emit `pr-update`. A press on another stop also emits `pr-change`.
 
 ## 0.24.0 · Responsive boards and Layout Lab 6.5
 

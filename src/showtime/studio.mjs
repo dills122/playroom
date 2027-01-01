@@ -1,7 +1,7 @@
 import { ownedButtons } from '../owned-buttons.mjs'
 
 // Bind to existing controls. Each helper has a destroy method for SPA use.
-export function tabs(root, { active, change } = {}) {
+export function tabs(root, { active, change, [Symbol.for('playroom.pick')]: pick } = {}) {
   const life = new AbortController()
   const buttons = ownedButtons(root, '[role="tab"]')
   const scope = root.getRootNode()
@@ -11,8 +11,10 @@ export function tabs(root, { active, change } = {}) {
     )
   )
   if (!buttons.length || panels.some((p) => !p)) throw TypeError('Each tab needs a panel ID')
-  function select(i, options) {
+  let current = -1
+  function show(i, options) {
     if (!buttons[i] || buttons[i].disabled) return false
+    current = i
     buttons.forEach((b, j) => {
       b.tabIndex = i === j ? 0 : -1
       b.setAttribute('aria-selected', String(i === j))
@@ -21,8 +23,20 @@ export function tabs(root, { active, change } = {}) {
     if (!options?.silent) change?.(i, panels[i])
     return true
   }
+  function select(i, options) {
+    const found = show(i, options)
+    if (found && !options?.silent) pick?.('code', i, panels[i])
+    return found
+  }
+  // A press or an arrow key.
+  function choose(i) {
+    const from = current
+    const found = show(i)
+    if (found) pick?.(i === from ? 'again' : 'new', i, panels[i])
+    return found
+  }
   buttons.forEach((b, i) => {
-    b.addEventListener('click', () => select(i), life)
+    b.addEventListener('click', () => choose(i), life)
     b.addEventListener(
       'keydown',
       (e) => {
@@ -38,7 +52,7 @@ export function tabs(root, { active, change } = {}) {
         let j = e.key === 'Home' ? -1 : e.key === 'End' ? buttons.length : i
         for (let n = 0; n < buttons.length; n++) {
           j = (j + step + buttons.length) % buttons.length
-          if (select(j)) {
+          if (choose(j)) {
             buttons[j].focus()
             break
           }
@@ -47,12 +61,14 @@ export function tabs(root, { active, change } = {}) {
       life
     )
   })
-  if (!select(active) && !select(buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true')))
-    select(buttons.findIndex((b) => !b.disabled))
+  if (!show(active) && !show(buttons.findIndex((b) => b.getAttribute('aria-selected') === 'true')))
+    show(buttons.findIndex((b) => !b.disabled))
   return { select, destroy: () => life.abort() }
 }
 
-export function splitPane(root, { min = 24, max = 62, start = 35, change } = {}) {
+export function splitPane(root, {
+  min = 24, max = 62, start = 35, change, [Symbol.for('playroom.pick')]: pick,
+} = {}) {
   const grip = root.querySelector(':scope > [role="separator"]')
   const events = new AbortController()
   if (!grip || !(min > 0 && max < 100 && min < max))
@@ -60,7 +76,9 @@ export function splitPane(root, { min = 24, max = 62, start = 35, change } = {})
   grip.setAttribute('aria-orientation', 'vertical')
   grip.setAttribute('aria-valuemin', String(min))
   grip.setAttribute('aria-valuemax', String(max))
-  let value
+  let value, dragged
+  // A drag is one choice, made when the visitor lets go.
+  const chose = (from) => value !== from && pick?.('new', value)
   function set(n) {
     if (!Number.isFinite(n)) return
     value = Math.max(min, Math.min(max, Math.round(n)))
@@ -72,7 +90,17 @@ export function splitPane(root, { min = 24, max = 62, start = 35, change } = {})
   grip.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.button === 0) grip.setPointerCapture(e.pointerId)
+      if (e.button !== 0) return
+      grip.setPointerCapture(e.pointerId)
+      dragged = value
+    },
+    events
+  )
+  grip.addEventListener(
+    'lostpointercapture',
+    () => {
+      if (dragged !== undefined) chose(dragged)
+      dragged = undefined
     },
     events
   )
@@ -92,7 +120,9 @@ export function splitPane(root, { min = 24, max = 62, start = 35, change } = {})
       const next = { ArrowLeft: value - step, ArrowRight: value + step, Home: min, End: max }[e.key]
       if (Number.isFinite(next)) {
         e.preventDefault()
+        const from = value
         set(next)
+        chose(from)
       }
     },
     events

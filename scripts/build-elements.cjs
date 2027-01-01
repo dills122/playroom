@@ -108,6 +108,10 @@ const additional = {
       .map(([k, v]) => [k, [v]])
   ),
 }
+// pr-change reports a new choice by the visitor. pr-update goes with every change call.
+const choices = ['activity', 'atlas', 'catalog', 'connected', 'favorite', 'inspector', 'match', 'pages',
+  'path', 'picker', 'place', 'route', 'scene-dial', 'sequence', 'split', 'tabs', 'viewer']
+const drawings = ['composition', 'direction', 'fit-screen', 'routes']
 const componentName = (id) =>
   id
     .split('-')
@@ -138,6 +142,7 @@ function signature(id, mod, fn) {
       catalog: '{ items: readonly object[] } & import("./collection.js").CatalogOptions<any> & ({ template?: null; render?: (item: any) => Node | string } | { template: HTMLTemplateElement; render?: (item: any, entry: HTMLElement) => void })',
       favorite: '{ change?: (pressed: boolean, button: HTMLButtonElement) => void }',
       tabs: type(1) + ' & { active?: number }',
+      path: type(1) + ' & { change?: (index: number) => void }',
       match: 'Partial<' + type(1) + '>',
       scene: 'Empty',
       picture: 'Empty',
@@ -261,7 +266,8 @@ module.exports = function buildElements(catalog) {
       events: [
         'pr-ready',
         'pr-error',
-        ...(bindings[id] ? ['pr-change'] : []),
+        ...(choices.includes(id) ? ['pr-change'] : []),
+        ...(choices.includes(id) || drawings.includes(id) ? ['pr-update'] : []),
         ...(id === 'picker' ? ['pr-redraw'] : []),
         ...(id === 'picture' ? ['pr-image'] : []),
         ...(id === 'connected' ? ['pr-activate'] : []),
@@ -357,6 +363,7 @@ declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-update': CustomEvent<{ value: unknown; args: unknown[] }>
     'pr-link-change': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkChange>
     'pr-link-error': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkGroup>
     'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl; context: import("../src/showtime/connected.mjs").ActivationContext }>
@@ -375,10 +382,10 @@ type ChangeArgs<H> = H extends { options?: infer O }
     ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
     : unknown[]
   : unknown[]
-type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
+type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-update' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
 type Detail<H, E extends HostEvent> = E extends 'pr-ready'
   ? { control: HTMLElement; controller: H extends { readonly controller: infer C } ? C : unknown }
-  : E extends 'pr-change' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
+  : E extends 'pr-change' | 'pr-update' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
   : HTMLElementEventMap[E]['detail']
 /** Listen only to this host. Events bubbling from its children are ignored. */
 export function onHost<H extends HTMLElement, E extends HostEvent>(host: H, type: E,
@@ -406,6 +413,7 @@ type Intrinsic = {
     duration?: number
     'onpr-ready'?: (event: CustomEvent<{ control: HTMLElement; controller: PlayroomTags[K]['controller'] }>) => void
     'onpr-change'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
+    'onpr-update'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
     'onpr-error'?: (event: CustomEvent<{ error: unknown }>) => void
     'onpr-image'?: (event: CustomEvent<{state: 'ready' | 'error'; src: string}>) => void
   }

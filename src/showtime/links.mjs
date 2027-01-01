@@ -54,12 +54,15 @@ function member(host, name) {
       const controls = host.controller?.report.controls
       return !keys || !controls || (keys.length === controls.length && controls.every(c => keys.includes(c.key)))
     }),
-    event: native ? 'change' : map ? 'pr-activate' : 'pr-change',
+    // pr-pick covers what pr-change leaves out: repeats and calls from code. A
+    // map reports a press as pr-activate.
+    events: native ? ['change'] : map ? ['pr-activate', 'pr-pick'] : ['pr-change', 'pr-pick'],
     ready: () => native || !!host.controller,
     key(event) {
       if (event.target !== (native ? select() : host)) return
       if (native) return select().value
-      if (map) return event.detail.key
+      if (map) return event.type === 'pr-activate' ? event.detail.key
+        : event.detail.visitor ? undefined : event.detail.value.selected
       if (steps) return event.detail.value
       // Read the pressed button itself. A redraw may have reordered the keys.
       return (picker && event.detail.args?.[1]?.dataset.key) || keys[event.detail.value]
@@ -231,7 +234,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
   for (const m of members) {
     // Automatic links retire changed members in capture phase. An explicit
     // link has fixed keys, so a different frame must fail before more input.
-    if (m.layout) listen(m.host, 'pr-change', event => {
+    if (m.layout) listen(m.host, 'pr-update', event => {
       if (event.target !== m.host || m.layout()) return
       destroy()
       const error = new TypeError('linkControls: ' + m.label + ' changed keys. Keep the same keys in both frames and reconnect.')
@@ -249,13 +252,22 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     listen(m.host, 'pr-ready', resync)
     // An automatic owner rescans on its own. An explicit link rereads the buttons.
     if (!owns) listen(m.host, 'pr-redraw', resync)
-    listen(m.host, m.event, event => {
-      if (!value || busy || !ready()) return
+    for (const type of m.events) listen(m.host, type, event => {
+      // A new choice is followed on pr-change, after listeners added before this one.
+      if (!value || !ready() || (type === 'pr-pick' && event.detail.change)) return
+      const code = type === 'pr-pick' && !event.detail.visitor
+      if (busy && !code) return
       // An earlier listener can move the event target before a DOM observer
       // gets its turn. Never apply the event to the source's previous scope.
       if (owns && !owns(m.host)) return
       const key = m.key(event)
-      if (key !== undefined) paint({ ...value, [m.name]: key }, m.host)
+      if (key === undefined) return
+      if (!code) return paint({ ...value, [m.name]: key }, m.host)
+      // Code moves the group without reporting a choice or touching the address.
+      const follow = () => value[m.name] !== key && paint({ ...value, [m.name]: key })
+      // A select() inside render or onChange waits for this paint to finish.
+      // The link's own writes already match, so they stop here.
+      if (value[m.name] !== key) busy ? queueMicrotask(follow) : follow()
     })
   }
   if (hash) listen(win, 'hashchange', () => {

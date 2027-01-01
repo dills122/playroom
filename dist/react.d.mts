@@ -14,6 +14,7 @@ type Intrinsic = {
     duration?: number
     'onpr-ready'?: (event: CustomEvent<{ control: HTMLElement; controller: PlayroomTags[K]['controller'] }>) => void
     'onpr-change'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
+    'onpr-update'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
     'onpr-error'?: (event: CustomEvent<{ error: unknown }>) => void
     'onpr-image'?: (event: CustomEvent<{state: 'ready' | 'error'; src: string}>) => void
   }

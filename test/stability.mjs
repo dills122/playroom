@@ -1107,6 +1107,8 @@ const checks = {
       // A button nobody pressed goes back to its original markup.
       const alpha = document.querySelector('[aria-label="Star Alpha"]')
       alpha.closest('pr-favorite').remove()
+      // Teardown follows by a microtask, so that a move is not a removal.
+      await null
       out.push(alpha.hasAttribute('aria-pressed'))
       return out
     })

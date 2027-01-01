@@ -159,6 +159,7 @@
       change,
       params,
       only = () => false,
+      [Symbol.for('playroom.pick')]: pick,
     } = {}
   ) {
     // Curly or straight apostrophes, accents and capitals all match.
@@ -183,8 +184,15 @@
     const defaults = new Map()
     const events = []
     let visible = [], live = true
+    // The visitor used a field. Only different results count as a change.
+    function filter() {
+      const before = visible
+      update()
+      if (visible.length !== before.length || visible.some((item, i) => item !== before[i]))
+        pick?.('new', visible)
+    }
     // Controls take their first values back after the reset event, unless a page cancels it.
-    const onReset = (event) => setTimeout(() => live && !event.defaultPrevented && update())
+    const onReset = (event) => setTimeout(() => live && !event.defaultPrevented && filter())
     for (const [name, field] of Object.entries(fields)) {
       defaults.set(field, read(field))
       const initial = params?.get(name)
@@ -194,13 +202,12 @@
       } else if (initial != null && (!field.options || [...field.options].some((o) => o.value === initial)))
         write(field, initial)
       const event = field === search ? 'input' : 'change'
-      const apply = () => update()
       const { form } = field
-      field.addEventListener(event, apply)
+      field.addEventListener(event, filter)
       form?.addEventListener('reset', onReset)
       events.push(() => {
         live = false
-        field.removeEventListener(event, apply)
+        field.removeEventListener(event, filter)
         form?.removeEventListener('reset', onReset)
       })
     }
@@ -410,6 +417,7 @@
       details = {},
       change,
       listen = true,
+      [Symbol.for('playroom.pick')]: pick,
     } = {}
   ) {
     // A custom element may also expose a configuration property named options.
@@ -464,12 +472,17 @@
       return true
     }
     if (!count || !select(initial)) throw new RangeError('Expected an item to inspect')
-    if (listen) {
-      if (selectOptions) on(source, 'change', () => select(source.selectedIndex))
-      else items.forEach((b, i) => on(b, 'click', () => select(i)))
+    // The visitor's own input, as against select() from the page.
+    function choose(i) {
+      const from = current
+      if (select(i)) pick?.(current === from ? 'again' : 'new', current, items[current])
     }
-    on(previous, 'click', () => select(neighbor(-1)))
-    on(next, 'click', () => select(neighbor(1)))
+    if (listen) {
+      if (selectOptions) on(source, 'change', () => choose(source.selectedIndex))
+      else items.forEach((b, i) => on(b, 'click', () => choose(i)))
+    }
+    on(previous, 'click', () => choose(neighbor(-1)))
+    on(next, 'click', () => choose(neighbor(1)))
     return {
       select,
       get current() {

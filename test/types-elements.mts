@@ -44,6 +44,9 @@ list.options = {
 list.addEventListener('pr-change', (event) => {
   const args: unknown[] = event.detail.args
 })
+list.addEventListener('pr-update', (event) => {
+  const args: unknown[] = event.detail.args
+})
 const info: Tone = 'info'
 const clock = saveSlot('clock', { hour: 0, sort: 'name' }, { latest: ['sort'] })
 const other: number | undefined = clock.conflicts.hour

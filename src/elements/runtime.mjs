@@ -32,6 +32,10 @@ const swappable = {
   'pr-command': ['run'],
 }
 
+// Helpers call options[PICK](kind, ...args) after change() when the call was a selection:
+// 'new' or 'again' for the visitor, 'code' for a method the page called.
+const PICK = Symbol.for('playroom.pick')
+
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
   else if (typeof controller === 'function') controller()
@@ -85,6 +89,8 @@ export function register(tag, classNames = tag, native = '', mount) {
     #redrawing
     #visible
     #reported
+    // A bound element has a change to apply that arrived while it was out of the page.
+    #stale
     // Scripts further down the page may still set the options. Report a real mistake after load.
     #late = () => this.#options || this.#schedule()
     constructor() {
@@ -139,13 +145,21 @@ export function register(tag, classNames = tag, native = '', mount) {
     set disabled(on) {
       this.toggleAttribute('disabled', !!on)
     }
+    // A removed element has neither, even while its teardown is still to come.
     get controller() {
-      return this.#controller
+      return this.isConnected ? this.#controller : undefined
     }
     get control() {
-      return this.#target
+      return this.isConnected ? this.#target : undefined
     }
     connectedCallback() {
+      // Back before its teardown ran, so this was a move. Keep the controller and what it shows.
+      if (this.#observer) {
+        if (tag === 'pr-nav' && this.#target) this.#page = revealCurrent(this.#target)
+        // A moved modal loses its backdrop. Set an open one up again, which closes it.
+        if (!this.#target || this.#stale || this.#target.matches('dialog[open]')) this.#schedule()
+        return
+      }
       this.#observer = new MutationObserver((changes) => {
         if (tag === 'pr-nav' && this.#target) this.#page = revealCurrent(this.#target, this.#page)
         if (
@@ -175,18 +189,28 @@ export function register(tag, classNames = tag, native = '', mount) {
       this.#schedule()
     }
     disconnectedCallback() {
-      this.ownerDocument.removeEventListener('DOMContentLoaded', this.#ready)
-      this.#ready = undefined
-      removeEventListener('load', this.#late)
-      this.#observer?.disconnect()
-      this.#page = undefined
-      this.#release()
+      // A move disconnects and reconnects in one task. Tear down only if it stays out.
+      queueMicrotask(() => {
+        if (this.isConnected || !this.#observer) return
+        this.ownerDocument.removeEventListener('DOMContentLoaded', this.#ready)
+        this.#ready = undefined
+        removeEventListener('load', this.#late)
+        this.#observer.disconnect()
+        this.#observer = undefined
+        this.#page = undefined
+        this.#release()
+      })
+    }
+    // Listeners and observers belong to the old document.
+    adoptedCallback() {
+      this.#stale = true
     }
     attributeChangedCallback(name) {
       if (this.#target && ['tone', 'variant', 'disabled'].includes(name)) this.#sync()
       else this.#schedule()
     }
     #schedule() {
+      if (!this.isConnected) this.#stale = true
       if (!this.isConnected || this.#queued || this.#ready) return
       // Pre-upgrade options, attributes and parsed children must share one initial mount.
       if (this.ownerDocument.readyState === 'loading') {
@@ -235,6 +259,7 @@ export function register(tag, classNames = tag, native = '', mount) {
     }
     refresh() {
       if (!this.isConnected) return
+      this.#stale = false
       this.#release()
       // A helper's own drawing is never the author's content.
       const children = [...this.children].filter((n) => !n.hasAttribute('data-pr-drawn'))
@@ -265,12 +290,14 @@ export function register(tag, classNames = tag, native = '', mount) {
           for (const key of ['active', 'columns', 'duration'])
             if (this.hasAttribute(key)) options[key] = Number(this.getAttribute(key))
           if (this.hasAttribute('debug')) options.debug = true
+          // A removed element reports nothing, even while its teardown is still to come.
+          const live = () => this.isConnected && this.#target === node
           for (const key of swaps) {
             const first = options[key]
             if (first?.call) options[key] = (...args) => (this.#options?.[key] ?? first)(...args)
           }
           options.change = (...args) => {
-            if (this.#visible && sameList(this.#visible, args[0])) return
+            if (!this.isConnected || this.#visible && sameList(this.#visible, args[0])) return
             // Setting up again can find the same results. Pass the same array, so that
             // state setters see no change.
             if (isCatalog) {
@@ -278,16 +305,30 @@ export function register(tag, classNames = tag, native = '', mount) {
               this.#reported = args[0]
             }
             this.#options?.change?.(...args)
-            if (this.#target === node) emit('pr-change', { value: args[0], args })
+            if (live()) emit('pr-update', { value: args[0], args })
+          }
+          options[PICK] = (kind, ...args) => {
+            if (!live()) return
+            const detail = { value: args[0], args }
+            // Links follow every selection. Only a new choice by the visitor is a change.
+            this.dispatchEvent(new CustomEvent('pr-pick', {
+              // change says that pr-change follows.
+              detail: { ...detail, visitor: kind !== 'code', change: kind === 'new' },
+            }))
+            if (kind === 'new' && live()) emit('pr-change', detail)
           }
           // Map change reports include layout and resize. Only an activation is a choice.
           if (tag === 'pr-connected') options.activate = (key, layer, context) => {
+            if (!this.isConnected) return
             this.#options?.activate?.(key, layer, context)
-            if (this.#target === node) emit('pr-activate', { key, layer, context })
+            if (live()) emit('pr-activate', { key, layer, context })
           }
           const controller = mount(node, options, this, emit)
           // Initial callbacks may remove or move their own element synchronously.
-          if (this.#target !== node) return dispose(controller)
+          if (!live()) {
+            if (!this.isConnected) this.#stale = true
+            return dispose(controller)
+          }
           this.#controller = controller
         }
         emit('pr-ready', { control: node, controller: this.#controller })

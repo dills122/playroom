@@ -5,7 +5,7 @@ const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
 const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
 const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
-const inputs = ['change', 'pr-change', 'pr-activate']
+const inputs = ['change', 'pr-pick', 'pr-activate']
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
@@ -265,6 +265,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         onChange(state, { previous, source, signal }) {
           const detail = { name, scope, source, signal, previous: previous[name], value: state[name] }
           emit(source, 'pr-link-change', detail)
+          // onHost on the other controls hears it too. Parents hear only the source.
+          for (const host of controls)
+            if (host !== source) host.dispatchEvent(new CustomEvent('pr-link-partner', { detail }))
           onChange?.(detail)
         },
       }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope &&
@@ -376,7 +379,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     watched?.removeEventListener('reset', touched, true)
     root.removeEventListener('pr-link-root', nested)
     root.removeEventListener('pr-link-free', released)
-    root.removeEventListener('pr-change', layout, true)
+    root.removeEventListener('pr-update', layout, true)
     root.removeEventListener('pr-ready', upgraded, true)
     root.removeEventListener('pr-error', upgraded, true)
     signal?.removeEventListener('abort', destroy)
@@ -389,7 +392,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     attributeFilter: ['data-pr-link', 'data-pr-scope', 'data-pr-panel', 'data-pr-output',
       'data-pr-command', 'data-key', 'role', 'disabled', 'manual', 'form', 'multiple', 'value'],
   })
-  root.addEventListener('pr-change', layout, true)
+  root.addEventListener('pr-update', layout, true)
   root.addEventListener('pr-ready', upgraded, true)
   root.addEventListener('pr-error', upgraded, true)
   for (const type of inputs) root.addEventListener(type, touched, true)

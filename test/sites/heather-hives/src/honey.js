@@ -8,7 +8,7 @@ import { jar, hive as hiveArt, bee } from './art.js'
 
 const TABS = ['shelf', 'extractor', 'labels'], q = new URLSearchParams(location.search)
 const tabs = $('pr-tabs')
-tabs.addEventListener('pr-change', (e) => {
+tabs.addEventListener('pr-update', (e) => {
   if (e.target !== tabs) return
   const name = TABS[e.detail.value]
   document.body.dataset.tab = name

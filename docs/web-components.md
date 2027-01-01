@@ -67,11 +67,11 @@ Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` reg
 
 - Each public CSS class has a matching tag. Presentational parts such as `pr-card` and `pr-stack` share the existing cascade. Stateful parts such as `pr-tabs`, `pr-data`, `pr-toast`, `pr-picker` and `pr-dialog` bind helpers. A tag whose helper expects data still needs that data. Storage, geometry, history and other pure operations remain functions.
 - `control` resolves to a direct child marked `data-pr-root`, the expected native child, an existing class root, or the host. The optional `controller` exposes the helper's methods. A dialog wraps a real `<dialog>`. Call `element.controller.open()` or `element.controller.close()` after upgrade.
-- Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. `pr-catalog` also keeps it when `render` or `only` changes, and draws the list again. So do `pr-path` when `onSelect` changes and `pr-command` when `run` changes. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
+- Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. `pr-catalog` also keeps it when `render` or `only` changes, and draws the list again. So do `pr-path` when `onSelect` changes and `pr-command` when `run` changes. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. An element that moves within the page [keeps its controller](events.md#moving-an-element). `manual` applies the style while leaving binding to existing app code.
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
-- A `pr-picker` keeps the same controller when its buttons are redrawn and emits `pr-redraw`. Replacing its `data-pr-root` wrapper or changing other options mounts a new one. Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
+- A `pr-picker` keeps the same controller when its buttons are redrawn and emits `pr-redraw`. Replacing its `data-pr-root` wrapper or changing other options mounts a new one. Listen for bubbling `pr-ready` (control and controller), `pr-update` (value and args for every `change` call), `pr-change` (the same detail, when the visitor chooses something new), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach `pr-update` listeners before setting options to observe initial setup. [When a change event fires](events.md) lists every element.
 
-A `pr-connected` map emits `pr-activate` with `detail.key`, `detail.layer` and [`detail.context`](connected.md#follow-a-press) on a location press. Use `detail.context.opener` to return focus to the drawing or directory button that started the visit. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
+A `pr-connected` map emits `pr-activate` with `detail.key`, `detail.layer` and [`detail.context`](connected.md#follow-a-press) on a location press. Use `detail.context.opener` to return focus to the drawing or directory button that started the visit. Its `pr-update` is also a layout report and can fire on resize, while `pr-change` reports only a press that selects another place. Use [linkControls](link-controls.md) for a shared selection across different controls.
 
 ### Wait for the controller
 
@@ -177,12 +177,12 @@ definePlayroom('pr-picker', 'pr-sequence')
 for (const host of [picker, strip]) host.removeAttribute('manual')
 ```
 
-Saving to the current history entry is optional. Silent selection updates the sequence caption and buttons without writing to history. Here “notify” means calling `change` and emitting `pr-change` for a nonempty list.
+Saving to the current history entry is optional. Silent selection updates the sequence caption and buttons without writing to history. Here “notify” means calling `change` and emitting `pr-update` for a nonempty list. Only a new choice by the visitor also emits `pr-change`.
 
 | Action | Picker | Sequence |
 | --- | --- | --- |
 | Mount | Sets `aria-pressed` silently from `active` (default 0). | Selects and notifies before `pr-ready` unless `initial: false`. |
-| Repeat | Pressing the selected button notifies again. | Each enabled Next press advances or follows `end`. Selecting the current index again notifies. |
+| Repeat | Pressing the selected button notifies again, without `pr-change`. | Each enabled Next press advances or follows `end`. Selecting the current index again notifies. |
 | Reset | Call `controller(0)` to select silently. | `controller.reset()` selects index 0 and notifies. |
 | Browser Back | On a fresh load, restore the comic silently. | Use `select(index, { silent: true })`. A cached page can keep both live controls without another `pr-ready`. |
 
