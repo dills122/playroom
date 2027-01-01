@@ -20,7 +20,7 @@
 
 - `whenReady` now calls your callback with the controllers, in the order you passed the elements. A callback with an optional argument of its own now receives a controller there. Wrap it: `whenReady(hosts, () => start())`.
 - The classic `Playroom.picker()` and `Playroom.grid()` now skip buttons that belong to something inside them, such as a nested `data-pr-scope`, a `data-pr-command`, `pr-tabs` or an inner `pr-picker` (for `grid()`, an inner `pr-grid`). Indexes count the buttons that are left.
-- `worlds()` now throws for a room nested directly in another room. Put `data-pr-world` on a container around the inner rooms.
+- `worlds()` now throws for a room inside another room, at any depth, unless a `data-pr-scope` within the outer room holds it. Put `data-pr-world` on a container around the inner rooms.
 - TypeScript: `AutoLinkGroup` is now a union of ready and unready groups, so an `interface` cannot extend it. Use `type Named = AutoLinkGroup & { label: string }`.
 - TypeScript: `linkControls` no longer accepts a host typed with its own `controller` or `control`, such as `HTMLElement & { controller: MyController }`. Pass the element under its own type, as `document.querySelector('pr-picker')` returns it.
 
