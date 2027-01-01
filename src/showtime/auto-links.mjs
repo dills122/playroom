@@ -212,6 +212,13 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         }
     }
   }
+  // The option a field's markup asks for. A reset falls back to the first one
+  // that is enabled, as the browser does.
+  function authored(field, reset) {
+    const options = [...field.options]
+    return ([...options].reverse().find(o => o.defaultSelected) ||
+      (reset && options.find(o => !o.matches(':disabled'))))?.value
+  }
   // Fields change after the reset event, and a link applies them in a timeout of
   // its own, so no rescan runs until then. A reset that nothing canceled voids
   // the remembered choice, unless something newer has chosen, the link included.
@@ -227,7 +234,10 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       if (!pending.delete(settle)) return
       if (!event.defaultPrevented)
         for (const [group, field] of owned)
-          if (!(group.chosen > at)) group.reset = field
+          if (!(group.chosen > at))
+            // A link already on the default has nothing left to void.
+            group.reset = group.status === 'ready' &&
+              group.link.value[group.name] === authored(field, true) ? undefined : field
       schedule()
     }
     pending.set(settle, event)
@@ -282,11 +292,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     // After a reset, ask the reset field for its default. It may show something
     // else: a link that could not apply the reset wrote the old key back.
     const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
-    const options = native?.field ? [...native.field.options] : []
-    const authored = [...options].reverse().find(o => o.defaultSelected) ||
-      (group.reset && options.find(o => !o.matches(':disabled')))
     const preferred = previous == null && !group.reset
-      ? native?.current ?? parts[0].current : authored?.value
+      ? native?.current ?? parts[0].current
+      : native?.field && authored(native.field, group.reset)
     const initial = [previous, preferred, ...parts[0].available].find(key =>
       key && parts.every(part => part.available.includes(key)))
     try {

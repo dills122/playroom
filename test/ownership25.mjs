@@ -622,6 +622,13 @@ async function forgotten(p) {
     for (const el of menus) el.add(new Option('green'))
     result.afterMissed = await read()
 
+    // A reset with nothing to change leaves the choice to later list updates.
+    await start(both)
+    form.reset()
+    await tick()
+    for (const el of menus) el.prepend(new Option('green'))
+    result.unchanged = await read()
+
     // A disabled first option is not the default.
     const button = (key, off = '') => `<button type="button" data-key="${key}"${off}>${key}</button>`
     await start(`<pr-picker data-pr-link="g">${button('blue')}${button('red')}${button('gold', ' disabled')}</pr-picker>
@@ -649,6 +656,7 @@ async function forgotten(p) {
     restoredLater: ['ready', 'blue', 'blue', 'blue'],
     atOnce: ['ready', 'green', 'green', 'green'],
     afterMissed: ['ready', 'blue', 'blue', 'blue'],
+    unchanged: ['ready', 'red', 'red', 'red'],
     disabledFirst: ['ready', 'red', 'red'],
   })
 }
