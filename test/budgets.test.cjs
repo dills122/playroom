@@ -15,7 +15,9 @@ for (const [name, files, limit] of [
   ['reset-free', ['native.css'], 6.5 * 1024],
   ['element fallback styles', ['elements.css'], 768],
   // All 150 tags with their helpers. Individual imports stay much smaller.
-  ['web components', ['elements.js'], 44.75 * 1024],
+  // 0.25 keeps controllers through moves and redraws, releases what left before a
+  // newcomer draws, and tells helper buttons from choices.
+  ['web components', ['elements.js'], 45 * 1024],
   ['effects', ['effects.js'], 3 * 1024],
   ['motion', ['motion.js'], 2.5 * 1024],
   ['travel', ['travel.js'], 3 * 1024],
@@ -29,7 +31,8 @@ for (const [name, files, limit] of [
   ['scene connections', ['scene-links.js'], 2.75 * 1024],
   ['discovery tracking', ['discoveries.js'], 1.5 * 1024],
   ['sound cues', ['sound.js'], 2 * 1024],
-  ['linked controls', ['links.js'], 3.25 * 1024],
+  // 0.25 passes over controls that are off and tells helper buttons from choices.
+  ['linked controls', ['links.js'], 3.5 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.5 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {
