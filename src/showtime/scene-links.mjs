@@ -30,6 +30,8 @@ export function bindScene(map, {
 
   function progress(state) {
     for (const el of outputs) {
+      // Ownership can change synchronously, before the mutation observer runs.
+      if (!root.contains(el) || !matches(el, 'data-pr-progress')) continue
       if (!previous.has(el)) previous.set(el, el.textContent)
       const suffix = el.dataset.prUnit || 'visited'
       const text = state.count + ' of ' + state.total + ' ' + suffix
@@ -44,9 +46,11 @@ export function bindScene(map, {
     },
   })
   const seen = interactions.discoveries
+  const parameter = el => el.matches?.('input[type=range]') && matches(el, 'data-pr-parameter')
   function sync(value) {
     for (const slider of sliders)
-      if (slider.valueAsNumber !== value) slider.valueAsNumber = value
+      if (slider.valueAsNumber !== value && root.contains(slider) && parameter(slider))
+        slider.valueAsNumber = value
   }
   function refresh() {
     if (dead) return
@@ -66,14 +70,15 @@ export function bindScene(map, {
   // and text mutations from the progress display itself.
   const selector = 'input[data-pr-parameter],output[data-pr-progress]'
   const observer = new MutationObserver(records => {
-    if (records.some(record => record.type === 'attributes' ||
-      [...record.addedNodes, ...record.removedNodes].some(node =>
+    if (records.some(record => record.type === 'attributes'
+      ? record.attributeName !== 'type' || record.target.matches('input[data-pr-parameter]')
+      : [...record.addedNodes, ...record.removedNodes].some(node =>
         node.nodeType === 1 && (node.matches(selector) || node.querySelector(selector)))))
       refresh()
   })
   function input(event) {
     const el = event.target
-    if (el.matches?.('input[type=range]') && matches(el, 'data-pr-parameter'))
+    if (parameter(el))
       map.controller?.set(el.valueAsNumber)
   }
   function change(event) {
@@ -98,7 +103,8 @@ export function bindScene(map, {
     map.removeEventListener('pr-activate', activate)
     map.removeEventListener('pr-ready', refresh)
     interactions.destroy()
-    for (const [node, value] of previous) node.textContent = value
+    for (const [node, value] of previous)
+      if (!node.isConnected || matches(node, 'data-pr-progress')) node.textContent = value
     previous.clear()
   }
   const api = { discoveries: seen, refresh, destroy }
@@ -106,7 +112,7 @@ export function bindScene(map, {
   map.setAttribute('data-pr-scene-bound', '')
   refresh()
   observer.observe(root, { subtree: true, childList: true,
-    attributeFilter: ['data-pr-parameter', 'data-pr-progress', 'data-pr-unit'] })
+    attributeFilter: ['data-pr-parameter', 'data-pr-progress', 'data-pr-unit', 'data-pr-scope', 'type'] })
   root.addEventListener('input', input)
   map.addEventListener('pr-update', change)
   map.addEventListener('pr-activate', activate)
