@@ -20,6 +20,8 @@ const keys = $('keys')
 const tuners = [$('portraits'), $('lineup'), $('listings')]
 const modes = [...keys.children].map(key => key.dataset.mode)
 let mode = 'show'
+let current = shows[0]
+let comic, remote
 
 const airtime = s => `<time>${s.time} AM</time>`
 const face = s => `<img src="${s.slug}/portrait.svg" alt="">`
@@ -29,7 +31,7 @@ $('listings').innerHTML = shows.map((s,i) => `<button data-key="${s.slug}" data-
 
 function remember(text, panel = 0) {
   $('update').textContent = text
-  const channel = shows[channels.controller.index].slug
+  const channel = current.slug
   const previous = history.state?.tv
   if (previous?.channel === channel && previous.mode === mode && previous.panel === panel) return
   const state = { ...history.state, tv: { channel, mode, panel } }
@@ -42,17 +44,16 @@ function remember(text, panel = 0) {
 }
 
 function drawTV(focus = false, panel = 0) {
-  const channel = channels.controller.index
-  const s = shows[channel]
+  const s = current
   const poster = `<img class="poster" src="${s.slug}/wallpaper.svg" alt="">`
-  keys.controller.select(modes.indexOf(mode))
+  remote.select(modes.indexOf(mode))
   screen.querySelector('.guide').hidden = mode !== 'guide'
   strip.hidden = mode !== 'comic'
   program.hidden = mode === 'guide' || mode === 'comic'
   if (mode === 'comic') {
     $('issue').href = s.slug+'/comic.html'
     $('issue').firstElementChild.textContent = s.episode
-    strip.controller.select(panel)
+    comic.select(panel)
   } else if (mode === 'guide') {
     remember('Saturday TV Guide')
   } else if (mode === 'show') {
@@ -72,7 +73,7 @@ function drawTV(focus = false, panel = 0) {
     remember(s.name+' wallpaper')
   }
   if (focus) {
-    const target = mode === 'guide' ? $('listings').children[channel] :
+    const target = mode === 'guide' ? $('listings').querySelector('[aria-pressed="true"]') :
       mode === 'comic' ? strip.querySelector('button') : program.querySelector('.action')
     target.focus()
   }
@@ -91,14 +92,13 @@ channels.options = {
   format: number => 'CH 0'+number
 }
 strip.options = {
-  items: () => shows[channels.controller.index].story, initial: false,
+  items: () => current.story, initial: false,
   next: strip.querySelector('button'), position: $('page'), caption: $('speech'),
   format: (n, total) => n+'/'+total,
   last: 'Back to show', end: () => switchMode('show', true),
   change(line, index) {
-    const show = shows[channels.controller.index]
-    strip.querySelector('img').src = show.slug+'/panel-'+(index+1)+'.svg'
-    remember(show.name+' '+show.episode+' '+line, index)
+    strip.querySelector('img').src = current.slug+'/panel-'+(index+1)+'.svg'
+    remember(current.name+' '+current.episode+' '+line, index)
   }
 }
 
@@ -112,7 +112,9 @@ function savedChannel() {
 
 // Restore the dial without treating Back as a fresh tune.
 document.addEventListener('DOMContentLoaded', () => {
-  window.Playroom?.whenReady?.([strip, keys], () => {
+  window.Playroom?.whenReady?.([strip, keys], (pages, keypad) => {
+    comic = pages
+    remote = keypad
     const dial = Playroom.coordinateMotion?.($('portraits'), {
       groups: 'button[data-key]', parts: 'img', property: 'scale', activeClass: 'chosen'
     })
@@ -120,12 +122,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const tv = Playroom.linkControls?.({ channel: [channels, ...tuners] }, {
       initial: { channel: savedChannel().slug },
       render({ channel }, source) {
-        // All four tuners share this path. Restore the resting pose silently.
+        // Bind the dependent comic to the channel key before selecting any panel.
+        current = shows.find(show => show.slug === channel)
         dial?.update(button => button.dataset.key === channel, { instant: !source })
         if (source && (source === $('lineup') || mode === 'guide')) mode = 'show'
         const saved = !source && history.state?.tv
         if (!source) mode = modes.includes(saved?.mode) ? saved.mode : 'show'
-        const panel = Number.isInteger(saved?.panel) && shows[channels.controller.index].story[saved.panel] ? saved.panel : 0
+        const panel = Number.isInteger(saved?.panel) && current.story[saved.panel] ? saved.panel : 0
         drawTV(source === $('listings'), panel)
         document.querySelector('main').classList.add('live')
       }

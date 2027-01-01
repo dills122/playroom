@@ -27,7 +27,7 @@ const changedKeys = (a, b) =>
 const sameList = (a, b) => a?.length === b?.length && a?.every((item, i) => item === b[i])
 // Functions that can be replaced in place, besides change.
 const swappable = {
-  'pr-catalog': ['render', 'only'],
+  'pr-catalog': ['render', 'only', 'focusOnRemove'],
   'pr-path': ['onSelect'],
   'pr-command': ['run'],
 }
@@ -285,7 +285,7 @@ export function register(tag, classNames = tag, native = '', mount) {
             this.#options?.activate?.(key, layer, context)
             if (this.#target === node) emit('pr-activate', { key, layer, context })
           }
-          const controller = mount(node, options, this)
+          const controller = mount(node, options, this, emit)
           // Initial callbacks may remove or move their own element synchronously.
           if (this.#target !== node) return dispose(controller)
           this.#controller = controller

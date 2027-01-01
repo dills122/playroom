@@ -9,6 +9,8 @@ export type Destination = DestinationBase &
     | { kind: 'activity'; text?: string }
   )
 export interface WorldOptions {
+  /** Abort to destroy the world and release its history claim. */
+  signal?: AbortSignal
   /** Accepted activations only. Initial display and history restoration are silent. */
   onActivate?: (event: Activation) => void
   /** Name a site to persist its visits on this device. */

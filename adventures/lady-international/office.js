@@ -61,8 +61,7 @@ byId('remarks').options = {
     '“I have been advised to say I was asleep for eighteen hours. I was.”',
     '“That is an entirely different grey cat. My mask is navy.”'
   ],
-  next: byId('remark'), initial:0, end:'wrap',
-  change(text) { quote.textContent = text }
+  next: byId('remark'), caption: quote, end:'wrap'
 }
 
 const movie = byId('movie')
@@ -77,9 +76,6 @@ byId('clues').onclick = event => {
   event.currentTarget.textContent = visible ? 'Hide hints' : 'Show hints'
   audio.cue(visible ? 'twinkle' : 'button')
 }
-byId('reports').addEventListener('click', event => {
-  if (movie.paused && event.target.closest('button[aria-pressed="false"]')) audio.cue('chart')
-}, true)
 // Connected marks both controls. When one loses hover, keep the keyboard tip.
 for (const type of ['focusin','focusout','pointerover','pointerout']) {
   byId('office').addEventListener(type, event => {
@@ -185,8 +181,11 @@ byId('mode').onclick = () => { useStills = stills.hidden; present(useStills) }
 defineConnected()
 definePicker()
 defineSequence()
-whenReady([floor, document.querySelector('pr-picker'), byId('remarks')], () => {
-  links = autoLinks(byId('reports'))
+whenReady([floor, byId('remarks')], () => {
+  // Only a changed account should rustle the papers. Opening another file restores silently.
+  links = autoLinks(byId('reports'), {
+    onChange() { if (movie.paused) audio.cue('chart') }
+  })
   worlds(byId('agency'), {
     history: false,
     returnTarget: () => origin,

@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connect two radios · Playroom</title>
+  <link rel="icon" href="../../showcase/star.svg">
+  <link rel="stylesheet" href="../site.css">
+  <link rel="stylesheet" href="../snippets/snippets.css">
+  <script defer src="../site.js"></script>
+  <script defer src="../snippets/prism.min.js" data-manual></script>
+  <script defer src="../snippets/snippets.js"></script>
+  <link rel="stylesheet" href="../../dist/native.css">
+  <link rel="stylesheet" href="../../dist/elements.css">
+  <style>
+    body { margin: 0 }
+    h1, h2, h3 { margin: 0 }
+    .pr-banner { text-align: center; padding: 2rem 1rem }
+    main.pr-container { --pr-container-width: 54.5rem; padding: clamp(1rem, 4vw, 2rem) .75rem }
+    .pr-collection { --pr-item-min: 21rem }
+    .pr-card > .pr-heading { display: flex; align-items: center; justify-content: space-between }
+    .pr-card > .pr-heading::after {
+      content: ""; width: 3rem; height: 1.5rem; opacity: .65;
+      background: radial-gradient(circle, currentColor 2px, transparent 2.5px) 0 0 / 8px 8px;
+    }
+    .pr-label::before {
+      content: ""; display: inline-block; background: #cb3931;
+      width: .6rem; height: .6rem; border-radius: 50%; margin-right: .45rem;
+    }
+    .pr-input { width: 100% }
+    .pr-collection > *, main > *, .docs-code { min-width: 0 }
+    .pr-collection { display:grid; gap:1rem }
+    main { overflow-wrap:anywhere }
+    main p { margin:0 }
+    main li + li { margin-top:.6rem }
+    output { display: block; font-weight: bold; font-size: 1.25rem }
+    @media (max-width: 23rem) {
+      .pr-card { padding: 1rem }
+      .pr-panel { padding: .75rem }
+      .pr-label { font-size: .75rem }
+    }
+  </style>
+</head>
+<body data-playroom="garden">
+  <div data-pr-site="components" data-compact></div>
+  <header class="pr-banner">
+    <h1 class="pr-display">Treehouse Radio</h1>
+  </header>
+  <main class="pr-container pr-stack">
+    <div class="pr-cluster"><a href="../components/index.html#link-controls">← Link controls</a>
+      <a href="../inspector/index.html">Inside the inspector</a></div>
+    <h2 class="pr-heading">Two radios, one reusable component</h2>
+    <p>Choose a station on the porch, pick an episode and try the loft. Both radios use the same keys. Each remembers its own station and the last episode for each station. The display simulates tuning without playing audio.</p>
+    <div class="pr-cluster">
+      <button id="remount" type="button" class="pr-button">Reconnect porch</button>
+      <strong id="counter" class="pr-chip" aria-live="polite">Changes · 0</strong>
+      <span id="status" role="status">Try pressing the same station twice.</span>
+    </div>
+    <div class="pr-collection" id="radios">
+    <section class="pr-card pr-stack" aria-labelledby="porch-title">
+      <h2 class="pr-heading" id="porch-title">Front porch</h2>
+      <tree-radio id="porch" class="pr-stack" data-pr-scope></tree-radio>
+    </section>
+    <section class="pr-card pr-stack" aria-labelledby="loft-title">
+      <h2 class="pr-heading" id="loft-title">Upstairs loft</h2>
+      <tree-radio id="loft" class="pr-stack" data-pr-scope></tree-radio>
+    </section>
+    </div>
+    <article class="pr-panel pr-stack">
+      <h2 class="pr-heading">How the pieces fit</h2>
+      <ol>
+        <li><b>Share a choice.</b> A station button and a menu option use the same key. Either control changes the visible panel.</li>
+        <li><b>Nest a choice.</b> The station panel listens to its radio. A scope inside the panel owns its episode menu. A scope on the panel itself would hide the parent connection.</li>
+        <li><b>Save once.</b> Only the changed group writes. Each storage key includes the radio, the group and the station when needed.</li>
+        <li><b>Reconnect.</b> Choose Reconnect porch. The previous owner stops, the new one waits for each group and restores it. The counter should stay put.</li>
+      </ol>
+      <p>Tab between controls. Use Space or Enter on a station button. Native menus use your system’s keyboard controls. For an arrow-key tab list with associated panels, use <a href="../components/index.html#tabs">Tabs</a>.</p>
+    </article>
+    <article class="pr-stack">
+      <h2 class="pr-heading">Use this in your own page</h2>
+      <p>Install <code>playroom-theme</code>. Serve its <code>dist/</code> and <code>fonts/</code> together under <code>/playroom/</code>. Copy this HTML into a new file. Give every radio a unique ID. This demo uses episode titles as keys. Use stable IDs and a separate display label for titles you plan to edit.</p>
+      <pre id="example" data-snippet="html"></pre>
+      <p>Working in Astro? <a href="../../starters/astro/index.html">Build Pinecone FM</a> to see how to mount and clean up a radio across page changes. <a href="../research/layout-lab/connected.html#cloud-nine">Follow a sign in Layout Lab</a> to try a picture instead of buttons.</p>
+    </article>
+  </main>
+
+  <template id="receiver">
+    <pr-picker data-pr-link="station" class="pr-nav" role="group" aria-label="Station">
+      <button type="button" data-key="marsh">Marsh FM</button>
+      <button type="button" data-key="trail">Trail AM</button>
+    </pr-picker>
+    <label>Station
+      <select class="pr-input" data-pr-link="station">
+        <option value="trail">820 · Trail AM</option>
+        <option value="marsh" selected>93.1 · Marsh FM</option>
+      </select>
+    </label>
+    <section data-pr-panel="station" data-key="marsh" class="pr-panel">
+      <div data-pr-scope class="pr-stack">
+        <h3 class="pr-label">Now playing · Marsh FM</h3>
+        <output data-pr-output="episode">Frog chorus</output>
+        <label>Episode
+          <select data-pr-link="episode" class="pr-input">
+            <option value="Frog chorus">Frog chorus · 3 min</option>
+            <option value="Firefly hour">Firefly hour · 5 min</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <section data-pr-panel="station" data-key="trail" class="pr-panel" hidden>
+      <div data-pr-scope class="pr-stack">
+        <h3 class="pr-label">Now playing · Trail AM</h3>
+        <output data-pr-output="episode">Deer tracks</output>
+        <label>Episode
+          <select data-pr-link="episode" class="pr-input">
+            <option value="Deer tracks">Deer tracks · 8 min</option>
+            <option value="Pinecone patrol">Pinecone patrol · 4 min</option>
+          </select>
+        </label>
+      </div>
+    </section>
+  </template>
+
+  <script src="../../dist/elements.js"></script>
+  <script src="../../dist/auto-links.js"></script>
+  <script id="component">
+    customElements.define('tree-radio', class extends HTMLElement {
+      connectedCallback() {
+        this.replaceChildren(document.querySelector('#receiver').content.cloneNode(true))
+        const key = (name, scope) =>
+          ['playroom.docs.radio', this.id, name, scope.closest('[data-pr-panel]')?.dataset.key].filter(Boolean).join('.')
+        this.links = Playroom.autoLinks(this, {
+          onChange: ({ name, scope, value }) => {
+            try { localStorage.setItem(key(name, scope), value) }
+            catch { this.dispatchEvent(new Event('storage-unavailable')) }
+          },
+        })
+        const restore = (name, scope) => {
+          let saved
+          try { saved = localStorage.getItem(key(name, scope)) }
+          catch { return }
+          if (saved) this.links.whenReady(name, () => this.links.restore(name, saved, scope), scope)
+        }
+        restore('station', this)
+        for (const strip of this.querySelectorAll('[data-pr-scope]')) restore('episode', strip)
+      }
+      disconnectedCallback() { this.links.destroy() }
+    })
+  </script>
+  <script>
+    const porch = document.querySelector('#porch')
+    const statusLine = document.querySelector('#status')
+    const count = document.querySelector('#counter')
+    let changes = 0
+    document.querySelector('#radios').addEventListener('pr-link-change', ({ detail }) => {
+      count.textContent = 'Changes · ' + ++changes
+      statusLine.textContent = detail.name + ' → ' + detail.value
+    })
+    for (const radio of document.querySelectorAll('tree-radio'))
+      radio.addEventListener('storage-unavailable', () => { statusLine.textContent = 'Storage unavailable. Choices will last until you reconnect.' })
+    document.querySelector('#remount').onclick = () => {
+      const container = porch.parentNode
+      porch.remove()
+      container.append(porch)
+      statusLine.textContent = 'Front porch reconnected.'
+    }
+    // The snippet and the running demo share their markup and controller.
+    document.querySelector('#example').textContent = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Treehouse Radio</title>
+  <link rel="stylesheet" href="/playroom/dist/native.css">
+  <link rel="stylesheet" href="/playroom/dist/elements.css">
+</head>
+<body data-playroom="garden">
+  <main class="pr-container pr-collection">
+    <section class="pr-card pr-stack">
+      <h2 class="pr-heading">Front porch</h2>
+      <tree-radio id="porch" class="pr-stack" data-pr-scope></tree-radio>
+    </section>
+    <section class="pr-card pr-stack">
+      <h2 class="pr-heading">Upstairs loft</h2>
+      <tree-radio id="loft" class="pr-stack" data-pr-scope></tree-radio>
+    </section>
+  </main>
+  ${document.querySelector('#receiver').outerHTML}
+  <script src="/playroom/dist/elements.js"><\/script>
+  <script src="/playroom/dist/auto-links.js"><\/script>
+  <script>${document.querySelector('#component').textContent}<\/script>
+</body>
+</html>`
+  </script>
+</body>
+</html>

@@ -160,10 +160,10 @@ module.exports = function buildElements(catalog) {
   ]
   const auto = [
     ...entry,
-    "import { whenReady } from './src/elements/ready.mjs'",
-    "globalThis.Playroom = Object.assign(globalThis.Playroom || {}, { whenReady })",
+    "import { whenReady, onHost } from './src/elements/ready.mjs'",
+    "globalThis.Playroom = Object.assign(globalThis.Playroom || {}, { whenReady, onHost })",
   ]
-  entry.push("export { whenReady } from './src/elements/ready.mjs'")
+  entry.push("export { whenReady, onHost } from './src/elements/ready.mjs'")
   const names = [],
     tags = [],
     types = [],
@@ -223,7 +223,7 @@ module.exports = function buildElements(catalog) {
     auto.push(call)
     entry.push('export function define' + name + '() { return ' + call + ' }')
     const { options, controller } = signature(id, mod, fn)
-    tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '>')
+    tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '> & { readonly localName: ' + literal + ' }')
     types.push('export function define' + name + '(): CustomElementConstructor | undefined')
     const description =
       (elements[tag].description || info.description) +
@@ -262,6 +262,7 @@ module.exports = function buildElements(catalog) {
         'pr-ready',
         'pr-error',
         ...(bindings[id] ? ['pr-change'] : []),
+        ...(id === 'picker' ? ['pr-redraw'] : []),
         ...(id === 'picture' ? ['pr-image'] : []),
         ...(id === 'connected' ? ['pr-activate'] : []),
       ].map((name) => ({ name, type: { text: 'CustomEvent' } })),
@@ -356,12 +357,33 @@ declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-link-change': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkChange>
+    'pr-link-error': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkGroup>
     'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl; context: import("../src/showtime/connected.mjs").ActivationContext }>
     'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
+    'pr-redraw': CustomEvent<{ control: HTMLElement; controller: unknown }>
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
+type ControllerOf<H> = H extends { readonly controller: infer C } ? Exclude<C, undefined> : unknown
+type Controllers<H extends readonly HTMLElement[]> = { -readonly [K in keyof H]: ControllerOf<H[K]> }
+/** Called once with the live controllers in the same order as the input elements. */
+export function whenReady<const H extends readonly HTMLElement[]>(hosts: H, callback: (...controllers: Controllers<H>) => void, options?: { signal?: AbortSignal }): () => void
 export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
+type ChangeArgs<H> = H extends { options?: infer O }
+  ? NonNullable<O> extends { change?: infer F }
+    ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
+    : unknown[]
+  : unknown[]
+type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
+type Detail<H, E extends HostEvent> = E extends 'pr-ready'
+  ? { control: HTMLElement; controller: H extends { readonly controller: infer C } ? C : unknown }
+  : E extends 'pr-change' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
+  : HTMLElementEventMap[E]['detail']
+/** Listen only to this host. Events bubbling from its children are ignored. */
+export function onHost<H extends HTMLElement, E extends HostEvent>(host: H, type: E,
+  callback: (detail: Detail<H, E>, event: CustomEvent<Detail<H, E>>) => void,
+  options?: { signal?: AbortSignal }): () => void
 export function definePlayroom(...names: PlayroomTag[]): void
 ${types.join('\n')}
 `

@@ -1,1 +1,0 @@
-import{r,t}from"./scene-links.lrcpH7Ok.js";import{n,t as e}from"./map.GKYaOM6u.js";var i=document.getElementById(`bay`),a=document.querySelector(`main`);if(i&&a){let o=n(a,{history:!1});t(i,{project:e,world:o,breakpoint:460}),r()}

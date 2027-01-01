@@ -1,7 +1,13 @@
+import { ownedButtons } from '../owned-buttons.mjs'
 import { linkControls } from './links.mjs'
 
 const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
+const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
+const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
+const inputs = ['change', 'pr-change', 'pr-activate']
+// Each owner marks its root, on a symbol that separate classic bundles share.
+const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
 const emit = (host, type, detail) =>
   host.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }))
@@ -10,7 +16,7 @@ const emit = (host, type, detail) =>
 // map redraw or a change to a caption must never tear down the connection.
 function describe(host, buttons) {
   const tag = host.localName
-  const field = tag === 'select' ? host : tag === 'pr-select' ? host.querySelector('select') : null
+  const field = tag === 'select' ? host : tag === 'pr-select' ? host.querySelector('select') : undefined
   let nodes = [], keys = [], current
   const signature = [host, field, field?.form, field?.multiple]
   if (field) {
@@ -18,11 +24,15 @@ function describe(host, buttons) {
     keys = nodes.map(option => option.value)
     current = field.value
   } else if (tag === 'pr-picker' || tag === 'pr-tabs') {
-    nodes = [...(host.control || host).querySelectorAll(tag === 'pr-picker' ? 'button' : '[role="tab"]')]
-    // A picker binds listeners to the buttons present when it mounts. A
-    // framework can replace those buttons without replacing the host.
+    // Rebind before reading the index. A picker can do that in place, so a
+    // controller the page holds survives.
+    const inPlace = host.controller?.rebind && host.contains(host.control)
+    if (inPlace) host.controller.rebind()
+    nodes = ownedButtons(host.control || host, tag === 'pr-picker' ? 'button' : '[role="tab"]')
+    // Other controllers bind once. A framework can replace their buttons
+    // without replacing the host.
     const before = buttons.get(host)
-    if (host.controller && before?.controller === host.controller && !same(before.nodes, nodes))
+    if (!inPlace && host.controller && before?.controller === host.controller && !same(before.nodes, nodes))
       host.refresh()
     buttons.set(host, { nodes, controller: host.controller })
     keys = nodes.map(button => button.dataset.key)
@@ -37,13 +47,15 @@ function describe(host, buttons) {
     current = host.controller.report.selected
   }
   const disabled = nodes.filter(node => node.matches(':disabled'))
-  signature.push(host.controller, host.hasAttribute('manual'), ...nodes, ...keys, ...disabled)
+  // A frame may reorder the same map controls with no effect on this link.
+  signature.push(host.controller, host.hasAttribute('manual'), ...nodes,
+    ...(tag === 'pr-connected' ? [...keys].sort() : keys), ...disabled)
   const available = disabled.length ? keys.filter((_, i) => !nodes[i].matches(':disabled')) : keys
   return { host, field, current, available, signature }
 }
 
 function snapshot({ name, scope, controls, link, status, message }) {
-  return { name, scope, controls: [...controls], status, message, value: link?.value?.[name] }
+  return { name, scope, controls: [...controls], status, message, value: status === 'ready' ? link.value[name] : undefined }
 }
 
 // These mirrors never act as inputs. Don't replace nested markup or reset
@@ -62,14 +74,78 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   if (!root?.querySelectorAll) throw new TypeError('autoLinks needs a document, element or shadow root.')
   const buttons = new WeakMap()
   const failures = new WeakMap()
-  let groups = [], queued = false, stopped = false, scanning = false
+  const waiting = new Set()
+  const pending = new Map()
+  let groups = [], queued = false, stopped = false, scanning = false, clock = 0, watched
   const find = (name, scope) => groups.find(g => g.name === name && g.scope === scope)
+  const scopeOf = host => {
+    const boundary = host.closest('[data-pr-scope]')
+    return boundary && root.contains(boundary) ? boundary : root
+  }
+  // A nested owner keeps its controls. Panels and outputs follow them, so one
+  // whose own group has no control there still follows the outer choice.
+  const foreign = (host, name) => {
+    for (let node = host.parentNode; node && node !== root; node = node.parentNode)
+      if (node[owners]?.size && (host.matches(marker) ||
+        Array.from(node.querySelectorAll(marker)).some(el =>
+          nameOf(el) === name && scopeOf(el) === scopeOf(host) && direct(el, node)))) return true
+    return false
+  }
+  function direct(el, owner) {
+    while ((el = el.parentNode) !== owner) if (el[owners]?.size) return false
+    return true
+  }
+  // An omitted scope means the root's own group, or else the only one with
+  // that name. Null when several scopes have it and none is the root.
+  function locate(name) {
+    const found = new Set(Array.from(root.querySelectorAll(marker))
+      .filter(host => nameOf(host) === name && !foreign(host, name)).map(scopeOf))
+    if (found.has(root) || !found.size) return root
+    return found.size === 1 ? [...found][0] : null
+  }
   const api = {
     get groups() { return groups.map(snapshot) },
-    restore(name, value, scope = root) {
-      return find(name, scope)?.link?.restore({ [name]: value }) ?? false
+    restore(name, value, scope) {
+      // Only undefined is omitted. A null from a missed lookup matches nothing.
+      const at = scope === undefined ? locate(name) : scope
+      if (scope === undefined && !at) console.warn(ambiguous(name))
+      const group = find(name, at)
+      const done = group?.link?.restore({ [name]: value }) ?? false
+      // What the page restores is newer than any reset before it.
+      if (done) { group.chosen = ++clock; group.reset = undefined }
+      return done
     },
-    refresh, destroy,
+    whenReady(name, callback, scope) {
+      const cancel = () => { waiting.delete(check) }
+      function check() {
+        const at = scope === undefined ? locate(name) : scope
+        // Waiting on would hand the callback whichever copy outlives the others.
+        if (scope === undefined && !at) {
+          console.warn(ambiguous(name))
+          return cancel()
+        }
+        const group = find(name, at)
+        if (group?.status !== 'ready') return
+        cancel()
+        callback(snapshot(group))
+      }
+      if (!stopped) {
+        waiting.add(check)
+        if (!scanning) {
+          refresh(name, scope)
+          // Nothing was rescanned when the scope is ambiguous.
+          if (waiting.has(check)) check()
+        }
+      }
+      return cancel
+    },
+    // Fields are final once a reset has been dispatched, so an explicit
+    // refresh does not wait for the timer.
+    refresh(name, scope) {
+      for (const [settle, event] of pending) if (!event.eventPhase) settle()
+      return refresh(name, scope)
+    },
+    destroy,
   }
   if (signal?.aborted) { stopped = true; return api }
   const observer = new MutationObserver(records => {
@@ -98,12 +174,83 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     if (!target.matches?.(marker)) return
     if (type === 'pr-error') failures.set(target, detail?.error?.message || 'Check the controller options.')
     else failures.delete(target)
-    const group = groups.find(g => g.controls.includes(target))
+    invalidate(groups.find(g => g.controls.includes(target)))
+  }
+  function invalidate(group) {
     if (group) {
-      group.link?.destroy()
       group.stale = true
+      group.status = 'waiting'
+      group.message = 'The controls changed. Refresh this group after rendering.'
+      group.link?.destroy()
     }
     schedule()
+  }
+  // A nested owner that mounts takes its controls. One that goes returns them.
+  function nested({ target }) {
+    if (target === root) return
+    for (const group of groups)
+      if (group.controls.some(host => target.contains(host))) invalidate(group)
+    schedule()
+  }
+  // A control moved from another owner can arrive before that owner lets go.
+  function released({ target }) {
+    const group = groups.find(g => g.status === 'error' && g.controls.includes(target))
+    if (group) invalidate(group)
+  }
+  // With no link, nothing hears the visitor. What they choose then is newer
+  // than the remembered choice, and than any reset before it.
+  function touched(event) {
+    const { type, target, detail } = event
+    if (type === 'reset') return resetting(event)
+    for (const group of groups) {
+      if (group.status === 'ready') continue
+      for (const { host, field = host } of group.parts)
+        if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
+          group.chosen = ++clock
+          group.reset = undefined
+          if (group.last !== undefined) group.last = detail?.key ?? describe(host, buttons).current
+        }
+    }
+  }
+  // The option a field's markup asks for. A reset falls back to the first one
+  // that is enabled, as the browser does.
+  function authored(field, reset) {
+    const options = [...field.options]
+    return ([...options].reverse().find(o => o.defaultSelected) ||
+      (reset && options.find(o => !o.matches(':disabled'))))?.value
+  }
+  // Fields change after the reset event, and a link applies them in a timeout of
+  // its own, so no rescan runs until then. A reset that nothing canceled voids
+  // the remembered choice, unless something newer has chosen, the link included.
+  function resetting(event) {
+    const at = ++clock
+    // A shadow tree's event loses its target once dispatched. Read it now.
+    const owned = groups.flatMap(group => {
+      const field = group.parts.find(part => part.field?.form === event.target)?.field
+      return field ? [[group, field]] : []
+    })
+    if (!owned.length) return
+    function settle() {
+      if (!pending.delete(settle)) return
+      if (!event.defaultPrevented)
+        for (const [group, field] of owned)
+          if (!(group.chosen > at))
+            // A link already on the default has nothing left to void.
+            group.reset = group.status === 'ready' &&
+              group.link.value[group.name] === authored(field, true) ? undefined : field
+      schedule()
+    }
+    pending.set(settle, event)
+    setTimeout(() => setTimeout(settle))
+  }
+  // A map reports every layout pass, including its own selection paints.
+  // Retire the listener only for an actual change to the set of keys.
+  function layout({ target }) {
+    if (target.localName !== 'pr-connected' || !target.controller) return
+    const group = groups.find(g => g.controls.includes(target))
+    const keys = group?.parts[group.controls.indexOf(target)]?.available
+    const controls = target.controller.report.controls
+    if (keys && (keys.length !== controls.length || controls.some(c => !keys.includes(c.key)))) invalidate(group)
   }
   function connect(group, previous) {
     const { name, controls, scope, parts } = group
@@ -115,7 +262,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       onError?.(report)
     }
     if (!controls.length) {
-      group.message = 'Add a control with data-pr-link="' + name + '" in this scope.'
+      group.message = group.views.includes(scope)
+        ? 'Move data-pr-scope inside the panel or output so it can follow "' + name + '" in the parent.'
+        : 'Add a control with data-pr-link="' + name + '" in this scope.'
       return
     }
     if (!name) return problem('Give data-pr-link a group name.')
@@ -138,9 +287,14 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       return
     }
 
-    // Preserve a shared key when possible. A native field also carries the
-    // browser's restored selection, which can differ from the HTML default.
-    const preferred = parts.find(item => item.field)?.current ?? parts[0].current
+    // Honor native restoration on first mount. After removal, browsers can
+    // pick different survivors for the same keyed DOM patch. Use author order.
+    // After a reset, ask the reset field for its default. It may show something
+    // else: a link that could not apply the reset wrote the old key back.
+    const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
+    const preferred = previous == null && !group.reset
+      ? native?.current ?? parts[0].current
+      : native?.field && authored(native.field, group.reset)
     const initial = [previous, preferred, ...parts[0].available].find(key =>
       key && parts.every(part => part.available.includes(key)))
     try {
@@ -148,6 +302,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         initial: { [name]: initial },
         render(state, source) {
           const value = state[name]
+          // The visitor, or the link applying a reset.
+          if (source) { group.chosen = ++clock; group.reset = undefined }
           display(group.views, value)
           render?.({ name, scope, value, source })
         },
@@ -156,25 +312,41 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           emit(source, 'pr-link-change', detail)
           onChange?.(detail)
         },
-      })
+      }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope &&
+        !foreign(host, name))
       if (stopped) group.link.destroy()
       group.status = 'ready'
+      group.reset = undefined
     } catch (error) {
       problem(error.message)
     }
   }
-  function refresh() {
-    if (stopped || scanning) return
+  function refresh(name, scope) {
+    const named = name !== undefined
+    const at = named ? scope === undefined ? locate(name) : scope : root
+    // Fields still hold old values while a reset is pending. It rescans after.
+    if (!stopped && !scanning && !pending.size && at) scan(named && { name, scope: at })
+    if (!named) return
+    const group = find(name, at)
+    if (group && !scanning) return snapshot(group)
+    const message = stopped ? 'This link owner was destroyed.' : scanning || pending.size
+      ? 'Refresh after rendering finishes.'
+      : !at && scope === undefined ? ambiguous(name)
+      : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
+    return { name, scope: at || root, controls: [], status: 'waiting', message, value: undefined }
+  }
+  function scan(target) {
     scanning = true
     try {
       const scopes = new Map()
       const next = []
       for (const host of root.querySelectorAll(bindings)) {
-        const boundary = host.closest('[data-pr-scope]')
-        const scope = boundary && root.contains(boundary) ? boundary : root
+        const scope = scopeOf(host)
+        const name = nameOf(host)
+        if (target && (target.scope !== scope || target.name !== name)) continue
+        if (foreign(host, name)) continue
         if (!scopes.has(scope)) scopes.set(scope, new Map())
         const scoped = scopes.get(scope)
-        const name = (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
         if (!scoped.has(name)) {
           const group = { name, scope, status: 'waiting', controls: [], parts: [], views: [] }
           next.push(group)
@@ -189,10 +361,13 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         group.parts.push(describe(host, buttons))
       }
       const start = []
-      const keep = new Set()
+      const keep = new Set(target
+        ? groups.filter(g => g.scope !== target.scope || g.name !== target.name)
+        : [])
       const updated = next.map(group => {
         const before = find(group.name, group.scope)
-        if (before && !before.stale && same(before.controls, group.controls) &&
+        if (before && !before.stale && !(target && before.status === 'error') &&
+          same(before.controls, group.controls) &&
           (group.controls.length !== 1 || !!before.views.length === !!group.views.length) &&
           group.parts.every((part, i) => same(before.parts[i].signature, part.signature))) {
           before.views = group.views
@@ -200,13 +375,27 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           keep.add(before)
           return before
         }
-        const previous = before?.controls.some(el => group.controls.includes(el))
-          ? before.link?.value?.[group.name] : undefined
-        start.push([group, previous, before?.link])
+        // A group out of step, such as one whose options arrive a control at a
+        // time, has no link. It keeps its last choice until it has one again.
+        const held = before?.controls.some(el => group.controls.includes(el))
+        group.last = held ? before.link?.value?.[group.name] ?? before.last : undefined
+        group.reset = held ? before.reset : undefined
+        start.push([group, group.reset ? undefined : group.last, before?.link])
         return group
       })
-      for (const group of groups) if (!keep.has(group)) group.link?.destroy()
-      groups = updated
+      // A form outside the root can own a field inside it. Its reset is heard
+      // only from the document or shadow root they share.
+      // The root keeps its own listener, so a root that later moves still hears.
+      watched?.removeEventListener('reset', touched, true)
+      if (!stopped)
+        for (const node of [watched = root.getRootNode(), root]) node.addEventListener('reset', touched, true)
+      const dropped = groups.filter(group => !keep.has(group))
+      for (const group of dropped) group.link?.destroy()
+      if (target) {
+        const index = groups.findIndex(g => g.scope === target.scope && g.name === target.name)
+        if (index < 0) groups.push(...updated)
+        else groups.splice(index, 1, ...updated)
+      } else groups = updated
       for (const [group, previous, bound] of start) {
         if (stopped) break
         connect(group, previous)
@@ -214,29 +403,50 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         // group with no usable key must stop advertising the old selection.
         if (bound && !group.link) display(group.views, '')
       }
+      // Tell the owner a control moved to that it is free to claim now.
+      for (const group of dropped)
+        for (const host of group.controls)
+          if (!groups.some(g => g.controls.includes(host))) emit(host, 'pr-link-free')
     } finally {
       scanning = false
     }
+    for (const check of waiting) check()
   }
   function destroy() {
     if (stopped) return
     stopped = true
     observer.disconnect()
+    waiting.clear()
+    const marked = root[owners]?.delete(api)
+    for (const type of inputs) root.removeEventListener(type, touched, true)
+    for (const node of [watched, root]) node?.removeEventListener('reset', touched, true)
+    root.removeEventListener('pr-link-root', nested)
+    root.removeEventListener('pr-link-free', released)
+    root.removeEventListener('pr-change', layout, true)
     root.removeEventListener('pr-ready', upgraded, true)
     root.removeEventListener('pr-error', upgraded, true)
     signal?.removeEventListener('abort', destroy)
     for (const group of groups) group.link?.destroy()
     groups = []
+    if (marked) emit(root, 'pr-link-root')
   }
   observer.observe(root, {
     subtree: true, childList: true, characterData: true,
     attributeFilter: ['data-pr-link', 'data-pr-scope', 'data-pr-panel', 'data-pr-output',
-      'data-key', 'role', 'disabled', 'manual', 'form', 'multiple', 'value'],
+      'data-pr-command', 'data-key', 'role', 'disabled', 'manual', 'form', 'multiple', 'value'],
   })
+  root.addEventListener('pr-change', layout, true)
   root.addEventListener('pr-ready', upgraded, true)
   root.addEventListener('pr-error', upgraded, true)
+  for (const type of inputs) root.addEventListener(type, touched, true)
+  root.addEventListener('pr-link-root', nested)
+  root.addEventListener('pr-link-free', released)
   signal?.addEventListener('abort', destroy, { once: true })
   try {
+    if (root.nodeType === 1) {
+      (root[owners] ||= new Set()).add(api)
+      emit(root, 'pr-link-root')
+    }
     refresh()
     return api
   } catch (error) {

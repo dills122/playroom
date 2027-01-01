@@ -29,11 +29,9 @@ const links = Playroom.autoLinks(radio, {
   },
 })
 let tools
-Playroom.whenReady([dial, radio.querySelector('pr-picker')], () => {
-  queueMicrotask(() => {
-    tools = Playroom.inspect(radio, {
-      links, mount: document.querySelector('#tools'), tab: 'Connections',
-    })
+links.whenReady('station', () => {
+  tools = Playroom.inspect(radio, {
+    links, mount: document.querySelector('#tools'), tab: 'Connections',
   })
 })
 const fault = document.querySelector('#fault')

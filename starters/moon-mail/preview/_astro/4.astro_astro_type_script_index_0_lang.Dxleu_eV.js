@@ -1,1 +1,0 @@
-import{n as e,t}from"./dialogs.C6b7vmOX.js";e(),t(document,{onActivate({opener:e}){e?.querySelector(`.pr-chip`)?.removeAttribute(`hidden`)}});

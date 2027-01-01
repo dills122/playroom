@@ -2,7 +2,7 @@
 import { stations } from '../stations.js'
 const { slotKey, name = 'Woodland radio' } = Astro.props
 ---
-<pine-radio role="group" aria-label={name} data-slot={slotKey} data-station="pine">
+<pine-radio data-pr-scope role="group" aria-label={name} data-slot={slotKey} data-station="pine">
   <div class="cabinet">
     <div class="plate">
       <b>★ PINECONE FM</b><span data-locked>On air</span>
@@ -36,12 +36,12 @@ const { slotKey, name = 'Woodland radio' } = Astro.props
       <div class="grille"></div>
     </div>
     <div class="tuner">
-      <pr-picker class="pr-nav" role="group" aria-label="Station presets">
+      <pr-picker data-pr-link="station" class="pr-nav" role="group" aria-label="Station presets">
         {stations.map(s => <button type="button" data-key={s.id}>{s.name}</button>)}
       </pr-picker>
-      <pr-sequence manual>
+      <pr-sequence data-pr-link="station" manual>
         <button class="pr-button" type="button" data-prev aria-label="Previous station">◀</button>
-        <pr-select>
+        <pr-select data-pr-link="station">
           <select class="pr-input" aria-label="Frequency">
             {stations.map(s => <option value={s.id}>{s.number} FM</option>)}
           </select>
@@ -76,6 +76,7 @@ const { slotKey, name = 'Woodland radio' } = Astro.props
 
     disconnectedCallback() {
       this.session?.abort()
+      delete this.dataset.ready
     }
   }
   if (!customElements.get('pine-radio')) customElements.define('pine-radio', PineRadio)

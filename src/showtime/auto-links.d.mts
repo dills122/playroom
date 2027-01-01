@@ -1,14 +1,22 @@
 export type AutoLinkRoot = Document | Element | ShadowRoot
 
-export interface AutoLinkGroup {
+interface AutoLinkIdentity {
   readonly name: string
   /** Nearest data-pr-scope element, or the owner passed to autoLinks. */
   readonly scope: AutoLinkRoot
   readonly controls: readonly HTMLElement[]
-  readonly status: 'ready' | 'waiting' | 'error'
-  readonly value: string | undefined
-  readonly message: string | undefined
 }
+
+export interface ReadyLinkGroup extends AutoLinkIdentity {
+  readonly status: 'ready'
+  readonly value: string
+  readonly message: undefined
+}
+export type AutoLinkGroup = ReadyLinkGroup | (AutoLinkIdentity & {
+  readonly status: 'waiting' | 'error'
+  readonly value: undefined
+  readonly message: string
+})
 
 export interface AutoLinkRender {
   readonly name: string
@@ -28,8 +36,16 @@ export interface AutoLinkChange extends AutoLinkRender {
 export interface AutoLinks {
   /** A new snapshot on each read. */
   readonly groups: readonly AutoLinkGroup[]
-  /** Silently repaint a ready group. Scope defaults to the mounted root. */
+  /**
+   * Silently repaint a ready group. Without a scope, this and the methods below
+   * use the root's group, or else the only group with that name. A name in
+   * several scopes needs one.
+   */
   restore(name: string, value: string, scope?: AutoLinkRoot): boolean
+  /** Run once when a group is usable, including after late registration. Returns a cancellation function. */
+  whenReady(name: string, callback: (group: ReadyLinkGroup) => void, scope?: AutoLinkRoot): () => void
+  /** Reconcile one group after committing DOM changes. Check status before reading value. */
+  refresh(name: string, scope?: AutoLinkRoot): AutoLinkGroup
   refresh(): void
   destroy(): void
 }

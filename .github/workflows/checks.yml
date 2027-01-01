@@ -103,6 +103,8 @@ jobs:
           path: ${{ runner.temp }}/evidence/treehouse-frames/
           if-no-files-found: ignore
       - run: npm run test:authoring
+      - run: npm run test:composition
+      - run: npm run test:lab66
       - run: npm run test:scenes
 
   web-components:

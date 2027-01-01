@@ -1,5 +1,6 @@
 // Keep instance state in the existing public helpers. Each binding returns its cleanup handle.
 import * as controls from 'playroom-theme/playroom'
+import { ownedButtons } from '../owned-buttons.mjs'
 import * as lists from 'playroom-theme/collection'
 import * as progress from 'playroom-theme/progress'
 import { tabs as bindTabs, toastQueue } from '../showtime/studio.mjs'
@@ -53,7 +54,50 @@ export function guide(node, options) {
 }
 
 export const scene = (node) => controls.scene(node)
-export const picker = (node, o) => controls.picker(node, o.active ?? 0, o.change)
+// The page may hold a picker's controller. A redraw replaces what it calls,
+// never the function itself. The selected button, or its key, stays selected.
+export function picker(node, o, host, emit) {
+  // kept is the last choice seen, or null once it was cleared with select(-1).
+  let buttons, bound, dead, shown, kept
+  const start = o.active ?? 0
+  function bind(initial) {
+    buttons = ownedButtons(node)
+    bound = controls.picker(node, initial, o.change)
+    shown = bound.index
+  }
+  bind(start)
+  const control = (index) => bound(index)
+  Object.defineProperty(control, 'index', { get: () => bound.index })
+  control.select = control
+  control.selectKey = (key) => bound.selectKey(key)
+  control.rebind = () => {
+    const next = ownedButtons(node)
+    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
+    const old = buttons[bound.index]
+    if (old || shown >= 0) kept = old || null
+    // The choice survives an empty or loading stage. Without one, use active.
+    // A cleared picker matches nothing here and stays at -1.
+    const key = kept?.dataset.key
+    const index = next.findIndex((el) => el === kept || (key && el.dataset.key === key))
+    bound.destroy()
+    bind(index < 0 && kept !== null ? start : index)
+    emit('pr-redraw', { control: node, controller: control })
+  }
+  // Only the identity of the buttons matters. A new label or a nested picker
+  // leaves this one alone.
+  const observer = new MutationObserver(() => {
+    if (host.contains(node)) control.rebind()
+  })
+  observer.observe(node, {
+    childList: true, subtree: true, attributeFilter: ['data-pr-scope', 'data-pr-command'],
+  })
+  control.destroy = () => {
+    dead = true
+    observer.disconnect()
+    bound.destroy()
+  }
+  return control
+}
 export const grid = (node, o) => controls.grid(node, o.columns || 1)
 export function path(node, options) {
   const contents = options.labels && [...node.childNodes]

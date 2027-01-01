@@ -66,7 +66,6 @@ buildSync({
     ].map((name) => 'src/materials/' + name + '.css'),
     'src/scene.css',
     'src/reactions.css',
-    'src/playroom.js',
     'src/path.css',
   ],
   outdir: 'dist',
@@ -75,9 +74,9 @@ buildSync({
   charset: 'utf8',
 })
 
-// Inline the shared write coordinator in both standalone entry points. Keep
+// Inline shared helpers in the standalone entry points. Keep
 // explicit CommonJS names so Node ESM consumers can also use named imports.
-for (const name of ['collection', 'progress']) {
+for (const name of ['collection', 'progress', 'playroom']) {
   const source = 'src/' + name + '.js'
   const names = Object.keys(require('../' + source)).join(',')
   buildSync({

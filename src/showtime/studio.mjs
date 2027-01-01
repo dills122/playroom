@@ -1,7 +1,9 @@
+import { ownedButtons } from '../owned-buttons.mjs'
+
 // Bind to existing controls. Each helper has a destroy method for SPA use.
 export function tabs(root, { active, change } = {}) {
   const life = new AbortController()
-  const buttons = [...root.querySelectorAll('[role="tab"]')]
+  const buttons = ownedButtons(root, '[role="tab"]')
   const scope = root.getRootNode()
   const panels = buttons.map((b) =>
     (scope.getElementById ? scope : root.ownerDocument).getElementById(

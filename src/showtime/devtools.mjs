@@ -142,9 +142,13 @@ export function inspect(root = document, { links, mount, signal, open = true, ta
         if (style) required.set(style, cls)
       }
     }
-    if (links) for (const g of links.groups)
-      add('Connections', g.name + ' · ' + g.status, g.message || g.value + ' · ' + g.controls.map(name).join(' ↔ '),
-        g.controls[0], g.status !== 'ready')
+    if (links) for (const g of links.groups) {
+      const scope = g.scope
+      const where = scope?.nodeType === 1 ? name(scope) : 'root'
+      const description = g.message || g.value + ' · ' + g.controls.map(name).join(' ↔ ')
+      add('Connections', g.name + ' · ' + g.status, description + ' · scope ' + where,
+        g.controls[0] || (scope?.nodeType === 1 ? scope : undefined), g.status !== 'ready')
+    }
     else for (const el of all('[data-pr-link]'))
       add('Connections', el.dataset.prLink, name(el) + ' · pass { links } to inspect live state', el)
     for (const a of root.getAnimations?.({subtree:true}) || []) {

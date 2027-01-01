@@ -126,7 +126,7 @@ function addHelperRecipes(add, all) {
     scenes,
     'link-controls',
     'Link controls',
-    'linkControls shared selection together sync connect controls composition select picker data-key',
+    'linkControls autoLinks data-pr-link shared selection together sync connect controls composition nested scope hierarchy select picker data-key',
     'Choose a station by name or number. The buttons and menu use the same keys in different orders. Playroom keeps the choices together.',
     'Match each button data-key to an option value. Use render for the readout and onChange for work that should only run on a new choice. A repeat press redraws without adding to the count.',
     'Pick Acorn FM, then choose Channel 1 from the menu. Try swapping the two options in the downloaded HTML. The name should still match the channel.',

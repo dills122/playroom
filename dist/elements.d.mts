@@ -9,168 +9,189 @@ export interface PlayroomElement<Options, Controller> extends HTMLElement {
   refresh(): void
 }
 export interface PlayroomTags {
-    "pr-actions": PlayroomElement<{ commands?: NonNullable<Parameters<typeof import("../src/showtime/world.mjs").actions>[1]> } & NonNullable<Parameters<typeof import("../src/showtime/world.mjs").actions>[2]>, ReturnType<typeof import("../src/showtime/world.mjs").actions>>
-    "pr-activity": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/activity.mjs").activity>[1]>, ReturnType<typeof import("../src/showtime/activity.mjs").activity>>
-    "pr-adaptive": PlayroomElement<Empty, undefined>
-    "pr-adventure": PlayroomElement<Empty, undefined>
-    "pr-anchor": PlayroomElement<Empty, undefined>
-    "pr-arch": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").archedTitle>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").archedTitle>>
-    "pr-atlas": PlayroomElement<{ key?: string; change?: NonNullable<Parameters<typeof import("../src/showtime/atlas.mjs").atlas>[2]> }, ReturnType<typeof import("../src/showtime/atlas.mjs").atlas>>
-    "pr-award": PlayroomElement<Empty, undefined>
-    "pr-badge": PlayroomElement<Empty, undefined>
-    "pr-banner": PlayroomElement<Empty, undefined>
-    "pr-binder": PlayroomElement<Empty, undefined>
-    "pr-board": PlayroomElement<Empty, undefined>
-    "pr-button": PlayroomElement<Empty, undefined>
-    "pr-callout": PlayroomElement<Empty, undefined>
-    "pr-caption": PlayroomElement<Empty, undefined>
-    "pr-card": PlayroomElement<Empty, undefined>
-    "pr-card-fan": PlayroomElement<Empty, undefined>
-    "pr-catalog": PlayroomElement<{ items: readonly object[] } & import("./collection.js").CatalogOptions<any> & ({ template?: null; render?: (item: any) => Node | string } | { template: HTMLTemplateElement; render?: (item: any, entry: HTMLElement) => void }), ReturnType<typeof import("./collection.js").catalog>>
-    "pr-center": PlayroomElement<Empty, undefined>
-    "pr-character": PlayroomElement<Empty, undefined>
-    "pr-chip": PlayroomElement<Empty, undefined>
-    "pr-choice": PlayroomElement<Empty, undefined>
-    "pr-cluster": PlayroomElement<Empty, undefined>
-    "pr-collectible": PlayroomElement<Empty, undefined>
-    "pr-collection": PlayroomElement<Empty, undefined>
-    "pr-command": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").commands>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").commands>>
-    "pr-composition": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/composition.mjs").composition>[1]>, ReturnType<typeof import("../src/showtime/composition.mjs").composition>>
-    "pr-connect": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").connect>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").connect>>
-    "pr-connected": PlayroomElement<{ project: NonNullable<Parameters<typeof import("../src/showtime/connected.mjs").connected>[1]> } & NonNullable<Parameters<typeof import("../src/showtime/connected.mjs").connected>[2]>, ReturnType<typeof import("../src/showtime/connected.mjs").connected>>
-    "pr-connection": PlayroomElement<Empty, undefined>
-    "pr-console": PlayroomElement<Empty, undefined>
-    "pr-container": PlayroomElement<Empty, undefined>
-    "pr-controls": PlayroomElement<Empty, undefined>
-    "pr-counter": PlayroomElement<Empty, undefined>
-    "pr-crumbs": PlayroomElement<Empty, undefined>
-    "pr-cutout": PlayroomElement<Empty, undefined>
-    "pr-data": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/table.mjs").sortable>[1]>, ReturnType<typeof import("../src/showtime/table.mjs").sortable>>
-    "pr-data-scroll": PlayroomElement<Empty, undefined>
-    "pr-decal": PlayroomElement<Empty, undefined>
-    "pr-depth-scene": PlayroomElement<Empty, undefined>
-    "pr-dial": PlayroomElement<Empty, undefined>
-    "pr-dial-hand": PlayroomElement<Empty, undefined>
-    "pr-dialog": PlayroomElement<Empty, DialogController>
-    "pr-dialog-actions": PlayroomElement<Empty, undefined>
-    "pr-dialog-header": PlayroomElement<Empty, undefined>
-    "pr-direction": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").direction>[1]>, ReturnType<typeof import("../src/showtime/direction.mjs").direction>>
-    "pr-directory": PlayroomElement<{ board: HTMLElement; toggle: HTMLButtonElement }, ReturnType<typeof import("../src/showtime/world.mjs").directory>>
-    "pr-display": PlayroomElement<Empty, undefined>
-    "pr-drawer": PlayroomElement<Empty, DialogController & { show: ReturnType<typeof import("../src/showtime/direction.mjs").drawer> }>
-    "pr-error": PlayroomElement<Empty, undefined>
-    "pr-favorite": PlayroomElement<{ change?: (pressed: boolean, button: HTMLButtonElement) => void }, { toggle(): void; destroy(): void }>
-    "pr-feedback": PlayroomElement<Empty, undefined>
-    "pr-field": PlayroomElement<Empty, undefined>
-    "pr-filter-bar": PlayroomElement<Empty, undefined>
-    "pr-fit-screen": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").fitScreen>[1]>, ReturnType<typeof import("../src/showtime/direction.mjs").fitScreen>>
-    "pr-frame": PlayroomElement<Empty, undefined>
-    "pr-grid": PlayroomElement<{ columns?: number }, ReturnType<typeof import("./playroom.js").grid>>
-    "pr-grille": PlayroomElement<Empty, undefined>
-    "pr-guide": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/guide.mjs").guide>[1]>, ReturnType<typeof import("../src/showtime/guide.mjs").guide>>
-    "pr-heading": PlayroomElement<Empty, undefined>
-    "pr-hotspot": PlayroomElement<Empty, undefined>
-    "pr-illustration": PlayroomElement<Empty, undefined>
-    "pr-input": PlayroomElement<Empty, undefined>
-    "pr-inspector": PlayroomElement<NonNullable<Parameters<typeof import("./collection.js").inspector>[1]>, ReturnType<typeof import("./collection.js").inspector>>
-    "pr-label": PlayroomElement<Empty, undefined>
-    "pr-led": PlayroomElement<Empty, undefined>
-    "pr-light-pad": PlayroomElement<Empty, undefined>
-    "pr-list-item": PlayroomElement<Empty, undefined>
-    "pr-marker": PlayroomElement<Empty, undefined>
-    "pr-marquee": PlayroomElement<Empty, undefined>
-    "pr-marquee-light": PlayroomElement<Empty, undefined>
-    "pr-match": PlayroomElement<Partial<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").match>[1]>>, ReturnType<typeof import("../src/showtime/world.mjs").match>>
-    "pr-message-strip": PlayroomElement<Empty, undefined>
-    "pr-meter": PlayroomElement<Empty, undefined>
-    "pr-movable": PlayroomElement<{ handle?: NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").movable>[1]> }, ReturnType<typeof import("../src/showtime/direction.mjs").movable>>
-    "pr-nav": PlayroomElement<Empty, undefined>
-    "pr-nested": PlayroomElement<Empty, undefined>
-    "pr-notice": PlayroomElement<Empty, undefined>
-    "pr-object": PlayroomElement<Empty, undefined>
-    "pr-orb": PlayroomElement<Empty, undefined>
-    "pr-overlay": PlayroomElement<Empty, undefined>
-    "pr-pager": PlayroomElement<Empty, undefined>
-    "pr-pages": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").turnPage>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").turnPage>>
-    "pr-pagination": PlayroomElement<Empty, undefined>
-    "pr-panel": PlayroomElement<Empty, undefined>
-    "pr-path": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").path>[1]>, ReturnType<typeof import("./progress.js").path>>
-    "pr-pattern": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").pattern>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").pattern>>
-    "pr-picker": PlayroomElement<{ active?: number; change?: NonNullable<Parameters<typeof import("./playroom.js").picker>[2]> }, ReturnType<typeof import("./playroom.js").picker>>
-    "pr-picture": PlayroomElement<Empty, ReturnType<typeof import("../src/elements/picture.mjs").picture>>
-    "pr-picture-card": PlayroomElement<Empty, undefined>
-    "pr-place": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").place>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").place>>
-    "pr-plane": PlayroomElement<Empty, undefined>
-    "pr-preview-card": PlayroomElement<Empty, undefined>
-    "pr-print-sheet": PlayroomElement<Empty, undefined>
-    "pr-profile": PlayroomElement<Empty, undefined>
-    "pr-progress": PlayroomElement<Empty, undefined>
-    "pr-properties": PlayroomElement<Empty, undefined>
-    "pr-prose": PlayroomElement<Empty, undefined>
-    "pr-question": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/question.mjs").question>[1]>, { open(): void; destroy(): void }>
-    "pr-radio": PlayroomElement<Empty, undefined>
-    "pr-range": PlayroomElement<Empty, undefined>
-    "pr-readout": PlayroomElement<Empty, undefined>
-    "pr-reserve": PlayroomElement<Empty, undefined>
-    "pr-result": PlayroomElement<Empty, undefined>
-    "pr-reward": PlayroomElement<Empty, undefined>
-    "pr-ribbon": PlayroomElement<Empty, undefined>
-    "pr-route": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").route>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").route>>
-    "pr-routes": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").pages>[1]>, ReturnType<typeof import("./progress.js").pages>>
-    "pr-ruler": PlayroomElement<Empty, undefined>
-    "pr-scene": PlayroomElement<Empty, ReturnType<typeof import("./playroom.js").scene>>
-    "pr-scene-dial": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").sceneDial>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").sceneDial>>
-    "pr-scoreboard": PlayroomElement<Empty, undefined>
-    "pr-screen": PlayroomElement<Empty, undefined>
-    "pr-section-title": PlayroomElement<Empty, undefined>
-    "pr-select": PlayroomElement<Empty, undefined>
-    "pr-sequence": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/sequence.mjs").sequence>[0]>, ReturnType<typeof import("../src/showtime/sequence.mjs").sequence>>
-    "pr-sidebar": PlayroomElement<Empty, undefined>
-    "pr-sign": PlayroomElement<Empty, undefined>
-    "pr-signpost": PlayroomElement<Empty, undefined>
-    "pr-skeleton": PlayroomElement<Empty, undefined>
-    "pr-slice": PlayroomElement<Empty, undefined>
-    "pr-slot": PlayroomElement<Empty, undefined>
-    "pr-speech": PlayroomElement<Empty, undefined>
-    "pr-split": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").splitPane>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").splitPane>>
-    "pr-spotlight": PlayroomElement<Empty, undefined>
-    "pr-spotlight-title": PlayroomElement<Empty, undefined>
-    "pr-stack": PlayroomElement<Empty, undefined>
-    "pr-stage": PlayroomElement<Empty, undefined>
-    "pr-stage-title": PlayroomElement<Empty, undefined>
-    "pr-stamp": PlayroomElement<Empty, undefined>
-    "pr-start": PlayroomElement<Empty, undefined>
-    "pr-stat": PlayroomElement<Empty, undefined>
-    "pr-storyboard": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").storyboard>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").storyboard>>
-    "pr-storybook": PlayroomElement<Empty, undefined>
-    "pr-swatch": PlayroomElement<Empty, undefined>
-    "pr-tabs": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").tabs>[1]> & { active?: number }, ReturnType<typeof import("../src/showtime/studio.mjs").tabs>>
-    "pr-thread": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").thread>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").thread>>
-    "pr-ticket": PlayroomElement<Empty, undefined>
-    "pr-tile": PlayroomElement<Empty, undefined>
-    "pr-toast": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").toastQueue>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").toastQueue>>
-    "pr-tool-button": PlayroomElement<Empty, undefined>
-    "pr-toolbar": PlayroomElement<Empty, undefined>
-    "pr-toolbox": PlayroomElement<Empty, undefined>
-    "pr-viewer": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/viewer.mjs").viewer>[1]>, ReturnType<typeof import("../src/showtime/viewer.mjs").viewer>>
-    "pr-viewport": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/viewport.mjs").viewport>[1]>, ReturnType<typeof import("../src/showtime/viewport.mjs").viewport>>
-    "pr-window": PlayroomElement<Empty, undefined>
-    "pr-window-body": PlayroomElement<Empty, undefined>
-    "pr-window-title": PlayroomElement<Empty, undefined>
-    "pr-workspace": PlayroomElement<Empty, undefined>
-    "pr-world": PlayroomElement<Empty, undefined>
+    "pr-actions": PlayroomElement<{ commands?: NonNullable<Parameters<typeof import("../src/showtime/world.mjs").actions>[1]> } & NonNullable<Parameters<typeof import("../src/showtime/world.mjs").actions>[2]>, ReturnType<typeof import("../src/showtime/world.mjs").actions>> & { readonly localName: "pr-actions" }
+    "pr-activity": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/activity.mjs").activity>[1]>, ReturnType<typeof import("../src/showtime/activity.mjs").activity>> & { readonly localName: "pr-activity" }
+    "pr-adaptive": PlayroomElement<Empty, undefined> & { readonly localName: "pr-adaptive" }
+    "pr-adventure": PlayroomElement<Empty, undefined> & { readonly localName: "pr-adventure" }
+    "pr-anchor": PlayroomElement<Empty, undefined> & { readonly localName: "pr-anchor" }
+    "pr-arch": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").archedTitle>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").archedTitle>> & { readonly localName: "pr-arch" }
+    "pr-atlas": PlayroomElement<{ key?: string; change?: NonNullable<Parameters<typeof import("../src/showtime/atlas.mjs").atlas>[2]> }, ReturnType<typeof import("../src/showtime/atlas.mjs").atlas>> & { readonly localName: "pr-atlas" }
+    "pr-award": PlayroomElement<Empty, undefined> & { readonly localName: "pr-award" }
+    "pr-badge": PlayroomElement<Empty, undefined> & { readonly localName: "pr-badge" }
+    "pr-banner": PlayroomElement<Empty, undefined> & { readonly localName: "pr-banner" }
+    "pr-binder": PlayroomElement<Empty, undefined> & { readonly localName: "pr-binder" }
+    "pr-board": PlayroomElement<Empty, undefined> & { readonly localName: "pr-board" }
+    "pr-button": PlayroomElement<Empty, undefined> & { readonly localName: "pr-button" }
+    "pr-callout": PlayroomElement<Empty, undefined> & { readonly localName: "pr-callout" }
+    "pr-caption": PlayroomElement<Empty, undefined> & { readonly localName: "pr-caption" }
+    "pr-card": PlayroomElement<Empty, undefined> & { readonly localName: "pr-card" }
+    "pr-card-fan": PlayroomElement<Empty, undefined> & { readonly localName: "pr-card-fan" }
+    "pr-catalog": PlayroomElement<{ items: readonly object[] } & import("./collection.js").CatalogOptions<any> & ({ template?: null; render?: (item: any) => Node | string } | { template: HTMLTemplateElement; render?: (item: any, entry: HTMLElement) => void }), ReturnType<typeof import("./collection.js").catalog>> & { readonly localName: "pr-catalog" }
+    "pr-center": PlayroomElement<Empty, undefined> & { readonly localName: "pr-center" }
+    "pr-character": PlayroomElement<Empty, undefined> & { readonly localName: "pr-character" }
+    "pr-chip": PlayroomElement<Empty, undefined> & { readonly localName: "pr-chip" }
+    "pr-choice": PlayroomElement<Empty, undefined> & { readonly localName: "pr-choice" }
+    "pr-cluster": PlayroomElement<Empty, undefined> & { readonly localName: "pr-cluster" }
+    "pr-collectible": PlayroomElement<Empty, undefined> & { readonly localName: "pr-collectible" }
+    "pr-collection": PlayroomElement<Empty, undefined> & { readonly localName: "pr-collection" }
+    "pr-command": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").commands>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").commands>> & { readonly localName: "pr-command" }
+    "pr-composition": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/composition.mjs").composition>[1]>, ReturnType<typeof import("../src/showtime/composition.mjs").composition>> & { readonly localName: "pr-composition" }
+    "pr-connect": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").connect>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").connect>> & { readonly localName: "pr-connect" }
+    "pr-connected": PlayroomElement<{ project: NonNullable<Parameters<typeof import("../src/showtime/connected.mjs").connected>[1]> } & NonNullable<Parameters<typeof import("../src/showtime/connected.mjs").connected>[2]>, ReturnType<typeof import("../src/showtime/connected.mjs").connected>> & { readonly localName: "pr-connected" }
+    "pr-connection": PlayroomElement<Empty, undefined> & { readonly localName: "pr-connection" }
+    "pr-console": PlayroomElement<Empty, undefined> & { readonly localName: "pr-console" }
+    "pr-container": PlayroomElement<Empty, undefined> & { readonly localName: "pr-container" }
+    "pr-controls": PlayroomElement<Empty, undefined> & { readonly localName: "pr-controls" }
+    "pr-counter": PlayroomElement<Empty, undefined> & { readonly localName: "pr-counter" }
+    "pr-crumbs": PlayroomElement<Empty, undefined> & { readonly localName: "pr-crumbs" }
+    "pr-cutout": PlayroomElement<Empty, undefined> & { readonly localName: "pr-cutout" }
+    "pr-data": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/table.mjs").sortable>[1]>, ReturnType<typeof import("../src/showtime/table.mjs").sortable>> & { readonly localName: "pr-data" }
+    "pr-data-scroll": PlayroomElement<Empty, undefined> & { readonly localName: "pr-data-scroll" }
+    "pr-decal": PlayroomElement<Empty, undefined> & { readonly localName: "pr-decal" }
+    "pr-depth-scene": PlayroomElement<Empty, undefined> & { readonly localName: "pr-depth-scene" }
+    "pr-dial": PlayroomElement<Empty, undefined> & { readonly localName: "pr-dial" }
+    "pr-dial-hand": PlayroomElement<Empty, undefined> & { readonly localName: "pr-dial-hand" }
+    "pr-dialog": PlayroomElement<Empty, DialogController> & { readonly localName: "pr-dialog" }
+    "pr-dialog-actions": PlayroomElement<Empty, undefined> & { readonly localName: "pr-dialog-actions" }
+    "pr-dialog-header": PlayroomElement<Empty, undefined> & { readonly localName: "pr-dialog-header" }
+    "pr-direction": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").direction>[1]>, ReturnType<typeof import("../src/showtime/direction.mjs").direction>> & { readonly localName: "pr-direction" }
+    "pr-directory": PlayroomElement<{ board: HTMLElement; toggle: HTMLButtonElement }, ReturnType<typeof import("../src/showtime/world.mjs").directory>> & { readonly localName: "pr-directory" }
+    "pr-display": PlayroomElement<Empty, undefined> & { readonly localName: "pr-display" }
+    "pr-drawer": PlayroomElement<Empty, DialogController & { show: ReturnType<typeof import("../src/showtime/direction.mjs").drawer> }> & { readonly localName: "pr-drawer" }
+    "pr-error": PlayroomElement<Empty, undefined> & { readonly localName: "pr-error" }
+    "pr-favorite": PlayroomElement<{ change?: (pressed: boolean, button: HTMLButtonElement) => void }, { toggle(): void; destroy(): void }> & { readonly localName: "pr-favorite" }
+    "pr-feedback": PlayroomElement<Empty, undefined> & { readonly localName: "pr-feedback" }
+    "pr-field": PlayroomElement<Empty, undefined> & { readonly localName: "pr-field" }
+    "pr-filter-bar": PlayroomElement<Empty, undefined> & { readonly localName: "pr-filter-bar" }
+    "pr-fit-screen": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").fitScreen>[1]>, ReturnType<typeof import("../src/showtime/direction.mjs").fitScreen>> & { readonly localName: "pr-fit-screen" }
+    "pr-frame": PlayroomElement<Empty, undefined> & { readonly localName: "pr-frame" }
+    "pr-grid": PlayroomElement<{ columns?: number }, ReturnType<typeof import("./playroom.js").grid>> & { readonly localName: "pr-grid" }
+    "pr-grille": PlayroomElement<Empty, undefined> & { readonly localName: "pr-grille" }
+    "pr-guide": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/guide.mjs").guide>[1]>, ReturnType<typeof import("../src/showtime/guide.mjs").guide>> & { readonly localName: "pr-guide" }
+    "pr-heading": PlayroomElement<Empty, undefined> & { readonly localName: "pr-heading" }
+    "pr-hotspot": PlayroomElement<Empty, undefined> & { readonly localName: "pr-hotspot" }
+    "pr-illustration": PlayroomElement<Empty, undefined> & { readonly localName: "pr-illustration" }
+    "pr-input": PlayroomElement<Empty, undefined> & { readonly localName: "pr-input" }
+    "pr-inspector": PlayroomElement<NonNullable<Parameters<typeof import("./collection.js").inspector>[1]>, ReturnType<typeof import("./collection.js").inspector>> & { readonly localName: "pr-inspector" }
+    "pr-label": PlayroomElement<Empty, undefined> & { readonly localName: "pr-label" }
+    "pr-led": PlayroomElement<Empty, undefined> & { readonly localName: "pr-led" }
+    "pr-light-pad": PlayroomElement<Empty, undefined> & { readonly localName: "pr-light-pad" }
+    "pr-list-item": PlayroomElement<Empty, undefined> & { readonly localName: "pr-list-item" }
+    "pr-marker": PlayroomElement<Empty, undefined> & { readonly localName: "pr-marker" }
+    "pr-marquee": PlayroomElement<Empty, undefined> & { readonly localName: "pr-marquee" }
+    "pr-marquee-light": PlayroomElement<Empty, undefined> & { readonly localName: "pr-marquee-light" }
+    "pr-match": PlayroomElement<Partial<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").match>[1]>>, ReturnType<typeof import("../src/showtime/world.mjs").match>> & { readonly localName: "pr-match" }
+    "pr-message-strip": PlayroomElement<Empty, undefined> & { readonly localName: "pr-message-strip" }
+    "pr-meter": PlayroomElement<Empty, undefined> & { readonly localName: "pr-meter" }
+    "pr-movable": PlayroomElement<{ handle?: NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").movable>[1]> }, ReturnType<typeof import("../src/showtime/direction.mjs").movable>> & { readonly localName: "pr-movable" }
+    "pr-nav": PlayroomElement<Empty, undefined> & { readonly localName: "pr-nav" }
+    "pr-nested": PlayroomElement<Empty, undefined> & { readonly localName: "pr-nested" }
+    "pr-notice": PlayroomElement<Empty, undefined> & { readonly localName: "pr-notice" }
+    "pr-object": PlayroomElement<Empty, undefined> & { readonly localName: "pr-object" }
+    "pr-orb": PlayroomElement<Empty, undefined> & { readonly localName: "pr-orb" }
+    "pr-overlay": PlayroomElement<Empty, undefined> & { readonly localName: "pr-overlay" }
+    "pr-pager": PlayroomElement<Empty, undefined> & { readonly localName: "pr-pager" }
+    "pr-pages": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").turnPage>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").turnPage>> & { readonly localName: "pr-pages" }
+    "pr-pagination": PlayroomElement<Empty, undefined> & { readonly localName: "pr-pagination" }
+    "pr-panel": PlayroomElement<Empty, undefined> & { readonly localName: "pr-panel" }
+    "pr-path": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").path>[1]>, ReturnType<typeof import("./progress.js").path>> & { readonly localName: "pr-path" }
+    "pr-pattern": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").pattern>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").pattern>> & { readonly localName: "pr-pattern" }
+    "pr-picker": PlayroomElement<{ active?: number; change?: NonNullable<Parameters<typeof import("./playroom.js").picker>[2]> }, ReturnType<typeof import("./playroom.js").picker>> & { readonly localName: "pr-picker" }
+    "pr-picture": PlayroomElement<Empty, ReturnType<typeof import("../src/elements/picture.mjs").picture>> & { readonly localName: "pr-picture" }
+    "pr-picture-card": PlayroomElement<Empty, undefined> & { readonly localName: "pr-picture-card" }
+    "pr-place": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").place>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").place>> & { readonly localName: "pr-place" }
+    "pr-plane": PlayroomElement<Empty, undefined> & { readonly localName: "pr-plane" }
+    "pr-preview-card": PlayroomElement<Empty, undefined> & { readonly localName: "pr-preview-card" }
+    "pr-print-sheet": PlayroomElement<Empty, undefined> & { readonly localName: "pr-print-sheet" }
+    "pr-profile": PlayroomElement<Empty, undefined> & { readonly localName: "pr-profile" }
+    "pr-progress": PlayroomElement<Empty, undefined> & { readonly localName: "pr-progress" }
+    "pr-properties": PlayroomElement<Empty, undefined> & { readonly localName: "pr-properties" }
+    "pr-prose": PlayroomElement<Empty, undefined> & { readonly localName: "pr-prose" }
+    "pr-question": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/question.mjs").question>[1]>, { open(): void; destroy(): void }> & { readonly localName: "pr-question" }
+    "pr-radio": PlayroomElement<Empty, undefined> & { readonly localName: "pr-radio" }
+    "pr-range": PlayroomElement<Empty, undefined> & { readonly localName: "pr-range" }
+    "pr-readout": PlayroomElement<Empty, undefined> & { readonly localName: "pr-readout" }
+    "pr-reserve": PlayroomElement<Empty, undefined> & { readonly localName: "pr-reserve" }
+    "pr-result": PlayroomElement<Empty, undefined> & { readonly localName: "pr-result" }
+    "pr-reward": PlayroomElement<Empty, undefined> & { readonly localName: "pr-reward" }
+    "pr-ribbon": PlayroomElement<Empty, undefined> & { readonly localName: "pr-ribbon" }
+    "pr-route": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").route>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").route>> & { readonly localName: "pr-route" }
+    "pr-routes": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").pages>[1]>, ReturnType<typeof import("./progress.js").pages>> & { readonly localName: "pr-routes" }
+    "pr-ruler": PlayroomElement<Empty, undefined> & { readonly localName: "pr-ruler" }
+    "pr-scene": PlayroomElement<Empty, ReturnType<typeof import("./playroom.js").scene>> & { readonly localName: "pr-scene" }
+    "pr-scene-dial": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").sceneDial>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").sceneDial>> & { readonly localName: "pr-scene-dial" }
+    "pr-scoreboard": PlayroomElement<Empty, undefined> & { readonly localName: "pr-scoreboard" }
+    "pr-screen": PlayroomElement<Empty, undefined> & { readonly localName: "pr-screen" }
+    "pr-section-title": PlayroomElement<Empty, undefined> & { readonly localName: "pr-section-title" }
+    "pr-select": PlayroomElement<Empty, undefined> & { readonly localName: "pr-select" }
+    "pr-sequence": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/sequence.mjs").sequence>[0]>, ReturnType<typeof import("../src/showtime/sequence.mjs").sequence>> & { readonly localName: "pr-sequence" }
+    "pr-sidebar": PlayroomElement<Empty, undefined> & { readonly localName: "pr-sidebar" }
+    "pr-sign": PlayroomElement<Empty, undefined> & { readonly localName: "pr-sign" }
+    "pr-signpost": PlayroomElement<Empty, undefined> & { readonly localName: "pr-signpost" }
+    "pr-skeleton": PlayroomElement<Empty, undefined> & { readonly localName: "pr-skeleton" }
+    "pr-slice": PlayroomElement<Empty, undefined> & { readonly localName: "pr-slice" }
+    "pr-slot": PlayroomElement<Empty, undefined> & { readonly localName: "pr-slot" }
+    "pr-speech": PlayroomElement<Empty, undefined> & { readonly localName: "pr-speech" }
+    "pr-split": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").splitPane>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").splitPane>> & { readonly localName: "pr-split" }
+    "pr-spotlight": PlayroomElement<Empty, undefined> & { readonly localName: "pr-spotlight" }
+    "pr-spotlight-title": PlayroomElement<Empty, undefined> & { readonly localName: "pr-spotlight-title" }
+    "pr-stack": PlayroomElement<Empty, undefined> & { readonly localName: "pr-stack" }
+    "pr-stage": PlayroomElement<Empty, undefined> & { readonly localName: "pr-stage" }
+    "pr-stage-title": PlayroomElement<Empty, undefined> & { readonly localName: "pr-stage-title" }
+    "pr-stamp": PlayroomElement<Empty, undefined> & { readonly localName: "pr-stamp" }
+    "pr-start": PlayroomElement<Empty, undefined> & { readonly localName: "pr-start" }
+    "pr-stat": PlayroomElement<Empty, undefined> & { readonly localName: "pr-stat" }
+    "pr-storyboard": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").storyboard>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").storyboard>> & { readonly localName: "pr-storyboard" }
+    "pr-storybook": PlayroomElement<Empty, undefined> & { readonly localName: "pr-storybook" }
+    "pr-swatch": PlayroomElement<Empty, undefined> & { readonly localName: "pr-swatch" }
+    "pr-tabs": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").tabs>[1]> & { active?: number }, ReturnType<typeof import("../src/showtime/studio.mjs").tabs>> & { readonly localName: "pr-tabs" }
+    "pr-thread": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").thread>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").thread>> & { readonly localName: "pr-thread" }
+    "pr-ticket": PlayroomElement<Empty, undefined> & { readonly localName: "pr-ticket" }
+    "pr-tile": PlayroomElement<Empty, undefined> & { readonly localName: "pr-tile" }
+    "pr-toast": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/studio.mjs").toastQueue>[1]>, ReturnType<typeof import("../src/showtime/studio.mjs").toastQueue>> & { readonly localName: "pr-toast" }
+    "pr-tool-button": PlayroomElement<Empty, undefined> & { readonly localName: "pr-tool-button" }
+    "pr-toolbar": PlayroomElement<Empty, undefined> & { readonly localName: "pr-toolbar" }
+    "pr-toolbox": PlayroomElement<Empty, undefined> & { readonly localName: "pr-toolbox" }
+    "pr-viewer": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/viewer.mjs").viewer>[1]>, ReturnType<typeof import("../src/showtime/viewer.mjs").viewer>> & { readonly localName: "pr-viewer" }
+    "pr-viewport": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/viewport.mjs").viewport>[1]>, ReturnType<typeof import("../src/showtime/viewport.mjs").viewport>> & { readonly localName: "pr-viewport" }
+    "pr-window": PlayroomElement<Empty, undefined> & { readonly localName: "pr-window" }
+    "pr-window-body": PlayroomElement<Empty, undefined> & { readonly localName: "pr-window-body" }
+    "pr-window-title": PlayroomElement<Empty, undefined> & { readonly localName: "pr-window-title" }
+    "pr-workspace": PlayroomElement<Empty, undefined> & { readonly localName: "pr-workspace" }
+    "pr-world": PlayroomElement<Empty, undefined> & { readonly localName: "pr-world" }
 }
 export type PlayroomTag = keyof PlayroomTags
 declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-link-change': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkChange>
+    'pr-link-error': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkGroup>
     'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl; context: import("../src/showtime/connected.mjs").ActivationContext }>
     'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
+    'pr-redraw': CustomEvent<{ control: HTMLElement; controller: unknown }>
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
+type ControllerOf<H> = H extends { readonly controller: infer C } ? Exclude<C, undefined> : unknown
+type Controllers<H extends readonly HTMLElement[]> = { -readonly [K in keyof H]: ControllerOf<H[K]> }
+/** Called once with the live controllers in the same order as the input elements. */
+export function whenReady<const H extends readonly HTMLElement[]>(hosts: H, callback: (...controllers: Controllers<H>) => void, options?: { signal?: AbortSignal }): () => void
 export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
+type ChangeArgs<H> = H extends { options?: infer O }
+  ? NonNullable<O> extends { change?: infer F }
+    ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
+    : unknown[]
+  : unknown[]
+type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
+type Detail<H, E extends HostEvent> = E extends 'pr-ready'
+  ? { control: HTMLElement; controller: H extends { readonly controller: infer C } ? C : unknown }
+  : E extends 'pr-change' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
+  : HTMLElementEventMap[E]['detail']
+/** Listen only to this host. Events bubbling from its children are ignored. */
+export function onHost<H extends HTMLElement, E extends HostEvent>(host: H, type: E,
+  callback: (detail: Detail<H, E>, event: CustomEvent<Detail<H, E>>) => void,
+  options?: { signal?: AbortSignal }): () => void
 export function definePlayroom(...names: PlayroomTag[]): void
 export function defineActions(): CustomElementConstructor | undefined
 export function defineActivity(): CustomElementConstructor | undefined

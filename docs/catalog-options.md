@@ -31,6 +31,45 @@ The links work before registration. The element draws once on mount. With the di
 
 **Return with Back.** A browser can restore or clear a field without firing an input event. With `restoreOnShow: true`, the catalog checks search, sort and filter controls one task after `pageshow`. Only changed controls that affect the current query trigger a redraw and the usual change notification. Explicit `update({ query, where, order, onlySaved })` values still take precedence during that check. Call `update()` to read all controls again. The option stores no history or draft and defaults to off.
 
+## Keep keyboard focus when a result disappears
+
+Catalog keeps focus on a surviving item's matching control across redraws. Give items stable IDs. If removing a saved item also removes its row, opt into `focusOnRemove` to choose where focus goes next. A fixed target works well when a results counter explains what changed.
+
+```js
+const count = document.querySelector('#found') // <p id="found" tabindex="-1">
+const shelf = catalog(items, {
+  list, render, focusOnRemove: count,
+  change(results) { count.textContent = results.length + ' items left' },
+})
+shelf.update()
+```
+
+For repeated actions, set a stable `data-action` on each button, such as `data-action="pin"`. Return a neighboring action or the filter when nothing is left.
+
+```js
+const shelf = catalog(items, {
+  list, render, saved: pins, only: () => pinnedOnly.checked,
+  focusOnRemove: ({ next, previous }) => next ?? previous ?? pinnedOnly,
+})
+pinnedOnly.addEventListener('change', () => shelf.update())
+shelf.update()
+```
+
+The `only` callback reads an external checkbox. The listener above asks the shelf to evaluate it again. To add sorting, pass `sort: document.querySelector('#order')` with these options.
+
+```html
+<label>Title <select id="order">
+  <option value="title">A to Z</option>
+  <option value="-title">Z to A</option>
+</select></label>
+```
+
+Close a detail dialog before an intentional deletion. If results refresh while it stays open, see [how dialogs find a replacement opener](dialogs.md).
+
+The callback receives the removed `key` (the item's ID or the item), its previous zero-based `index`, the detached `control`, its `action` string or null, and `next` and `previous` candidate controls. The search starts at the old position in the new results and scans forward, then looks backward before that position. Candidates need the same tag, control type and nonempty action. Catalog skips ambiguous matches, disabled controls, and hidden or inert subtrees. Each candidate can be null.
+
+The callback runs after the empty state, count and `change` callback update. Return null or undefined to leave focus alone. A search field or another control that already received focus keeps it. Omit the option to retain the browser's normal removal behavior. The same option works on `pr-catalog`.
+
 ## Put a label beside the star
 
 Load `collection.css` after the base sheet. Keep the action text stable as `aria-pressed` changes. The label wraps at narrow widths. Use `class="pr-favorite" data-variant="label"` directly on a native button if your own script manages its state.

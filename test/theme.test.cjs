@@ -92,6 +92,7 @@ test('public archive includes code, fonts and notices and excludes the artwork',
     'README.md',
     'ASSETS.md',
     'CHANGELOG.md',
+    'COMPOSING.md',
     'example.html',
   ]) {
     assert.ok(paths.has(file), file)
@@ -111,7 +112,7 @@ test('v0.4 extras stay optional and the packaged helper works without a DOM on i
   for (const [name, selector, limit] of [
     ['scene.css', '.pr-hotspot', 1800],
     ['reactions.css', 'pr-bounce', 650],
-    ['playroom.js', 'Playroom', 1450],
+    ['playroom.js', 'Playroom', 1920],
   ]) {
     const file = './dist/' + name
     assert.equal(pkg.exports['./' + name], file)

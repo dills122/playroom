@@ -27,9 +27,9 @@ const excerpt = (text, start, end) => {
   return text.slice(from,to).trimEnd().replace(/^  /gm,'')
 }
 const samples = [
-  [excerpt(radio,'  const buttons','  const slot'),excerpt(radio,'  const radio =','    onChange') + '\n})'],
-  [excerpt(radio,'  const lamps','  let changes'),excerpt(radio,'    onChange','  })\n\n  find')],
-  [excerpt(radio,'  const slot','  const lamps'),excerpt(radio,"  find('[data-preview]')","  root.dataset.ready")],
+  [excerpt(radio,'  const steps','  const slot'),excerpt(radio,'  const radio =','    onChange') + '\n})'],
+  [excerpt(radio,'  const lamps','  let changes'),excerpt(radio,'    onChange','  })\n\n  radio.whenReady')],
+  [excerpt(radio,'  const slot','  const lamps'),excerpt(radio,'  radio.whenReady','\n}')],
   [excerpt(markup,'  class PineRadio','</script>'),nav],
 ]
 const download = import.meta.env.PUBLIC_STARTER

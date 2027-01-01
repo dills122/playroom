@@ -55,7 +55,7 @@ root.addEventListener('pr:room', ({ detail }) => console.log(detail.id, detail.p
 const tour = worlds(root, { id: 'observatory' })
 ```
 
-For a script tag, load `dist/worlds.js` and call `Playroom.worlds(root, options)`. The optional module adds no stylesheet or runtime requirement to existing layouts. Use a single navigator with browser history per page. For an embedded second world use `history: false` and distinct IDs.
+For a script tag, load `dist/worlds.js` and call `Playroom.worlds(root, options)`. The optional module adds no stylesheet or runtime requirement to existing layouts. Use a single navigator with browser history per page. For an embedded second world use `history: false` and distinct IDs. Mark its wrapper with `data-pr-world` before mounting either world. Put all its rooms, dialogs and directory inside that wrapper. A shared history writer conflicts with another world or a `linkControls` hash. Choose one URL owner. Pass `signal` and abort or call `destroy()` before remounting.
 
 - A real room link uses `href="#dome" data-pr-go="dome"`. The current link gets `aria-current="page"`. Visitors can bookmark a room and use Back or Forward. Returning restores the previously focused control when it is still present.
 - Put a native `<dialog id="hint">` in the root. Open it with `<button data-pr-open="hint">Hint</button>` and put `<button data-pr-close>Done</button>` inside it. Escape works through the browser.

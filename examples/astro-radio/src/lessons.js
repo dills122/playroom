@@ -6,7 +6,7 @@ export const lessons = [
     question: 'What if the menu changes order?',
     answer: 'Each button and option carries the same station ID. Reverse the options in Radio.astro and the right preset still lights up.',
     heading: 'Match each station by its key',
-    note: 'Astro renders the station list. A browser script registers only the three controls we use. Give the sequence its keys before it mounts. linkControls waits until all three views are ready.',
+    note: 'Put data-pr-link="station" on the picker, sequence and select wrapper in Radio.astro. Give the sequence its keys before it mounts. Call autoLinks once on this radio.',
     watch: 'Use render for the display. It runs once the controls agree, including on the first visit.',
   },
   {
@@ -26,7 +26,7 @@ export const lessons = [
     question: 'What if storage is blocked?',
     answer: 'The radio still works and shows a warning. A change can last for this visit without promising it will be there after a reload.',
     heading: 'Keep a preference separate from a preview',
-    note: 'Validate stored values before passing them into the controls. Write only inside onChange. The Preview button uses restore, so it updates the display without saving over the last choice.',
+    note: 'Validate stored values before passing them into the controls. Use radio.whenReady to restore the saved station once the three controls agree. Write only inside onChange. A silent preview leaves the saved choice alone.',
     watch: 'The first radio uses the same storage key on every page. Another radio should get its own key.',
   },
   {
@@ -36,7 +36,7 @@ export const lessons = [
     question: 'Who handles navigation?',
     answer: 'LessonNav.astro builds ordinary links and marks the current page. Astro’s ClientRouter handles page changes. The lesson links need no Playroom travel handler.',
     heading: 'Scope the controls to their owner',
-    note: 'Astro bundles the script once. Each pine-radio element runs its own connectedCallback. When Astro replaces the page, disconnectedCallback aborts the listeners and pending work for that instance.',
+    note: 'Astro bundles the script once. Each pine-radio has its own data-pr-scope and mounts only its own controls. When Astro replaces the page, disconnectedCallback aborts the listeners and pending work for that instance.',
     watch: 'Use the same pattern in a framework component. Query inside its root, pass one signal to its helpers and abort when the component unmounts.',
   },
 ]

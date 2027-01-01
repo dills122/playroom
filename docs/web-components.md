@@ -6,6 +6,8 @@ Start with [Night watch](elements/index.html). Log a star, undo it, sort the tab
 
 [Generate named registrations](check.md) with `playroom registrations`, [connect controls in HTML](auto-links.md) and [inspect a working radio](inspector/index.html).
 
+For a first build, [connect a picker, menu and nested panels in HTML or Astro](../COMPOSING.md). The guide covers scoped refresh, typed controllers and teardown in React, Vue and Angular.
+
 ## Choose an entry point
 
 | Project | CSS | JavaScript |
@@ -67,7 +69,7 @@ Factories register just those tags. `definePlayroom('pr-tabs', 'pr-dialog')` reg
 - `control` resolves to a direct child marked `data-pr-root`, the expected native child, an existing class root, or the host. The optional `controller` exposes the helper's methods. A dialog wraps a real `<dialog>`. Call `element.controller.open()` or `element.controller.close()` after upgrade.
 - Set `element.options` to an object with helper options. Changing only the top-level `change` callback keeps the existing controller. `pr-catalog` also keeps it when `render` or `only` changes, and draws the list again. So do `pr-path` when `onSelect` changes and `pr-command` when `run` changes. Other option changes rebind. For example, `pr-connected` needs `{ project }`, `pr-catalog` needs `{ items, render }`, and `pr-direction` takes direction options. Preserve stable references on framework renders. Use `refresh()` after deep child changes. Removal calls the controller's cleanup. `manual` applies the style while leaving binding to existing app code.
 - `tone` and `variant` mirror the corresponding data attributes. `disabled` forwards to a native child that supports it. Put disabled directly on the checkbox or radio inside a label. `active` and `columns` are zero-based selection and grid width respectively. `duration` uses milliseconds. `debug` enables diagnostics on supported bindings.
-- Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
+- A `pr-picker` keeps the same controller when its buttons are redrawn and emits `pr-redraw`. Replacing its `data-pr-root` wrapper or changing other options mounts a new one. Listen for bubbling `pr-ready` (control and controller), `pr-change` (value and args for a helper's change callback), `pr-error` (setup error), and `pr-image` (state and src). Text fields still dispatch native input and change events. Attach listeners before setting options to observe initial setup.
 
 A `pr-connected` map emits `pr-activate` with `detail.key`, `detail.layer` and [`detail.context`](connected.md#follow-a-press) on a location press. Use `detail.context.opener` to return focus to the drawing or directory button that started the visit. Its `pr-change` is also a layout report and can fire on resize. Use [linkControls](link-controls.md) for a shared selection across different controls.
 

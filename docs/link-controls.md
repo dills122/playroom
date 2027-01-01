@@ -69,6 +69,10 @@ Try renaming Acorn FM or moving it to the top of the menu. Keep the key `acorn` 
 
 Set each host's options as usual. A group accepts one element or an array of elements. Use unique, nonempty string keys. All views in a group need the same set, including across map layouts. Keep keys consistent when refreshing a component. To switch to a different set, destroy the link and create a new one.
 
+Two controls can list keys in opposite orders. Wide and tall maps can do the same. A frame that adds or removes keys invalidates an explicit link. Playroom releases the link and emits `pr-error` on the map so you can repair the project and reconnect. [Automatic links](auto-links.md#diagnose-a-connection) report mismatches and recover when the keys match again.
+
+A control can only have one selection owner. A `pr-select` and the native `select` inside it share this limit. Before switching from automatic linking to explicit linking, remove the `data-pr-link` markers and destroy or refresh the automatic owner. A second owner throws during setup and leaves the first one running. TypeScript checks known Playroom tag names, and Playroom checks untyped DOM references at runtime.
+
 ## Restore a visit
 
 ```js
@@ -84,7 +88,7 @@ const trail = linkControls({ stop: [map, walk], shift: time }, {
 })
 ```
 
-Here `showNote` and `recordVisit` are site functions. [See the complete trail](components/helper-recipes.js). A valid address like `#trail/pond/night` overrides the initial choices. Group order determines the order in the address, so keep it stable. Omit `hash` if your router already manages the address.
+Here `showNote` and `recordVisit` are site functions. [See the complete trail](components/helper-recipes.js). A valid address like `#trail/pond/night` overrides the initial choices. Group order determines the order in the address, so keep it stable. Omit `hash` if your router already manages the address. If a Playroom world already writes the URL, omit `hash` here or give that world `history: false`. Playroom rejects competing writers even when their prefixes differ.
 
 - The link waits for all participating controllers. `value` is undefined until they are ready. The default is the first key of each group's first control.
 - `render(value, source)` runs after the views agree. The source is the originating control on input, including a repeat press. It is null on startup, Back, Forward and `restore`. Map measurement does not count as input.

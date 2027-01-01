@@ -5,7 +5,7 @@ const sources = {
   '/runtime.mjs': 'src/elements/runtime.mjs',
   '/ready.mjs': 'src/elements/ready.mjs',
   '/sequence.mjs': 'src/showtime/sequence.mjs',
-  '/playroom.js': 'src/playroom.js',
+  '/playroom.js': 'dist/playroom.js',
 }
 
 for (const engine of [chromium, firefox, webkit]) {

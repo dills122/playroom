@@ -1,6 +1,7 @@
 // Optional, side-effect free on import. Pass DOM nodes, no global selectors.
 ;(function (root) {
   'use strict'
+  const { ownedButtons } = require('./owned-buttons.mjs')
   function scene(container) {
     const image = container.querySelector(':scope > img')
     // A server that knows the picture's size can mark the scene ready before it loads.
@@ -62,7 +63,7 @@
   }
   // Native grouped buttons with one pressed item. Calling select() only updates the view.
   function picker(root, initial, change) {
-    const choices = Array.from(root.querySelectorAll('button'))
+    const choices = ownedButtons(root)
     const life = binding(choices, 'aria-pressed')
     let current = -1
     function select(index) {
@@ -106,7 +107,7 @@
   }
   // Fixed rectangular groups of enabled buttons, with native Enter and Space handling.
   function grid(root, columns) {
-    const cells = Array.from(root.querySelectorAll('button'))
+    const cells = ownedButtons(root, 'button', true)
     const life = binding(cells, 'tabindex')
     cells.forEach((cell, i) => {
       cell.tabIndex = i === 0 ? 0 : -1

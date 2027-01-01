@@ -1,0 +1,93 @@
+#traceConnections {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid #214779;
+  box-shadow: 0 2px #183860;
+}
+#traceJump, #traceBack { display: none }
+#rehearsal [hidden] { display: none !important }
+#rehearsal .take-test { display: grid; gap: 8px }
+#rehearsal .trace-tabs { display: flex; gap: 6px }
+#rehearsal .trace-tabs button { flex: 1 1 auto; font: 700 16px/1.2 Fredoka, sans-serif }
+#rehearsal .trace-tabs [aria-pressed="true"] {
+  background: #184785;
+  color: white;
+  border-color: #0f2e5a;
+  box-shadow: 0 2px #0f2e5a;
+}
+#rehearsalTrace {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1 0 220px;
+}
+#rehearsalTrace label, #traceCode label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+#traceSource { flex: 1; font-size: 14px }
+#tracePath {
+  flex: 1 0 155px;
+  overflow: auto;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  padding: 7px 12px;
+  background: linear-gradient(#fffefa,#f1f8ff);
+  border: 2px solid #8eacca;
+  font-size: 13px;
+}
+#tracePath > div {
+  position: relative;
+  padding: 4px 0 5px 22px;
+}
+#tracePath > div + div { border-top: 1px dashed #b4cae1 }
+#tracePath > div::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 7px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid #20558a;
+  background: #88d6ff;
+  border-radius: 50%;
+  z-index: 1;
+}
+#tracePath > div:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset: 12px auto -10px 6px;
+  border-left: 2px solid #79acd7;
+}
+#tracePath > div strong { margin-right: 8px; color: #184785 }
+#tracePath .source::before { background: #ffdc67; border-color: #ae462f }
+#tracePath .peers::before { border-style: dashed; background: #e2f6ff }
+#tracePath .issue, #tracePath .issue strong { color: #962415 }
+#tracePath .issue::before { background: #ffb491; border-color: #962415 }
+#traceCode {
+  width: min(740px,95vw);
+  max-width: none;
+  border: 3px solid #132e58;
+  background: #fff8df;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #112744, 0 10px 48px #0625527a;
+}
+#traceCode .row { justify-content: space-between; margin-bottom: 12px }
+#traceCode .docs-code { margin-bottom: 0 }
+#traceCode .docs-wrap { background: #18345a; color: white; box-shadow: none }
+#traceCode .docs-wrap[aria-pressed=true] { background: #355985; border-color: #a9c4e0 }
+#traceCode .docs-copy[data-copied] { color: transparent; background: #85f1cb }
+#traceSnippet { max-height: 50dvh; font-size: 13px }
+@media (min-width: 961px) {
+  #rehearsal[data-tracing] .take-grid { grid-template-columns: minmax(0, 1fr) 370px }
+}
+@media (max-width: 800px) {
+  #rehearsal[data-tracing] #rehearsalStage { height: clamp(270px, 49dvh, 520px) }
+  #rehearsal[data-tracing] :is(#traceJump, #traceBack) { display: block; color: #153867 }
+  #tracePath { flex-basis: auto; max-height: 50dvh }
+  #traceSource, #traceFormat { font-size: 16px; min-height: 42px }
+  #rehearsalTrace { flex-basis: auto }
+  #traceCode { padding: 12px }
+}

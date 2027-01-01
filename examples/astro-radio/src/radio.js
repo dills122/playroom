@@ -1,4 +1,4 @@
-import { linkControls } from 'playroom-theme/links'
+import { autoLinks } from 'playroom-theme/auto-links'
 import { coordinateMotion } from 'playroom-theme/motion'
 import { saveSlot } from 'playroom-theme/progress'
 import { stations } from './stations.js'
@@ -7,8 +7,6 @@ const ids = stations.map(s => s.id)
 
 export function mountRadio(root, signal) {
   const find = selector => root.querySelector(selector)
-  const buttons = find('pr-picker')
-  const menu = find('pr-select')
   const steps = find('pr-sequence')
   steps.options = {
     items: ids,
@@ -34,16 +32,15 @@ export function mountRadio(root, signal) {
   }
 
   let changes = 0
-  const radio = linkControls({ station: [buttons, menu, steps] }, {
-    initial: { station: slot.data.station },
+  const radio = autoLinks(root, {
     signal,
-    render({ station }, source) {
+    render({ value: station, source }) {
       const show = stations.find(s => s.id === station)
       root.dataset.station = station
       find('output').textContent = show.number + ' FM · ' + show.show
       if (!source) light(station, true)
     },
-    onChange({ station }, { signal: tune }) {
+    onChange({ value: station, signal: tune }) {
       slot.data.station = station
       slot.save()
       find('[data-changes]').textContent = String(++changes)
@@ -55,9 +52,11 @@ export function mountRadio(root, signal) {
     },
   })
 
+  radio.whenReady('station', () => {
+    radio.restore('station', slot.data.station)
+    root.dataset.ready = ''
+  })
   find('[data-preview]').addEventListener('click', () => {
-    radio.restore({ station: ids[0] })
-    find('[data-locked]').textContent = 'Preview'
+    if (radio.restore('station', ids[0])) find('[data-locked]').textContent = 'Preview'
   }, { signal })
-  root.dataset.ready = ''
 }

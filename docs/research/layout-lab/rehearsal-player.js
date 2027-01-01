@@ -58,10 +58,21 @@ function rehearsalPlayer(session) {
     }
     return 'Expected focus to return to “' + label(opener) + '” after closing the dialog.'
   }
+  // Keep trace-only evidence in the sandbox and in memory. A saved rehearsal
+  // remains a sequence of inputs and assertions, independent of its last run.
+  let visits = []
+  document.addEventListener('pr:visit', ({detail}) => {
+    visits.push({id:detail.id, first:detail.first, discovery:detail.action?.discovery})
+  })
   function report(step, trigger) {
     // Settle after layout and native dialog cleanup, or immediately before the
     // next action mutates the page. An open and an Escape can share one frame.
     pending?.()
+    visits = []
+    const before = {
+      room: room()?.id, dialog: modal()?.id, focus: diagnostics().focus,
+      count: parseInt($('output').textContent, 10) || 0,
+    }
     const closing = step?.type === 'close' || step?.type === 'escape' ? modal() : null
     let frame
     const afterLayout = () => {
@@ -73,6 +84,10 @@ function rehearsalPlayer(session) {
       closing?.removeEventListener('close', afterLayout)
       clearTimeout(timeout)
       cancelAnimationFrame(frame)
+      // Settle the drawing for a new size, or one it missed while a room hid it,
+      // before naming its layout.
+      if (!step || step.type === 'resize' || step.id === 'home')
+        document.dispatchEvent(new Event('lab:fit'))
       observeMotion()
       const after = {
         room:room()?.id || '',
@@ -86,7 +101,9 @@ function rehearsalPlayer(session) {
         problem = checkReturn()
         opener = null
       } else if (trigger && after.dialog) opener = trigger
-      send(step ? 'result' : 'ready', {step, after, problem, ...diagnostics()})
+      send(step ? 'result' : 'ready', {step, after, problem, ...diagnostics(),
+        trace: { before, visits, selected: $('#drawing [aria-pressed="true"]')?.dataset.key },
+      })
     }
     pending = settle
     // Worlds restores a missing opener on close, which can arrive after paint.
@@ -189,6 +206,8 @@ function rehearsalPlayer(session) {
     #startVisit {position:fixed;inset:0;margin:auto;width:fit-content;height:fit-content;
       box-shadow:0 0 0 200vmax #102a53a8;font-size:clamp(22px,5vw,40px);padding:.5em 1em;z-index:10}
     html.inspect #drawing button[data-key] {background:#f7be2880;box-shadow:inset 0 0 0 3px #0b376c}
+    [data-trace-peer] { outline: 4px dashed #004d99; outline-offset: -5px; background-color: #7fdfff66 }
+    #drawing [data-trace-peer="source"], #map [data-trace-peer="source"] { outline: 4px solid #96304d; outline-offset: -5px; background-color: #ffe08388 }
     html.inspect :focus {outline:4px solid #e83260;outline-offset:-4px}
   `
   document.head.append(style)
@@ -196,6 +215,14 @@ function rehearsalPlayer(session) {
     const data = event.data
     if (event.source !== parent || data?.session !== session) return
     if (data.type === 'visit') visit(data.step)
+    if (data.type === 'trace') {
+      for (const el of document.querySelectorAll('[data-trace-peer]')) el.removeAttribute('data-trace-peer')
+      if (data.key || data.id) for (const el of document.querySelectorAll('#drawing [data-key], [data-pr-go]')) {
+        if (data.key && el.dataset.key === data.key) el.dataset.tracePeer = 'source'
+        else if (data.id && (el.dataset.prGo || el.dataset.destination) === data.id)
+          el.dataset.tracePeer = !data.key && directory?.contains(el) ? 'source' : 'peer'
+      }
+    }
     if (data.type === 'settings') {
       document.documentElement.classList.toggle('inspect', data.inspect)
       speed = data.speed

@@ -1127,7 +1127,7 @@
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
     $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
-    document.title = project.title + ' · Layout Lab 6.5 · Playroom'
+    document.title = project.title + ' · Layout Lab 6.6 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1786,7 +1786,7 @@
     verify: project => verifySceneExport(project),
   })
   $('journeyStart').onclick = () => journeys()
-  $('rehearse').onclick = installRehearsal({
+  $('traceConnections').onclick = $('rehearse').onclick = installRehearsal({
     read() {
       stop()
       const rehearsal = !session.preview && !session.damaged && session.saved?.rehearsal
@@ -1897,6 +1897,8 @@
     dial.oninput = () => controller?.set(+dial.value)
     fit()
     new ResizeObserver(fit).observe(box)
+    // A rehearsal reports what is drawn. Off screen, the observer can arrive late.
+    if (preview?.rehearsal) document.addEventListener('lab:fit', fit)
     if (preview) addEventListener('message', event => {
       if (event.source !== parent || !['wide', 'tall'].includes(event.data?.layout)) return
       forced = event.data.layout
@@ -2107,7 +2109,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.24.0. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.25.0. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {
