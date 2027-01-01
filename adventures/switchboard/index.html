@@ -9,19 +9,9 @@
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/world.css" />
     <link rel="stylesheet" href="../../dist/motion.css" />
+    <link rel="stylesheet" href="../footer.css" />
     <style>
       /* Hallmark · The Wacky Switchboard · P5 H5 E5 S5 R4 V5 */
-      footer {
-        font-size: 0.91rem;
-      }
-      footer button {
-        cursor: pointer;
-        text-decoration: underline;
-      }
-      footer button[aria-pressed='true']:not([data-fit-toggle]) {
-        color: #ffdc60;
-      }
-
       body {
         background: radial-gradient(#59cac7 2px, transparent 3px) 0 0/18px 18px, #20878e;
         color: #fff;
@@ -253,6 +243,7 @@
     </footer>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/world.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script>
       const $ = (id) => document.getElementById(id),
         board = $('stage')
@@ -277,40 +268,39 @@
         ratio: 96.77,
       }
       Playroom.direction(board, { wide: layout, phone: layout, gap: 2 })
-      const pads = [...board.querySelectorAll('button')],
-        points = [],
-        wire = Playroom.connect(board, { points, material: 'wire' })
+      const pads = board.querySelectorAll('button')
       const order = [2, 6, 1, 7, 3, 0, 5, 4]
-      const update = (feedback) => {
-        const n = points.length
-        $('score').textContent = n + ' / 8'
-        $('again').hidden = n !== 8
-        Playroom.announce(
-          $('message'),
-          n === 8
-            ? 'All eight calls connected. Take a break, operator!'
-            : feedback + ' “' + calls[order[n]][1] + '” Dial a number.'
-        )
-        wire.refresh()
-      }
       pads.forEach((pad, i) => {
         const item = document.createElement('span')
         item.innerHTML = '<b>' + (i + 1) + '.</b> ' + calls[i][0]
         $('directory').append(item)
         pad.setAttribute('aria-label', i + 1 + ' ' + calls[i][0])
-        pad.onclick = () => {
-          if (points.length === 8) return
-          if (order[points.length] !== i)
-            return update('Oops! That’s the ' + calls[i][0].toLowerCase() + '.')
-          points.push(i)
-          pad.dataset.earned = ''
-          update('Connected! Next call.')
-        }
       })
+      const callsMade = Playroom.path(board, {
+        total: $('score'),
+        onSelect(i) {
+          if (callsMade.done.length === order.length) return
+          if (order[callsMade.done.length] !== i)
+            return update('Oops! That’s the ' + calls[i][0].toLowerCase() + '.')
+          callsMade.complete(i)
+          update('Connected! Next call.')
+        },
+      })
+      const wire = Playroom.connect(board, { points: callsMade.done, material: 'wire' })
+      const update = (feedback) => {
+        const n = callsMade.done.length
+        $('again').hidden = n !== order.length
+        Playroom.announce(
+          $('message'),
+          n === order.length
+            ? 'All eight calls connected. Take a break, operator!'
+            : feedback + ' “' + calls[order[n]][1] + '” Dial a number.'
+        )
+        wire.refresh()
+      }
       $('again').onclick = () => {
-        points.length = 0
+        callsMade.reset()
         order.push(order.shift())
-        pads.forEach((b) => delete b.dataset.earned)
         update('Ring ring!')
         pads[0].focus()
       }

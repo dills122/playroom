@@ -124,14 +124,12 @@
       ><a href="../scoops/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         threshold: 520,
-        budget: 22,
         wide: {
           kind: 'fan',
           cy: 55,
@@ -160,19 +158,17 @@
       let foe = 0,
         wins = 0
       const elements = ['Fire', 'Ice', 'Wind']
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            const result = i === foe ? 'A tie!' : (i + 1) % 3 === foe ? 'You won!' : 'Rival wins!'
-            if (result === 'You won!') wins++
-            tell(elements[i] + ' against ' + elements[foe] + '. ' + result)
-            foe = (foe + 1 + Math.floor(Math.random() * 2)) % 3
-            $('enemy').src = pads[foe].querySelector('img').src
-            $('foe').textContent = 'Rival • ' + elements[foe]
-            $('score').textContent = 'Your hand · ' + wins + ' wins'
-          })
-      )
-      Playroom.fitScreen(document.body)
+      Playroom.on(board, 'key', (_, button) => {
+        const i = pads.indexOf(button)
+        const win = (i + 1) % 3 === foe
+        const result = i === foe ? 'A tie!' : win ? 'You won!' : 'Rival wins!'
+        if (win) wins++
+        tell(elements[i] + ' against ' + elements[foe] + '. ' + result)
+        foe = (foe + 1 + Math.floor(Math.random() * 2)) % 3
+        $('enemy').src = pads[foe].querySelector('img').src
+        $('foe').textContent = 'Rival • ' + elements[foe]
+        $('score').textContent = 'Your hand · ' + wins + ' wins'
+      })
     </script>
   </body>
 </html>

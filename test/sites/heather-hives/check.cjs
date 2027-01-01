@@ -106,6 +106,7 @@ const plainFonts = (target) => target.route('**/*.css', async (route) => {
     await p.fill('#job-form [name=title]', 'Mend <the> gate'); await p.click('#job-form .pr-button:not([data-close])'); await p.waitForFunction(() => document.querySelector('#count').textContent === '11 jobs')
     await p.locator('.job:has-text("Mend <the> gate") [data-action=edit]').click(); await p.fill('#job-form [name=title]', 'Mend the top gate'); await p.keyboard.press('Enter'); await p.waitForSelector('.job:has-text("top gate")'); ok('dialog returns focus', (await focus(p)).startsWith('Edit Mend'), await focus(p))
     await p.locator('.job:has-text("top gate") [data-action=delete]').click(); await p.waitForFunction(() => document.querySelector('#count').textContent === '10 jobs')
+    ok('delete hands focus to the same action on a neighbour', await p.evaluate(() => document.activeElement.matches('.job [data-action=delete]')))
     await p.selectOption('#f-state', 'done'); ok('done list', (await text(p, '#jobs')).includes('nettles'))
 
     // Honey shed

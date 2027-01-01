@@ -251,6 +251,7 @@
         { favorites: [], best: {} },
         {
           notice: $('saving'),
+          sets: ['favorites'],
           validate: (p) =>
             Playroom.indices(p.favorites, 6) && Object.values(p.best).every(Number.isFinite),
         }
@@ -282,7 +283,19 @@
       })
       const faves = Playroom.collection(mainList, { owned: profile.favorites, change: save })
       const catalog = Playroom.catalog(
-        games.map((g, id) => ({ id, name: title(id), kind: g.dataset.kind }))
+        games.map((g, id) => ({
+          id,
+          name: title(id),
+          kind: g.dataset.kind,
+          get savedOrder() {
+            return faves.items.indexOf(id)
+          },
+        })),
+        {
+          saved: faves,
+          empty: $('empty'),
+          change: (rows) => ($('collection').innerHTML = rows.map(({ id }) => card(id)).join('')),
+        }
       )
       const favorite = () => faves.mark($('favorite'), selected)
       function route(page, hash) {
@@ -300,14 +313,8 @@
           favorite()
         } else if (page === 'catalog') {
           $('category').textContent = cats[hash]
-          const ids =
-            hash === 'favorites'
-              ? faves.items
-              : catalog
-                  .update(hash === 'all' ? { order: 'name' } : { where: { kind: hash } })
-                  .map((g) => g.id)
-          $('empty').hidden = !!ids.length
-          $('collection').innerHTML = ids.map(card).join('')
+          if (hash === 'favorites') catalog.update({ onlySaved: true, order: 'savedOrder' })
+          else catalog.update(hash === 'all' ? { order: 'name' } : { where: { kind: hash } })
         } else if (page === 'scores') {
           $('records').innerHTML = games
             .map(

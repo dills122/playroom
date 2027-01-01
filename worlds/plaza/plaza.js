@@ -1,7 +1,7 @@
 (() => {
   const $ = (selector) => document.querySelector(selector)
   const main = $('main')
-  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.discoveries) return
+  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.discoveries || !Playroom.picker) return
   const stops = [
     { id: 'moon', art: 'moon', label: 'Moon Lab', tip: 'Turn the Moon from new to full.' },
     { id: 'poll', art: 'poll', label: 'Space Poll', tip: 'Vote for your favorite stop.' },
@@ -81,21 +81,11 @@
     return item
   }
   const ballot = 'planetarium-plaza:pick'
-  function showPick(id) {
-    for (const button of $('#poll .choices').children) {
-      button.setAttribute('aria-pressed', String(button.value === id))
-    }
-    const pick = rooms.find((room) => room.id === id)
-    if (pick) $('#poll [role=status]').textContent = 'Your gold star goes to ' + pick.label + '!'
-  }
+  const choices = $('#poll .choices')
   for (const room of rooms) {
     const slip = choice(room, 'button')
     slip.value = room.id
-    slip.addEventListener('click', () => {
-      showPick(room.id)
-      try { localStorage.setItem(ballot, room.id) } catch {}
-    })
-    $('#poll .choices').append(slip)
+    choices.append(slip)
     const stamp = choice(room, 'a')
     stamp.href = '#' + room.id
     stamp.dataset.prGo = room.id
@@ -104,7 +94,15 @@
   }
   let vote
   try { vote = localStorage.getItem(ballot) } catch {}
-  showPick(vote)
+  const selected = rooms.findIndex(room => room.id === vote)
+  const announce = room => {
+    $('#poll [role=status]').textContent = 'Your gold star goes to ' + room.label + '!'
+  }
+  Playroom.picker(choices, selected, i => {
+    announce(rooms[i])
+    try { localStorage.setItem(ballot, rooms[i].id) } catch {}
+  })
+  if (selected >= 0) announce(rooms[selected])
 
   // Only the four activity rooms count, regardless of how the visitor gets there.
   const stamps = Playroom.discoveries(rooms.map(room => room.id), { root: main, initial: world.visited })
@@ -152,22 +150,21 @@
   ]
   function draw() {
     $('#sky polyline').setAttribute('points', line.map((i) => points[i].join(',')).join(' '))
-    const buttons = $('#sky').querySelectorAll('button')
-    buttons.forEach((button, i) => button.classList.toggle('lit', line.includes(i)))
+    stars.forEach((button, i) => button.classList.toggle('lit', line.includes(i)))
     $('#count').value = line.length + (line.length === 1 ? ' star' : ' stars')
     $('#undo').disabled = $('#clear').disabled = !line.length
   }
-  points.forEach(([x, y], i) => {
-    const star = document.createElement('button')
+  const stars = Playroom.buttons($('#sky'), Array(points.length), i => {
+    if (line.at(-1) !== i) line.push(i)
+    draw()
+  }, '')
+  stars.forEach((star, i) => {
+    const [x, y] = points[i]
     star.setAttribute('aria-label', 'Star ' + (i + 1))
     star.style.left = x / 4 + '%'
     star.style.top = y / 3 + '%'
-    star.addEventListener('click', () => {
-      if (line.at(-1) !== i) line.push(i)
-      draw()
-    })
-    $('#sky').append(star)
   })
+  Playroom.grid($('#sky'), 4)
   $('#undo').addEventListener('click', () => { line.pop(); draw() })
   $('#clear').addEventListener('click', () => { line.length = 0; draw() })
 

@@ -84,10 +84,9 @@
     </footer>
     <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         fit: { minTarget: 36 },
         fluid: { from: 360, to: 580 },
         gap: 5,
@@ -117,9 +116,9 @@
           ],
         },
       })
-      Playroom.route($('board'), {
+      Playroom.route(board, {
         reset: $('clear'),
-        connection: Playroom.connect($('board'), { points: [0, 1, 2, 3, 4, 5, 6, 3], progress: 0 }),
+        connection: Playroom.connect(board, { points: [0, 1, 2, 3, 4, 5, 6, 3], progress: 0 }),
         change(n) {
           tell(
             n === 7

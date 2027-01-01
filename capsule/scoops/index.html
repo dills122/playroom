@@ -90,14 +90,12 @@
       ><a href="../stars/index.html">Next »</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         threshold: 520,
-        budget: 22,
         wide: { kind: 'wings', rx: 34, ry: 30, bend: 14, ratio: 173, artSize: 34 },
         phone: {
           kind: 'wings',
@@ -112,7 +110,7 @@
         },
       })
       const flavors = ['#65edcb', '#ff8da7', '#ad6651'],
-        order = []
+        order = [0, 1]
       function show() {
         const balls = order.filter((i) => i < 3)
         $('balls').innerHTML = balls
@@ -133,22 +131,18 @@
           .join('')
         tell(order.map((i) => pads[i].textContent).join(' + ') || 'Ready for a new order!')
       }
-      pads.forEach(
-        (b, i) =>
-          (b.onclick = () => {
-            if (i === 5) return print()
-            if (i === 4) order.pop()
-            else if (i === 3) {
-              if (!order.length) return tell('Choose a scoop first.')
-              if (!order.includes(3)) order.push(3)
-            } else if (order.filter((v) => v < 3).length < 3) order.push(i)
-            else return tell('Three scoops high! Use Undo to swap one.')
-            show()
-          })
-      )
-      order.push(0, 1)
+      Playroom.on(board, 'key', (_, button) => {
+        const i = pads.indexOf(button)
+        if (i === 5) return print()
+        if (i === 4) order.pop()
+        else if (i === 3) {
+          if (!order.length) return tell('Choose a scoop first.')
+          if (!order.includes(3)) order.push(3)
+        } else if (order.filter((v) => v < 3).length < 3) order.push(i)
+        else return tell('Three scoops high! Use Undo to swap one.')
+        show()
+      })
       show()
-      Playroom.fitScreen(document.body)
     </script>
   </body>
 </html>

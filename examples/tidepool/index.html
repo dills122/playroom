@@ -120,9 +120,10 @@
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
+      const progress = document.querySelector('progress')
       const notes = []
       const path = Playroom.path($('animals'), {
-        progress: document.querySelector('progress'),
+        progress,
         onSelect: (i) => guide.select(i),
       })
       const guide = Playroom.inspector($('animals'), {
@@ -132,18 +133,20 @@
         preview: $('portrait'),
         details: { clue: $('clue') },
         change(i) {
-          path.select(i)
+          if (path.current !== i) path.select(i)
           $('notes').value = notes[i] || ''
           $('spot').disabled = path.done.includes(i)
           $('spot').textContent = $('spot').disabled ? 'Spotted ✓' : 'Mark spotted'
         },
       })
       $('notes').oninput = (e) => (notes[path.current] = e.target.value)
-      $('next').onclick = () => guide.select(path.next < 0 ? (path.current + 1) % 4 : path.next)
+      $('next').onclick = () => guide.select(path.next < 0 ? (path.current + 1) % progress.max : path.next)
       $('spot').onclick = () => {
         path.complete()
         $('total').textContent =
-          path.done.length === 4 ? 'All four spotted!' : path.done.length + ' of 4 spotted'
+          progress.value === progress.max
+            ? 'All four spotted!'
+            : progress.value + ' of ' + progress.max + ' spotted'
         guide.select(path.current)
         $('next').focus()
       }

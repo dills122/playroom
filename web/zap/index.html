@@ -211,20 +211,25 @@
       <p class="text-center font-bold text-[11px] p-2 bg-pr-navy text-white">
         ★ ZAPTV &nbsp; • &nbsp; WE INTERRUPT THIS WEBSITE FOR MORE CARTOONS &nbsp; • &nbsp; 2001 ★
       </p>
+      <p hidden id="saving" class="pr-notice" role="status"></p>
     </main>
     <footer class="ring" aria-label="Playroom web ring">
       <strong>★ CLICKZIP! &nbsp; 2001</strong> <a href="../kit/index.html">« Prev</a
       ><a href="../index.html">All sites</a><a href="../isles/index.html">Next »</a>
     </footer>
     <script src="../shared.js"></script>
-    <script src="../web.js"></script>
+    <script src="../../dist/progress.js"></script>
     <script src="../../dist/playroom.js"></script>
     <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
       const shows = all('#lineup button')
       const channels = Playroom.picker(document.querySelector('.controls'), 0, () => {})
-      const [prefs, save] = remember('zap', { vote: null })
+      const { data: prefs, save } = Playroom.saveSlot('playroom.web.zap', { vote: null }, {
+        notice: $('saving'),
+        latest: ['vote'],
+        validate: ({ vote }) => vote === null || Playroom.indices([vote], shows.length),
+      })
       let show = 0
       const player = Playroom.sequence({
         items: () => shows[show].querySelector('template').content.children,
@@ -271,7 +276,7 @@
         schedule()
         Playroom.react($('result'), 'pop')
       })
-      Playroom.on(document, 'toon', (id) => {
+      Playroom.on(document.querySelector('main'), 'toon', (id) => {
         show = +id
         player.reset()
         location.hash = 'shows'
@@ -281,7 +286,7 @@
       $('day').onchange = schedule
 
       schedule()
-      navigate()
+      Playroom.pages(document.querySelector('main'))
     </script>
   </body>
 </html>

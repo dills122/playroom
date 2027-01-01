@@ -123,6 +123,7 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/sequence.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
@@ -150,7 +151,6 @@
         ['Bus arrives', '3:45'],
         ['Story time', '8:05'],
       ]
-      let current = 0
       function draw() {
         const h = +$('hours').value,
           m = +$('minutes').value
@@ -162,15 +162,21 @@
         document.querySelector('output[for=minutes]').value = m
         $('feedback').textContent = ''
       }
-      function question() {
-        $('challenge').textContent = times[current].join(' at ')
-        $('round').textContent = current + 1 + ' of ' + times.length
-        $('next').textContent = current === times.length - 1 ? 'Start over' : 'Next time'
-        draw()
-      }
+      const challenge = Playroom.sequence({
+        items: times,
+        next: $('next'),
+        position: $('round'),
+        format: (n, total) => n + ' of ' + total,
+        end: 'replay',
+        last: 'Start over',
+        change(time) {
+          $('challenge').textContent = time.join(' at ')
+          draw()
+        },
+      })
       $('hours').oninput = $('minutes').oninput = draw
       $('check').onclick = () => {
-        const time = times[current][1]
+        const time = times[challenge.index][1]
         $('feedback').textContent =
           $('time').textContent === time
             ? 'Exactly right! You set the clock to ' + time + '.'
@@ -178,11 +184,6 @@
             ? 'Check the short hour hand.'
             : 'The hour is right. Try the long minute hand.'
       }
-      $('next').onclick = () => {
-        current = (current + 1) % times.length
-        question()
-      }
-      question()
     </script>
   </body>
 </html>

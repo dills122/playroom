@@ -1,6 +1,6 @@
 # Sixteen Playroom adventures
 
-Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Planet also needs `web/shared.js` and `web/web.js`. Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all sixteen. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
+Each page runs locally with the repository’s `dist/` and `fonts/`. The Treetop Clubhouse and Starhopper Station share [quiz-map.js](quiz-map.js) and [quiz-map.css](quiz-map.css). Canopy, Sonar, Paper Moon, Switchboard, Deep Sea and Clockwork use the shared [footer styles](footer.css). Saturday Morning TV also uses the Parcel Pete art in `web/art/`. Open the [gallery](../gallery/index.html#?collection=Adventure) to try all sixteen. The [workshop](../showcase/index.html#components) shows how the pieces fit together.
 
 | Site | What to try | What stays in the example |
 | --- | --- | --- |
@@ -21,7 +21,7 @@ Each page runs locally with the repository’s `dist/` and `fonts/`. Pocket Plan
 | [Professor Puddle’s Discovery Lab](lab/index.html) | Predict what happens to a pine block, steel nut and glass marble in water and near a magnet. Open the notebook to review results. | SVG apparatus, simplified observations and session notebook |
 | [Pocket Planet](planet/index.html) | Follow the four symbol patterns. Find every charm and visit the flower. | Puzzle rules, bag contents and the saved ending |
 
-The two maps preserve the same controls when their images fail or there is too little room to place labels over the scene. Maplewood uses a v0.5 save slot. Pocket Planet uses the web ring’s original helper. Both display a notice when progress can only last for this visit. The lab intentionally starts fresh on reload. Some illustrations use OpenAI image generation. All example artwork is excluded from the npm package.
+The two maps preserve the same controls when their images fail or there is too little room to place labels over the scene. Maplewood and Pocket Planet use Playroom save slots with set merging for stars and charms. Both keep existing saves and display a notice when progress can only last for this visit. The lab intentionally starts fresh on reload. Some illustrations use OpenAI image generation. All example artwork is excluded from the npm package.
 
 The [adventure checks](../test/adventures.mjs) cover the two maps and the laboratory. [Showtime checks](../test/showtime.mjs) cover Saturday, Wonder Workshop, Moonbeam and the [layout studio](../designer/index.html). The [v0.5 comparison](../docs/v0.5/index.html) includes both the lab and the school.
 

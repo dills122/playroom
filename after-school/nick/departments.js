@@ -7,6 +7,7 @@ if (directory) {
   const records = cards.map(el=>({id:el.dataset.show, type:el.dataset.type, el}))
   directory.options={
     items:records, saved:shelf, only:()=>mine, empty:mine?$('#none'):null,
+    focusOnRemove:mine ? ({next,previous})=>next ?? previous ?? $('#none a') : undefined,
     filters:category?{type:category}:{},
     restoreOnShow:!!category,
     render:record=>record.el,
@@ -33,16 +34,6 @@ if (directory) {
       if(!document.getElementById(a.hash.slice(1))) directory.controller.reset()
     }))
   }
-  if(mine) document.addEventListener('favoriteschange',()=>{
-    if(!directory.controller) return
-    const active=document.activeElement
-    const old=Array.from(directory.children).indexOf(active.closest('.item'))
-    directory.controller.update()
-    if(old>=0 && !active.isConnected) {
-      const dest=directory.children[Math.min(old,directory.childElementCount-1)]
-      ;(dest?.querySelector('.save') || $('#none a')).focus()
-    }
-  })
   if(category) directory.addEventListener('pr-ready',revealGame,{once:true})
 }
 if($('#records')){

@@ -1,5 +1,4 @@
-import { toastQueue } from 'playroom-theme/studio'
-import type { PlayroomTags } from 'playroom-theme/elements'
+import { whenReady, type PlayroomTags } from 'playroom-theme/elements'
 import type { CheeseId, Stage } from './domain'
 
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!
@@ -27,13 +26,13 @@ type DialogTag = PlayroomTags['pr-dialog']
 export const openDialog = (id: string) => (document.getElementById(id) as DialogTag).controller?.open()
 export const closeDialog = (id: string) => (document.getElementById(id) as DialogTag).controller?.close()
 
-let queue: ReturnType<typeof toastQueue> | undefined
 const toastEl = document.getElementById('toast') as PlayroomTags['pr-toast']
 /** Show a message. With an undo, give people eight seconds to use it. */
 export function say(text: string, undo?: () => void) {
-  queue ??= toastEl.controller
-  queue?.dismiss()
-  queue?.push(text, undo ? { duration: 8000, dismiss: true, action: { label: 'Undo', run: undo } } : {})
+  whenReady([toastEl], queue => {
+    queue.dismiss()
+    queue.push(text, undo ? { duration: 8000, dismiss: true, action: { label: 'Undo', run: undo } } : {})
+  })
 }
 
 /** Write field errors and a linked summary. Returns true when there are none. */

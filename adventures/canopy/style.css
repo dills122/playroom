@@ -1,34 +1,3 @@
-* {
-  box-sizing: border-box;
-}
-main,
-footer {
-  margin-inline: auto;
-}
-footer {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 0 1.1rem;
-  margin-block: 0.5rem;
-  color: #fff9bf;
-  font-size: clamp(0.8rem, 2.4vw, 1rem);
-  font-weight: 700;
-}
-footer :is(a, button) {
-  padding-block: 0.45rem;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-button {
-  cursor: pointer;
-}
-:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 1px;
-  box-shadow: 0 0 0 7px #17274b;
-}
 body {
   padding: 0.7rem;
   color: #432218;

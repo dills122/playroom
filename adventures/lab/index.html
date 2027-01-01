@@ -222,9 +222,9 @@
           ['Stay put', 'The magnet doesn’t attract this glass marble.'],
         ],
       ]
-      const marks = samples.map((x) => 'Tank · ' + x).concat(samples.map((x) => 'Magnet · ' + x))
+      const marks = ['Tank', 'Magnet'].flatMap((mode) => samples.map((sample) => mode + ' · ' + sample))
       const professor = Playroom.guide($('speech'))
-      const select = Playroom.picker($('experiments'), 0, (i) => start(i))
+      const experiment = Playroom.picker($('experiments'), 0, (i) => start(i))
       const tests = Playroom.path($('marks'), {
         labels: marks,
         total: $('total'),
@@ -232,7 +232,7 @@
         onSelect: openTest,
       })
       function openTest(id) {
-        start(Math.floor(id / 3), id % 3)
+        start(Math.floor(id / samples.length), id % samples.length)
       }
       function record(id, answer) {
         if (!tests.complete(id)) return
@@ -242,9 +242,9 @@
         $('clear').hidden = tests.next !== -1
       }
       function start(mode, index = 0) {
-        select(mode)
-        const id = mode * 3 + index
-        tests.select(id)
+        if (experiment.index !== mode) experiment.select(mode)
+        const id = mode * samples.length + index
+        if (tests.current !== id) tests.select(id)
         const stage = $('apparatus')
         stage.dataset.mode = mode
         delete stage.dataset.result
@@ -257,20 +257,21 @@
             'hint'
           )
         else professor.repeat()
-        $('prompt').textContent = samples[index] + ' · Test ' + (index + 1) + ' of 3'
+        $('prompt').textContent = samples[index] + ' · Test ' + (index + 1) + ' of ' + samples.length
         $('choices').replaceChildren()
         const labels = mode ? ['Stick', 'Stay put'] : ['Sink', 'Float']
         Playroom.buttons($('choices'), labels, (n) => {
           const [answer, why] = results[mode][index]
 
+          const correct = answer === labels[n]
           record(id, answer)
           stage.dataset.result = answer.toLowerCase()
 
           professor.say(
-            (answer === labels[n] ? 'You called it! ' : 'Surprise! ') +
+            (correct ? 'You called it! ' : 'Surprise! ') +
               why +
               (tests.next === -1 ? ' Notebook complete!' : ''),
-            answer === labels[n] ? 'correct' : 'discovery'
+            correct ? 'correct' : 'discovery'
           )
           Playroom.react(document.querySelector('#professor img'), 'wiggle')
           Playroom.react($('marks').children[id], 'stamp')
@@ -279,7 +280,7 @@
           const label =
             nextId < 0
               ? 'See all results'
-              : Math.floor(nextId / 3) !== mode
+              : Math.floor(nextId / samples.length) !== mode
               ? 'Switch experiment'
               : 'Next object'
           Playroom.buttons($('choices'), [label], () => {

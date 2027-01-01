@@ -159,30 +159,25 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/collection.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
-      const seats = []
-      for (const row of 'ABCD') {
-        for (let n = 1; n <= 6; n++) {
-          const seat = document.createElement('button')
-          seat.textContent = row + n
-          seat.disabled = ['A2', 'A3', 'C5', 'C6', 'D1'].includes(seat.textContent)
-          seat.setAttribute('aria-pressed', false)
-          seat.onclick = () => {
-            seat.setAttribute('aria-pressed', seat.getAttribute('aria-pressed') !== 'true')
-            const chosen = selection()
-            $('picked').textContent = chosen.length ? 'Seats · ' + chosen.join(', ') : 'No seats selected'
-            $('price').textContent = '$' + chosen.length * 5
-            $('preview').disabled = !chosen.length
-          }
-          seats.push(seat)
-          $('seats').append(seat)
-        }
+      const seats = [...'ABCD'].flatMap((row) => [1, 2, 3, 4, 5, 6].map((n) => row + n))
+      const tickets = Playroom.collection(seats)
+      const selection = () => seats.filter(tickets.has)
+      function choose(i, seat) {
+        tickets.toggle(seats[i])
+        tickets.mark(seat, seats[i])
+        $('picked').textContent = tickets.size ? 'Seats · ' + selection().join(', ') : 'No seats selected'
+        $('price').textContent = '$' + tickets.size * 5
+        $('preview').disabled = !tickets.size
       }
-      function selection() {
-        return seats.filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.textContent)
-      }
+      Playroom.buttons($('seats'), seats, choose, '').forEach((seat, i) => {
+        seat.disabled = ['A2', 'A3', 'C5', 'C6', 'D1'].includes(seats[i])
+        tickets.mark(seat, seats[i])
+      })
       $('preview').onclick = () => {
         $('slips').replaceChildren(
           ...selection().map((name) => {

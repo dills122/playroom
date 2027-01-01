@@ -19,7 +19,7 @@ Keep the 52 HTML documents and their `art/` folder together. The folder sits two
 | [Frame](nick.css) | Container, studio stage, sidebar, collections, wrapping toolbars, navigation and controls | 844px case, silver and lime palette, logo, starbursts and compact sizes |
 | [Portrait strip](index.html#strip) | Strip grid and wrapping sequence with an announced first show | Nine native links, 49px crop and the visible subset |
 | [Departments](departments.css) | Breadcrumbs, pager, prose, list rows, cards, notices and listing tiles | Show banners, props, numbered episodes, callouts and schedule columns |
-| [Lists](departments.js) | Catalog search fields, browser-restored inputs, filters, reset, empty states and saved-only mode | Editorial field choices, direct game targets and where focus lands after removal |
+| [Lists](departments.js) | Catalog search fields, browser-restored inputs, filters, reset, empty states, saved-only mode and `focusOnRemove` | Editorial field choices, direct game targets and a directory link when the last star disappears |
 | [Activities and favorites](nick.js) | Native dialog controller, labeled favorites, collection persistence, count and write warning | Wave artwork, poll, puzzles, button copy and cross-tab refresh |
 
 The portrait links, homepage show cards, listings, schedule and articles work with scripts off. JavaScript enables the activities, search, filters, poll and saves. See the [0.18 browser checks](../../docs/research/after-school-018/nick.md) and the [original layout field test](../../docs/research/after-school-field-test/nick.md).

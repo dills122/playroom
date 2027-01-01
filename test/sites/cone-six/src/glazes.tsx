@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { PlayroomTags } from 'playroom-theme/elements'
 import { createPortal } from 'react-dom'
 import { CLAYS, clayById, FAMILIES, glazeById, GLAZES, type ClayId, type Glaze } from './data'
 import { actions, bookingFor, inShelf, useStore } from './store'
@@ -17,17 +18,10 @@ function useKeep() {
   }
 }
 
-function Heart({ glaze, on, moves }: { glaze: Glaze; on: boolean; moves?: boolean }) {
+function Heart({ glaze, on }: { glaze: Glaze; on: boolean }) {
   const keep = useKeep()
-  // The element puts back its first aria-pressed whenever it is moved, and the catalog moves
-  // its cards. There React owns the state and the button keeps only the Playroom class.
-  if (moves) return (
-    <button type="button" className="pr-favorite" data-action="keep" aria-pressed={on} aria-label={`Keep ${glaze.name} on my shelf`} onClick={() => keep(glaze, !on)}>
-      <span aria-hidden="true">★</span>
-    </button>
-  )
   return (
-    <pr-favorite options={{ change: (pressed) => keep(glaze, pressed) }}>
+    <pr-favorite onpr-change={e => keep(glaze, Boolean(e.detail.value))}>
       <button type="button" className="pr-favorite" data-action="keep" aria-pressed={on} aria-label={`Keep ${glaze.name} on my shelf`}>
         <span aria-hidden="true">★</span>
       </button>
@@ -38,8 +32,13 @@ function Heart({ glaze, on, moves }: { glaze: Glaze; on: boolean; moves?: boolea
 export function GlazeWall({ route }: { route: Route }) {
   useTitle('Glaze wall')
   const { shelf } = useStore()
-  const [params] = useState(() => new URLSearchParams(route.query))
-  const [shelfOnly, setShelfOnly] = useState(params.has('shelf'))
+  const [params] = useState(() => {
+    const query = new URLSearchParams(route.query)
+    if (query.has('shelf')) query.set('shelf', '1')
+    return query
+  })
+  const wall = useRef<PlayroomTags['pr-catalog']>(null)
+  const [shelfOnly, setShelfOnly] = useState(false)
   const [found, setFound] = useState(GLAZES.length)
   const [form, setForm] = useState<HTMLFormElement | null>(null)
   // One stable host per glaze. The catalog arranges the hosts, React fills them.
@@ -51,19 +50,24 @@ export function GlazeWall({ route }: { route: Route }) {
   const fixed = useMemo(() => {
     if (!form) return
     const control = (name: string) => form.elements.namedItem(name) as HTMLInputElement
+    const saved = control('shelf')
     return {
-      items: GLAZES, params, saved: inShelf, rankBy: 'name', plurals: true,
+      items: GLAZES, params, rankBy: 'name', plurals: true,
       search: control('search'), sort: control('order'),
-      filters: { family: control('family'), surface: control('surface'), cone: control('cone'), food: control('food') },
-      predicates: { food: (g: Glaze) => g.food },
+      filters: { family: control('family'), surface: control('surface'), cone: control('cone'), food: control('food'), shelf: saved },
+      predicates: { food: (g: Glaze) => g.food, shelf: (g: Glaze) => inShelf.has(g.id) },
+      render: (g: Glaze) => hosts.get(g.id)!,
+      focusOnRemove: ({ next, previous }: { next: HTMLElement | null; previous: HTMLElement | null }) => next || previous || saved,
+      change(list: Glaze[]) {
+        setFound(list.length)
+        setShelfOnly(saved.checked)
+        setQuery('glazes', params)
+      },
     }
-  }, [form, params])
-
-  function remember(only: boolean) {
-    if (only) params.set('shelf', '1')
-    else params.delete('shelf')
-    setQuery('glazes', params)
-  }
+  }, [form, hosts, params])
+  useEffect(() => {
+    if (params.has('shelf')) wall.current?.controller?.update()
+  }, [shelf, params])
 
   return (
     <div className="pr-stack page">
@@ -71,29 +75,18 @@ export function GlazeWall({ route }: { route: Route }) {
         <h1 className="pr-heading" tabIndex={-1}>The glaze wall</h1>
         <p>Twenty-four buckets, mixed in the back room. Star the ones you like and they will be on hand when a pot is ready.</p>
       </header>
-      <form ref={setForm} className="pr-filter-bar filters" role="search" aria-label="Glazes" onSubmit={(e) => e.preventDefault()}
-        onReset={() => { setShelfOnly(false); params.delete('shelf') }}>
+      <form ref={setForm} className="pr-filter-bar filters" role="search" aria-label="Glazes" onSubmit={(e) => e.preventDefault()}>
         <label className="grow-2">Search<input name="search" type="search" className="pr-input" placeholder="Try speckled, liner or teapot" /></label>
         <label>Colour<select name="family" className="pr-input"><option value="">Any colour</option>{FAMILIES.map((f) => <option key={f}>{f}</option>)}</select></label>
         <label>Surface<select name="surface" className="pr-input"><option value="">Any surface</option><option>Gloss</option><option>Satin</option><option>Matte</option></select></label>
         <label>Firing<select name="cone" className="pr-input"><option value="">Any cone</option><option value="6">Cone 6</option><option value="10">Cone 10</option></select></label>
         <label>Sort<select name="order" className="pr-input"><option value="">Best match</option><option value="name">Name, A to Z</option><option value="movement">Steadiest first</option><option value="-movement">Runniest first</option></select></label>
         <label className="pr-choice"><input name="food" type="checkbox" value="yes" />Food safe</label>
-        <label className="pr-choice"><input type="checkbox" checked={shelfOnly} onChange={(e) => { setShelfOnly(e.target.checked); remember(e.target.checked) }} />My shelf ({shelf.length})</label>
+        <label className="pr-choice"><input name="shelf" type="checkbox" value="1" />My shelf ({shelf.length})</label>
         <button type="reset" className="pr-button" data-tone="paper">Clear</button>
       </form>
       <p role="status" className="font-bold">{found === GLAZES.length ? `All ${found} glazes` : `${found} of ${GLAZES.length} glazes`}</p>
-      {fixed && (
-        <pr-catalog
-          className="wall"
-          options={{
-            ...fixed,
-            only: () => shelfOnly,
-            render: (g: Glaze) => hosts.get(g.id)!,
-            change: (list: Glaze[]) => { setFound(list.length); setQuery('glazes', params) },
-          }}
-        />
-      )}
+      {fixed && <pr-catalog ref={wall} className="wall" options={fixed} />}
       {GLAZES.map((g) => createPortal(<GlazeCard glaze={g} on={shelf.includes(g.id)} />, hosts.get(g.id)!, g.id))}
       {!found && (
         <Empty title={shelfOnly && !shelf.length ? 'Your shelf is empty' : 'No glaze matches all of that'}>
@@ -110,7 +103,7 @@ function GlazeCard({ glaze: g, on }: { glaze: Glaze; on: boolean }) {
       <GlazeTile glaze={g} />
       <div className="glaze-body">
         <h2><a href={'#/glazes/' + g.id}>{g.name}</a></h2>
-        <Heart glaze={g} on={on} moves />
+        <Heart glaze={g} on={on} />
       </div>
       <p className="glaze-facts">Cone {g.cone}<span>{g.surface}</span><span>{RUNS[g.movement]}</span>{!g.food && <span className="not-food">Not for food</span>}</p>
     </>

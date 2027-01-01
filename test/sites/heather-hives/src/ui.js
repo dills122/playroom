@@ -1,4 +1,4 @@
-import { defineToast, defineDialog } from 'playroom-theme/elements'
+import { defineToast, defineDialog, whenReady } from 'playroom-theme/elements'
 import { watch, openJobs, startOver, slot } from './store.js'
 
 export const $ = (q, root = document) => root.querySelector(q)
@@ -8,9 +8,9 @@ export function el(html) { const t = document.createElement('template'); t.inner
 defineToast()
 defineDialog()
 const host = $('pr-toast')
-let ready
-const toaster = new Promise((done) => { if (host.controller) done(host.controller); else host.addEventListener('pr-ready', () => done(host.controller), { once: true }) })
-export const toast = async (text, options) => (await toaster).push(text, options)
+export function toast(text, options) {
+  whenReady([host], queue => queue.push(text, options))
+}
 
 watch(() => {
   const n = openJobs().length, badge = $('#badge')
@@ -21,9 +21,10 @@ watch(() => {
 
 const reset = $('#reset')
 const opener = $('#start-over')
-reset.addEventListener('pr-ready', () => (opener.disabled = false))
-if (reset.controller) opener.disabled = false
-opener.onclick = () => reset.controller.open()
+whenReady([reset], dialog => {
+  opener.disabled = false
+  opener.onclick = () => dialog.open()
+})
 $('[data-reset]').onclick = async () => {
   const ok = await startOver()
   reset.controller.close()

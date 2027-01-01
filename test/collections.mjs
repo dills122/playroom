@@ -38,6 +38,11 @@ export async function collections(browser) {
   await page.click('#redeem button')
   await open('web/fizz/index.html#swag')
   assert.equal(await page.locator('#prizes button:enabled').count(), 4)
+  assert.deepEqual(
+    await page.evaluate(() => JSON.parse(localStorage.getItem('playroom.web.frenzy')).unlocked),
+    [0, 2, 1],
+    'Redeeming another cap writes the valid legacy prizes and the new one exactly once'
+  )
   await open('web/isles/index.html')
   await page.click('[data-place="0"]')
   assert.ok(await page.isVisible('#passport'))

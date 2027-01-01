@@ -1,5 +1,5 @@
 (() => {
-  if (!window.Playroom?.worlds || !Playroom.connected) return
+  if (!window.Playroom?.worlds || !Playroom.connected || !Playroom.saveSlot || !Playroom.sequence || !Playroom.buttons) return
   const one = selector => document.querySelector(selector)
   const all = selector => [...document.querySelectorAll(selector)]
   const root = one('main')
@@ -8,16 +8,21 @@
   const script = one('.script')
   const play = one('.play')
   const guide = one('#listings')
-  const storageKey = 'playroom:channel-99:v1'
-  const saved = one('.saved')
   let station, story
-  let state = {}
-  try {
-    const data = JSON.parse(localStorage.getItem(storageKey))
-    if (data && typeof data === 'object' && !Array.isArray(data)) state = data
-  } catch {
-    saved.textContent = 'Stars last for this visit only.'
-  }
+  // Preserve existing flat saves. Keep the last channel and a separate cursor for each show.
+  const cursors = channels.map(section => section.id)
+  const { data: state, save } = Playroom.saveSlot('playroom:channel-99:v1', {
+    channel: '',
+    ...Object.fromEntries(cursors.map(id => [id, 0])),
+    ...Object.fromEntries(stories.map((_, i) => ['stars' + i, 0])),
+  }, {
+    latest: ['channel', ...cursors],
+    onStatus(status) {
+      one('.saved').textContent = status === 'saved' ? 'Your stars are saved in this browser.'
+        : status === 'conflict' || status === 'partial' ? 'Another tab changed this episode. Some stars may only last for this visit.'
+        : 'Stars last for this visit only.'
+    },
+  })
 
   const programs = channels.map(section => ({
     id: section.id,
@@ -30,7 +35,7 @@
         action: choice.querySelector('summary').textContent,
         line: choice.querySelector('p').textContent,
       })),
-      stars: Number(state['stars' + stories.indexOf(item)]) & 3,
+      key: 'stars' + stories.indexOf(item),
     })),
   }))
   const world = Playroom.worlds(root, { id: 'channel-99' })
@@ -65,11 +70,9 @@
     parameter: 'Channel', value: 0, selected: world.current,
     wide: remoteFrame(true), tall: remoteFrame(false),
   }
-  const wide = matchMedia('(min-width: 800px), (min-width: 680px) and (max-height: 660px)')
-  const variant = () => wide.matches ? 'wide' : 'tall'
   root.classList.add('ready')
   const tuner = Playroom.connected(one('#tuner'), remote, {
-    variant: variant(),
+    tallWhen: '(max-width: 799px) and (min-height: 661px), (max-width: 679px)',
     activate(key, layer) {
       world.go(layer.destination, { key })
     },
@@ -77,39 +80,27 @@
       button.dataset.channel = document.getElementById(layer.key).dataset.channel
     },
   })
-  wide.addEventListener('change', () => {
-    remote.selected = world.current
-    tuner.update(remote, variant())
-  })
-
-  function action(label, onClick) {
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.className = 'pr-button'
-    button.textContent = label
-    button.addEventListener('click', onClick)
-    return button
-  }
-
   for (const show of programs) {
-    for (const [i, episode] of show.episodes.entries()) {
-      const item = action(show.number + ' • ' + episode.title, () => {
-        guide.close()
-        state[show.id] = i
-        world.go(show.id)
-        play.focus({ preventScroll: true })
-      })
+    const labels = show.episodes.map(episode => show.number + ' • ' + episode.title)
+    const entries = Playroom.buttons(one('.episodes'), labels, i => {
+      guide.close()
+      state[show.id] = i
+      world.go(show.id)
+      play.focus({ preventScroll: true })
+    })
+    entries.forEach((item, i) => {
       item.dataset.show = show.id
-      episode.entry = item
-      one('.episodes').append(item)
-    }
+      show.episodes[i].entry = item
+    })
   }
 
   function update() {
+    save()
     let count = 0
     for (const show of programs) {
       for (const episode of show.episodes) {
-        const stars = episode.stars === 3 ? 2 : episode.stars ? 1 : 0
+        const mask = state[episode.key] & 3
+        const stars = mask === 3 ? 2 : mask ? 1 : 0
         if (stars) count++
         episode.entry.dataset.stars = ['☆', '★', '★★'][stars]
         episode.entry.setAttribute('aria-label',
@@ -119,63 +110,58 @@
       }
     }
     one('#count').textContent = count + '/' + stories.length
-    const number = station.episodes.indexOf(story) + 1
-    one('.led').textContent = 'EP.' + number + ' ' + story.title
-    play.setAttribute('aria-label', 'Play episode ' + number + ', ' + story.title)
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state))
-      saved.textContent = 'Your stars are saved in this browser.'
-    } catch {
-      saved.textContent = 'Stars last for this visit only.'
-    }
   }
 
+  const episodes = Playroom.sequence({
+    items: () => station.episodes,
+    previous: one('#prev'),
+    next: one('#next'),
+    initial: false,
+    end: 'wrap',
+    change(episode, i) {
+      story = episode
+      state[station.id] = i
+      one('.led').textContent = 'EP.' + (i + 1) + ' ' + episode.title
+      play.setAttribute('aria-label', 'Play episode ' + (i + 1) + ', ' + episode.title)
+      script.hidden = true
+      play.hidden = false
+      root.dataset.scene = 'title'
+      update()
+    },
+  })
   function tune(id) {
     station = programs.find(program => program.id === id)
     state.channel = id
-    story = station.episodes.find((_, i) => i === state[id]) || station.episodes[0]
     tuner.select(id)
     one('.osd').textContent = 'CH ' + station.number
-    script.hidden = true
-    play.hidden = false
-    root.dataset.scene = 'title'
-    update()
+    episodes.select(station.episodes[state[id]] ? state[id] : 0)
   }
 
-  function frame(line, buttons) {
+  function frame(line, labels, choose) {
     script.hidden = false
     play.hidden = true
     const text = script.querySelector('p')
     text.textContent = line
-    one('.actions').replaceChildren(...buttons)
+    const actions = one('.actions')
+    actions.replaceChildren()
+    Playroom.buttons(actions, labels, choose)
     text.focus({ preventScroll: true })
   }
 
   function start() {
     root.dataset.scene = 'choose'
-    frame(story.line, story.endings.map(({ action: label, line }, i) => {
-      const visited = story.stars & (1 << i)
-      return action(label + (visited ? ' ★' : ''), () => {
-        story.stars |= 1 << i
-        const index = programs.flatMap(show => show.episodes).indexOf(story)
-        state['stars' + index] = story.stars
-        root.dataset.scene = 'ending' + i
-        update()
-        frame(line, [
-          action('Replay', start),
-          action('Next ▶', () => {
-            advance(1)
-            play.focus({ preventScroll: true })
-          }),
-        ])
+    const labels = story.endings.map(({ action }, i) =>
+      action + (state[story.key] & (1 << i) ? ' ★' : ''))
+    frame(story.line, labels, i => {
+      state[story.key] |= 1 << i
+      root.dataset.scene = 'ending' + i
+      update()
+      frame(story.endings[i].line, ['Replay', 'Next ▶'], choice => {
+        if (!choice) return start()
+        episodes.next()
+        play.focus({ preventScroll: true })
       })
-    }))
-  }
-
-  function advance(step) {
-    const shows = station.episodes
-    state[station.id] = (shows.indexOf(story) + step + shows.length) % shows.length
-    tune(station.id)
+    })
   }
 
   // A visit also fires when the viewer picks the channel already playing.
@@ -188,7 +174,5 @@
     }
   })
   play.addEventListener('click', start)
-  one('#prev').addEventListener('click', () => advance(-1))
-  one('#next').addEventListener('click', () => advance(1))
   tune(world.current)
 })()

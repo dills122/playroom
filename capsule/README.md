@@ -2,7 +2,7 @@
 
 [Browse all twelve](../gallery/index.html#?collection=Time+capsule) · [Try Layout Lab 3.0](../docs/research/layout-lab/index.html) · [Explore the historical atlas](../docs/research/kids-web-atlas/index.html)
 
-These original sites imagine what a child might have bookmarked between 1999 and 2006. The years indicate design inspiration. Follow **Next** to tour the collection offline. Each page has its own activity and a call to `Playroom.direction` near the end of the file. [club.css](club.css) holds shared styles.
+These original sites imagine what a child might have bookmarked between 1999 and 2006. The years indicate design inspiration. Follow **Next** to tour the collection offline. Each page defines its own activity and layout near the end of the file. [club.js](club.js) passes that layout to `Playroom.direction` with screen fitting enabled. Keep it alongside [club.css](club.css) when adapting a page.
 
 | Year | Try it | Layout | Activity |
 | --- | --- | --- | --- |

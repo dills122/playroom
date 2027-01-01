@@ -115,13 +115,24 @@
             <h2 class="pr-heading">This week</h2>
             <button class="pr-button" data-tone="paper" id="clear">Clear sample</button>
           </div>
-          <pr-picker manual id="chart" class="grid" role="group" aria-label="Edit day"></pr-picker>
+          <pr-picker manual id="chart" data-pr-link="day" class="grid" role="group" aria-label="Edit day"></pr-picker>
+          <template id="column">
+            <button type="button"><span></span><i></i><small></small><strong></strong></button>
+          </template>
           <p class="byline" id="summary" role="status"></p>
         </section>
         <form class="flex flex-wrap gap-4 items-end mt-6 pr-panel">
           <label class="grid gap-2 font-bold">
             Day
-            <select id="day" class="pr-input"></select>
+            <select id="day" data-pr-link="day" class="pr-input">
+              <option>Mon</option>
+              <option>Tue</option>
+              <option>Wed</option>
+              <option>Thu</option>
+              <option>Fri</option>
+              <option selected>Sat</option>
+              <option>Sun</option>
+            </select>
           </label>
           <label class="grid gap-2 font-bold">
             Sky
@@ -162,7 +173,7 @@
         <p>
           Try choosing Tuesday on the chart, then Friday in the Day menu. Each column’s
           <code>data-key</code> matches an option value.
-          <a href="../../docs/components/index.html#link-controls">Playroom.linkControls</a>
+          <a href="../../docs/components/index.html#link-controls">Playroom.autoLinks</a>
           keeps the two controls in sync. The diary supplies the readings and draws the bars.
         </p>
         <p>
@@ -172,11 +183,11 @@
       </details>
     </footer>
     <script src="../../dist/elements.js"></script>
-    <script src="../../dist/links.js"></script>
+    <script src="../../dist/auto-links.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
-      const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+      const days = Array.from($('day').options, (option) => option.value)
       const samples = new Set([0, 1, 2, 3, 4])
       const readings = [
         ['Sunny', 23],
@@ -187,21 +198,19 @@
         null,
         null,
       ]
-      let sample = true
       const columns = days.map((day) => {
-        $('day').add(new Option(day, day))
-        const button = document.createElement('button')
-        button.type = 'button'
+        const button = $('column').content.firstElementChild.cloneNode(true)
         button.dataset.key = day
+        button.querySelector('strong').textContent = day
         $('chart').append(button)
         return button
       })
-      const selected = () => days.indexOf($('day').value)
+      const selected = () => $('day').selectedIndex
       function showReading() {
         const [sky, temp] = readings[selected()] || ['Sunny', '']
         $('sky').value = sky
         $('temp').value = temp
-        $('clear').disabled = !sample && !readings[selected()]
+        $('clear').disabled = !samples.size && !readings[selected()]
       }
       function draw() {
         const values = readings.filter(Boolean).map((pair) => pair[1])
@@ -209,20 +218,12 @@
         const high = Math.max(...values, base + 1)
         columns.forEach((button, i) => {
           const [sky, t] = readings[i] || ['—', null]
-          const bar = document.createElement('i')
+          const [temperature, bar, label] = button.children
+          temperature.textContent = t === null ? '—' : t + '°'
+          label.textContent = sky
           bar.dataset.sky = sky
           bar.style.height = t === null ? '0px' : 14 + (105 * (t - base)) / (high - base) + 'px'
           bar.style.visibility = t === null ? 'hidden' : 'visible'
-          const label = document.createElement('small')
-          label.textContent = sky
-          const day = document.createElement('strong')
-          day.textContent = days[i]
-          button.replaceChildren(
-            document.createTextNode(t === null ? '—' : t + '°'),
-            bar,
-            label,
-            day
-          )
           if (t === null) button.setAttribute('aria-label', days[i] + ' empty')
           else button.removeAttribute('aria-label')
         })
@@ -234,20 +235,16 @@
             Math.min(...values) +
             '°C'
           : 'No readings yet. Choose a day below.'
-        $('clear').textContent = sample ? 'Clear sample' : 'Remove day'
+        $('clear').textContent = samples.size ? 'Clear sample' : 'Remove day'
         showReading()
       }
-      draw()
       $('chart').removeAttribute('manual')
-      Playroom.linkControls(
-        { day: [$('chart'), $('day')] },
-        { initial: { day: 'Sat' }, render: showReading }
-      )
+      Playroom.autoLinks(document, { onChange: showReading })
+      draw()
       $('clear').onclick = () => {
-        if (sample) {
+        if (samples.size) {
           for (const i of samples) readings[i] = null
           samples.clear()
-          sample = false
           $('note').textContent = 'Your entries last until you reload.'
         } else readings[selected()] = null
         draw()
@@ -256,12 +253,11 @@
         e.preventDefault()
         const index = selected()
         samples.delete(index)
-        sample = samples.size > 0
         readings[index] = [$('sky').value, Number($('temp').value)]
         $('note').textContent =
           days[index] +
           ' saved for this visit.' +
-          (sample ? ' Clear sample to remove only the remaining sample entries.' : '')
+          (samples.size ? ' Clear sample to remove only the remaining sample entries.' : '')
         draw()
       }
     </script>

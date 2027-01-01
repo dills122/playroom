@@ -135,17 +135,17 @@
         return (Math.floor(q / 4) || '') + fractions[q % 4] + (q <= 4 ? ' cup' : ' cups')
       }
       function scale() {
-        const plates = Number($('plates').value)
+        const plates = $('plates').valueAsNumber
         $('amount').value = plates
         $('yield').textContent = 'For ' + 2 * plates + ' pancakes'
         const amounts = [cups(2 * plates), cups(plates), plates / 2, cups(plates / 2)]
-        document.querySelectorAll('#ingredients b').forEach((el, i) => (el.textContent = amounts[i]))
+        $('ingredients').querySelectorAll('b').forEach((el, i) => (el.textContent = amounts[i]))
         $('math').textContent =
           plates + ' plates × ¼ cup of milk = ' + cups(plates) + '. Each pair of plates needs one egg.'
       }
       $('plates').oninput = scale
       $('ingredients').onchange = () => {
-        const left = document.querySelectorAll('input[type=checkbox]:not(:checked)').length
+        const left = $('ingredients').querySelectorAll('input:not(:checked)').length
         $('message').textContent = left
           ? left + ' more to count.'
           : 'All four counted! Try doubling the number of plates.'

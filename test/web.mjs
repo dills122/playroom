@@ -80,6 +80,9 @@ export async function kidsWeb(page, open, audit) {
     await click('#start')
   }
   // Scores and favorites survive leaving the game.
+  await click('.rankings [data-game="4"]')
+  await page.waitForURL('**/index.html#game4')
+  await click('#favorite')
   await start(0)
   await click('#favorite')
   for (let i = 0; i < 8; i++) await click('[aria-label="Catch saucer"]')
@@ -88,6 +91,11 @@ export async function kidsWeb(page, open, audit) {
   await page.waitForSelector('#collection [data-game="0"]')
   await page.reload()
   await page.waitForSelector('#collection [data-game="0"]')
+  assert.deepEqual(
+    await page.locator('#collection [data-game]').evaluateAll((cards) => cards.map((card) => card.dataset.game)),
+    ['4', '0'],
+    'Favorites keep the order in which games were saved'
+  )
   await start(1)
   const order = []
   for (let i = 0; i < 4; i++) {

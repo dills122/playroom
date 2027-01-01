@@ -5,18 +5,10 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Bird guide · Pond Club</title>
     <link rel="stylesheet" href="../../dist/native.css" />
-    <style>
-      body { margin: 0; min-height: 100vh; background: radial-gradient(#50897122 1px, transparent 1.5px) 0 0 / 16px 16px, var(--pr-canvas); }
-      .notebook { padding-block: clamp(1rem, 6vh, 4rem); width: min(92%, 42rem); margin: auto; }
-      .pr-window-title { margin: 0; padding: .7em; font-size: clamp(2rem, 7vw, 3.2rem); }
-      .pr-window-title::after { content: '✦'; color: var(--pr-gold); }
-      .pr-prose h2 { font-size: 1.75rem; }
-      .pr-prose { padding: clamp(1rem, 5vw, 2rem); }
-      footer { text-align: center; }
-    </style>
+    <link rel="stylesheet" href="notebook.css" />
   </head>
   <body id="top" data-playroom="garden" data-density="comfortable">
-    <div class="notebook pr-stack">
+    <div class="notebook pr-stack pr-container">
       <header class="pr-window" data-variant="floating">
         <h1 class="pr-window-title">Pond Club</h1>
         <nav class="pr-nav" aria-label="Notebook" data-layout="scroll">

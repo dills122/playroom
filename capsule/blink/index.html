@@ -63,12 +63,12 @@
             <strong id="screen" class="pr-counter" data-look="led">READY</strong>
           </div>
         </div>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k0"><span>1</span></button>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k1"><span>2</span></button>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k2"><span>3</span></button>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k3"><span>4</span></button>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k4"><span>5</span></button>
-        <button class="pr-anchor pr-button pr-light-pad" data-key="k5"><span>6</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k0" style="--light: #fe6888"><span>1</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k1" style="--light: #83f475"><span>2</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k2" style="--light: #ffc361"><span>3</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k3" style="--light: #87e9ff"><span>4</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k4" style="--light: #db94ff"><span>5</span></button>
+        <button class="pr-anchor pr-button pr-light-pad" data-key="k5" style="--light: #f9ea46"><span>6</span></button>
       </section>
       <button id="go" class="pr-button">Start round</button>
       <p class="pr-message-strip" id="msg" role="status">
@@ -83,14 +83,12 @@
     </footer>
     <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')]
-      Playroom.direction($('board'), {
+      arrange({
         fit: { minTarget: 36 },
         fluid: { from: 330, to: 460 },
         partial: true,
-        budget: 22,
         wide: {
           kind: 'free',
           ratio: 224,
@@ -106,13 +104,7 @@
         },
         phone: { kind: 'orbit', rx: 35, ry: 35, start: 120, ratio: 100, artSize: 30 },
       })
-      pads.forEach((pad, i) =>
-        pad.style.setProperty(
-          '--light',
-          ['#fe6888', '#83f475', '#ffc361', '#87e9ff', '#db94ff', '#f9ea46'][i]
-        )
-      )
-      Playroom.pattern($('board'), { start: $('go'), screen: $('screen'), message: $('msg') })
+      Playroom.pattern(board, { start: $('go'), screen: $('screen'), message: $('msg') })
     </script>
   </body>
 </html>

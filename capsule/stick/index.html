@@ -105,14 +105,11 @@
     </footer>
     <script src="../../dist/activities.js"></script>
     <script src="../../dist/direction.js"></script>
+    <script src="../club.js"></script>
     <script>
-      const $ = (id) => document.getElementById(id),
-        pads = [...document.querySelectorAll('.pr-anchor')],
-        tell = (text) => ($('msg').textContent = text)
-      Playroom.direction($('board'), {
+      arrange({
         fit: { minTarget: 32 },
         partial: true,
-        budget: 22,
         wide: {
           kind: 'free',
           ratio: 160,

@@ -120,20 +120,17 @@
         </p>
       </details>
     </footer>
+    <script src="../../dist/playroom.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
-      const tiles = Array.from({ length: 16 }, (_, i) => {
-        const tile = document.createElement('button')
-        tile.textContent = i + 1
-        tile.setAttribute('aria-label', 'Brush square ' + (i + 1))
-        tile.onclick = () => brush(tile)
-        $('sand').append(tile)
-        return tile
-      })
+      const progress = document.querySelector('progress')
+      const labels = Array.from({ length: progress.max }, (_, i) => i + 1)
+      const tiles = Playroom.buttons($('sand'), labels, (_, tile) => brush(tile), '')
+      tiles.forEach((tile) => tile.setAttribute('aria-label', 'Brush square ' + tile.textContent))
       function update() {
         const left = tiles.filter((b) => !b.disabled)
-        document.querySelector('progress').value = 16 - left.length
+        progress.value = tiles.length - left.length
         $('dug').textContent = left.length
           ? left.length + (left.length === 1 ? ' square' : ' squares') + ' left to brush.'
           : 'All clear! Look at the skull.'
@@ -156,13 +153,14 @@
             ? 'Yes! Two brow horns and a nose horn make three.'
             : 'Look again. Which name starts with “tri”, meaning three?'
       }
-      $('reset').onclick = () => {
+      function reset() {
         tiles.forEach((tile, i) => (tile.disabled = [0, 4, 9].includes(i)))
         document.querySelectorAll('input').forEach((input) => (input.checked = false))
         $('answer').textContent = ''
         update()
       }
-      $('reset').click()
+      $('reset').onclick = reset
+      reset()
     </script>
   </body>
 </html>

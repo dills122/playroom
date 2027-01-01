@@ -2,7 +2,6 @@
   const { $, el, stars } = Floor
   const only = $('#only-starred')
   const params = new URLSearchParams(location.search)
-  only.checked = params.get('starred') === '1'
 
   function star(c) {
     const button = el('button', { type: 'button', cls: 'pr-favorite', 'data-action': 'star', 'data-position': 'corner',
@@ -30,19 +29,15 @@
   }
   const list = Playroom.catalog(Floor.classes, {
     list: $('#list'), empty: $('#empty'), search: $('#search'), sort: $('#sort'),
-    filters: { dance: $('#dance'), night: $('#night'), level: $('#level'), solo: $('#solo') },
-    rankBy: 'name', plurals: true, saved: stars, only: () => only.checked, params, render,
+    filters: { dance: $('#dance'), night: $('#night'), level: $('#level'), solo: $('#solo'), starred: only },
+    rankBy: 'name', plurals: true, params, render,
+    predicates: { starred: c => stars.has(c.id) },
     focusOnRemove: $('#found'),
     change(found) {
       $('#found').textContent = `${found.length} of ${Floor.classes.length} classes`
-      if (only.checked) params.set('starred', '1')
-      else params.delete('starred')
       history.replaceState(null, '', location.pathname + (params.size ? '?' + params : ''))
     },
   })
-  list.update()
-  only.onchange = () => list.update()
   $('#clear').onclick = () => { $('#filters').reset(); $('#search').focus() }
-  let first = true
-  Floor.onPaint(() => { if (!first) list.update(); first = false })
+  Floor.onPaint(() => list.update())
 })()

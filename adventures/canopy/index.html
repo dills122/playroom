@@ -8,10 +8,11 @@
     <link rel="stylesheet" href="../../dist/composition.css" />
     <link rel="stylesheet" href="../../dist/direction.css" />
     <link rel="stylesheet" href="../../dist/art.css" />
+    <link rel="stylesheet" href="../footer.css" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body data-playroom="garden">
-    <main>
+    <main class="pr-container">
       <div class="forest">
         <h1 class="pr-arch">Canopy Courier</h1>
         <div
@@ -48,13 +49,15 @@
         <button class="pr-button" id="again" hidden>Again</button>
       </section>
     </main>
-    <footer>
+    <footer class="pr-cluster justify-center">
       <a href="../../gallery/index.html">All adventures</a>
       <button type="button" data-fit-toggle hidden>Fit screen</button>
       <a href="../sonar/index.html">Sonar Station 99 ›</a>
     </footer>
     <script src="../../dist/direction.js"></script>
     <script src="../../dist/art.js"></script>
+    <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/sequence.js"></script>
     <script>
       const $ = (id) => document.getElementById(id)
       Playroom.archedTitle(document.querySelector('h1'), { rise: 38, size: 79 })
@@ -91,42 +94,43 @@
         ['bunny', 'Who left little paw prints by the carrots?', 'Find two long ears.'],
         ['owl', 'Who can read me a story after sunset?', 'Look for two big round eyes.'],
       ]
-      let count = 0
-      const signs = [...tree.querySelectorAll('button')]
-      for (const sign of signs)
-        sign.onclick = () => {
-          if (count === letters.length || sign.hasAttribute('data-stamped')) return
-          if (sign.dataset.key !== letters[count][0]) {
-            $('hint').textContent = 'Try again. ' + letters[count][2]
-            return
-          }
-          sign.dataset.stamped = ''
-          sign.setAttribute('aria-disabled', 'true')
-          count++
-          if (count === letters.length) {
-            $('progress').textContent = '3 of 3 delivered!'
-            $('letter').textContent = 'The whole treetop has mail.'
-            $('hint').textContent = 'Thank you, Canopy Courier!'
-            $('again').hidden = false
-            $('again').focus()
-          } else {
-            $('progress').textContent = 'Letter ' + (count + 1) + ' of 3'
-            $('letter').textContent = letters[count][1]
-            $('hint').textContent = 'Delivered to ' + sign.textContent + '! Who gets this one?'
-            signs.find((s) => !s.hasAttribute('data-stamped')).focus({ preventScroll: true })
-          }
+      const mail = Playroom.sequence({
+        items: letters,
+        position: $('progress'),
+        format: (n, total) => 'Letter ' + n + ' of ' + total,
+        change([, clue]) {
+          $('letter').textContent = clue
+        },
+        end() {
+          $('progress').textContent = letters.length + ' of ' + letters.length + ' delivered!'
+          $('letter').textContent = 'The whole treetop has mail.'
+          $('hint').textContent = 'Thank you, Canopy Courier!'
+          $('again').hidden = false
+          $('again').focus()
+        },
+      })
+      Playroom.on(tree, 'key', (key, sign) => {
+        if (sign.hasAttribute('data-stamped')) return
+        const [recipient, , hint] = letters[mail.index]
+        if (key !== recipient) {
+          $('hint').textContent = 'Try again. ' + hint
+          return
         }
+        sign.dataset.stamped = ''
+        sign.setAttribute('aria-disabled', 'true')
+        $('hint').textContent = 'Delivered to ' + sign.textContent + '! Who gets this one?'
+        mail.next()
+        tree.querySelector('button:not([data-stamped])')?.focus({ preventScroll: true })
+      })
       $('again').onclick = () => {
-        count = 0
+        mail.reset()
         $('again').hidden = true
-        for (const s of signs) {
-          s.removeAttribute('data-stamped')
-          s.removeAttribute('aria-disabled')
+        for (const sign of tree.querySelectorAll('[data-stamped]')) {
+          sign.removeAttribute('data-stamped')
+          sign.removeAttribute('aria-disabled')
         }
-        $('progress').textContent = 'Letter 1 of 3'
-        $('letter').textContent = letters[0][1]
         $('hint').textContent = 'Pick a neighbor to deliver the letter.'
-        signs[0].focus()
+        tree.querySelector('button').focus()
       }
       Playroom.fitScreen(document.body, { smart: true, minTarget: 44 })
     </script>

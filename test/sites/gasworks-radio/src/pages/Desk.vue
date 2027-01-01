@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { HOURS, KINDS, TRACKS, trackByName } from '../data.js'
 import { clock, current, desk, deskEdit, evening, me, newId, pile, requestState, say, seat, sit, total, upNext } from '../store.js'
@@ -8,14 +8,11 @@ const route = useRoute()
 const router = useRouter()
 const active = ref(Math.max(0, HOURS.findIndex((h) => h.key === route.query.hour)))
 const hour = computed(() => evening.value[active.value])
-const tabOptions = {
-  change(i) {
-    active.value = i
-    if (route.path === '/desk' && route.query.hour !== HOURS[i].key) router.replace({ path: '/desk', query: { hour: HOURS[i].key } })
-  },
+function chooseHour(i) {
+  active.value = i
+  router.replace({ path: '/desk', query: { hour: HOURS[i].key } })
 }
 const seats = ['Presenter', 'Producer']
-const seatOptions = { change: (i) => sit(seats[i]) }
 const spoken = ref('')
 const label = (key) => HOURS.find((h) => h.key === key).label
 const conflictFields = computed(() => Object.keys(desk.conflicts.value))
@@ -171,15 +168,11 @@ async function fresh() {
   say(ok ? 'A fresh evening is ready' : 'The other desk has just changed something. Load it, then try again.')
 }
 
-let timer
-const splitOptions = {
-  start: me.view.value.pane, min: 45, max: 75,
-  change(value) {
-    clearTimeout(timer)
-    timer = setTimeout(() => { if (me.view.value.pane !== value) me.edit((d) => { d.pane = value }) }, 400)
-  },
+// Playroom commits a drag once on release, and reports each keyboard adjustment.
+const splitOptions = { start: me.view.value.pane, min: 45, max: 75 }
+function savePane(value) {
+  me.edit(d => { d.pane = value })
 }
-onBeforeUnmount(() => clearTimeout(timer))
 const minutes = (h) => Math.round(h.secs / 60)
 </script>
 
@@ -191,7 +184,7 @@ const minutes = (h) => Math.round(h.secs / 60)
         <p>Open this page in a second tab and sit at the other desk. Both of you can edit the same evening. <a href="#/desk" target="_blank" rel="opener">Open a second desk</a></p>
       </div>
       <div class="seat"><span id="seat-label">You are the</span>
-        <pr-picker class="pr-cluster" role="group" aria-labelledby="seat-label" :active="seats.indexOf(seat.role)" :options="seatOptions">
+        <pr-picker class="pr-cluster" role="group" aria-labelledby="seat-label" :active="seats.indexOf(seat.role)" @pr-change.self="sit(seats[$event.detail.value])">
           <button v-for="s in seats" :key="s" type="button" class="pr-button" data-tone="paper">{{ s }}</button>
         </pr-picker>
       </div>
@@ -236,9 +229,9 @@ const minutes = (h) => Math.round(h.secs / 60)
       </div>
     </div>
 
-    <pr-split class="pr-split" :options="splitOptions">
+    <pr-split class="pr-split" :options="splitOptions" @pr-change.self="savePane($event.detail.value)">
       <div class="order">
-        <pr-tabs class="pr-tabs" role="tablist" aria-label="Hour" :active="active" :options="tabOptions">
+        <pr-tabs class="pr-tabs" role="tablist" aria-label="Hour" :active="active" @pr-change.self="chooseHour($event.detail.value)">
           <button v-for="h in HOURS" :id="'tab-' + h.key" :key="h.key" type="button" role="tab" :aria-controls="'panel-' + h.key">{{ h.label }}</button>
         </pr-tabs>
         <div v-for="h in evening" :id="'panel-' + h.key" :key="h.key" role="tabpanel" :aria-labelledby="'tab-' + h.key" class="hour">

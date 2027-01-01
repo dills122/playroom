@@ -35,16 +35,17 @@
     Transit.snap();
     refresh();
   }
-  function download(art,filename) {
-    const link=document.createElement('a');
-    const blob = new Blob([art],{type:'image/svg+xml;charset=utf-8'});
-    const url = URL.createObjectURL(blob);
-    link.href=url;
-    link.download=filename+'.svg';
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  // A restore redraws the picture. Only the visitor operates the machinery.
+  function operate(index) {
+    Transit.snap();
+    if(page==='command') {
+      try {history.replaceState(history.state,'','?op='+index+location.hash)} catch {}
+    }
+    if(page==='lookout' || !Transit.animating()) return;
+    const scene=$('#illustration');
+    const target=scene.querySelector('.vehicle,.device')||scene.firstElementChild;
+    const phase=page==='hangar'?'translateX(-110px)':page==='workshop'?'rotate(-6deg) scale(.85)':'scale(1.05)';
+    target.animate([{transform:phase,opacity:.4},{opacity:1}],{duration:230,easing:'ease-out'});
   }
   function panel(current) {
     const pair=['workshop','bunks'].includes(page);
@@ -61,23 +62,20 @@
     if(page==='bunks'){
       const names=['AGENT PICKLE','CAPTAIN CRUMB','JELLY BEAN','TIN FOIL','SPY SOCK','NIGHT OWL','LIME RICKEY','LUNCH MONEY'];
       $('#alias').value=Sector.data.bunks?.[0]||'';
-      $('#alias').oninput=()=>render(false);
+      $('#alias').oninput=render;
       $('#roll').onclick=()=>{
         const pool=names.filter(name=>name!==value()[0]);
         $('#alias').value=pool[Math.floor(Math.random()*pool.length)];
-        Transit.snap();
-        render(true);
+        render();
+        operate();
       };
     }
-    function render(moving) {
+    function render() {
       let title,sub,desc,art;
       if(page==='command'){
         [title,sub,desc]=ops[n];
         art=Art.poster(n);
         $('.read').href='briefing.html?op='+n;
-        if(moving) {
-          try {history.replaceState(null,'','?op='+n+location.hash)} catch {}
-        }
       } else if(page==='lookout'){
         [title,sub,desc]=sites[n];
         art=Art.scope(n);
@@ -105,18 +103,13 @@
         scene.querySelector('svg > text:last-child').textContent='0'+(n+1)+'/03';
       } else {
         scene.innerHTML=Art.stage(art,title);
-        if(moving && Transit.animating()) {
-          const target=scene.querySelector('.vehicle,.device')||scene.firstElementChild;
-          const phase=page==='hangar'?'translateX(-110px)':page==='workshop'?'rotate(-6deg) scale(.85)':'scale(1.05)';
-          target.animate([{transform:phase,opacity:.4},{opacity:1}],{duration:230,easing:'ease-out'});
-        }
       }
       const saved=JSON.stringify(value())===JSON.stringify(Sector.data[page]);
       $('#save').dataset.tone=saved?'paper':'';
       status(saved?'✓ In your field file':Object.hasOwn(Sector.data,page)?'Your last choice is still on file.':'');
       refresh();
     }
-    for(const dial of $$('pr-sequence')) {
+    for(const dial of dials) {
       const previous=dial.querySelector('[data-step="-1"]');
       const isMotor=previous.hasAttribute('data-motor');
       dial.options={
@@ -126,12 +119,10 @@
         initial: isMotor ? motor : n,
         end: 'wrap',
         change(_, index) {
-          // Initial selection and Back restore the picture without sound or motion.
           if(index===(isMotor?motor:n))return;
           if(isMotor)motor=index;
           else n=index;
-          Transit.snap();
-          render(true);
+          render();
         }
       };
     }
@@ -148,7 +139,7 @@
       $('#save').dataset.tone='paper';
       status('✓ '+Sector.label(page,value())+' saved.');
     };
-    render(false);
+    render();
   }
   function report() {
     const i=operation()??0;
@@ -202,7 +193,8 @@
     $('#fill').hidden=ready;
     $('.export').hidden=!ready;
     $('#fill').onclick=()=>{save({...defaults,...data});dossier();status('Empty slots filled. You can edit any choice.')};
-    $('#download').onclick=()=>{download(art,'sector-v-field-file');status('Field file saved as an SVG illustration.')};
+    $('#download').href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art);
+    $('#download').onclick=()=>status('Field file saved as an SVG illustration.');
     $('#print').onclick=()=>window.print();
     refresh();
   }
@@ -214,6 +206,7 @@
   }
   // Keep the paper route available if registration fails or a dial cannot mount.
   const dials=[...$$('pr-sequence')];
+  for(const dial of dials) dial.addEventListener('pr-change', ({detail})=>operate(detail.args[1]));
   boot();
   const show = () => document.documentElement.classList.add('online');
   if (!dials.length) show();

@@ -107,10 +107,6 @@
       }
       #leaf {
         padding: 1.4rem 1rem 1.2rem 1.25rem;
-        display: flex;
-        flex-direction: column;
-        gap: 1rem;
-        justify-content: space-between;
         background: linear-gradient(95deg, #b79067, #ffe6b8 6%, #fff5d6 23%, #ffeabe);
         border-radius: 0 10% 7% 0/5%;
       }
@@ -226,7 +222,7 @@
                 ✦
               </button>
             </div>
-            <div id="leaf">
+            <div id="leaf" class="pr-stack justify-between gap-4">
               <h2 id="name"></h2>
               <p id="words" aria-live="polite"></p>
               <div id="choices"></div>
@@ -311,16 +307,17 @@
         { marks: [null, null], words: [], current: 0 },
         {
           notice: $('memory'),
+          sets: ['words'],
           validate: (d) =>
             [0, 1].includes(d.current) &&
-            Playroom.indices(d.words, 3) &&
+            Playroom.indices(d.words, dictionary.length) &&
             d.marks.length === 2 &&
             d.marks.every(
               (m) => m === null || (m && [0, 1].includes(m.route) && [0, 1, 2, 3].includes(m.page))
             ),
         }
       )
-      const found = Playroom.collection([0, 1, 2], { owned: data.words, change: save })
+      const found = Playroom.collection(dictionary.map((_, i) => i), { owned: data.words, change: save })
       let id = data.current,
         route = data.marks[id]?.route ?? 0
       const book = Playroom.sequence({
@@ -351,15 +348,18 @@
         },
       })
       const openDrawer = Playroom.drawer($('drawer'))
-      function word(i) {
-        const p = document.createElement('p')
-        p.textContent = dictionary[i].join(' — ')
-        $('inside').append(p)
+      function wordBox(words) {
+        openDrawer('Word box • ' + found.size + ' / ' + dictionary.length)
+        if (!words.length) $('inside').textContent = 'Tap a star on the picture to collect its word.'
+        for (const i of words) {
+          const p = document.createElement('p')
+          p.textContent = dictionary[i].join(' — ')
+          $('inside').append(p)
+        }
       }
       Playroom.on($('picture'), 'word', (i) => {
         found.add(+i)
-        openDrawer('Word box • ' + found.size + ' / 3')
-        word(+i)
+        wordBox([+i])
       })
       Playroom.on($('layout'), 'menu', (key) => {
         if (key === '0') {
@@ -383,9 +383,7 @@
           $('notice').textContent =
             'Bookmark placed on page ' + (book.index + 1) + ' of ' + stories[id][0] + '.'
         } else if (key === '2') {
-          openDrawer('Word box • ' + found.size + ' / 3')
-          if (!found.size) $('inside').textContent = 'Tap a star on the picture to collect its word.'
-          found.items.forEach(word)
+          wordBox(found.items)
         } else book.reset()
       })
       Playroom.direction($('layout'), {

@@ -14,12 +14,12 @@ const menu = find('.rooms');
 const board = find('#pins');
 const doors = [...document.querySelectorAll('.door')];
 const lever = find('.lever');
-let selected = '';
-let roomOpener, layout;
-let interior = false;
+let roomOpener;
 const enter = find('.enter-room');
 const flag = find('.enter-pin');
 const start = new URLSearchParams(location.search);
+let selected = byKey(start.get('room'))?.key ?? '';
+let interior = start.has('cutaway') && !start.has('closed');
 const showMenu = () => {
   const r = byKey(selected);
   const open = r && isOpen(r.key);
@@ -89,27 +89,18 @@ function choose(key, _control, activation) {
   roomOpener = selected ? activation?.opener : undefined;
   if (!interior) drive(selected, false);
   // The board owns the list too. Only Escape and a repeat press need to clear it.
-  if (!selected) layout?.select('');
+  if (!selected) board.controller?.select('');
   showMenu();
   if (selected && activation?.method === 'keyboard') {
     const onMap = activation.source === 'drawing' && !flag.hidden && !flag.hasAttribute('data-pr-detached');
     (onMap ? flag : enter).focus();
   }
 }
-for (const {key,label,number} of rooms) {
-  const item = document.createElement('button');
-  item.type='button';
-  item.dataset.room=item.dataset.key=key;
-  const n=document.createElement('b');
-  n.textContent=number;
-  const name=document.createElement('span');
-  name.textContent=label;
-  item.append(n, name);
-  item.className='pr-button';
-  item.dataset.tone='paper';
-  n.className='pr-chip';
-  menu.append(item);
-}
+// The directory and connected drawing use the same six keys and labels.
+menu.innerHTML = rooms.map(({key,label,number}) => `
+  <button type="button" data-key="${key}" data-room="${key}" class="pr-button" data-tone="paper">
+    <b class="pr-chip">${number}</b><span>${label}</span>
+  </button>`).join('');
 function setupMap() {
   lever.options = { change: (_, button) => view(button.dataset.key === 'inside') };
   const wide = {
@@ -149,14 +140,11 @@ document.addEventListener('keydown', event => {
   if (event.key==='Escape' && selected && !event.defaultPrevented) choose('');
 });
 
-if (start.has('cutaway')) view(true);
-if (byKey(start.get('room'))) choose(start.get('room'));
-if (start.has('closed')) view(false);
+// Start the drawing and lever in the saved pose without replaying any presses.
+if (interior || (selected && !start.has('closed'))) drive(selected, false);
 setupMap();
 document.addEventListener('DOMContentLoaded', () => {
-  window.Playroom?.whenReady?.([board, lever], (drawing, viewPicker) => {
-    layout = drawing;
-    // Restore the lever by its key. A reload should never operate a hatch.
+  window.Playroom?.whenReady?.([board, lever], (_, viewPicker) => {
     viewPicker.selectKey(interior ? 'inside' : 'outside');
     document.documentElement.classList.add('online');
   });

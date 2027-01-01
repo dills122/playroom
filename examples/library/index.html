@@ -232,16 +232,16 @@
         end: () => $('reader').controller.close(),
         last: 'Finish',
       }
-      Playroom.whenReady([$('reader'), $('pages')], () => {
+      Playroom.whenReady([$('reader'), $('pages')], (reader, pages) => {
         for (const book of books) {
           const button = book.card.querySelector('button')
           button.onclick = () => {
             current = book
             $('book').textContent = book.title
             $('scene').src = book.card.querySelector('img').src
-            $('pages').controller.reset()
+            pages.reset()
             button.focus()
-            $('reader').controller.open()
+            reader.open()
           }
         }
       })

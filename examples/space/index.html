@@ -109,7 +109,6 @@
             <button
               class="planet"
               data-fact="Mercury comes first. Between the Sun and Venus, it has just one planetary neighbor."
-              aria-pressed="false"
             >
               <span class="sphere Mercury" aria-hidden="true"></span>
               Mercury
@@ -117,7 +116,6 @@
             <button
               class="planet"
               data-fact="Venus sits between Mercury and Earth. Follow the row one place outward to find home."
-              aria-pressed="false"
             >
               <span class="sphere Venus" aria-hidden="true"></span>
               Venus
@@ -125,7 +123,6 @@
             <button
               class="planet"
               data-fact="Earth is our home. Count the planets before it, then name the one that comes next."
-              aria-pressed="true"
             >
               <span class="sphere Earth" aria-hidden="true"></span>
               Earth
@@ -133,7 +130,6 @@
             <button
               class="planet"
               data-fact="Mars is the last of the four rocky planets. The next stop is a giant."
-              aria-pressed="false"
             >
               <span class="sphere Mars" aria-hidden="true"></span>
               Mars
@@ -141,7 +137,6 @@
             <button
               class="planet"
               data-fact="Jupiter starts the outer group. Four planets are closer to the Sun than Jupiter."
-              aria-pressed="false"
             >
               <span class="sphere Jupiter" aria-hidden="true"></span>
               Jupiter
@@ -149,7 +144,6 @@
             <button
               class="planet"
               data-fact="Saturn is the second of the outer planets. Its rings make it easy to spot in the lineup."
-              aria-pressed="false"
             >
               <span class="sphere Saturn" aria-hidden="true"></span>
               Saturn
@@ -157,7 +151,6 @@
             <button
               class="planet"
               data-fact="Uranus comes just before Neptune. Can you name the six planets closer to the Sun?"
-              aria-pressed="false"
             >
               <span class="sphere Uranus" aria-hidden="true"></span>
               Uranus
@@ -165,7 +158,6 @@
             <button
               class="planet"
               data-fact="Neptune is the last planet in our tour. Try naming all eight on your way back."
-              aria-pressed="false"
             >
               <span class="sphere Neptune" aria-hidden="true"></span>
               Neptune
@@ -197,8 +189,8 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          A dark banner surrounds a diagram. Each planet is a focusable button with a matching text
-          alternative.
+          The inspector reads each planet’s illustration, name and fact from its button. It keeps the
+          selected planet and the two step buttons in sync.
         </p>
         <p>
           Uses the shelf palette.

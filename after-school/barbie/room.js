@@ -14,26 +14,28 @@
     item.dataset.key = prOpen || page
     return [item.dataset.key,item]
   }))
-  const world = Playroom.worlds(root, { history: false, returnTarget: id => menu.get(id) })
   const visited = new Set(history.state?.discoveries || [])
   function remember(id){
     visited.add(id)
     history.replaceState({...history.state,discoveries:[...visited]},'')
   }
-  // Record either link before navigation. Worlds opens the menu’s dialogs.
+  const world = Playroom.worlds(root, {
+    history:false, returnTarget:id => menu.get(id),
+    onActivate({id,opener}){
+      remember(id)
+      if(opener) history.pushState({...history.state,fromRoom:true},'','#'+id)
+    }
+  })
+  // Calendar and diary are ordinary links, outside the world's dialog routes.
   get('room').addEventListener('click', event => {
-    const item = event.target.closest('a[data-key],nav [data-pr-open]')
+    const item = event.target.closest('a[data-key]')
     if(!item || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     remember(item.dataset.key)
-    if(item.dataset.prOpen) history.pushState({...history.state,fromRoom:true},'','#'+item.dataset.key)
   })
   // A room link can point straight to a keepsake, including from another story.
   function restore(){
     const key = location.hash.slice(1)
-    if(menu.get(key)?.dataset.prOpen){
-      remember(key)
-      world.open(key)
-    } else root.querySelector('dialog[open]')?.close()
+    if(!world.open(key)) root.querySelector('dialog[open]')?.close()
   }
   window.addEventListener('popstate',restore)
   window.addEventListener('hashchange',restore)
@@ -112,13 +114,12 @@
     if(key) decal.querySelector('use').setAttribute('href','#'+key)
     get('peel').disabled = !key
   }
-  drawer.options = {
-    active:-1,
-    change(_,choice){
-      keepsakes.write('sticker',choice.dataset.key)
-      decorateDiary(choice.dataset.key)
-    }
-  }
+  drawer.options = {active:-1}
+  drawer.addEventListener('pr-change', ({detail}) => {
+    const sticker = detail.args[1].dataset.key
+    keepsakes.write('sticker',sticker)
+    decorateDiary(sticker)
+  })
   get('peel').onclick = () => {
     const previous = drawer.querySelector('[aria-pressed="true"]')
     drawer.controller.select(-1)
@@ -142,19 +143,12 @@
     get('outfit-description').textContent = 'A ' + colors[top][0] + ' top with a ' + colors[skirt][0] + ' skirt.' +
       (saved ? '' : ' This tab can’t save colors. The pocket link carries them instead.')
   }
-  function paletteCycle(button,key,items,repaint){
-    return cycle(button,items,{
-      initial:false,
-      change(_,index){
-        repaint(keepsakes.write(key,index))
-      }
-    })
-  }
-  const topCycle = paletteCycle('change-top','top',colors,dress)
-  const skirtCycle = paletteCycle('change-skirt','skirt',colors,dress)
-
   const disc = get('label')
-  const cdCycle = paletteCycle('recolor','cd',palettes,updateLabel)
+  const swatches = [
+    keepsakes.palette(get('change-top'),'top',dress),
+    keepsakes.palette(get('change-skirt'),'skirt',dress),
+    keepsakes.palette(get('recolor'),'cd',updateLabel)
+  ]
   for(let i=0;i<12;i++){
     const petal = document.createElementNS(disc.namespaceURI,'path')
     petal.setAttribute('d','M180 180Q111 9 180 8Q249 9 180 180')
@@ -179,16 +173,13 @@
     const data = keepsakes.data
     if(!drawer.controller.selectKey(data.sticker)) drawer.controller.select(-1)
     decorateDiary(data.sticker)
-    topCycle.controller.select(data.top,{silent:true})
-    skirtCycle.controller.select(data.skirt,{silent:true})
-    cdCycle.controller.select(data.cd,{silent:true})
     dress(keepsakes.saved())
     get('cd-name').value = data['cd-title'] ?? 'Malibu Mix'
     updateLabel()
     restore()
   }
   document.addEventListener('DOMContentLoaded',()=>{
-    const hosts = [map,drawer,drawer.closest('pr-grid'),card,cat,topCycle,skirtCycle,cdCycle]
+    const hosts = [map,drawer,drawer.closest('pr-grid'),card,cat,...swatches]
     window.Playroom?.whenReady?.(hosts,()=>{
       const postcard = get('postcard')
       if (Playroom.autoLinks) {

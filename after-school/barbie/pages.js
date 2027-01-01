@@ -1,7 +1,6 @@
 (() => {
   const get = id => document.getElementById(id)
   const form = document.querySelector('[data-pattern]')
-  const cycle = form?.querySelector('pr-sequence')
   const state = keepsakes
   const decal = document.querySelector('.my-decal use')
   const fallback = decal?.getAttribute('href')
@@ -23,7 +22,6 @@
       const id = svg.dataset.project
       const key = id==='cd-cover' ? 'cd' : id
       const palette = state.data[key] ?? 0
-      cycle?.controller?.select(palette,{silent:true})
       const [dark,pale] = state.palettes[palette]
       const outfit = id==='paper-pocket' && /^#outfit=([0-3]),([0-3])$/.exec(location.hash)
       const top = outfit ? Number(outfit[1]) : state.data.top
@@ -61,19 +59,10 @@
       state.write(key+'-title',get('caption').value)
       render()
     }
-    if(cycle) cycle.options = {
-      items:state.palettes, initial:false, next:get('colors'), end:'wrap',
-      change(_,index){
-        state.write(key,index)
-        refresh()
-      }
-    }
+    if(get('colors')) state.palette(get('colors'),key,refresh)
     get('print').onclick = () => window.print()
   }
-  document.addEventListener('DOMContentLoaded',()=>{
-    if(cycle && window.Playroom?.whenReady) Playroom.whenReady([cycle],refresh)
-    else refresh()
-  })
+  document.addEventListener('DOMContentLoaded',refresh)
   if(form?.dataset.pattern==='paper-pocket') window.addEventListener('hashchange',refresh)
   window.addEventListener('pageshow',event=>{
     if(!event.persisted) return

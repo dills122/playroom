@@ -24,9 +24,13 @@ The busy TV portal and arcade draw on [Animation World Network’s July 2004 cov
 
 **Different brands under a shared theme.** Each page starts with a scoped Playroom palette. Compare the same `pr-button` with a pill-shaped rim in Sprout Isles and a nearly square rim in Volt Vault. Each site owns its logo, background, imagery and layout. The game board, comic viewer and trading cards remain specific to their sites.
 
-**A reason to return.** A rerun vote changes the TV guide. New shells buy a treat or a treasure. Battles unlock packs with missing cards. The [original helpers](web.js) and [v0.5 save slots](../src/progress.js) keep those choices in local browser storage where available. No accounts or server are involved. The guestbook uses preset nicknames and messages. A browser can limit local storage for disk files, so keep the extracted folder in one place if you want to revisit a save.
+**A reason to return.** A rerun vote changes the TV guide. New shells buy a treat or a treasure. Battles unlock packs with missing cards. All seven sites use [Playroom save slots](../docs/data-helpers.md) for local browser storage. Their existing save keys still work. No accounts or server are involved. The guestbook uses preset nicknames and messages. A browser can limit local storage for disk files, so keep the extracted folder in one place if you want to revisit a save.
 
 **Files you can take away.** The sticker sheet in [art/stickers.js](art/stickers.js) embeds nine WebP images so a canvas can export PNGs from a local page without fetching an image across origins. The art was generated with OpenAI image generation. The directory and all seven sites are excluded from the npm package.
+
+## Controls in v0.26
+
+ClickZip searches the original directory links with `catalog`. Volt Vault uses the same helper for clan filters. Six sites use `pages` to follow local links and focus the destination. Sprout Isles uses an illustrated map instead. FizzFrenzy and Recess Rush give their collections the live arrays from `saveSlot`, so rewards and favorites keep one storage owner.
 
 ## Collections in v0.6
 
@@ -34,11 +38,11 @@ Recess Rush uses a catalog and saved favorites. Volt Vault pairs the binder with
 
 ## Returning visitors in v0.5
 
-Recess Rush, BuddyBits and Volt Vault use the optional progress module. Try a link into a game, reload a buddy icon or return to a binder. Each reads the same save key as v0.4. Keep [shared.js](shared.js) for the collection’s small utility functions. Earlier examples also load [web.js](web.js). [Compare all six rebuilds](../docs/v0.5/index.html).
+Recess Rush, BuddyBits and Volt Vault use the optional progress module. Try a link into a game, reload a buddy icon or return to a binder. Each reads the same save key as v0.4. Keep [shared.js](shared.js) for the collection’s small utility functions. [Compare all six rebuilds](../docs/v0.5/index.html).
 
 ## Scenes and reactions in v0.4
 
-[Compare the five updated web ring pages and Patchwork Studio](../docs/v0.4/index.html). The map, character guide, comic captions and spotlight use `dist/scene.css`. Reactions and DOM helpers are optional for library consumers. Keep the linked files in `dist/` and the local `web.js` beside this collection to run the examples.
+[Compare the five updated web ring pages and Patchwork Studio](../docs/v0.4/index.html). The map, character guide, comic captions and spotlight use `dist/scene.css`. Reactions and DOM helpers are optional for library consumers. Keep the linked files in `dist/` and the local `shared.js` beside this collection to run the examples.
 
 ## Run the checks
 

@@ -165,12 +165,14 @@
         paid = false
       const coins = []
       const buttons = [...document.querySelectorAll('.coins button')]
-      const sum = () => coins.reduce((a, b) => a + b, 0)
+      let due
       function update() {
         const [toy, cost] = items[product]
+        const total = coins.reduce((a, b) => a + b, 0)
+        due = cost - total
         $('toy').textContent = toy
         $('cost').textContent = cost + '¢'
-        $('total').textContent = sum() + '¢'
+        $('total').textContent = total + '¢'
         $('tally').textContent =
           buttons
             .map((b) => [b.value, coins.filter((n) => n === Number(b.value)).length])
@@ -178,21 +180,21 @@
             .map(([n, count]) => count + ' × ' + n + '¢')
             .join(' + ') || 'No coins yet'
         $('undo').disabled = $('reset').disabled = paid || !coins.length
-        buttons.forEach((b) => (b.disabled = paid || sum() >= cost))
+        buttons.forEach((b) => (b.disabled = paid || due <= 0))
         $('buy').textContent = paid ? 'Next toy' : 'Pay'
         $('hint').textContent = paid
           ? 'Exact change! The ' + toy.toLowerCase() + ' is yours.'
-          : sum() > cost
+          : due < 0
           ? 'Too much. Undo a coin to try again.'
           : 'Find a combination worth ' + cost + '¢.'
       }
-      buttons.forEach(
-        (b) =>
-          (b.onclick = () => {
-            coins.push(Number(b.value))
-            update()
-          })
-      )
+      document.querySelector('.coins').onclick = (event) => {
+        const coin = event.target.closest('button')
+        if (!coin) return
+        coins.push(Number(coin.value))
+        update()
+        if (coin.disabled) $(due ? 'undo' : 'buy').focus()
+      }
       $('undo').onclick = () => {
         coins.pop()
         update()
@@ -209,7 +211,6 @@
           update()
           return
         }
-        const due = items[product][1] - sum()
         if (due > 0) $('hint').textContent = 'Add ' + due + '¢ more.'
         if (due === 0) {
           paid = true

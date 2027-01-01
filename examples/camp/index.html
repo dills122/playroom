@@ -84,8 +84,21 @@
             <span id="count" class="pr-chip" role="status"></span>
           </div>
           <progress class="pr-progress" aria-label="Items packed"></progress>
-          <div class="grid gap-2" id="list"></div>
-          <form class="grid gap-2">
+          <form class="grid gap-2" id="list">
+            <label class="pr-choice"><input type="checkbox" />Tent and poles</label>
+            <label class="pr-choice"><input type="checkbox" />Sleeping bag</label>
+            <label class="pr-choice"><input type="checkbox" />Water bottle</label>
+            <label class="pr-choice"><input type="checkbox" />Warm sweater</label>
+            <label class="pr-choice"><input type="checkbox" />Flashlight</label>
+            <label class="pr-choice"><input type="checkbox" />A book for the ride</label>
+          </form>
+          <template id="extra">
+            <div class="flex gap-2">
+              <label class="pr-choice flex-1"><input type="checkbox" /></label>
+              <button type="button" class="remove">Remove</button>
+            </div>
+          </template>
+          <form class="grid gap-2" id="add">
             <label class="font-bold" for="item">Anything else?</label>
             <div class="flex gap-3">
               <input
@@ -131,58 +144,36 @@
         $('count').textContent = total === packed ? 'All packed!' : packed + ' of ' + total + ' packed'
         $('unpack').disabled = !packed
       }
-      function add(name, custom = false) {
-        const row = document.createElement('div')
-        row.className = 'flex gap-2'
-        const label = document.createElement('label')
-        label.className = 'pr-choice flex-1'
-        const input = document.createElement('input')
-        input.type = 'checkbox'
-        label.append(input, name)
-        row.append(label)
-        if (custom) {
-          const remove = document.createElement('button')
-          remove.className = 'remove'
-          remove.textContent = 'Remove'
-          remove.setAttribute('aria-label', 'Remove ' + name)
-          remove.onclick = () => {
-            row.remove()
-            update()
-            $('item').focus()
-            $('status').textContent = 'Removed ' + name + '.'
-          }
-          row.append(remove)
-        }
-        $('list').append(row)
-        update()
-      }
-      for (const item of [
-        'Tent and poles',
-        'Sleeping bag',
-        'Water bottle',
-        'Warm sweater',
-        'Flashlight',
-        'A book for the ride',
-      ])
-        add(item)
       $('list').onchange = update
-      document.querySelector('form').onsubmit = (e) => {
+      $('add').onsubmit = (e) => {
         e.preventDefault()
         const name = $('item').value.trim()
         if (!name) {
           $('status').textContent = 'Type an item to add.'
           return
         }
-        add(name, true)
+        const row = $('extra').content.firstElementChild.cloneNode(true)
+        row.querySelector('label').append(name)
+        const remove = row.querySelector('button')
+        remove.setAttribute('aria-label', 'Remove ' + name)
+        remove.onclick = () => {
+          row.remove()
+          update()
+          $('item').focus()
+          $('status').textContent = 'Removed ' + name + '.'
+        }
+        $('list').append(row)
+        update()
         $('item').value = ''
         $('item').focus()
         $('status').textContent = 'Added ' + name + '.'
       }
       $('unpack').onclick = () => {
-        document.querySelectorAll('#list input').forEach((input) => (input.checked = false))
+        $('list').reset()
         update()
         $('status').textContent = 'Ready to pack again.'
       }
+      update()
     </script>
   </body>
 </html>

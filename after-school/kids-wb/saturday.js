@@ -18,10 +18,8 @@ const channels = $('channels')
 const strip = $('strip')
 const keys = $('keys')
 const tuners = [$('portraits'), $('lineup'), $('listings')]
-const modes = [...keys.children].map(key => key.dataset.mode)
 let mode = 'show'
 let current = shows[0]
-let comic, remote
 
 const airtime = s => `<time>${s.time} AM</time>`
 const face = s => `<img src="${s.slug}/portrait.svg" alt="">`
@@ -29,8 +27,8 @@ $('faces').innerHTML = shows.map((s,i) => `<button class="pr-anchor" data-key="$
 $('lineup').innerHTML = shows.map((s,i) => `<button data-key="${s.slug}" data-show="${i}" style="--tint:${s.color}">${airtime(s)}${s.name}</button>`).join('')
 $('listings').innerHTML = shows.map((s,i) => `<button data-key="${s.slug}" data-show="${i}" style="--tint:${s.color}">${airtime(s)}${face(s)}<span>${s.name}</span><small>${s.episode}</small></button>`).join('')
 
-function remember(text, panel = 0) {
-  $('update').textContent = text
+function remember(push = false) {
+  const panel = mode === 'comic' ? strip.controller.index : 0
   const channel = current.slug
   const previous = history.state?.tv
   if (previous?.channel === channel && previous.mode === mode && previous.panel === panel) return
@@ -38,24 +36,26 @@ function remember(text, panel = 0) {
   const url = new URL(location.href)
   url.searchParams.set('show', channel)
   // A channel gets one entry. Flipping through its comic updates that entry.
-  if (shows.some(s => s.slug === previous?.channel) && previous.channel !== channel && url.href !== location.href) {
-    history.pushState(state, '', url)
-  } else history.replaceState(state, '', url)
+  if (push && url.href !== location.href) history.pushState(state, '', url)
+  else history.replaceState(state, '', url)
 }
 
 function drawTV(focus = false, panel = 0) {
   const s = current
   const poster = `<img class="poster" src="${s.slug}/wallpaper.svg" alt="">`
-  remote.select(modes.indexOf(mode))
+  if (!keys.controller.selectKey(mode)) {
+    mode = 'show'
+    keys.controller.selectKey(mode)
+  }
   screen.querySelector('.guide').hidden = mode !== 'guide'
   strip.hidden = mode !== 'comic'
   program.hidden = mode === 'guide' || mode === 'comic'
   if (mode === 'comic') {
     $('issue').href = s.slug+'/comic.html'
     $('issue').firstElementChild.textContent = s.episode
-    comic.select(panel)
+    strip.controller.select(panel)
   } else if (mode === 'guide') {
-    remember('Saturday TV Guide')
+    $('update').textContent = 'Saturday TV Guide'
   } else if (mode === 'show') {
     const tune = `SATURDAY • ${s.time} AM`
     program.innerHTML = `${poster}<div class="on-screen pr-stack show">
@@ -64,13 +64,13 @@ function drawTV(focus = false, panel = 0) {
         <a class="action pr-button" href="${s.slug}/index.html" aria-label="${s.name} show page">Show page ►</a>
         <button class="action pr-button" data-open><span>Read<span class="long"> the</span> comic!</span></button>
       </div></div>`
-    remember(s.name+' '+tune)
+    $('update').textContent = s.name+' '+tune
   } else {
     program.innerHTML = `${poster}<div class="on-screen pr-stack">
       <h2 class="tag"><a href="downloads.html#${s.slug}">MORE FREEBIES ►</a></h2>
       <p class="caption">${s.name} for your desktop! Pick a face above for more.</p>
       <a class="action pr-button" download="${s.id}.svg" href="${s.slug}/wallpaper.svg">Save picture ↓</a></div>`
-    remember(s.name+' wallpaper')
+    $('update').textContent = s.name+' wallpaper'
   }
   if (focus) {
     const target = mode === 'guide' ? $('listings').querySelector('[aria-pressed="true"]') :
@@ -81,8 +81,9 @@ function drawTV(focus = false, panel = 0) {
 function switchMode(next, focus) {
   mode = next
   drawTV(focus)
+  remember()
 }
-keys.options = { change: (_, key, event) => switchMode(key.dataset.mode, event.detail === 0) }
+keys.options = { change: (_, key, event) => switchMode(key.dataset.key, event.detail === 0) }
 program.addEventListener('click', e => {
   if (e.target.closest('[data-open]')) switchMode('comic', true)
 })
@@ -98,9 +99,10 @@ strip.options = {
   last: 'Back to show', end: () => switchMode('show', true),
   change(line, index) {
     strip.querySelector('img').src = current.slug+'/panel-'+(index+1)+'.svg'
-    remember(current.name+' '+current.episode+' '+line, index)
+    $('update').textContent = current.name+' '+current.episode+' '+line
   }
 }
+strip.addEventListener('pr-change', () => remember())
 
 function savedChannel() {
   const saved = history.state?.tv
@@ -112,27 +114,29 @@ function savedChannel() {
 
 // Restore the dial without treating Back as a fresh tune.
 document.addEventListener('DOMContentLoaded', () => {
-  window.Playroom?.whenReady?.([strip, keys], (pages, keypad) => {
-    comic = pages
-    remote = keypad
+  window.Playroom?.whenReady?.([strip, keys], () => {
     const dial = Playroom.coordinateMotion?.($('portraits'), {
       groups: 'button[data-key]', parts: 'img', property: 'scale', activeClass: 'chosen'
     })
     if (dial) window.addEventListener('pagehide', dial.finish)
     const tv = Playroom.linkControls?.({ channel: [channels, ...tuners] }, {
       initial: { channel: savedChannel().slug },
+      onChange: () => remember(true),
       render({ channel }, source) {
         // Bind the dependent comic to the channel key before selecting any panel.
         current = shows.find(show => show.slug === channel)
         dial?.update(button => button.dataset.key === channel, { instant: !source })
         if (source && (source === $('lineup') || mode === 'guide')) mode = 'show'
         const saved = !source && history.state?.tv
-        if (!source) mode = modes.includes(saved?.mode) ? saved.mode : 'show'
+        if (!source) mode = saved?.mode ?? 'show'
         const panel = Number.isInteger(saved?.panel) && current.story[saved.panel] ? saved.panel : 0
         drawTV(source === $('listings'), panel)
+        // A repeated tune can leave the guide or restart a comic on this channel.
+        if (source && history.state?.tv?.channel === channel) remember()
         document.querySelector('main').classList.add('live')
       }
     })
+    if (tv) remember()
     window.addEventListener('popstate', () => tv?.restore({ channel: savedChannel().slug }))
   })
 })

@@ -115,13 +115,14 @@ document.addEventListener('click',e=>{
 })
 dialog.addEventListener('close',()=>$('main').before(notice))
 function refreshFavorites(){
-  refresh()
-  document.dispatchEvent(new Event('favoriteschange'))
+  const saved = $('#directory[data-mine]')?.controller
+  if(saved) saved.update()
+  else refresh()
 }
 document.addEventListener('pr-change',event=>{
   if(!event.target.matches('pr-favorite')) return
   // Apply the button's requested state, even if another tab saved first.
-  const id=event.target.querySelector('[data-star]').dataset.star
+  const id=event.detail.args[1].dataset.star
   if(event.detail.value) shelf.add(id)
   else shelf.remove(id)
   refreshFavorites()

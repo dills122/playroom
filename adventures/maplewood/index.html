@@ -210,14 +210,15 @@
       'use strict'
       const $ = (id) => document.getElementById(id)
 
-      const rooms = [...document.querySelectorAll('[data-room]')]
-      const names = rooms.map((b) => b.textContent.trim())
+      const school = Playroom.atlas($('school'), 'room', visit)
+      const names = school.labels.map((name) => name.trim())
       const day = Playroom.saveSlot(
         'playroom.web.maplewood',
         { stars: [] },
         {
           notice: $('saving'),
-          validate: ({ stars }) => Playroom.indices(stars, 4),
+          sets: ['stars'],
+          validate: ({ stars }) => Playroom.indices(stars, names.length),
         }
       )
       if (day.data.stars.length) $('school').before($('report'))
@@ -244,7 +245,6 @@
           $('resume').onclick = () => visit(next)
         }
       }
-      const school = Playroom.atlas($('school'), 'room', visit)
       function visit(i) {
         path.select(i)
         Playroom.question($('room'), {
@@ -256,18 +256,18 @@
             if (path.complete(i)) day.save()
             path.select(path.next)
             report()
-            return path.done.length === 4 ? 'See my stars' : 'Visit another room'
+            return path.done.length === names.length ? 'See my stars' : 'Visit another room'
           },
         })
         $('room').onclose = () => {
-          if (document.activeElement === document.body) rooms[i].focus()
+          if (document.activeElement === document.body) school.pins[i].focus()
         }
       }
       $('again').onclick = () => {
+        if (!day.reset() && day.status === 'conflict') return
         path.reset()
-        day.reset()
         report()
-        rooms[0].focus()
+        school.pins[0].focus()
       }
       report()
     </script>

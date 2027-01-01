@@ -79,13 +79,12 @@
       </details>
     </footer>
     <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/activities.js"></script>
     <script>
       'use strict'
       const $ = (id) => document.getElementById(id)
       const colors = ['berry', 'violet', 'aqua', 'sun', 'blush', 'ivory']
-      let paint = 0
-      const historyStack = []
-      let quilt = [
+      const pattern = [
         '22222222',
         '25055052',
         '20000002',
@@ -110,11 +109,11 @@
         button.title = colors[i]
         fill(button, i)
       })
-      Playroom.picker(palette, paint, (i) => {
-        paint = i
+      const fabric = Playroom.picker(palette, 0, (i) => {
         $('update').textContent = 'Selected fabric · ' + colors[i]
       })
-      function render() {
+      const stitches = Playroom.history(pattern, { change: render, limit: Infinity })
+      function render(quilt, canUndo) {
         squares.forEach((button, i) => {
           fill(button, quilt[i])
           button.setAttribute(
@@ -122,16 +121,17 @@
             'Row ' + (1 + Math.floor(i / 8)) + ', column ' + ((i % 8) + 1) + ', ' + colors[quilt[i]]
           )
         })
-        $('undo').disabled = !historyStack.length
+        $('undo').disabled = !canUndo
       }
       const squares = Playroom.buttons(
         $('quilt'),
-        Array(64),
+        Array(pattern.length),
         (i, button) => {
-          historyStack.push(quilt.slice())
+          const quilt = stitches.value
+          const paint = fabric.index
           quilt[i] = paint
           if ($('mirror').checked) quilt[i + 7 - 2 * (i % 8)] = paint
-          render()
+          stitches.push(quilt)
           Playroom.react(button, 'stamp')
           $('update').textContent = 'Stitched in ' + colors[paint] + '.'
         },
@@ -139,14 +139,11 @@
       )
       Playroom.grid($('quilt'), 8)
       $('blank').onclick = () => {
-        historyStack.push(quilt)
-        quilt = Array(64).fill(5)
-        render()
+        stitches.push(Array(pattern.length).fill(5))
         $('update').textContent = 'Ready for a new pattern.'
       }
       $('undo').onclick = () => {
-        quilt = historyStack.pop()
-        render()
+        stitches.undo()
         $('update').textContent = 'Undid your last change.'
       }
       $('save').onclick = () => {
@@ -167,7 +164,7 @@
         link.download = 'my-quilt.png'
         link.click()
       }
-      render()
+      render(pattern, false)
     </script>
   </body>
 </html>
