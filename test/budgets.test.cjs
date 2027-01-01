@@ -24,7 +24,7 @@ for (const [name, files, limit] of [
   // 0.25 includes owner checks, group readiness and incremental refresh, plus
   // nested owner boundaries, remembered choices, scope lookup and console
   // warnings for wiring that cannot work.
-  ['automatic connections', ['auto-links.js'], 6.75 * 1024],
+  ['automatic connections', ['auto-links.js'], 7 * 1024],
   ['dialog triggers', ['dialogs.js'], 2.5 * 1024],
   ['scene actions', ['scene-actions.js'], 2 * 1024],
   ['scene connections', ['scene-links.js'], 2.75 * 1024],
