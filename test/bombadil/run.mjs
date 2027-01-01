@@ -27,11 +27,16 @@ const groups = {
     helpers: ['helpers.html', 'contract', 'focusMatches'],
     lifecycle: ['lifecycle.html', 'contract', 'bindingsMatch'],
   },
+  collections: {
+    shelf: ['shelf.html', 'contract', 'focusMatches'],
+    writers: ['writers.html', 'contract', 'persistenceMatches'],
+  },
   examples: {
     radio: ['/docs/composing/', 'radio'],
     library: ['/examples/library/', 'examples'],
     postcard: ['/examples/post/', 'examples'],
     weather: ['/examples/weather/', 'examples'],
+    garden: ['/examples/garden/', 'garden'],
   },
 }
 
@@ -98,6 +103,14 @@ const coverage = {
     'Toggle favorite',
     'Refresh favorite',
   ],
+  'shelf.html': [
+    'Star Birds', 'Star Fish', 'Star Trees', 'Saved only', 'Reverse order',
+    'Restore all', 'Reopen shelf', 'Pressing Space',
+  ],
+  'writers.html': [
+    'Left bee', 'Right bee', 'Left bat', 'Right bat', 'Left fox', 'Right fox',
+    'Refresh left', 'Refresh right', 'Edit both copies', 'Clear during edit',
+  ],
   '/docs/composing/': [
     'Preview other station',
     'Reconnect porch',
@@ -116,6 +129,10 @@ const coverage = {
   ],
   '/examples/post/': ['Typing ', 'Previous', 'Next', 'Clicking <textarea>'],
   '/examples/weather/': ['Pressing Arrow', 'Log day', 'Remove day', 'Clicking <input>'],
+  '/examples/garden/': [
+    'Carrot', 'Tomato', 'Lettuce', 'Erase', 'Pressing Space', 'Pressing ArrowLeft',
+    'Pressing ArrowRight', 'Pressing ArrowUp', 'Pressing ArrowDown',
+  ],
 }
 const args = process.argv.slice(2)
 const smoke = args[0] === '--smoke'

@@ -28,7 +28,8 @@ const inputs = extract(({ document }) => {
   })
   const tab = document.activeElement?.matches('[role=tab]')
   const menu = document.activeElement?.matches('pr-select select')
-  return { clicks, keys: modal ? [27] : tab ? [37, 39, 36, 35] : menu ? [38, 40] : [] }
+  const star = document.activeElement?.matches('button[data-guide]')
+  return { clicks, keys: modal ? [27] : tab ? [37, 39, 36, 35] : menu ? [38, 40] : star ? [32, 13] : [] }
 })
 export const interact = actions(() => {
   if (!step.current) return ['Wait']
@@ -48,3 +49,4 @@ export const reportsMatch = always(() => !step.current?.results.reports)
 export const ownershipMatches = always(() => !step.current?.results.ownership)
 export const focusMatches = always(() => !step.current?.results.focus)
 export const bindingsMatch = always(() => !step.current?.results.bindings)
+export const persistenceMatches = always(() => !step.current?.results.persistence)

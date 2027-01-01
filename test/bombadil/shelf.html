@@ -1,0 +1,106 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Saved shelf, filters and keyboard focus</title>
+<link rel="icon" href="data:,">
+<style>
+  body { padding: 1rem; font: 17px system-ui }
+  button { font: inherit; padding: .55em }
+  button[aria-pressed=true] { background: teal; color: white }
+  li { margin: .5em }
+  pre { white-space: pre-wrap }
+</style>
+<h1>My field guides</h1>
+<section id="tools">
+  <button id="only" aria-pressed="true">Saved only</button>
+  <button id="reverse" aria-pressed="false">Reverse order</button>
+  <button id="reset">Restore all</button>
+  <button id="open">Reopen shelf</button>
+  <p id="count"></p>
+  <pr-catalog><ul></ul></pr-catalog>
+  <p id="empty" hidden>No saved guides</p>
+</section>
+<template><li><pr-favorite><button data-action="star" aria-pressed="false"></button></pr-favorite></li></template>
+<script src="probe.js"></script>
+<script src="../../dist/collection.js"></script>
+<script src="../../dist/elements.js"></script>
+<script type="module">
+const key = 'bombadil.field-guides'
+const ids = ['Birds', 'Fish', 'Trees']
+localStorage.setItem(key, JSON.stringify(ids))
+const shelf = $('pr-catalog')
+const only = $('#only')
+const reverse = $('#reverse')
+let edits = 0
+const open = () => Playroom.collection(ids, { key, change() { edits++ } })
+let saved = open()
+const draw = () => shelf.controller.update({ order: reverse.ariaPressed === 'true' ? '-id' : 'id' })
+
+shelf.options = {
+  items: ids.map(id => ({ id })),
+  only: () => only.ariaPressed === 'true',
+  saved: { has: id => saved.has(id) },
+  total: $('#count'),
+  empty: $('#empty'),
+  focusOnRemove: ({ next, previous }) => fault ? only : next || previous || only,
+  render({ id }) {
+    const row = $('template').content.firstElementChild.cloneNode(true)
+    const button = row.querySelector('button')
+    button.dataset.guide = id
+    button.textContent = 'Star ' + id
+    saved.mark(button, id)
+    Playroom.onHost(row.querySelector('pr-favorite'), 'pr-change', ({ value }) => {
+      if (value) saved.add(id)
+      else saved.remove(id)
+      draw()
+    })
+    return row
+  },
+}
+for (const button of [only, reverse]) button.onclick = () => {
+  button.ariaPressed = String(button.ariaPressed !== 'true')
+  draw()
+}
+$('#open').onclick = () => { saved = open(); draw() }
+$('#reset').onclick = () => { ids.forEach(id => saved.add(id)); draw() }
+await tick()
+
+// Infer the next row from the old visible order, before the component handles the press.
+const expected = new Set(ids)
+let filtered = true, reversed = false, writes = 0, focus
+function visible() {
+  const rows = ids.filter(id => !filtered || expected.has(id))
+  return reversed ? rows.reverse() : rows
+}
+const act = observe(check => {
+  const rows = visible()
+  const stars = all('ul button')
+  check('selection', 'visible keys', stars.map(b => b.dataset.guide), rows)
+  check('selection', 'pressed stars', stars.map(b => b.ariaPressed), rows.map(id => String(expected.has(id))))
+  check('selection', 'result count', $('#count').textContent, rows.length + ' of 3')
+  check('selection', 'empty message', $('#empty').hidden, rows.length > 0)
+  check('reports', 'one edit per membership change', edits, writes)
+  check('persistence', 'saved IDs', JSON.parse(localStorage.getItem(key)), [...expected])
+  if (focus) check('focus', 'neighbor after removal or redraw',
+    document.activeElement.dataset.guide || document.activeElement.id, focus)
+})
+$('#tools').addEventListener('click', event => {
+  const target = event.target.closest('button')
+  if (!target) return
+  focus = null
+  const id = target.dataset.guide
+  if (id) {
+    const before = visible()
+    const index = before.indexOf(id)
+    if (expected.has(id)) expected.delete(id)
+    else expected.add(id)
+    writes++
+    focus = filtered ? before[index + 1] || before[index - 1] || 'only' : id
+  } else if (target === only) filtered = !filtered
+  else if (target === reverse) reversed = !reversed
+  else if (target.id === 'reset') {
+    writes += ids.length - expected.size
+    ids.forEach(id => expected.add(id))
+  }
+  act(target.textContent)
+}, true)
+</script>

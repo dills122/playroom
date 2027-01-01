@@ -1,6 +1,6 @@
 # Nightly browser exploration
 
-[GitHub Actions](../../.github/workflows/bombadil.yml) runs four independent jobs at 07:23 UTC on the default branch and on manual dispatch. Each job builds Playroom, packs it, installs the archive in an empty consumer and serves the test pages on loopback. The package supplies the scripts, CSS, fonts and component catalog. The jobs have read-only repository access and run independently of PR and release checks.
+[GitHub Actions](../../.github/workflows/bombadil.yml) runs five independent jobs at 07:23 UTC on the default branch and on manual dispatch. Each job builds Playroom, packs it, installs the archive in an empty consumer and serves the test pages on loopback. The package supplies the scripts, CSS, fonts and component catalog. The jobs have read-only repository access and run independently of PR and release checks.
 
 ## Run it locally
 
@@ -12,10 +12,12 @@ npm ci --prefix test/bombadil --ignore-scripts
 npm run build
 npm run test:bombadil -- --smoke --target chain
 npm run test:bombadil -- --suite partners
+npm run test:bombadil -- --suite collections
+npm run test:bombadil -- --target garden
 npm run test:bombadil -- --faults
 ```
 
-Use `npm run test:bombadil` for all 17 targets in sequence. Allow about 13 minutes plus browser startup. A normal run gives each target 45 seconds. Add `--smoke` before a target or suite for a four-second wiring check. Set `PLAYROOM_THEME` to the absolute path of an installed `playroom-theme` directory to exercise that package instead of the local build.
+Use `npm run test:bombadil` for all 20 targets in sequence. Allow about 15 minutes plus browser startup. A normal run gives each target 45 seconds. Add `--smoke` before a target or suite for a four-second wiring check. Set `PLAYROOM_THEME` to the absolute path of an installed `playroom-theme` directory to exercise that package instead of the local build.
 
 ## What gets exercised
 
@@ -28,10 +30,13 @@ Use `npm run test:bombadil` for all 17 targets in sequence. Allow about 13 minut
 | ownership | `scopes`, `inner-first`, `outer-first` | Two groups named channel nest inside one another. Move a catalog between containers, redraw its parent and remount the owner. Check each selection and exactly one callback and public event per visitor change. |
 | ownership | `helpers` | A picker contains a favorite, toggle, dialog, command palette and undo toast. Check focus containment and return, toast reachability, independent actions and silent programmatic choices. |
 | ownership | `lifecycle` | Mount every interactive tag in the installed catalog. Move, reorder, disconnect, remount and change palettes. Verify controller identity on moves, disposal after removal and listener counts on a refreshed favorite. This covers lifecycle across all bindings. Only selected components get detailed behavior models. |
+| collections | `shelf` | Star and unstar guides with the pointer and keyboard. Filter, reorder, redraw and reopen the saved collection. Check row order, edit counts and the exact focus destination after removal. |
+| collections | `writers` | Two independent readers edit one browser save. Check stale additions and removals, simultaneous edits from a common baseline, totals, shared array identity through refresh, and a clear during an edit. This models interleaved operations in one page. Keep real multi-tab tests for browser scheduling. |
 | examples | `radio` | Two Treehouse Radio receivers keep their station, picker, panel and scoped episode outputs in sync across keyboard use, previews and reconnection. |
 | examples | `library` | Search inside stories, clear the search, open a result, turn pages, finish and escape. Check the filtered shelf, reader focus, illustration, caption and counter. |
 | examples | `postcard` | Edit the three fields and choose pictures with the picker and sequence. Check the preview, alt text, page counter and picture-only URL. |
 | examples | `weather` | Edit temperatures, save, clear samples and remove readings. Check selected day, chart labels, bars, count and extrema. |
+| examples | `garden` | In Little Plot, predict each click, arrow, Space or Enter from the previous board. Check all twelve square labels, the focused square, the selected tool, one tab stop, progress and counts. |
 
 The examples run unmodified. Generators target visible controls and avoid links, print and external actions. The dedicated fixtures also maintain a small model of user intent. Agreement between partners alone would miss the case where all of them switch to the same wrong key. [The shared probe](probe.js) waits for the browser to process a turn before checking the model. A bounded liveness property catches a page that never settles.
 
@@ -39,7 +44,7 @@ The examples run unmodified. Generators target visible controls and avoid links,
 
 A timed target must finish, click at least ten times and exercise at least two distinct controls. Full runs must also hit the required interactions for that target in [run.mjs](run.mjs). If a changed layout hides the map or stops the keyboard generator reaching a menu, the run fails even when no assertion fired. The smoke run skips this longer checklist.
 
-`--faults` deliberately miswires five test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners and ownership jobs run these checks before exploring the healthy pages.
+`--faults` deliberately miswires seven test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners, ownership and collections jobs run these checks before exploring the healthy pages.
 
 | Target | Injected fault | Expected property |
 | --- | --- | --- |
@@ -48,6 +53,8 @@ A timed target must finish, click at least ten times and exercise at least two d
 | scopes | Save a choice twice | `reportsMatch` |
 | helpers | Close the modal immediately | `focusMatches` |
 | lifecycle | Remove a live component | `bindingsMatch` |
+| shelf | Send focus to the filter even when a neighboring row remains | `focusMatches` |
+| writers | Omit the set declaration when merging two collections | `persistenceMatches` |
 
 ## Investigate a failure
 
