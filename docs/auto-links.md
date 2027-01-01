@@ -172,6 +172,8 @@ console.table(links.groups.map(({ name, status, value, message }) =>
 
 An optional `onError(group)` callback receives an error snapshot. The same details are available on the bubbling `pr-link-error` event.
 
+A group that stays unconnected for five seconds also logs a console warning. [Find a broken connection](wiring-warnings.md) lists each warning code and how to silence the ones your page already handles.
+
 ## Save once and clean up
 
 Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a parent. The detail includes `name`, `scope`, `source`, `value`, `previous` and an abort `signal`. It fires after the controls agree, once per changed group on input or form reset. Repeated presses, initial setup, fallback and restoration are silent. Use the signal to cancel work when a new choice arrives, the group reconnects or the owner stops.

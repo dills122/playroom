@@ -9,8 +9,9 @@ const inputs = ['change', 'pr-change', 'pr-activate']
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
+// False when a listener calls preventDefault().
 const emit = (host, type, detail) =>
-  host.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }))
+  host.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, cancelable: true, detail }))
 
 // Only the inputs to a connection belong in its signature. A selection, a
 // map redraw or a change to a caption must never tear down the connection.
@@ -214,23 +215,26 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   }
   function connect(group, previous) {
     const { name, controls, scope, parts } = group
-    function problem(message, host = controls[0]) {
+    // A code marks a mistake that cannot recover. It is logged at once.
+    function problem(message, host = controls[0], code) {
       group.status = 'error'
       group.message = message
       const report = snapshot(group)
-      emit(host, 'pr-link-error', report)
+      if (!emit(host, 'pr-link-error', report) || onError || code) group.code = ''
       onError?.(report)
+      if (code) console.warn(code + message, host)
     }
     if (!controls.length) {
-      group.message = group.views.includes(scope)
-        ? 'Move data-pr-scope inside the panel or output so it can follow "' + name + '" in the parent.'
-        : 'Add a control with data-pr-link="' + name + '" in this scope.'
+      if (group.views.includes(scope)) {
+        group.code = 'PR-W3 '
+        group.message = 'Move data-pr-scope inside the panel or output so it can follow "' + name + '" in the parent.'
+      } else group.message = 'Add a control with data-pr-link="' + name + '" in this scope.'
       return
     }
     if (!name) return problem('Give data-pr-link a group name.')
     for (const host of controls) {
       if (!host.matches('select,pr-select,pr-picker,pr-tabs,pr-sequence,pr-connected'))
-        return problem(name + ': <' + host.localName + '> cannot share a selection.', host)
+        return problem(name + ': <' + host.localName + '> cannot share a selection.', host, 'PR-W2 ')
       if (failures.has(host)) return problem(name + ': ' + failures.get(host), host)
       if (host.matches('pr-select') && host.querySelector('select')?.matches(marker))
         return problem(name + ': put data-pr-link on just one of pr-select and its select.', host)
@@ -276,8 +280,20 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       problem(error.message)
     }
   }
+  // Report a group still unconnected after things settle. A group rebuilt in the
+  // meantime has left the list, so only the latest one speaks.
+  function unfinished(group) {
+    const { status, code, controls, views, name } = group
+    // A display on its own may follow an owner outside this root.
+    if (status === 'ready' || !code || !groups.includes(group) || !controls.length &&
+      Array.from(root.getRootNode().querySelectorAll(marker))
+        .some(el => nameOf(el) === name && !root.contains(el))) return
+    console.warn(code + group.message, controls[0] || views[0])
+  }
   function refresh(name, scope) {
     const named = name !== undefined
+    if (named && typeof name !== 'string')
+      console.warn('PR-W4 refresh takes a group name or nothing. Use () => links.refresh().')
     const at = named ? scope === undefined ? locate(name) : scope : root
     if (!stopped && !scanning && at) scan(named && { name, scope: at })
     if (!named) return
@@ -302,7 +318,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         if (!scopes.has(scope)) scopes.set(scope, new Map())
         const scoped = scopes.get(scope)
         if (!scoped.has(name)) {
-          const group = { name, scope, status: 'waiting', controls: [], parts: [], views: [] }
+          const group = { name, scope, status: 'waiting', code: 'PR-W5 ', controls: [], parts: [], views: [] }
           next.push(group)
           scoped.set(name, group)
         }
@@ -353,6 +369,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       for (const [group, previous, bound] of start) {
         if (stopped) break
         connect(group, previous)
+        setTimeout(unfinished, 5000, group)
         // Keep authored fallback before the first upgrade. A previously live
         // group with no usable key must stop advertising the old selection.
         if (bound && !group.link) display(group.views, '')

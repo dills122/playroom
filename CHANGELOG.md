@@ -10,6 +10,7 @@
 - `restore`, `whenReady` and `refresh` can omit the scope when a name appears in one place. With several scopes, `restore` warns, `whenReady` warns and ends the wait, and `refresh` returns `waiting` with a message.
 - Linked menus follow their current form on Reset. A detached menu cannot save to its old group. Late scene controls and outputs join an existing scene.
 - Receive typed controllers in order with `whenReady`. Subscribe to the host's own events with `onHost`. Choose a destination with `focusOnRemove` when deleting a focused result.
+- Find out why nothing happened. Wiring that can never work logs a [console warning with a code](https://github.com/dills122/playroom/blob/main/docs/wiring-warnings.md), and `playroom check` reports the static cases. Calling `preventDefault()` on `pr-link-error` silences the warning for a group in error.
 - Follow a sign through its owner, linked controls, destination and focus return in Layout Lab 6.6. Compare visits across layouts and copy HTML or Astro.
 - **Check on upgrade.** Give each control one owner and each page one hash writer. Destroy an old mount before mounting a replacement. Mark nested worlds with `data-pr-world` and pass `history: false` for local navigation. Nested controls and child scopes are independent of outer pickers. Mark other commands with `data-pr-command`.
 
