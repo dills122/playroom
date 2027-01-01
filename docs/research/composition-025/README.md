@@ -76,14 +76,14 @@ Gzipped bytes measured locally with Node 24.18.0 on the standalone classic scrip
 | --- | ---: | ---: |
 | playroom | 1,404 | 1,887 |
 | collection | 4,544 | 4,853 |
-| links | 2,651 | 3,220 |
-| auto-links | 4,808 | 5,891 |
-| elements | 44,698 | 45,416 |
+| links | 2,651 | 3,279 |
+| auto-links | 4,808 | 6,649 |
+| elements | 44,698 | 45,509 |
 | worlds | 3,058 | 3,516 |
 | scene-links | 2,501 | 2,679 |
 | devtools | 6,665 | 6,705 |
 | studio | 2,679 | 2,789 |
 
-The optional size limits were raised where the implementation exceeded the old caps. Picker-specific redraw observation stays with the picker registration. The trace UI stays in Layout Lab. The largest individual increase is 1,083 bytes for automatic linking.
+The optional size limits were raised where the implementation exceeded the old caps. Picker-specific redraw observation stays with the picker registration. The trace UI stays in Layout Lab. The largest individual increase is 1,841 bytes for automatic linking.
 
 **Next usability check.** Give a developer the installed guide and ask them to change a parent menu that loads a child asynchronously. Capture the first incorrect saved pair, the diagnostic they see and the code they write to recover. The current tests establish behavior for completed updates. The usability of a multistage async update is still an open question.

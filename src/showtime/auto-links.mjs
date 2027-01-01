@@ -5,7 +5,7 @@ const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
 const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
 const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
-const inputs = ['change', 'reset', 'pr-change', 'pr-activate']
+const inputs = ['change', 'pr-change', 'pr-activate']
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
@@ -16,7 +16,7 @@ const emit = (host, type, detail) =>
 // map redraw or a change to a caption must never tear down the connection.
 function describe(host, buttons) {
   const tag = host.localName
-  const field = tag === 'select' ? host : tag === 'pr-select' ? host.querySelector('select') : null
+  const field = tag === 'select' ? host : tag === 'pr-select' ? host.querySelector('select') : undefined
   let nodes = [], keys = [], current
   const signature = [host, field, field?.form, field?.multiple]
   if (field) {
@@ -75,7 +75,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   const buttons = new WeakMap()
   const failures = new WeakMap()
   const waiting = new Set()
-  let groups = [], queued = false, stopped = false, scanning = false
+  let groups = [], queued = false, stopped = false, scanning = false, watched
   const find = (name, scope) => groups.find(g => g.name === name && g.scope === scope)
   const scopeOf = host => {
     const boundary = host.closest('[data-pr-scope]')
@@ -112,12 +112,12 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     },
     whenReady(name, callback, scope) {
       const cancel = () => { waiting.delete(check) }
-      let warned = false
       function check() {
         const at = scope === undefined ? locate(name) : scope
-        if (scope === undefined && !at && !warned) {
-          warned = true
+        // Waiting on would hand the callback whichever copy outlives the others.
+        if (scope === undefined && !at) {
           console.warn(ambiguous(name))
+          return cancel()
         }
         const group = find(name, at)
         if (group?.status !== 'ready') return
@@ -187,16 +187,19 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     if (group) invalidate(group)
   }
   // With no link, nothing hears the visitor. What they choose then is newer
-  // than the remembered choice.
-  function touched({ type, target, detail }) {
+  // than the remembered choice, and so is a reset that nothing cancels.
+  function touched(event) {
+    const { type, target, detail } = event
     for (const group of groups) {
       if (group.status === 'ready' || group.last === undefined) continue
-      for (const host of group.controls) {
-        const field = host.localName === 'pr-select' ? host.querySelector('select') : host
+      for (const { host, field = host } of group.parts) {
         if (type === 'reset') {
-          if (field?.form === target) group.last = undefined
-        } else if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected'))
+          // Only a later look can tell whether it was canceled, so keep the event.
+          if (field?.form === target && group.reset?.defaultPrevented !== false) group.reset = event
+        } else if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
           group.last = detail?.key ?? describe(host, buttons).current
+          group.reset = undefined
+        }
       }
     }
   }
@@ -268,6 +271,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         !foreign(host, name))
       if (stopped) group.link.destroy()
       group.status = 'ready'
+      group.reset = undefined
     } catch (error) {
       problem(error.message)
     }
@@ -327,12 +331,18 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         }
         // A group out of step, such as one whose options arrive a control at a
         // time, has no link. It keeps its last choice until it has one again.
-        const previous = before?.controls.some(el => group.controls.includes(el))
-          ? before.link?.value?.[group.name] ?? before.last : undefined
-        group.last = previous
-        start.push([group, previous, before?.link])
+        const held = before?.controls.some(el => group.controls.includes(el))
+        group.last = held ? before.link?.value?.[group.name] ?? before.last : undefined
+        group.reset = held ? before.reset : undefined
+        // An event still marked unprevented by now really did reset the form.
+        start.push([group, group.reset?.defaultPrevented === false ? undefined : group.last, before?.link])
         return group
       })
+      // A form outside the root can own a field inside it. Its reset is heard
+      // only from the document or shadow root they share.
+      watched?.removeEventListener('reset', touched, true)
+      watched = root.getRootNode()
+      watched.addEventListener('reset', touched, true)
       const dropped = groups.filter(group => !keep.has(group))
       for (const group of dropped) group.link?.destroy()
       if (target) {
@@ -363,6 +373,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     waiting.clear()
     const marked = root[owners]?.delete(api)
     for (const type of inputs) root.removeEventListener(type, touched, true)
+    watched?.removeEventListener('reset', touched, true)
     root.removeEventListener('pr-link-root', nested)
     root.removeEventListener('pr-link-free', released)
     root.removeEventListener('pr-change', layout, true)

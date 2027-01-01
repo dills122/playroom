@@ -11,7 +11,7 @@ for (const engine of [chromium, firefox, webkit]) {
   try {
     for (const test of [
       ownership, worlds, remount, scene, held, nested, staged, omitted,
-      late, newer, moved, follows,
+      late, newer, moved, follows, outside,
     ]) {
       const page = await browser.newPage()
       const errors = []
@@ -277,6 +277,15 @@ async function omitted(p) {
     const explicit = [owner.restore('channel', 'red', document.querySelector('#tv')), shown('tv')]
     const said = warnings.map((text) => /"channel" is in more than one scope/.test(text))
 
+    // An ambiguous wait is over. The copy that outlives it must not answer.
+    owner.whenReady('channel', ({ scope }) => {
+      fired++
+      owner.restore('channel', 'blue', scope)
+    })
+    document.querySelector('#tv').remove()
+    await tick()
+    const outlived = [fired, shown('copy')]
+
     root.innerHTML = ''
     await tick()
     let late
@@ -293,7 +302,7 @@ async function omitted(p) {
     const missed = [owner.restore('station', 'red', null), owner.refresh('station', null).status, stray]
     owner.destroy()
     console.warn = warn
-    return { one, quiet, two, explicit, said, late, nearest, missed }
+    return { one, quiet, two, explicit, said, outlived, late, nearest, missed }
   })
   assert.deepEqual(result, {
     one: ['tv', true, 'blue', 'ready'],
@@ -301,6 +310,7 @@ async function omitted(p) {
     two: [false, 0, 'waiting', true, 'blue', 'red'],
     explicit: [true, 'red'],
     said: [true, true],
+    outlived: [0, 'red'],
     late: 'strip',
     nearest: [true, 'blue', 'red'],
     missed: [false, 'waiting', 0],
@@ -352,6 +362,14 @@ async function newer(p) {
       menu.value = key
       menu.dispatchEvent(new Event('change', { bubbles: true }))
     }
+    // A framework re-render of the menu. The browser selects its first option.
+    const rerender = () => {
+      menu.innerHTML = [...menu.options].map((o) => `<option>${o.value}</option>`).join('')
+    }
+    const reset = (cancel) => {
+      if (cancel) form.addEventListener('reset', (e) => e.preventDefault(), { once: true })
+      form.reset()
+    }
     const during = async (key, act) => {
       press('blue')
       menu.add(new Option(key))
@@ -365,7 +383,14 @@ async function newer(p) {
       menu: await during('green', () => choose('red')),
       arriving: await during('pink', () => choose('pink')),
       picker: await during('gold', () => press('red')),
-      reset: await during('teal', () => form.reset()),
+      reset: await during('teal', () => reset()),
+      canceled: await during('plum', () => (rerender(), reset(true))),
+      resetThenPress: await during('lime', () => (reset(), press('red'), press('blue'))),
+      resetThenCanceled: await during('rose', () => (reset(), reset(true))),
+      rescanned: await during('sand', () => (reset(), owner.refresh('show'))),
+      // A reset that was used up must not count against the next choice.
+      spent: await during('navy', rerender),
+      rescannedThenPress: await during('jade', () => (reset(), owner.refresh('show'), press('blue'))),
       saves,
     }
     owner.destroy()
@@ -376,8 +401,41 @@ async function newer(p) {
     arriving: ['pink', 'pink', 'pink'],
     picker: ['red', 'red', 'red'],
     reset: ['red', 'red', 'red'],
-    saves: ['blue', 'blue', 'blue', 'blue'],
+    canceled: ['blue', 'blue', 'blue'],
+    resetThenPress: ['blue', 'blue', 'blue'],
+    resetThenCanceled: ['red', 'red', 'red'],
+    rescanned: ['red', 'red', 'red'],
+    rescannedThenPress: ['blue', 'blue', 'blue'],
+    spent: ['blue', 'blue', 'blue'],
+    saves: Array(7).fill('blue'),
   })
+}
+
+// A field can belong to a form outside the root, whose reset never enters it.
+async function outside(p) {
+  const result = await p.evaluate(async () => {
+    const main = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const button = (key) => `<button type="button" data-key="${key}">${key}</button>`
+    main.innerHTML = `<div id="widget"><pr-picker data-pr-link="show">${button('red')}${button('blue')}</pr-picker>
+      <select data-pr-link="show" form="far"><option>red</option><option>blue</option></select>
+      <output data-pr-output="show"></output></div><form id="far"></form>`
+    await tick()
+    const saves = []
+    const owner = Playroom.autoLinks(widget, { onChange: (e) => saves.push(e.value) })
+    const picker = widget.querySelector('pr-picker')
+    const menu = widget.querySelector('select')
+    picker.querySelector('[data-key=blue]').click()
+    menu.add(new Option('green'))
+    await tick()
+    far.reset()
+    picker.insertAdjacentHTML('beforeend', button('green'))
+    await tick()
+    const result = [owner.groups[0].value, menu.value, widget.querySelector('output').value, saves]
+    owner.destroy()
+    return result
+  })
+  assert.deepEqual(result, ['red', 'red', 'red', ['blue']])
 }
 
 // A control that changes owners lands in the new one, in either mount order.

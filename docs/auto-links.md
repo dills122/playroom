@@ -48,7 +48,7 @@ const cancel = links.whenReady('station', ({ name, scope }) => {
 })
 ```
 
-`whenReady` runs once, immediately if the group is already ready. It waits for a usable group, including late registration or a repaired key. Call the returned `cancel()` to withdraw the request, or `links.destroy()` to stop everything. Use `links.restore(name, key, scope)` directly after startup. It returns false when the group or key is unavailable. Neither path saves or plays a sound.
+`whenReady` runs once, immediately if the group is already ready. It waits for a usable group, including late registration or a repaired key. Call the returned `cancel()` to withdraw the request, or `links.destroy()` to stop everything. Without a scope, a name found in several places warns and ends the request; register again with the scope element. Use `links.restore(name, key, scope)` directly after startup. It returns false when the group or key is unavailable. Neither path saves or plays a sound.
 
 ## Connect a display
 
@@ -153,7 +153,7 @@ The helper waits for controllers to become ready. On initial connection it prefe
 
 Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. When that choice disappears or becomes disabled, Playroom tries the first native menu's explicit HTML default (`selected`), then the first control's first key enabled on all partners. This keeps a browser’s temporary selection during a DOM patch from deciding the fallback. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
 
-Options can arrive one control at a time. While their keys differ, the group reports `error` and saves nothing. It keeps the last choice and restores it when the keys agree again, unless the visitor chooses something else or resets the form in the meantime. A choice that is gone from the finished set falls back as above, and is not restored if the key returns later.
+Options can arrive one control at a time. While their keys differ, the group reports `error` and saves nothing. It keeps the last choice and restores it when the keys agree again, unless the visitor chooses something else or resets the form in the meantime. A canceled reset changes nothing. A choice that is gone from the finished set falls back as above, and is not restored if the key returns later.
 
 Call `links.refresh()` to rescan immediately after a DOM edit. When a Web Component still needs to initialize, its `pr-ready` event triggers another pass. The helper preserves your HTML fallback until the first connection. If that connection later loses all usable choices, it clears its outputs and hides its panels until it can reconnect. For a playlist whose steps depend on a search result, use the [changing list recipe](link-controls.md#when-the-list-itself-changes).
 
