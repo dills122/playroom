@@ -238,7 +238,7 @@ onHost(picker, 'pr-change', ({ value, args }) => {
 // On unmount, life.abort()
 ```
 
-An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree. Use one place to save, either that event or `onChange`.
+An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree, and `onHost` on any control in the group hears it. Use one place to save, either that event or `onChange`.
 
 ## Host the same markup in a framework
 

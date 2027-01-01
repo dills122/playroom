@@ -176,6 +176,8 @@ An optional `onError(group)` callback receives an error snapshot. The same detai
 
 Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a parent. The detail includes `name`, `scope`, `source`, `value`, `previous` and an abort `signal`. It fires after the controls agree, once per changed group on input or form reset. Repeated presses, initial setup, fallback and restoration are silent. Use the signal to cancel work when a new choice arrives, the group reconnects or the owner stops.
 
+`onHost(control, 'pr-link-change')` on any control in the group hears a choice made on its partners, while a parent listener hears it once.
+
 When an app removes the root itself, call `links.destroy()` or pass a lifetime `signal` to `autoLinks` and abort it during component cleanup. Removing a control inside a running root is handled automatically. The controls keep their own actions when linking stops.
 
 Use [linkControls](link-controls.md) directly for an explicit initial choice, grouped form resets or built-in hash history. Give each control one owner. Two mounts on the same root reach the same input, even through a `pr-select` wrapper. Playroom keeps the first binding and reports the conflict on the second. Stop the first owner and call `links.refresh(name, scope)` on the second to retry, or remove the redundant mount. Use a single `autoLinks` owner around repeated widgets and give each widget its own `data-pr-scope`.

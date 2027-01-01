@@ -47,15 +47,31 @@ shelf.update()
 For repeated actions, set a stable `data-action` on each button, such as `data-action="pin"`. Return a neighboring action or the filter when nothing is left.
 
 ```js
+const pins = collection(items.map(item => item.id), {
+  key: 'shelf-pins', change: () => shelf.update(),
+})
 const shelf = catalog(items, {
-  list, render, saved: pins, only: () => pinnedOnly.checked,
+  list, saved: pins, only: () => pinnedOnly.checked,
+  render(item) {
+    const row = document.createElement('li')
+    const pin = document.createElement('button')
+    pin.type = 'button'
+    pin.dataset.action = 'pin'
+    pin.textContent = 'Pin ' + item.title
+    pins.mark(pin, item.id)
+    pin.onclick = () => pins.toggle(item.id)
+    row.append(pin)
+    return row
+  },
   focusOnRemove: ({ next, previous }) => next ?? previous ?? pinnedOnly,
 })
 pinnedOnly.addEventListener('change', () => shelf.update())
 shelf.update()
 ```
 
-The `only` callback reads an external checkbox. The listener above asks the shelf to evaluate it again. To add sorting, pass `sort: document.querySelector('#order')` with these options.
+A changed pin redraws nothing by itself. The collection's `change` callback asks the shelf to draw again, so an unpinned row leaves the pinned view and focus moves on.
+
+The `only` callback reads an external checkbox. The listener on that checkbox asks the shelf to evaluate it again. To add sorting, pass `sort: document.querySelector('#order')` with these options.
 
 ```html
 <label>Title <select id="order">

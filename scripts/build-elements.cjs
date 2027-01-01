@@ -391,7 +391,7 @@ type ControllerOf<H> = H extends { readonly controller: infer C } ? Exclude<C, u
 type Controllers<H extends readonly HTMLElement[]> = { -readonly [K in keyof H]: ControllerOf<H[K]> }
 /** Called once with the live controllers in the same order as the input elements. */
 export function whenReady<const H extends readonly HTMLElement[]>(hosts: H, callback: (...controllers: Controllers<H>) => void, options?: { signal?: AbortSignal }): () => void
-export function whenReady(hosts: Iterable<HTMLElement>, callback: () => void, options?: { signal?: AbortSignal }): () => void
+export function whenReady<H extends HTMLElement>(hosts: Iterable<H>, callback: (...controllers: ControllerOf<H>[]) => void, options?: { signal?: AbortSignal }): () => void
 type ChangeArgs<H> = H extends { options?: infer O }
   ? NonNullable<O> extends { change?: infer F }
     ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
@@ -430,6 +430,10 @@ type Intrinsic = {
     'onpr-change'?: (event: CustomEvent<{ value: unknown; args: unknown[] }>) => void
     'onpr-error'?: (event: CustomEvent<{ error: unknown }>) => void
     'onpr-image'?: (event: CustomEvent<{state: 'ready' | 'error'; src: string}>) => void
+    'onpr-redraw'?: (event: HTMLElementEventMap['pr-redraw']) => void
+    'onpr-activate'?: (event: HTMLElementEventMap['pr-activate']) => void
+    'onpr-link-change'?: (event: HTMLElementEventMap['pr-link-change']) => void
+    'onpr-link-error'?: (event: HTMLElementEventMap['pr-link-error']) => void
   }
 }
 declare module 'react' {

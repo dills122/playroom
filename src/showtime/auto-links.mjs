@@ -313,6 +313,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         onChange(state, { previous, source, signal }) {
           const detail = { name, scope, source, signal, previous: previous[name], value: state[name] }
           emit(source, 'pr-link-change', detail)
+          // onHost on the other controls hears it too. Parents hear only the source.
+          for (const host of controls)
+            if (host !== source) host.dispatchEvent(new CustomEvent('pr-link-partner', { detail }))
           onChange?.(detail)
         },
       }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope &&

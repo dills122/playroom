@@ -10,11 +10,16 @@ const script = name => ({ path: resolve(pkg, 'dist', name + '.js') })
 const menus = '<select data-pr-link="episode"><option>a</option><option>b</option></select>' +
   '<select data-pr-link="episode"><option>b</option><option>a</option></select>' +
   '<output data-pr-output="episode"></output>'
+const abc = '<pr-picker data-pr-link="n"><button data-key="a">A</button><button data-key="b">B</button>' +
+  '<button data-key="c">C</button></pr-picker>'
+const abcMenu = '<select data-pr-link="n"><option>a</option><option>b</option><option>c</option></select>'
+
 const requested = process.argv.slice(2)
 for (const engine of requested.length ? requested : ['chromium', 'firefox', 'webkit']) {
   const browser = await { chromium, firefox, webkit }[engine].launch()
   try {
-    for (const run of [startup, updateChild, panels, duplicate, rotate, explicitMap, fallbackOrder, movedInput, lateForm]) {
+    for (const run of [startup, updateChild, panels, duplicate, rotate, explicitMap, fallbackOrder, movedInput, lateForm,
+      partnerHeard]) {
       const p = await browser.newPage({ viewport: { width: 840, height: 480 } })
       const errors = []
       p.on('pageerror', e => errors.push(e.message))
@@ -99,6 +104,56 @@ async function lateForm(p) {
       $('select').value, $('[aria-pressed=true]').dataset.key, links.groups[0].value, events.splice(0)
     ]), ['a','a','a',['b','a']])
   }
+}
+
+async function partnerHeard(p) {
+  await setup(p, abc + abcMenu)
+  await p.addScriptTag(script('elements'))
+  const result = await p.evaluate(async () => {
+    const tick = () => new Promise(done => setTimeout(done, 40))
+    const picker = $('pr-picker'), menu = $('select')
+    Playroom.autoLinks(root, { onChange: d => events.push('onChange ' + d.value) })
+    await tick()
+    const types = new Set()
+    const heard = from => (d, event) => {
+      types.add(event.type)
+      events.push(from + ' ' + d.value + ' from ' + d.source.localName)
+    }
+    // A second listener on a partner sees the same name.
+    Playroom.onHost(picker, 'pr-link-change', (d, event) => types.add(event.type))
+    const life = new AbortController()
+    const stop = Playroom.onHost(picker, 'pr-link-change', heard('picker'))
+    Playroom.onHost(menu, 'pr-link-change', heard('menu'), { signal: life.signal })
+    for (const node of [root, document])
+      node.addEventListener('pr-link-change', e => events.push(node.localName || 'document'), node === document)
+    const out = []
+    const step = async (run) => {
+      events.length = 0
+      run()
+      await tick()
+      out.push([...events])
+    }
+    const choose = value => () => {
+      menu.value = value
+      menu.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    await step(choose('b'))
+    await step(() => $('[data-key=c]').click())
+    stop()
+    await step(choose('a'))
+    life.abort()
+    await step(choose('b'))
+    out.push([...types])
+    return out
+  })
+  // A capture listener on the document hears it once, as a parent does.
+  assert.deepEqual(result, [
+    ['document', 'menu b from select', 'main', 'picker b from select', 'onChange b'],
+    ['document', 'picker c from pr-picker', 'main', 'menu c from pr-picker', 'onChange c'],
+    ['document', 'menu a from select', 'main', 'onChange a'],
+    ['document', 'main', 'onChange b'],
+    ['pr-link-change'],
+  ])
 }
 
 async function setup(p, html) {

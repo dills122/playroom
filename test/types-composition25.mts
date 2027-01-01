@@ -9,6 +9,14 @@ whenReady([picker, toast], (choices, notices) => {
   // @ts-expect-error a toast cannot choose a station
   notices.selectKey('bay')
 })
+// A NodeList or a Set hands over controllers too.
+whenReady(document.querySelectorAll('pr-picker'), (first, second) => {
+  first.selectKey('bay')
+  second.selectKey('bay')
+  // @ts-expect-error a picker is not a toast queue
+  first.destroy.nothing()
+})
+whenReady(new Set([picker]), () => {})
 onHost(picker, 'pr-change', ({ value, args }) => {
   value.toFixed()
   args[1].disabled = false

@@ -185,7 +185,7 @@
     "test:lab65": "node test/lab65.mjs && node test/lab65-timing.mjs && node test/lab65-saved.mjs && node test/lab65-export.mjs",
     "test:lab66": "node test/lab66.mjs",
     "test:matrix": "node test/matrix25.mjs",
-    "test:composition": "node test/links25.mjs && node test/pairs25.mjs && node test/ownership25.mjs && node test/catalog25.mjs && node test/consumer25.mjs && node test/compose-docs25.mjs",
+    "test:composition": "node test/links25.mjs && node test/pairs25.mjs && node test/ownership25.mjs && node test/catalog25.mjs && node test/consumer25.mjs && node test/compose-docs25.mjs && node test/link-press25.mjs",
     "test:responsive": "node test/responsive24.mjs && node test/controls24.mjs && node test/maplewood-motion.mjs",
     "test:lab64": "node test/lab64.mjs",
     "test:lab63": "node test/lab63.mjs",
