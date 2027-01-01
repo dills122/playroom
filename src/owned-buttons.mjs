@@ -2,7 +2,7 @@
 // Stop at the supplied root so a child never inherits the outer control's constraints.
 export function ownedButtons(root, selector = 'button', grid = false) {
   const boundary = (grid ? 'pr-grid' : 'pr-picker') +
-    ',pr-tabs,pr-connected,pr-sequence,[data-pr-scope],[data-pr-command]'
+    ',pr-tabs,pr-connected,pr-sequence,pr-command,pr-toast,pr-actions,pr-inspector,pr-path,[data-pr-scope],[data-pr-command]'
   const inside = (node, list) => {
     for (; node && node !== root; node = node.parentElement)
       if (node.matches?.(list)) return true

@@ -1,11 +1,23 @@
 // Test the published UI and the exact source developers copy from it.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { buildSync } from 'esbuild'
 import { chromium, firefox, webkit } from 'playwright'
 import { exampleServer } from './worlds/server.mjs'
 
 const guide = await readFile(new URL('../COMPOSING.md', import.meta.url), 'utf8')
-const snippets = [...guide.matchAll(/^\x60{3}(astro|html)\n([\s\S]*?)^\x60{3}/gm)].map(match => match[2])
+const blocks = [...guide.matchAll(/^\x60{3}(\w+)\n([\s\S]*?)^\x60{3}/gm)]
+const snippets = blocks.map(match => match[2])
+// Check every script, including framework lifecycle fragments. The React
+// consumer mounts the complete TSX sample with its own copy of React.
+for (const [, loader, contents] of blocks) {
+  if (['astro','html'].includes(loader)) continue
+  buildSync({
+    stdin: { loader, contents, resolveDir: process.env.PLAYROOM_CONSUMER || process.cwd() },
+    bundle: true, write: false, outdir: 'out', jsx: 'automatic',
+    loader: { '.woff2': 'dataurl' }, external: ['react'],
+  })
+}
 const find = marker => {
   const match = snippets.find(code => code.includes(marker))
   assert.ok(match, 'Missing guide snippet for ' + marker)
@@ -32,6 +44,13 @@ try {
       const channel = unit => page.inputValue('#' + unit + ' select[data-pr-link=station]')
       const trail = page.locator('#porch button[data-key=trail]')
       const title = page.locator('#porch section:not([hidden]) output')
+      await page.click('#preview')
+      assert.equal(await channel('porch'), 'trail')
+      assert.equal(await channel('loft'), 'marsh')
+      assert.equal(await title.textContent(), 'Deer tracks')
+      assert.equal(await page.textContent('#counter'), 'Changes · 0')
+      await page.click('#remount')
+      assert.equal(await channel('porch'), 'marsh')
       await trail.press('Enter')
       await trail.press('Space')
       await page.selectOption('#porch [data-key=trail] select', 'Pinecone patrol')
@@ -68,6 +87,16 @@ try {
       await page.click('#retire')
       assert.equal(await page.inputValue('select'), 'red')
       assert.equal(await page.textContent('#retire'), 'Playing red')
+      await openExample('restore', main(picker).replace('Red studio', find('value="rescue"')) + script)
+      await page.addScriptTag({ content: find('links.whenReady(') })
+      assert.equal(await page.inputValue('select[data-pr-link=channel]'), 'blue')
+      await page.addScriptTag({ content: find("links.refresh('episode'") })
+      assert.equal(await page.evaluate(() => episode.value), 'pilot')
+      await openExample('signs', main(picker).replace(/<pr-picker[\s\S]*?<\/pr-picker>/,
+        '<pr-connected data-pr-link="channel"></pr-connected>') +
+        '<script>' + find('const sign =') + '</script>' + script)
+      await page.selectOption('select', 'blue')
+      assert.equal(await page.evaluate(() => document.querySelector('pr-connected').controller.report.selected), 'blue')
       await openExample('directory', main(directory) + directoryJS)
       await page.press('[data-pr-open]', 'Enter')
       await page.fill('input[type=search]', 'blue')

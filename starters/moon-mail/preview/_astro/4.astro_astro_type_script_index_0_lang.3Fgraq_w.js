@@ -1,0 +1,1 @@
+import{n as e,t}from"./dialogs.BVIvH0tt.js";e(),t(document,{onActivate({opener:e}){e?.querySelector(`.pr-chip`)?.removeAttribute(`hidden`)}});

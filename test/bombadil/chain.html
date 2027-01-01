@@ -1,0 +1,140 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One key across five controls</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { font: 17px system-ui; padding: 1em }
+  button, select { padding: .45em; font: inherit }
+  nav, form, pr-grid, pr-tabs, pr-sequence { display: flex; gap: .3em; margin: .4em 0 }
+  pr-connected { display: block; width: 420px }
+  [aria-pressed=true], [aria-selected=true] { color: white; background: teal }
+  pre { white-space: pre-wrap }
+</style>
+<h1>One station, five controls</h1>
+<main>
+  <form><pr-select data-pr-link="station"><select aria-label="Station">
+    <option selected>a</option><option>b</option><option>c</option>
+  </select></pr-select><button type="reset">Reset</button></form>
+  <pr-picker data-pr-link="station"><pr-grid columns="3">
+    <button data-key="c">Pick C</button><button data-key="b">Pick B</button><button data-key="a">Pick A</button>
+  </pr-grid></pr-picker>
+  <pr-tabs data-pr-link="station" role="tablist" aria-label="Program">
+    <button role="tab" aria-controls="b" data-key="b">Tab B</button>
+    <button role="tab" aria-controls="a" data-key="a">Tab A</button>
+    <button role="tab" aria-controls="c" data-key="c">Tab C</button>
+  </pr-tabs>
+  <section role="tabpanel" id="a">Alpine</section>
+  <section role="tabpanel" id="b">Beach</section>
+  <section role="tabpanel" id="c">Camp</section>
+  <pr-sequence data-pr-link="station">
+    <button id="previous">Previous</button><span id="position"></span><button id="next">Next</button>
+  </pr-sequence>
+  <pr-connected data-pr-link="station"></pr-connected>
+  <nav><button data-key="b">Visit B</button><button data-key="c">Visit C</button><button data-key="a">Visit A</button></nav>
+  <output data-pr-output="station"></output>
+</main>
+<button id="back">Restore</button>
+<button id="advance">Advance in code</button>
+<button id="redraw">Redraw</button>
+<button id="resize">Resize board</button>
+<button id="cancel">Prevent reset</button>
+<button id="reload">Reconnect</button>
+<button id="field">Focus menu</button>
+<script src="probe.js"></script>
+<script src="../../dist/links.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const menu = $('select'), picker = $('pr-picker'), tabs = $('pr-tabs')
+const board = $('pr-connected'), seq = $('pr-sequence')
+const manual = params.has('manual')
+const order = ['a', 'c', 'b']
+seq.options = { items: order, initial: false, end: 'wrap', position: $('#position'),
+  previous: $('#previous'), next: $('#next') }
+board.options = {
+  directory: { root: $('nav') },
+  project: { format: 'playroom-connected', version: 1, title: 'Field', parameter: 'Time', value: 0,
+    wide: { width: 420, height: 100, layers: ['b','a','c'].map((key, i) => ({
+      type: 'control', key, label: 'Map ' + key, x: 70 + i * 140, y: 50, width: 96, height: 62,
+    })) } },
+}
+const saves = [], events = [], expected = []
+let want = 'a', owner
+function connect() {
+  owner?.destroy()
+  owner = manual ? Playroom.linkControls({ station: [$('pr-select'), picker, seq, tabs, board] }, {
+    initial: { station: want },
+    render: state => { $('output').value = state.station },
+    onChange: (state, d) => saves.push([d.previous.station, state.station, d.source.localName]),
+  }) : Playroom.autoLinks($('main'), {
+    onChange: d => saves.push([d.previous, d.value, d.source.localName]),
+  })
+}
+document.addEventListener('pr-link-change', ({ detail: d }) => events.push([d.previous, d.value, d.source.localName]))
+if (params.has('late')) connect()
+await import('../../dist/elements.js')
+await tick()
+if (!owner) connect()
+await tick()
+const act = observe(check => {
+  const key = manual ? owner.value.station : owner.groups[0]?.value
+  check('selection', 'group', key, want)
+  check('selection', 'menu', menu.value, want)
+  check('selection', 'mirror', $('output').value, want)
+  check('selection', 'picker', all('pr-picker [aria-pressed=true]').map(b => b.dataset.key), [want])
+  check('selection', 'tabs', all('[aria-selected=true]').map(b => b.dataset.key), [want])
+  check('selection', 'panels', all('section:not([hidden])').map(b => b.id), [want])
+  check('selection', 'sequence', seq.controller.index, order.indexOf(want))
+  check('selection', 'position', $('#position').textContent, (order.indexOf(want) + 1) + ' / 3')
+  check('selection', 'map', board.controller.report.selected, want)
+  check('selection', 'directory', all('nav [aria-pressed=true]').map(b => b.dataset.key), [want])
+  check('reports', 'visitor changes', saves, expected)
+  check('reports', 'bubbled changes', events, manual ? [] : expected)
+})
+const offset = n => order[(order.indexOf(want) + n + order.length) % order.length]
+function choose(key, source) {
+  if (source && key !== want) expected.push([want, key, source])
+  want = key
+  act(source || 'code')
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b || !b.closest('main')) return
+  if (b.closest('pr-sequence')) choose(offset(b.id === 'next' ? 1 : -1), 'pr-sequence')
+  else if (b.type === 'reset') choose('a', 'pr-select')
+  else if (b.dataset.key) choose(b.dataset.key, b.closest('pr-picker,pr-tabs')?.localName || 'pr-connected')
+}, true)
+document.addEventListener('keydown', e => {
+  if (e.target.role !== 'tab') return
+  const keys = ['b','a','c']
+  const i = keys.indexOf(want)
+  const index = { ArrowLeft: (i+2)%3, ArrowRight: (i+1)%3, Home: 0, End: 2 }[e.key]
+  if (index !== undefined) choose(keys[index], 'pr-tabs')
+}, true)
+$('#back').onclick = () => {
+  choose(offset(-1))
+  if (manual) owner.restore({ station: want })
+  else owner.restore('station', want)
+}
+$('#advance').onclick = () => { choose(offset(1)); seq.controller.next() }
+$('#redraw').onclick = () => {
+  act('redraw')
+  const grid = $('pr-grid')
+  grid.replaceChildren(...Array.from(grid.children, b => b.cloneNode(true)).reverse())
+}
+$('#resize').onclick = () => {
+  act('resize')
+  board.style.width = board.style.width === '320px' ? '420px' : '320px'
+  board.controller.refresh()
+}
+$('#cancel').onclick = () => {
+  act('cancel')
+  menu.form.addEventListener('reset', e => e.preventDefault(), { once: true })
+  menu.form.reset()
+}
+$('#reload').onclick = () => { act('reconnect'); connect() }
+$('#field').onclick = () => { act('menu focus'); menu.focus() }
+menu.addEventListener('input', () => choose(menu.value, 'pr-select'))
+// Negative control. A page callback leaves just the output stale.
+if (fault) document.addEventListener('click', () => { $('output').value = 'wrong station' })
+</script>

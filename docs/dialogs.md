@@ -66,6 +66,7 @@ bindDialogs(document, {
 
 ## Scopes, focus and cleanup
 
+- A trigger needs exactly one `pr-dialog` with its ID in the scope. With two or more it does nothing and logs [`PR-W1`](wiring-warnings.md#pr-w1-an-id-is-used-twice).
 - `bindDialogs(root, options)` accepts a document, element or shadow root. It defaults to the current document. A trigger and its host share their nearest `data-pr-scope` inside that boundary. Use unique IDs, even across scopes.
 - The binding handles controls added later and either registration order. It adds `aria-haspopup="dialog"` to ready triggers when missing. Call `binding.refresh()` if you need the hints updated synchronously after editing the markup.
 - `data-pr-close` closes the containing wrapped dialog. [Worlds](interactive-worlds.md) can still open native dialogs by their own IDs on the same page. Give each target one owner.

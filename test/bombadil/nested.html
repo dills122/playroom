@@ -1,0 +1,117 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Stations inside stations</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 17px system-ui } button, select { font: inherit; padding: .55em }
+  pr-picker { display: block; border: 1px solid; padding: .5em; margin: .5em }
+  [aria-pressed=true] { background: teal; color: white } ul { display: flex; list-style: none; gap: .4em }
+  pre { white-space: pre-wrap }
+</style>
+<h1>Two owners share a name</h1>
+<main>
+  <pr-picker id="outer" data-pr-link="channel">
+    <button data-key="a">Outer A</button><button data-key="b">Outer B</button>
+    <button data-key="c">Outer C</button>
+    <section>
+      <pr-picker id="inner" data-pr-link="channel"><pr-grid columns="3">
+        <pr-catalog><ul></ul></pr-catalog>
+      </pr-grid></pr-picker>
+      <select aria-label="Inside" data-pr-link="channel"><option>b</option><option>c</option><option>a</option></select>
+      <output data-pr-output="channel"></output>
+    </section>
+  </pr-picker>
+  <select aria-label="Outside" data-pr-link="channel"><option>a</option><option>b</option><option>c</option></select>
+  <output data-pr-output="channel"></output>
+  <aside></aside>
+</main>
+<button id="move">Move section</button>
+<button id="clone">Rebuild parent buttons</button>
+<button id="restore">Restore inner C</button>
+<button id="reconnect">Remount owner</button>
+<button id="preview">Preview outer A</button>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const card = $('section'), parent = $('#outer')
+const nested = params.has('inner') || params.has('outer')
+if (!nested) card.setAttribute('data-pr-scope', '')
+$('pr-catalog').options = {
+  items: ['c','a','b'].map(id => ({ id })),
+  render: ({ id }) => {
+    const item = document.createElement('li')
+    item.innerHTML = '<button data-key="' + id + '">Inner ' + id + '</button>'
+    return item
+  },
+}
+await tick()
+// Before the inner owner mounts, the first native menu initializes both views.
+const want = { outer: params.has('outer') ? 'b' : 'a', inner: 'b' }
+const expected = [], saves = [], events = []
+function connect(root) {
+  return Playroom.autoLinks(root, {
+    onChange: d => {
+      saves.push([d.source.id, d.previous, d.value])
+      if (fault) saves.push([d.source.id, d.previous, d.value])
+    },
+  })
+}
+let inner, outer
+if (params.has('inner')) inner = connect(card)
+outer = connect($('main'))
+if (params.has('outer')) inner = connect(card)
+await tick()
+$('main').addEventListener('pr-link-change', e => {
+  const d = e.detail
+  events.push([d.source.id, d.previous, d.value])
+})
+const act = observe(check => {
+  const groups = [...outer.groups, ...(inner?.groups ?? [])]
+  check('ownership', 'names are scoped', groups.length, 2)
+  for (const [id, key] of Object.entries(want)) {
+    const selector = id === 'inner' ? 'section' : 'main'
+    const buttons = id === 'inner' ? '#inner button' : '#outer > button'
+    const group = groups.find(g => g.controls.includes($('#' + id)))
+    check('ownership', id + ' connected', group?.status, 'ready')
+    check('selection', id + ' owner', group?.value, key)
+    check('selection', id + ' field', $(selector + ' > select').value, key)
+    check('selection', id + ' output', $(selector + ' > output').value, key)
+    check('selection', id + ' picker', all(buttons + '[aria-pressed=true]').map(b => b.dataset.key), [key])
+  }
+  check('reports', 'one callback per change', saves, expected)
+  check('reports', 'one public event per change', events, expected)
+})
+$('main').addEventListener('click', event => {
+  const button = event.target.closest('button[data-key]')
+  if (!button) return
+  const id = button.closest('pr-picker').id
+  const key = button.dataset.key
+  if (key !== want[id]) expected.push([id, want[id], key])
+  want[id] = key
+  act(id)
+}, true)
+$('#move').onclick = () => {
+  act('move')
+  ;(parent.contains(card) ? $('aside') : parent).append(card)
+}
+$('#clone').onclick = () => {
+  act('redraw')
+  for (const b of all('#outer > button')) b.replaceWith(b.cloneNode(true))
+}
+$('#restore').onclick = () => {
+  act('restore')
+  want.inner = 'c'
+  ;(inner || outer).restore('channel', 'c', card)
+}
+$('#preview').onclick = () => {
+  act('preview')
+  want.outer = 'a'
+  parent.controller.selectKey('a')
+}
+$('#reconnect').onclick = () => {
+  act('remount')
+  if (nested) { inner.destroy(); inner = connect(card) }
+  else { outer.destroy(); outer = connect($('main')) }
+}
+</script>

@@ -36,6 +36,16 @@ The nearest `data-pr-scope` sets the boundary for map controls and wrapped dialo
 
 This check skips framework source routes, template expressions and markup inside scripts. A target created by a script may appear missing from the static page. Test those connections in a browser. For classic script calls the checker also recognizes `bindDialogs` from `dialogs.js`, `bindScene` from `scene-links.js`, `discoveries` from `discoveries.js` and `sound` from `sound.js`.
 
+## Check how controls are connected
+
+`playroom check` also reports wiring that can never work. Each finding carries the same code as the [browser console warning](wiring-warnings.md).
+
+```text
+index.html:12:48 PR-W2 · data-pr-link cannot link <input type="radio">. Use select, pr-select, pr-picker, pr-tabs, pr-sequence or pr-connected.
+```
+
+It finds repeated ids (`PR-W1`), unlinkable elements with `data-pr-link` (`PR-W2`), a `data-pr-scope` that cuts off a panel or output (`PR-W3`) and `links.refresh` passed as a listener (`PR-W4`). It cannot tell whether a group connects at runtime.
+
 ## Check an exported scene
 
 In [Layout Lab](research/layout-lab/connected.html), choose **Export → Project JSON**. Then run the following command with the path to the downloaded drawing.

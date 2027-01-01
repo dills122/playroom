@@ -9,6 +9,7 @@ export function bindDialogs(root = document, { signal, returnTarget, onActivate 
     throw new TypeError('bindDialogs needs a document, element or shadow root.')
   const active = new Map()
   const marked = new Set()
+  const repeated = new WeakSet()
   let stopped = false
   const api = { refresh, destroy }
   if (signal?.aborted) { stopped = true; return api }
@@ -24,7 +25,13 @@ export function bindDialogs(root = document, { signal, returnTarget, onActivate 
     const scope = owner(opener)
     const matches = [...scope.querySelectorAll('pr-dialog[id]')].filter(
       host => host.id === id && owner(host) === scope)
-    if (matches.length !== 1) return
+    if (matches.length !== 1) {
+      if (matches[1] && !repeated.has(matches[1])) {
+        repeated.add(matches[1])
+        console.warn('PR-W1 More than one pr-dialog has id "' + id + '" in this scope.', matches[1])
+      }
+      return
+    }
     const host = matches[0]
     const dialog = host.control
     if (host.disabled || !host.controller?.open || dialog?.localName !== 'dialog' ||

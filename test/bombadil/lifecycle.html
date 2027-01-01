@@ -1,0 +1,78 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Live component bench</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/native.css">
+<link rel="stylesheet" href="../../dist/elements.css">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  header { position: sticky; top: 0; z-index: 999; padding: 1em; background: white }
+  header button { font: 16px system-ui; padding: .6em }
+  main, aside { display: grid; gap: .5em; grid-template-columns: repeat(3, minmax(0,1fr)) }
+  main > *, aside > * { min-width: 0 }
+  #audit { white-space: pre-wrap }
+</style>
+<body>
+<script src="probe.js"></script>
+<script type="module">
+import { createFixtures } from '../web-components/fixtures.mjs'
+const catalog = await (await fetch('../../catalog.json')).json()
+const elements = Object.fromEntries(Object.entries(catalog.elements).filter(([, spec]) => spec.binding))
+const hosts = createFixtures({ elements, preset: 'shelf', kind: 'valid' })
+// Match the isolated drawing roots in the Web Component action suite.
+const thread = $('pr-thread')
+const drawing = document.createElement('div')
+drawing.dataset.prRoot = ''
+drawing.setAttribute('data-arranged', '')
+drawing.append(...thread.children)
+thread.append(drawing)
+$('pr-viewer iframe').parentElement.style.height = '220px'
+document.body.insertAdjacentHTML('afterbegin', '<header id="tools">' +
+  '<button id="move">Move all</button><button id="reverse">Reverse order</button>' +
+  '<button id="rejoin">Remove and return</button><button id="skin">Next palette</button>' +
+  '<button id="exercise">Toggle favorite</button><button id="rebind">Refresh favorite</button></header>')
+const favorite = $('pr-favorite')
+const button = favorite.querySelector('button')
+let changes = 0, presses = 0, palette = 0
+favorite.addEventListener('pr-change', () => changes++)
+await import('../../dist/elements.js')
+await tick()
+const missing = () => hosts.filter(h => !h.isConnected || !h.controller).map(h => h.localName)
+let preserved = []
+const act = observe(check => {
+  check('bindings', 'all interactive tags mounted', missing(), [])
+  check('bindings', 'same controller after a move', preserved, [])
+  check('bindings', 'palette', document.body.dataset.playroom, catalog.presets[palette])
+  check('reports', 'no duplicate listeners', changes, presses)
+  check('bindings', 'complete set', hosts.length, Object.keys(elements).length)
+})
+function reorder(reverse) {
+  const before = hosts.map(h => h.controller)
+  const root = reverse ? hosts[0].parentElement : hosts[0].closest('main') ? $('aside') : $('main')
+  if (reverse) root.append(...Array.from(root.children).reverse())
+  else root.append(...hosts)
+  queueMicrotask(() => {
+    preserved = hosts.filter((h, i) => h.controller !== before[i]).map(h => h.localName)
+  })
+}
+$('#tools').addEventListener('click', async e => {
+  if (!e.target.matches('button')) return
+  const action = e.target.id
+  act(action)
+  if (action === 'move' || action === 'reverse') reorder(action === 'reverse')
+  if (action === 'skin') {
+    palette = (palette + 1) % catalog.presets.length
+    document.body.dataset.playroom = catalog.presets[palette]
+  }
+  if (action === 'rejoin') {
+    const root = hosts[0].parentElement
+    for (const host of hosts) host.remove()
+    await tick()
+    if (hosts.some(host => host.controller)) throw Error('Removed host retained a live controller')
+    root.append(...hosts)
+  }
+  if (action === 'rebind') favorite.refresh()
+  if (action === 'exercise') { presses++; button.click() }
+  if (fault) favorite.remove()
+})
+</script>

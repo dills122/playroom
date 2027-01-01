@@ -10,6 +10,7 @@ export async function exampleServer(theme = repo, site = repo) {
     '.html': 'text/html; charset=utf-8',
     '.svg': 'image/svg+xml',
     '.js': 'text/javascript',
+    '.mjs': 'text/javascript',
     '.json': 'application/json',
     '.css': 'text/css',
     '.woff2': 'font/woff2',
@@ -36,7 +37,7 @@ export async function exampleServer(theme = repo, site = repo) {
     ) {
       try {
         // A missing file in the consumer must fail, even if it exists in the repo.
-        const root = /^(dist|fonts)\//.test(path) ? theme : site
+        const root = path === 'catalog.json' || /^(dist|fonts)\//.test(path) ? theme : site
         const content = await readFile(new URL('./' + path, root))
         res.writeHead(200, { 'content-type': type }).end(content)
         return

@@ -26,6 +26,9 @@ const swappable = {
 const mark = (host, node) => (host.dataset.prHost = node === host ? 'block' : 'wrap')
 // Removed elements that are not released yet. A newcomer may draw where one of them drew.
 const leaving = new Set()
+// Helpers call options[PICK](kind, ...args) after change() when the call was a selection:
+// 'new' or 'again' for the visitor, 'code' for a method the page called.
+const PICK = Symbol.for('playroom.pick')
 
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
@@ -48,6 +51,7 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
     #options
     #controller
     #target
+    #binding
     #queued = false
     // The controller the page holds, while a redraw binds its successor. False after
     // anything but a redraw: the next mount starts over from the options.
@@ -173,6 +177,10 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
       leaving.add(leave)
       queueMicrotask(leave)
     }
+    adoptedCallback() {
+      // Listeners and observers belong to the previous document.
+      this.#schedule()
+    }
     attributeChangedCallback(name) {
       if (this.#target && ['tone', 'variant', 'disabled'].includes(name)) this.#sync()
       else this.#schedule()
@@ -199,6 +207,7 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
     #release() {
       const controller = this.#controller
       this.#controller = undefined
+      this.#binding = undefined
       dispose(controller)
       if (!this.#target) return
       if (this.#added.length) this.#target.classList.remove(...this.#added)
@@ -263,12 +272,16 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
           for (const key of ['active', 'columns', 'duration'])
             if (this.hasAttribute(key)) options[key] = Number(this.getAttribute(key))
           if (this.hasAttribute('debug')) options.debug = true
+          // A removed element reports nothing, even while its teardown is still to come.
+          // An old controller may refer to this same DOM node after refresh().
+          this.#binding = options
+          const live = () => this.isConnected && this.#binding === options
           for (const key of swaps) {
             const first = options[key]
             if (first?.call) options[key] = (...args) => (this.#options?.[key] ?? first)(...args)
           }
           options.change = (...args) => {
-            if (!this.isConnected) return
+            if (!live()) return
             if (this.#visible && sameList(this.#visible, args[0])) return
             // Setting up again can find the same results. Pass the same array, so that
             // state setters see no change.
@@ -277,17 +290,27 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
               this.#reported = args[0]
             }
             this.#options?.change?.(...args)
-            // A redraw is not input. Linked controls must not read it as a choice.
-            if (this.#target === node && !this.#old) emit('pr-change', { value: args[0], args })
+            if (live()) emit('pr-update', { value: args[0], args })
+          }
+          options[PICK] = (kind, ...args) => {
+            if (!live()) return
+            const detail = { value: args[0], args }
+            // Links follow every selection. Only a new choice by the visitor is a change.
+            this.dispatchEvent(new CustomEvent('pr-pick', {
+              // change says that pr-change follows.
+              detail: { ...detail, visitor: kind !== 'code', change: kind === 'new' },
+            }))
+            if (kind === 'new' && live()) emit('pr-change', detail)
           }
           // Map change reports include layout and resize. Only an activation is a choice.
           if (tag === 'pr-connected') options.activate = (key, layer, context) => {
+            if (!live()) return
             this.#options?.activate?.(key, layer, context)
-            if (this.#target === node) emit('pr-activate', { key, layer, context })
+            if (live()) emit('pr-activate', { key, layer, context })
           }
           const controller = mount(node, options, this, emit, old)
           // Initial callbacks may remove or move their own element synchronously.
-          if (this.#target !== node || !this.isConnected) return dispose(controller)
+          if (!live()) return dispose(controller)
           // The page keeps the object it holds, now driving the new binding.
           this.#controller =
             old && controller?.destroy

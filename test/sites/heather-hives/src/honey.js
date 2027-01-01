@@ -8,14 +8,13 @@ import { jar, hive as hiveArt, bee } from './art.js'
 
 const TABS = ['shelf', 'extractor', 'labels'], q = new URLSearchParams(location.search)
 const tabs = $('pr-tabs')
-tabs.addEventListener('pr-change', (e) => {
-  if (e.target !== tabs) return
-  const name = TABS[e.detail.value]
+function change(index) {
+  const name = TABS[index]
   document.body.dataset.tab = name
   if (name === 'shelf') q.delete('tab'); else q.set('tab', name)
   history.replaceState(null, '', location.pathname + (q.size ? '?' + q : ''))
-})
-tabs.options = { active: Math.max(0, TABS.indexOf(q.get('tab'))) }
+}
+tabs.options = { active: Math.max(0, TABS.indexOf(q.get('tab'))), change }
 defineTabs()
 
 const kg = (id) => db.harvests.filter((h) => h.hive === id).reduce((n, h) => n + h.kg, 0)

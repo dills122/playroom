@@ -94,7 +94,7 @@ export interface PlayroomTags {
     "pr-pages": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/art.mjs").turnPage>[1]>, ReturnType<typeof import("../src/showtime/art.mjs").turnPage>> & { readonly localName: "pr-pages" }
     "pr-pagination": PlayroomElement<Empty, undefined> & { readonly localName: "pr-pagination" }
     "pr-panel": PlayroomElement<Empty, undefined> & { readonly localName: "pr-panel" }
-    "pr-path": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").path>[1]>, ReturnType<typeof import("./progress.js").path>> & { readonly localName: "pr-path" }
+    "pr-path": PlayroomElement<NonNullable<Parameters<typeof import("./progress.js").path>[1]> & { change?: (index: number) => void }, ReturnType<typeof import("./progress.js").path>> & { readonly localName: "pr-path" }
     "pr-pattern": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/world.mjs").pattern>[1]>, ReturnType<typeof import("../src/showtime/world.mjs").pattern>> & { readonly localName: "pr-pattern" }
     "pr-picker": PlayroomElement<{ active?: number; change?: NonNullable<Parameters<typeof import("./playroom.js").picker>[2]> }, ReturnType<typeof import("./playroom.js").picker>> & { readonly localName: "pr-picker" }
     "pr-picture": PlayroomElement<Empty, ReturnType<typeof import("../src/elements/picture.mjs").picture>> & { readonly localName: "pr-picture" }
@@ -165,6 +165,7 @@ declare global {
   interface HTMLElementTagNameMap extends PlayroomTags {}
   interface HTMLElementEventMap {
     'pr-change': CustomEvent<{ value: unknown; args: unknown[] }>
+    'pr-update': CustomEvent<{ value: unknown; args: unknown[] }>
     'pr-link-change': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkChange>
     'pr-link-error': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkGroup>
     'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl; context: import("../src/showtime/connected.mjs").ActivationContext }>
@@ -183,10 +184,10 @@ type ChangeArgs<H> = H extends { options?: infer O }
     ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
     : unknown[]
   : unknown[]
-type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
+type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-update' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
 type Detail<H, E extends HostEvent> = E extends 'pr-ready'
   ? { control: HTMLElement; controller: H extends { readonly controller: infer C } ? C : unknown }
-  : E extends 'pr-change' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
+  : E extends 'pr-change' | 'pr-update' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }
   : HTMLElementEventMap[E]['detail']
 /** Listen only to this host. Events bubbling from its children are ignored. */
 export function onHost<H extends HTMLElement, E extends HostEvent>(host: H, type: E,

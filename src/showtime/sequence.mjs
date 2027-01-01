@@ -10,6 +10,7 @@ export function sequence({
   initial = 0,
   last,
   format = (n, total) => n + ' / ' + total,
+  [Symbol.for('playroom.pick')]: pick,
 }) {
   const list = () => (typeof items === 'function' ? items() : items)
   // Illustrated buttons opt into relabeling with a text-only child.
@@ -18,7 +19,7 @@ export function sequence({
   const label = target?.textContent
   let written
   let index = -1
-  function select(i = 0, options) {
+  function show(i = 0, options) {
     const data = list(),
       n = data.length
     if (n && (!Number.isInteger(i) || i < 0 || i >= n)) return
@@ -35,32 +36,51 @@ export function sequence({
     }
     if (position) position.textContent = format(index + 1, n)
     if (caption) caption.textContent = data[index]?.textContent?.trim() ?? data[index] ?? ''
-    if (n && !options?.silent) change?.(data[index], index)
+    if (!n) return
+    if (!options?.silent) change?.(data[index], index)
+    return true
+  }
+  const report = (kind) => pick?.(kind, list()[index], index)
+  function select(i, options) {
+    if (show(i, options)) report('code')
   }
   function forward() {
     if (index < 0) return
-    if (index + 1 < list().length) select(index + 1)
-    else if (typeof end === 'function') end()
-    else if (end) select()
+    if (index + 1 < list().length) return show(index + 1)
+    if (typeof end === 'function') end()
+    else if (end) return show()
   }
   function back() {
-    if (index > 0) select(index - 1)
-    else if (end === 'wrap' && index === 0) select(list().length - 1)
+    if (index > 0) return show(index - 1)
+    if (end === 'wrap' && index === 0) return show(list().length - 1)
   }
-  previous?.addEventListener('click', back)
-  next?.addEventListener('click', forward)
-  if (initial !== false) select(initial)
+  // The buttons are the visitor. The methods are code.
+  const advance = (move, button, other) => () => {
+    const from = index
+    const focused = button?.matches?.(':focus')
+    if (!move()) return
+    report(button ? index === from ? 'again' : 'new' : 'code')
+    // At either end, disabling the pressed button can drop keyboard focus
+    // onto the body. Respect a destination chosen by a page callback.
+    if (focused && button.disabled && button.isConnected &&
+        (button.matches(':focus') || button.ownerDocument.activeElement === button.ownerDocument.body))
+      other?.focus()
+  }
+  const onBack = advance(back, previous, next), onNext = advance(forward, next, previous)
+  previous?.addEventListener('click', onBack)
+  next?.addEventListener('click', onNext)
+  if (initial !== false) show(initial)
   return {
     get index() {
       return index
     },
     select,
     reset: () => select(),
-    previous: back,
-    next: forward,
+    previous: advance(back),
+    next: advance(forward),
     destroy() {
-      previous?.removeEventListener('click', back)
-      next?.removeEventListener('click', forward)
+      previous?.removeEventListener('click', onBack)
+      next?.removeEventListener('click', onNext)
       // A new binding reads its ordinary label from the DOM. Leave author edits intact.
       if (
         written !== undefined &&

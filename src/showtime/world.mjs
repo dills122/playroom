@@ -179,7 +179,9 @@ export function timeline({ delay = 900, frame, finish } = {}) {
   }
   return { play, stop, destroy: stop }
 }
-export function route(root, { items, reset, change, disable = false, connection } = {}) {
+export function route(root, {
+  items, reset, change, disable = false, connection, [Symbol.for('playroom.pick')]: chose,
+} = {}) {
   const pads = pick(root, items)
   let index = 0
   function update(wrong = false) {
@@ -199,19 +201,28 @@ export function route(root, { items, reset, change, disable = false, connection 
     if (i === index) {
       index++
       update()
+      chose?.('new', index, pads[index], false)
     } else update(true)
   })
-  reset?.addEventListener('click', clear)
+  // The reset button is the visitor. reset() is code.
+  const restart = () => {
+    const from = index
+    clear()
+    if (from) chose?.('new', index, pads[index], false)
+  }
+  reset?.addEventListener('click', restart)
   update()
   return {
     reset: clear,
     destroy() {
       unbind()
-      reset?.removeEventListener('click', clear)
+      reset?.removeEventListener('click', restart)
     },
   }
 }
-export function match(root, { items, reset, test, select, change } = {}) {
+export function match(root, {
+  items, reset, test, select, change, [Symbol.for('playroom.pick')]: chose,
+} = {}) {
   const pads = pick(root, items)
   let first, count, focusable
   function restoreFocusTarget() {
@@ -257,6 +268,7 @@ export function match(root, { items, reset, test, select, change } = {}) {
     const previous = first
     first = null
     change?.(previous, b, success, count)
+    if (success) chose?.('new', previous, b, success, count)
   })
   reset?.addEventListener('click', clear)
   return {
@@ -328,7 +340,9 @@ export function pattern(
   }
 }
 
-export function place(surface, { items, undo, redo, change, max = 48 }) {
+export function place(surface, {
+  items, undo, redo, change, max = 48, [Symbol.for('playroom.pick')]: chose,
+}) {
   const pads = Array.from(items)
   let selected
   const stack = history([], {
@@ -351,25 +365,31 @@ export function place(surface, { items, undo, redo, change, max = 48 }) {
       change?.(pads[selected], list.length)
     },
   })
-  const unbind = bind(pads, (i) => {
+  // Buttons, taps and arrow keys are the visitor. move() and the stack are code.
+  const visitor = (act) => (...args) => {
+    const before = JSON.stringify(stack.value)
+    act(...args)
+    if (JSON.stringify(stack.value) !== before) chose?.('new', pads[selected], stack.value.length)
+  }
+  const unbind = bind(pads, visitor((i) => {
     const current = stack.value
     stack.push([
       ...current.slice(Math.max(0, current.length - Math.max(1, max) + 1)),
       { i, x: 12 + Math.random() * 72, y: 12 + Math.random() * 46 },
     ])
-  })
+  }))
   function move(x, y) {
     const list = stack.value
     if (!list.length) return
     Object.assign(list.at(-1), { x: Math.max(0, Math.min(78, x)), y: Math.max(0, Math.min(62, y)) })
     stack.push(list)
   }
-  function tap(e) {
+  const tap = visitor((e) => {
     if (e.target.closest('input,textarea,button,a')) return
     const r = surface.getBoundingClientRect()
     move((100 * (e.clientX - r.left)) / r.width - 10, (100 * (e.clientY - r.top)) / r.height - 14)
-  }
-  function key(e) {
+  })
+  const key = visitor((e) => {
     const p = stack.value.at(-1)
     if (!p || e.target !== surface || !e.key.startsWith('Arrow')) return
     e.preventDefault()
@@ -377,14 +397,15 @@ export function place(surface, { items, undo, redo, change, max = 48 }) {
       p.x + 3 * ((e.key === 'ArrowRight') - (e.key === 'ArrowLeft')),
       p.y + 3 * ((e.key === 'ArrowDown') - (e.key === 'ArrowUp'))
     )
-  }
+  })
+  const back = visitor(stack.undo), again = visitor(stack.redo)
   if (undo) {
     undo.disabled = true
-    undo.addEventListener('click', stack.undo)
+    undo.addEventListener('click', back)
   }
   if (redo) {
     redo.disabled = true
-    redo.addEventListener('click', stack.redo)
+    redo.addEventListener('click', again)
   }
   surface.addEventListener('click', tap)
   surface.addEventListener('keydown', key)
@@ -395,8 +416,8 @@ export function place(surface, { items, undo, redo, change, max = 48 }) {
       unbind()
       surface.removeEventListener('click', tap)
       surface.removeEventListener('keydown', key)
-      undo?.removeEventListener('click', stack.undo)
-      redo?.removeEventListener('click', stack.redo)
+      undo?.removeEventListener('click', back)
+      redo?.removeEventListener('click', again)
     },
   }
 }

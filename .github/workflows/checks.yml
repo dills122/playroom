@@ -10,7 +10,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Browser provisioning can take over four minutes on a cold runner.
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,9 +91,11 @@ jobs:
           archive=$(npm pack --silent --ignore-scripts --pack-destination "$dir")
           echo '{"private":true}' > "$dir/package.json"
           npm install --prefix "$dir" --ignore-scripts --no-fund --no-audit "$dir/$archive"
-          echo "PLAYROOM_CONSUMER=$dir" >> "$GITHUB_ENV"
-          echo "PLAYROOM_THEME=$dir/node_modules/playroom-theme" >> "$GITHUB_ENV"
-          echo "PLAYROOM_QA_OUT=$RUNNER_TEMP/evidence" >> "$GITHUB_ENV"
+          {
+            echo "PLAYROOM_CONSUMER=$dir"
+            echo "PLAYROOM_THEME=$dir/node_modules/playroom-theme"
+            echo "PLAYROOM_QA_OUT=$RUNNER_TEMP/evidence"
+          } >> "$GITHUB_ENV"
       - run: npm run test:transitions
       - run: node test/maplewood-motion.mjs
       - name: Keep transition screenshots for diagnosis

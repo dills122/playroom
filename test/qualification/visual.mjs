@@ -267,6 +267,9 @@ async function shutters(page, base) {
     }).observe(node, { attributes: true, attributeFilter: ['class'] })
   })
   await pin.press('Enter')
+  assert.ok(await page.locator('.enter-pin').evaluate(el =>
+    el === document.activeElement && el.matches(':focus-visible')
+  ), 'Opening with the keyboard must visibly focus the Enter link')
   const box = await pin.boundingBox()
   const clip = { x: Math.floor(box.x - 24), y: Math.floor(box.y - 40), width: 244, height: 184 }
   async function sample(fraction, name) {
@@ -318,6 +321,7 @@ async function shutters(page, base) {
   const middle = await sample(0.5, 'midpoint')
   await finish()
   await page.keyboard.press('Escape')
+  assert.ok(await pin.evaluate(el => el === document.activeElement), 'Escape must focus the room opener')
   const end = await sample(0.73, 'closing')
   assert.ok(middle > start && middle > end)
   await finish()

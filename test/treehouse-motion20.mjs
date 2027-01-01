@@ -101,11 +101,25 @@ try {
       for (const [i,key] of keys.entries()) {
         await page.setViewportSize(i % 2 ? {width:393,height:851} : {width:1129,height:737})
         await page.locator('.rooms [data-room=' + key + ']').click()
-        const pin = page.locator('.enter-pin')
+        // The same link survives Back and changes destination with the room.
+        // Visibility alone can match the previous destination during a resize.
+        const pin = page.locator('.enter-pin[data-trip="' + key + '"][href]')
         await pin.waitFor()
-        if (i % 2) await pin.press('Enter')
-        else await pin.click()
-        await page.waitForURL(url => url.pathname.endsWith('/' + key + '.html'))
+        const destination = await pin.evaluate(link => new URL(link.href).pathname)
+        assert.ok(destination.endsWith('/' + key + '.html'), key + ' has the wrong entry link')
+        try {
+          await Promise.all([
+            page.waitForURL(url => url.pathname === destination, { waitUntil: 'commit' }),
+            i % 2 ? pin.press('Enter') : pin.click(),
+          ])
+          await page.waitForLoadState('load')
+        } catch (cause) {
+          const state = await page.evaluate(() => ({
+            url: location.href, phase: document.documentElement.className,
+            pin: document.querySelector('.enter-pin')?.href, focus: document.activeElement?.className,
+          })).catch(() => ({ url: page.url() }))
+          throw new Error(engine.name() + ' trip to ' + destination + ' ' + JSON.stringify({ state, errors }), { cause })
+        }
         await page.waitForFunction(() => window.gateTrace?.done)
         const trace = await page.evaluate(() => window.gateTrace)
         assert.ok(trace.closed, key + ' opened before the destination was ready')

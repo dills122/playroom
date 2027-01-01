@@ -162,6 +162,11 @@ async function library(page, visits) {
     assert.equal(await dialog.getByRole('heading').innerText(), title)
     assert.ok((await dialog.locator('#story').innerText()).includes(character))
     assert.equal(await dialog.locator('#number').innerText(), '1 / 3')
+    // Returning to page one disables Back. Keep the keyboard inside the reader.
+    await dialog.locator('#turn').press('Space')
+    await dialog.locator('#back').press('Enter')
+    assert.equal(await dialog.locator('#number').innerText(), '1 / 3')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'turn')
     for (let i = 0; i < turns; i++)
       await dialog.getByRole('button', { name: 'Next' }).press('Space')
     assert.equal(await dialog.locator('#number').innerText(), turns + 1 + ' / 3')

@@ -32,6 +32,11 @@ try {
   run('npm', ['ci', '--ignore-scripts', '--prefer-offline', '--no-fund', '--no-audit'])
   // Copy the already installed, dependency-free runtime. No local path aliases or symlinks.
   cpSync(theme, join(dir, 'node_modules/playroom-theme'), { recursive: true })
+  // Strictly type-check the exact TypeScript and React examples in the package.
+  const guide = readFileSync(join(theme, 'COMPOSING.md'), 'utf8')
+  const examples = [...guide.matchAll(/^\x60{3}(tsx?)\n([\s\S]*?)^\x60{3}/gm)]
+  assert.deepEqual([...new Set(examples.map(m => m[1]))], ['ts', 'tsx'])
+  examples.forEach(([, ext, code], i) => writeFileSync(join(dir, 'guide-' + i + '.' + ext), code))
   build('ngc', '-p', 'tsconfig.json')
   build(
     'esbuild',

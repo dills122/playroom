@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Broadcast desk · Playroom selection checks</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 18px system-ui; padding: 1.5em; max-width: 46em }
+  button, select { font: inherit; padding: 10px 19px; margin: 4px }
+  button[aria-pressed=true], button[aria-selected=true] { background: #0b6f60; color: white }
+  pr-picker, pr-tabs, output { display: block }
+  pre { white-space: pre-wrap }
+</style>
+<h1>Broadcast desk</h1>
+<form>
+  <select aria-label="Station" data-pr-link="band"><option>a</option><option>b</option><option>c</option></select>
+  <button type="reset">Reset</button>
+</form>
+<pr-picker data-pr-link="band">
+  <button data-key="a">Pick a</button>
+  <button data-key="b">Pick b</button>
+  <button data-key="c">Pick c</button>
+</pr-picker>
+<pr-tabs role="tablist" aria-label="Station" data-pr-link="band">
+  <button role="tab" aria-controls="pa" data-key="a">Tab a</button>
+  <button role="tab" aria-controls="pb" data-key="b">Tab b</button>
+  <button role="tab" aria-controls="pc" data-key="c">Tab c</button>
+</pr-tabs>
+<section role="tabpanel" id="pa">A · Afternoon</section>
+<section role="tabpanel" id="pb">B · Bedtime</section>
+<section role="tabpanel" id="pc">C · Cartoons</section>
+<output data-pr-output="band"></output>
+<button id="code">Code next</button><button id="restore">Restore previous</button>
+<button id="shuffle">Redraw both</button><button id="clone">Clone both</button>
+<button id="refresh">Refresh picker</button><button id="cancel">Prevent reset</button>
+<pre id="audit"></pre>
+
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/links.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script>
+addEventListener('load', () => {
+  const $ = selector => document.querySelector(selector)
+  const menu = $('select'), picker = $('pr-picker'), tabs = $('pr-tabs'), mirror = $('output')
+  const ids = ['a', 'b', 'c']
+  const params = new URLSearchParams(location.search)
+  const auto = !params.has('manual')
+  const follow = params.has('follow')
+  let want = 'a', last, signal, preserved
+  const saved = [], expected = []
+  function save(key, detail) {
+    saved.push(key)
+    signal = detail.signal
+    if (follow && key === 'b') {
+      picker.replaceChildren(...Array.from(picker.children, b => b.cloneNode(true)))
+      if (!picker.controller.selectKey('c')) throw Error('Picker rejected c')
+    }
+  }
+  // Wait for the initial element bindings before attaching the group.
+  let owner
+  setTimeout(() => {
+    owner = auto ? Playroom.autoLinks(document, { onChange: d => save(d.value, d) }) :
+      Playroom.linkControls({ band: [menu, picker, tabs] }, {
+        render: v => { mirror.value = v.band },
+        onChange: (v, d) => save(v.band, d),
+      })
+    report()
+  })
+  function report() {
+    const keys = selector => Array.from(document.querySelectorAll(selector), b => b.dataset.key)
+    $('#audit').textContent = JSON.stringify({
+      want, last, group: auto ? owner.groups[0]?.value : owner.value.band, field: menu.value,
+      picked: keys('pr-picker [aria-pressed=true]'), tabs: keys('[aria-selected=true]'),
+      visible: Array.from(document.querySelectorAll('[role=tabpanel]:not([hidden])'), p => p.id.slice(1)),
+      output: mirror.value, saves: saved.length, expectedSaves: expected.length,
+      history: saved.slice(-3), expectedHistory: expected.slice(-3), interrupted: !!preserved?.aborted,
+    })
+    document.body.dataset.settled = 'yes'
+  }
+  // Model intent from the action, independently of the group's reported state.
+  // Never generate another action until observers and reset handlers have run.
+  function expect(action, key = want, visitor = false) {
+    document.body.dataset.settled = 'no'
+    last = action
+    preserved = null
+    const changed = visitor && key !== want
+    if (changed) expected.push(key)
+    want = follow && changed && key === 'b' ? 'c' : key
+    setTimeout(() => setTimeout(report, 10))
+  }
+  document.addEventListener('click', e => {
+    const button = e.target.closest('[data-key]')
+    if (button) expect(button.textContent, button.dataset.key, true)
+  }, true)
+  menu.addEventListener('change', () => expect('native', menu.value, true))
+  menu.form.addEventListener('reset', e => { if (!e.defaultPrevented) expect('reset', 'a', true) })
+  $('#code').onclick = () => {
+    expect('code', ids[(ids.indexOf(want) + 1) % 3])
+    picker.controller.selectKey(want)
+  }
+  $('#restore').onclick = () => {
+    expect('restore', ids[(ids.indexOf(want) + 2) % 3])
+    if (auto) owner.restore('band', want)
+    else owner.restore({ band: want })
+  }
+  for (const type of ['shuffle', 'clone']) $('#' + type).onclick = () => {
+    expect(type)
+    if (!signal?.aborted) preserved = signal
+    for (const root of [picker, tabs]) {
+      const buttons = [...root.children]
+      buttons.push(buttons.shift())
+      root.replaceChildren(...(type === 'clone' ? buttons.map(b => b.cloneNode(true)) : buttons))
+    }
+  }
+  $('#refresh').onclick = () => { expect('refresh'); picker.refresh() }
+  $('#cancel').onclick = () => {
+    expect('cancel')
+    menu.form.addEventListener('reset', e => e.preventDefault(), { once: true, capture: true })
+    menu.form.reset()
+  }
+})
+</script>
+</html>

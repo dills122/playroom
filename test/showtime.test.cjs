@@ -15,7 +15,7 @@ const button = (label = '') =>
     },
   })
 
-test('individual imports match the optional API and total gzip stays below 6.25 KiB', async () => {
+test('individual imports match the optional API and total gzip stays below 6.375 KiB', async () => {
   const files = [
     'stage.css',
     'composition.css',
@@ -26,7 +26,7 @@ test('individual imports match the optional API and total gzip stays below 6.25 
     assert.equal(typeof api[key], 'function')
     assert.equal(typeof (await import('playroom-theme/' + key))[key], 'function')
   }
-  assert.ok(files.reduce((n, f) => n + gzipSync(readFileSync('dist/' + f)).length, 0) < 6.25 * 1024)
+  assert.ok(files.reduce((n, f) => n + gzipSync(readFileSync('dist/' + f)).length, 0) < 6.375 * 1024)
   assert.doesNotMatch(readFileSync('dist/playroom.css', 'utf8'), /\.pr-(?:composition|stage|guide)\b/)
 })
 

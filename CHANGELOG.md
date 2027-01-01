@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.26.0 · Drawing, saving and linked controls
+
+- **Breaking event change.** Move display listeners from `pr-change` to `pr-update`. It follows the `change` option, including redraws. `pr-change` reports a new visitor choice. It no longer fires for setup, code, layout changes or repeats. Use `pr-activate` for every map press. A split drag reports one change on release. `pr-path` now supports `change` and `pr-update`. See the [event table](https://github.com/dills122/playroom/blob/main/docs/events.md).
+- Save once per group using `onChange` or the automatic owner’s `pr-link-change`. Programmatic picker, tab, sequence and map selections move linked partners without a save or a history entry. Use `restore` to set several keys. Native form resets count as input unless canceled.
+- Linked tabs and pickers can redraw together without briefly reporting the wrong tab. Nested commands, toasts, inspectors, paths and action buttons no longer count as picker choices. Reordering controls within a scope keeps the current save alive. Controllers from before a refresh no longer report to their replacements.
+- Redrawing or reordering picker and tab buttons with the same keys keeps pending saves and queued selections. If a form resets to an unavailable default, linked controls silently use the first option in that menu that all partners can select. Re-enabling the default and redrawing the buttons keeps that fallback.
+- At the first or last page, a focused sequence button that disables itself passes focus to its enabled partner. A page that moves focus in a callback keeps its chosen destination.
+- [Wiring diagnostics](https://github.com/dills122/playroom/blob/main/docs/wiring-warnings.md) explain duplicate targets, unsupported controls, misplaced scopes and event listeners. `playroom check` catches the static cases. Automatic links warn about groups that stay disconnected for five seconds. Cancel `pr-link-error` to handle the error yourself.
+
 ## 0.25.0 · Connecting components and Layout Lab 6.6
 
 - Follow [the composition guide](COMPOSING.md) included in the package. Start with one choice, reuse it in two widgets and connect a nested choice.
@@ -20,7 +29,7 @@
 
 - `whenReady` now calls your callback with the controllers, in the order you passed the elements. A callback with an optional argument of its own now receives a controller there. Wrap it: `whenReady(hosts, () => start())`.
 - The classic `Playroom.picker()` and `Playroom.grid()` now skip buttons that belong to something inside them, such as a nested `data-pr-scope`, a `data-pr-command`, `pr-tabs` or an inner `pr-picker` (for `grid()`, an inner `pr-grid`). Indexes count the buttons that are left.
-- `pr-tabs` now follows tab buttons that are added, removed, replaced or reordered inside a `role="tablist"` element within it, and calls `change` once each time, even if the selected tab stays the same. 0.24.0 did that for buttons placed directly in `<pr-tabs>`, but missed changes inside such an element unless `autoLinks` linked the tabs. These redraws no longer fire `pr-change`. If `change` saves, skip a tab you have already saved. With `linkControls`, if one redraw moves tabs and also redraws a linked `pr-picker`, `change` can name a tab nobody chose.
+- `pr-tabs` now follows tab buttons that are added, removed, replaced or reordered inside a `role="tablist"` element within it, and calls `change` once each time, even if the selected tab stays the same. 0.24.0 did that for buttons placed directly in `<pr-tabs>`, but missed changes inside such an element unless `autoLinks` linked the tabs. These redraws no longer fire `pr-change`. If `change` saves, skip a tab you have already saved.
 - `worlds()` now throws for a room inside another room, at any depth, unless a `data-pr-scope` within the outer room holds it. Put `data-pr-world` on a container around the inner rooms.
 - TypeScript: `AutoLinkGroup` is now a union of ready and unready groups, so an `interface` cannot extend it. Use `type Named = AutoLinkGroup & { label: string }`.
 - TypeScript: `linkControls` no longer accepts a host typed with its own `controller` or `control`, such as `HTMLElement & { controller: MyController }`. Pass the element under its own type, as `document.querySelector('pr-picker')` returns it.

@@ -1,0 +1,101 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One picker with independent tools</title>
+<link rel="icon" href="data:,">
+<style>
+  body { padding: 1rem; font: 17px system-ui }
+  button, input, select { padding: .6em; font: inherit }
+  [aria-pressed=true] { background: teal; color: white }
+  dialog { padding: 2rem } pre { white-space: pre-wrap }
+</style>
+<h1>Independent tools inside a picker</h1>
+<pr-picker data-pr-link="desk">
+  <button data-key="one">North</button><button data-key="two">South</button>
+  <pr-favorite><button id="star">Favorite</button></pr-favorite>
+  <pr-actions><button id="pin" data-key="pin">Pin</button></pr-actions>
+  <button id="open" data-pr-command>Details</button>
+  <button id="commands" data-pr-command>Commands</button>
+  <pr-dialog><dialog aria-label="Details">
+    <button id="close" data-pr-close>Close details</button>
+    <button id="notify">Show Undo</button>
+  </dialog></pr-dialog>
+  <pr-command><dialog aria-label="Go to desk">
+    <input aria-label="Search commands" type="search">
+    <button data-command="one">North desk</button>
+    <button data-command="two">South desk</button>
+    <span role="status"></span>
+  </dialog></pr-command>
+  <pr-toast></pr-toast>
+</pr-picker>
+<select aria-label="Desk" data-pr-link="desk"><option>one</option><option>two</option></select>
+<output data-pr-output="desk"></output>
+<p id="notes"></p>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const picker = $('pr-picker'), command = $('pr-command'), details = $('pr-dialog')
+const want = { key: 'one', star: false, pin: false, undo: false, open: '', actions: 0, count: 0 }
+let invoked = 0, changes = 0, opener = null
+$('pr-actions').options = { commands: { pin: { action: 'toggle' } } }
+command.options = { run(key) { invoked++; picker.controller.selectKey(key) } }
+await tick()
+const owner = Playroom.autoLinks(document, { onChange() { changes++ } })
+$('#open').onclick = () => details.controller.open()
+$('#commands').onclick = () => command.controller.open()
+$('#close').onclick = () => details.controller.close()
+$('#notify').onclick = () => {
+  // Keep focus in this dialog when the active trigger becomes disabled.
+  $('#close').focus()
+  $('#notify').disabled = true
+  $('pr-toast').controller.push('Flag saved', {
+    action: { label: 'Undo', run: () => { $('#notify').disabled = false } },
+    duration: 0, dismiss: false,
+  })
+}
+const act = observe(check => {
+  check('selection', 'owner', owner.groups[0].value, want.key)
+  check('selection', 'field', $('select').value, want.key)
+  check('selection', 'output', $('output').value, want.key)
+  check('selection', 'picked', all('pr-picker > button[aria-pressed=true]').map(b => b.dataset.key), [want.key])
+  check('ownership', 'favorite is independent', $('#star').ariaPressed, String(want.star))
+  check('ownership', 'action is independent', $('#pin').ariaPressed, String(want.pin))
+  check('reports', 'picker saves', changes, want.count)
+  check('reports', 'command invocations', invoked, want.actions)
+  check('focus', 'dialog', $('dialog[open]')?.parentElement.localName || '', want.open)
+  if (want.open) check('focus', 'focus inside modal', !!document.activeElement.closest('dialog[open]'), true)
+  else if (opener) check('focus', 'focus returned to opener', document.activeElement.id, opener)
+  check('ownership', 'exactly one Undo', all('[data-toast-action]').length, Number(want.undo))
+  check('ownership', 'Undo state', $('#notify').disabled, want.undo)
+  if (want.undo) check('ownership', 'toast is reachable',
+    !!$('[data-toast-action]')?.closest('dialog[open]'), !!want.open)
+})
+document.addEventListener('click', event => {
+  const b = event.target.closest('button')
+  if (!b) return
+  if (!want.open) opener = null
+  if (b.id === 'open' || b.id === 'commands') {
+    opener = b.id
+    want.open = b.id === 'open' ? 'pr-dialog' : 'pr-command'
+  } else if (b.id === 'close') want.open = ''
+  else if (b.id === 'notify') want.undo = true
+  else if (b.hasAttribute('data-toast-action')) want.undo = false
+  else if (b.id === 'star') want.star = !want.star
+  else if (b.id === 'pin') want.pin = !want.pin
+  else if (b.dataset.command) {
+    want.actions++
+    want.key = b.dataset.command
+    want.open = ''
+  } else if (b.dataset.key && b.dataset.key !== want.key) {
+    want.count++
+    want.key = b.dataset.key
+  }
+  act(b.id || b.textContent)
+}, true)
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && want.open) { want.open = ''; act('escape') }
+}, true)
+if (fault) document.addEventListener('click', () => {
+  if ($('dialog[open]')) $('dialog[open]').close()
+})
+</script>

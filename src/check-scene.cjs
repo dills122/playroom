@@ -4,12 +4,17 @@ const fs = require('node:fs')
 // offsets. Only inspect literal references belonging to this static HTML page.
 const voidTags = new Set('area base br col embed hr img input link meta param source track wbr script style'.split(' '))
 const markers = ['data-pr-open', 'data-pr-parameter', 'data-pr-progress']
+// These find their element by id anywhere in the document.
+const idRefs = ['aria-controls', 'aria-describedby', 'aria-labelledby', 'for', 'form', 'list']
 const dynamic = value => /[{}]|\[\[|<%|&(?:#\w+|\w+);/.test(value)
 
 exports.bindings = function bindings(source, report) {
   const ids = new Map()
   const stack = []
   const links = []
+  const referenced = new Set()
+  const controls = []
+  const views = []
   const tags = /<(textarea|title|template|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>|<(\/?)([a-z][\w:-]*)\b((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi
   for (const match of source.matchAll(tags)) {
     if (match[1]) continue
@@ -28,8 +33,16 @@ exports.bindings = function bindings(source, report) {
     const scope = attrs.has('data-pr-scope') ? match.index : stack.at(-1)?.scope
     const item = { tag, scope, attrs }
     if (!voidTags.has(tag) && !match[4].endsWith('/')) stack.push(item)
+    const link = attrs.get('data-pr-link')
+    if (link) controls.push({ name: link.value.trim(), scope })
+    const view = attrs.get('data-pr-panel') || attrs.get('data-pr-output')
+    if (view && attrs.has('data-pr-scope') && !dynamic(view.value))
+      views.push({ name: view.value.trim(), scope, pos: attrs.get('data-pr-scope').pos })
+    for (const name of idRefs)
+      for (const value of attrs.get(name)?.value.split(/\s+/) || []) referenced.add(value)
     const id = attrs.get('id')?.value
     if (id) {
+      item.idPos = attrs.get('id').pos
       if (!ids.has(id)) ids.set(id, [])
       ids.get(id).push(item)
     }
@@ -37,6 +50,25 @@ exports.bindings = function bindings(source, report) {
       const attr = attrs.get(name)
       if (attr && !dynamic(attr.value)) links.push({ ...attr, name, item })
     }
+  }
+  // Scoped data-pr targets may repeat an id in another data-pr-scope. Nothing else can.
+  const targeted = new Set(links.map(link => link.value))
+  for (const [id, items] of ids) {
+    const global = referenced.has(id)
+    if (dynamic(id) || !(global || targeted.has(id) || items.some(item => item.tag.startsWith('pr-')))) continue
+    const seen = new Set()
+    for (const { scope, idPos } of items) {
+      const key = global ? '' : scope
+      if (seen.has(key))
+        report(idPos, 'PR-W1', 'Duplicate id ' + JSON.stringify(id) + '. A connection by id reaches only one of them.')
+      seen.add(key)
+    }
+  }
+  for (const { name, scope, pos } of views) {
+    const named = controls.filter(control => control.name === name)
+    if (named.length && !named.some(control => control.scope === scope))
+      report(pos, 'PR-W3', 'data-pr-scope cuts this display off from "' + name +
+        '" outside it. Move data-pr-scope inside the panel or output.')
   }
   for (const { name, value, pos, item } of links) {
     const open = name === 'data-pr-open'

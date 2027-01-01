@@ -1,0 +1,96 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Reload the choices</title>
+<link rel="icon" href="data:,">
+<style>button,select { padding: .6em; font: 17px system-ui } pre { white-space: pre-wrap }</style>
+<h1>Reload the choices</h1>
+<main>
+  <form>
+    <select data-pr-link="day" aria-label="Day"><option selected>a</option><option>b</option><option>c</option></select>
+    <button type="reset">Form reset</button>
+  </form>
+  <pr-picker data-pr-link="day"><button data-key="a">A</button><button data-key="b">B</button><button data-key="c">C</button></pr-picker>
+  <output data-pr-output="day"></output>
+</main>
+<p>
+  <button id="phase">Start reload</button>
+  <button id="rescan">Rescan</button>
+  <button id="cancel">Cancel reset</button>
+  <button id="default">Disable default and reset</button>
+  <button id="restore">Restore C</button>
+  <button id="rotate">Move buttons</button>
+</p>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+await tick()
+const menu = $('select'), picker = $('pr-picker')
+let want = 'a', paused = false, ready = 0, expectedReady = 0
+const saves = [], expected = [], failures = []
+const owner = Playroom.autoLinks($('main'), {
+  onChange: e => saves.push(e.value),
+  onError: e => failures.push(e.name),
+})
+const act = observe(check => {
+  const group = owner.groups[0]
+  check('ownership', 'one group', owner.groups.length, 1)
+  if (!group) return
+  check('ownership', 'status', group?.status, paused ? 'error' : 'ready')
+  check('ownership', 'whenReady once per repair', ready, expectedReady)
+  check('reports', 'saved keys', saves, expected)
+  if (paused) {
+    check('ownership', 'key mismatch was diagnosed', failures.at(-1), 'day')
+    check('ownership', 'stale mirror retired', $('output').value, '')
+  } else {
+    check('selection', 'group', group?.value, want)
+    check('selection', 'menu', menu.value, want)
+    check('selection', 'picked', all('[aria-pressed=true]').map(b => b.dataset.key), [want])
+    check('selection', 'output', $('output').value, want)
+  }
+})
+function choose(key, visitor) {
+  if (visitor && !paused && want !== key) expected.push(key)
+  want = key
+}
+picker.addEventListener('click', e => {
+  choose(e.target.dataset.key, true)
+  act('pick')
+}, true)
+$('#phase').onclick = () => {
+  paused = !paused
+  act(paused ? 'interrupt' : 'repair')
+  if (paused) {
+    menu.add(new Option('pending'))
+    owner.refresh()
+    owner.whenReady('day', () => ready++)
+  } else {
+    expectedReady++
+    menu.options[3].remove()
+  }
+  $('#phase').textContent = paused ? 'Repair reload' : 'Start reload'
+  $('#default').disabled = paused
+}
+$('#rescan').onclick = () => { act('rescan'); owner.refresh('day') }
+$('#cancel').onclick = () => {
+  act('canceled')
+  menu.form.addEventListener('reset', e => e.preventDefault(), { once: true })
+  menu.form.reset()
+}
+$('button[type=reset]').onclick = () => { act('reset'); choose('a', true) }
+$('#default').onclick = () => {
+  act('disabled default')
+  choose('b', false)
+  const first = menu.options[0]
+  menu.form.addEventListener('reset', () => { first.disabled = true }, { once: true })
+  menu.form.reset()
+  setTimeout(() => { first.disabled = false })
+}
+$('#restore').onclick = () => {
+  act('restore')
+  if (owner.restore('day', 'c') !== !paused) throw Error('restore availability disagrees with group status')
+  if (!paused) choose('c', false)
+}
+$('#rotate').onclick = () => { act('move'); picker.prepend(picker.lastElementChild) }
+if (fault) document.addEventListener('click', () => owner.destroy(), { once: true })
+</script>

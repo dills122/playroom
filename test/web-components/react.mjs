@@ -1,5 +1,6 @@
 // Use React from the isolated consumer without adding it to the theme's dependencies.
 import { createFixtures } from './fixtures.mjs'
+import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { join, resolve } from 'node:path'
 import { readFileSync } from 'node:fs'
@@ -20,6 +21,16 @@ const html = renderToString(
     ...tags.map((tag) => React.createElement(tag, { manual: '', key: tag }, 'Note'))
   )
 )
+const guide = readFileSync(join(base, 'COMPOSING.md'), 'utf8')
+const example = guide.match(/^\x60{3}tsx\n([\s\S]*?)^\x60{3}/m)[1]
+const counter = buildSync({
+  stdin: {
+    resolveDir: base, loader: 'tsx',
+    contents: example + '\nimport { createRoot } from "react-dom/client"\ncreateRoot(document.body).render(<Counter />)',
+  },
+  nodePaths: [join(dir, 'node_modules')], jsx: 'automatic',
+  loader: { '.woff2': 'dataurl' }, outdir: 'out', bundle: true, write: false,
+}).outputFiles.find(file => file.path.endsWith('.js')).text
 const bundle = buildSync({
   stdin: {
     resolveDir: dir,
@@ -107,6 +118,16 @@ const bundle = buildSync({
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
+    const guidePage = await browser.newPage({ offline: true })
+    await guidePage.addScriptTag({ content: counter })
+    await guidePage.waitForFunction(() => document.querySelector('output')?.value === 'mint')
+    await guidePage.getByRole('button', { name: 'Berry' }).click()
+    await guidePage.getByText('Changes · 1').waitFor()
+    assert.equal(await guidePage.inputValue('select'), 'berry')
+    await guidePage.selectOption('select', 'mint')
+    await guidePage.getByText('Changes · 2').waitFor()
+    assert.equal(await guidePage.textContent('output'), 'mint')
+    await guidePage.close()
     const p = await browser.newPage({ offline: true })
     const errors = []
     p.on('pageerror', (e) => errors.push(e.message))

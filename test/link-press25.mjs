@@ -58,10 +58,48 @@ const map = `const map = $('pr-connected')
       layers: ['a', 'b', 'c'].map((key, i) => ({ type: 'control', key, label: key,
         x: 80 + i * 160, y: 90, width: 90, height: 70 })) } } }`
 
+// Real clicks allow the browser to run microtasks between native listeners.
+// Both a nested event and a corrected programmatic choice must keep the save.
+async function nestedInput(browser, auto) {
+  const page = await browser.newPage()
+  try {
+    await page.setContent('<main>' + picker('one') + menu + '</main>')
+    for (const name of ['elements.js', 'links.js', 'auto-links.js'])
+      await page.addScriptTag({ path: dist(name) })
+    await page.evaluate(async auto => {
+      const pick = document.querySelector('pr-picker')
+      const field = document.querySelector('select')
+      window.saved = []
+      pick.options = { change: (_, button) => {
+        field.dispatchEvent(new Event('input', { bubbles: true }))
+        pick.controller.selectKey(button.dataset.key)
+      } }
+      await new Promise(resolve => setTimeout(resolve))
+      const save = detail => {
+        saved.push(detail.signal)
+        pick.controller.select(2)
+        pick.controller.select(1)
+      }
+      window.links = auto ? Playroom.autoLinks(document, { onChange: save }) :
+        Playroom.linkControls({ n: [pick,field] }, { onChange: (_, detail) => save(detail) })
+    }, auto)
+    await page.locator('button[data-key=b]').click()
+    assert.deepEqual(await page.evaluate(async () => {
+      await new Promise(resolve => setTimeout(resolve, 40))
+      return [document.querySelector('select').value, document.querySelector('pr-picker').controller.index,
+        saved.map(signal => signal.aborted)]
+    }), ['b',1,[false]])
+  } finally {
+    await page.close()
+  }
+}
+
 const requested = process.argv.slice(2)
 for (const engine of requested.length ? requested : ['chromium', 'firefox', 'webkit']) {
   const browser = await { chromium, firefox, webkit }[engine].launch()
   try {
+    await nestedInput(browser, true)
+    await nestedInput(browser, false)
     const two = picker('one') + picker('two', 'cba')
     const presses = [press('one', 'b'), press('one', 'c')]
     const got = {
