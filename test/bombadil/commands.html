@@ -1,0 +1,100 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Mapped commands and native form state</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { font: 16px system-ui; padding: 1em }
+  button { font: inherit; padding: .6em }
+  fieldset, pr-connected { display: block; width: 520px; margin: .5em 0 }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="group">Lock group</button>
+  <button id="item">Lock ticket</button>
+  <button id="rebuild">Rebuild commands</button>
+  <button id="resize">Switch size</button>
+  <fieldset>
+    <legend><button data-key="info">Desk info</button></legend>
+    <button data-key="ticket">Desk ticket</button>
+    <button data-key="seat">Desk seat</button>
+  </fieldset>
+  <pr-connected></pr-connected>
+  <pr-dialog><dialog id="sheet" aria-label="Confirmation">
+    <output></output><button id="close">Close sheet</button>
+  </dialog></pr-dialog>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script type="module">
+const board = $('pr-connected'), desk = $('fieldset'), dialog = $('pr-dialog')
+const keys = ['info', 'ticket', 'seat'], wanted = [], calls = []
+let locked = false, ticket = false, open = '', opener, small = false
+for (const b of desk.querySelectorAll('button')) {
+  b.setAttribute('aria-haspopup', 'dialog')
+  b.setAttribute('aria-controls', 'sheet')
+}
+board.options = {
+  directory: { mode: 'commands', root: desk },
+  activate: key => calls.push('unexpected selection ' + key),
+  project: { format: 'playroom-connected', version: 1, title: 'Ticket desk', parameter: 'Time', value: 0,
+    wide: { width: 520, height: 120, layers: keys.map((key, i) => ({
+      type: 'control', key, label: 'Map ' + key, width: 130, height: 72, x: 90 + i * 170, y: 60,
+    })) },
+  },
+}
+desk.addEventListener('click', e => {
+  const key = e.target.closest('button')?.dataset.key
+  if (!key) return
+  calls.push(key)
+  $('output').value = key
+  dialog.controller.open()
+})
+$('#close').onclick = () => dialog.controller.close()
+await tick()
+const act = observe(check => {
+  check('reports', 'one command per press', calls, wanted)
+  check('geometry', 'fallback follows target size', board.controller.report.fallback, small)
+  check('focus', 'sheet open', $('dialog').open, !!open)
+  if (open) {
+    check('selection', 'right sheet', $('output').value, open)
+    check('focus', 'focus inside sheet', $('dialog').contains(document.activeElement), true)
+  } else if (opener) check('focus', 'return to original button', document.activeElement === opener, true)
+  for (const key of keys) {
+    const b = board.querySelector('button[data-key="' + key + '"]')
+    // The first legend remains operable in a disabled fieldset.
+    const disabled = (key !== 'info' && locked) || (key === 'ticket' && ticket)
+    check('targets', key + ' follows effective disabled state', b.matches(':disabled'), disabled)
+    check('targets', key + ' opens a dialog', b.getAttribute('aria-haspopup'), 'dialog')
+    check('targets', key + ' identifies its sheet', b.getAttribute('aria-controls'), 'sheet')
+    check('targets', key + ' is a command', b.hasAttribute('aria-pressed'), false)
+  }
+}, 4)
+$('#tools').addEventListener('click', e => {
+  // Map buttons forward a synthetic click to the authored command.
+  // Only a physical activation changes the expectation.
+  const b = e.target.closest('button')
+  if (!b || !e.isTrusted) return
+  if (!open) opener = null
+  if (b.dataset.key) {
+    opener = b
+    open = b.dataset.key
+    wanted.push(open)
+  } else if (b.id === 'close') open = ''
+  else {
+    if (b.id === 'group') desk.disabled = locked = !locked
+    if (b.id === 'item') desk.querySelector('[data-key=ticket]').disabled = ticket = !ticket
+    if (b.id === 'resize') {
+      small = !small
+      board.style.width = small ? '250px' : '520px'
+    }
+    if (b.id === 'rebuild') desk.replaceChildren(...Array.from(desk.children, el => el.cloneNode(true)))
+    board.controller.refresh()
+  }
+  act(b.textContent)
+}, true)
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && open) { open = ''; act('escape') }
+}, true)
+if (fault) board.querySelector('button').removeAttribute('aria-controls')
+</script>

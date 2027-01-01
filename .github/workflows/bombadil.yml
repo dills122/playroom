@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [selection, partners, ownership, collections, examples]
+        suite: [selection, partners, ownership, collections, interop, layout, examples]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -42,7 +42,7 @@ jobs:
           npm install --prefix "$dir" --ignore-scripts --no-fund --no-audit "$dir/$archive"
           echo "PLAYROOM_THEME=$dir/node_modules/playroom-theme" >> "$GITHUB_ENV"
       - name: Check that broken connections are detected
-        if: matrix.suite == 'partners' || matrix.suite == 'ownership' || matrix.suite == 'collections'
+        if: matrix.suite != 'selection' && matrix.suite != 'examples'
         run: npm run test:bombadil -- --faults --suite ${{ matrix.suite }}
       - name: Explore components and their connections
         run: npm run test:bombadil -- --suite ${{ matrix.suite }}

@@ -1,0 +1,115 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Fluid directions inside a scaled picker</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/composition.css">
+<link rel="stylesheet" href="../../dist/direction.css">
+<style>
+  body { margin: 16px; font: 16px system-ui }
+  section { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px }
+  button { padding: .6em; font: inherit }
+  .pr-anchor { width: 94px; height: 60px; box-sizing: border-box }
+  #host { --pr-screen-gap: 8px; background: #eee }
+  #board { --pr-gap: 8px; background: #cdd }
+  footer { height: 36px }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <section>
+    <button id="wide">Wide frame</button><button id="phone">Phone frame</button>
+    <button id="landscape">Short frame</button><button id="middle">Blend frames</button>
+    <button id="bump">Nudge width</button><button id="switch">Switch fit</button>
+    <button id="shuffle">Rotate order</button><button id="redraw">Redraw choices</button>
+    <button id="repeat">Rebind layout</button><button id="crash">Force overlap</button>
+  </section>
+  <div id="host">
+    <pr-picker id="board" class="pr-composition" data-pr-link="shelf">
+      <button data-key="a" class="pr-anchor">Ant</button>
+      <button data-key="b" class="pr-anchor">Bee</button>
+      <button data-key="c" class="pr-anchor">Cat</button>
+      <button data-key="d" class="pr-anchor">Dog</button>
+    </pr-picker>
+    <footer><output data-pr-output="shelf"></output></footer>
+  </div>
+  <select aria-label="Shelf" data-pr-link="shelf">
+    <option>d</option><option>c</option><option>b</option><option selected>a</option>
+  </select>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/direction.js"></script>
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const host = $('#host'), board = $('#board')
+const sizes = { wide: [800, 480], phone: [350, 420], landscape: [700, 210], middle: [575, 330] }
+const phone = { a: [22, 20], b: [78, 20], c: [22, 80], d: [78, 80] }
+const wide = { a: [12, 32], b: [88, 32], c: [12, 68], d: [88, 68] }
+let width = 800, height = 480, smart = true, over = false, layout
+let selected = 'a', saves = 0, changes = 0
+function resize() {
+  host.style.width = width + 'px'
+  host.style.setProperty('--pr-screen-height', height + 'px')
+}
+function bind() {
+  layout?.destroy()
+  const frame = (ratio, points) => ({
+    ratio, kind: 'free', links: over ? { ...points, b: points.a } : points,
+  })
+  layout = Playroom.direction(board, {
+    wide: frame(200, wide), phone: frame(100, phone), fluid: { from: 350, to: 800 },
+    fit: { host, canvas: board, smart, mode: smart ? 'adaptive' : 'contain',
+      flexible: false, minTarget: 44, minScale: .65, maxScale: 1 },
+  })
+}
+resize()
+await tick()
+const links = Playroom.autoLinks($('#tools'), { onChange() { saves++ } })
+bind()
+const act = observe(check => {
+  const fit = layout.screen.state, report = layout.report
+  const r = board.getBoundingClientRect(), h = host.getBoundingClientRect()
+  const t = Math.min(1, Math.max(0, (board.clientWidth - 350) / 450))
+  check('fit', 'screen exists', !!fit, true)
+  check('fit', 'CSS fit agrees', host.dataset.prFit, fit.fits ? 'on' : 'flow')
+  check('fit', 'visible scale', Math.abs(r.width / board.offsetWidth - fit.scale) < .01, true)
+  if (fit.fits) {
+    check('fit', 'scaled canvas fits the host', r.top >= h.top - 1 && r.bottom <= h.bottom + 1 &&
+      r.left >= h.left - 1 && r.right <= h.right + 1, true)
+    check('fit', 'footer stays clear', r.bottom <= $('footer').getBoundingClientRect().top + 1, true)
+  }
+  check('geometry', 'fluid amount at chosen canvas width', Math.abs(report.fluid - t) < .001, true)
+  check('geometry', 'list fallback only on collision', !!report.reason, over)
+  check('selection', 'mirrored choice', $('output').value, selected)
+  check('selection', 'key in menu', $('select').value, selected)
+  check('selection', 'stable owner', links.groups[0]?.value, selected)
+  check('selection', 'one pressed choice', all('.pr-anchor[aria-pressed=true]').map(b => b.dataset.key), [selected])
+  check('reports', 'resize and remount stay silent', saves, changes)
+  for (const b of all('.pr-anchor')) {
+    const key = b.dataset.key
+    const box = b.getBoundingClientRect()
+    const x = box.left + box.width / 2, y = box.top + box.height / 2
+    check('targets', key + ' reachable', document.elementFromPoint(x, y) === b, true)
+    check('targets', key + ' stays usable', Math.min(box.width, box.height) >= 43.95, true)
+    if (over) continue
+    const mix = axis => (phone[key][axis] * (1 - t) + wide[key][axis] * t) / 100
+    check('geometry', key + ' horizontal center', Math.abs(x - r.left - mix(0) * r.width) < 1, true)
+    check('geometry', key + ' vertical center', Math.abs(y - r.top - mix(1) * r.height) < 1, true)
+  }
+}, 5)
+$('#tools').addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const id = button.id, key = button.dataset.key
+  if (key && key !== selected) { selected = key; changes++ }
+  if (Object.hasOwn(sizes, id)) [width, height] = sizes[id]
+  if (id === 'bump') width += width >= 800 ? -1 : 1
+  if (id === 'shuffle') board.append(board.firstElementChild)
+  if (id === 'redraw') board.replaceChildren(...all('.pr-anchor').map(b => b.cloneNode(true)))
+  if (id === 'switch') smart = !smart
+  if (id === 'crash') over = !over
+  if (['repeat', 'switch', 'crash'].includes(id)) bind()
+  resize()
+  act(button.textContent)
+}, true)
+if (fault) board.style.translate = '12px 0'
+</script>

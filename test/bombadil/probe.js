@@ -8,7 +8,7 @@ const tick = () => new Promise((resolve) => setTimeout(resolve))
 const errors = []
 document.addEventListener('pr-error', (event) => errors.push(event.detail.error.message), true)
 
-function observe(read) {
+function observe(read, frames = 2) {
   const audit = document.createElement('pre')
   audit.id = 'audit'
   document.body.append(audit)
@@ -40,11 +40,9 @@ function observe(read) {
     await tick()
     await tick()
     // Wait for focus restoration and connected layout after the reset.
-    requestAnimationFrame(() =>
-      requestAnimationFrame(() => {
-        if (id === step) report(label)
-      })
-    )
+    // Layout fixtures also allow ResizeObserver's queued write to run.
+    for (let i = 0; i < frames; i++) await new Promise(requestAnimationFrame)
+    if (id === step) report(label)
   }
   act('mounted')
   return act

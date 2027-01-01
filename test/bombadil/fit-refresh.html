@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>A smart screen with changing target sizes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<link rel="stylesheet" href="../../dist/direction.css">
+<style>
+  body { font: 16px system-ui; margin: 16px }
+  button { padding: .55em; font: inherit }
+  #host { --pr-screen-height: 270px; width: 600px }
+  #host > #map { display: block; width: 600px }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="swap">Swap target size</button>
+  <button id="clip">Short screen</button>
+  <button id="tight">Tight screen</button>
+  <button id="full">Full screen</button>
+  <button id="refresh">Measure again</button>
+  <button id="burst">Replace twice</button>
+  <button id="rebind">Rebind fitter</button>
+  <div id="host"><pr-connected id="map"></pr-connected></div>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/direction.js"></script>
+<script src="../../dist/elements.js"></script>
+<script type="module">
+const map = $('#map'), host = $('#host')
+const sizes = { clip: 210, tight: 270, full: 300 }
+let height = 270, target = 60, selected = 'oak', fitter
+const project = size => ({
+  format: 'playroom-connected', version: 1, title: 'Forest', parameter: 'Day', value: 0, selected,
+  wide: { width: 600, height: 300, layers: ['oak', 'fir'].map((key, i) => ({
+    key, type: 'control', label: 'Tree ' + key, width: 120, height: size, x: 150 + i * 300, y: 150,
+  })) },
+})
+function bind() {
+  fitter?.destroy()
+  fitter = Playroom.fitScreen(host, {
+    canvas: map, smart: true, flexible: false, minTarget: fault ? 55 : 44, maxScale: 1,
+  })
+}
+map.options = { project: project(target) }
+await tick()
+bind()
+const act = observe(check => {
+  const fits = target * (height / 300) >= 44
+  const scale = fits ? height / 300 : 1
+  const state = fitter.state
+  check('selection', 'preserved through remeasurement', map.controller.report.selected, selected)
+  check('fit', 'fits above the floor', state.fits, fits)
+  check('fit', 'reason for leaving fit', state.reason, fits ? null : 'target')
+  check('fit', 'minimum of visible targets', state.minTarget, Math.floor(target * scale))
+  check('fit', 'no unexpected fallback', map.controller.report.fallback, false)
+  const rect = map.getBoundingClientRect()
+  for (const [i, key] of ['oak', 'fir'].entries()) {
+    const button = map.querySelector('button[data-key="' + key + '"]')
+    const box = button.getBoundingClientRect()
+    check('fit', key + ' physical height', Math.abs(box.height - target * scale) < .1, true)
+    check('fit', key + ' minimum touch height', box.height >= 43.95, true)
+    const x = rect.left + rect.width * (.25 + i * .5), y = rect.top + rect.height / 2
+    check('targets', key + ' reachable at scaled center', document.elementFromPoint(x, y) === button, true)
+  }
+}, 5)
+$('#tools').addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.key) selected = b.dataset.key
+  if (b.id in sizes) {
+    height = sizes[b.id]
+    host.style.setProperty('--pr-screen-height', height + 'px')
+  }
+  if (b.id === 'swap' || b.id === 'burst') {
+    target = target === 60 ? 48 : 60
+    if (b.id === 'burst') map.controller.update(project(56))
+    map.controller.update(project(target))
+    // #67. A new project can change only the children of a fixed-size canvas.
+    // Use ?auto to reproduce the missing automatic remeasurement.
+    if (!params.has('auto')) fitter.refresh()
+  }
+  if (b.id === 'rebind') bind()
+  if (b.id === 'refresh') fitter.refresh()
+  act(b.textContent)
+}, true)
+</script>

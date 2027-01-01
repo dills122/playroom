@@ -31,6 +31,17 @@ const groups = {
     shelf: ['shelf.html', 'contract', 'focusMatches'],
     writers: ['writers.html', 'contract', 'persistenceMatches'],
   },
+  interop: {
+    commands: ['commands.html', 'contract', 'targetsMatch'],
+    backstage: ['backstage.html', 'contract', 'reportsMatch'],
+    'scene-scope': ['scene-scope.html', 'contract', 'progressMatches'],
+  },
+  layout: {
+    'fit-refresh': ['fit-refresh.html', 'contract', 'fitMatches'],
+    kinetic: ['kinetic.html', 'contract', 'geometryMatches'],
+    'fluid-fit': ['fluid-fit.html', 'contract', 'fitMatches'],
+    'responsive-board': ['responsive-board.html', 'contract', 'geometryMatches'],
+  },
   examples: {
     radio: ['/docs/composing/', 'radio'],
     library: ['/examples/library/', 'examples'],
@@ -110,6 +121,36 @@ const coverage = {
   'writers.html': [
     'Left bee', 'Right bee', 'Left bat', 'Right bat', 'Left fox', 'Right fox',
     'Refresh left', 'Refresh right', 'Edit both copies', 'Clear during edit',
+  ],
+  'scene-scope.html': [
+    'Toggle child scope', 'Move station dial', 'Move annex dial', 'Replace controls',
+    'Set time in code', 'Rain', 'Sun', 'Snow',
+  ],
+  'responsive-board.html': [
+    'Wide board', 'Tall board', 'Exact fit', 'Below minimum', 'Toggle obstacle',
+    'Move stops', 'Focus into fallback', 'List ', 'Map ', 'Pick ',
+  ],
+  'fluid-fit.html': [
+    'Wide frame', 'Phone frame', 'Short frame', 'Blend frames', 'Nudge width', 'Switch fit',
+    'Rotate order', 'Redraw choices', 'Rebind layout', 'Force overlap', 'Ant', 'Bee', 'Cat',
+    'Dog',
+  ],
+  'kinetic.html': [
+    'Turn wheel', 'Center wheel', 'Flip group', 'Change scale', 'Shift joint', 'Change wire',
+    'Swap ends', 'Select in code', 'Dock red', 'Dock blue', 'Dock green',
+  ],
+  'backstage.html': [
+    'North floor', 'South floor', 'Advance hidden floor', 'Resize hidden floor',
+    'Redraw hidden picker', 'Find ', 'Visit ', 'Previous room', 'Next room',
+    'Pressing ArrowRight',
+  ],
+  'commands.html': [
+    'Lock group', 'Lock ticket', 'Rebuild commands', 'Switch size', 'Desk info', 'Map info',
+    'Map ticket', 'Desk seat', 'Close sheet', 'Pressing Escape',
+  ],
+  'fit-refresh.html': [
+    'Swap target size', 'Short screen', 'Tight screen', 'Full screen', 'Measure again',
+    'Replace twice', 'Rebind fitter', 'Tree oak', 'Tree fir',
   ],
   '/docs/composing/': [
     'Preview other station',

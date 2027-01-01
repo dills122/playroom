@@ -1,6 +1,6 @@
 # Nightly browser exploration
 
-[GitHub Actions](../../.github/workflows/bombadil.yml) runs five independent jobs at 07:23 UTC on the default branch and on manual dispatch. Each job builds Playroom, packs it, installs the archive in an empty consumer and serves the test pages on loopback. The package supplies the scripts, CSS, fonts and component catalog. The jobs have read-only repository access and run independently of PR and release checks.
+[GitHub Actions](../../.github/workflows/bombadil.yml) runs seven independent jobs at 07:23 UTC on the default branch and on manual dispatch. Each job builds Playroom, packs it, installs the archive in an empty consumer and serves the test pages on loopback. The package supplies the scripts, CSS, fonts and component catalog. The jobs have read-only repository access and run independently of PR and release checks.
 
 ## Run it locally
 
@@ -13,11 +13,20 @@ npm run build
 npm run test:bombadil -- --smoke --target chain
 npm run test:bombadil -- --suite partners
 npm run test:bombadil -- --suite collections
+npm run test:bombadil -- --suite interop
+npm run test:bombadil -- --suite layout
 npm run test:bombadil -- --target garden
 npm run test:bombadil -- --faults
 ```
 
-Use `npm run test:bombadil` for all 20 targets in sequence. Allow about 15 minutes plus browser startup. A normal run gives each target 45 seconds. Add `--smoke` before a target or suite for a four-second wiring check. Set `PLAYROOM_THEME` to the absolute path of an installed `playroom-theme` directory to exercise that package instead of the local build.
+Use `npm run test:bombadil` for all 27 targets in sequence. Allow about 21 minutes plus browser startup. A normal run gives each target 45 seconds. Add `--smoke` before a target or suite for a four-second wiring check. Set `PLAYROOM_THEME` to the absolute path of an installed `playroom-theme` directory to exercise that package instead of the local build.
+
+For a repeatable cross-browser check, install Playwright's browsers and run the same seven scene fixtures with [fixed journeys](journeys.mjs). The script waits for a new report after every action, checks the same properties as Bombadil and continues through the other fixtures if one fails. This optional local run uses the same `PLAYROOM_THEME` override.
+
+```sh
+npx playwright install chromium firefox webkit
+node test/bombadil/journeys.mjs
+```
 
 ## What gets exercised
 
@@ -32,6 +41,13 @@ Use `npm run test:bombadil` for all 20 targets in sequence. Allow about 15 minut
 | ownership | `lifecycle` | Mount every interactive tag in the installed catalog. Move, reorder, disconnect, remount and change palettes. Verify controller identity on moves, disposal after removal and listener counts on a refreshed favorite. This covers lifecycle across all bindings. Only selected components get detailed behavior models. |
 | collections | `shelf` | Star and unstar guides with the pointer and keyboard. Filter, reorder, redraw and reopen the saved collection. Check row order, edit counts and the exact focus destination after removal. |
 | collections | `writers` | Two independent readers edit one browser save. Check stale additions and removals, simultaneous edits from a common baseline, totals, shared array identity through refresh, and a clear during an edit. This models interleaved operations in one page. Keep real multi-tab tests for browser scheduling. |
+| interop | `scene-scope` | Change a section's scope without moving its controls. Check that the scene updates only its own dials and progress outputs, including after replacement and rejoining. |
+| interop | `backstage` | Two tab panels reuse the same group name. Change a sequence, resize a map and replace a grid picker while hidden. Check the actual targets on reveal and one event and save per visitor change. |
+| interop | `commands` | Open a dialog from the drawing and its command list. Disable individual buttons and whole fieldsets, replace the list, switch to fallback and close via Escape. Check first-legend behavior, activation counts, accessibility attributes and focus return. |
+| layout | `responsive-board` | Compare the scene, hints, selected pin, directory and picker through frame changes, an obstruction and the 44px boundary. Test focus transfer and hit the rendered buttons. |
+| layout | `fluid-fit` | Predict positions between authored breakpoints and check physical touch sizes, the footer and link state through collision fallback, reorder, redraw and fitter changes. |
+| layout | `kinetic` | Independently rotate, mirror, translate and scale nested control coordinates. Compare each rendered hit area and the two SVG path endpoints with the expected screen positions across four connector shapes. |
+| layout | `fit-refresh` | Change target sizes inside a fixed canvas, sometimes twice in one turn. Compare the fitted and flow reports with physical button heights and hit positions. This case explicitly refreshes after project updates while [#67](https://github.com/dills122/playroom/issues/67) is open. |
 | examples | `radio` | Two Treehouse Radio receivers keep their station, picker, panel and scoped episode outputs in sync across keyboard use, previews and reconnection. |
 | examples | `library` | Search inside stories, clear the search, open a result, turn pages, finish and escape. Check the filtered shelf, reader focus, illustration, caption and counter. |
 | examples | `postcard` | Edit the three fields and choose pictures with the picker and sequence. Check the preview, alt text, page counter and picture-only URL. |
@@ -44,7 +60,7 @@ The examples run unmodified. Generators target visible controls and avoid links,
 
 A timed target must finish, click at least ten times and exercise at least two distinct controls. Full runs must also hit the required interactions for that target in [run.mjs](run.mjs). If a changed layout hides the map or stops the keyboard generator reaching a menu, the run fails even when no assertion fired. The smoke run skips this longer checklist.
 
-`--faults` deliberately miswires seven test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners, ownership and collections jobs run these checks before exploring the healthy pages.
+`--faults` deliberately miswires 14 test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners, ownership, collections, interop and layout jobs run these checks before exploring the healthy pages.
 
 | Target | Injected fault | Expected property |
 | --- | --- | --- |
@@ -55,6 +71,15 @@ A timed target must finish, click at least ten times and exercise at least two d
 | lifecycle | Remove a live component | `bindingsMatch` |
 | shelf | Send focus to the filter even when a neighboring row remains | `focusMatches` |
 | writers | Omit the set declaration when merging two collections | `persistenceMatches` |
+| scene-scope | Overwrite the progress text | `progressMatches` |
+| backstage | Save each visitor change twice | `reportsMatch` |
+| commands | Drop the mapped dialog reference | `targetsMatch` |
+| responsive-board | Offset the selected pin | `geometryMatches` |
+| fluid-fit | Translate the canvas out of its host | `fitMatches` |
+| kinetic | Shift the rendered wire away from its endpoints | `geometryMatches` |
+| fit-refresh | Supply a minimum of 55px when the model requires 44px | `fitMatches` |
+
+To reproduce [#67](https://github.com/dills122/playroom/issues/67) manually, serve the built checkout and open `test/bombadil/fit-refresh.html?auto`. Press **Swap target size** once. With the affected library the audit shows a stale minimum and a 43.2px button. **Measure again** should restore normal page flow and a 48px button. Keep the explicit refresh in the regular target until the automatic case passes independently.
 
 ## Investigate a failure
 
