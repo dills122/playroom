@@ -691,14 +691,23 @@ export function drawer(dialog) {
 // A movable panel with keyboard and pointer control. Preserve the authored
 // position until the user moves it. Never trap the title outside its parent.
 export function movable(panel, handle = panel) {
-  const parent = panel.parentElement,
-    events = new AbortController(),
+  const events = new AbortController(),
     options = { signal: events.signal }
-  let drag,
+  let parent,
+    drag,
     moved = false
+  // Read each time. A framework can move the panel to another board.
+  function board() {
+    if (parent !== panel.parentElement) {
+      if (parent) watch.unobserve(parent)
+      watch.observe((parent = panel.parentElement))
+    }
+    return parent
+  }
   function place(x, y) {
     if (getComputedStyle(panel).position !== 'absolute') return
     moved = true
+    board()
     panel.style.left = Math.max(0, Math.min(x, parent.clientWidth - panel.offsetWidth)) + 'px'
     panel.style.top = Math.max(0, Math.min(y, parent.clientHeight - panel.offsetHeight)) + 'px'
   }
@@ -710,14 +719,14 @@ export function movable(panel, handle = panel) {
   const watch = new ResizeObserver(() => {
     if (moved) place(panel.offsetLeft, panel.offsetTop)
   })
-  watch.observe(parent)
+  board()
   watch.observe(panel)
   handle.addEventListener(
     'pointerdown',
     (e) => {
       if (!e.isPrimary || e.button !== 0) return
       handle.setPointerCapture(e.pointerId)
-      const scale = parent.getBoundingClientRect().width / parent.offsetWidth || 1
+      const scale = board().getBoundingClientRect().width / parent.offsetWidth || 1
       drag = [panel.offsetLeft - e.clientX / scale, panel.offsetTop - e.clientY / scale, scale]
     },
     options

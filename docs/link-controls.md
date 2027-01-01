@@ -71,6 +71,8 @@ Set each host's options as usual. A group accepts one element or an array of ele
 
 Two controls can list keys in opposite orders. Wide and tall maps can do the same. A frame that adds or removes keys invalidates an explicit link. Playroom releases the link and emits `pr-error` on the map so you can repair the project and reconnect. [Automatic links](auto-links.md#diagnose-a-connection) report mismatches and recover when the keys match again.
 
+A link you make with `linkControls` refuses a choice that one of its controls cannot take, such as one in a picker inside a disabled fieldset. [Automatic links](auto-links.md) instead pass over a disabled `select`, or a picker or tabs with every button disabled. The other controls keep working, and it catches up when it can be used again.
+
 A control can only have one selection owner. A `pr-select` and the native `select` inside it share this limit. Before switching from automatic linking to explicit linking, remove the `data-pr-link` markers and destroy or refresh the automatic owner. A second owner throws during setup and leaves the first one running. TypeScript checks known Playroom tag names, and Playroom checks untyped DOM references at runtime.
 
 ## Restore a visit

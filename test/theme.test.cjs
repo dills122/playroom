@@ -112,7 +112,8 @@ test('v0.4 extras stay optional and the packaged helper works without a DOM on i
   for (const [name, selector, limit] of [
     ['scene.css', '.pr-hotspot', 1800],
     ['reactions.css', 'pr-bounce', 650],
-    ['playroom.js', 'Playroom', 1920],
+    // 0.25 has pickers count keyed buttons inside a dialog, catalog or favorite.
+    ['playroom.js', 'Playroom', 2048],
   ]) {
     const file = './dist/' + name
     assert.equal(pkg.exports['./' + name], file)

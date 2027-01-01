@@ -11,6 +11,8 @@ function check(ok, message) {
   if (!ok) throw new TypeError('linkControls: ' + message)
 }
 
+const off = node => node?.matches(':disabled')
+
 function member(host, name) {
   const tag = host?.localName
   const native = tag === 'select' || tag === 'pr-select'
@@ -64,13 +66,16 @@ function member(host, name) {
       // Read the pressed button itself. A redraw may have reordered the keys.
       return (picker && event.detail.args?.[1]?.dataset.key) || keys[event.detail.value]
     },
-    enabled(key) {
+    // An automatic link passes over a disabled select, or a control with every
+    // button off. A link made by hand refuses the choice, as it always has.
+    enabled(key, auto) {
       const i = keys.indexOf(key)
       if (i < 0) return false
-      if (native) return !select().options[i]?.matches(':disabled')
+      // An option that is off by itself stays off, whatever its select does.
+      if (native) return !select().options[i]?.matches(auto ? 'option[disabled],optgroup[disabled] *' : ':disabled')
       if (map) return host.controller.report.controls.some(item => item.key === key)
-      if (picker) return !buttons().find(button => button.dataset.key === key)?.matches(':disabled')
-      return steps || !buttons()[i]?.matches(':disabled')
+      const all = buttons()
+      return steps || !off(picker ? all.find(button => button.dataset.key === key) : all[i]) || (auto && all.every(off))
     },
     write(key) {
       const controller = host.controller
@@ -107,7 +112,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
   const claims = []
   let value, defaults, work, busy = false
   const ready = () => members.every(m => m.ready())
-  const allowed = next => members.every(m => m.enabled(next[m.name]))
+  // Only an automatic owner passes a claim check.
+  const allowed = next => members.every(m => m.enabled(next[m.name], owns))
   function paint(next, source = null) {
     if (busy || life.signal.aborted || !ready()) return false
     const valid = allowed(next)
@@ -172,7 +178,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
       if (source) paint(next, source)
     })
   }
-  function sync() {
+  function sync(resumed) {
     if (life.signal.aborted || !ready()) return
     const first = new Map()
     for (const m of members) {
@@ -193,7 +199,9 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     }
     if (value) {
       check(allowed(value), 'the current selection is no longer available')
-      for (const m of members) m.write(value[m.name])
+      // A field takes every write, even while off. On resume, one that differs was
+      // given its value since, by the app or the browser. Only buttons catch up.
+      for (const m of members) if (!resumed || !m.field) m.write(value[m.name])
       return
     }
     defaults = Object.fromEntries(names.map(n => [n, (Object.hasOwn(initial, n) ? initial[n] : null) ?? first.get(n).values().next().value]))
@@ -212,7 +220,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     trees.clear()
     signal?.removeEventListener('abort', destroy)
   }
-  const api = { get value() { return value }, restore, destroy }
+  // An automatic owner calls sync(true) to repeat the choice to buttons that come back.
+  const api = { get value() { return value }, restore, destroy, sync }
   if (signal?.aborted) return api
   try {
     if (hash) claimHash(win, 'linkControls #' + hash, life.signal)

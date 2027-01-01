@@ -152,10 +152,19 @@ function signature(id, mod, fn) {
     }[id] || (mod ? 'ReturnType<' + helper + '>' : 'undefined')
   return { options, controller }
 }
+const setupHints = {
+  'pr-directory': 'Provide options.board with .pr-anchor links and options.toggle.',
+  'pr-pattern': 'Provide options.items, start, screen and message.',
+  'pr-place': 'Provide options.items with an image inside each stamp button.',
+  'pr-sequence': 'Provide options.items as an array or a function that returns one.',
+  'pr-storyboard': 'Provide options.frames, image, caption, play, reset, strip and message.',
+  'pr-connected': 'Set options.project to an exported connected project.',
+}
 module.exports = function buildElements(catalog) {
   const elements = (catalog.elements = {})
   const entry = [
     "import { register } from './src/elements/runtime.mjs'",
+    "import { revealCurrent } from './src/elements/reveal.mjs'",
     "import * as api from './src/elements/bindings.mjs'",
   ]
   const auto = [
@@ -169,6 +178,11 @@ module.exports = function buildElements(catalog) {
     types = [],
     declarations = [],
     exports = []
+  // The classic script has a size budget, so it writes shorter calls: one loop for tags
+  // that need only a name, and no repeat of a class that matches its tag. The ESM factories
+  // keep every literal, which `playroom check` reads in compiled assets.
+  const plain = []
+  const plainAt = auto.length
   const tagsAndClasses = Object.keys(catalog.classes)
   for (const id of Object.keys(additional)) tagsAndClasses.push('pr-' + id)
   for (const tag of tagsAndClasses.sort()) {
@@ -219,8 +233,15 @@ module.exports = function buildElements(catalog) {
     if (bindings[id]) args.push('api.' + bind)
     // Most display-only elements take exactly their tag name as their class.
     else if (!native[id] && classes === tag) args.length = 1
+    // Only the tags that use a hint or the menu scrolling carry it into a bundle.
+    if (setupHints[tag]) args.push(JSON.stringify(setupHints[tag]))
+    else if (tag === 'pr-nav') args.push('undefined', 'revealCurrent')
     const call = 'register(' + args.join(', ') + ')'
-    auto.push(call)
+    if (args.length === 1) plain.push(id)
+    else {
+      if (classes === tag) args[1] = 'undefined'
+      auto.push('register(' + args.join(', ') + ')')
+    }
     entry.push('export function define' + name + '() { return ' + call + ' }')
     const { options, controller } = signature(id, mod, fn)
     tags.push('    ' + literal + ': PlayroomElement<' + options + ', ' + controller + '> & { readonly localName: ' + literal + ' }')
@@ -276,6 +297,7 @@ module.exports = function buildElements(catalog) {
       declaration: { name: className, module: 'dist/elements.mjs' },
     })
   }
+  auto.splice(plainAt, 0, `for (const name of '${plain.join(' ')}'.split(' ')) register('pr-' + name)`)
   entry.push(
     'const definitions = {' + names.join(',') + '}',
     `export function definePlayroom(...names) {
