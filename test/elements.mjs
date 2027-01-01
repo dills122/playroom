@@ -234,6 +234,38 @@ try {
     return [mounts, drawings, changes, detached, !!tabs.controller]
   })
   assert.deepEqual(lifecycle, [1, 1, [1, 1, 'new2'], 1, false])
+  for (const shadow of [false, true]) {
+    const stops = await p.evaluate(async (shadow) => {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const parent = shadow ? host.attachShadow({ mode: 'open' }) : host
+      const grid = document.createElement('pr-grid')
+      grid.setAttribute('columns', '4')
+      const cells = Array.from({ length: 8 }, () => document.createElement('button'))
+      grid.append(...cells)
+      parent.append(grid)
+      await Promise.resolve()
+      const snapshot = () => ({
+        focused: cells.indexOf(grid.getRootNode().activeElement) + 1,
+        stops: cells.flatMap((cell, i) => cell.tabIndex === 0 ? [i + 1] : []),
+      })
+      const initial = snapshot()
+      cells[6].focus()
+      grid.setAttribute('columns', '2')
+      await Promise.resolve()
+      const resized = snapshot()
+      cells[6].dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp' }))
+      grid.refresh()
+      const refreshed = snapshot()
+      host.remove()
+      return { initial, resized, refreshed }
+    }, shadow)
+    assert.deepEqual(stops, {
+      initial: { focused: 0, stops: [1] },
+      resized: { focused: 7, stops: [7] },
+      refreshed: { focused: 5, stops: [5] },
+    })
+  }
   assert.deepEqual(errors, [])
   console.log(
     engine.name(),
