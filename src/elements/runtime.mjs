@@ -285,7 +285,7 @@ export function register(tag, classNames = tag, native = '', mount) {
             this.#options?.activate?.(key, layer, context)
             if (this.#target === node) emit('pr-activate', { key, layer, context })
           }
-          const controller = mount(node, options, this)
+          const controller = mount(node, options, this, emit)
           // Initial callbacks may remove or move their own element synchronously.
           if (this.#target !== node) return dispose(controller)
           this.#controller = controller

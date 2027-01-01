@@ -56,33 +56,32 @@ export function guide(node, options) {
 export const scene = (node) => controls.scene(node)
 // The page may hold a picker's controller. A redraw replaces what it calls,
 // never the function itself. The selected button, or its key, stays selected.
-export function picker(node, o, host) {
+export function picker(node, o, host, emit) {
   // kept is the last choice seen, or null once it was cleared with select(-1).
   let buttons, bound, dead, shown, kept
+  const start = o.active ?? 0
   function bind(initial) {
     buttons = ownedButtons(node)
     bound = controls.picker(node, initial, o.change)
     shown = bound.index
   }
-  bind(o.active ?? 0)
+  bind(start)
   const control = (index) => bound(index)
   Object.defineProperty(control, 'index', { get: () => bound.index })
   control.select = control
   control.selectKey = (key) => bound.selectKey(key)
   control.rebind = () => {
     const next = ownedButtons(node)
-    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return false
+    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
     const old = buttons[bound.index]
     if (old || shown >= 0) kept = old || null
     // The choice survives an empty or loading stage. Without one, use active.
+    // A cleared picker matches nothing here and stays at -1.
     const key = kept?.dataset.key
     const index = next.findIndex((el) => el === kept || (key && el.dataset.key === key))
     bound.destroy()
-    bind(kept === null ? -1 : index < 0 ? o.active ?? 0 : index)
-    host.dispatchEvent(new CustomEvent('pr-redraw', {
-      bubbles: true, composed: true, detail: { control: node, controller: control },
-    }))
-    return true
+    bind(index < 0 && kept !== null ? start : index)
+    emit('pr-redraw', { control: node, controller: control })
   }
   // Only the identity of the buttons matters. A new label or a nested picker
   // leaves this one alone.
