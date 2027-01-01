@@ -6690,6 +6690,12 @@
               "type": {
                 "text": "CustomEvent"
               }
+            },
+            {
+              "name": "pr-redraw",
+              "type": {
+                "text": "CustomEvent"
+              }
             }
           ],
           "cssProperties": []
