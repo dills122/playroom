@@ -84,8 +84,10 @@ function rehearsalPlayer(session) {
       closing?.removeEventListener('close', afterLayout)
       clearTimeout(timeout)
       cancelAnimationFrame(frame)
-      // Settle the drawing for a new size before naming its layout.
-      if (!step || step.type === 'resize') document.dispatchEvent(new Event('lab:fit'))
+      // Settle the drawing for a new size, or one it missed while a room hid it,
+      // before naming its layout.
+      if (!step || step.type === 'resize' || step.id === 'home')
+        document.dispatchEvent(new Event('lab:fit'))
       observeMotion()
       const after = {
         room:room()?.id || '',

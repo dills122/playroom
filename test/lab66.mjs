@@ -78,6 +78,19 @@ async function lateResize(browser) {
   await p.locator('#tracePath', {hasText:'mail · tall'}).waitFor()
   await p.locator('#rehearsalWide').press('Enter')
   await p.locator('#tracePath', {hasText:'mail · wide'}).waitFor()
+  // Turn the screen while a room hides the drawing, then go back to it.
+  const inside = p.frameLocator('#rehearsalFrame')
+  const settled = () => p.waitForSelector('#rehearsalRotate:enabled')
+  await p.locator('#rehearsalRotate').press('Enter')
+  await p.locator('#tracePath', {hasText:'mail · tall'}).waitFor()
+  await inside.locator('#map [data-pr-go=studio]').press('Enter')
+  await settled()
+  await p.locator('#rehearsalWide').press('Enter')
+  await settled()
+  await inside.locator('#map [data-pr-go=home]').press('Enter')
+  const home = p.locator('#traceHistory option', {hasText:'Back to drawing'})
+  await home.waitFor({state:'attached'})
+  assert.match(await home.textContent(), /wide/)
   await p.close()
 }
 async function test(engine) {
