@@ -666,16 +666,18 @@ async function pausedWhileSaving(page) {
   }
 }
 
-// A reset that the link could not apply lands once the default can be taken again.
+// One disabled choice calls for a silent fallback. A whole paused picker
+// follows the menu's real reset when it comes back.
 async function resetWhilePaused(page) {
-  for (const how of ['button', 'fieldset']) {
-    const result = await page.evaluate(async (how) => {
-      mount(`<form><select id="m" data-pr-link="f"><option>a</option><option>b</option></select>
+  for (const [how, start] of [['button', 'b'], ['button', 'c'], ['fieldset', 'b']]) {
+    const result = await page.evaluate(async ({ how, start }) => {
+      mount(`<form><select id="m" data-pr-link="f"><option>a</option><option>b</option><option>c</option></select>
         <fieldset id="set"><pr-picker id="p" data-pr-link="f"><button type="button" data-key="a">a</button>
-        <button type="button" data-key="b">b</button></pr-picker></fieldset></form>`)
-      const links = Playroom.autoLinks(document.querySelector('main'))
+        <button type="button" data-key="b">b</button><button type="button" data-key="c">c</button></pr-picker></fieldset></form>`)
+      const saves = []
+      const links = Playroom.autoLinks(document.querySelector('main'), { onChange: ({ value }) => saves.push(value) })
       await tick()
-      p.querySelector('[data-key=b]').click()
+      p.querySelector('[data-key=' + start + ']').click()
       const disable = (on) => {
         if (how === 'fieldset') set.disabled = on
         else p.querySelector('[data-key=a]').disabled = on
@@ -686,14 +688,17 @@ async function resetWhilePaused(page) {
       await tick()
       m.form.reset()
       await settled()
+      const reset = m.value
       disable(false)
       await settled()
       const pressed = p.querySelector('[aria-pressed=true]').dataset.key
-      const out = [links.groups[0].status, m.value, pressed]
+      const out = [links.groups[0].status, reset, links.groups[0].value, m.value, pressed, saves]
       links.destroy()
       return out
-    }, how)
-    assert.deepEqual(result, ['ready', 'a', 'a'], how)
+    }, { how, start })
+    const key = how === 'button' ? 'b' : 'a'
+    const saves = how === 'button' ? [start] : [start, 'a']
+    assert.deepEqual(result, ['ready', key, key, key, key, saves], how + ' from ' + start)
   }
 }
 
