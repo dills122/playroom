@@ -54,24 +54,46 @@ export function guide(node, options) {
 }
 
 export const scene = (node) => controls.scene(node)
-// Keep observation out of unrelated registrations. Compare actual button
-// identities, so editing a label or a nested picker never resets the parent.
-const redraw = new WeakMap()
+// The page may hold a picker's controller. A redraw replaces what it calls,
+// never the function itself. The selected button, or its key, stays selected.
 export function picker(node, o, host) {
-  const buttons = ownedButtons(node)
-  const key = redraw.get(host)
-  const index = key == null ? -1 : buttons.findIndex(el => el.dataset.key === key)
-  const bound = controls.picker(node, index < 0 ? o.active ?? 0 : index, o.change)
-  const observer = new MutationObserver(() => {
+  let buttons, bound, dead
+  function bind(initial) {
+    buttons = ownedButtons(node)
+    bound = controls.picker(node, initial, o.change)
+  }
+  bind(o.active ?? 0)
+  const control = (index) => bound(index)
+  Object.defineProperty(control, 'index', { get: () => bound.index })
+  control.select = control
+  control.selectKey = (key) => bound.selectKey(key)
+  control.rebind = () => {
     const next = ownedButtons(node)
-    if (!host.contains(node) || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
-    redraw.set(host, buttons[bound.index]?.dataset.key)
-    try { host.refresh() } finally { redraw.delete(host) }
+    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return false
+    const old = buttons[bound.index]
+    const key = old?.dataset.key
+    const index = next.findIndex((el) => el === old || (key && el.dataset.key === key))
+    bound.destroy()
+    bind(old && index < 0 ? o.active ?? 0 : index)
+    host.dispatchEvent(new CustomEvent('pr-redraw', {
+      bubbles: true, composed: true, detail: { control: node, controller: control },
+    }))
+    return true
+  }
+  // Only the identity of the buttons matters. A new label or a nested picker
+  // leaves this one alone.
+  const observer = new MutationObserver(() => {
+    if (host.contains(node)) control.rebind()
   })
   observer.observe(node, {
     childList: true, subtree: true, attributeFilter: ['data-pr-scope', 'data-pr-command'],
   })
-  return cleanup(bound, () => observer.disconnect())
+  control.destroy = () => {
+    dead = true
+    observer.disconnect()
+    bound.destroy()
+  }
+  return control
 }
 export const grid = (node, o) => controls.grid(node, o.columns || 1)
 export function path(node, options) {

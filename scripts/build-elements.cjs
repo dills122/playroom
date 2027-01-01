@@ -360,6 +360,7 @@ declare global {
     'pr-link-error': CustomEvent<import('../src/showtime/auto-links.mjs').AutoLinkGroup>
     'pr-activate': CustomEvent<{ key: string; layer: import("../src/showtime/connected.mjs").ResolvedControl; context: import("../src/showtime/connected.mjs").ActivationContext }>
     'pr-ready': CustomEvent<{ control: HTMLElement; controller: unknown }>
+    'pr-redraw': CustomEvent<{ control: HTMLElement; controller: unknown }>
     'pr-error': CustomEvent<{ error: unknown }>
   }
 }
@@ -373,7 +374,7 @@ type ChangeArgs<H> = H extends { options?: infer O }
     ? NonNullable<F> extends (...args: infer A) => unknown ? A : unknown[]
     : unknown[]
   : unknown[]
-type HostEvent = 'pr-ready' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
+type HostEvent = 'pr-ready' | 'pr-redraw' | 'pr-change' | 'pr-error' | 'pr-activate' | 'pr-link-change' | 'pr-link-error'
 type Detail<H, E extends HostEvent> = E extends 'pr-ready'
   ? { control: HTMLElement; controller: H extends { readonly controller: infer C } ? C : unknown }
   : E extends 'pr-change' ? { value: ChangeArgs<H>[0]; args: ChangeArgs<H> }

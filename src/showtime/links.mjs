@@ -17,8 +17,9 @@ function member(host, name) {
   const map = tag === 'pr-connected'
   const steps = tag === 'pr-sequence'
   const tabs = tag === 'pr-tabs'
+  const picker = tag === 'pr-picker'
   const label = name + ' <' + (tag || 'missing control') + '>' + (host?.id ? ' #' + host.id : '')
-  check(native || map || steps || tabs || tag === 'pr-picker', label + ' cannot share a selection')
+  check(native || map || steps || tabs || picker, label + ' cannot share a selection')
   const select = () => tag === 'select' ? host : host.querySelector('select')
   const buttons = () => ownedButtons(host.control, tabs ? '[role="tab"]' : 'button')
   let keys
@@ -59,13 +60,16 @@ function member(host, name) {
       if (event.target !== (native ? select() : host)) return
       if (native) return select().value
       if (map) return event.detail.key
-      return steps ? event.detail.value : keys[event.detail.value]
+      if (steps) return event.detail.value
+      // Read the pressed button itself. A redraw may have reordered the keys.
+      return (picker && event.detail.args?.[1]?.dataset.key) || keys[event.detail.value]
     },
     enabled(key) {
       const i = keys.indexOf(key)
       if (i < 0) return false
       if (native) return !select().options[i]?.matches(':disabled')
       if (map) return host.controller.report.controls.some(item => item.key === key)
+      if (picker) return !buttons().find(button => button.dataset.key === key)?.matches(':disabled')
       return steps || !buttons()[i]?.matches(':disabled')
     },
     write(key) {
@@ -74,7 +78,8 @@ function member(host, name) {
       if (native) select().value = key
       else if (map) {
         if (controller.report.selected !== key) controller.select(key)
-      } else if (tabs || controller.index !== index) controller.select(index, { silent: true })
+      } else if (picker && controller.selectKey) controller.selectKey(key)
+      else if (tabs || controller.index !== index) controller.select(index, { silent: true })
     },
   }
 }
@@ -232,7 +237,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
       const error = new TypeError('linkControls: ' + m.label + ' changed keys. Keep the same keys in both frames and reconnect.')
       m.host.dispatchEvent(new CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
     })
-    listen(m.host, 'pr-ready', event => {
+    const resync = event => {
       if (event.target !== m.host) return
       try {
         sync()
@@ -240,7 +245,10 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
         destroy()
         m.host.dispatchEvent(new CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
       }
-    })
+    }
+    listen(m.host, 'pr-ready', resync)
+    // An automatic owner rescans on its own. An explicit link rereads the buttons.
+    if (!owns) listen(m.host, 'pr-redraw', resync)
     listen(m.host, m.event, event => {
       if (!value || busy || !ready()) return
       // An earlier listener can move the event target before a DOM observer

@@ -9,7 +9,7 @@ const pkg = process.env.PLAYROOM_CONSUMER
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
-    for (const test of [ownership, worlds, remount, scene]) {
+    for (const test of [ownership, worlds, remount, scene, held]) {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -77,6 +77,57 @@ async function ownership(p) {
     1,
     ['inner b', 'press 1', 'outer b', 'outer a'],
   ])
+}
+
+// A framework redraw must not strand a controller the page already holds.
+async function held(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    root.innerHTML = `<pr-picker id="one"><button data-key="a">A</button><button data-key="b">B</button></pr-picker>
+      <pr-picker id="plain"><button>A</button><button>B</button></pr-picker>
+      <pr-picker id="fixed"><button data-key="a">A</button><button data-key="b">B</button></pr-picker>
+      <select id="fixedMenu"><option>a</option><option>b</option></select>`
+    const events = []
+    let controller
+    one.addEventListener('pr-ready', () => events.push('ready'))
+    one.addEventListener('pr-redraw', () => events.push('redraw'))
+    Playroom.whenReady([one], (choices) => (controller = choices))
+    await tick()
+    const explicit = Playroom.linkControls({ station: [fixed, fixedMenu] })
+    controller.select(1)
+    plain.controller.select(1)
+    one.insertAdjacentHTML('afterbegin', '<button data-key="c">C</button>')
+    plain.insertAdjacentHTML('beforeend', '<button>C</button>')
+    fixed.prepend(fixed.lastElementChild)
+    await tick()
+    const kept = [controller === one.controller, controller.index, plain.controller.index]
+    controller.selectKey('c')
+    const pressed = one.querySelector('[data-key=c]').getAttribute('aria-pressed')
+    fixed.querySelector('[data-key=b]').click()
+    const linked = [fixedMenu.value, explicit.value.station]
+    explicit.destroy()
+
+    root.innerHTML = `<pr-picker id="auto" data-pr-link="flavor"><button data-key="x">X</button>
+      <button data-key="y">Y</button></pr-picker><output data-pr-output="flavor"></output>`
+    await tick()
+    const owner = Playroom.autoLinks(root)
+    const automatic = auto.controller
+    auto.innerHTML = '<button data-key="y">Y</button><button data-key="z">Z</button>'
+    const now = owner.refresh('flavor')
+    const survived = [automatic === auto.controller, now.status, now.value]
+    await tick()
+    auto.querySelector('[data-key=z]').click()
+    survived.push(automatic.index, root.querySelector('output').value)
+    return { events, kept, pressed, linked, survived }
+  })
+  assert.deepEqual(result, {
+    events: ['ready', 'redraw'],
+    kept: [true, 2, 1],
+    pressed: 'true',
+    linked: ['b', 'b'],
+    survived: [true, 'ready', 'y', 1, 'z'],
+  })
 }
 
 async function worlds(p) {

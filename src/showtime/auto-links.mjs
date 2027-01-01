@@ -19,11 +19,15 @@ function describe(host, buttons) {
     keys = nodes.map(option => option.value)
     current = field.value
   } else if (tag === 'pr-picker' || tag === 'pr-tabs') {
+    // Rebind before reading the index. A picker can do that in place, so a
+    // controller the page holds survives.
+    const inPlace = host.controller?.rebind && host.contains(host.control)
+    if (inPlace) host.controller.rebind()
     nodes = ownedButtons(host.control || host, tag === 'pr-picker' ? 'button' : '[role="tab"]')
-    // A picker binds listeners to the buttons present when it mounts. A
-    // framework can replace those buttons without replacing the host.
+    // Other controllers bind once. A framework can replace their buttons
+    // without replacing the host.
     const before = buttons.get(host)
-    if (host.controller && before?.controller === host.controller && !same(before.nodes, nodes))
+    if (!inPlace && host.controller && before?.controller === host.controller && !same(before.nodes, nodes))
       host.refresh()
     buttons.set(host, { nodes, controller: host.controller })
     keys = nodes.map(button => button.dataset.key)
@@ -290,7 +294,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   observer.observe(root, {
     subtree: true, childList: true, characterData: true,
     attributeFilter: ['data-pr-link', 'data-pr-scope', 'data-pr-panel', 'data-pr-output',
-      'data-key', 'role', 'disabled', 'manual', 'form', 'multiple', 'value'],
+      'data-pr-command', 'data-key', 'role', 'disabled', 'manual', 'form', 'multiple', 'value'],
   })
   root.addEventListener('pr-change', layout, true)
   root.addEventListener('pr-ready', upgraded, true)
