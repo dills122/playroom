@@ -6,6 +6,8 @@ const bindings = marker + ',[data-pr-panel],[data-pr-output]'
 const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
 const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
 const inputs = ['change', 'pr-change', 'pr-activate']
+// An option is off by itself or by its group, whether or not its select is disabled.
+const unusable = 'option[disabled],optgroup[disabled] *'
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
@@ -41,9 +43,8 @@ function describe(host) {
   // A frame may reorder the same map controls with no effect on this link.
   signature.push(host.controller, host.hasAttribute('manual'), ...nodes,
     ...(tag === 'pr-connected' ? [...keys].sort() : keys))
-  // A map has keys and no nodes of its own. An option is off by itself or by its group.
-  const unusable = field ? 'option[disabled],optgroup[disabled] *' : ':disabled'
-  const available = keys.filter((_, i) => !nodes[i]?.matches(unusable))
+  // A map has keys and no nodes of its own.
+  const available = keys.filter((_, i) => !nodes[i]?.matches(field ? unusable : ':disabled'))
   // A disabled select, or a control with every button off, has no say.
   const off = field ? field.matches(':disabled') : nodes.length && !available.length
   return { host, field, current, available, off, signature }
@@ -214,7 +215,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   function authored(field, reset) {
     const options = [...field.options]
     return ([...options].reverse().find(o => o.defaultSelected) ||
-      (reset && options.find(o => !o.matches(':disabled'))))?.value
+      (reset && options.find(o => !o.matches(unusable))))?.value
   }
   // Fields change after the reset event, and a link applies them in a timeout of
   // its own, so no rescan runs until then. A reset that nothing canceled voids
@@ -290,15 +291,15 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     // pick different survivors for the same keyed DOM patch. Use author order.
     // After a reset, ask the reset field for its default. It may show something
     // else: a link that could not apply the reset wrote the old key back.
-    // Controls that are off have no say in where the group starts.
-    let live = parts.filter(part => !part.off)
-    if (!live.length) live = parts
-    const native = live.find(item => item.field && item.field === group.reset) || live.find(item => item.field)
+    // A select says where the group starts, disabled or not: it holds the saved value.
+    // Buttons that are off have no say, and hold nothing back.
+    const first = parts.find(part => !part.off) || parts[0]
+    const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
     const preferred = previous == null && !group.reset
-      ? native?.current ?? live[0].current
+      ? (native || first).current
       : native?.field && authored(native.field, group.reset)
-    const initial = [previous, preferred, ...live[0].available].find(key =>
-      key && live.every(part => part.off && !part.field || part.available.includes(key)))
+    const initial = [previous, preferred, ...first.available].find(key =>
+      key && parts.every(part => part.off && !part.field || part.available.includes(key)))
     try {
       group.link = linkControls({ [name]: controls }, {
         initial: { [name]: initial },
@@ -380,12 +381,18 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
             // link, which ends if the chosen key goes from a control that still works.
             // A reset it could not apply waits for a change in what can be chosen.
             (before.link && !before.reset
-              ? part.off || part.available.includes(before.link.value[group.name])
+              ? part.off && !part.field || part.available.includes(before.link.value[group.name])
               : same(before.parts[i].available, part.available)))
-        if (unchanged && (before.link || target == null)) {
-          // A control that comes back shows what was chosen while it was off.
-          if (before.link && !group.parts.every((part, i) => same(before.parts[i].available, part.available)))
-            before.link.sync()
+        let keeps = unchanged && (before.link || target == null)
+        // A control that comes back shows what was chosen while it was off.
+        if (keeps && before.link && !group.parts.every((part, i) => same(before.parts[i].available, part.available)))
+          try {
+            before.link.sync(true)
+          } catch {
+            // Connecting again reports the mistake. The other groups carry on.
+            keeps = false
+          }
+        if (keeps) {
           before.views = group.views
           before.parts = group.parts
           if (before.link) display(before.views, before.link.value[group.name])

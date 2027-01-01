@@ -72,6 +72,7 @@ for (const name of requested.length ? requested : ['chromium', 'firefox', 'webki
       pendingSave, pausedWhileSaving, resetWhilePaused, startsDisabled, retried, movedScope, redrawnWrapper,
       detachedChanges, movedDialog, optionsWhileMounting, disabledMember, explicitDisabledMember,
       disabledOption, movedPanel, choicesInHelpers, manualDialogMoves, replacedCatalog,
+      savedValue, loadedWhileOff, failingGroup, brokenControl,
     ]) check(run.name, run)
     // Each composition has its own page, so several can wait on the browser at once.
     await Promise.all(Array.from({ length: 4 }, async () => {
@@ -950,7 +951,7 @@ async function disabledMember(page) {
     return { mounted, clicked, resumed }
   })
   assert.deepEqual(result, { mounted: ['ready', 'b', 'b'], clicked: ['a', 'a'], resumed: 'a' })
-  // A disabled select is off too, and has no say in where its group starts.
+  // A disabled select is off too. Its own value is where the group starts.
   for (const how of ['select', 'fieldset']) {
     const result = await page.evaluate(async (how) => {
       document.querySelector('main').innerHTML = `<fieldset id="set"><select id="m" data-pr-link="f">
@@ -963,7 +964,7 @@ async function disabledMember(page) {
       await tick()
       const pressed = () => p.querySelector('[aria-pressed="true"]').dataset.key
       const mounted = [links.groups[0].status, links.groups[0].value]
-      p.querySelector('[data-key="a"]').click()
+      p.querySelector('[data-key="b"]').click()
       await tick()
       const clicked = pressed()
       target.disabled = false
@@ -972,7 +973,7 @@ async function disabledMember(page) {
       links.destroy()
       return { mounted, clicked, resumed }
     }, how)
-    assert.deepEqual(result, { mounted: ['ready', 'b'], clicked: 'a', resumed: ['a', 'a'] }, 'disabled ' + how)
+    assert.deepEqual(result, { mounted: ['ready', 'a'], clicked: 'b', resumed: ['b', 'b'] }, 'disabled ' + how)
   }
 }
 
@@ -1151,6 +1152,120 @@ async function disabledOption(page) {
       assert.deepEqual(result, [['a', 'a'], ['a', 'a'], ['a', 'a'], 'a'], owner + ', ' + where)
     }
   }
+}
+
+// A disabled select holds a saved value, such as in a server-rendered read-only or loading form.
+async function savedValue(page) {
+  const select = (attrs) => `<select id="m" name="plan" ${attrs} data-pr-link="plan"><option>free</option>
+    <option selected>pro</option></select>`
+  const tabs = `<pr-tabs id="t" data-pr-link="plan"><div role="tablist">
+    <button type="button" role="tab" data-key="free" aria-controls="p-free">Free</button>
+    <button type="button" role="tab" data-key="pro" aria-controls="p-pro">Pro</button></div>
+    <div id="p-free">Free details</div><div id="p-pro">Pro details</div></pr-tabs>`
+  const picker = `<pr-picker id="t" data-pr-link="plan"><button type="button" data-key="free">free</button>
+    <button type="button" data-key="pro">pro</button></pr-picker>`
+  for (const [how, html] of [
+    ['select, tabs', `<form id="f">${select('disabled')}</form>${tabs}`],
+    ['fieldset select, tabs', `<form id="f"><fieldset id="set" disabled>${select('')}</fieldset></form>${tabs}`],
+    ['select, picker', `<form id="f">${select('disabled')}</form>${picker}`],
+    ['select, then an enabled select', `<form id="f">${select('disabled')}</form><select id="t" data-pr-link="plan">
+      <option>free</option><option>pro</option></select>`],
+    ['whole form', `<form id="f"><fieldset id="set" disabled>${select('')}${picker}</fieldset></form>`],
+  ]) {
+    const result = await page.evaluate(async (html) => {
+      document.querySelector('main').innerHTML = html
+      await tick()
+      const links = Playroom.autoLinks(document.querySelector('main'))
+      await tick()
+      const view = () => t.localName === 'select' ? t.value
+        : t.querySelector('[aria-selected="true"], [aria-pressed="true"]')?.dataset.key
+      const mounted = [links.groups[0].status, m.value, view()]
+      const off = document.getElementById('set') || m
+      off.disabled = false
+      await tick()
+      const opened = [new FormData(f).get('plan'), view()]
+      links.destroy()
+      return { mounted, opened }
+    }, html)
+    assert.deepEqual(result, { mounted: ['ready', 'pro', 'pro'], opened: ['pro', 'pro'] }, how)
+  }
+}
+
+// A value the app loads into a disabled select is not written over when the form opens up.
+async function loadedWhileOff(page) {
+  const result = await page.evaluate(async () => {
+    document.querySelector('main').innerHTML = `<form id="f"><fieldset id="set" disabled>
+      <select id="m" name="plan" data-pr-link="plan"><option>free</option><option>pro</option></select>
+      <pr-picker id="t" data-pr-link="plan"><button type="button" data-key="free">free</button>
+      <button type="button" data-key="pro">pro</button></pr-picker></fieldset></form>`
+    await tick()
+    const links = Playroom.autoLinks(document.querySelector('main'))
+    await tick()
+    m.value = 'pro'
+    set.disabled = false
+    await tick()
+    const opened = [m.value, new FormData(f).get('plan')]
+    t.querySelector('[data-key="free"]').click()
+    await tick()
+    const chosen = m.value
+    // A change event tells the others, even while the select is off.
+    set.disabled = true
+    await tick()
+    m.value = 'pro'
+    m.dispatchEvent(new Event('change', { bubbles: true }))
+    await tick()
+    const told = t.querySelector('[aria-pressed="true"]').dataset.key
+    links.destroy()
+    return { opened, chosen, told }
+  })
+  assert.deepEqual(result, { opened: ['pro', 'pro'], chosen: 'free', told: 'pro' })
+}
+
+// A chosen option disabled while its select is off must not stop the other groups.
+async function failingGroup(page) {
+  const result = await page.evaluate(async () => {
+    const buttons = (...keys) => keys.map((k) => `<button type="button" data-key="${k}">${k}</button>`).join('')
+    const main = document.querySelector('main')
+    main.innerHTML = `<select id="m" data-pr-link="f"><option>a</option><option>b</option></select>
+      <pr-picker data-pr-link="f">${buttons('a', 'b')}</pr-picker><div id="other"></div>`
+    const links = Playroom.autoLinks(main)
+    await tick()
+    m.disabled = true
+    await tick()
+    m.options[0].disabled = true
+    await tick()
+    other.innerHTML = `<pr-picker data-pr-link="g">${buttons('c', 'd')}</pr-picker><output data-pr-output="g"></output>`
+    await tick()
+    await tick()
+    links.refresh()
+    const groups = links.groups.map((g) => [g.name, g.status, g.value])
+    const shown = [m.value, other.querySelector('output').textContent]
+    links.destroy()
+    return { groups, shown }
+  })
+  assert.deepEqual(result, { groups: [['f', 'ready', 'b'], ['g', 'ready', 'c']], shown: ['b', 'c'] })
+}
+
+// Whatever makes one link fail, the others still connect.
+async function brokenControl(page) {
+  const result = await page.evaluate(async () => {
+    const buttons = (...keys) => keys.map((k) => `<button type="button" data-key="${k}">${k}</button>`).join('')
+    const main = document.querySelector('main')
+    main.innerHTML = `<pr-picker id="p" data-pr-link="f">${buttons('a', 'b')}</pr-picker>
+      <select data-pr-link="f"><option>a</option><option>b</option></select><div id="other"></div>`
+    const links = Playroom.autoLinks(main)
+    await tick()
+    p.controller.selectKey = () => { throw new Error('broken on purpose') }
+    p.querySelector('[data-key="b"]').disabled = true
+    other.innerHTML = `<pr-picker data-pr-link="g">${buttons('c', 'd')}</pr-picker><output data-pr-output="g"></output>`
+    await tick()
+    await tick()
+    links.refresh()
+    const groups = links.groups.map((g) => [g.name, g.status])
+    links.destroy()
+    return groups
+  })
+  assert.deepEqual(result, [['f', 'error'], ['g', 'ready']])
 }
 
 // A dialog that moves closes, as it does when it leaves the page.

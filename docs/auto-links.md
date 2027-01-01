@@ -147,7 +147,7 @@ Give a control a partner, a panel or an output. All controls in a group need the
 | `pr-sequence` | Give `options.items` an array of keys. Use `initial: false` so the link can set the starting position. |
 | `pr-connected` | Use selectable control keys from the map. Its paired directory already follows the map. |
 
-The helper waits for controllers to become ready. On initial connection it prefers the first native field's current value, then the first available shared key. A group without a native field starts from the first control's selection if available.
+The helper waits for controllers to become ready. On initial connection it prefers the first native field's current value, then the first available shared key. A group without a native field starts from the first control's selection if available. A disabled `select` still counts, so a saved value in a read-only or loading form stays. A picker or tabs with every button disabled does not. If a script gives a `select` a new value, dispatch `change` so the others follow, even while it is disabled.
 
 ## Update a group
 

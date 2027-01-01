@@ -178,7 +178,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
       if (source) paint(next, source)
     })
   }
-  function sync() {
+  function sync(resumed) {
     if (life.signal.aborted || !ready()) return
     const first = new Map()
     for (const m of members) {
@@ -199,7 +199,9 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     }
     if (value) {
       check(allowed(value), 'the current selection is no longer available')
-      for (const m of members) m.write(value[m.name])
+      // A field takes every write, even while off. On resume, one that differs was
+      // given its value since, by the app or the browser. Only buttons catch up.
+      for (const m of members) if (!resumed || !m.field) m.write(value[m.name])
       return
     }
     defaults = Object.fromEntries(names.map(n => [n, (Object.hasOwn(initial, n) ? initial[n] : null) ?? first.get(n).values().next().value]))
@@ -218,7 +220,7 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     trees.clear()
     signal?.removeEventListener('abort', destroy)
   }
-  // An automatic owner calls sync() to repeat the choice to a control that comes back.
+  // An automatic owner calls sync(true) to repeat the choice to buttons that come back.
   const api = { get value() { return value }, restore, destroy, sync }
   if (signal?.aborted) return api
   try {
