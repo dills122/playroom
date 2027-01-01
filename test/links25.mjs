@@ -10,11 +10,16 @@ const script = name => ({ path: resolve(pkg, 'dist', name + '.js') })
 const menus = '<select data-pr-link="episode"><option>a</option><option>b</option></select>' +
   '<select data-pr-link="episode"><option>b</option><option>a</option></select>' +
   '<output data-pr-output="episode"></output>'
+const abc = '<pr-picker data-pr-link="n"><button data-key="a">A</button><button data-key="b">B</button>' +
+  '<button data-key="c">C</button></pr-picker>'
+const abcMenu = '<select data-pr-link="n"><option>a</option><option>b</option><option>c</option></select>'
+
 const requested = process.argv.slice(2)
 for (const engine of requested.length ? requested : ['chromium', 'firefox', 'webkit']) {
   const browser = await { chromium, firefox, webkit }[engine].launch()
   try {
-    for (const run of [startup, updateChild, panels, duplicate, rotate, explicitMap, fallbackOrder, movedInput, lateForm]) {
+    for (const run of [startup, updateChild, panels, duplicate, rotate, explicitMap, fallbackOrder, movedInput, lateForm,
+      codeSelect, codeSelectByHand, partnerHeard]) {
       const p = await browser.newPage({ viewport: { width: 840, height: 480 } })
       const errors = []
       p.on('pageerror', e => errors.push(e.message))
@@ -99,6 +104,145 @@ async function lateForm(p) {
       $('select').value, $('[aria-pressed=true]').dataset.key, links.groups[0].value, events.splice(0)
     ]), ['a','a','a',['b','a']])
   }
+}
+
+// A call from the page moves its group. It is not a choice, so nothing reports one.
+async function codeSelect(p) {
+  await setup(p, abc + abcMenu + '<output data-pr-output="n"></output>')
+  await p.addScriptTag(script('elements'))
+  const result = await p.evaluate(async () => {
+    const tick = () => new Promise(done => setTimeout(done, 40))
+    const picker = $('pr-picker'), menu = $('select'), sources = []
+    let redirect
+    Playroom.autoLinks(root, {
+      render: ({ source }) => sources.push(source?.localName ?? null),
+      onChange: ({ value }) => {
+        events.push(value)
+        // The group is still painting here.
+        if (value === redirect) picker.controller.select(2)
+      },
+    })
+    await tick()
+    root.addEventListener('pr-link-change', e => events.push('event ' + e.detail.value))
+    picker.addEventListener('pr-change', () => events.push('pr-change'))
+    const out = []
+    const step = async (name, run) => {
+      events.length = sources.length = 0
+      run()
+      await tick()
+      out.push([name, menu.value, $('output').value, picker.controller.index, [...events], [...sources]])
+    }
+    await step('select', () => picker.controller.select(1))
+    await step('selectKey', () => picker.controller.selectKey('c'))
+    await step('missing key', () => picker.controller.selectKey('missing'))
+    await step('cleared', () => picker.controller.select(-1))
+    await step('press', () => $('[data-key=a]').click())
+    redirect = 'b'
+    await step('inside onChange', () => {
+      menu.value = 'b'
+      menu.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    return out
+  })
+  assert.deepEqual(result, [
+    ['select', 'b', 'b', 1, [], [null]],
+    ['selectKey', 'c', 'c', 2, [], [null]],
+    ['missing key', 'c', 'c', 2, [], []],
+    // A cleared picker has nothing to hand on.
+    ['cleared', 'c', 'c', -1, [], []],
+    ['press', 'a', 'a', 0, ['event a', 'a', 'pr-change'], ['pr-picker']],
+    ['inside onChange', 'c', 'c', 2, ['event b', 'b'], ['select', null]],
+  ])
+}
+
+// The same for a link made by hand, where the address belongs to the visitor.
+async function codeSelectByHand(p) {
+  await setup(p, '<pr-connected style="display:block;width:480px"></pr-connected>' + abc + abcMenu)
+  await p.addStyleTag({ path: resolve(pkg, 'dist/connected.css') })
+  await p.addScriptTag(script('elements'))
+  await p.addScriptTag(script('links'))
+  const result = await p.evaluate(async () => {
+    const tick = () => new Promise(done => setTimeout(done, 40))
+    const map = $('pr-connected'), picker = $('pr-picker'), menu = $('select')
+    map.options = { project: { format: 'playroom-connected', version: 1, title: 'Bay', parameter: 'Day', value: 0,
+      wide: { width: 480, height: 180, layers: ['a', 'b', 'c'].map((key, i) => ({
+        type: 'control', key, label: key, x: 80 + i * 160, y: 90, width: 90, height: 70,
+      })) } } }
+    await tick()
+    const link = Playroom.linkControls({ n: [map, picker, menu] }, {
+      hash: 'trail', onChange: value => events.push(value.n),
+    })
+    await tick()
+    const out = []
+    const step = async (name, run) => {
+      events.length = 0
+      run()
+      await tick()
+      out.push([name, link.value.n, map.controller.report.selected, picker.controller.index,
+        menu.value, location.hash, [...events]])
+    }
+    await step('map select', () => map.controller.select('c'))
+    await step('picker select', () => picker.controller.select(1))
+    // The last call wins.
+    await step('two calls', () => { map.controller.select('c'); picker.controller.select(1) })
+    await step('map cleared', () => map.controller.select(''))
+    await step('map press', () => map.querySelector('[data-key=a]').click())
+    // A hand-made link refuses a choice that is off, from code too.
+    picker.control.querySelector('[data-key=b]').disabled = true
+    await step('disabled', () => picker.controller.select(1))
+    link.destroy()
+    return out
+  })
+  assert.deepEqual(result, [
+    ['map select', 'c', 'c', 2, 'c', '', []],
+    ['picker select', 'b', 'b', 1, 'b', '', []],
+    ['two calls', 'b', 'b', 1, 'b', '', []],
+    ['map cleared', 'b', undefined, 1, 'b', '', []],
+    ['map press', 'a', 'a', 0, 'a', '#trail/a', ['a']],
+    ['disabled', 'a', 'a', 0, 'a', '#trail/a', []],
+  ])
+}
+
+async function partnerHeard(p) {
+  await setup(p, abc + abcMenu)
+  await p.addScriptTag(script('elements'))
+  const result = await p.evaluate(async () => {
+    const tick = () => new Promise(done => setTimeout(done, 40))
+    const picker = $('pr-picker'), menu = $('select')
+    Playroom.autoLinks(root, { onChange: d => events.push('onChange ' + d.value) })
+    await tick()
+    const heard = from => d => events.push(from + ' ' + d.value + ' from ' + d.source.localName)
+    const life = new AbortController()
+    const stop = Playroom.onHost(picker, 'pr-link-change', heard('picker'))
+    Playroom.onHost(menu, 'pr-link-change', heard('menu'), { signal: life.signal })
+    for (const node of [root, document])
+      node.addEventListener('pr-link-change', e => events.push(node.localName || 'document'), node === document)
+    const out = []
+    const step = async (run) => {
+      events.length = 0
+      run()
+      await tick()
+      out.push([...events])
+    }
+    const choose = value => () => {
+      menu.value = value
+      menu.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    await step(choose('b'))
+    await step(() => $('[data-key=c]').click())
+    stop()
+    await step(choose('a'))
+    life.abort()
+    await step(choose('b'))
+    return out
+  })
+  // A capture listener on the document hears it once, as a parent does.
+  assert.deepEqual(result, [
+    ['document', 'menu b from select', 'main', 'picker b from select', 'onChange b'],
+    ['document', 'picker c from pr-picker', 'main', 'menu c from pr-picker', 'onChange c'],
+    ['document', 'menu a from select', 'main', 'onChange a'],
+    ['document', 'main', 'onChange b'],
+  ])
 }
 
 async function setup(p, html) {

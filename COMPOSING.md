@@ -224,7 +224,7 @@ For plain HTML, use the same two stylesheets and the `main` from this example. R
 
 ## Use a controller directly
 
-Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Do not silently select one member of a linked group to change the others. Use its owner's `restore` for that.
+Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. To set a linked group from code, use its owner's `restore`. `select()` on a linked picker or map also moves the group, without reporting a change. A `{ silent: true }` selection on tabs or a sequence stays on that control.
 
 ```ts
 import { whenReady, onHost } from 'playroom-theme/elements'
@@ -238,7 +238,7 @@ onHost(picker, 'pr-change', ({ value, args }) => {
 // On unmount, life.abort()
 ```
 
-An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree. Use one place to save, either that event or `onChange`.
+An ordinary bubbling `pr-change` can come from a child. `onHost` ignores it and provides the host's own detail type. `pr-link-change` bubbles after linked values agree, and `onHost` on any control in the group hears it. Use one place to save, either that event or `onChange`.
 
 ## Host the same markup in a framework
 

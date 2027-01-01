@@ -33,6 +33,8 @@ function restore(nodes, names) {
       )
   }
 }
+// A selection made by code. A link follows it and reports no choice.
+const told = (host, key) => host.dispatchEvent(new CustomEvent('pr-pick', { detail: { key } }))
 const same = (a, b) => a.length === b.length && a.every((node, i) => node === b[i])
 // Replaced nodes need a new binding. The element asks after each redraw.
 function watch(binding, list, was = list()) {
@@ -76,8 +78,12 @@ export function picker(node, o, host, emit, old) {
   // After a redraw the page's own function takes the new binding, and events name it.
   const control = old || ((index) => control.select(index))
   Object.defineProperty(control, 'index', { get: () => bound.index, configurable: true })
-  control.select = (index) => bound(index)
-  control.selectKey = (key) => bound.selectKey(key)
+  control.select = (index) => {
+    bound(index)
+    if (!dead) told(host, buttons[bound.index]?.dataset.key)
+  }
+  // dispatchEvent answers true here, so this returns what selectKey did.
+  control.selectKey = (key) => bound.selectKey(key) && told(host, key)
   // Where the choice is among replacement buttons.
   control.carry = (next) => {
     const chosen = buttons[bound.index]
@@ -136,7 +142,16 @@ export const atlas = (node, o) => bindAtlas(node, o.key || 'key', o.change)
 export const directory = (node, o) => bindDirectory(o.board, node, o.toggle)
 export const actions = (node, o) => bindActions(node, o.commands, o)
 export const movable = (node, o) => bindMovable(node, o.handle)
-export const connected = (node, o) => bindConnected(node, o.project, o)
+export function connected(node, o, host) {
+  const map = bindConnected(node, o.project, o)
+  // A press on the map does not come through here. It reports as activate.
+  const { select } = map
+  map.select = (key) => {
+    select(key)
+    told(host, key)
+  }
+  return map
+}
 export const sequence = (_, o) => bindSequence(o)
 export function match(node, options) {
   const pairs = node.querySelectorAll('[data-pair]')
