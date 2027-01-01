@@ -1,0 +1,122 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Cancel a route while another one starts</title>
+<link rel="icon" href="data:,">
+<style>
+  body { padding: 1rem; font: 16px system-ui }
+  button, a { padding: .65em; font: inherit }
+  dialog { padding: 2rem }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="east">Start east</button>
+  <button id="west">Start west</button>
+  <button id="veto">Veto departure</button>
+  <button id="remount">Remount travel</button>
+  <p><a data-trip href="?room=east">East room</a><a data-trip href="?room=west">West room</a></p>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/travel.js"></script>
+<script type="module">
+const cover = document.createElement('section')
+cover.innerHTML = `
+  <button id="continue">Advance trip</button>
+  <button id="finish">Finish trip</button>
+  <button id="again">Cancel and retry</button>
+  <button id="queued">Retry from reset</button>
+  <button id="error">Fail request</button>
+  <button id="dispose">Remove in flight</button>`
+const phases = ['leaving', 'waiting', 'arriving', 'idle']
+const history = [], expected = [], failed = [], expectedFailures = [], retired = []
+let trip, stage, phase = 'idle', room, returnTo, veto = false, queued
+function wait({url, signal}) {
+  const {promise, resolve, reject} = Promise.withResolvers()
+  stage = { room: url.searchParams.get('room'), signal, resolve, reject }
+  return promise
+}
+function link(key) { return $('a[href="?room=' + key + '"]') }
+function bind() {
+  trip?.destroy()
+  trip = Playroom.travel($('#tools'), {
+    cover, enabled: () => true, save: () => !veto, leave: wait, navigate: wait, arrive: wait,
+    onState: value => history.push(value),
+    onError: e => failed.push(e.message),
+    reset() {
+      if (queued) {
+        const key = queued
+        queued = null
+        // #70. Leave the synchronous reproducer available for direct testing.
+        if (params.has('sync')) link(key).click()
+        else queueMicrotask(() => link(key).click())
+      }
+    },
+  })
+}
+bind()
+const act = observe(check => {
+  const modal = $('dialog[open]')
+  check('travel', 'state', trip.state, phase)
+  check('travel', 'each state once', history, expected)
+  check('travel', 'only current errors', failed, expectedFailures)
+  check('travel', 'old work aborted', retired.every(s => s.aborted), true)
+  check('travel', 'one controller', all('dialog[data-pr-travel]').length, 1)
+  check('focus', 'modal blocks only pending work', !!modal, phase !== 'idle')
+  if (phase !== 'idle') {
+    check('travel', 'destination', stage?.room, room)
+    check('travel', 'active work', stage?.signal.aborted, false)
+    check('focus', 'dialog owns focus', !!modal?.contains(document.activeElement), true)
+  } else if (returnTo) check('focus', 'back to initiating link', document.activeElement === returnTo, true)
+})
+function expect(next) { phase = next; expected.push(next) }
+function start(key) {
+  room = key
+  returnTo = link(key)
+  expect('leaving')
+  returnTo.click()
+}
+function cancel() {
+  expect('idle')
+  retired.push(stage.signal)
+}
+async function run(id) {
+  if (id === 'east' || id === 'west') start(id)
+  else if (id === 'remount') { returnTo = null; bind() }
+  else if (id === 'veto') {
+    veto = true
+    start('east')
+    expect('idle')
+    veto = false
+  } else if (id === 'continue' || id === 'finish') {
+    do {
+      stage.resolve()
+      expect(phases[phases.indexOf(phase) + 1])
+      await tick()
+    } while (id === 'finish' && phase !== 'idle')
+  } else if (id === 'error') {
+    expectedFailures.push('offline')
+    cancel()
+    stage.reject(new Error('offline'))
+  } else if (id === 'again' || id === 'dispose' || id === 'queued') {
+    const stale = stage
+    const other = room === 'east' ? 'west' : 'east'
+    cancel()
+    if (id === 'dispose') bind()
+    else if (id === 'queued') {
+      queued = room = other
+      returnTo = link(other)
+      expect('leaving')
+      trip.cancel()
+    } else { trip.cancel(); start(other) }
+    await tick()
+    stale.reject(new Error('stale'))
+  } else cancel() // Native cancel button or Escape.
+  if (fault) history.push('stale arrival')
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (b) act(b.textContent, run(b.id))
+}, true)
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && phase !== 'idle') act('Escape', run('escape'))
+}, true)
+</script>

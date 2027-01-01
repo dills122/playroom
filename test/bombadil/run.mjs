@@ -42,6 +42,13 @@ const groups = {
     'fluid-fit': ['fluid-fit.html', 'contract', 'fitMatches'],
     'responsive-board': ['responsive-board.html', 'contract', 'geometryMatches'],
   },
+  stress: {
+    'interrupt-trip': ['interrupt-trip.html', 'contract', 'travelMatches'],
+    'interrupt-motion': ['interrupt-motion.html', 'contract', 'motionMatches'],
+    'rapid-swap': ['rapid-swap.html', 'contract', 'reportsMatch'],
+    'deep-layout': ['deep-layout.html', 'contract', 'geometryMatches'],
+    'grid-resize': ['grid-resize.html', 'contract', 'focusMatches'],
+  },
   examples: {
     radio: ['/docs/composing/', 'radio'],
     library: ['/examples/library/', 'examples'],
@@ -52,6 +59,14 @@ const groups = {
 }
 
 const all = Object.assign({}, ...Object.values(groups))
+// Unresolved issues have their own explicit command and trace names.
+// Keep the unassisted paths reproducible alongside the workaround runs.
+const targetsByName = {
+  ...all,
+  'sync-retry': ['interrupt-trip.html?sync', 'contract'],
+  'auto-refit': ['fit-refresh.html?auto', 'contract'],
+  'nested-mount': ['deep-layout.html?cold', 'contract'],
+}
 // Guard against vacuous passes, e.g. an overlay hiding a whole control.
 // Inspect only generated actions, never a property's diagnostics or replay command.
 const coverage = {
@@ -152,6 +167,29 @@ const coverage = {
     'Swap target size', 'Short screen', 'Tight screen', 'Full screen', 'Measure again',
     'Replace twice', 'Rebind fitter', 'Tree oak', 'Tree fir',
   ],
+  'grid-resize.html': [
+    'Focus seat five', 'Phone width', 'Wide width', 'Tablet width', 'Rotate twice',
+    'Refresh grid', 'Pressing ArrowRight', 'Pressing ArrowLeft', 'Pressing ArrowDown',
+    'Pressing ArrowUp', 'Pressing Enter', 'Pressing Space',
+  ],
+  'deep-layout.html': [
+    'Big case', 'Medium case', 'Small case', 'Rotate viewport', 'Reverse mount order',
+    'Rebind middle', 'Mirror inner', 'Zoom case', 'L0', 'R1', 'L2', 'R2',
+  ],
+  'rapid-swap.html': [
+    'Replace three times', 'Old field changes', 'Reset then restore', 'Replace on save',
+    'Change native field', 'Swap controls', 'Reorder picker', 'Read ', 'Show ',
+    'Pressing ArrowRight',
+  ],
+  'interrupt-motion.html': [
+    'Reverse early', 'Reverse late', 'Reverse twice', 'Abort and remount', 'Cancel sweep',
+    'Finish instantly', 'Resume sweep', 'Scrub to end', 'Repeat request',
+  ],
+  'interrupt-trip.html': [
+    'Start east', 'Start west', 'Veto departure', 'Remount travel', 'Advance trip',
+    'Finish trip', 'Cancel and retry', 'Retry from reset', 'Fail request',
+    'Remove in flight', 'Cancel trip', 'Pressing Escape',
+  ],
   '/docs/composing/': [
     'Preview other station',
     'Reconnect porch',
@@ -185,11 +223,11 @@ const suite = mode === '--suite'
 if (
   args.length &&
   !(suite && args.length === 2 && Object.hasOwn(groups, name)) &&
-  !(mode === '--target' && args.length === 2 && Object.hasOwn(all, name)) &&
-  !(replay && !faults && !smoke && args.length === 3 && Object.hasOwn(all, name))
+  !(mode === '--target' && args.length === 2 && Object.hasOwn(targetsByName, name)) &&
+  !(replay && !faults && !smoke && args.length === 3 && Object.hasOwn(targetsByName, name))
 )
   throw Error('Use [--smoke | --faults] [--suite NAME | --target NAME] or --replay TARGET TRACE')
-const selected = !mode ? all : suite ? groups[name] : { [name]: all[name] }
+const selected = !mode ? all : suite ? groups[name] : { [name]: targetsByName[name] }
 const targets = Object.entries(selected).filter(([, config]) => !faults || config[2])
 if (!targets.length) throw Error('No fault checks in this selection')
 

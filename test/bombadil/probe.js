@@ -31,10 +31,14 @@ function observe(read, frames = 2) {
     audit.textContent = JSON.stringify({ step, last, seen: [...seen], errors, results })
     document.body.dataset.settled = 'yes'
   }
-  async function act(label) {
+  async function act(label, completion) {
     seen.add(label)
     const id = ++step
     document.body.dataset.settled = 'no'
+    // Keep the liveness deadline active during asynchronous interruptions.
+    if (completion) {
+      try { await completion } catch (error) { errors.push(String(error)) }
+    }
     // Intent is captured before the native reset listener schedules its
     // timer. Two frames alone can both precede that timer under load.
     await tick()

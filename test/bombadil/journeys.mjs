@@ -8,6 +8,31 @@ import { exampleServer } from '../worlds/server.mjs'
 
 const enter = (selector) => ({ selector, key: 'Enter' })
 const journeys = {
+  'grid-resize': [
+    '#start', { key: 'ArrowRight' }, { width: 390 }, { key: 'ArrowUp' },
+    { key: 'Enter' }, { width: 665 }, { key: 'ArrowDown' }, { key: 'Tab' },
+    { key: 'Shift+Tab' }, { key: 'ArrowLeft' }, { width: 1110 }, { key: 'Space' },
+    '#remount', '#burst', '#portrait', '#tablet', '#wide',
+  ],
+  'deep-layout': [
+    '#small', 'button:text-is("R2")', '#rotate', '#mount', '#medium', '#inner',
+    '#mirror', '#zoom', 'button:text-is("R1")', '#rotate', '#zoom', '#large',
+    'button:text-is("L0")', '#small', '#mirror', 'button:text-is("L2")',
+  ],
+  'rapid-swap': [
+    '#render', 'pr-picker [data-key=c]', '#late', '#reset', '#burst', '#choose',
+    enter('[role=tab][data-key=b]'), { key: 'ArrowRight' }, '#swap', '#reorder',
+    '#render', '#reset', '#choose', 'pr-picker [data-key=b]',
+  ],
+  'interrupt-motion': [
+    '#reverse', '#late', '#twice', '#cancel', '#same', '#abort', '#play',
+    '#scrub', '#play', '#finish', '#twice', '#late',
+  ],
+  'interrupt-trip': [
+    '#east', '#continue', '#again', '#continue', '#continue', '#queued', '#finish',
+    '#west', { key: 'Escape' }, '#veto', '#east', '#error', '#west', '#dispose',
+    '#remount', '#east', '#continue', '#continue', '[data-pr-travel-controls] button',
+  ],
   'fit-refresh': [
     '#swap', '#clip', 'button[data-key=fir]', '#rebind', '#burst', '#tight',
     '#full', '#refresh', '#clip', '#swap', '#full',
@@ -63,6 +88,7 @@ async function exercise(page, base, id, actions) {
     await check()
     for (action of actions) {
       if (typeof action === 'string') await page.locator(action).click()
+      else if (action.width) await page.setViewportSize({ width: action.width, height: 930 })
       else if (action.selector) await page.locator(action.selector).press(action.key)
       else await page.keyboard.press(action.key)
       await check()
@@ -74,6 +100,8 @@ async function exercise(page, base, id, actions) {
   }
 }
 
+const requested = process.argv.slice(2)
+for (const id of requested) assert.ok(Object.hasOwn(journeys, id), 'Unknown journey ' + id)
 const theme = process.env.PLAYROOM_THEME
 const { server, base } = await exampleServer(theme && pathToFileURL(resolve(theme) + '/'))
 const failures = []
@@ -84,7 +112,9 @@ try {
       const page = await browser.newPage({ viewport: { width: 1110, height: 930 } })
       page.setDefaultTimeout(5000)
       for (const [id, actions] of Object.entries(journeys)) {
+        if (requested.length && !requested.includes(id)) continue
         try {
+          await page.setViewportSize({ width: 1110, height: 930 })
           await exercise(page, base, id, actions)
           console.log(engine.name(), id, actions.length, 'actions passed')
         } catch (cause) {
