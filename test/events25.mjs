@@ -18,8 +18,7 @@ const { elements } = JSON.parse(readFileSync(resolve(pkg, 'catalog.json'), 'utf8
 const bound = Object.fromEntries(Object.entries(elements).filter(([, spec]) => spec.binding))
 const styles = ['playroom', 'studio', 'art', 'collection', 'activities', 'direction',
   'composition', 'stage', 'world', 'connected', 'scene']
-  .map((name) => '<link rel="stylesheet" href="' + url('dist/' + name + '.css') + '">')
-  .join('')
+  .map((name) => url('dist/' + name + '.css'))
 
 // Elements that draw, and so report pr-update, as soon as they mount.
 const drawsOnMount = ['activity', 'catalog', 'composition', 'connected', 'direction', 'fit-screen',
@@ -41,7 +40,13 @@ async function open(scripts = ['dist/elements.js']) {
   page.errors = []
   page.on('pageerror', (error) => page.errors.push(error.message))
   await page.goto(url('example.html'))
-  await page.setContent('<!doctype html>' + styles + '<body></body>')
+  // Keep the navigated document. Reopening it with setContent breaks native
+  // mouse capture in Linux Chromium, even on a plain div with no Playroom code.
+  await page.evaluate(() => {
+    document.head.replaceChildren()
+    document.body = document.createElement('body')
+  })
+  await Promise.all(styles.map(url => page.addStyleTag({ url })))
   for (const file of scripts) await page.addScriptTag({ url: url(file) })
   await page.evaluate(() => {
     window.tick = () => new Promise((done) => setTimeout(done, 40))

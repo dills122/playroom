@@ -88,15 +88,18 @@ const ok = (yes, what) => { yes ? passed++ : failed++; console.log((yes ? 'ok   
     ok(await page.getByText('already have a booking for this date').isVisible(), 'duplicate refused')
 
     // Couples rule and overlapping classes
-    const book = async (p, id, places) => {
+    const book = async (p, id, places, date = p.locator('.dates input:enabled').last()) => {
       await p.goto(url('class.html?id=' + id))
-      await p.locator('.dates input:enabled').last().check({ force: true })
+      await date.check({ force: true })
       await p.fill('[name=name]', 'Ada Pell'); await p.selectOption('[name=places]', String(places)); await p.click('#submit')
     }
-    await book(page, 'rumba-partners', 1)
+    // From 18:30 to 19:15 on Friday only Rumba has rolled over to next
+    // week. Its third date is still offered by both classes.
+    await book(page, 'rumba-partners', 1, page.locator('.dates input').nth(2))
+    const friday = await page.locator('.dates input:checked').inputValue()
     ok(await page.getByText('book two places').isVisible(), 'couples rule')
     await page.selectOption('[name=places]', '2'); await page.click('#submit'); await page.waitForURL(/card/)
-    await book(page, 'merengue-start', 1)
+    await book(page, 'merengue-start', 1, page.locator(`.dates input[value="${friday}"]`))
     ok(await page.getByText('This overlaps Rumba for Two').isVisible(), 'overlap refused')
 
     // Two tabs book different classes at the same moment
