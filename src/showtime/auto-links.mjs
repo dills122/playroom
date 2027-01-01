@@ -75,7 +75,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   const buttons = new WeakMap()
   const failures = new WeakMap()
   const waiting = new Set()
-  let groups = [], queued = false, stopped = false, scanning = false, resets = 0, watched
+  let groups = [], queued = false, stopped = false, scanning = false, resets = 0, clock = 0, watched
   const find = (name, scope) => groups.find(g => g.name === name && g.scope === scope)
   const scopeOf = host => {
     const boundary = host.closest('[data-pr-scope]')
@@ -154,8 +154,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     queued = true
     queueMicrotask(() => {
       queued = false
-      // Fields still hold their old values while a reset is being applied.
-      if (!resets) refresh()
+      refresh()
     })
   }
   // A controller may be replaced together with its keys. Retire the old
@@ -188,32 +187,39 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     if (group) invalidate(group)
   }
   // With no link, nothing hears the visitor. What they choose then is newer
-  // than the remembered choice.
+  // than the remembered choice, and than any reset before it.
   function touched(event) {
     const { type, target, detail } = event
     if (type === 'reset') return resetting(event)
     for (const group of groups) {
-      if (group.status === 'ready' || group.last === undefined) continue
+      if (group.status === 'ready') continue
       for (const { host, field = host } of group.parts)
         if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
-          group.last = detail?.key ?? describe(host, buttons).current
+          group.chosen = ++clock
           group.reset = undefined
+          if (group.last !== undefined) group.last = detail?.key ?? describe(host, buttons).current
         }
     }
   }
-  // Only a later look can tell whether a reset was canceled, so keep the event.
-  // A link applies it in a timeout of its own. Rescan after that one.
+  // Fields change after the reset event, and a link applies them in a timeout of
+  // its own, so nothing rescans until then. A reset that nothing canceled voids
+  // the remembered choice, unless the link already shows its result.
   function resetting(event) {
-    const owned = groups.filter(group => group.parts.some(({ field }) => field?.form === event.target))
+    const at = ++clock
+    // A shadow tree's event loses its target once dispatched. Read it now.
+    const owned = groups.flatMap(group => {
+      const field = group.parts.find(part => part.field?.form === event.target)?.field
+      return field ? [[group, field]] : []
+    })
     if (!owned.length) return
-    for (const group of owned)
-      if (group.reset?.defaultPrevented !== false) group.reset = event
     resets++
     setTimeout(() => setTimeout(() => {
       resets--
-      for (const group of groups)
-        if (group.reset === event && (group.status === 'ready' || event.defaultPrevented))
-          group.reset = undefined
+      if (!event.defaultPrevented)
+        for (const [group, field] of owned)
+          if (!(group.chosen > at))
+            group.reset = group.status === 'ready' &&
+              group.link.value[group.name] === field.value ? undefined : field
       schedule()
     }))
   }
@@ -263,11 +269,13 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
 
     // Honor native restoration on first mount. After removal, browsers can
     // pick different survivors for the same keyed DOM patch. Use author order.
-    // After a reset, the default is what the reset field now shows.
-    const form = group.reset?.defaultPrevented === false && group.reset.target
-    const native = parts.find(item => form && item.field?.form === form) || parts.find(item => item.field)
-    const preferred = previous == null ? native?.current ?? parts[0].current
-      : native?.field && [...native.field.options].reverse().find(o => o.defaultSelected)?.value
+    // After a reset, ask the reset field for its default. It may show something
+    // else: a link that could not apply the reset wrote the old key back.
+    const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
+    const options = native?.field ? [...native.field.options] : []
+    const authored = [...options].reverse().find(o => o.defaultSelected) || (group.reset && options[0])
+    const preferred = previous == null && !group.reset
+      ? native?.current ?? parts[0].current : authored?.value
     const initial = [previous, preferred, ...parts[0].available].find(key =>
       key && parts.every(part => part.available.includes(key)))
     try {
@@ -295,11 +303,12 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   function refresh(name, scope) {
     const named = name !== undefined
     const at = named ? scope === undefined ? locate(name) : scope : root
-    if (!stopped && !scanning && at) scan(named && { name, scope: at })
+    // Fields still hold old values while a reset is pending. It rescans after.
+    if (!stopped && !scanning && !resets && at) scan(named && { name, scope: at })
     if (!named) return
     const group = find(name, at)
     if (group && !scanning) return snapshot(group)
-    const message = stopped ? 'This link owner was destroyed.' : scanning
+    const message = stopped ? 'This link owner was destroyed.' : scanning || resets
       ? 'Refresh after rendering finishes.'
       : !at && scope === undefined ? ambiguous(name)
       : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
@@ -350,8 +359,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         const held = before?.controls.some(el => group.controls.includes(el))
         group.last = held ? before.link?.value?.[group.name] ?? before.last : undefined
         group.reset = held ? before.reset : undefined
-        // An event still marked unprevented by now really did reset the form.
-        start.push([group, group.reset?.defaultPrevented === false ? undefined : group.last, before?.link])
+        start.push([group, group.reset ? undefined : group.last, before?.link])
         return group
       })
       // A form outside the root can own a field inside it. Its reset is heard

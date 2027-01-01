@@ -11,7 +11,7 @@ for (const engine of [chromium, firefox, webkit]) {
   try {
     for (const test of [
       ownership, worlds, remount, scene, held, nested, staged, omitted,
-      late, newer, moved, follows, outside, settled, unheard,
+      late, newer, moved, follows, outside, settled, unheard, forgotten,
     ]) {
       const page = await browser.newPage()
       const errors = []
@@ -500,6 +500,95 @@ async function settled(p) {
     staged: ['ready', 'red', 0, 'red'],
     together: ['ready', 'red', 0, 'red'],
     second: ['ready', 'red', 0, 'red', 'red'],
+  })
+}
+
+// A reset voids the remembered choice, however the group is linked or rebuilt afterwards.
+async function forgotten(p) {
+  const result = await p.evaluate(async () => {
+    const main = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const list = (...keys) => keys.map((key) => `<option>${key}</option>`).join('')
+    const menu = (id, ...keys) => `<select id="${id}" data-pr-link="g">${list(...keys)}</select>`
+    const result = {}
+    let owner, menus, form
+    const start = async (html, root = main) => {
+      owner?.destroy()
+      root.innerHTML = html
+      owner = Playroom.autoLinks(root)
+      menus = [...root.querySelectorAll('select')]
+      form = root.querySelector('form')
+    }
+    const choose = (key) => {
+      menus[0].value = key
+      menus[0].dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const read = async () => {
+      await tick()
+      return [owner.groups[0].status, owner.groups[0].value, ...menus.map((el) => el.value)]
+    }
+    const pair = menu('a', 'red', 'blue') + `<form>${menu('b', 'red', 'blue')}</form>`
+    const both = `<form>${menu('a', 'red', 'blue')}${menu('b', 'red', 'blue')}</form>`
+
+    // A group that never linked still takes the choice made after a reset.
+    await start(menu('a', 'red', 'blue') + `<form>${menu('b', 'red', 'blue', 'green')}</form>`)
+    form.reset()
+    await tick()
+    choose('blue')
+    menus[0].add(new Option('green'))
+    result.never = await read()
+
+    // The default is the reset field's, not whatever the first control lists first.
+    await start(menu('a', 'blue', 'red') + `<form>${menu('b', 'red', 'blue')}</form>`)
+    menus[1].add(new Option('green'))
+    await tick()
+    form.reset()
+    await tick()
+    menus[0].add(new Option('green'))
+    result.ordered = await read()
+
+    // A field in a shadow tree. Its event keeps no target once dispatch ends.
+    const host = document.body.appendChild(document.createElement('div'))
+    await start(pair, host.attachShadow({ mode: 'open' }))
+    choose('blue')
+    menus[1].add(new Option('green'))
+    await tick()
+    form.reset()
+    await tick()
+    menus[0].add(new Option('green'))
+    result.shadow = await read()
+
+    // The app asks for a rescan from its own reset listener.
+    await start(both)
+    choose('blue')
+    form.addEventListener('reset', () => {
+      for (const el of menus) el.add(new Option('green'))
+      owner.refresh()
+    })
+    form.reset()
+    result.refreshed = await read()
+
+    // The lists are reloaded before the old link can apply the reset.
+    for (const [name, keys] of [['reloaded', ['red', 'blue']], ['redefaulted', ['green', 'red', 'blue']]]) {
+      await start(both)
+      choose('blue')
+      form.reset()
+      for (const el of menus) el.innerHTML = '<option value="">Loading</option>'
+      await tick()
+      for (const el of menus) el.innerHTML = list(...keys)
+      result[name] = await read()
+    }
+    owner.destroy()
+    host.remove()
+    return result
+  })
+  assert.deepEqual(result, {
+    never: ['ready', 'blue', 'blue', 'blue'],
+    ordered: ['ready', 'red', 'red', 'red'],
+    shadow: ['ready', 'red', 'red', 'red'],
+    refreshed: ['ready', 'red', 'red', 'red'],
+    reloaded: ['ready', 'red', 'red', 'red'],
+    redefaulted: ['ready', 'green', 'green', 'green'],
   })
 }
 
