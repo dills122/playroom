@@ -67,7 +67,7 @@ The examples run unmodified. Generators target visible controls and avoid links,
 
 A timed target must finish, click at least ten times and exercise at least two distinct controls. Full runs must also hit the required interactions for that target in [run.mjs](run.mjs). If a changed layout hides the map or stops the keyboard generator reaching a menu, the run fails even when no assertion fired. The smoke run skips this longer checklist.
 
-`--faults` deliberately miswires 19 test pages. Each must fail with the expected property and Bombadil violation exit code. A timeout, crash or unrelated exception fails this check. The nightly partners, ownership, collections, interop, layout and stress jobs run these checks before exploring the healthy pages.
+`--faults` deliberately miswires 19 test pages. Each gets up to 45 seconds including browser startup and exits on the first violation. Only the expected property and Bombadil violation exit code pass. A timeout, crash or unrelated exception fails this check. The nightly partners, ownership, collections, interop, layout and stress jobs run these checks before exploring the healthy pages.
 
 | Target | Injected fault | Expected property |
 | --- | --- | --- |

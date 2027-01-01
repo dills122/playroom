@@ -250,7 +250,8 @@ try {
           '--exit-on-violation',
           '--no-screenshots',
           '--time-limit',
-          faults ? '10s' : smoke ? '4s' : '45s',
+          // The limit includes cold browser startup. Faults exit on the first violation.
+          smoke ? '4s' : '45s',
         ]
     const child = spawn(
       join(here, 'node_modules/.bin/bombadil'),
