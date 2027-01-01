@@ -11,7 +11,7 @@ for (const engine of [chromium, firefox, webkit]) {
   try {
     for (const test of [
       ownership, worlds, remount, scene, held, nested, staged, omitted,
-      late, newer, moved, follows, outside,
+      late, newer, moved, follows, outside, settled, unheard,
     ]) {
       const page = await browser.newPage()
       const errors = []
@@ -409,6 +409,153 @@ async function newer(p) {
     spent: ['blue', 'blue', 'blue'],
     saves: Array(7).fill('blue'),
   })
+}
+
+// A reset is applied after its event. A rescan in between must not undo or split it.
+async function settled(p) {
+  await p.evaluate(() => {
+    const main = document.querySelector('main')
+    window.tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    window.button = (key) => `<button type="button" data-key="${key}">${key}</button>`
+    window.supply = (key) =>
+      main.querySelector('pr-picker').insertAdjacentHTML('beforeend', button(key))
+    window.offer = (key) => main.querySelector('select').add(new Option(key))
+    window.start = async (menus) => {
+      window.owner?.destroy()
+      main.innerHTML = `<pr-picker data-pr-link="g">${button('red')}${button('blue')}</pr-picker>
+        ${menus}<output data-pr-output="g"></output>`
+      await tick()
+      window.saves = []
+      window.owner = Playroom.autoLinks(main, { onChange: (e) => saves.push(e.value) })
+      main.querySelector('[data-key=blue]').click()
+    }
+    window.read = () => [
+      owner.groups[0].status,
+      owner.groups[0].value,
+      main.querySelector('pr-picker').controller.index,
+      ...Array.from(main.querySelectorAll('select'), (el) => el.value),
+    ]
+    const options = '<option>red</option><option>blue</option>'
+    window.inForm = `<form><select data-pr-link="g">${options}</select>
+      <button type="reset" id="wipe">Reset</button></form>`
+    window.beside = `<select data-pr-link="g">${options}</select>
+      <form><select data-pr-link="g">${options}</select></form>`
+  })
+  const result = {}
+  const read = async () => {
+    await p.evaluate(() => tick())
+    return p.evaluate(() => read())
+  }
+
+  // The app redraws from its own reset listener, before the fields are reset.
+  await p.evaluate(async () => {
+    await start(inForm)
+    const form = document.querySelector('form')
+    form.addEventListener('reset', () => queueMicrotask(() => (offer('green'), supply('green'))))
+  })
+  await p.click('#wipe')
+  result.redrawn = await read()
+
+  await p.evaluate(async () => {
+    await start(inForm)
+    offer('green')
+    await tick()
+    document.querySelector('form').addEventListener('reset', () => supply('green'))
+  })
+  await p.click('#wipe')
+  result.completed = await read()
+
+  await p.evaluate(async () => {
+    await start(inForm)
+    document.querySelector('form').reset()
+    offer('green')
+    await tick()
+    supply('green')
+  })
+  result.staged = await read()
+
+  await p.evaluate(async () => {
+    await start(inForm)
+    document.querySelector('form').reset()
+    offer('green')
+    supply('green')
+  })
+  result.together = await read()
+
+  // The form that was reset need not own the group's first menu.
+  await p.evaluate(async () => {
+    await start(beside)
+    document.querySelectorAll('select')[1].add(new Option('green'))
+    await tick()
+    document.querySelector('form').reset()
+    offer('green')
+    supply('green')
+  })
+  result.second = await read()
+  await p.evaluate(() => owner.destroy())
+
+  assert.deepEqual(result, {
+    redrawn: ['ready', 'red', 0, 'red'],
+    completed: ['ready', 'red', 0, 'red'],
+    staged: ['ready', 'red', 0, 'red'],
+    together: ['ready', 'red', 0, 'red'],
+    second: ['ready', 'red', 0, 'red', 'red'],
+  })
+}
+
+// The owner keeps hearing resets when its root moves, and stops when it is destroyed.
+async function unheard(p) {
+  const result = await p.evaluate(async () => {
+    const main = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const button = (key) => `<button type="button" data-key="${key}">${key}</button>`
+    const heard = new Set()
+    const add = document.addEventListener
+    const remove = document.removeEventListener
+    document.addEventListener = function (type, fn, options) {
+      // A link's own listener leaves with its signal. Count the owner's.
+      if (type === 'reset' && !options?.signal) heard.add(fn)
+      return add.call(this, type, fn, options)
+    }
+    document.removeEventListener = function (type, fn, options) {
+      if (type === 'reset') heard.delete(fn)
+      return remove.call(this, type, fn, options)
+    }
+    const markup = `<div id="widget"><form id="f">
+      <select data-pr-link="g"><option>red</option><option>blue</option></select>
+      <select data-pr-link="g"><option>red</option><option>blue</option></select></form></div>`
+
+    main.innerHTML = markup
+    let owner = Playroom.autoLinks(widget)
+    const box = widget
+    const [first, second] = box.querySelectorAll('select')
+    first.value = 'blue'
+    first.dispatchEvent(new Event('change', { bubbles: true }))
+    second.add(new Option('green'))
+    await tick()
+    box.remove()
+    box.querySelector('form').reset()
+    main.append(box)
+    first.add(new Option('green'))
+    await tick()
+    const moved = [owner.groups[0].status, owner.groups[0].value, first.value, second.value]
+    owner.destroy()
+
+    main.innerHTML = `<div id="widget"><pr-picker data-pr-link="g">${button('red')}</pr-picker>
+      <select data-pr-link="g"><option>red</option></select></div>`
+    await tick()
+    owner = Playroom.autoLinks(widget)
+    const picker = widget.querySelector('pr-picker')
+    picker.addEventListener('pr-redraw', () => owner.destroy())
+    picker.insertAdjacentHTML('beforeend', button('blue'))
+    owner.refresh()
+    await tick()
+    const left = heard.size
+    document.addEventListener = add
+    document.removeEventListener = remove
+    return { moved, left }
+  })
+  assert.deepEqual(result, { moved: ['ready', 'red', 'red', 'red'], left: 0 })
 }
 
 // A field can belong to a form outside the root, whose reset never enters it.

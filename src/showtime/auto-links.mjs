@@ -75,7 +75,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   const buttons = new WeakMap()
   const failures = new WeakMap()
   const waiting = new Set()
-  let groups = [], queued = false, stopped = false, scanning = false, watched
+  let groups = [], queued = false, stopped = false, scanning = false, resets = 0, watched
   const find = (name, scope) => groups.find(g => g.name === name && g.scope === scope)
   const scopeOf = host => {
     const boundary = host.closest('[data-pr-scope]')
@@ -154,7 +154,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     queued = true
     queueMicrotask(() => {
       queued = false
-      refresh()
+      // Fields still hold their old values while a reset is being applied.
+      if (!resets) refresh()
     })
   }
   // A controller may be replaced together with its keys. Retire the old
@@ -187,21 +188,34 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     if (group) invalidate(group)
   }
   // With no link, nothing hears the visitor. What they choose then is newer
-  // than the remembered choice, and so is a reset that nothing cancels.
+  // than the remembered choice.
   function touched(event) {
     const { type, target, detail } = event
+    if (type === 'reset') return resetting(event)
     for (const group of groups) {
       if (group.status === 'ready' || group.last === undefined) continue
-      for (const { host, field = host } of group.parts) {
-        if (type === 'reset') {
-          // Only a later look can tell whether it was canceled, so keep the event.
-          if (field?.form === target && group.reset?.defaultPrevented !== false) group.reset = event
-        } else if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
+      for (const { host, field = host } of group.parts)
+        if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
           group.last = detail?.key ?? describe(host, buttons).current
           group.reset = undefined
         }
-      }
     }
+  }
+  // Only a later look can tell whether a reset was canceled, so keep the event.
+  // A link applies it in a timeout of its own. Rescan after that one.
+  function resetting(event) {
+    const owned = groups.filter(group => group.parts.some(({ field }) => field?.form === event.target))
+    if (!owned.length) return
+    for (const group of owned)
+      if (group.reset?.defaultPrevented !== false) group.reset = event
+    resets++
+    setTimeout(() => setTimeout(() => {
+      resets--
+      for (const group of groups)
+        if (group.reset === event && (group.status === 'ready' || event.defaultPrevented))
+          group.reset = undefined
+      schedule()
+    }))
   }
   // A map reports every layout pass, including its own selection paints.
   // Retire the listener only for an actual change to the set of keys.
@@ -249,7 +263,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
 
     // Honor native restoration on first mount. After removal, browsers can
     // pick different survivors for the same keyed DOM patch. Use author order.
-    const native = parts.find(item => item.field)
+    // After a reset, the default is what the reset field now shows.
+    const form = group.reset?.defaultPrevented === false && group.reset.target
+    const native = parts.find(item => form && item.field?.form === form) || parts.find(item => item.field)
     const preferred = previous == null ? native?.current ?? parts[0].current
       : native?.field && [...native.field.options].reverse().find(o => o.defaultSelected)?.value
     const initial = [previous, preferred, ...parts[0].available].find(key =>
@@ -340,9 +356,10 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       })
       // A form outside the root can own a field inside it. Its reset is heard
       // only from the document or shadow root they share.
+      // The root keeps its own listener, so a root that later moves still hears.
       watched?.removeEventListener('reset', touched, true)
-      watched = root.getRootNode()
-      watched.addEventListener('reset', touched, true)
+      if (!stopped)
+        for (const node of [watched = root.getRootNode(), root]) node.addEventListener('reset', touched, true)
       const dropped = groups.filter(group => !keep.has(group))
       for (const group of dropped) group.link?.destroy()
       if (target) {
@@ -373,7 +390,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     waiting.clear()
     const marked = root[owners]?.delete(api)
     for (const type of inputs) root.removeEventListener(type, touched, true)
-    watched?.removeEventListener('reset', touched, true)
+    for (const node of [watched, root]) node?.removeEventListener('reset', touched, true)
     root.removeEventListener('pr-link-root', nested)
     root.removeEventListener('pr-link-free', released)
     root.removeEventListener('pr-change', layout, true)
