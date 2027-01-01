@@ -9,7 +9,10 @@ const pkg = process.env.PLAYROOM_CONSUMER
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
-    for (const test of [ownership, worlds, remount, scene, held, nested, staged, omitted]) {
+    for (const test of [
+      ownership, worlds, remount, scene, held, nested, staged, omitted,
+      late, newer, moved, follows,
+    ]) {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -302,6 +305,150 @@ async function omitted(p) {
     nearest: [true, 'blue', 'red'],
     missed: [false, 'waiting', 0],
   })
+}
+
+// A picker can fill after it mounts. It still applies its options and choice.
+async function late(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const button = (key) => `<button data-key="${key}">${key}</button>`
+    const keys = button('a') + button('b')
+    root.innerHTML = `<pr-picker active="1"></pr-picker><pr-picker>${keys}</pr-picker>
+      <pr-picker>${keys}</pr-picker>`
+    await tick()
+    const [empty, reload, cleared] = root.children
+    reload.controller.select(1)
+    cleared.controller.select(-1)
+    empty.innerHTML = button('a')
+    reload.innerHTML = '<p>Loading</p>'
+    await tick()
+    empty.insertAdjacentHTML('beforeend', button('b'))
+    reload.innerHTML = keys
+    cleared.innerHTML = keys
+    await tick()
+    return [empty, reload, cleared].map((picker) => picker.controller.index)
+  })
+  assert.deepEqual(result, [1, 1, -1])
+}
+
+// What a visitor does while a group is out of step beats what it remembers.
+async function newer(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const button = (key) => `<button type="button" data-key="${key}">${key}</button>`
+    root.innerHTML = `<form><pr-picker data-pr-link="show">${button('red')}${button('blue')}</pr-picker>
+      <select data-pr-link="show"><option>red</option><option>blue</option></select></form>
+      <output data-pr-output="show"></output>`
+    await tick()
+    const saves = []
+    const owner = Playroom.autoLinks(root, { onChange: (e) => saves.push(e.value) })
+    const form = root.querySelector('form')
+    const picker = root.querySelector('pr-picker')
+    const menu = root.querySelector('select')
+    const press = (key) => picker.querySelector(`[data-key=${key}]`).click()
+    const choose = (key) => {
+      menu.value = key
+      menu.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const during = async (key, act) => {
+      press('blue')
+      menu.add(new Option(key))
+      await tick()
+      act()
+      picker.insertAdjacentHTML('beforeend', button(key))
+      await tick()
+      return [owner.groups[0].value, menu.value, root.querySelector('output').value]
+    }
+    const result = {
+      menu: await during('green', () => choose('red')),
+      arriving: await during('pink', () => choose('pink')),
+      picker: await during('gold', () => press('red')),
+      reset: await during('teal', () => form.reset()),
+      saves,
+    }
+    owner.destroy()
+    return result
+  })
+  assert.deepEqual(result, {
+    menu: ['red', 'red', 'red'],
+    arriving: ['pink', 'pink', 'pink'],
+    picker: ['red', 'red', 'red'],
+    reset: ['red', 'red', 'red'],
+    saves: ['blue', 'blue', 'blue', 'blue'],
+  })
+}
+
+// A control that changes owners lands in the new one, in either mount order.
+async function moved(p) {
+  for (const order of ['parent first', 'child first']) {
+    const result = await p.evaluate(async (order) => {
+      const root = document.querySelector('main')
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+      const menu = (id) =>
+        `<select id="${id}" data-pr-link="f"><option>a</option><option>b</option></select>`
+      root.innerHTML = `<div id="inner">${menu('c1')}<output data-pr-output="f"></output></div>
+        <div id="slot">${menu('p1')}<output data-pr-output="f"></output></div>`
+      let parent, child
+      const mount = [
+        () => (parent = Playroom.autoLinks(root)),
+        () => (child = Playroom.autoLinks(inner)),
+      ]
+      if (order === 'child first') mount.reverse()
+      for (const start of mount) start()
+      await tick()
+      const state = (owner) =>
+        owner.groups.map((g) => [g.status, g.controls.map((c) => c.id).sort().join()])
+      root.append(c1)
+      await tick()
+      const out = [state(parent), state(child)]
+      inner.append(c1, p1)
+      await tick()
+      const into = [state(parent), state(child)]
+      child.destroy()
+      await tick()
+      c1.value = 'b'
+      c1.dispatchEvent(new Event('change', { bubbles: true }))
+      const back = [state(parent), p1.value]
+      parent.destroy()
+      return { out, into, back }
+    }, order)
+    assert.deepEqual(
+      result,
+      {
+        out: [[['ready', 'c1,p1']], [['waiting', '']]],
+        into: [[['waiting', '']], [['ready', 'c1,p1']]],
+        back: [[['ready', 'c1,p1']], 'b'],
+      },
+      order
+    )
+  }
+}
+
+// An output follows the outer choice unless its own component group has a control.
+async function follows(p) {
+  const result = await p.evaluate(async () => {
+    const root = document.querySelector('main')
+    const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+    const menu = (...keys) =>
+      `<select data-pr-link="f">${keys.map((key) => `<option>${key}</option>`).join('')}</select>`
+    root.innerHTML = `${menu('a', 'b')}
+      <div id="card"><output data-pr-output="f">fallback</output>
+        <section data-pr-scope>${menu('x')}<output data-pr-output="f"></output></section>
+        <div id="part">${menu('y')}<output data-pr-output="f"></output></div>
+      </div>`
+    await tick()
+    const mounted = [card, part, root].map((node) => Playroom.autoLinks(node))
+    await tick()
+    const select = root.querySelector('select')
+    select.value = 'b'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    const result = [...root.querySelectorAll('output')].map((output) => output.value)
+    for (const owner of mounted) owner.destroy()
+    return result
+  })
+  assert.deepEqual(result, ['b', 'x', 'y'])
 }
 
 async function worlds(p) {

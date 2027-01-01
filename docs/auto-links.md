@@ -76,7 +76,9 @@ links.whenReady('station', () => {
 
 Each section has its own `data-pr-scope`. The nearest marked ancestor inside the root owns the group. Without one, the root owns it. The name can repeat in a different scope. To connect hosts inside a shadow tree, pass its shadow root.
 
-A component can call `autoLinks` on its own root, even when the page around it has an owner. The nested root keeps its controls, whichever owner mounts first. Panels and outputs follow the controls: one with no control of its name inside the component still follows the outer choice. Call `destroy()` when the component unmounts.
+A component can call `autoLinks` on its own root, even when the page around it has an owner. The nested root keeps its controls, whichever owner mounts first. Panels and outputs follow the controls: one whose own group has no control inside the component still follows the outer choice. Call `destroy()` when the component unmounts, and the outer owner takes over any controls left on the page.
+
+Mount order does change the starting value. A page owner that mounts first links the component’s controls until the component mounts, so it may write its choice into them or report keys that differ. Mount components first, as React and Vue effects do, to avoid this.
 
 ## Give a panel its own controls
 
@@ -151,7 +153,7 @@ The helper waits for controllers to become ready. On initial connection it prefe
 
 Change the buttons and option values for every partner in the same update. The helper observes changes inside its root, including added, replaced and removed controls. If a member remains and the old choice is still available, the group keeps it. When that choice disappears or becomes disabled, Playroom tries the first native menu's explicit HTML default (`selected`), then the first control's first key enabled on all partners. This keeps a browser’s temporary selection during a DOM patch from deciding the fallback. A changed group reconnects silently. Unrelated groups keep their listeners and any pending work.
 
-Options can arrive one control at a time. While their keys differ, the group reports `error` and saves nothing. It keeps the last choice and restores it when the keys agree again. A choice that is gone from the finished set falls back as above, and is not restored if the key returns later.
+Options can arrive one control at a time. While their keys differ, the group reports `error` and saves nothing. It keeps the last choice and restores it when the keys agree again, unless the visitor chooses something else or resets the form in the meantime. A choice that is gone from the finished set falls back as above, and is not restored if the key returns later.
 
 Call `links.refresh()` to rescan immediately after a DOM edit. When a Web Component still needs to initialize, its `pr-ready` event triggers another pass. The helper preserves your HTML fallback until the first connection. If that connection later loses all usable choices, it clears its outputs and hides its panels until it can reconnect. For a playlist whose steps depend on a search result, use the [changing list recipe](link-controls.md#when-the-list-itself-changes).
 
@@ -202,7 +204,7 @@ const restored = links.restore('station', 'acorn')
 if (!restored) console.log('Keeping the current station')
 ```
 
-`restore(name, key, scope)` targets one ready group. Without a scope it uses the root’s group, or else the only group with that name. Pass the exact `data-pr-scope` element when several scopes share the name, or it warns and returns `false`. A successful restore returns `true`, cancels the group's pending work and renders with a null source. It never emits a change or writes history. A missing group, a waiting controller or an unavailable key returns `false`. When controls load late, initialize the group after [the components are ready](#put-two-radios-on-one-page).
+`restore(name, key, scope)` targets one ready group. Without a scope it uses the root’s group, or else the only group with that name, judged by what is on the page at that moment. Pass the exact `data-pr-scope` element when several scopes share the name, or it warns and returns `false`. A successful restore returns `true`, cancels the group's pending work and renders with a null source. It never emits a change or writes history. A missing group, a waiting controller or an unavailable key returns `false`. When controls load late, initialize the group after [the components are ready](#put-two-radios-on-one-page).
 
 ## Mount the radio in Astro
 

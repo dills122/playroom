@@ -262,6 +262,7 @@ module.exports = function buildElements(catalog) {
         'pr-ready',
         'pr-error',
         ...(bindings[id] ? ['pr-change'] : []),
+        ...(id === 'picker' ? ['pr-redraw'] : []),
         ...(id === 'picture' ? ['pr-image'] : []),
         ...(id === 'connected' ? ['pr-activate'] : []),
       ].map((name) => ({ name, type: { text: 'CustomEvent' } })),

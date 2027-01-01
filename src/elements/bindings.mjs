@@ -57,10 +57,12 @@ export const scene = (node) => controls.scene(node)
 // The page may hold a picker's controller. A redraw replaces what it calls,
 // never the function itself. The selected button, or its key, stays selected.
 export function picker(node, o, host) {
-  let buttons, bound, dead
+  // kept is the last choice seen, or null once it was cleared with select(-1).
+  let buttons, bound, dead, shown, kept
   function bind(initial) {
     buttons = ownedButtons(node)
     bound = controls.picker(node, initial, o.change)
+    shown = bound.index
   }
   bind(o.active ?? 0)
   const control = (index) => bound(index)
@@ -71,10 +73,12 @@ export function picker(node, o, host) {
     const next = ownedButtons(node)
     if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return false
     const old = buttons[bound.index]
-    const key = old?.dataset.key
-    const index = next.findIndex((el) => el === old || (key && el.dataset.key === key))
+    if (old || shown >= 0) kept = old || null
+    // The choice survives an empty or loading stage. Without one, use active.
+    const key = kept?.dataset.key
+    const index = next.findIndex((el) => el === kept || (key && el.dataset.key === key))
     bound.destroy()
-    bind(old && index < 0 ? o.active ?? 0 : index)
+    bind(kept === null ? -1 : index < 0 ? o.active ?? 0 : index)
     host.dispatchEvent(new CustomEvent('pr-redraw', {
       bubbles: true, composed: true, detail: { control: node, controller: control },
     }))

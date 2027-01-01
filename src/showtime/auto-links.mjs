@@ -5,6 +5,7 @@ const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
 const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
 const ambiguous = name => 'autoLinks: "' + name + '" is in more than one scope. Pass the scope element.'
+const inputs = ['change', 'reset', 'pr-change', 'pr-activate']
 // Each owner marks its root, on a symbol that separate classic bundles share.
 const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
@@ -81,12 +82,17 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     return boundary && root.contains(boundary) ? boundary : root
   }
   // A nested owner keeps its controls. Panels and outputs follow them, so one
-  // with no control of its name inside still follows the outer choice.
+  // whose own group has no control there still follows the outer choice.
   const foreign = (host, name) => {
     for (let node = host.parentNode; node && node !== root; node = node.parentNode)
       if (node[owners]?.size && (host.matches(marker) ||
-        Array.from(node.querySelectorAll(marker)).some(el => nameOf(el) === name))) return true
+        Array.from(node.querySelectorAll(marker)).some(el =>
+          nameOf(el) === name && scopeOf(el) === scopeOf(host) && direct(el, node)))) return true
     return false
+  }
+  function direct(el, owner) {
+    while ((el = el.parentNode) !== owner) if (el[owners]?.size) return false
+    return true
   }
   // An omitted scope means the root's own group, or else the only one with
   // that name. Null when several scopes have it and none is the root.
@@ -168,11 +174,31 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     }
     schedule()
   }
-  // Let go as soon as a nested owner mounts, so it can claim its controls.
-  function yieldTo({ target }) {
+  // A nested owner that mounts takes its controls. One that goes returns them.
+  function nested({ target }) {
     if (target === root) return
     for (const group of groups)
       if (group.controls.some(host => target.contains(host))) invalidate(group)
+    schedule()
+  }
+  // A control moved from another owner can arrive before that owner lets go.
+  function released({ target }) {
+    const group = groups.find(g => g.status === 'error' && g.controls.includes(target))
+    if (group) invalidate(group)
+  }
+  // With no link, nothing hears the visitor. What they choose then is newer
+  // than the remembered choice.
+  function touched({ type, target, detail }) {
+    for (const group of groups) {
+      if (group.status === 'ready' || group.last === undefined) continue
+      for (const host of group.controls) {
+        const field = host.localName === 'pr-select' ? host.querySelector('select') : host
+        if (type === 'reset') {
+          if (field?.form === target) group.last = undefined
+        } else if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected'))
+          group.last = detail?.key ?? describe(host, buttons).current
+      }
+    }
   }
   // A map reports every layout pass, including its own selection paints.
   // Retire the listener only for an actual change to the set of keys.
@@ -307,7 +333,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         start.push([group, previous, before?.link])
         return group
       })
-      for (const group of groups) if (!keep.has(group)) group.link?.destroy()
+      const dropped = groups.filter(group => !keep.has(group))
+      for (const group of dropped) group.link?.destroy()
       if (target) {
         const index = groups.findIndex(g => g.scope === target.scope && g.name === target.name)
         if (index < 0) groups.push(...updated)
@@ -320,6 +347,10 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         // group with no usable key must stop advertising the old selection.
         if (bound && !group.link) display(group.views, '')
       }
+      // Tell the owner a control moved to that it is free to claim now.
+      for (const group of dropped)
+        for (const host of group.controls)
+          if (!groups.some(g => g.controls.includes(host))) emit(host, 'pr-link-free')
     } finally {
       scanning = false
     }
@@ -330,14 +361,17 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     stopped = true
     observer.disconnect()
     waiting.clear()
-    root[owners]?.delete(api)
-    root.removeEventListener('pr-link-root', yieldTo)
+    const marked = root[owners]?.delete(api)
+    for (const type of inputs) root.removeEventListener(type, touched, true)
+    root.removeEventListener('pr-link-root', nested)
+    root.removeEventListener('pr-link-free', released)
     root.removeEventListener('pr-change', layout, true)
     root.removeEventListener('pr-ready', upgraded, true)
     root.removeEventListener('pr-error', upgraded, true)
     signal?.removeEventListener('abort', destroy)
     for (const group of groups) group.link?.destroy()
     groups = []
+    if (marked) emit(root, 'pr-link-root')
   }
   observer.observe(root, {
     subtree: true, childList: true, characterData: true,
@@ -347,7 +381,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   root.addEventListener('pr-change', layout, true)
   root.addEventListener('pr-ready', upgraded, true)
   root.addEventListener('pr-error', upgraded, true)
-  root.addEventListener('pr-link-root', yieldTo)
+  for (const type of inputs) root.addEventListener(type, touched, true)
+  root.addEventListener('pr-link-root', nested)
+  root.addEventListener('pr-link-free', released)
   signal?.addEventListener('abort', destroy, { once: true })
   try {
     if (root.nodeType === 1) {
