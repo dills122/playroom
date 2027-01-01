@@ -21,7 +21,10 @@ for (const engine of engines) {
       <section id="office" data-pr-room>
         <pr-connected id="atlas" style="width:620px;display:block"></pr-connected>
         <input id="dial" type="range" data-pr-parameter="atlas">
-        <input id="mirror" type="range" data-pr-parameter="atlas">
+        <section id="panel">
+          <input id="mirror" type="range" data-pr-parameter="atlas">
+          <output id="panel-log" data-pr-progress="atlas">Panel</output>
+        </section>
         <output id="log" data-pr-progress="atlas" data-pr-unit="files">Start</output>
         <span id="original" data-pr-discovery="safe"></span>
         <button id="menu" data-pr-open="lab">Text route</button>
@@ -60,6 +63,19 @@ for (const engine of engines) {
     await p.evaluate(() => site.board.controller.update({ ...site.config.project, value:37 }))
     assert.equal(await p.inputValue('#dial'), '37')
     assert.equal(await p.textContent('#log'), '0 of 4 files')
+    // The panel becomes an independent scene without moving any nodes.
+    assert.equal(await p.textContent('#panel-log'), '0 of 4 visited')
+    await p.evaluate(() => {
+      document.querySelector('#panel').setAttribute('data-pr-scope', '')
+      document.querySelector('#mirror').value = '9'
+      document.querySelector('#panel-log').textContent = 'Independent'
+      site.board.controller.set(41)
+    })
+    assert.equal(await p.inputValue('#mirror'), '9', 'same-turn update respects the new scope')
+    await p.locator('#mirror').press('End')
+    assert.equal(await p.inputValue('#dial'), '41')
+    await p.evaluate(() => site.board.controller.set(45))
+    assert.equal(await p.inputValue('#mirror'), '100')
     for (const key of ['safe','safe','phone']) {
       await hit(key).click()
       await p.locator('#case[open]').waitFor()
@@ -67,6 +83,19 @@ for (const engine of engines) {
       await hit(key).and(p.locator(':focus')).waitFor()
     }
     assert.equal(await p.textContent('#log'), '2 of 4 files')
+    assert.equal(await p.textContent('#panel-log'), 'Independent')
+    await p.evaluate(() => document.querySelector('#panel').removeAttribute('data-pr-scope'))
+    assert.equal(await p.inputValue('#mirror'), '45', 'rejoined range takes the live parameter')
+    assert.equal(await p.textContent('#panel-log'), '2 of 4 visited')
+    await p.evaluate(() => {
+      const mirror = document.querySelector('#mirror')
+      mirror.type = 'text'
+      mirror.value = 'Draft'
+      site.board.controller.set(59)
+    })
+    assert.equal(await p.inputValue('#mirror'), 'Draft')
+    await p.evaluate(() => { document.querySelector('#mirror').type = 'range' })
+    assert.equal(await p.inputValue('#mirror'), '59')
     assert.equal(await p.locator('#original[data-pr-discovered]').count(), 1)
     assert.equal(await p.locator('#nested[data-pr-discovered]').count(), 0)
     await p.click('#menu')
@@ -105,7 +134,12 @@ for (const engine of engines) {
     await hit('safe').press('Enter')
     await p.keyboard.press('Escape')
     assert.equal(await p.textContent('#log'), '3 of 4 files')
-    await p.evaluate(() => site.abort())
+    await p.evaluate(() => {
+      document.querySelector('#panel').setAttribute('data-pr-scope', '')
+      document.querySelector('#panel-log').textContent = 'New owner'
+      site.abort()
+    })
+    assert.equal(await p.textContent('#panel-log'), 'New owner')
     await hit('phone').click()
     assert.equal(await p.locator('dialog[open]').count(), 0)
     assert.equal(await p.textContent('#log'), 'Start')
