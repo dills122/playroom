@@ -114,7 +114,13 @@ async function partnerHeard(p) {
     const picker = $('pr-picker'), menu = $('select')
     Playroom.autoLinks(root, { onChange: d => events.push('onChange ' + d.value) })
     await tick()
-    const heard = from => d => events.push(from + ' ' + d.value + ' from ' + d.source.localName)
+    const types = new Set()
+    const heard = from => (d, event) => {
+      types.add(event.type)
+      events.push(from + ' ' + d.value + ' from ' + d.source.localName)
+    }
+    // A second listener on a partner sees the same name.
+    Playroom.onHost(picker, 'pr-link-change', (d, event) => types.add(event.type))
     const life = new AbortController()
     const stop = Playroom.onHost(picker, 'pr-link-change', heard('picker'))
     Playroom.onHost(menu, 'pr-link-change', heard('menu'), { signal: life.signal })
@@ -137,6 +143,7 @@ async function partnerHeard(p) {
     await step(choose('a'))
     life.abort()
     await step(choose('b'))
+    out.push([...types])
     return out
   })
   // A capture listener on the document hears it once, as a parent does.
@@ -145,6 +152,7 @@ async function partnerHeard(p) {
     ['document', 'picker c from pr-picker', 'main', 'menu c from pr-picker', 'onChange c'],
     ['document', 'menu a from select', 'main', 'onChange a'],
     ['document', 'main', 'onChange b'],
+    ['pr-link-change'],
   ])
 }
 

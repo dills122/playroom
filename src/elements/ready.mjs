@@ -30,7 +30,10 @@ export function onHost(host, type, callback, { signal } = {}) {
   // A linked control also hears choices made on its partners, which do not bubble.
   const types = type === 'pr-link-change' ? [type, 'pr-link-partner'] : [type]
   function listen(event) {
-    if (event.target === host && event.composedPath()[0] === host) callback(event.detail, event)
+    if (event.target !== host || event.composedPath()[0] !== host) return
+    // A partner's copy travels under another name, so no ancestor hears it twice.
+    if (event.type !== type) Object.defineProperty(event, 'type', { value: type })
+    callback(event.detail, event)
   }
   for (const name of types) host.addEventListener(name, listen, { signal })
   return () => {
