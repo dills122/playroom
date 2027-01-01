@@ -33,13 +33,11 @@ function restore(nodes, names) {
       )
   }
 }
+const same = (a, b) => a.length === b.length && a.every((node, i) => node === b[i])
 // Replaced nodes need a new binding. The element asks after each redraw.
 function watch(binding, list, was = list()) {
   binding.was = was
-  binding.stale = () => {
-    const now = list()
-    return now.length !== was.length || now.some((node, i) => node !== was[i])
-  }
+  binding.stale = () => !same(list(), was)
   return binding
 }
 function cleanup(binding, undo) {
@@ -92,7 +90,7 @@ export function picker(node, o, host, emit, old) {
   }
   control.rebind = () => {
     const next = ownedButtons(node)
-    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
+    if (dead || same(next, buttons)) return
     const index = control.carry(next)
     bound.destroy()
     bind(index)
@@ -104,7 +102,7 @@ export function picker(node, o, host, emit, old) {
     if (host.contains(node)) control.rebind()
   })
   observer.observe(node, {
-    childList: true, subtree: true, attributeFilter: ['data-pr-scope', 'data-pr-command'],
+    childList: true, subtree: true, attributeFilter: ['data-pr-scope', 'data-pr-command', 'data-key'],
   })
   control.destroy = () => {
     dead = true
@@ -170,11 +168,11 @@ export function catalog(node, { items, ...options }) {
 }
 export function tabs(node, { active, change }, _host, _emit, old) {
   const list = () => ownedButtons(node, '[role="tab"]')
-  const panelOf = (tab) => tab.getAttribute('aria-controls')
   const buttons = list()
   // A redraw keeps the selected tab, found by its panel.
   const chosen = old?.was.find((tab) => tab.getAttribute('aria-selected') === 'true')
-  const index = buttons.findIndex((tab) => chosen && panelOf(tab) === panelOf(chosen))
+  const panel = chosen?.getAttribute('aria-controls')
+  const index = buttons.findIndex((tab) => panel && tab.getAttribute('aria-controls') === panel)
   const binding = bindTabs(node, { active: index < 0 ? active : index, change })
   return watch(binding, list, buttons)
 }

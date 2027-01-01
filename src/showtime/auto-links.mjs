@@ -43,7 +43,9 @@ function describe(host) {
     ...(tag === 'pr-connected' ? [...keys].sort() : keys))
   // A map has keys and no nodes of its own.
   const available = keys.filter((_, i) => !nodes[i]?.matches(':disabled'))
-  return { host, field, current, available, signature }
+  // A disabled select, or a control with every button off, has no say.
+  const off = field ? field.matches(':disabled') : nodes.length && !available.length
+  return { host, field, current, available, off, signature }
 }
 
 function snapshot({ name, scope, controls, link, status, message }) {
@@ -287,12 +289,15 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     // pick different survivors for the same keyed DOM patch. Use author order.
     // After a reset, ask the reset field for its default. It may show something
     // else: a link that could not apply the reset wrote the old key back.
-    const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
+    // Controls that are off have no say in where the group starts.
+    let live = parts.filter(part => !part.off)
+    if (!live.length) live = parts
+    const native = live.find(item => item.field && item.field === group.reset) || live.find(item => item.field)
     const preferred = previous == null && !group.reset
-      ? native?.current ?? parts[0].current
+      ? native?.current ?? live[0].current
       : native?.field && authored(native.field, group.reset)
-    const initial = [previous, preferred, ...parts[0].available].find(key =>
-      key && parts.every(part => part.available.includes(key)))
+    const initial = [previous, preferred, ...live[0].available].find(key =>
+      key && live.every(part => part.off || part.available.includes(key)))
     try {
       group.link = linkControls({ [name]: controls }, {
         initial: { [name]: initial },
@@ -374,10 +379,12 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
             // link, which ends if the chosen key goes from a control that still works.
             // A reset it could not apply waits for a change in what can be chosen.
             (before.link && !before.reset
-              ? part.available.includes(before.link.value[group.name]) ||
-                !part.available.length && !part.field?.matches(':enabled')
+              ? part.off || part.available.includes(before.link.value[group.name])
               : same(before.parts[i].available, part.available)))
         if (unchanged && (before.link || target == null)) {
+          // A control that comes back shows what was chosen while it was off.
+          if (before.link && !group.parts.every((part, i) => same(before.parts[i].available, part.available)))
+            before.link.sync()
           before.views = group.views
           before.parts = group.parts
           if (before.link) display(before.views, before.link.value[group.name])

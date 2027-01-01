@@ -11,6 +11,8 @@ function check(ok, message) {
   if (!ok) throw new TypeError('linkControls: ' + message)
 }
 
+const off = node => node?.matches(':disabled')
+
 function member(host, name) {
   const tag = host?.localName
   const native = tag === 'select' || tag === 'pr-select'
@@ -67,10 +69,11 @@ function member(host, name) {
     enabled(key) {
       const i = keys.indexOf(key)
       if (i < 0) return false
-      if (native) return !select().options[i]?.matches(':disabled')
+      // A disabled select, or a control with every button off, never holds the group back.
+      if (native) return !off(select().options[i]) || off(select())
       if (map) return host.controller.report.controls.some(item => item.key === key)
-      if (picker) return !buttons().find(button => button.dataset.key === key)?.matches(':disabled')
-      return steps || !buttons()[i]?.matches(':disabled')
+      const all = buttons()
+      return steps || !off(picker ? all.find(button => button.dataset.key === key) : all[i]) || all.every(off)
     },
     write(key) {
       const controller = host.controller
@@ -212,7 +215,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     trees.clear()
     signal?.removeEventListener('abort', destroy)
   }
-  const api = { get value() { return value }, restore, destroy }
+  // An automatic owner calls sync() to repeat the choice to a control that comes back.
+  const api = { get value() { return value }, restore, destroy, sync }
   if (signal?.aborted) return api
   try {
     if (hash) claimHash(win, 'linkControls #' + hash, life.signal)

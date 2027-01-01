@@ -70,7 +70,8 @@ for (const name of requested.length ? requested : ['chromium', 'firefox', 'webki
     }
     for (const run of [
       pendingSave, pausedWhileSaving, resetWhilePaused, startsDisabled, retried, movedScope, redrawnWrapper,
-      detachedChanges, movedDialog, optionsWhileMounting,
+      detachedChanges, movedDialog, optionsWhileMounting, disabledMember, explicitDisabledMember,
+      movedPanel, choicesInHelpers, manualDialogMoves, replacedCatalog,
     ]) check(run.name, run)
     // Each composition has its own page, so several can wait on the browser at once.
     await Promise.all(Array.from({ length: 4 }, async () => {
@@ -405,7 +406,8 @@ async function nested(page, parent, child, late) {
   await inputs(page, parent, child, 'rewritten')
 }
 
-// A Close, command, catalog or favorite button belongs to itself, never to the choice around it.
+// A Close, command, catalog or favorite button belongs to itself, never to the picker around it.
+// A grid counts it as one more cell, so its tab stop may follow the visitor there.
 async function helperButtons(page, parent, part) {
   await page.evaluate(([parent, part]) => {
     mount(kinds[parent].html('p', kinds[part].html('h', '', ''), ''))
@@ -423,11 +425,11 @@ async function helperButtons(page, parent, part) {
   if (part === 'dialog') await page.evaluate(() => Playroom.bindDialogs(document.querySelector('main')))
   await page.click(target)
   await page.evaluate(() => tick())
-  assert.deepEqual(await page.evaluate(() => [log.splice(0), state('p')[0] === before[0]]),
+  assert.deepEqual(await page.evaluate((grid) => [log.splice(0), grid || state('p')[0] === before[0]], parent === 'grid'),
     [part === 'dialog' ? [] : ['h'], true], 'only the ' + part + ' acts')
   assert.equal(await page.getAttribute(target, 'aria-pressed').catch(() => null),
     part === 'favorite' ? 'true' : null, 'the choice around it leaves the button alone')
-  // The outer control still counts only its own two buttons.
+  // The outer control still works from its own two buttons.
   await use(page, parent, 'p')
   await page.evaluate(() => tick())
   assert.deepEqual(await page.evaluate(() => [log.splice(0), state('p')[0]]),
@@ -881,6 +883,257 @@ async function optionsWhileMounting(page) {
     return [calls > 0, tabs.querySelector('[aria-selected="true"]').textContent]
   })
   assert.deepEqual(result, [true, '2'])
+}
+
+// A control with everything off is passed over. It never puts back what the visitor chose.
+async function disabledMember(page) {
+  for (const partner of ['picker', 'tabs']) {
+    for (const how of ['buttons', 'fieldset']) {
+      const result = await page.evaluate(async ([partner, how]) => {
+        const buttons = (role) => ['a', 'b'].map((k) =>
+          `<button type="button" data-key="${k}"${role ? ` role="tab" aria-controls="t-${k}"` : ''}>${k}</button>`).join('')
+        const inner = partner === 'picker' ? `<pr-picker id="p" data-pr-link="f">${buttons()}</pr-picker>`
+          : `<pr-tabs id="p" data-pr-link="f"><div role="tablist">${buttons(true)}</div>
+             <div id="t-a">A</div><div id="t-b">B</div></pr-tabs>`
+        document.querySelector('main').innerHTML = `<form><select id="m" name="m" data-pr-link="f">
+          <option>a</option><option>b</option></select><fieldset id="set">${inner}</fieldset></form>`
+        const saves = []
+        const links = Playroom.autoLinks(document.querySelector('main'), { onChange: (e) => saves.push(e.value) })
+        await tick()
+        const disable = async (on) => {
+          if (how === 'fieldset') set.disabled = on
+          else for (const el of p.querySelectorAll('button')) el.disabled = on
+          await tick()
+        }
+        const shown = () => p.querySelector('[aria-pressed="true"], [aria-selected="true"]').dataset.key
+        const sent = () => new FormData(m.form).get('m')
+        const choose = async (key) => {
+          m.value = key
+          m.dispatchEvent(new Event('change', { bubbles: true }))
+          await tick()
+        }
+        await disable(true)
+        await choose('b')
+        const chosen = [sent(), saves.join()]
+        await disable(false)
+        const back = [sent(), shown()]
+        await disable(true)
+        m.form.reset()
+        await tick()
+        const reset = sent()
+        await disable(false)
+        const after = [sent(), shown(), links.groups[0].status]
+        links.destroy()
+        return { chosen, back, reset, after }
+      }, [partner, how])
+      assert.deepEqual(result, {
+        chosen: ['b', 'b'], back: ['b', 'b'], reset: 'a', after: ['a', 'a', 'ready'],
+      }, partner + ', ' + how)
+    }
+  }
+  // Two pickers with one off, and a group that mounts that way.
+  const result = await page.evaluate(async () => {
+    const buttons = '<button type="button" data-key="a">a</button><button type="button" data-key="b">b</button>'
+    document.querySelector('main').innerHTML = `<pr-picker id="p" data-pr-link="f">${buttons.replaceAll('<button', '<button disabled')}</pr-picker>
+      <pr-picker id="q" data-pr-link="f">${buttons}</pr-picker><select id="m" data-pr-link="f"><option>a</option><option selected>b</option></select>`
+    await tick()
+    const links = Playroom.autoLinks(document.querySelector('main'))
+    await tick()
+    const pressed = (host) => host.querySelector('[aria-pressed="true"]')?.dataset.key
+    const mounted = [links.groups[0].status, m.value, pressed(q)]
+    q.querySelector('[data-key="a"]').click()
+    const clicked = [pressed(q), m.value]
+    for (const el of p.querySelectorAll('button')) el.disabled = false
+    await tick()
+    const resumed = pressed(p)
+    links.destroy()
+    return { mounted, clicked, resumed }
+  })
+  assert.deepEqual(result, { mounted: ['ready', 'b', 'b'], clicked: ['a', 'a'], resumed: 'a' })
+  // A disabled select is off too, and has no say in where its group starts.
+  for (const how of ['select', 'fieldset']) {
+    const result = await page.evaluate(async (how) => {
+      document.querySelector('main').innerHTML = `<fieldset id="set"><select id="m" data-pr-link="f">
+        <option>a</option><option>b</option></select></fieldset><pr-picker id="p" data-pr-link="f" active="1">
+        <button type="button" data-key="a">a</button><button type="button" data-key="b">b</button></pr-picker>`
+      const target = how === 'select' ? m : set
+      target.disabled = true
+      await tick()
+      const links = Playroom.autoLinks(document.querySelector('main'))
+      await tick()
+      const pressed = () => p.querySelector('[aria-pressed="true"]').dataset.key
+      const mounted = [links.groups[0].status, links.groups[0].value]
+      p.querySelector('[data-key="a"]').click()
+      await tick()
+      const clicked = pressed()
+      target.disabled = false
+      await tick()
+      const resumed = [m.value, pressed()]
+      links.destroy()
+      return { mounted, clicked, resumed }
+    }, how)
+    assert.deepEqual(result, { mounted: ['ready', 'b'], clicked: 'a', resumed: ['a', 'a'] }, 'disabled ' + how)
+  }
+}
+
+// A link made by hand follows the same rule.
+async function explicitDisabledMember(page) {
+  await page.addScriptTag(script('links'))
+  const result = await page.evaluate(async () => {
+    document.querySelector('main').innerHTML = `<select id="m"><option>a</option><option>b</option></select>
+      <fieldset id="set"><pr-picker id="p"><button type="button" data-key="a">a</button>
+      <button type="button" data-key="b">b</button></pr-picker></fieldset>`
+    await tick()
+    Playroom.linkControls({ f: [m, p] })
+    set.disabled = true
+    m.value = 'b'
+    m.dispatchEvent(new Event('change', { bubbles: true }))
+    const chosen = m.value
+    // Disabled tabs take no writes. A link made by hand repaints them at the next choice.
+    document.querySelector('main').innerHTML = `<select id="n"><option>a</option><option>b</option></select>
+      <pr-tabs id="t"><div role="tablist"><button type="button" role="tab" data-key="a" aria-controls="one" disabled>a</button>
+      <button type="button" role="tab" data-key="b" aria-controls="two" disabled>b</button></div>
+      <div id="one">1</div><div id="two">2</div></pr-tabs>`
+    await tick()
+    Playroom.linkControls({ g: [n, t] })
+    const choose = (key) => {
+      n.value = key
+      n.dispatchEvent(new Event('change', { bubbles: true }))
+    }
+    const shown = () => t.querySelector('[aria-selected="true"]')?.dataset.key ?? null
+    choose('b')
+    const off = [n.value, shown()]
+    for (const tab of t.querySelectorAll('[role="tab"]')) tab.disabled = false
+    choose('a')
+    choose('b')
+    return { chosen, off, on: [n.value, shown()] }
+  })
+  assert.deepEqual(result, { chosen: 'b', off: ['b', null], on: ['b', 'b'] })
+}
+
+// A movable panel stays inside whichever board holds it now.
+async function movedPanel(page) {
+  const result = await page.evaluate(async () => {
+    document.querySelector('main').innerHTML = `<style>.board{position:relative;width:120px;height:100px}
+      #two{width:500px;height:300px} pr-movable{position:absolute;display:block;width:80px;height:40px;left:10px;top:10px}
+      </style><div class="board" id="one"><pr-movable id="mv" tabindex="0">panel</pr-movable></div><div class="board" id="two"></div>`
+    await tick()
+    two.append(mv)
+    one.hidden = true
+    await tick()
+    const at = () => [mv.style.left, mv.style.top]
+    mv.controller.place(300, 200)
+    const placed = at()
+    mv.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    const arrowed = at()
+    two.style.width = '200px'
+    await tick()
+    await tick()
+    return { placed, arrowed, resized: at() }
+  })
+  assert.deepEqual(result, { placed: ['300px', '200px'], arrowed: ['308px', '200px'], resized: ['120px', '200px'] })
+}
+
+// Helper buttons step aside only where there are other choices. A grid counts every cell.
+async function choicesInHelpers(page) {
+  const result = await page.evaluate(async () => {
+    const main = document.querySelector('main')
+    const tile = (item) => {
+      const li = document.createElement('li')
+      li.innerHTML = `<button type="button" data-key="${item.id}">${item.id}</button>
+        <button type="button" data-action="remove">Remove</button>`
+      return li
+    }
+    const catalog = (id) => {
+      document.getElementById(id).options = { items: [{ id: 'a' }, { id: 'b' }], render: tile }
+    }
+    const pressed = (host) => host.querySelector('[aria-pressed="true"]')?.dataset.key ?? null
+    const right = (button) => {
+      button.focus()
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+      return document.activeElement.textContent
+    }
+    // Keyed choices in a catalog, linked.
+    main.innerHTML = `<select id="m" data-pr-link="f"><option>a</option><option>b</option></select>
+      <pr-picker id="p" data-pr-link="f"><pr-catalog id="c"><ul></ul></pr-catalog></pr-picker>`
+    catalog('c')
+    await tick()
+    const links = Playroom.autoLinks(main)
+    await tick()
+    p.querySelector('[data-key="b"]').click()
+    const linked = [links.groups[0].status, m.value, pressed(p)]
+    links.destroy()
+    // Choices without keys in a dialog menu.
+    main.innerHTML = `<pr-picker id="p"><dialog id="d"><button type="button">x</button><button type="button">y</button></dialog></pr-picker>`
+    const seen = []
+    p.options = { change: (i) => seen.push(i) }
+    await tick()
+    d.show()
+    d.querySelectorAll('button')[1].click()
+    const menu = [seen.join(), p.controller.index]
+    // Keyed choices in a dialog menu leave its Close button alone.
+    main.innerHTML = `<pr-picker id="p"><dialog id="d"><button type="button" data-key="a">a</button>
+      <button type="button" data-key="b">b</button><button type="button" id="shut" data-pr-close>Close</button></dialog></pr-picker>`
+    await tick()
+    d.show()
+    d.querySelector('[data-key="b"]').click()
+    shut.click()
+    const closing = [p.controller.index, shut.getAttribute('aria-pressed')]
+    // Arrow keys cross a catalog and favorite cells.
+    main.innerHTML = `<pr-grid id="g" columns="4"><pr-catalog id="c"><ul></ul></pr-catalog></pr-grid>
+      <pr-grid id="h" columns="2"><pr-favorite><button type="button">one</button></pr-favorite>
+      <pr-favorite><button type="button">two</button></pr-favorite></pr-grid>`
+    catalog('c')
+    await tick()
+    const cells = [right(g.querySelector('[data-key="a"]')), right(h.querySelector('button'))]
+    return { linked, menu, closing, cells }
+  })
+  assert.deepEqual(result, {
+    linked: ['ready', 'b', 'b'], menu: ['1', 1], closing: [1, null], cells: ['Remove', 'two'],
+  })
+}
+
+// A manual dialog is the page's own. A move does not close it.
+async function manualDialogMoves(page) {
+  const result = await page.evaluate(async () => {
+    mount('<pr-dialog id="h" manual><dialog id="d">chat</dialog></pr-dialog><aside id="dock"></aside>')
+    await tick()
+    let closes = 0
+    d.addEventListener('close', () => closes++)
+    d.show()
+    dock.append(h)
+    await tick()
+    return [d.open, closes]
+  })
+  assert.deepEqual(result, [true, 0])
+}
+
+// A new catalog appended before the old one goes still has the last word in a shared list.
+async function replacedCatalog(page) {
+  const result = await page.evaluate(async () => {
+    document.querySelector('main').innerHTML = '<ul id="results"><li>loading</li></ul><div id="slot"></div>'
+    const make = (name) => {
+      const el = document.createElement('pr-catalog')
+      el.options = { items: [{ name }], list: results, render: (item) => {
+        const li = document.createElement('li')
+        li.textContent = item.name
+        return li
+      } }
+      return el
+    }
+    const first = make('old')
+    slot.append(first)
+    await tick()
+    const next = make('new')
+    slot.append(next)
+    first.remove()
+    await tick()
+    const swapped = results.textContent
+    next.remove()
+    await tick()
+    return [swapped, results.textContent]
+  })
+  assert.deepEqual(result, ['new', 'loading'])
 }
 
 // A dialog that moves closes, as it does when it leaves the page.

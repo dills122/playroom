@@ -24,6 +24,8 @@ const swappable = {
 }
 
 const mark = (host, node) => (host.dataset.prHost = node === host ? 'block' : 'wrap')
+// Removed elements that are not released yet. A newcomer may draw where one of them drew.
+const leaving = new Set()
 
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
@@ -159,14 +161,17 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
       removeEventListener('load', this.#late)
       this.#page = undefined
       delete this.dataset.prHost
-      // A dialog cannot stay modal off the page.
-      this.#target?.close?.()
+      // A dialog cannot stay modal off the page. A manual one belongs to the page.
+      if (this.#controller) this.#target.close?.()
       // A move reconnects in the same task. Release only what stayed off the page.
-      queueMicrotask(() => {
+      const leave = () => {
+        leaving.delete(leave)
         if (this.isConnected) return
         this.#observer.disconnect()
         this.#release()
-      })
+      }
+      leaving.add(leave)
+      queueMicrotask(leave)
     }
     attributeChangedCallback(name) {
       if (this.#target && ['tone', 'variant', 'disabled'].includes(name)) this.#sync()
@@ -187,6 +192,7 @@ export function register(tag, classNames = tag, native = '', mount, extra) {
       this.#queued = true
       queueMicrotask(() => {
         this.#queued = false
+        for (const leave of leaving) leave()
         if (this.isConnected) this.#mount()
       })
     }
