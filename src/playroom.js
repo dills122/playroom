@@ -109,8 +109,10 @@
   function grid(root, columns) {
     const cells = ownedButtons(root, 'button', true)
     const life = binding(cells, 'tabindex')
+    // Rebinding a focused grid won't fire a new focus event.
+    const entry = Math.max(0, cells.indexOf(root.getRootNode?.().activeElement))
     cells.forEach((cell, i) => {
-      cell.tabIndex = i === 0 ? 0 : -1
+      cell.tabIndex = i === entry ? 0 : -1
       cell.addEventListener(
         'focus',
         () => {

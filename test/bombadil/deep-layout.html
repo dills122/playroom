@@ -1,0 +1,138 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Three nested interactive boards</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/composition.css">
+<link rel="stylesheet" href="../../dist/direction.css">
+<style>
+  body { font: 16px system-ui; margin: 1rem }
+  button { padding: .6em; font: inherit }
+  #stage { margin-top: 1rem; width: 840px }
+  .pr-composition { width: 100%; background: #eee }
+  .pr-center .pr-composition { background: #ddd }
+  .pr-center .pr-center .pr-composition { background: #ccc }
+  .pr-anchor { width: 46px; height: 46px; box-sizing: border-box; padding: 0 }
+  [aria-pressed=true] { background: navy; color: white }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="large">Big case</button>
+  <button id="medium">Medium case</button>
+  <button id="small">Small case</button>
+  <button id="rotate">Rotate viewport</button>
+  <button id="mount">Reverse mount order</button>
+  <button id="inner">Rebind middle</button>
+  <button id="mirror">Mirror inner</button>
+  <button id="zoom">Zoom case</button>
+  <section id="stage" data-pr-scope></section>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/direction.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const stage = $('#stage'), widths = { large: 840, medium: 640, small: 480 }
+let container = stage, width = 840, insideFirst = true, mirrored = false, zoom = false
+const boards = [], outputs = [], layouts = [], selected = ['l','l','l']
+const expected = [], saved = [], cutoffs = [560,470,280], shares = [.64,.60]
+let firstFrame = [], focus
+for (let i = 0; i < 3; i++) {
+  container.innerHTML = `
+    <pr-picker class="pr-composition" data-pr-link="wing">
+      <button class="pr-anchor" data-key="l">L${i}</button>
+      <button class="pr-anchor" data-key="r">R${i}</button>
+      ${i < 2 ? '<section class="pr-center" data-pr-scope></section>' : ''}
+    </pr-picker>
+    <output data-pr-output="wing" hidden></output>`
+  boards.push(container.firstElementChild)
+  outputs.push(container.lastElementChild)
+  container = boards[i].querySelector('.pr-center')
+}
+await import('../../dist/elements.js')
+await tick()
+Playroom.autoLinks(stage, { onChange: d => saved.push([boards.indexOf(d.source), d.value]) })
+function mount(i) {
+  layouts[i]?.destroy()
+  function frame(y) {
+    const left = i === 2 ? 25 : 10
+    const links = [[left, y], [100-left, y]]
+    if (i === 2 && mirrored) links.reverse()
+    return { kind: 'free', links, ratio: 165, artSize: 100 * (shares[i] || .5), protect: 0 }
+  }
+  layouts[i] = Playroom.direction(boards[i], {
+    threshold: cutoffs[i], gap: 2, phone: frame(65), wide: frame(35),
+  })
+}
+function mountAll() {
+  ;(insideFirst ? [2,1,0] : [0,1,2]).forEach(mount)
+  // Inner boards initially measure their parent before its center has a width.
+  // Keep ?cold for the unassisted first frame before ResizeObserver catches up.
+  if (insideFirst && !params.has('cold')) {
+    layouts[1].refresh()
+    layouts[2].refresh()
+  }
+  requestAnimationFrame(() => { firstFrame = measure() })
+}
+mountAll()
+await tick()
+function measure() {
+  const misses = []
+  let w = width
+  const root = stage.getBoundingClientRect()
+  const cx = root.x + root.width / 2, cy = root.y + root.height / 2
+  for (const [i, board] of boards.entries()) {
+    const r = board.getBoundingClientRect()
+    if (Math.hypot(r.x + r.width / 2 - cx, r.y + r.height / 2 - cy) > 1)
+      misses.push([i, 'off center', r.x, r.y])
+    const compact = w < cutoffs[i]
+    const report = layouts[i].report
+    if (report.reason || report.compact !== compact) misses.push([i, 'frame', report.reason, report.variant])
+    if (Math.abs(r.width - w * (zoom ? .85 : 1)) > 1) misses.push([i, 'width', r.width, w])
+    const left = i === 2 ? .25 : .1
+    for (const [j, cell] of Array.from(board.querySelectorAll(':scope > button')).entries()) {
+      const side = i === 2 && mirrored ? 1-j : j
+      const cx = r.left + r.width * (side ? 1-left : left), cy = r.top + r.height * (compact ? .65 : .35)
+      const box = cell.getBoundingClientRect()
+      if (Math.hypot(cx - box.x - box.width/2, cy - box.y - box.height/2) > 1)
+        misses.push([i, cell.textContent, 'misplaced', cx, cy, box.x, box.y])
+      if (document.elementFromPoint(cx, cy) !== cell) misses.push([i, cell.textContent, 'blocked'])
+    }
+    w *= shares[i] || 1
+  }
+  return misses
+}
+const act = observe(check => {
+  check('geometry', 'first mount or viewport pass', firstFrame, [])
+  check('geometry', 'settled hit positions', measure(), [])
+  check('ownership', 'nested selections', outputs.map(out => out.value), selected)
+  check('reports', 'one local change', saved, expected)
+  if (focus) check('focus', 'focused leaf retained', document.activeElement === focus, true)
+}, 6)
+$('#tools').addEventListener('click', event => {
+  const b = event.target.closest('button')
+  if (!b) return
+  firstFrame = []
+  focus = null
+  if (b.dataset.key) {
+    const i = boards.indexOf(b.parentElement)
+    if (selected[i] !== b.dataset.key) expected.push([i, selected[i] = b.dataset.key])
+  } else {
+    focus = boards[2].querySelector('button[data-key=' + selected[2] + ']')
+    focus.focus()
+    if (widths[b.id]) width = widths[b.id]
+    if (b.id === 'mount') { insideFirst = !insideFirst; mountAll() }
+    if (b.id === 'inner') mount(1)
+    if (b.id === 'mirror') { mirrored = !mirrored; mount(2) }
+    if (b.id === 'zoom') zoom = !zoom
+    if (b.id === 'rotate') width = width === 840 ? 480 : 840
+    stage.style.width = width + 'px'
+    stage.style.transformOrigin = 'top left'
+    stage.style.transform = 'scale(' + (zoom ? .85 : 1) + ')'
+    if (b.id === 'rotate') {
+      window.dispatchEvent(new Event('resize'))
+      firstFrame = measure()
+    }
+  }
+  act(b.textContent)
+}, true)
+if (fault) boards[2].style.translate = '17px 0'
+</script>

@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Arrow navigation across column changes</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 16px system-ui; padding: 1rem }
+  button { font: inherit; padding: .7em }
+  pr-grid { display: grid; gap: 6px; margin-block: 12px }
+  [aria-pressed=true] { background: navy; color: white }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="start">Focus seat five</button>
+  <button id="portrait">Phone width</button>
+  <button id="wide">Wide width</button>
+  <button id="tablet">Tablet width</button>
+  <button id="burst">Rotate twice</button>
+  <button id="remount">Refresh grid</button>
+  <pr-picker data-pr-link="seat">
+    <pr-grid columns="4" data-test-arrows></pr-grid>
+  </pr-picker>
+  <select aria-label="Seat" data-pr-link="seat"></select>
+  <output data-pr-output="seat"></output>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const grid = $('pr-grid'), keys = Array.from('abcdefgh')
+for (const key of keys) {
+  const cell = document.createElement('button')
+  cell.dataset.key = key
+  cell.textContent = 'Seat ' + key
+  grid.append(cell)
+  $('select').add(new Option(key, key))
+}
+const cells = Array.from(grid.children)
+let columns = 4, focus = 0, selected = 'a', engaged = false
+const changes = [], expected = []
+function resize(count) {
+  columns = count
+  grid.style.gridTemplateColumns = 'repeat(' + columns + ', 108px)'
+  grid.setAttribute('columns', columns)
+}
+resize(columns)
+await import('../../dist/elements.js')
+await tick()
+Playroom.autoLinks($('#tools'), { onChange: d => changes.push(d.value) })
+await tick()
+const act = observe(check => {
+  check('focus', 'roving entry follows seat', cells.filter(c => c.tabIndex === 0).map(c => c.dataset.key), [keys[focus]])
+  if (engaged) check('focus', 'same focused node', document.activeElement === cells[focus], true)
+  check('geometry', 'visible columns', cells.filter(c => c.offsetTop === cells[0].offsetTop).length, columns)
+  check('selection', 'seat stays selected', $('output').value, selected)
+  check('selection', 'menu agrees', $('select').value, selected)
+  check('selection', 'one pressed seat', cells.filter(c => c.ariaPressed === 'true').map(c => c.dataset.key), [selected])
+  check('reports', 'only activation saves', changes, expected)
+})
+grid.addEventListener('keydown', e => {
+  const direction = {
+    ArrowUp: -columns, ArrowDown: columns,
+    ArrowLeft: focus % columns ? -1 : 0,
+    ArrowRight: focus % columns < columns - 1 ? 1 : 0,
+  }[e.key]
+  if (direction === undefined) return
+  if (cells[focus + direction]) focus += direction
+  act(e.key)
+}, true)
+window.addEventListener('resize', () => {
+  resize(innerWidth < 500 ? 2 : innerWidth < 800 ? 3 : 4)
+  act('viewport width ' + innerWidth)
+})
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return
+  engaged = e.shiftKey && e.target === $('select')
+  act(e.shiftKey ? 'backwards into grid' : 'leave grid')
+}, true)
+$('#tools').addEventListener('click', e => {
+  const button = e.target.closest('button')
+  if (!button) return
+  engaged = true
+  if (grid.contains(button)) {
+    focus = cells.indexOf(button)
+    if (selected !== keys[focus]) expected.push(selected = keys[focus])
+  } else if (button.id === 'start') focus = 4
+  // Start the width change with keyboard focus inside the grid.
+  cells[focus].focus()
+  const sizes = { wide: 4, portrait: 2, tablet: 3 }
+  if (sizes[button.id]) resize(sizes[button.id])
+  if (button.id === 'burst') { resize(2); resize(4) }
+  if (button.id === 'remount') grid.refresh()
+  act(button.textContent)
+}, true)
+if (fault) cells[0].tabIndex = -1
+</script>
