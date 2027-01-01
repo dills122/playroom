@@ -270,23 +270,6 @@ async function perElement() {
   await act('tabs', click('pr-tabs [role=tab]:last-child'), [])
   await act('tabs', key('pr-tabs [role=tab]:last-child', 'ArrowLeft'), [0])
 
-  // A drag is one choice, made on release. The draw callback still follows every move.
-  await page.evaluate(() => {
-    const split = document.querySelector('pr-split')
-    split.style.cssText = 'display:grid;width:600px;grid-template-columns:var(--pr-pane) 20px 1fr'
-    split.controller.set(35)
-    split.scrollIntoView()
-    clear()
-  })
-  const grip = await page.locator('pr-split [role=separator]').boundingBox()
-  const pane = await page.locator('pr-split').boundingBox()
-  await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2)
-  await page.mouse.down()
-  for (const percent of [0.4, 0.45, 0.5]) await page.mouse.move(pane.x + pane.width * percent, grip.y + grip.height / 2)
-  expect('split while dragging', await page.evaluate(() => [log.split.change.length, log.split.update > 1]), [0, true])
-  await page.mouse.up()
-  expect('split on release', await page.evaluate(() => log.split.change), [50])
-
   // The viewer: code opens it, the visitor moves through it and closes it.
   await page.evaluate(() => {
     const viewer = document.querySelector('pr-viewer')
@@ -421,6 +404,38 @@ async function perElement() {
   await page.close()
 }
 
+// The long fixture above can scroll between measuring the separator and
+// pressing it. Give this real pointer gesture a stable, visible pane of its own.
+async function splitDrag() {
+  const page = await open()
+  await page.evaluate(() => {
+    document.body.dataset.playroom = 'midnight'
+    document.body.innerHTML = '<pr-split class="pr-split" style="width:600px;height:160px">' +
+      '<div>Left</div><div role="separator" tabindex="0"></div><div>Right</div></pr-split>'
+  })
+  const pane = page.locator('pr-split')
+  const grip = pane.getByRole('separator')
+  await page.waitForFunction(() => !!document.querySelector('pr-split').controller)
+  await pane.evaluate(split => {
+    split.controller.set(35)
+    window.drag = { updates: 0, choices: [], captured: false }
+    split.addEventListener('pr-update', () => drag.updates++)
+    split.addEventListener('pr-change', e => drag.choices.push(e.detail.value))
+    split.addEventListener('pointerdown', e => { drag.captured = e.target.hasPointerCapture(e.pointerId) })
+  })
+  await grip.hover()
+  await page.mouse.down()
+  expect('split captured the pointer', await page.evaluate(() => drag.captured), true)
+  const box = await pane.boundingBox()
+  for (const percent of [0.4, 0.45, 0.5])
+    await page.mouse.move(box.x + box.width * percent, box.y + box.height / 2)
+  expect('split while dragging', await page.evaluate(() => [drag.choices.length, drag.updates > 1]), [0, true])
+  await page.mouse.up()
+  expect('split on release', await page.evaluate(() => drag.choices), [50])
+  expect('split page errors', page.errors, [])
+  await page.close()
+}
+
 const buttons = ['a', 'b', 'c'].map((k) => '<button type="button" data-key="' + k + '">' + k + '</button>').join('')
 const menu = '<option>a</option><option>b</option><option>c</option>'
 
@@ -552,7 +567,7 @@ async function explicitLinks() {
 }
 
 try {
-  for (const run of [perElement, automaticLinks, explicitLinks]) {
+  for (const run of [perElement, splitDrag, automaticLinks, explicitLinks]) {
     try {
       await run()
     } catch (error) {
