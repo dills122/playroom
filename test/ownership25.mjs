@@ -442,8 +442,9 @@ async function settled(p) {
       <form><select data-pr-link="g">${options}</select></form>`
   })
   const result = {}
+  // Timers set during a real click can fire late, and the rescan waits on them.
   const read = async () => {
-    await p.evaluate(() => tick())
+    await p.evaluate(() => new Promise((resolve) => setTimeout(resolve, 200)))
     return p.evaluate(() => read())
   }
 
@@ -578,6 +579,61 @@ async function forgotten(p) {
       for (const el of menus) el.innerHTML = list(...keys)
       result[name] = await read()
     }
+    // Once reset() has returned, refresh() checks at once and restore() works.
+    const reload = (...keys) => {
+      for (const el of menus) el.innerHTML = list(...keys)
+    }
+    await start(both)
+    choose('blue')
+    form.reset()
+    reload('red', 'blue', 'green')
+    const status = owner.refresh('g').status
+    const restored = owner.restore('g', 'green')
+    result.restored = [status, restored, ...(await read())]
+
+    // A restore made after a reset is newer than it.
+    await start(both)
+    choose('blue')
+    form.reset()
+    owner.refresh('g')
+    owner.restore('g', 'blue')
+    await tick()
+    for (const el of menus) el.add(new Option('green'))
+    result.restoredLater = await read()
+
+    // A new default that the old link does not know, loaded in the reset's task.
+    await start(both)
+    choose('blue')
+    form.reset()
+    reload('green', 'red', 'blue')
+    result.atOnce = await read()
+
+    // The link missed a reset while its root was away. A later choice still wins.
+    const box = document.createElement('div')
+    main.replaceChildren(box)
+    await start(both, box)
+    choose('blue')
+    box.remove()
+    form.reset()
+    main.replaceChildren(box)
+    choose('red')
+    choose('blue')
+    await tick()
+    for (const el of menus) el.add(new Option('green'))
+    result.afterMissed = await read()
+
+    // A disabled first option is not the default.
+    const button = (key, off = '') => `<button type="button" data-key="${key}"${off}>${key}</button>`
+    await start(`<pr-picker data-pr-link="g">${button('blue')}${button('red')}${button('gold', ' disabled')}</pr-picker>
+      <form><select id="a" data-pr-link="g"><option disabled>gold</option>${list('red', 'blue')}</select></form>`)
+    choose('blue')
+    menus[0].add(new Option('green'))
+    await tick()
+    form.reset()
+    await tick()
+    main.querySelector('pr-picker').insertAdjacentHTML('beforeend', button('green'))
+    result.disabledFirst = await read()
+
     owner.destroy()
     host.remove()
     return result
@@ -589,6 +645,11 @@ async function forgotten(p) {
     refreshed: ['ready', 'red', 'red', 'red'],
     reloaded: ['ready', 'red', 'red', 'red'],
     redefaulted: ['ready', 'green', 'green', 'green'],
+    restored: ['ready', true, 'ready', 'green', 'green', 'green'],
+    restoredLater: ['ready', 'blue', 'blue', 'blue'],
+    atOnce: ['ready', 'green', 'green', 'green'],
+    afterMissed: ['ready', 'blue', 'blue', 'blue'],
+    disabledFirst: ['ready', 'red', 'red'],
   })
 }
 

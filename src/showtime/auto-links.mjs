@@ -75,7 +75,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   const buttons = new WeakMap()
   const failures = new WeakMap()
   const waiting = new Set()
-  let groups = [], queued = false, stopped = false, scanning = false, resets = 0, clock = 0, watched
+  const pending = new Map()
+  let groups = [], queued = false, stopped = false, scanning = false, clock = 0, watched
   const find = (name, scope) => groups.find(g => g.name === name && g.scope === scope)
   const scopeOf = host => {
     const boundary = host.closest('[data-pr-scope]')
@@ -108,7 +109,11 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       // Only undefined is omitted. A null from a missed lookup matches nothing.
       const at = scope === undefined ? locate(name) : scope
       if (scope === undefined && !at) console.warn(ambiguous(name))
-      return find(name, at)?.link?.restore({ [name]: value }) ?? false
+      const group = find(name, at)
+      const done = group?.link?.restore({ [name]: value }) ?? false
+      // What the page restores is newer than any reset before it.
+      if (done) { group.chosen = ++clock; group.reset = undefined }
+      return done
     },
     whenReady(name, callback, scope) {
       const cancel = () => { waiting.delete(check) }
@@ -134,7 +139,13 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       }
       return cancel
     },
-    refresh, destroy,
+    // Fields are final once a reset has been dispatched, so an explicit
+    // refresh does not wait for the timer.
+    refresh(name, scope) {
+      for (const [settle, event] of pending) if (!event.eventPhase) settle()
+      return refresh(name, scope)
+    },
+    destroy,
   }
   if (signal?.aborted) { stopped = true; return api }
   const observer = new MutationObserver(records => {
@@ -202,8 +213,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     }
   }
   // Fields change after the reset event, and a link applies them in a timeout of
-  // its own, so nothing rescans until then. A reset that nothing canceled voids
-  // the remembered choice, unless the link already shows its result.
+  // its own, so no rescan runs until then. A reset that nothing canceled voids
+  // the remembered choice, unless something newer has chosen, the link included.
   function resetting(event) {
     const at = ++clock
     // A shadow tree's event loses its target once dispatched. Read it now.
@@ -212,16 +223,15 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       return field ? [[group, field]] : []
     })
     if (!owned.length) return
-    resets++
-    setTimeout(() => setTimeout(() => {
-      resets--
+    function settle() {
+      if (!pending.delete(settle)) return
       if (!event.defaultPrevented)
         for (const [group, field] of owned)
-          if (!(group.chosen > at))
-            group.reset = group.status === 'ready' &&
-              group.link.value[group.name] === field.value ? undefined : field
+          if (!(group.chosen > at)) group.reset = field
       schedule()
-    }))
+    }
+    pending.set(settle, event)
+    setTimeout(() => setTimeout(settle))
   }
   // A map reports every layout pass, including its own selection paints.
   // Retire the listener only for an actual change to the set of keys.
@@ -273,7 +283,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     // else: a link that could not apply the reset wrote the old key back.
     const native = parts.find(item => item.field && item.field === group.reset) || parts.find(item => item.field)
     const options = native?.field ? [...native.field.options] : []
-    const authored = [...options].reverse().find(o => o.defaultSelected) || (group.reset && options[0])
+    const authored = [...options].reverse().find(o => o.defaultSelected) ||
+      (group.reset && options.find(o => !o.matches(':disabled')))
     const preferred = previous == null && !group.reset
       ? native?.current ?? parts[0].current : authored?.value
     const initial = [previous, preferred, ...parts[0].available].find(key =>
@@ -283,6 +294,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         initial: { [name]: initial },
         render(state, source) {
           const value = state[name]
+          // The visitor, or the link applying a reset.
+          if (source) { group.chosen = ++clock; group.reset = undefined }
           display(group.views, value)
           render?.({ name, scope, value, source })
         },
@@ -304,11 +317,11 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     const named = name !== undefined
     const at = named ? scope === undefined ? locate(name) : scope : root
     // Fields still hold old values while a reset is pending. It rescans after.
-    if (!stopped && !scanning && !resets && at) scan(named && { name, scope: at })
+    if (!stopped && !scanning && !pending.size && at) scan(named && { name, scope: at })
     if (!named) return
     const group = find(name, at)
     if (group && !scanning) return snapshot(group)
-    const message = stopped ? 'This link owner was destroyed.' : scanning || resets
+    const message = stopped ? 'This link owner was destroyed.' : scanning || pending.size
       ? 'Refresh after rendering finishes.'
       : !at && scope === undefined ? ambiguous(name)
       : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
