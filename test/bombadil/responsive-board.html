@@ -1,0 +1,131 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Resizing a linked drawing and its directory</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { font: 16px system-ui; margin: 20px }
+  button { padding: .6em; font: inherit }
+  pr-connected { display: block; width: 600px }
+  nav, pr-picker, section { display: flex; gap: .5em; margin-bottom: .5em }
+  pre { white-space: pre-wrap }
+  #labels, #pin { position: absolute; pointer-events: none }
+</style>
+<main id="tools">
+  <section>
+    <button id="wide">Wide board</button>
+    <button id="tall">Tall board</button>
+    <button id="exact">Exact fit</button>
+    <button id="tiny">Below minimum</button>
+    <button id="wall">Toggle obstacle</button>
+    <button id="turn">Move stops</button>
+    <button id="handoff">Focus into fallback</button>
+  </section>
+  <nav><button data-key="c">List C</button><button data-key="a">List A</button><button data-key="b">List B</button></nav>
+  <pr-picker data-pr-link="stop">
+    <button data-key="a">Pick A</button><button data-key="b">Pick B</button><button data-key="c">Pick C</button>
+  </pr-picker>
+  <output data-pr-output="stop"></output>
+  <pr-connected data-pr-link="stop"></pr-connected>
+  <div id="labels"></div><span id="pin"></span>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const board = $('pr-connected')
+const pin = $('#pin')
+const keys = ['a', 'b', 'c']
+const widths = { wide: 600, tall: 360, exact: 220, tiny: 219 }
+let width = 600, value = 0, blocked = false, selected = 'a', handoff = false
+const changes = [], expected = []
+function frame(tall) {
+  const layers = keys.map((key, i) => ({
+    key, type: 'control', label: 'Map ' + key, width: 72, height: 72,
+    x: tall ? [90, 270, 180][i] : 100 + i * 200,
+    y: tall ? [85, 85, 255][i] : 100,
+    bind: { dy: [0, 30] },
+  }))
+  return tall ? { width: 360, height: 360, layers: layers.reverse() }
+    : { width: 600, height: 240, layers }
+}
+board.options = {
+  project: { format: 'playroom-connected', version: 1, title: 'Stations', parameter: 'Time',
+    value, selected, wide: frame(false), tall: frame(true) },
+  breakpoint: 500,
+  hints: $('#labels'),
+  directory: { root: $('nav') },
+  attachments: [{ element: pin, offsetX: fault ? .7 : 0 }],
+  obstacles: frame => blocked
+    ? [{ key: 'wall', x: frame.width === 600 ? 100 : 90, y: 100, width: 80, height: 80 }]
+    : [],
+}
+await tick()
+const owner = Playroom.autoLinks($('#tools'), {
+  onChange: detail => changes.push([detail.previous, detail.value]),
+})
+await tick()
+const act = observe(check => {
+  const report = board.controller.report
+  const tall = width < 500
+  const fallback = width < 220 || blocked
+  const box = board.getBoundingClientRect()
+  check('geometry', 'frame follows width', report.variant, tall ? 'tall' : 'wide')
+  check('geometry', 'minimum target and obstacle', report.fallback, fallback)
+  check('geometry', 'obstruction is diagnosed', report.issues.some(i => i.code === 'obstructed'), blocked)
+  check('geometry', 'target at 44px stays drawn', report.issues.some(i => i.code === 'under-44px'), width < 220)
+  check('geometry', 'rendered fallback', board.hasAttribute('data-directory'), fallback)
+  check('geometry', 'attachment detached', pin.hasAttribute('data-pr-detached'), fallback)
+  check('selection', 'owner', owner.groups[0]?.value, selected)
+  check('selection', 'output', $('output').value, selected)
+  check('selection', 'scene selection', report.selected, selected)
+  check('reports', 'no saves from resize', changes, expected)
+  if (handoff) check('focus', 'focus moves to matching text button', document.activeElement.textContent, 'List ' + selected.toUpperCase())
+  for (const sel of ['nav', 'pr-picker', 'pr-connected']) {
+    check('selection', sel, all(sel + ' [aria-pressed=true]').map(b => b.dataset.key), [selected])
+  }
+  check('targets', 'one box per target', all('.pr-hit').length, keys.length)
+  for (const [i, key] of keys.entries()) {
+    const hit = board.querySelector('[data-key="' + key + '"]')
+    const rect = hit.getBoundingClientRect()
+    const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2
+    check('targets', 'pointer reaches ' + key, document.elementFromPoint(cx, cy)?.closest('button') === hit, true)
+    check('targets', 'target size ' + key, Math.min(rect.width, rect.height) >= 43.95, true)
+    const label = $('[data-spot="' + key + '"]')
+    check('geometry', 'hint visibility ' + key, label.hidden, fallback)
+    if (fallback) continue
+    const x = (tall ? [90, 270, 180][i] / 360 : (100 + 200 * i) / 600)
+    const y = ((tall ? [85, 85, 255][i] : 100) + value * .3) / (tall ? 360 : 240)
+    check('geometry', 'horizontal center ' + key, Math.abs(cx - box.left - box.width * x) < 1, true)
+    check('geometry', 'vertical center ' + key, Math.abs(cy - box.top - box.height * y) < 1, true)
+    if (selected === key) {
+      for (const [axis, expected] of [['x', x], ['y', y]]) {
+        const percent = parseFloat(pin.style.getPropertyValue('--pr-' + axis))
+        check('geometry', 'selected pin ' + axis, Math.abs(percent - expected * 100) < .01, true)
+      }
+    }
+  }
+}, 4)
+$('#tools').addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const key = button.dataset.key
+  if (key && selected !== key) {
+    expected.push([selected, key])
+    selected = key
+  }
+  handoff = button.id === 'handoff'
+  if (button.id in widths) width = widths[button.id]
+  if (button.id === 'wall') blocked = !blocked
+  if (button.id === 'turn') value = (value + 25) % 125
+  if (handoff) {
+    width = 219
+    board.querySelector('[data-key="' + selected + '"]').focus()
+  }
+  if (button.id) {
+    board.style.width = width + 'px'
+    if (button.id === 'wall' || button.id === 'turn' || handoff) board.controller.set(value)
+  }
+  act(button.textContent)
+}, true)
+</script>

@@ -1,0 +1,113 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hit testing a moving scene with live SVG connections</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { margin: 18px; font: 16px system-ui }
+  button { padding: .6em; font: inherit }
+  pr-connected { display: block; width: 540px; margin: 12px }
+  pre { white-space: pre-wrap }
+  .shifted [data-layer="wire"] svg { translate: 17px 0 }
+</style>
+<main id="tools">
+  <button id="turn">Turn wheel</button>
+  <button id="half">Center wheel</button>
+  <button id="mirror">Flip group</button>
+  <button id="shrink">Change scale</button>
+  <button id="move">Shift joint</button>
+  <button id="wire">Change wire</button>
+  <button id="swap">Swap ends</button>
+  <button id="code">Select in code</button>
+  <pr-connected></pr-connected>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/elements.js"></script>
+<script type="module">
+const board = $('pr-connected')
+const points = { red: [-105, 0], blue: [105, 0], green: [0, -105] }
+const keys = Object.keys(points)
+let value = 50, mirrored = false, compact = false, shift = 0, wire = 0, reverse = false
+let selected = 'red', presses = 0, activated = 0
+const kinds = ['straight', 'elbow', 'curve', 'cable']
+function project() {
+  const pads = keys.map(key => ({
+    key, label: 'Dock ' + key, type: 'control', parent: 'wheel', width: 80, height: 80,
+    x: 270 + points[key][0], y: 210 + points[key][1], shape: 'circle',
+  }))
+  return {
+    format: 'playroom-connected', version: 1, title: 'Crane', parameter: 'Rotation', value, selected,
+    wide: { width: 540, height: 420, layers: [
+      { type: 'group', key: 'base', label: 'Frame', x: 270, y: 210, dx: shift },
+      { type: 'group', key: 'wheel', label: 'Arm', parent: 'base', x: 270, y: 210,
+        mirrorX: mirrored, bind: { angle: [-60, 60] } },
+      { type: 'joint', key: 'hub', label: 'Hub', parent: 'base', x: 270, y: 210 },
+      { type: 'connector', key: 'wire', label: 'Wire', kind: kinds[wire], stroke: 3,
+        from: reverse ? '$selected' : 'hub', to: reverse ? 'hub' : '$selected' },
+      ...pads,
+    ] },
+  }
+}
+board.options = { project: project() }
+board.classList.toggle('shifted', fault)
+board.addEventListener('pr-activate', () => activated++)
+await tick()
+const act = observe(check => {
+  const box = board.getBoundingClientRect()
+  const scale = compact ? .75 : 1
+  const hub = [box.left + (270 + shift) * scale, box.top + 210 * scale]
+  const angle = (value * 1.2 - 60) * Math.PI / 180
+  // Independent rigid body transform. Never take expected points from the layout report.
+  function position(key) {
+    const [dx, dy] = points[key]
+    const x = mirrored ? -dx : dx
+    return [
+      hub[0] + (x * Math.cos(angle) - dy * Math.sin(angle)) * scale,
+      hub[1] + (x * Math.sin(angle) + dy * Math.cos(angle)) * scale,
+    ]
+  }
+  check('reports', 'one activation for each physical press', activated, presses)
+  check('selection', 'selected key', board.controller.report.selected, selected)
+  check('geometry', 'no collisions', board.controller.report.fallback, false)
+  for (const key of keys) {
+    const [x, y] = position(key)
+    const node = board.querySelector('[data-key="' + key + '"]')
+    const r = node.getBoundingClientRect()
+    check('geometry', 'center of ' + key, Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y) < 1, true)
+    check('targets', 'click at expected center ' + key, document.elementFromPoint(x, y) === node, true)
+    check('selection', 'active state ' + key, node.ariaPressed, String(key === selected))
+  }
+  const path = board.querySelector('[data-layer="wire"] path')
+  const endpoints = [hub, position(selected)]
+  if (reverse) endpoints.reverse()
+  for (const [index, [x, y]] of endpoints.entries()) {
+    const point = path.getPointAtLength(index * path.getTotalLength()).matrixTransform(path.getScreenCTM())
+    check('geometry', 'wire end ' + index, Math.hypot(point.x - x, point.y - y) < 1, true)
+  }
+}, 4)
+$('#tools').addEventListener('click', event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const id = button.id
+  if (button.dataset.key) {
+    selected = button.dataset.key
+    presses++
+  } else if (id === 'shrink') {
+    compact = !compact
+    board.style.width = compact ? '405px' : '540px'
+  } else if (id === 'turn' || id === 'half') {
+    value = id === 'turn' ? (value + 25) % 125 : 50
+    board.controller.set(value)
+  } else if (id === 'code') {
+    selected = keys[(keys.indexOf(selected) + 1) % keys.length]
+    board.controller.select(selected)
+  } else {
+    if (id === 'mirror') mirrored = !mirrored
+    if (id === 'swap') reverse = !reverse
+    if (id === 'move') shift = shift ? 0 : 34
+    if (id === 'wire') wire = (wire + 1) % kinds.length
+    board.controller.update(project())
+  }
+  act(button.textContent)
+}, true)
+</script>

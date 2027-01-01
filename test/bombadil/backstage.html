@@ -1,0 +1,118 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Maps that resize behind tabs</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { font: 16px system-ui; padding: 1em }
+  button { font: inherit; padding: .6em }
+  pr-connected { display: block }
+  pr-tabs, pr-picker, pr-sequence { display: flex; gap: .4em; margin: .4em 0 }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <pr-tabs role="tablist" aria-label="Floor">
+    <button role="tab" aria-controls="north">North floor</button>
+    <button role="tab" aria-controls="south">South floor</button>
+  </pr-tabs>
+  <button id="next">Advance hidden floor</button>
+  <button id="resize">Resize hidden floor</button>
+  <button id="reorder">Redraw hidden picker</button>
+  <section role="tabpanel" data-pr-scope id="north"></section>
+  <section role="tabpanel" data-pr-scope id="south" hidden></section>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const tools = $('#tools'), panels = all('section')
+const keys = ['a', 'b', 'c'], order = ['c', 'b', 'a']
+const selected = ['a', 'a'], compact = [false, false]
+const saves = [], expected = [], events = []
+let visible = 0
+const frame = tall => ({
+  width: tall ? 180 : 450, height: tall ? 240 : 96,
+  layers: keys.map((key, i) => ({
+    type: 'control', key, label: 'Find ' + key, width: 90, height: 60,
+    x: tall ? 90 : 75 + 150 * i, y: tall ? 40 + i * 80 : 48,
+  })),
+})
+for (const panel of panels) {
+  panel.innerHTML = `
+    <pr-picker data-pr-link="room"><pr-grid columns="3">
+      <button data-key="a">Visit A</button><button data-key="b">Visit B</button><button data-key="c">Visit C</button>
+    </pr-grid></pr-picker>
+    <pr-sequence data-pr-link="room"><button>Previous room</button><button>Next room</button></pr-sequence>
+    <output data-pr-output="room"></output>
+    <pr-connected data-pr-link="room" style="width:450px"></pr-connected>`
+  const seq = panel.querySelector('pr-sequence')
+  seq.options = { items: order, initial: false, end: 'wrap',
+    previous: seq.firstElementChild, next: seq.lastElementChild }
+  panel.querySelector('pr-connected').options = {
+    project: { format: 'playroom-connected', version: 1, title: panel.id,
+      parameter: 'Day', value: 0, wide: frame(false), tall: frame(true) },
+    breakpoint: 300,
+  }
+}
+await import('../../dist/elements.js')
+await tick()
+const record = d => [d.source.closest('section').id, d.previous, d.value, d.source.localName]
+Playroom.autoLinks(tools, { onChange(d) {
+  saves.push(record(d))
+  if (fault) saves.push(record(d))
+} })
+tools.addEventListener('pr-link-change', e => events.push(record(e.detail)))
+await tick()
+const act = observe(check => {
+  check('reports', 'one save per visitor change', saves, expected)
+  check('reports', 'bubbled changes', events, expected)
+  check('selection', 'shown panel', panels.filter(p => !p.hidden).map(p => p.id), [panels[visible].id])
+  for (const [i, panel] of panels.entries()) {
+    const map = panel.querySelector('pr-connected')
+    const want = selected[i]
+    check('ownership', panel.id + ' output', panel.querySelector('output').value, want)
+    check('ownership', panel.id + ' map', map.controller.report.selected, want)
+    check('ownership', panel.id + ' sequence', panel.querySelector('pr-sequence').controller.index, order.indexOf(want))
+    check('ownership', panel.id + ' picker',
+      Array.from(panel.querySelectorAll('pr-picker [aria-pressed=true]'), b => b.dataset.key), [want])
+    if (i !== visible) continue
+    check('geometry', 'drawing on reveal', map.controller.report.variant, compact[i] ? 'tall' : 'wide')
+    check('geometry', 'room targets fit', map.controller.report.fallback, false)
+    const rect = map.getBoundingClientRect()
+    for (const [j, key] of keys.entries()) {
+      const x = rect.left + (compact[i] ? 90 : 75 + 150 * j)
+      const y = rect.top + (compact[i] ? 40 + j * 80 : 48)
+      const hit = document.elementFromPoint(x, y)?.closest('button')
+      check('targets', 'revealed ' + key, hit === map.querySelector('[data-key="' + key + '"]'), true)
+    }
+  }
+}, 4)
+tools.addEventListener('keydown', e => {
+  if (e.target.role !== 'tab') return
+  const next = { Home: 0, End: 1, ArrowLeft: 1 - visible, ArrowRight: 1 - visible }[e.key]
+  if (next !== undefined) { visible = next; act(e.key) }
+}, true)
+const advance = (i, n) => order[(order.indexOf(selected[i]) + n + order.length) % order.length]
+tools.addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  const other = 1 - visible, hidden = panels[other]
+  if (b.role === 'tab') visible = panels.findIndex(p => p.id === b.getAttribute('aria-controls'))
+  else if (b.id === 'next') {
+    selected[other] = advance(other, 1)
+    hidden.querySelector('pr-sequence').controller.next()
+  } else if (b.id === 'resize') {
+    compact[other] = !compact[other]
+    hidden.querySelector('pr-connected').style.width = compact[other] ? '180px' : '450px'
+  } else if (b.id === 'reorder') {
+    const grid = hidden.querySelector('pr-grid')
+    grid.replaceChildren(...Array.from(grid.children, b => b.cloneNode(true)).reverse())
+  } else {
+    const source = b.closest('pr-picker,pr-connected,pr-sequence')
+    const key = b.dataset.key || advance(visible, b === source.firstElementChild ? -1 : 1)
+    const previous = selected[visible]
+    if (key !== previous) expected.push([panels[visible].id, previous, key, source.localName])
+    selected[visible] = key
+  }
+  act(b.textContent)
+}, true)
+</script>

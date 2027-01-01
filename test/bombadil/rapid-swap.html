@@ -1,0 +1,127 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Rebuild the partners of a live selection</title>
+<link rel="icon" href="data:,">
+<style>
+  body { font: 16px system-ui; padding: 1rem }
+  button, select { padding: .55em; font: inherit }
+  nav, form, pr-tabs { display: flex; gap: .5em; margin-block: 1em; flex-wrap: wrap }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <nav>
+    <button id="burst">Replace three times</button>
+    <button id="late">Old field changes</button>
+    <button id="reset">Reset then restore</button>
+    <button id="render">Replace on save</button>
+    <button id="choose">Change native field</button>
+    <button id="swap">Swap controls</button>
+    <button id="reorder">Reorder picker</button>
+  </nav>
+  <form><pr-select data-pr-link="book"></pr-select></form>
+  <pr-picker data-pr-link="book"></pr-picker>
+  <pr-tabs role="tablist" aria-label="Book" data-pr-link="book">
+    <button role="tab" data-key="b" aria-controls="b">Show B</button>
+    <button role="tab" data-key="a" aria-controls="a">Show A</button>
+    <button role="tab" data-key="c" aria-controls="c">Show C</button>
+  </pr-tabs>
+  <section role="tabpanel" id="a">A</section><section role="tabpanel" id="b">B</section>
+  <section role="tabpanel" id="c">C</section>
+  <output data-pr-output="book"></output>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/auto-links.js"></script>
+<script type="module">
+const keys = ['a','b','c'], order = ['b','a','c']
+const reports = [], saves = [], expected = []
+let wanted = 'a', render = false, revision = 0
+const next = key => keys[(keys.indexOf(key) + 1) % keys.length]
+function replace() {
+  // Keep the tabs mounted so the group retains the visitor's key. Replace
+  // all the other partners, deliberately giving the field a different value.
+  const menu = document.createElement('select')
+  menu.setAttribute('aria-label', 'Book')
+  for (const key of keys) menu.add(new Option(key, key, key === 'a', key === next(wanted)))
+  $('pr-select').replaceChildren(menu)
+  const picker = document.createElement('pr-picker')
+  picker.dataset.prLink = 'book'
+  for (const key of ++revision % 2 ? keys : order) {
+    const b = document.createElement('button')
+    b.dataset.key = key
+    b.textContent = 'Read ' + key
+    picker.append(b)
+  }
+  $('pr-picker').replaceWith(picker)
+  $('output').replaceWith($('output').cloneNode(false))
+}
+replace()
+$('select').value = 'a'
+await import('../../dist/elements.js')
+await tick()
+const record = d => [d.previous, d.value, d.source.localName]
+$('#tools').addEventListener('pr-link-change', e => reports.push(record(e.detail)))
+const owner = Playroom.autoLinks($('#tools'), {
+  onChange(d) {
+    saves.push(record(d))
+    if (render) { replace(); queueMicrotask(replace) }
+  },
+})
+await tick()
+const act = observe(check => {
+  const group = owner.groups[0]
+  check('ownership', 'one live group', owner.groups.length, 1)
+  check('ownership', 'partners ready', group?.status, 'ready')
+  check('ownership', 'only current controls', group?.controls.every(c => c.isConnected), true)
+  check('selection', 'owner', group?.value, wanted)
+  check('selection', 'new field', $('select').value, wanted)
+  check('selection', 'output', $('output').value, wanted)
+  check('selection', 'picker', all('pr-picker [aria-pressed=true]').map(b => b.dataset.key), [wanted])
+  check('selection', 'tabs', all('[aria-selected=true]').map(b => b.dataset.key), [wanted])
+  check('selection', 'panel', all('section:not([hidden])').map(el => el.id), [wanted])
+  check('reports', 'public events', reports, expected)
+  check('reports', 'only current sources save', saves, expected)
+}, 4)
+function choose(key, source) {
+  if (wanted !== key) expected.push([wanted, key, source])
+  wanted = key
+}
+function send(menu, key) {
+  menu.value = key
+  menu.dispatchEvent(new Event('change', { bubbles: true }))
+}
+$('pr-tabs').addEventListener('keydown', e => {
+  const i = order.indexOf(wanted)
+  const to = { ArrowLeft: (i+2)%3, ArrowRight: (i+1)%3, Home: 0, End: 2 }[e.key]
+  if (to !== undefined) { choose(order[to], 'pr-tabs'); act(e.key) }
+}, true)
+$('#tools').addEventListener('click', e => {
+  const b = e.target.closest('button')
+  if (!b) return
+  if (b.dataset.key) choose(b.dataset.key, b.closest('pr-picker,pr-tabs').localName)
+  if (b.id === 'swap') replace()
+  if (b.id === 'burst') { replace(); queueMicrotask(replace); requestAnimationFrame(replace) }
+  if (b.id === 'reorder') {
+    const picker = $('pr-picker')
+    picker.replaceChildren(...Array.from(picker.children, el => el.cloneNode(true)).reverse())
+  }
+  if (b.id === 'late') {
+    const old = $('select')
+    replace()
+    send(old, next(wanted))
+    queueMicrotask(() => send(old, next(next(wanted))))
+  }
+  if (b.id === 'reset') {
+    $('form').reset()
+    wanted = next(wanted)
+    if (!owner.restore('book', wanted)) errors.push('Restore rejected')
+    replace()
+  }
+  if (b.id === 'render') render = !render
+  if (b.id === 'choose') {
+    choose(next(wanted), 'pr-select')
+    send($('select'), wanted)
+  }
+  if (fault) saves.push(['stale'])
+  act(b.textContent)
+}, true)
+</script>

@@ -15,7 +15,7 @@ The candidate ID is the SHA-256 of the exact npm archive in the report. Every ru
 
 ## Choose a scope
 
-For randomized tests of linked controls, ownership, component lifecycles and four real pages, see [Nightly browser exploration](../bombadil/README.md). Its traces supplement the repeatable release checks.
+For randomized tests of linked controls, ownership, component lifecycles, saved collections, scene geometry, fitted screens and five real pages, see [Nightly browser exploration](../bombadil/README.md). Its traces supplement the repeatable release checks.
 
 - `npm run test:qualify -- --quick` checks the Midnight lifecycle matrix, standalone pages, independent sites and core suites. The report marks full-only suites as skipped. Use the full run for a release decision.
 - `PLAYROOM_QA_SEED=552 npm run test:qualify` changes the deterministic interaction samples. The default seed is 18017. A generated failure includes the seed, shrink path and reduced inputs in the behavior log. Reuse the same seed and source to replay. Fixed regression cases still run.

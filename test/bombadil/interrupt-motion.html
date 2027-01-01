@@ -1,0 +1,104 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Interrupt and resume moving panels</title>
+<link rel="icon" href="data:,">
+<style>
+  body { padding: 1rem; font: 16px system-ui }
+  button { font: inherit; padding: .6em }
+  .door { width: 280px; background: #ccc }
+  .leaf { width: 80px; background: navy; color: white; padding: 12px;
+    transition: transform 600ms linear; transform: translateX(0) }
+  .open .leaf { transform: translateX(160px) }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools">
+  <button id="reverse">Reverse early</button>
+  <button id="late">Reverse late</button>
+  <button id="twice">Reverse twice</button>
+  <button id="abort">Abort and remount</button>
+  <button id="cancel">Cancel sweep</button>
+  <button id="finish">Finish instantly</button>
+  <button id="play">Resume sweep</button>
+  <button id="scrub">Scrub to end</button>
+  <button id="same">Repeat request</button>
+  <section>
+    <p class="door"><span class="leaf" style="display:block">North</span></p>
+    <p class="door"><span class="leaf" style="display:block">South</span></p>
+  </section>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/motion.js"></script>
+<script type="module">
+const doors = all('.door'), leaves = all('.leaf'), stops = [], expectedStops = []
+const outcomes = [], expected = [], trace = [], jumps = []
+let open = false, life, motion, repeats = 0
+function bind() {
+  life = new AbortController()
+  motion = Playroom.coordinateMotion($('section'), {
+    groups: '.door', parts: '.leaf', stagger: 60, signal: life.signal,
+    onStop({group, active}) {
+      const i = doors.indexOf(group)
+      stops.push([i, active, Math.round(positions()[i])])
+    },
+  })
+}
+bind()
+$('section').addEventListener('pr-motion-state', e => trace.push(e.detail))
+const positions = () => leaves.map(el => el.getBoundingClientRect().left - el.parentElement.getBoundingClientRect().left)
+const act = observe(check => {
+  check('motion', 'each request settles once', outcomes, expected)
+  check('motion', 'public state sequence', trace, expected)
+  check('motion', 'no reversal jumps', jumps, [])
+  check('motion', 'repeat shares the active request', repeats, 0)
+  // Both promises may resolve in one animation frame. Only the destination
+  // and number of stops per panel are part of the public contract.
+  for (const i of [0, 1]) check('motion', 'stops for panel ' + i,
+    stops.filter(s => s[0] === i), expectedStops.filter(s => s[0] === i))
+  check('motion', 'final class', doors.map(d => d.classList.contains('open')), [open, open])
+  check('motion', 'visual position', positions().map(Math.round), [open ? 160 : 0, open ? 160 : 0])
+  check('motion', 'no orphaned effects', leaves.flatMap(el => el.getAnimations()).length, 0)
+})
+async function interrupt(id) {
+  const pending = []
+  const request = () => {
+    open = !open
+    const promise = motion.update(open)
+    pending.push(promise)
+    return promise
+  }
+  const original = request()
+  motion.seek(id === 'late' ? 562 : 196)
+  if (id === 'same' && original !== motion.update(open)) repeats++
+  const reverse = () => {
+    const before = positions()
+    expected.push('cancelled')
+    request()
+    const after = positions()
+    if (before.some((x, i) => Math.abs(x - after[i]) > 1)) jumps.push([id, before, after])
+  }
+  if (['reverse','late','twice'].includes(id)) reverse()
+  if (id === 'twice') { motion.seek(84); reverse() }
+  if (id === 'abort' || id === 'cancel') {
+    expected.push('cancelled')
+    if (id === 'abort') { life.abort(); bind() }
+    else motion.cancel()
+  } else if (id === 'play' || id === 'scrub') {
+    expected.push('finished')
+    // Both leaves normally finish after resume. A seek to the end is silent.
+    if (id === 'play') {
+      for (const i of [0, 1]) expectedStops.push([i, open, open ? 160 : 0])
+      motion.seek(550)
+    } else motion.seek(motion.duration)
+    motion.play()
+  } else {
+    expected.push('skipped')
+    motion.finish()
+  }
+  outcomes.push(...await Promise.all(pending))
+  if (fault) stops.push([0, !open, 'stale'])
+}
+$('#tools').onclick = e => {
+  const b = e.target.closest('button')
+  if (b) act(b.textContent, interrupt(b.id))
+}
+</script>

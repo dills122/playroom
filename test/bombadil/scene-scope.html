@@ -1,0 +1,87 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Scene bindings across nested scopes</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../dist/connected.css">
+<style>
+  body { font: 17px system-ui; padding: 1rem }
+  button { padding: .5em; font: inherit }
+  pr-connected { display: block; width: 560px }
+  pre { white-space: pre-wrap }
+</style>
+<main id="tools" data-pr-scope>
+  <h1>Weather station</h1>
+  <pr-connected id="map"></pr-connected>
+  <p><input id="clock" type="range" data-pr-parameter="map" aria-label="Station time">
+    <output data-pr-progress="map" id="total"></output></p>
+  <section id="wing">
+    <input id="copy" type="range" data-pr-parameter="map" aria-label="Annex time">
+    <output data-pr-progress="map" id="count"></output>
+  </section>
+  <p>
+    <button id="scope">Toggle child scope</button>
+    <button id="parent">Move station dial</button>
+    <button id="child">Move annex dial</button>
+    <button id="replace">Replace controls</button>
+    <button id="set">Set time in code</button>
+  </p>
+</main>
+<script src="probe.js"></script>
+<script src="../../dist/scene-links.js"></script>
+<script src="../../dist/elements.js"></script>
+<script type="module">
+const map = $('#map')
+const found = new Set(), observed = []
+let time = 33, annex = time, nested = false
+const project = {
+  format: 'playroom-connected', version: 1, title: 'Clouds', parameter: 'Time', value: time,
+  wide: { width: 560, height: 152, layers: ['Rain', 'Sun', 'Snow'].map((key, i) => ({
+    type: 'control', key, label: key, x: 92 + i * 184, y: 76, width: 105, height: 76, discovery: key,
+  })) },
+}
+Playroom.bindScene(map, { project, onDiscover: key => observed.push(key) })
+await tick()
+const act = observe(check => {
+  check('selection', 'board value', map.controller.report.value, time)
+  check('selection', 'station dial', $('#clock').valueAsNumber, time)
+  check('ownership', 'annex dial', $('#copy').valueAsNumber, nested ? annex : time)
+  const total = found.size + ' of 3 visited'
+  check('progress', 'station visits', $('#total').textContent, total)
+  check('ownership', 'annex visits', $('#count').textContent, nested ? 'Private' : total)
+  check('progress', 'unique discoveries', observed, [...found])
+})
+function move(input, value) {
+  input.valueAsNumber = value
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
+$('#tools').onclick = event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  if (button.dataset.key) found.add(button.dataset.key)
+  if (button.id === 'scope') {
+    nested = !nested
+    $('#wing').toggleAttribute('data-pr-scope', nested)
+    // A child section can be upgraded in place without changing either input's ID.
+    if (nested) {
+      annex = (time + 27) % 101
+      $('#copy').valueAsNumber = annex
+      $('#count').textContent = 'Private'
+    }
+  }
+  if (button.id === 'parent') move($('#clock'), time = (time + 17) % 101)
+  if (button.id === 'set') map.controller.set(time = (time + 7) % 101)
+  if (button.id === 'child') {
+    annex = ((nested ? annex : time) + 9) % 101
+    if (!nested) time = annex
+    move($('#copy'), annex)
+  }
+  if (button.id === 'replace') {
+    const replacement = $('#wing').cloneNode(true)
+    $('#wing').replaceWith(replacement)
+    $('#copy').valueAsNumber = nested ? annex : 0
+    $('#count').textContent = nested ? 'Private' : ''
+  }
+  if (fault) $('#total').textContent = '0'
+  act(button.textContent)
+}
+</script>

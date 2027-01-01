@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Two independent stamp albums</title>
+<link rel="icon" href="data:,">
+<style>
+  body { padding: 1rem; font: 17px system-ui }
+  button { font: inherit; padding: .55em }
+  pre { white-space: pre-wrap }
+</style>
+<h1>Two views of a stamp album</h1>
+<section id="tools">
+  <p><button data-side="0" data-id="bee">Left bee</button>
+    <button data-side="0" data-id="bat">Left bat</button>
+    <button data-side="0" data-id="fox">Left fox</button>
+    <button data-side="0">Refresh left</button> <output></output></p>
+  <p><button data-side="1" data-id="bee">Right bee</button>
+    <button data-side="1" data-id="bat">Right bat</button>
+    <button data-side="1" data-id="fox">Right fox</button>
+    <button data-side="1">Refresh right</button> <output></output></p>
+  <button id="pair">Edit both copies</button>
+  <button id="clear">Clear during edit</button>
+</section>
+<p id="notice" hidden></p>
+<script src="probe.js"></script>
+<script src="../../dist/progress.js"></script>
+<script src="../../dist/collection.js"></script>
+<script type="module">
+const key = 'bombadil.stamps'
+const ids = ['bee', 'bat', 'fox']
+localStorage.setItem(key, JSON.stringify({ found: [] }))
+// Independent readers deliberately stay stale until the visitor saves or refreshes.
+// No synthetic storage events. Real multi-tab scheduling is covered by Playwright.
+const totals = all('output')
+const views = totals.map(total => {
+  const slot = Playroom.saveSlot(key, { found: [] }, {
+    notice: $('#notice'), sets: fault ? [] : ['found'],
+  })
+  const album = Playroom.collection(ids, { owned: slot.data.found, total, unit: 'stamps' })
+  return { slot, album, expected: new Set() }
+})
+const disk = new Set()
+const sorted = values => [...values].sort()
+let stale
+function refresh(view) {
+  view.slot.refresh()
+  view.album.refresh()
+  view.expected = new Set(disk)
+}
+function flip(view, id) {
+  // The press toggles what this reader saw. Other stamps on disk must survive.
+  if (view.expected.has(id)) disk.delete(id)
+  else disk.add(id)
+  view.expected = new Set(disk)
+  view.album.toggle(id)
+  view.slot.save()
+  view.album.refresh()
+}
+const act = observe(check => {
+  const verify = (name, a, b) => check('persistence', name, a, b)
+  verify('saved stamps', sorted(JSON.parse(localStorage.getItem(key)).found), sorted(disk))
+  for (const [i, view] of views.entries()) {
+    verify('reader ' + i, sorted(view.slot.data.found), sorted(view.expected))
+    verify('live collection ' + i, sorted(view.album.items), sorted(view.expected))
+    verify('total ' + i, totals[i].textContent, view.expected.size + ' of 3 stamps')
+    verify('save status ' + i, view.slot.status, 'saved')
+  }
+  if (stale) verify('clear wins over a stale save', stale, [false, 'conflict', null, false])
+  verify('warning cleared after refresh', $('#notice').hidden, true)
+})
+$('#tools').onclick = event => {
+  const button = event.target.closest('button')
+  if (!button) return
+  const [left, right] = views
+  stale = null
+  if (button.id === 'pair') {
+    views.forEach(refresh)
+    flip(left, 'bee')
+    flip(right, 'fox')
+  } else if (button.id === 'clear') {
+    views.forEach(refresh)
+    right.album.toggle('bat')
+    left.slot.reset()
+    stale = [right.slot.save(), right.slot.status, localStorage.getItem(key), $('#notice').hidden]
+    disk.clear()
+    left.slot.save()
+    views.forEach(refresh)
+  } else {
+    const { side, id } = button.dataset
+    if (id) flip(views[side], id)
+    else refresh(views[side])
+  }
+  act(button.textContent)
+}
+</script>
