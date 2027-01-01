@@ -234,6 +234,44 @@ async function commands(page) {
   assert.equal(await page.locator('nav button').getAttribute('aria-haspopup'), 'dialog')
 }
 
+async function fieldsetCommands(page) {
+  const states = await page.evaluate((project) => {
+    document.body.innerHTML = `
+      <section style="width:400px"></section>
+      <fieldset disabled>
+        <legend><button data-key="music">Music</button></legend>
+        <button data-key="craft">Craft</button>
+      </fieldset>`
+    const board = document.querySelector('section')
+    const menu = document.querySelector('fieldset')
+    const api = Playroom.connected(board, project, { directory: { root: menu, mode: 'commands' } })
+    const calls = []
+    menu.onclick = (event) => calls.push(event.target.dataset.key)
+    function check() {
+      const music = board.querySelector('button[data-key=music]')
+      const craft = board.querySelector('button[data-key=craft]')
+      music.focus()
+      craft.focus()
+      music.click()
+      craft.click()
+      return [music.disabled, craft.disabled, document.activeElement.dataset.key, calls.splice(0)]
+    }
+    const states = [check()]
+    for (const disabled of [false, true]) {
+      menu.disabled = disabled
+      api.refresh()
+      states.push(check())
+    }
+    api.destroy()
+    return states
+  }, project)
+  assert.deepEqual(states, [
+    [false, true, 'music', ['music']],
+    [false, false, 'craft', ['music', 'craft']],
+    [false, true, 'music', ['music']],
+  ])
+}
+
 async function ready(page) {
   const calls = await page.evaluate(async () => {
     const { whenReady } = Playroom
@@ -293,6 +331,7 @@ for (const engine of engines) {
     await failedMount(page)
     await selection(page)
     await commands(page)
+    await fieldsetCommands(page)
     await ready(page)
     await printSheet(page)
     assert.deepEqual(errors, [])

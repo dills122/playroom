@@ -731,7 +731,7 @@ export function connected(root, project, options = {}) {
         b.setAttribute('aria-label', l.label)
         if (command) {
           b.removeAttribute('aria-pressed')
-          if (!link) b.disabled = command.disabled
+          if (!link) b.disabled = command.matches(':disabled')
           const attrs = link ? ['href', 'target', 'rel', 'download'] : ['aria-haspopup', 'aria-controls']
           for (const attr of attrs) {
             if (command.hasAttribute(attr)) b.setAttribute(attr, command.getAttribute(attr))
