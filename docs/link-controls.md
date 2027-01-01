@@ -93,7 +93,7 @@ const trail = linkControls({ stop: [map, walk], shift: time }, {
 Here `showNote` and `recordVisit` are site functions. [See the complete trail](components/helper-recipes.js). A valid address like `#trail/pond/night` overrides the initial choices. Group order determines the order in the address, so keep it stable. Omit `hash` if your router already manages the address. If a Playroom world already writes the URL, omit `hash` here or give that world `history: false`. Playroom rejects competing writers even when their prefixes differ.
 
 - The link waits for all participating controllers. `value` is undefined until they are ready. The default is the first key of each group's first control.
-- `render(value, source)` runs after the views agree. The source is the originating control on input, including a repeat press. It is null on startup, Back, Forward, `restore` and a selection made by code on a picker or map. Map measurement does not count as input.
+- `render(value, source)` runs after the views agree. The source is the originating control on input, including a repeat press. It is null on startup, Back, Forward and `restore`. Map measurement does not count as input.
 - `trail.restore({ shift: 'night' })` updates the group and calls render without writing history. It returns false for an unknown or unavailable key. Use this to follow an app router. Avoid setting the same controls again inside render.
 - `trail.destroy()` or an `AbortSignal` passed as `signal` releases the listeners. The original components keep working. Unmount the link before replacing hosts in a framework.
 - Invalid groups throw during immediate setup. If a host upgrades later, listen for the bubbling `pr-error` event and read `event.detail.error`. An element with `manual` will wait until you mount it.
@@ -107,7 +107,6 @@ Here `showNote` and `recordVisit` are site functions. [See the complete trail](c
 | Initial display or a valid restore | Runs with a null source | Silent |
 | A visitor picks a new value | Runs after all the controls agree | Once, after render |
 | A control reports the same selection again | Runs with that control | Silent |
-| Your code calls `select()` on a picker or map | Runs with a null source | Silent |
 | Form reset changes two groups | Runs once | Once with both names in `changed` |
 | History restores a different selection | Runs with a null source | Silent |
 | An invalid key or a resize | Silent | Silent |

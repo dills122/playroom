@@ -224,7 +224,7 @@ For plain HTML, use the same two stylesheets and the `main` from this example. R
 
 ## Use a controller directly
 
-Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. To set a linked group from code, use its owner's `restore`. `select()` on a linked picker or map also moves the group, without reporting a change. A `{ silent: true }` selection on tabs or a sequence stays on that control.
+Use `whenReady` for independently controlled elements. The callback receives controllers in input order. A ready element and a ready group represent different things. Do not silently select one member of a linked group to change the others. Use its owner's `restore` for that.
 
 ```ts
 import { whenReady, onHost } from 'playroom-theme/elements'

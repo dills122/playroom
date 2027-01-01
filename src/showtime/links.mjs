@@ -60,8 +60,6 @@ function member(host, name) {
     ready: () => native || !!host.controller,
     key(event) {
       if (event.target !== (native ? select() : host)) return
-      // From code. A cleared or unknown key leaves the group alone.
-      if (event.type === 'pr-pick') return keys.includes(event.detail.key) ? event.detail.key : undefined
       if (native) return select().value
       if (map) return event.detail.key
       if (steps) return event.detail.value
@@ -260,19 +258,13 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
     listen(m.host, 'pr-ready', resync)
     // An automatic owner rescans on its own. An explicit link rereads the buttons.
     if (!owns) listen(m.host, 'pr-redraw', resync)
-    for (const type of [m.event, 'pr-pick']) listen(m.host, type, event => {
-      const code = type === 'pr-pick'
-      if (!value || (busy && !code) || !ready()) return
+    listen(m.host, m.event, event => {
+      if (!value || busy || !ready()) return
       // An earlier listener can move the event target before a DOM observer
       // gets its turn. Never apply the event to the source's previous scope.
       if (owns && !owns(m.host)) return
       const key = m.key(event)
-      if (key === undefined) return
-      if (!code) return paint({ ...value, [m.name]: key }, m.host)
-      // Code moves the group without a report or an address. A select() inside
-      // render or onChange waits for this paint. The link's own writes match.
-      const follow = () => value[m.name] !== key && paint({ ...value, [m.name]: key })
-      if (value[m.name] !== key) busy ? queueMicrotask(follow) : follow()
+      if (key !== undefined) paint({ ...value, [m.name]: key }, m.host)
     })
   }
   if (hash) listen(win, 'hashchange', () => {
