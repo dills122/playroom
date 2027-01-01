@@ -284,9 +284,13 @@ async function omitted(p) {
     root.innerHTML = `<div id="own">${menu('station')}</div>` + scoped('inner', 'station')
     await tick()
     const nearest = [owner.restore('station', 'blue'), shown('own'), shown('inner')]
+    // A lookup that missed is not an omitted scope. Nothing else may answer for it.
+    let stray = 0
+    owner.whenReady('station', () => stray++, null)
+    const missed = [owner.restore('station', 'red', null), owner.refresh('station', null).status, stray]
     owner.destroy()
     console.warn = warn
-    return { one, quiet, two, explicit, said, late, nearest }
+    return { one, quiet, two, explicit, said, late, nearest, missed }
   })
   assert.deepEqual(result, {
     one: ['tv', true, 'blue', 'ready'],
@@ -296,6 +300,7 @@ async function omitted(p) {
     said: [true, true],
     late: 'strip',
     nearest: [true, 'blue', 'red'],
+    missed: [false, 'waiting', 0],
   })
 }
 

@@ -98,16 +98,18 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   }
   const api = {
     get groups() { return groups.map(snapshot) },
-    restore(name, value, scope = locate(name)) {
-      if (!scope) console.warn(ambiguous(name))
-      return find(name, scope)?.link?.restore({ [name]: value }) ?? false
+    restore(name, value, scope) {
+      // Only undefined is omitted. A null from a missed lookup matches nothing.
+      const at = scope === undefined ? locate(name) : scope
+      if (scope === undefined && !at) console.warn(ambiguous(name))
+      return find(name, at)?.link?.restore({ [name]: value }) ?? false
     },
     whenReady(name, callback, scope) {
       const cancel = () => { waiting.delete(check) }
       let warned = false
       function check() {
-        const at = scope ?? locate(name)
-        if (!at && !warned) {
+        const at = scope === undefined ? locate(name) : scope
+        if (scope === undefined && !at && !warned) {
           warned = true
           console.warn(ambiguous(name))
         }
@@ -246,14 +248,14 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   }
   function refresh(name, scope) {
     const named = name !== undefined
-    const at = named ? scope ?? locate(name) : root
+    const at = named ? scope === undefined ? locate(name) : scope : root
     if (!stopped && !scanning && at) scan(named && { name, scope: at })
     if (!named) return
     const group = find(name, at)
     if (group && !scanning) return snapshot(group)
     const message = stopped ? 'This link owner was destroyed.' : scanning
       ? 'Refresh after rendering finishes.'
-      : !at ? ambiguous(name)
+      : !at && scope === undefined ? ambiguous(name)
       : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
     return { name, scope: at || root, controls: [], status: 'waiting', message, value: undefined }
   }
