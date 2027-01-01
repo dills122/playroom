@@ -7,7 +7,7 @@
 - A `pr-picker` keeps its controller when its buttons change, so a reference from `whenReady` stays usable. It emits `pr-redraw` instead of a second `pr-ready`.
 - A nested `autoLinks` root keeps its own controls, so a self-contained component can live inside a page with its own owner.
 - A moved element keeps its controller and state. It no longer binds again or emits a second `pr-ready`. A removed element still loses its `controller` at once, and your markup is restored a microtask later. A linked picker, tabs, sequence or map that stays in order among its partners also keeps a pending save. Redrawing a picker, tabs, grid or catalog with `innerHTML` keeps the controller your code holds, along with the chosen button or tab.
-- A disabled select, or a picker or tabs with every button off, is passed over by its link. The other controls keep working, and an automatic link shows it their choice when it comes back. `refresh()` retries a group that failed earlier.
+- An automatic link passes over a disabled select, or a picker or tabs with every button off. The other controls keep working, and it shows the choice when it comes back. A link you make with `linkControls` still refuses that change. `refresh()` retries a group that failed earlier.
 - A group keeps its last choice while options arrive one control at a time. A new choice or a form reset in the meantime wins.
 - `restore`, `whenReady` and `refresh` can omit the scope when a name appears in one place. With several scopes, `restore` warns, `whenReady` warns and ends the wait, and `refresh` returns `waiting` with a message.
 - Linked menus follow their current form on Reset. A detached menu cannot save to its old group. Late scene controls and outputs join an existing scene.

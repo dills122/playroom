@@ -66,14 +66,16 @@ function member(host, name) {
       // Read the pressed button itself. A redraw may have reordered the keys.
       return (picker && event.detail.args?.[1]?.dataset.key) || keys[event.detail.value]
     },
-    enabled(key) {
+    // An automatic link passes over a disabled select, or a control with every
+    // button off. A link made by hand refuses the choice, as it always has.
+    enabled(key, auto) {
       const i = keys.indexOf(key)
       if (i < 0) return false
-      // A disabled select, or a control with every button off, never holds the group back.
-      if (native) return !off(select().options[i]) || off(select())
+      // An option that is off by itself stays off, whatever its select does.
+      if (native) return !select().options[i]?.matches(auto ? 'option[disabled],optgroup[disabled] *' : ':disabled')
       if (map) return host.controller.report.controls.some(item => item.key === key)
       const all = buttons()
-      return steps || !off(picker ? all.find(button => button.dataset.key === key) : all[i]) || all.every(off)
+      return steps || !off(picker ? all.find(button => button.dataset.key === key) : all[i]) || (auto && all.every(off))
     },
     write(key) {
       const controller = host.controller
@@ -110,7 +112,8 @@ export function linkControls(groups, { initial = {}, render, onChange, hash, sig
   const claims = []
   let value, defaults, work, busy = false
   const ready = () => members.every(m => m.ready())
-  const allowed = next => members.every(m => m.enabled(next[m.name]))
+  // Only an automatic owner passes a claim check.
+  const allowed = next => members.every(m => m.enabled(next[m.name], owns))
   function paint(next, source = null) {
     if (busy || life.signal.aborted || !ready()) return false
     const valid = allowed(next)

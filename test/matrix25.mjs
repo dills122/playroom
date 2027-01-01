@@ -71,7 +71,7 @@ for (const name of requested.length ? requested : ['chromium', 'firefox', 'webki
     for (const run of [
       pendingSave, pausedWhileSaving, resetWhilePaused, startsDisabled, retried, movedScope, redrawnWrapper,
       detachedChanges, movedDialog, optionsWhileMounting, disabledMember, explicitDisabledMember,
-      movedPanel, choicesInHelpers, manualDialogMoves, replacedCatalog,
+      disabledOption, movedPanel, choicesInHelpers, manualDialogMoves, replacedCatalog,
     ]) check(run.name, run)
     // Each composition has its own page, so several can wait on the browser at once.
     await Promise.all(Array.from({ length: 4 }, async () => {
@@ -976,7 +976,7 @@ async function disabledMember(page) {
   }
 }
 
-// A link made by hand follows the same rule.
+// A link made by hand still refuses a choice that one of its controls cannot take.
 async function explicitDisabledMember(page) {
   await page.addScriptTag(script('links'))
   const result = await page.evaluate(async () => {
@@ -984,31 +984,15 @@ async function explicitDisabledMember(page) {
       <fieldset id="set"><pr-picker id="p"><button type="button" data-key="a">a</button>
       <button type="button" data-key="b">b</button></pr-picker></fieldset>`
     await tick()
-    Playroom.linkControls({ f: [m, p] })
+    const link = Playroom.linkControls({ f: [m, p] })
     set.disabled = true
     m.value = 'b'
     m.dispatchEvent(new Event('change', { bubbles: true }))
-    const chosen = m.value
-    // Disabled tabs take no writes. A link made by hand repaints them at the next choice.
-    document.querySelector('main').innerHTML = `<select id="n"><option>a</option><option>b</option></select>
-      <pr-tabs id="t"><div role="tablist"><button type="button" role="tab" data-key="a" aria-controls="one" disabled>a</button>
-      <button type="button" role="tab" data-key="b" aria-controls="two" disabled>b</button></div>
-      <div id="one">1</div><div id="two">2</div></pr-tabs>`
-    await tick()
-    Playroom.linkControls({ g: [n, t] })
-    const choose = (key) => {
-      n.value = key
-      n.dispatchEvent(new Event('change', { bubbles: true }))
-    }
-    const shown = () => t.querySelector('[aria-selected="true"]')?.dataset.key ?? null
-    choose('b')
-    const off = [n.value, shown()]
-    for (const tab of t.querySelectorAll('[role="tab"]')) tab.disabled = false
-    choose('a')
-    choose('b')
-    return { chosen, off, on: [n.value, shown()] }
+    const off = [m.value, link.restore({ f: 'b' })]
+    set.disabled = false
+    return { off, on: [link.restore({ f: 'b' }), m.value] }
   })
-  assert.deepEqual(result, { chosen: 'b', off: ['b', null], on: ['b', 'b'] })
+  assert.deepEqual(result, { off: ['a', false], on: [true, 'b'] })
 }
 
 // A movable panel stays inside whichever board holds it now.
@@ -1134,6 +1118,39 @@ async function replacedCatalog(page) {
     return [swapped, results.textContent]
   })
   assert.deepEqual(result, ['new', 'loading'])
+}
+
+// An option that is disabled by itself stays unavailable while its select is disabled.
+async function disabledOption(page) {
+  await page.addScriptTag({ path: 'dist/links.js' })
+  for (const owner of ['automatic', 'by hand']) {
+    for (const where of ['option', 'optgroup']) {
+      const result = await page.evaluate(async ([owner, where]) => {
+        const main = document.querySelector('main')
+        const b = where === 'option' ? '<option disabled>b</option>' : '<optgroup label="Gone" disabled><option>b</option></optgroup>'
+        main.innerHTML = `<form><select id="m" name="m" data-pr-link="f"><option>a</option>${b}</select>
+          <pr-picker id="p" data-pr-link="f"><button type="button" data-key="a">a</button><button type="button" data-key="b">b</button></pr-picker></form>`
+        await tick()
+        const links = owner === 'automatic' ? Playroom.autoLinks(main) : Playroom.linkControls({ f: [m, p] })
+        await tick()
+        const now = () => [m.value, p.querySelector('[aria-pressed="true"]').dataset.key]
+        const seen = []
+        for (const off of [false, true]) {
+          m.disabled = off
+          await tick()
+          p.querySelector('[data-key="b"]').click()
+          await tick()
+          seen.push(now())
+        }
+        m.disabled = false
+        await tick()
+        seen.push(now(), new FormData(m.form).get('m'))
+        links.destroy()
+        return seen
+      }, [owner, where])
+      assert.deepEqual(result, [['a', 'a'], ['a', 'a'], ['a', 'a'], 'a'], owner + ', ' + where)
+    }
+  }
 }
 
 // A dialog that moves closes, as it does when it leaves the page.

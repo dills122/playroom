@@ -41,8 +41,9 @@ function describe(host) {
   // A frame may reorder the same map controls with no effect on this link.
   signature.push(host.controller, host.hasAttribute('manual'), ...nodes,
     ...(tag === 'pr-connected' ? [...keys].sort() : keys))
-  // A map has keys and no nodes of its own.
-  const available = keys.filter((_, i) => !nodes[i]?.matches(':disabled'))
+  // A map has keys and no nodes of its own. An option is off by itself or by its group.
+  const unusable = field ? 'option[disabled],optgroup[disabled] *' : ':disabled'
+  const available = keys.filter((_, i) => !nodes[i]?.matches(unusable))
   // A disabled select, or a control with every button off, has no say.
   const off = field ? field.matches(':disabled') : nodes.length && !available.length
   return { host, field, current, available, off, signature }
@@ -297,7 +298,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       ? native?.current ?? live[0].current
       : native?.field && authored(native.field, group.reset)
     const initial = [previous, preferred, ...live[0].available].find(key =>
-      key && live.every(part => part.off || part.available.includes(key)))
+      key && live.every(part => part.off && !part.field || part.available.includes(key)))
     try {
       group.link = linkControls({ [name]: controls }, {
         initial: { [name]: initial },

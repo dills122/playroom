@@ -3,11 +3,14 @@
 export function ownedButtons(root, selector = 'button', grid = false) {
   const boundary = (grid ? 'pr-grid' : 'pr-picker') +
     ',pr-tabs,pr-connected,pr-sequence,[data-pr-scope],[data-pr-command]'
-  const inside = (button, list, hit = button.closest(list)) => hit !== root && root.contains(hit)
+  const inside = (node, list) => {
+    for (; node && node !== root; node = node.parentElement)
+      if (node.matches?.(list)) return true
+  }
   const all = Array.from(root.querySelectorAll(selector)).filter(button => !inside(button, boundary))
   // A button without data-key in a dialog, catalog or favorite helps with something else,
   // unless there is nothing besides those to choose. A grid counts every cell.
   const own = all.filter(button =>
-    grid || button.matches('[data-key],[role=tab]') || !inside(button, 'dialog,pr-catalog,pr-favorite'))
+    grid || button.matches?.('[data-key],[role=tab]') || !inside(button, 'dialog,pr-catalog,pr-favorite'))
   return own.length ? own : all
 }
