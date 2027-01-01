@@ -14,7 +14,7 @@ const emit = (host, type, detail) =>
 
 // Only the inputs to a connection belong in its signature. A selection, a
 // map redraw or a change to a caption must never tear down the connection.
-function describe(host, buttons) {
+function describe(host) {
   const tag = host.localName
   const field = tag === 'select' ? host : tag === 'pr-select' ? host.querySelector('select') : undefined
   let nodes = [], keys = [], current
@@ -24,17 +24,9 @@ function describe(host, buttons) {
     keys = nodes.map(option => option.value)
     current = field.value
   } else if (tag === 'pr-picker' || tag === 'pr-tabs') {
-    // Rebind before reading the index. A picker can do that in place, so a
-    // controller the page holds survives.
-    const inPlace = host.controller?.rebind && host.contains(host.control)
-    if (inPlace) host.controller.rebind()
+    // A picker rebinds now, so the index read below is current.
+    if (host.contains(host.control)) host.controller?.rebind?.()
     nodes = ownedButtons(host.control || host, tag === 'pr-picker' ? 'button' : '[role="tab"]')
-    // Other controllers bind once. A framework can replace their buttons
-    // without replacing the host.
-    const before = buttons.get(host)
-    if (!inPlace && host.controller && before?.controller === host.controller && !same(before.nodes, nodes))
-      host.refresh()
-    buttons.set(host, { nodes, controller: host.controller })
     keys = nodes.map(button => button.dataset.key)
     current = keys[tag === 'pr-tabs'
       ? nodes.findIndex(node => node.getAttribute('aria-selected') === 'true')
@@ -46,11 +38,11 @@ function describe(host, buttons) {
     keys = host.controller.report.controls.map(item => item.key)
     current = host.controller.report.selected
   }
-  const disabled = nodes.filter(node => node.matches(':disabled'))
   // A frame may reorder the same map controls with no effect on this link.
   signature.push(host.controller, host.hasAttribute('manual'), ...nodes,
-    ...(tag === 'pr-connected' ? [...keys].sort() : keys), ...disabled)
-  const available = disabled.length ? keys.filter((_, i) => !nodes[i].matches(':disabled')) : keys
+    ...(tag === 'pr-connected' ? [...keys].sort() : keys))
+  // A map has keys and no nodes of its own.
+  const available = keys.filter((_, i) => !nodes[i]?.matches(':disabled'))
   return { host, field, current, available, signature }
 }
 
@@ -72,7 +64,6 @@ function display(views, value) {
 // Opt in at the boundary the application owns. Nothing runs on import.
 export function autoLinks(root = document, { signal, render, onChange, onError } = {}) {
   if (!root?.querySelectorAll) throw new TypeError('autoLinks needs a document, element or shadow root.')
-  const buttons = new WeakMap()
   const failures = new WeakMap()
   const waiting = new Set()
   const pending = new Map()
@@ -153,6 +144,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   })
   function affectsLinks({ target, type, attributeName, addedNodes, removedNodes }) {
     if (attributeName?.startsWith('data-pr-') ||
+      // A fieldset disables controls far below it.
+      attributeName === 'disabled' ||
       (attributeName === 'data-key' && target.hasAttribute('data-pr-panel'))) return true
     const node = target.nodeType === 1 ? target : target.parentElement
     const host = node?.closest(marker)
@@ -165,7 +158,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     queued = true
     queueMicrotask(() => {
       queued = false
-      refresh()
+      // Fields still hold old values while a reset is pending. It rescans after.
+      if (!stopped && !pending.size) scan()
     })
   }
   // A controller may be replaced together with its keys. Retire the old
@@ -208,7 +202,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         if (target === field && (type === 'pr-activate') === (host.localName === 'pr-connected')) {
           group.chosen = ++clock
           group.reset = undefined
-          if (group.last !== undefined) group.last = detail?.key ?? describe(host, buttons).current
+          if (group.last !== undefined) group.last = detail?.key ?? describe(host).current
         }
     }
   }
@@ -256,6 +250,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     const { name, controls, scope, parts } = group
     function problem(message, host = controls[0]) {
       group.status = 'error'
+      // Only a retry that failed the same way arrives with this message set.
+      if (group.message === message) return
       group.message = message
       const report = snapshot(group)
       emit(host, 'pr-link-error', report)
@@ -335,6 +331,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       : 'No group "' + name + '" in this scope. Check data-pr-scope and data-pr-link.'
     return { name, scope: at || root, controls: [], status: 'waiting', message, value: undefined }
   }
+  // Watching the DOM passes no target. A call from the page passes one, or
+  // false for every group, and retries the failed ones.
   function scan(target) {
     scanning = true
     try {
@@ -358,23 +356,36 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           continue
         }
         group.controls.push(host)
-        group.parts.push(describe(host, buttons))
+        group.parts.push(describe(host))
       }
       const start = []
       const keep = new Set(target
-        ? groups.filter(g => g.scope !== target.scope || g.name !== target.name)
+        ? groups.filter(g => g !== find(target.name, target.scope))
         : [])
+      // A control that moved here is still claimed by its old group. Release it first.
+      for (const group of keep)
+        if (group.controls.some(host => next.some(g => g.controls.includes(host)))) invalidate(group)
       const updated = next.map(group => {
         const before = find(group.name, group.scope)
-        if (before && !before.stale && !(target && before.status === 'error') &&
-          same(before.controls, group.controls) &&
+        const unchanged = before && !before.stale && same(before.controls, group.controls) &&
           (group.controls.length !== 1 || !!before.views.length === !!group.views.length) &&
-          group.parts.every((part, i) => same(before.parts[i].signature, part.signature))) {
+          group.parts.every((part, i) => same(before.parts[i].signature, part.signature) &&
+            // A control that is off has nothing to choose. That only pauses a working
+            // link, which ends if the chosen key goes from a control that still works.
+            // A reset it could not apply waits for a change in what can be chosen.
+            (before.link && !before.reset
+              ? part.available.includes(before.link.value[group.name]) ||
+                !part.available.length && !part.field?.matches(':enabled')
+              : same(before.parts[i].available, part.available)))
+        if (unchanged && (before.link || target == null)) {
           before.views = group.views
+          before.parts = group.parts
           if (before.link) display(before.views, before.link.value[group.name])
           keep.add(before)
           return before
         }
+        // A retry that fails the same way has been reported already.
+        if (unchanged) group.message = before.message
         // A group out of step, such as one whose options arrive a control at a
         // time, has no link. It keeps its last choice until it has one again.
         const held = before?.controls.some(el => group.controls.includes(el))
@@ -392,7 +403,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       const dropped = groups.filter(group => !keep.has(group))
       for (const group of dropped) group.link?.destroy()
       if (target) {
-        const index = groups.findIndex(g => g.scope === target.scope && g.name === target.name)
+        const index = groups.indexOf(find(target.name, target.scope))
         if (index < 0) groups.push(...updated)
         else groups.splice(index, 1, ...updated)
       } else groups = updated

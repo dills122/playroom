@@ -33,6 +33,15 @@ function restore(nodes, names) {
       )
   }
 }
+// Replaced nodes need a new binding. The element asks after each redraw.
+function watch(binding, list, was = list()) {
+  binding.was = was
+  binding.stale = () => {
+    const now = list()
+    return now.length !== was.length || now.some((node, i) => node !== was[i])
+  }
+  return binding
+}
 function cleanup(binding, undo) {
   const destroy = binding.destroy?.bind(binding)
   binding.destroy = () => {
@@ -56,7 +65,7 @@ export function guide(node, options) {
 export const scene = (node) => controls.scene(node)
 // The page may hold a picker's controller. A redraw replaces what it calls,
 // never the function itself. The selected button, or its key, stays selected.
-export function picker(node, o, host, emit) {
+export function picker(node, o, host, emit, old) {
   // kept is the last choice seen, or null once it was cleared with select(-1).
   let buttons, bound, dead, shown, kept
   const start = o.active ?? 0
@@ -65,22 +74,28 @@ export function picker(node, o, host, emit) {
     bound = controls.picker(node, initial, o.change)
     shown = bound.index
   }
-  bind(start)
-  const control = (index) => bound(index)
-  Object.defineProperty(control, 'index', { get: () => bound.index })
-  control.select = control
+  bind(old ? old.carry(ownedButtons(node)) : start)
+  // After a redraw the page's own function takes the new binding, and events name it.
+  const control = old || ((index) => control.select(index))
+  Object.defineProperty(control, 'index', { get: () => bound.index, configurable: true })
+  control.select = (index) => bound(index)
   control.selectKey = (key) => bound.selectKey(key)
-  control.rebind = () => {
-    const next = ownedButtons(node)
-    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
-    const old = buttons[bound.index]
-    if (old || shown >= 0) kept = old || null
+  // Where the choice is among replacement buttons.
+  control.carry = (next) => {
+    const chosen = buttons[bound.index]
+    if (chosen || shown >= 0) kept = chosen || null
     // The choice survives an empty or loading stage. Without one, use active.
     // A cleared picker matches nothing here and stays at -1.
     const key = kept?.dataset.key
     const index = next.findIndex((el) => el === kept || (key && el.dataset.key === key))
+    return index < 0 && kept !== null ? start : index
+  }
+  control.rebind = () => {
+    const next = ownedButtons(node)
+    if (dead || (next.length === buttons.length && next.every((el, i) => el === buttons[i]))) return
+    const index = control.carry(next)
     bound.destroy()
-    bind(index < 0 && kept !== null ? start : index)
+    bind(index)
     emit('pr-redraw', { control: node, controller: control })
   }
   // Only the identity of the buttons matters. A new label or a nested picker
@@ -98,7 +113,8 @@ export function picker(node, o, host, emit) {
   }
   return control
 }
-export const grid = (node, o) => controls.grid(node, o.columns || 1)
+export const grid = (node, o) =>
+  watch(controls.grid(node, o.columns || 1), () => ownedButtons(node, 'button', true))
 export function path(node, options) {
   const contents = options.labels && [...node.childNodes]
   const undo = restore(node.querySelectorAll('button'), [
@@ -143,6 +159,8 @@ export function catalog(node, { items, ...options }) {
   })
   try {
     list.update()
+    // A redraw can replace the list this catalog draws into.
+    list.stale = () => !node.contains(target)
     return list
   } catch (error) {
     // A failed initial draw never hands the runtime a controller to release.
@@ -150,8 +168,15 @@ export function catalog(node, { items, ...options }) {
     throw error
   }
 }
-export function tabs(node, { active, change }) {
-  return bindTabs(node, { active, change })
+export function tabs(node, { active, change }, _host, _emit, old) {
+  const list = () => ownedButtons(node, '[role="tab"]')
+  const panelOf = (tab) => tab.getAttribute('aria-controls')
+  const buttons = list()
+  // A redraw keeps the selected tab, found by its panel.
+  const chosen = old?.was.find((tab) => tab.getAttribute('aria-selected') === 'true')
+  const index = buttons.findIndex((tab) => chosen && panelOf(tab) === panelOf(chosen))
+  const binding = bindTabs(node, { active: index < 0 ? active : index, change })
+  return watch(binding, list, buttons)
 }
 export function toast(node, options) {
   const contents = [...node.childNodes]

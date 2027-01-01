@@ -11,17 +11,8 @@ const observed = [
   'manual',
 ]
 
-const setupHints = {
-  'pr-directory': 'Provide options.board with .pr-anchor links and options.toggle.',
-  'pr-pattern': 'Provide options.items, start, screen and message.',
-  'pr-place': 'Provide options.items with an image inside each stamp button.',
-  'pr-sequence': 'Provide options.items as an array or a function that returns one.',
-  'pr-storyboard': 'Provide options.frames, image, caption, play, reset, strip and message.',
-  'pr-connected': 'Set options.project to an exported connected project.'
-}
-
 const changedKeys = (a, b) =>
-  [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(
+  Object.keys({ ...a, ...b }).filter(
     (key) => key !== 'change' && !Object.is(a[key], b[key])
   )
 const sameList = (a, b) => a?.length === b?.length && a?.every((item, i) => item === b[i])
@@ -32,36 +23,15 @@ const swappable = {
   'pr-command': ['run'],
 }
 
+const mark = (host, node) => (host.dataset.prHost = node === host ? 'block' : 'wrap')
+
 function dispose(controller) {
   if (controller?.destroy) controller.destroy()
   else if (typeof controller === 'function') controller()
 }
 
-// Returns the page it brought into view. Other edits must leave a scrolled menu alone.
-// A menu that is not on screen yet has nothing to scroll, so try again on its next edit.
-function revealCurrent(nav, last) {
-  const current =
-    nav.clientWidth &&
-    nav.dataset.layout === 'scroll' &&
-    nav.querySelector(':scope > [aria-current]:not([aria-current="false"])')
-  if (!current) return
-  const href = current.getAttribute('href')
-  const page = { nav, current, href }
-  // Drawing the whole menu again replaces its links without changing the page.
-  if (
-    last?.nav === nav &&
-    (last.current === current || (!nav.contains(last.current) && last.href === href))
-  )
-    return page
-  const link = current.getBoundingClientRect(),
-    box = nav.getBoundingClientRect()
-  const start = box.left + nav.clientLeft
-  nav.scrollLeft +=
-    link.left < start ? link.left - start : Math.max(0, link.right - start - nav.clientWidth)
-  return page
-}
-
-export function register(tag, classNames = tag, native = '', mount) {
+// extra is a tag's own setup hint, or the function that keeps its current page in view.
+export function register(tag, classNames = tag, native = '', mount, extra) {
   const styles = classNames.split(' ').filter(Boolean)
   const style = styles.at(-1)
   const registry = globalThis.customElements
@@ -69,7 +39,7 @@ export function register(tag, classNames = tag, native = '', mount) {
   if (registry.get(tag)) return registry.get(tag)
   const isCatalog = tag === 'pr-catalog'
   const swaps = swappable[tag] || []
-  const needsOptions = isCatalog || setupHints[tag]
+  const reveal = typeof extra === 'function' && extra
 
   class Component extends HTMLElement {
     static observedAttributes = observed
@@ -77,6 +47,9 @@ export function register(tag, classNames = tag, native = '', mount) {
     #controller
     #target
     #queued = false
+    // The controller the page holds, while a redraw binds its successor. False after
+    // anything but a redraw: the next mount starts over from the options.
+    #old
     #observer
     #added = []
     #attrs = new Map()
@@ -139,19 +112,23 @@ export function register(tag, classNames = tag, native = '', mount) {
     set disabled(on) {
       this.toggleAttribute('disabled', !!on)
     }
+    // Off the page, an element has nothing to control, even before it is released.
     get controller() {
-      return this.#controller
+      if (this.isConnected) return this.#controller
     }
     get control() {
-      return this.#target
+      if (this.isConnected) return this.#target
     }
     connectedCallback() {
-      this.#observer = new MutationObserver((changes) => {
-        if (tag === 'pr-nav' && this.#target) this.#page = revealCurrent(this.#target, this.#page)
+      this.#observer ||= new MutationObserver((changes) => {
+        if (reveal && this.#target) this.#page = reveal(this.#target, this.#page)
         if (
           !this.#target ||
           !this.contains(this.#target) ||
+          // The binding knows which nodes it holds.
+          this.#controller?.stale?.() ||
           changes.some((c) =>
+            c.target === this &&
             [...c.addedNodes, ...c.removedNodes].some(
               (n) =>
                 n.nodeType === 1 &&
@@ -164,35 +141,45 @@ export function register(tag, classNames = tag, native = '', mount) {
             )
           )
         )
-          this.#schedule()
+          this.#schedule(true)
       })
       this.#observer.observe(
         this,
-        tag === 'pr-nav'
+        reveal
           ? { childList: true, subtree: true, attributeFilter: ['aria-current', 'data-layout'] }
-          : { childList: true }
+          : { childList: true, subtree: tag === 'pr-tabs' || tag === 'pr-grid' }
       )
-      this.#schedule()
+      // A moved element keeps its controller. Anything else starts, or starts again.
+      if (!this.#controller || this.#old === false) return this.#schedule(true)
+      mark(this, this.#target)
     }
     disconnectedCallback() {
       this.ownerDocument.removeEventListener('DOMContentLoaded', this.#ready)
       this.#ready = undefined
       removeEventListener('load', this.#late)
-      this.#observer?.disconnect()
       this.#page = undefined
-      this.#release()
+      delete this.dataset.prHost
+      // A dialog cannot stay modal off the page.
+      this.#target?.close?.()
+      // A move reconnects in the same task. Release only what stayed off the page.
+      queueMicrotask(() => {
+        if (this.isConnected) return
+        this.#observer.disconnect()
+        this.#release()
+      })
     }
     attributeChangedCallback(name) {
       if (this.#target && ['tone', 'variant', 'disabled'].includes(name)) this.#sync()
       else this.#schedule()
     }
-    #schedule() {
+    #schedule(redraw) {
+      if (!redraw) this.#old = false
       if (!this.isConnected || this.#queued || this.#ready) return
       // Pre-upgrade options, attributes and parsed children must share one initial mount.
       if (this.ownerDocument.readyState === 'loading') {
         this.#ready = () => {
           this.#ready = undefined
-          this.#schedule()
+          this.#schedule(true)
         }
         this.ownerDocument.addEventListener('DOMContentLoaded', this.#ready, { once: true })
         return
@@ -200,7 +187,7 @@ export function register(tag, classNames = tag, native = '', mount) {
       this.#queued = true
       queueMicrotask(() => {
         this.#queued = false
-        if (this.isConnected) this.refresh()
+        if (this.isConnected) this.#mount()
       })
     }
     #release() {
@@ -208,7 +195,6 @@ export function register(tag, classNames = tag, native = '', mount) {
       this.#controller = undefined
       dispose(controller)
       if (!this.#target) return
-      delete this.dataset.prHost
       if (this.#added.length) this.#target.classList.remove(...this.#added)
       this.#added = []
       for (const [name, value] of this.#attrs) {
@@ -234,7 +220,13 @@ export function register(tag, classNames = tag, native = '', mount) {
       }
     }
     refresh() {
+      this.#old = false
+      this.#mount()
+    }
+    #mount() {
       if (!this.isConnected) return
+      // Kept until a binding succeeds, so a loading state in between loses nothing.
+      const old = (this.#old = this.#old === false ? undefined : this.#old || this.#controller)
       this.#release()
       // A helper's own drawing is never the author's content.
       const children = [...this.children].filter((n) => !n.hasAttribute('data-pr-drawn'))
@@ -244,7 +236,7 @@ export function register(tag, classNames = tag, native = '', mount) {
         (style && children.find((n) => n.classList.contains(style))) ||
         this
       this.#target = node
-      this.dataset.prHost = node === this ? 'block' : 'wrap'
+      mark(this, node)
       this.#added = styles.filter((name) => !node.classList.contains(name))
       if (this.#added.length) node.classList.add(...this.#added)
       this.#sync()
@@ -257,9 +249,9 @@ export function register(tag, classNames = tag, native = '', mount) {
             node.setAttribute('role', 'tablist')
           } else throw new TypeError('Expected a native child matching ' + native)
         }
-        if (tag === 'pr-nav') this.#page = revealCurrent(node, this.#page)
+        if (reveal) this.#page = reveal(node, this.#page)
         if (mount && !this.hasAttribute('manual')) {
-          if (needsOptions && !this.#options && this.ownerDocument.readyState !== 'complete')
+          if ((isCatalog || extra) && !this.#options && this.ownerDocument.readyState !== 'complete')
             return addEventListener('load', this.#late, { once: true })
           const options = { ...this.#options }
           for (const key of ['active', 'columns', 'duration'])
@@ -270,6 +262,7 @@ export function register(tag, classNames = tag, native = '', mount) {
             if (first?.call) options[key] = (...args) => (this.#options?.[key] ?? first)(...args)
           }
           options.change = (...args) => {
+            if (!this.isConnected) return
             if (this.#visible && sameList(this.#visible, args[0])) return
             // Setting up again can find the same results. Pass the same array, so that
             // state setters see no change.
@@ -278,24 +271,31 @@ export function register(tag, classNames = tag, native = '', mount) {
               this.#reported = args[0]
             }
             this.#options?.change?.(...args)
-            if (this.#target === node) emit('pr-change', { value: args[0], args })
+            // A redraw is not input. Linked controls must not read it as a choice.
+            if (this.#target === node && !this.#old) emit('pr-change', { value: args[0], args })
           }
           // Map change reports include layout and resize. Only an activation is a choice.
           if (tag === 'pr-connected') options.activate = (key, layer, context) => {
             this.#options?.activate?.(key, layer, context)
             if (this.#target === node) emit('pr-activate', { key, layer, context })
           }
-          const controller = mount(node, options, this, emit)
+          const controller = mount(node, options, this, emit, old)
           // Initial callbacks may remove or move their own element synchronously.
-          if (this.#target !== node) return dispose(controller)
-          this.#controller = controller
+          if (this.#target !== node || !this.isConnected) return dispose(controller)
+          // The page keeps the object it holds, now driving the new binding.
+          this.#controller =
+            old && controller?.destroy
+              ? Object.defineProperties(old, Object.getOwnPropertyDescriptors(controller))
+              : controller
+          // Options set while mounting still start over on the next mount.
+          if (this.#old) this.#old = undefined
         }
         emit('pr-ready', { control: node, controller: this.#controller })
       } catch (error) {
         const message = /undefined|null is not|not a function|not iterable|Cannot read/i.test(
           error.message
         )
-          ? setupHints[tag] || 'Check the required children and options in the element directory.'
+          ? extra || 'Check the required children and options in the element directory.'
           : error.message
         const problem = new TypeError(tag + ' ' + message, { cause: error })
         console.warn(problem.message, error)

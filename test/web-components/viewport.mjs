@@ -58,6 +58,8 @@ for (const engine of [chromium, firefox, webkit]) {
           }
           if (el.id) el.controller.destroy()
           el.remove()
+          // Teardown follows by a microtask, so that a move is not a removal.
+          await null
           const restored =
             !el.firstElementChild.style.transform && !el.firstElementChild.style.width
           return { heights, replaced, restored }

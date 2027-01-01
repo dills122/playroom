@@ -128,6 +128,7 @@ jobs:
       - run: npm run test:field
       - run: npm run test:build-path
       - run: npm run test:after-school -- --npm
+      - run: npm run test:matrix
       - name: Check all tags before and after registration and with malformed content
         run: |
           for engine in chromium firefox webkit; do

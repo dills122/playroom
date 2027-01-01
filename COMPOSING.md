@@ -88,7 +88,7 @@ Replace the Red studio panel with this fragment. For a second channel, change th
 </section>
 ```
 
-A picker owns its own buttons. Nested pickers and controls inside child scopes are separate. To exclude a Help button from a picker, put `data-pr-command` on it. For irregular markup, wrap only the intended controls in a direct child with `data-pr-root`. A scope goes **inside** a panel that listens outside it. A nested world uses a separate `data-pr-world` wrapper with `history: false`. Use unique HTML ids across the whole document.
+A picker owns its own buttons. Nested pickers, dialogs, catalogs, favorite buttons and controls inside child scopes are separate. To exclude a Help button from a picker, put `data-pr-command` on it. For irregular markup, wrap only the intended controls in a direct child with `data-pr-root`. A scope goes **inside** a panel that listens outside it. A nested world uses a separate `data-pr-world` wrapper with `history: false`. Use unique HTML ids across the whole document.
 
 ## Restore a group or replace its options
 
