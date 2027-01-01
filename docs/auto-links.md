@@ -74,7 +74,9 @@ links.whenReady('station', () => {
 }, first)
 ```
 
-Each section has its own `data-pr-scope`. The nearest marked ancestor inside the root owns the group. Without one, the root owns it. The name can repeat in a different scope. Call the helper once per non-overlapping root. To connect hosts inside a shadow tree, pass its shadow root.
+Each section has its own `data-pr-scope`. The nearest marked ancestor inside the root owns the group. Without one, the root owns it. The name can repeat in a different scope. To connect hosts inside a shadow tree, pass its shadow root.
+
+A component can call `autoLinks` on its own root, even when the page around it has an owner. The nested root keeps its controls, whichever owner mounts first. Panels and outputs follow the controls: one with no control of its name inside the component still follows the outer choice. Call `destroy()` when the component unmounts.
 
 ## Give a panel its own controls
 
@@ -172,7 +174,7 @@ Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a pa
 
 When an app removes the root itself, call `links.destroy()` or pass a lifetime `signal` to `autoLinks` and abort it during component cleanup. Removing a control inside a running root is handled automatically. The controls keep their own actions when linking stops.
 
-Use [linkControls](link-controls.md) directly for an explicit initial choice, grouped form resets or built-in hash history. Give each control one owner. Two overlapping mounts can reach the same input, even through a `pr-select` wrapper. Playroom keeps the first binding and reports the conflict on the second. Stop the first owner and call `links.refresh(name, scope)` on the second to retry, or remove the redundant mount. Use a single `autoLinks` owner around repeated widgets and give each widget its own `data-pr-scope`.
+Use [linkControls](link-controls.md) directly for an explicit initial choice, grouped form resets or built-in hash history. Give each control one owner. Two mounts on the same root reach the same input, even through a `pr-select` wrapper. Playroom keeps the first binding and reports the conflict on the second. Stop the first owner and call `links.refresh(name, scope)` on the second to retry, or remove the redundant mount. Use a single `autoLinks` owner around repeated widgets and give each widget its own `data-pr-scope`.
 
 ## Refresh a separate label after deleting a choice
 

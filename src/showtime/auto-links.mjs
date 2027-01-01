@@ -3,6 +3,9 @@ import { linkControls } from './links.mjs'
 
 const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
+const nameOf = host => (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
+// Each owner marks its root, on a symbol that separate classic bundles share.
+const owners = Symbol.for('playroom.links.root')
 const same = (a, b) => a?.length === b.length && b.every((item, i) => item === a[i])
 const emit = (host, type, detail) =>
   host.dispatchEvent(new CustomEvent(type, { bubbles: true, composed: true, detail }))
@@ -76,6 +79,14 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     const boundary = host.closest('[data-pr-scope]')
     return boundary && root.contains(boundary) ? boundary : root
   }
+  // A nested owner keeps its controls. Panels and outputs follow them, so one
+  // with no control of its name inside still follows the outer choice.
+  const foreign = (host, name) => {
+    for (let node = host.parentNode; node && node !== root; node = node.parentNode)
+      if (node[owners]?.size && (host.matches(marker) ||
+        Array.from(node.querySelectorAll(marker)).some(el => nameOf(el) === name))) return true
+    return false
+  }
   const api = {
     get groups() { return groups.map(snapshot) },
     restore(name, value, scope = root) {
@@ -134,6 +145,12 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       group.link?.destroy()
     }
     schedule()
+  }
+  // Let go as soon as a nested owner mounts, so it can claim its controls.
+  function yieldTo({ target }) {
+    if (target === root) return
+    for (const group of groups)
+      if (group.controls.some(host => target.contains(host))) invalidate(group)
   }
   // A map reports every layout pass, including its own selection paints.
   // Retire the listener only for an actual change to the set of keys.
@@ -199,7 +216,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           emit(source, 'pr-link-change', detail)
           onChange?.(detail)
         },
-      }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope)
+      }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope &&
+        !foreign(host, name))
       if (stopped) group.link.destroy()
       group.status = 'ready'
     } catch (error) {
@@ -224,8 +242,9 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       const next = []
       for (const host of root.querySelectorAll(bindings)) {
         const scope = scopeOf(host)
-        const name = (host.dataset.prLink ?? host.dataset.prPanel ?? host.dataset.prOutput).trim()
+        const name = nameOf(host)
         if (target && (target.scope !== scope || target.name !== name)) continue
+        if (foreign(host, name)) continue
         if (!scopes.has(scope)) scopes.set(scope, new Map())
         const scoped = scopes.get(scope)
         if (!scoped.has(name)) {
@@ -284,6 +303,8 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     stopped = true
     observer.disconnect()
     waiting.clear()
+    root[owners]?.delete(api)
+    root.removeEventListener('pr-link-root', yieldTo)
     root.removeEventListener('pr-change', layout, true)
     root.removeEventListener('pr-ready', upgraded, true)
     root.removeEventListener('pr-error', upgraded, true)
@@ -299,8 +320,13 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
   root.addEventListener('pr-change', layout, true)
   root.addEventListener('pr-ready', upgraded, true)
   root.addEventListener('pr-error', upgraded, true)
+  root.addEventListener('pr-link-root', yieldTo)
   signal?.addEventListener('abort', destroy, { once: true })
   try {
+    if (root.nodeType === 1) {
+      (root[owners] ||= new Set()).add(api)
+      emit(root, 'pr-link-root')
+    }
     refresh()
     return api
   } catch (error) {

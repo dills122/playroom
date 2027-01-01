@@ -210,7 +210,8 @@ async function duplicate(p) {
   await p.evaluate(() => {
     window.life = new AbortController()
     window.first = Playroom.autoLinks(root, { signal: life.signal, onChange() { events.push('first') } })
-    window.second = Playroom.autoLinks($('section'), { onChange() { events.push('second') } })
+    // The same root twice is a real duplicate. A nested root would own its own controls.
+    window.second = Playroom.autoLinks(root, { onChange() { events.push('second') } })
   })
   assert.match(await p.evaluate(() => second.groups[0].message), /already linked/)
   const message = await p.evaluate(() => {
@@ -227,7 +228,7 @@ async function duplicate(p) {
   await p.selectOption('select', 'b')
   assert.deepEqual(await p.evaluate(() => {
     life.abort()
-    return [events, second.refresh('radio').status]
+    return [events, second.refresh('radio', $('section')).status]
   }), [['first'], 'ready'])
   await p.selectOption('select', 'a')
   assert.deepEqual(await p.evaluate(() => events), ['first','second'])

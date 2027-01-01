@@ -70,7 +70,7 @@ For a local file beside `node_modules`, change `/playroom/dist/` to `./node_modu
 
 [Run Treehouse Radio](https://dills122.github.io/playroom/docs/composing/index.html) and copy the complete page. It includes storage, two independent radio instances and a reconnect button.
 
-Copy the whole scoped section. Call `autoLinks` just once for the document. Each copy can reuse the same names. For a widget with its own lifetime, mount each disjoint root separately. Avoid overlapping roots or handing the same control to both linking helpers.
+Copy the whole scoped section. Call `autoLinks` just once for the document. Each copy can reuse the same names. For a widget with its own lifetime, mount it on its own root. It keeps its controls even inside a page that has an owner. Avoid mounting the same root twice or handing the same control to both linking helpers.
 
 Replace the Red studio panel with this fragment. For a second channel, change the outer key to `blue` and start it hidden. An outer panel listens to its parent. The inner scope owns its controls. Keeping panels mounted preserves each channel's place.
 

@@ -9,7 +9,7 @@ const pkg = process.env.PLAYROOM_CONSUMER
 for (const engine of [chromium, firefox, webkit]) {
   const browser = await engine.launch()
   try {
-    for (const test of [ownership, worlds, remount, scene, held]) {
+    for (const test of [ownership, worlds, remount, scene, held, nested]) {
       const page = await browser.newPage()
       const errors = []
       page.on('pageerror', (e) => errors.push(e.message))
@@ -128,6 +128,66 @@ async function held(p) {
     linked: ['b', 'b'],
     survived: [true, 'ready', 'y', 1, 'z'],
   })
+}
+
+// A component owns its controls, whichever owner mounts first.
+async function nested(p) {
+  for (const order of ['child first', 'parent first', 'child later']) {
+    const result = await p.evaluate(async (order) => {
+      const root = document.querySelector('main')
+      const tick = () => new Promise((resolve) => setTimeout(resolve, 30))
+      root.innerHTML = `<div id="outer"><pr-picker id="lead" data-pr-link="flavor">
+          <button data-key="x">X</button><button data-key="y">Y</button></pr-picker>
+        <section data-pr-panel="flavor" data-key="x"><div id="inner">
+          <pr-picker id="child" data-pr-link="flavor"><button data-key="mint">Mint</button>
+            <button data-key="berry">Berry</button></pr-picker><output data-pr-output="flavor"></output>
+        </div></section>
+        <div id="aside"><select data-pr-link="size"><option>s</option></select>
+          <output data-pr-output="size"></output><output id="mirror" data-pr-output="flavor"></output></div>
+      </div>`
+      const log = []
+      const options = (name) => ({
+        onChange: (e) => log.push(name + ' ' + e.value),
+        onError: (e) => log.push(name + ' error ' + e.message),
+      })
+      const owners = {}
+      const mount = (name, node) => (owners[name] = Playroom.autoLinks(node, options(name)))
+      if (order === 'child first') mount('child', inner)
+      mount('parent', outer)
+      if (order === 'child later') {
+        // Until the child mounts, these are the parent's controls.
+        await tick()
+        log.length = 0
+      }
+      if (order !== 'child first') mount('child', inner)
+      mount('aside', aside)
+      await tick()
+      child.querySelector('[data-key=berry]').click()
+      child.innerHTML = child.innerHTML
+      await tick()
+      child.querySelector('[data-key=mint]').click()
+      lead.querySelector('[data-key=y]').click()
+      await tick()
+      const result = {
+        log,
+        parent: owners.parent.groups.map((g) => [g.name, g.controls.map((c) => c.id), g.value]),
+        child: owners.child.groups.map((g) => [g.name, g.value]),
+        shown: [inner.querySelector('output').value, mirror.value],
+      }
+      for (const owner of Object.values(owners)) owner.destroy()
+      return result
+    }, order)
+    assert.deepEqual(
+      result,
+      {
+        log: ['child berry', 'child mint', 'parent y'],
+        parent: [['flavor', ['lead'], 'y']],
+        child: [['flavor', 'mint']],
+        shown: ['mint', 'y'],
+      },
+      order
+    )
+  }
 }
 
 async function worlds(p) {
