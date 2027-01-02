@@ -80,7 +80,7 @@ const descriptions = {
   activity: 'Start or replay an activity and keep scheduled work tied to the current session.',
   connect: 'Draw lines between existing targets on a board. Use pr-connected for a complete map project.',
   direction: 'Position the same controls in different wide and tall layouts.',
-  grid: 'Move between buttons with the arrow keys. Set columns to match the grid.',
+  grid: 'Move between buttons with the arrow keys. Set columns to match the grid. Add skip-unavailable to move past disabled or hidden choices.',
   route: 'Let visitors complete stops in order. Use pr-routes for navigation between pages.',
   routes: 'Switch pages with links that match the data-page keys.',
   'scene-dial': 'Choose a station and point the dial to the active button.',
@@ -131,7 +131,7 @@ function signature(id, mod, fn) {
   const type = (i) => 'NonNullable<Parameters<' + helper + '>[' + i + ']>'
   const options =
     {
-      grid: '{ columns?: number }',
+      grid: '{ columns?: number; skipUnavailable?: boolean }',
       picker: '{ active?: number; change?: ' + type(2) + ' }',
       atlas: '{ key?: string; change?: ' + type(2) + ' }',
       movable: '{ handle?: ' + type(1) + ' }',
@@ -217,7 +217,7 @@ module.exports = function buildElements(catalog) {
     if (native[id]) attrs.push('disabled')
     if (id === 'picture') attrs.push('preview')
     if (id === 'tabs' || id === 'picker') attrs.push('active')
-    if (id === 'grid') attrs.push('columns')
+    if (id === 'grid') attrs.push('columns', 'skip-unavailable')
     if (id === 'toast') attrs.push('duration')
     elements[tag] = {
       guide,
@@ -269,7 +269,7 @@ module.exports = function buildElements(catalog) {
       attributes: attrs.map((name) => ({
         name,
         type: {
-          text: ['debug', 'disabled', 'manual'].includes(name)
+          text: ['debug', 'disabled', 'manual', 'skip-unavailable'].includes(name)
             ? 'boolean'
             : ['active', 'columns', 'duration'].includes(name)
               ? 'number'
@@ -319,10 +319,10 @@ module.exports = function buildElements(catalog) {
     const contents = (esm ? entry : auto).join('\n')
     buildSync({
       stdin: { contents, resolveDir: process.cwd() },
-      // Retain the three optional modules as ESM imports. The standalone
-      // script bundles their shared CommonJS dependencies only once.
+      // Let the classic script discard helpers unused by any element.
       alias: Object.fromEntries(['playroom','collection','progress'].map(name =>
-        ['playroom-theme/' + name, esm ? './' + name + '.mjs' : './src/' + name + '.js'])),
+        ['playroom-theme/' + name, esm ? './' + name + '.mjs' :
+          name === 'playroom' ? './src/playroom.mjs' : './src/' + name + '.js'])),
       external: esm ? ['./playroom.mjs','./progress.mjs','./collection.mjs'] : [],
       bundle: true,
       format,
@@ -431,6 +431,7 @@ type Intrinsic = {
     debug?: boolean
     active?: number
     columns?: number
+    'skip-unavailable'?: boolean
     preview?: string
     duration?: number
     'onpr-ready'?: (event: CustomEvent<{ control: HTMLElement; controller: PlayroomTags[K]['controller'] }>) => void

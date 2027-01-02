@@ -33,6 +33,10 @@ export function linkControls<G extends ControlGroups>(
     onChange?: (value: Selection<G>, change: SelectionChange<G>) => void
     /** Optional address prefix. Group order is the order of keys in the address. */
     hash?: string
+    /** With hash, called only when the browser delays or refuses a write.
+     * A pending write follows the latest choice. Ready ends the wait, including
+     * cancellation by a restore or navigation. Failed ends bounded retries. */
+    onAddress?: (status: 'pending' | 'ready' | 'failed') => void
     signal?: AbortSignal
   }
 ): LinkedControls<G>

@@ -4221,7 +4221,7 @@
           "kind": "class",
           "name": "PlayroomGrid",
           "tagName": "pr-grid",
-          "description": "Move between buttons with the arrow keys. Set columns to match the grid. Load playroom.css.",
+          "description": "Move between buttons with the arrow keys. Set columns to match the grid. Add skip-unavailable to move past disabled or hidden choices. Load playroom.css.",
           "customElement": true,
           "superclass": {
             "name": "HTMLElement"
@@ -4255,6 +4255,12 @@
               "name": "columns",
               "type": {
                 "text": "number"
+              }
+            },
+            {
+              "name": "skip-unavailable",
+              "type": {
+                "text": "boolean"
               }
             }
           ],

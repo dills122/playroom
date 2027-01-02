@@ -102,6 +102,31 @@ Here `showNote` and `recordVisit` are site functions. [See the complete trail](c
 - `trail.destroy()` or an `AbortSignal` passed as `signal` releases the listeners. The original components keep working. Unmount the link before replacing hosts in a framework.
 - Invalid groups throw during immediate setup. If a host upgrades later, listen for the bubbling `pr-error` event and read `event.detail.error`. An element with `manual` will wait until you mount it.
 
+## Share a picture
+
+The [Postcard Club example](../examples/post/index.html) links a picker and a sequence. Only the selected picture goes into the address. Try Next, then Back. The preview changes and the message stays private.
+
+The browser normally updates the address immediately. During rapid input it can ignore a write or throw. Playroom still draws the new picture immediately and retries the latest choice on a bounded timer. Pass the optional `onAddress` callback to tell visitors when to wait before copying a link.
+
+```js
+const hint = document.querySelector('#address') // A visible element with role="status"
+const pictures = linkControls({ picture: [picker, sequence] }, {
+  hash: 'picture',
+  onAddress(status) {
+    hint.textContent = status === 'pending' ? 'Updating picture link…'
+      : status === 'failed' ? 'Choose a picture again to retry.' : ''
+  },
+})
+```
+
+| Status | When it occurs |
+| --- | --- |
+| `pending` | A write was refused. Further choices replace the pending target without restarting its timer. |
+| `ready` | The browser accepted the address, or a newer navigation or silent restore canceled the pending work. |
+| `failed` | The retries ended and the address still differs. Another press can try again. |
+
+Successful writes during normal use need no status update. Retries never fire a second change event or save. Back, Forward, an unrelated anchor, a successful restore, page departure or destroying the link cancels pending work. A silent restore leaves the address alone. Keep `hash` unset if a router owns navigation.
+
 ## Connect an effect or a save
 
 [Build Pinecone FM in Astro](../starters/astro/index.html) or read [the complete wiring](../examples/astro-radio/src/radio.js). The same helpers work in plain JavaScript. An app only needs to supply DOM elements and cleanup.

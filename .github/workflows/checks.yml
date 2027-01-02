@@ -109,6 +109,8 @@ jobs:
       - run: npm run test:authoring
       - run: npm run test:composition
       - run: npm run test:lab66
+      - run: npm run test:lab67
+      - run: npm run test:reliability
       - run: npm run test:scenes
 
   web-components:
@@ -127,6 +129,7 @@ jobs:
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm ci --ignore-scripts --prefix test/web-components/consumer
       - run: node test/web-components/react.mjs test/web-components/consumer
+      - run: node test/compose-docs25.mjs --react test/web-components/consumer
       - run: npm run test:components
       - run: npm run test:rebind
       - run: npm run test:field

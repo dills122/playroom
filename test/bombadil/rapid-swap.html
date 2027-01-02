@@ -58,11 +58,13 @@ replace()
 $('select').value = 'a'
 await import('../../dist/elements.js')
 await tick()
+let writing, expectedWrite
 const record = d => [d.previous, d.value, d.source.localName]
 $('#tools').addEventListener('pr-link-change', e => reports.push(record(e.detail)))
 const owner = Playroom.autoLinks($('#tools'), {
   onChange(d) {
     saves.push(record(d))
+    writing = d
     if (render) { replace(); queueMicrotask(replace) }
   },
 })
@@ -80,9 +82,15 @@ const act = observe(check => {
   check('selection', 'panel', all('section:not([hidden])').map(el => el.id), [wanted])
   check('reports', 'public events', reports, expected)
   check('reports', 'only current sources save', saves, expected)
+  // Rendering any number of replacements should leave the original write
+  // eligible to commit. An explicit restore with no edit must cancel it.
+  check('reports', 'pending save', writing && !writing.signal.aborted ? writing.value : null, expectedWrite ?? null)
 }, 4)
 function choose(key, source) {
-  if (wanted !== key) expected.push([wanted, key, source])
+  if (wanted !== key) {
+    expected.push([wanted, key, source])
+    expectedWrite = key
+  }
   wanted = key
 }
 function send(menu, key) {
@@ -113,6 +121,7 @@ $('#tools').addEventListener('click', e => {
   if (b.id === 'reset') {
     $('form').reset()
     wanted = next(wanted)
+    expectedWrite = null
     if (!owner.restore('book', wanted)) errors.push('Restore rejected')
     replace()
   }

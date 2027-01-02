@@ -45,9 +45,8 @@ function bind() {
       if (queued) {
         const key = queued
         queued = null
-        // #70. Leave the synchronous reproducer available for direct testing.
-        if (params.has('sync')) link(key).click()
-        else queueMicrotask(() => link(key).click())
+        // A retry must be safe even before the first trip finishes cleanup.
+        link(key).click()
       }
     },
   })

@@ -44,7 +44,7 @@
     ]
   },
   "schema": 1,
-  "version": "0.26.0",
+  "version": "0.27.0",
   "styles": [
     "activities.css",
     "art.css",
@@ -2576,6 +2576,7 @@
     "h-full",
     "hidden",
     "hover:bg-pr-danger",
+    "inline-block",
     "inline-flex",
     "inset-y-0",
     "italic",
@@ -3614,10 +3615,11 @@
         "variant",
         "manual",
         "debug",
-        "columns"
+        "columns",
+        "skip-unavailable"
       ],
       "binding": "grid",
-      "description": "Move between buttons with the arrow keys. Set columns to match the grid."
+      "description": "Move between buttons with the arrow keys. Set columns to match the grid. Add skip-unavailable to move past disabled or hidden choices."
     },
     "pr-grille": {
       "guide": "console",

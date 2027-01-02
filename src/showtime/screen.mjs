@@ -79,9 +79,11 @@ export function fitScreen(
     if (width <= 0) return
     const search = smart && (mode === 'contain' || mode === 'adaptive')
     const surfaces = search ? boards() : []
-    const targets = minTarget
+    const drawings = search && canvas.querySelectorAll('.pr-drawing')
+    const controls = () => minTarget
       ? [...canvas.querySelectorAll('button,a[href],input,select,textarea,[data-target]')]
       : []
+    let targets = controls()
     const transform = getComputedStyle(canvas).transform
     const matrix = new DOMMatrixReadOnly(transform === 'none' ? undefined : transform)
     function sample(limit, probe, ratio = 0) {
@@ -92,6 +94,13 @@ export function fitScreen(
         else canvas.style.removeProperty('--pr-fit-ratio')
         for (const root of surfaces)
           root.dispatchEvent(new CustomEvent('pr:measure', { detail: { probe } }))
+        // Only commit the chosen width. Probes must not switch the scene or
+        // invoke scene callbacks while testing candidate layouts.
+        if (!probe && drawings.length) {
+          for (const drawing of drawings) drawing.dispatchEvent(new Event('pr:measure'))
+          // A frame switch can replace every button without changing aspect.
+          targets = controls()
+        }
       }
       const w = canvas.offsetWidth,
         h = canvas.offsetHeight
@@ -108,7 +117,9 @@ export function fitScreen(
       if (mode === 'pixel' && scale >= 1) scale = Math.max(1, Math.floor(scale))
       const smallest = targets.reduce(
         (n, el) =>
-          el.offsetWidth && el.offsetHeight ? Math.min(n, el.offsetWidth, el.offsetHeight) : n,
+          el.offsetWidth && el.offsetHeight
+            ? Math.min(n, el[Symbol.for('playroom.targetSize')]?.measure() ?? Math.min(el.offsetWidth, el.offsetHeight))
+            : n,
         Infinity
       )
       const floor = Math.max(minScale, minTarget / smallest)

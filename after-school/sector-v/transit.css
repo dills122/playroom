@@ -5,22 +5,41 @@ dialog[data-pr-travel]::backdrop {background:transparent}
 /* Pointer and keyboard trips both autofocus Cancel. Keep its focus ring
    and font metrics identical on both sides of the document change. */
 [data-pr-travel-controls], [data-pr-travel-controls] button {font-family:system-ui,sans-serif}
+[data-pr-travel-controls] button {
+  --pr-primary:var(--pr-navy);--pr-on-primary:var(--pr-paper);
+  --pr-shade-color:var(--pr-navy);--pr-brown:var(--pr-gold);
+  --pr-finish:linear-gradient(#fff1,transparent);--pr-light:6%;
+}
+/* Keep the trip status available to screen readers. Only the action needs
+   to sit over the drawing while the camera moves. */
+[data-pr-travel-controls] [role=status] {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[data-pr-travel=leaving] [data-pr-travel-controls]:not(:has(:focus-visible)) {animation:trip-in .14s ease-out}
+@keyframes trip-in {from {opacity:.35}}
 [data-pr-travel-controls] button:focus {outline:3px solid var(--pr-focus);outline-offset:calc(var(--pr-depth) + 2px);box-shadow:0 0 0 calc(var(--pr-depth) + 5px) var(--pr-focus-gap);transition:none}
 .transit {display:none}
-.departing .transit,.arriving .transit {display:block;position:fixed;inset:0;z-index:900;overflow:hidden;isolation:isolate;color:white}
+/* Playroom owns the phases, including a new trip started during cancellation. */
+.diving .passage {position:fixed;inset:0;z-index:900;background:#040813}
+/* Let the edges fall into shadow first as the hatch moves to the center. */
+.diving dialog[data-pr-travel]::before {
+  content:'';position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 8%,#04081388 47%,#040813 82%);
+  animation:into-hatch .34s ease-in-out .09s both;
+}
+@keyframes into-hatch {from {opacity:0} to {opacity:1}}
+dialog[data-pr-travel][open] .transit {display:block;position:fixed;inset:0;z-index:900;overflow:hidden;isolation:isolate;color:white}
 .transit>div {position:absolute;inset:0 0 50%;transform:translate3d(0,0,0);border-bottom:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#1f304e,#516681 60%,#36425d 61% 82%,#2a3145 82%);box-shadow:inset 0 -6px #8399ac}
 .transit>div+div {inset:49% 0 0;border-bottom:none;border-top:7px solid #121321;background:repeating-linear-gradient(90deg,transparent 0 17%,#0b1426aa 17% 17.3%),linear-gradient(#283947,#354865 50%,#192435);box-shadow:inset 0 6px #8399ac}
 .transit>div:before {content:'';position:absolute;inset:auto 0 6px;height:26px;background:repeating-linear-gradient(-54deg,#fdc718 0 25px,#161629 26px 52px);border-block:4px solid #161221}
 .transit>div+div:before {top:6px;bottom:auto}
 .transit div b {display:block;position:absolute;z-index:4;bottom:43px;left:50%;translate:-50% 0;transform:skew(-8deg) rotate(-3deg);font:900 clamp(44px,8vw,92px)/1 Impact,'Arial Black',sans-serif;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;width:auto;aspect-ratio:auto;border:none;background:none;color:white;-webkit-text-stroke:.09em #111221;paint-order:stroke fill;text-shadow:.05em .09em #111221}
 .transit i {font-style:normal;color:#ffd036}
-.departing {overflow:hidden}
+html:has(dialog[data-pr-travel][open]) {overflow:hidden}
 .diving .map,.diving .sheet {overflow:visible;z-index:10}
 .diving #pins,.diving .enter-pin,.diving .map:after,.diving [data-region]:not(.map) {opacity:0;transition:opacity .14s}
 .diving .enter-pin {animation:none}
 .diving .paper * {animation:none!important}
 .diving .neighborhood * {animation-play-state:paused}
 .diving .camera {will-change:transform}
-.sealed .transit,.arriving:not(.revealing) .transit {background:#1f304e}
-.sealed .transit>div,.arriving:not(.revealing) .transit>div {transform:none}
+.sealed .transit,html:not(.revealing) [data-pr-travel="arriving"] .transit {background:#1f304e}
+.sealed .transit>div,html:not(.revealing) [data-pr-travel="arriving"] .transit>div {transform:none}
 @media print { dialog[data-pr-travel] {display:none!important} }

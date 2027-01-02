@@ -181,6 +181,25 @@ async function explore(p) {
     await p.locator('#Reef[open] button').click()
     await p.locator(reef + ':focus').waitFor()
   }
+  // Candidate widths for this landscape viewport cross the phone breakpoint.
+  // A speculative swap used to change the scene aspect ratio every other frame.
+  await p.setViewportSize({ width: 844, height: 390 })
+  await p.waitForFunction(() => document.querySelector('pr-connected').controller.report.width === 800)
+  const frames = await p.locator(reef).evaluate(async button => {
+    const samples = []
+    for (let i = 0; i < 10; i++) {
+      await new Promise(requestAnimationFrame)
+      const rect = button.getBoundingClientRect()
+      samples.push([
+        document.body.dataset.prFit, button.closest('pr-connected').controller.report.width,
+        rect.width >= 44 && rect.height >= 44, document.activeElement === button,
+        getComputedStyle(button).color, Math.round(rect.width),
+      ])
+    }
+    return samples
+  })
+  assert.deepEqual(frames[0].slice(0, 5), ['on', 800, true, true, 'rgba(0, 0, 0, 0)'])
+  for (const frame of frames) assert.deepEqual(frame, frames[0])
   await p.setViewportSize({ width: 120, height: 740 })
   await p.locator('pr-connected[data-directory]').waitFor()
   await p.locator(reef).press('Enter')

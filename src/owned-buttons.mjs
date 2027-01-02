@@ -1,7 +1,7 @@
 // Picker, tabs and linking must agree about each index, including before upgrade.
 // Stop at the supplied root so a child never inherits the outer control's constraints.
 export function ownedButtons(root, selector = 'button', grid = false) {
-  const boundary = (grid ? 'pr-grid' : 'pr-picker') +
+  const boundary = (grid ? 'pr-grid,[data-pr-grid-root]' : 'pr-picker') +
     ',pr-tabs,pr-connected,pr-sequence,pr-command,pr-toast,pr-actions,pr-inspector,pr-path,[data-pr-scope],[data-pr-command]'
   const inside = (node, list) => {
     for (; node && node !== root; node = node.parentElement)

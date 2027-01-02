@@ -24,6 +24,7 @@ const page = extract(({ document, window, lastAction }) => {
   }
   let selector = ''
   let pending = false
+  let updatingAddress = false
   const active = document.activeElement?.id || ''
   const modal = document.querySelector('dialog[open]')
   if (url.pathname.endsWith('/library/')) {
@@ -75,10 +76,13 @@ const page = extract(({ document, window, lastAction }) => {
     assert(pictures.length === 4 && picked.length === 1, 'one thumbnail')
     assert(image?.src === front.src && image.alt === front.alt, 'postcard image and alt')
     assert(text('position') === pictures.indexOf(picked[0]) + 1 + ' / 4', 'picture counter')
-    assert(
-      url.hash === '#picture/' + key || (!url.hash && key === 'harbor'),
-      'only the picture belongs in the address'
-    )
+    const matches = url.hash === '#picture/' + key || (!url.hash && key === 'harbor')
+    // A refused write alone can defer the address. Keep generating actions
+    // during recovery. A stale URL with no hint or a failed retry must fail.
+    const status = field('address')
+    updatingAddress = status.dataset.state === 'pending'
+    assert(status.dataset.state !== 'failed', 'address retries exhausted')
+    assert(updatingAddress ? !!status.textContent && !matches : matches, 'only the picture belongs in the address')
     for (const [id, copy] of [
       ['to', 'friend'],
       ['message', 'copy'],
@@ -140,6 +144,7 @@ const page = extract(({ document, window, lastAction }) => {
   return {
     errors,
     pending,
+    updatingAddress,
     clicks,
     active,
     modal: !!modal,
@@ -149,6 +154,9 @@ const page = extract(({ document, window, lastAction }) => {
 
 export const mounted = eventually(() => !!page.current).within(5, 'seconds')
 export const connectedViews = always(() => !page.current?.errors.length)
+export const addressRecovers = always(() =>
+  eventually(() => !page.current?.updatingAddress).within(13, 'seconds')
+)
 export const searchResults = always(() =>
   eventually(() => !page.current?.pending).within(2, 'seconds')
 )

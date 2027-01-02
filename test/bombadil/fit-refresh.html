@@ -74,9 +74,6 @@ $('#tools').addEventListener('click', e => {
     target = target === 60 ? 48 : 60
     if (b.id === 'burst') map.controller.update(project(56))
     map.controller.update(project(target))
-    // #67. A new project can change only the children of a fixed-size canvas.
-    // Use ?auto to reproduce the missing automatic remeasurement.
-    if (!params.has('auto')) fitter.refresh()
   }
   if (b.id === 'rebind') bind()
   if (b.id === 'refresh') fitter.refresh()

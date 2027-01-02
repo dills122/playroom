@@ -50,6 +50,9 @@
       #seats button:nth-child(6n + 4) {
         grid-column: 5;
       }
+      @media (max-width: 21rem) {
+        #seats { gap: 3px 1px; }
+      }
       #seats button {
         height: clamp(2.85rem, 6vw, 4rem);
         background: var(--seat);
@@ -111,7 +114,8 @@
         <div class="auditorium grid gap-6 items-center mt-6">
           <section class="flow">
             <div class="screen pr-label">Screen</div>
-            <div id="seats" role="group" aria-label="Choose your seats"></div>
+            <div id="seats" role="group" aria-label="Choose your seats" aria-describedby="directions"></div>
+            <p id="directions" class="text-center font-bold">Arrow keys skip taken seats. Press Space to pick a seat.</p>
             <div class="flex flex-wrap gap-4 justify-center legend font-bold">
               <span>Available</span>
               <span>Your pick</span>
@@ -120,7 +124,13 @@
           </section>
           <aside class="pr-panel flow">
             <h2 class="pr-heading">Moon for Two</h2>
-            <p class="font-bold">Saturday · 2 pm · Screen 1</p>
+            <label class="grid gap-2 font-bold">
+              Saturday · Screen 1
+              <select id="show" class="pr-input">
+                <option>2 pm</option>
+                <option>5 pm</option>
+              </select>
+            </label>
             <p>
               A little rabbit sets out to bring home a piece of the Moon. Pick a seat for everyone coming
               along.
@@ -136,7 +146,7 @@
       </div>
       <dialog class="pr-card dialog flow text-center" aria-labelledby="tickets">
         <h2 id="tickets" class="pr-heading">Moon for Two</h2>
-        <p>Saturday at 2 pm · Screen 1</p>
+        <p>Saturday at <span id="time"></span> · Screen 1</p>
         <div id="slips" class="flex flex-wrap justify-center gap-3"></div>
         <p>Sample tickets only. No seats have been booked.</p>
         <form method="dialog"><button class="pr-button">Change seats</button></form>
@@ -150,8 +160,8 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          A labeled group holds the seat choices. Native disabled states mark taken seats. The ticket is a
-          local preview.
+          <code>Playroom.grid</code> skips unavailable seats without wrapping rows. Switch shows to change
+          the available buttons. A separate <code>Playroom.collection</code> remembers your picks for each time.
         </p>
         <p>
           Uses the arcade palette.
@@ -165,20 +175,31 @@
       'use strict'
       const $ = (id) => document.getElementById(id)
       const seats = [...'ABCD'].flatMap((row) => [1, 2, 3, 4, 5, 6].map((n) => row + n))
-      const tickets = Playroom.collection(seats)
-      const selection = () => seats.filter(tickets.has)
-      function choose(i, seat) {
-        tickets.toggle(seats[i])
-        tickets.mark(seat, seats[i])
+      const shows = [
+        ['A2', 'A3', 'C5', 'C6', 'D1'],
+        ['A1', 'B1', 'B2', 'C4', 'D3', 'D4'],
+      ].map(taken => ({ taken, picks: Playroom.collection(seats) }))
+      const show = () => shows[$('show').selectedIndex]
+      const selection = () => seats.filter(show().picks.has)
+      const buttons = Playroom.buttons($('seats'), seats, i => {
+        show().picks.toggle(seats[i])
+        render()
+      }, '')
+      function render() {
+        const { taken, picks: tickets } = show()
+        buttons.forEach((seat, i) => {
+          seat.disabled = taken.includes(seats[i])
+          tickets.mark(seat, seats[i])
+        })
         $('picked').textContent = tickets.size ? 'Seats · ' + selection().join(', ') : 'No seats selected'
         $('price').textContent = '$' + tickets.size * 5
         $('preview').disabled = !tickets.size
       }
-      Playroom.buttons($('seats'), seats, choose, '').forEach((seat, i) => {
-        seat.disabled = ['A2', 'A3', 'C5', 'C6', 'D1'].includes(seats[i])
-        tickets.mark(seat, seats[i])
-      })
+      render()
+      Playroom.grid($('seats'), 6, { skipUnavailable: true })
+      $('show').onchange = render
       $('preview').onclick = () => {
+        $('time').textContent = $('show').value
         $('slips').replaceChildren(
           ...selection().map((name) => {
             const ticket = document.createElement('span')

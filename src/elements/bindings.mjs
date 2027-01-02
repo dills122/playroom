@@ -127,8 +127,11 @@ export function picker(node, o, host, emit, old) {
   }
   return control
 }
-export const grid = (node, o) =>
-  watch(controls.grid(node, o.columns || 1), () => ownedButtons(node, 'button', true))
+export const grid = (node, options, host) =>
+  controls.grid(node, options.columns || 1, {
+    // Read at keypress so toggling this option never discards the current Tab entry.
+    get skipUnavailable() { return host.hasAttribute('skip-unavailable') || options.skipUnavailable },
+  })
 export function path(node, options) {
   const contents = options.labels && [...node.childNodes]
   const undo = restore(node.querySelectorAll('button'), [

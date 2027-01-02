@@ -42,7 +42,7 @@ export function travel(root, options = {}) {
   if (cover) dialog.append(cover)
   dialog.append(controls)
 
-  let current, observer, timer, restore, held, state = 'idle'
+  let current, observer, timer, restore, held, closing, retry, state = 'idle'
   function report(error) {
     if (onError) onError(error)
     else root.dispatchEvent(new win.CustomEvent('pr-error', { bubbles: true, composed: true, detail: { error } }))
@@ -55,6 +55,7 @@ export function travel(root, options = {}) {
   }
   function finish(run, hidden = false) {
     if (!run || current !== run) return
+    closing = true
     current = undefined
     win.clearTimeout(timer)
     if (run.sent && !hidden) {
@@ -69,17 +70,27 @@ export function travel(root, options = {}) {
     // Keep its final frame intact until a cached page is shown again.
     if (hidden && run.sent && cover) {
       held = true
+      retry = null
       return
     }
-    uncover(hidden ? null : run.link)
+    uncover(hidden ? null : run.link, hidden)
   }
-  function uncover(link) {
+  function uncover(link, hidden) {
     held = false
     if (dialog.open) dialog.close()
     link?.focus({ preventScroll: true })
-    try { reset?.() } finally { change('idle') }
+    // Abort, restored focus and reset can each synchronously activate another link.
+    // Finish every notification for A before letting B own the shared dialog.
+    try {
+      try { reset?.() } finally { change('idle') }
+    } finally {
+      const next = retry
+      closing = false
+      retry = null
+      if (!hidden && !life.signal.aborted) next?.()
+    }
   }
-  function cancel() { finish(current) }
+  function cancel() { retry = null; finish(current) }
   function fail(run, error) {
     if (run && current === run) {
       finish(run)
@@ -169,22 +180,44 @@ export function travel(root, options = {}) {
   // BFCache preserves the actual opener. A rebuilt page needs a stable key
   // instead. Store it only on departure, never during a cancellable animation.
   const marker = key + '.return:' + location.pathname
-  let native
+  let native, pending
+  const departing = () => current?.sent ? current.link : native && !native.event.defaultPrevented && native.link
+  function remember(link) {
+    if (!link || !returnKey) return
+    try {
+      const id = returnKey(link)
+      if (typeof id !== 'string' || !id) return
+      win.sessionStorage.setItem(marker, id)
+      return id
+    } catch { /* Focus recovery must never block the trip. */ }
+  }
+  // A frame can be replaced without pagehide. Capture the actual browser
+  // navigation, then discard the marker if it was canceled or handled in place.
+  function forget() {
+    if (!pending) return
+    try {
+      if (win.sessionStorage.getItem(marker) === pending) win.sessionStorage.removeItem(marker)
+    } catch {}
+    pending = native = null
+  }
+  if (returnKey && !navigate && win.navigation?.addEventListener) {
+    listen(win.navigation, 'navigate', event => {
+      const link = departing()
+      if (!link || event.defaultPrevented || event.destination.sameDocument || event.destination.url !== link.href) return
+      pending = remember(link)
+    })
+    listen(win.navigation, 'navigateerror', forget)
+    listen(win.navigation, 'navigatesuccess', forget)
+  }
   function hide() {
-    const link = current?.sent ? current.link : native && !native.event.defaultPrevented && native.link
-    native = null
-    if (link && returnKey) {
-      try {
-        const id = returnKey(link)
-        if (typeof id === 'string' && id) win.sessionStorage.setItem(marker, id)
-      } catch { /* Focus recovery must never block the trip. */ }
-    }
+    if (!pending) remember(departing())
+    pending = native = null
     finish(current, true)
   }
   function show({ persisted }) {
     if (persisted) {
       if (held) uncover()
-      cancel()
+      else cancel()
     }
     let id
     if (returnTarget && !navigate) {
@@ -226,8 +259,14 @@ export function travel(root, options = {}) {
       return
     }
     event.preventDefault()
-    const run = begin(link, new win.URL(link.href))
-    if (current === run) depart(run, animate)
+    const url = new win.URL(link.href)
+    const start = () => {
+      if (!link.isConnected || !root.contains(link) || link.href !== url.href) return
+      const run = begin(link, url)
+      if (current === run) depart(run, animate)
+    }
+    if (closing) retry ??= start
+    else start()
   }
   function mount() {
     if (!doc.body) return
@@ -249,6 +288,7 @@ export function travel(root, options = {}) {
   function destroy() {
     if (life.signal.aborted) return
     life.abort()
+    forget()
     observer?.disconnect()
     signal?.removeEventListener('abort', destroy)
     cancel()

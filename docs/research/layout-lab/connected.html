@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Layout Lab 6.6 · Playroom</title>
+    <title>Layout Lab 6.7 · Playroom</title>
     <meta name="description" content="Edit a wireframe or illustrated scene, connect the hotspots, preview a visit and take home a working HTML page or Astro project." />
     <link rel="icon" href="../../../showcase/star.svg" />
     <link rel="stylesheet" href="../../../dist/playroom.css" />
@@ -29,6 +29,7 @@
     <script defer src="../../../dist/elements.js"></script>
     <script defer src="../../../dist/auto-links.js"></script>
     <script defer src="connection-trace.js"></script>
+    <script defer src="interaction-check.js"></script>
     <script defer src="rehearsal.js"></script>
     <script defer src="connected.js"></script>
     <script defer data-manual src="../../snippets/prism.min.js"></script>
@@ -42,7 +43,7 @@
     </nav>
     <div data-pr-site="layouts" data-compact></div>
     <header>
-      <h1>Layout Lab <span>6.6</span></h1>
+      <h1>Layout Lab <span>6.7</span></h1>
       <nav aria-label="Layout tools">
         <a id="viewLink" href="../../../wireframes/index.html">← Wireframes</a>
         <a href="../../../starters/bubble-bay/index.html" title="Build Bubble Bay from scratch">Layout tutorial</a>
@@ -96,6 +97,7 @@
           Connections
         </button>
         <button id="checkCount" aria-controls="connections"></button>
+        <button id="checkInteraction" aria-haspopup="dialog" title="Check target sizes, alignment and keyboard entry during a visit">Check interaction</button>
         <div id="lesson">
           Connect a sign, then try Visitor preview.
           <button id="dismiss" aria-label="Dismiss tip">×</button>

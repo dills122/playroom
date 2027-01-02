@@ -270,6 +270,16 @@ async function inputs(page, parent, child, label, childKey = 'b', parentKey = 'b
   await use(page, parent, 'p', parentKey)
   await page.evaluate(() => tick())
   assert.deepEqual(await page.evaluate(() => log.splice(0)), reports(parent, 'p'), label + ': parent input')
+  if (parent === 'tabs' && child === 'grid' && parentKey === 'b') {
+    // The first tab owns the grid. Its Tab stop disappears while hidden,
+    // then returns to the same cell when the visitor reopens the panel.
+    assert.deepEqual(await page.evaluate(() => state('p', 'c')), ['b', undefined], label + ': hidden grid')
+    await use(page, parent, 'p', 'a')
+    await page.evaluate(() => tick())
+    assert.deepEqual(await page.evaluate(() => state('p', 'c')), ['a', now], label + ': restored grid')
+    assert.deepEqual(await page.evaluate(() => log.splice(0)), ['p'], label + ': only the tab reported')
+    return
+  }
   assert.deepEqual(await page.evaluate(() => state('p', 'c')), [parentKey, now], label + ': both selections')
 }
 
@@ -329,12 +339,18 @@ async function nested(page, parent, child, late) {
     page.step = 'after ' + label
     await page.evaluate(() => tick())
     assert.deepEqual(await page.evaluate(() => log.splice(0)).then((log) => log.filter((id) => label !== 'redrawn' || id !== 'p' && id !== 'c')), [], label + ': no input, no report')
-    // Read before opening a dialog again: its first focus moves a grid's tab stop.
-    assert.deepEqual(await kept(), selection, label + ': selection kept')
+    // A closed dialog has no available grid cell. Opening it gives the
+    // browser's autofocus target the single Tab stop.
+    const closedGrid = parent === 'dialog' && child === 'grid' && label !== 'redrawn'
+    assert.deepEqual(await kept(), closedGrid ? { c: undefined } : selection, label + ': selection kept')
     await stillHeld(page, ids, label)
     // Checking a held dialog controller closes it.
     await show()
     await page.evaluate(() => tick())
+    if (closedGrid) {
+      const focused = await page.evaluate(() => document.activeElement.dataset.cell)
+      assert.deepEqual(await kept(), { c: focused ?? selection.c }, label + ': dialog entry restored')
+    }
     // stillHeld chose the first key. Choose the second again by hand.
     await inputs(page, parent, child, label)
     selection = await kept()
@@ -582,15 +598,15 @@ async function pendingSave(page) {
       <pr-catalog id="k"><ul></ul></pr-catalog><section id="own" data-pr-scope></section>
       <pr-favorite id="v"><button type="button">Keep</button></pr-favorite></pr-picker>
       <div id="around">${pair}</div>`)
-    let signal
-    const links = Playroom.autoLinks(document.querySelector('main'), { onChange: (e) => (signal = e.signal) })
+    const saves = []
+    const links = Playroom.autoLinks(document.querySelector('main'), { onChange: e => saves.push(e.signal) })
     await tick()
     p.querySelector('[data-key=b]').click()
     const out = []
     const edit = async (name, act) => {
       act()
       await tick()
-      out.push([name, links.groups.find((g) => g.name === 'f').status, signal.aborted])
+      out.push([name, links.groups.find((g) => g.name === 'f').status, saves[0].aborted])
     }
     await edit('label', () => (p.querySelector('span').textContent = 'Saving'))
     await edit('dialog content', () => (notes.innerHTML = '<button type="button">More</button>'))
@@ -608,6 +624,11 @@ async function pendingSave(page) {
       m.add(new Option('c'))
       p.insertAdjacentHTML('beforeend', '<button type="button" data-key="c">c</button>')
     })
+    await edit('saved choice removed', () => {
+      m.querySelector('option:checked').remove()
+      p.querySelector('[data-key=b]').remove()
+    })
+    if (saves.length !== 1) throw Error('Unexpected save count after redraw: ' + saves.length)
     return out
   }, pair())
   assert.deepEqual(result, [
@@ -618,8 +639,10 @@ async function pendingSave(page) {
     ['a command', 'ready', false],
     ['an unrelated fieldset', 'ready', false],
     ['moved into a wrapper', 'ready', false],
-    // A changed set of keys does reconnect the group.
-    ['another option', 'ready', true],
+    // Adding an unrelated option preserves the live choice. Losing that
+    // choice must still cancel the original write.
+    ['another option', 'ready', false],
+    ['saved choice removed', 'ready', true],
   ])
 }
 

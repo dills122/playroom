@@ -30,7 +30,8 @@ for (const [name, files, limit] of [
   ['discovery tracking', ['discoveries.js'], 1.5 * 1024],
   ['sound cues', ['sound.js'], 2 * 1024],
   // 0.26 keeps in-flight visitor input separate from programmatic selections.
-  ['linked controls', ['links.js'], 4 * 1024],
+  // Only the explicit hash adapter pays for refused-write recovery.
+  ['linked controls', ['links.js'], 4.5 * 1024],
   ['studio', ['studio.js', 'studio.css'], 4.75 * 1024],
 ]) {
   test(name + ' stays within its optional module budget', () => {

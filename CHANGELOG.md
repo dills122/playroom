@@ -1,5 +1,14 @@
 # Playroom changelog
 
+## 0.27.0 · Keep your place
+
+- Linked controls retry a refused hash update for the latest choice. Use `onAddress` to show when a link can be copied. A replacement picker with the same live group and choice keeps its pending save.
+- Grids maintain a Tab entry when buttons disappear or become unavailable. A temporarily disabled grid remembers the visitor’s cell when it reopens. Opt into skipping gaps with `skip-unavailable` or `{ skipUnavailable: true }`. Existing arrow behavior stays the default.
+- Connected scenes remeasure changed hit targets for smart fit and size nested boards from the outside in. A trip started during cancellation waits for cleanup before taking focus.
+- On browsers with the Navigation API, Back can restore the entry link even if a fast navigation skips `pagehide`. A canceled trip discards its saved focus target.
+- `saveSlot` accepts a synchronous `migrate(stored)` option. Reads validate the result without writing, including when another tab has edited the record. [Upgrade an old collection](https://github.com/dills122/playroom/blob/main/docs/reliability.md#upgrade-a-saved-collection).
+- Layout Lab 6.7 compares measured and predicted controls, first Tab entry and early alignment during a rehearsal. [Build a saved gallery](COMPOSING.md#build-a-saved-gallery) in HTML, Astro or React.
+
 ## 0.26.0 · Drawing, saving and linked controls
 
 - **Breaking event change.** Move display listeners from `pr-change` to `pr-update`. It follows the `change` option, including redraws. `pr-change` reports a new visitor choice. It no longer fires for setup, code, layout changes or repeats. Use `pr-activate` for every map press. A split drag reports one change on release. `pr-path` now supports `change` and `pr-update`. See the [event table](https://github.com/dills122/playroom/blob/main/docs/events.md).

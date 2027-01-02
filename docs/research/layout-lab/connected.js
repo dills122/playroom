@@ -1127,7 +1127,7 @@
     const view = new URLSearchParams({ value: project.value, variant })
     if (project.selected) view.set('selected', project.selected)
     $('viewLink').href = '../../../wireframes/index.html#' + (illustrated[key] ? 'all' : key + '?' + view)
-    document.title = project.title + ' · Layout Lab 6.6 · Playroom'
+    document.title = project.title + ' · Layout Lab 6.7 · Playroom'
     $('dial').value = project.value
     $('amount').value = project.value
     $('name').textContent = project.parameter
@@ -1786,7 +1786,7 @@
     verify: project => verifySceneExport(project),
   })
   $('journeyStart').onclick = () => journeys()
-  $('traceConnections').onclick = $('rehearse').onclick = installRehearsal({
+  $('checkInteraction').onclick = $('traceConnections').onclick = $('rehearse').onclick = installRehearsal({
     read() {
       stop()
       const rehearsal = !session.preview && !session.damaged && session.saved?.rehearsal
@@ -1898,7 +1898,10 @@
     fit()
     new ResizeObserver(fit).observe(box)
     // A rehearsal reports what is drawn. Off screen, the observer can arrive late.
-    if (preview?.rehearsal) document.addEventListener('lab:fit', fit)
+    if (preview?.rehearsal) {
+      document.addEventListener('lab:fit', fit)
+      return () => controller?.report
+    }
     if (preview) addEventListener('message', event => {
       if (event.source !== parent || !['wide', 'tall'].includes(event.data?.layout)) return
       forced = event.data.layout
@@ -1979,7 +1982,7 @@ ${
       : '<script src="' + worlds + '"></script><script src="dist/scene-actions.js"></script>'
     : ''
 }
-<script>(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script>${preview?.rehearsal ? '<script>(' + rehearsalPlayer.toString() + ')(' + preview.rehearsal + ')</script>' : ''}</body></html>`
+<script>${preview?.rehearsal ? 'const readLayout = ' : ''}(${launch.toString()})(${JSON.stringify(preview || null).replaceAll('<', '\\u003c')},${testVariant ? '{variant:' + JSON.stringify(testVariant) + ',inspect:' + inspectExport.toString() + '}' : 'null'})</script>${preview?.rehearsal ? '<script>(' + rehearsalPlayer.toString() + ')(' + preview.rehearsal + ',' + sampleInteraction.toString() + ',readLayout)</script>' : ''}</body></html>`
   }
   // This function is serialized only into the disposable checks, never into downloads.
   // Observe real rendered buttons and accepted visits without leaving the sandbox.
@@ -2109,7 +2112,7 @@ ${
       const embedded = await exportAstro(structuredClone(project), key, $('mode').value)
       status.textContent = embedded
         ? 'Unzip the project, run npm install, then npm run dev. Playroom is included.'
-        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.26.0. You can also choose Starter ZIP for an offline site.'
+        : 'The library archive was unavailable. This ZIP needs npm access to playroom-theme@0.27.0. You can also choose Starter ZIP for an offline site.'
     } catch (error) {
       status.textContent = 'Could not create the Astro ZIP. ' + error.message
     } finally {

@@ -95,7 +95,8 @@
   function measure() {
     const page = frame.contentDocument?.querySelector('main')
     if (!page) return
-    const height = Math.ceil(page.getBoundingClientRect().height) + 6 + 'px'
+    // Size the lesson frame from unscaled content, even while smart fit is active.
+    const height = page.offsetHeight + 6 + 'px'
     if (frame.style.height !== height) frame.style.height = height
     if (board?.controller) {
       const tall = board.controller.report.width === board.options.project.tall?.width

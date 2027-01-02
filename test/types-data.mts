@@ -11,7 +11,13 @@ games.replace([{ title: 'Flight', stars: 2 }], { where: { stars: 1 } })[0].title
 const progress = saveSlot<{ cards: string[]; selected: string | null }>(
   'album',
   { cards: [], selected: null },
-  { sets: ['cards'], onStatus: (status) => status.toUpperCase() },
+  { sets: ['cards'], onStatus: (status) => status.toUpperCase(),
+    migrate(stored) {
+      if (!stored || typeof stored !== 'object' || !('cards' in stored) ||
+          !Array.isArray(stored.cards)) throw Error('Unknown album')
+      return { cards: [...new Set<string>(stored.cards)], selected: null }
+    },
+  },
 )
 progress.data.selected = 'silver'
 const album = collection(['silver'], { owned: progress.data.cards, stale: 'drop' })
@@ -20,3 +26,5 @@ if (updated && !(await progress.saveAsync()) && progress.status === 'conflict') 
 await progress.resetAsync()
 // @ts-expect-error A scalar is not an ID set.
 saveSlot('bad', { points: 1 }, { sets: ['points'] })
+// @ts-expect-error The migration must return synchronously.
+saveSlot('bad', { points: 1 }, { migrate: async () => ({ points: 2 }) })

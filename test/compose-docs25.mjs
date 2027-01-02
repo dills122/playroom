@@ -1,22 +1,34 @@
 // Test the published UI and the exact source developers copy from it.
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { buildSync } from 'esbuild'
+import { build } from 'esbuild'
+import { resolve } from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
 import { exampleServer } from './worlds/server.mjs'
 
 const guide = await readFile(new URL('../COMPOSING.md', import.meta.url), 'utf8')
 const blocks = [...guide.matchAll(/^\x60{3}(\w+)\n([\s\S]*?)^\x60{3}/gm)]
 const snippets = blocks.map(match => match[2])
+const gallery = snippets.find(code => code.includes('export function mountGallery('))
+assert.ok(gallery, 'Missing shared gallery module')
+const bundle = (loader, contents, options = {}) => build({
+  stdin: { loader, contents, resolveDir: process.env.PLAYROOM_CONSUMER || process.cwd() },
+  bundle: true, write: false, outdir: 'out', jsx: 'automatic',
+  loader: { '.woff2': 'dataurl' }, external: ['react'],
+  plugins: [{
+    name: 'guide-files',
+    setup(api) {
+      api.onResolve({ filter: /^\.\.?\/gallery\.js$/ }, () => ({ path: 'gallery.js', namespace: 'guide' }))
+      api.onLoad({ filter: /.*/, namespace: 'guide' }, () => ({ contents: gallery }))
+    },
+  }],
+  ...options,
+})
 // Check every script, including framework lifecycle fragments. The React
 // consumer mounts the complete TSX sample with its own copy of React.
 for (const [, loader, contents] of blocks) {
   if (['astro','html'].includes(loader)) continue
-  buildSync({
-    stdin: { loader, contents, resolveDir: process.env.PLAYROOM_CONSUMER || process.cwd() },
-    bundle: true, write: false, outdir: 'out', jsx: 'automatic',
-    loader: { '.woff2': 'dataurl' }, external: ['react'],
-  })
+  await bundle(loader, contents)
 }
 const find = marker => {
   const match = snippets.find(code => code.includes(marker))
@@ -30,7 +42,76 @@ const directory = find('defineCatalog()')
 const directoryJS = find('Playroom.bindDialogs()')
 const main = code => code.match(/<main[\s\S]*?<\/main>/)[0]
 const [styles, script] = plain.split(/(?=<script src="\/playroom\/dist\/elements.js")/)
+const plainGallery = find('const stop = mountGallery(')
+const astro = find('class PostcardShelf')
+const astroBody = astro.match(/<postcard-shelf[\s\S]*?<\/postcard-shelf>/)[0]
+const astroScript = (await bundle('ts', astro.match(/<script>([\s\S]*?)<\/script>/)[1])).outputFiles[0].text
+// The isolated React project is installed by the web-components job. The
+// ordinary composition run still bundles this exact component above.
+const reactDir = process.argv.includes('--react') && resolve(process.argv[process.argv.indexOf('--react') + 1])
+const reactScript = reactDir && (await bundle('tsx', find('export function PostcardGallery()') + `
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+createRoot(document.querySelector('#react')).render(<StrictMode><PostcardGallery /></StrictMode>)
+`, { external: [], nodePaths: [resolve(reactDir, 'node_modules')] })).outputFiles.find(f => f.path.endsWith('.js')).text
+
 const { server, base } = await exampleServer()
+async function savedGallery(page) {
+  const demo = base + 'gallery-demo.html'
+  await page.route(base + 'gallery.js', route => route.fulfill({ contentType: 'text/javascript', body: gallery }))
+  await page.addInitScript(() => {
+    window.writes = 0
+    const set = Storage.prototype.setItem
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'cards.v1') window.writes++
+      return set.call(this, key, value)
+    }
+  })
+  const check = async (name, body, script) => {
+    const url = demo + '?' + name
+    await page.route(url, route => route.fulfill({ contentType: 'text/html', body }))
+    const open = async () => {
+      await page.goto(url)
+      if (script) await page.addScriptTag({content: script})
+      await page.waitForSelector('button[data-action=keep]')
+    }
+    const writes = () => page.evaluate(() => window.writes)
+    await open()
+    const moon = page.getByRole('button', { name: 'Keep Moonlit hill' })
+    const fox = page.getByRole('button', { name: 'Keep Woodland' })
+    await moon.press('Enter')
+    await fox.press('Enter')
+    await page.press('button[data-key=saved]', 'Enter')
+    assert.equal(await page.textContent('output'), '2 of 3')
+    assert.equal(await writes(), 3)
+    await open()
+    await page.waitForFunction(() => document.querySelector('select').value === 'saved')
+    await page.press('button[data-key=saved]', 'Enter')
+    assert.equal(await writes(), 0)
+    await moon.press('Enter')
+    assert.ok(await fox.evaluate(el => el === document.activeElement))
+    await page.keyboard.press('Enter')
+    assert.equal(await page.textContent('output'), '0 of 3')
+    assert.equal(await page.evaluate(() => document.activeElement.localName), 'select')
+    assert.equal(await writes(), 2)
+    if (name === 'astro') {
+      await page.evaluate(() => {
+        const host = document.querySelector('postcard-shelf')
+        host.remove()
+        document.body.append(host)
+      })
+      await page.waitForSelector('select')
+    }
+    await page.selectOption('select', 'all')
+    assert.equal(await page.textContent('output'), '3 of 3')
+    assert.equal(await writes(), 3)
+    await page.evaluate(() => localStorage.removeItem('cards.v1'))
+  }
+  await check('plain', plainGallery)
+  await check('astro', styles + astroBody, astroScript)
+  if (reactDir) await check('react', styles + '<div id="react"></div>', reactScript)
+}
+
 try {
   for (const engine of [chromium, firefox, webkit]) {
     const browser = await engine.launch()
@@ -103,8 +184,9 @@ try {
       assert.deepEqual(await page.locator('pr-catalog a:visible').allTextContents(), ['Blue studio'])
       await page.press('[data-pr-close]', 'Escape')
       await page.waitForSelector('[data-pr-open]:focus')
+      await savedGallery(page)
       assert.deepEqual(errors, [])
-      console.log(engine.name(), 'two radios, reconnection, copy, saved channels, retirement and directory passed')
+      console.log(engine.name(), 'saved gallery, two radios, reconnection, copy, saved channels, retirement and directory passed')
     } finally {
       await browser.close()
     }

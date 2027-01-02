@@ -6,9 +6,11 @@ Playroom is a Tailwind CSS 4 design system with the warmth of an illustrated CD-
 
 [![Try the Planet Play sketch on the Playroom homepage](https://dills122.github.io/playroom/docs/home.png)](https://dills122.github.io/playroom/)
 
-**Upgrading to 0.26** · Use `pr-update` to draw and `pr-change` to save a new visitor choice. [Check your listeners](https://github.com/dills122/playroom/blob/main/docs/events.md) · [Diagnose a broken connection](https://github.com/dills122/playroom/blob/main/docs/wiring-warnings.md)
+**In 0.27** · [Build a saved gallery](COMPOSING.md#build-a-saved-gallery) · [Keep your place during a redraw or an upgrade](https://github.com/dills122/playroom/blob/main/docs/reliability.md) · [Check interaction in Layout Lab 6.7](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine)
 
-**In 0.25** · [Connect a page step by step](COMPOSING.md) · [Link nested controls](https://github.com/dills122/playroom/blob/main/docs/auto-links.md) · [Follow a click in Layout Lab 6.6](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Read the six migrations and author trials](https://github.com/dills122/playroom/blob/main/docs/research/composition-025/README.md)
+**Upgrading from 0.25** · Use `pr-update` to draw and `pr-change` to save a new visitor choice. [Check your listeners](https://github.com/dills122/playroom/blob/main/docs/events.md) · [Diagnose a broken connection](https://github.com/dills122/playroom/blob/main/docs/wiring-warnings.md)
+
+**In 0.25** · [Connect a page step by step](COMPOSING.md) · [Link nested controls](https://github.com/dills122/playroom/blob/main/docs/auto-links.md) · [Follow a click in Layout Lab 6.7](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Read the six migrations and author trials](https://github.com/dills122/playroom/blob/main/docs/research/composition-025/README.md)
 
 **In 0.24** · [Rehearse a visit in Layout Lab 6.5](https://dills122.github.io/playroom/docs/research/layout-lab/connected.html#cloud-nine) · [Save a visit and test HTML or Astro](https://github.com/dills122/playroom/blob/main/docs/lab65.md) · [Responsive boards](https://github.com/dills122/playroom/blob/main/docs/direction-024.md) · [Use the actual opener](https://github.com/dills122/playroom/blob/main/docs/connected.md#follow-a-press) · [See six migrations](https://github.com/dills122/playroom/blob/main/docs/research/examples-024/README.md)
 
@@ -57,7 +59,7 @@ Choose a palette on any HTML container. The controls work without JavaScript.
 Using the bare Tailwind CLI? [Copy the fonts alongside the output directory](https://github.com/dills122/playroom/blob/main/docs/theme-reference.md#use-in-a-tailwind-4-project). For a page without a build step, link the prebuilt stylesheet instead of the CSS imports above.
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.26.0/dist/playroom.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/playroom-theme@0.27.0/dist/playroom.css">
 ```
 
 Open the [live workshop](https://dills122.github.io/playroom/showcase/), customize a palette, then copy the HTML and CSS. For an offline copy, extract the [ZIP](https://github.com/dills122/playroom/archive/refs/heads/main.zip) and open `index.html`. The workshop, the example gallery, both editors, the component guide and [four field guides](https://dills122.github.io/playroom/docs/research/) run directly from disk. Five framework projects need HTTP for JavaScript modules. Their offline previews include screenshots and links to the live sites.

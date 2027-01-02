@@ -55,7 +55,7 @@ export async function progress(browser) {
   assert.equal(await page.locator('#animals [data-earned]').count(), 0)
 
   await visit('web/rush/index.html#favorites')
-  await seed('rush', { favorites: [2], best: { 2: 120 } })
+  await seed('rush', { favorites: [1, 2, 2], best: { 2: 120 } })
   await page.click('#collection [data-game="2"]')
   await page.waitForSelector('#play h2:focus')
   assert.match(await page.textContent('#score'), /120/)
@@ -64,8 +64,22 @@ export async function progress(browser) {
   assert.equal(await page.getAttribute('.pr-nav [aria-current]', 'href'), '#favorites')
   await page.goForward()
   await page.waitForSelector('#play h2:focus')
+  const read = key => page.evaluate(k => JSON.parse(localStorage.getItem('playroom.web.' + k)), key)
+  assert.deepEqual((await read('rush')).favorites, [1, 2, 2], 'Opening an old scorecard must not rewrite it')
+  await page.click('#favorite')
+  assert.deepEqual(await read('rush'), { favorites: [1], best: { 2: 120 } })
   await page.evaluate(() => (location.hash = 'missing'))
   await page.waitForSelector('#home:visible')
+
+  await visit('web/fizz/index.html#codes')
+  for (const unlocked of [[0, 2, 2, 11], [0, 99]]) {
+    await seed('frenzy', { unlocked })
+    assert.deepEqual(await read('frenzy'), { unlocked })
+    await page.fill('#input', 'GLOOP7')
+    await page.press('#input', 'Enter')
+    assert.deepEqual((await read('frenzy')).unlocked, unlocked.includes(99) ? unlocked : [0, 2, 1])
+    assert.equal(await page.isVisible('#saving'), unlocked.includes(99))
+  }
 
   await visit('web/buddy/index.html#away')
   await seed('buddy', { icon: 1, color: 1, mood: 'LOL', glitter: false })

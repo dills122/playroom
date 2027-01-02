@@ -22,7 +22,11 @@ declare namespace Playroom {
     activate?: Select | null,
     classes?: string,
   ): HTMLButtonElement[]
-  function grid(root: HTMLElement, columns: number): { destroy(): void }
+  /** One Tab stop among available buttons. Arrow keys stay in their row or column. */
+  function grid(root: HTMLElement, columns: number, options?: { skipUnavailable?: boolean }): {
+    refresh(): void
+    destroy(): void
+  }
   function stamps(root: HTMLElement, labels: readonly string[], earned: readonly number[]): void
 }
 export = Playroom

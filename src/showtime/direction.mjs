@@ -666,6 +666,10 @@ export function direction(root, options = {}) {
   }
   try {
     refresh()
+    // A framework may have mounted the inner boards first. Their centers just
+    // changed size. Use the fit probe's outer-first order before the first paint.
+    for (const board of root.querySelectorAll('.pr-composition,.pr-drawing'))
+      board.dispatchEvent(new CustomEvent('pr:measure'))
     if (options.fit) {
       const { host = document.body, ...settings } = options.fit
       controller.screen = fitScreen(host, { mode: 'adaptive', smart: true, ...settings })

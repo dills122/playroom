@@ -1,5 +1,5 @@
 import { ownedButtons } from '../owned-buttons.mjs'
-import { linkControls } from './links.mjs'
+import { bindControls } from './linked-group.mjs'
 
 const marker = '[data-pr-link]'
 const bindings = marker + ',[data-pr-panel],[data-pr-output]'
@@ -217,7 +217,11 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
             type === 'pr-pick' && !detail.visitor)) {
           group.chosen = ++clock
           group.reset = undefined
-          if (group.last !== undefined) group.last = detail?.key ?? describe(host).current
+          if (group.last !== undefined) {
+            const key = detail?.key ?? describe(host).current
+            if (group.last !== key) group.work?.abort()
+            group.last = key
+          }
         }
     }
   }
@@ -321,7 +325,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     const initial = [previous, preferred, ...first.available].find(key =>
       key && parts.every(part => part.off && !part.field || part.available.includes(key)))
     try {
-      group.link = linkControls({ [name]: controls }, {
+      group.link = bindControls({ [name]: controls }, {
         initial: { [name]: initial },
         render(state, source) {
           const value = state[name]
@@ -339,7 +343,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
           onChange?.(detail)
         },
       }, host => root.contains(host) && host.dataset.prLink?.trim() === name && scopeOf(host) === scope &&
-        !foreign(host, name))
+        !foreign(host, name), group)
       if (stopped) group.link.destroy()
       group.status = 'ready'
       group.reset = undefined
@@ -453,6 +457,12 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
         const held = before?.controls.some(el => group.controls.includes(el))
         group.last = held ? (before.stale ? before.last : before.link?.value?.[group.name] ?? before.last) : undefined
         group.reset = held ? before.reset : undefined
+        // Listeners follow the current DOM. A deferred save follows the
+        // scope and choice while at least one original partner survives.
+        if (held && !group.reset) {
+          group.work = before.work
+          before.work = undefined
+        }
         start.push([group, group.reset ? undefined : group.last, before?.link])
         return group
       })
@@ -466,6 +476,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       for (const group of dropped) {
         clearTimeout(group.timer)
         group.link?.destroy()
+        group.work?.abort()
       }
       if (target) {
         const index = groups.indexOf(find(target.name, target.scope))
@@ -475,6 +486,10 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
       for (const [group, previous, bound] of start) {
         if (stopped) break
         connect(group, previous)
+        // New controls may be waiting for registration. Keep the write
+        // until reconciliation can determine whether its key still exists.
+        if (group.status === 'error' || group.link && group.link.value[group.name] !== previous)
+          group.work?.abort()
         if (!group.link && group.code && !group.warned) {
           group.since ??= Date.now()
           group.timer = setTimeout(unfinished, group.since + 5000 - Date.now(), group)
@@ -509,6 +524,7 @@ export function autoLinks(root = document, { signal, render, onChange, onError }
     for (const group of groups) {
       clearTimeout(group.timer)
       group.link?.destroy()
+      group.work?.abort()
     }
     groups = []
     if (marked) emit(root, 'pr-link-root')

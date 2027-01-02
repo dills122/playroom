@@ -65,29 +65,41 @@ export async function treehouse(browser, site) {
     assert.ok(await page.evaluate(() => document.activeElement.matches('dialog[data-pr-travel] button')),
       'Cancel is available as soon as the camera starts')
     await page.keyboard.press('Escape')
-    assert.equal(await page.locator('html.departing, html.diving').count(), 0)
+    assert.equal(await page.locator('dialog[data-pr-travel][open], html.diving').count(), 0)
     assert.ok(await enter.isVisible(), 'Escape should keep the selected room open')
     assert.ok(await enter.evaluate(el => el === document.activeElement), 'Escape restores the actual picture link')
+    // A keyboard user may retry the instant focus returns. The old departure
+    // must not uncover the scene or close the new trip's modal.
+    await enter.press('Enter')
+    await page.waitForSelector('dialog[data-pr-travel="leaving"][open]')
+    await enter.evaluate(el => el.addEventListener('focus', () => el.click(), {once:true}))
+    await page.keyboard.press('Escape')
+    assert.ok(await page.evaluate(() =>
+      document.activeElement.matches('dialog[data-pr-travel="leaving"][open] button')),
+      'The retry owns the cover and Cancel')
+    await page.keyboard.press('Escape')
+    assert.ok(await enter.evaluate(el => el === document.activeElement))
 
     const room = new URL('command.html', base).href
     // A pending navigation blocks automation in some engines. Sample the
     // outgoing document itself and inspect the results from its successor.
     await page.evaluate(() => {
       const [top, bottom] = document.querySelectorAll('.transit > div')
+      const opaque = () => ['.passage','.transit'].every(sel => +getComputedStyle(document.querySelector(sel)).opacity === 1)
       // A requestAnimationFrame loop stops on navigation. Check the actual
       // outgoing handoff too, after Playroom has handled pagehide.
       addEventListener('pagehide', () => {
         const a = top.getBoundingClientRect()
         const b = bottom.getBoundingClientRect()
         sessionStorage.setItem('test.handoff', String(
-          top.closest('dialog').open && a.top <= 0 && a.bottom >= b.top && b.bottom >= innerHeight
+          top.closest('dialog').open && opaque() && a.top <= 0 && a.bottom >= b.top && b.bottom >= innerHeight
         ))
       }, { once:true })
       let sealed = false
       function watch() {
         const a = top.getBoundingClientRect()
         const b = bottom.getBoundingClientRect()
-        const covered = a.top <= 0 && a.bottom >= b.top && b.bottom >= innerHeight
+        const covered = opaque() && a.top <= 0 && a.bottom >= b.top && b.bottom >= innerHeight
         if (!sealed && covered) {
           sealed = true
           sessionStorage.setItem('test.covered', 'yes')

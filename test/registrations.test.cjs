@@ -124,10 +124,11 @@ for (const [names, limit] of [
   [['defineButton'], 3500],
   // Only picker registrations pay for watching replaced choices.
   // 0.26 adds pr-update, visitor-only pr-change and stale binding checks.
-  [['definePicker'], 5400],
-  [['definePicker', 'defineSequence'], 6000],
+  [['definePicker'], 4300],
+  [['definePicker', 'defineSequence'], 5000],
+  [['defineGrid'], 4300],
   [['defineCatalog'], 8300],
-  [['defineConnected'], 14500],
+  [['defineConnected'], 14650],
 ]) {
   test(names.join(' + ') + ' stays within its public import budget', () => {
     const entry = "import { " + names.join(', ') + " } from 'playroom-theme/elements'\n" +
@@ -135,7 +136,7 @@ for (const [names, limit] of [
     const { bytes, inputs } = bundle(entry)
     assert.ok(bytes <= limit, names + ' weighs ' + bytes + ' gzip bytes, budget ' + limit)
     if (names.includes('definePicker'))
-      assert.doesNotMatch(inputs.join('\n'), /(?:^|[/\\])(?:collection|progress)\.m?js$/m)
+      assert.doesNotMatch(inputs.join('\n'), /(?:^|[/\\])(?:collection|progress|grid)\.m?js$/m)
   })
 }
 

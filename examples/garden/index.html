@@ -72,18 +72,20 @@
           <p class="lead">
             Plan a garden in twelve squares. Choose a seed packet, then plant as many squares as you like.
           </p>
-          <div class="flex gap-3 flex-wrap" role="group" aria-label="Seed packets" id="seeds">
+          <pr-picker class="grid grid-cols-2 gap-3" role="group" aria-label="Seed packets" id="seeds">
             <button class="pr-button" data-tone="paper">Carrot</button>
             <button class="pr-button" data-tone="paper">Tomato</button>
             <button class="pr-button" data-tone="paper">Lettuce</button>
             <button class="pr-button" data-tone="paper">Erase</button>
-          </div>
+          </pr-picker>
+          <p id="directions" class="font-bold">Move with the arrow keys. Press Space to plant or erase.</p>
         </section>
         <section class="grid gap-5 content-center">
-          <div id="plot" role="group" aria-label="Planting beds" class="grid grid-cols-4"></div>
+          <pr-grid id="plot" columns="4" role="group" aria-label="Planting beds"
+            aria-describedby="directions" class="grid grid-cols-4"></pr-grid>
           <div class="pr-card flow">
             <h2 class="pr-heading">Plant count</h2>
-            <div id="count" role="status" class="flex gap-3 flex-wrap font-bold"></div>
+            <div id="count" role="status" class="font-bold"></div>
             <progress class="pr-progress" aria-label="Squares planted" max="12"></progress>
           </div>
         </section>
@@ -97,8 +99,8 @@
       <details class="wrap">
         <summary>How this example works</summary>
         <p>
-          The picker marks the active tool. Use the arrow keys to move between beds, then press
-          Space to plant. Counts come from the planting plan.
+          <code>&lt;pr-picker&gt;</code> tracks your seed packet. <code>&lt;pr-grid columns="4"&gt;</code>
+          keeps one way into the beds with Tab. The focused square stays put when its plant changes.
         </p>
         <p>
           Uses the garden palette.
@@ -107,6 +109,7 @@
       </details>
     </footer>
     <script src="../../dist/playroom.js"></script>
+    <script src="../../dist/elements.js"></script>
     <script>
       'use strict'
       const drawings = [
@@ -116,31 +119,35 @@
       ]
       const names = ['Carrot', 'Tomato', 'Lettuce', 'Empty']
       const cells = [0, 0, 3, 3, 1, 3, 3, 2, 1, 3, 2, 2]
-      const tool = Playroom.picker(document.getElementById('seeds'), 0)
+      const seeds = document.getElementById('seeds')
       const plot = document.getElementById('plot')
       const buttons = Playroom.buttons(plot, Array(cells.length), (i) => {
-        cells[i] = tool.index
-        render()
+        cells[i] = seeds.controller.index
+        draw(buttons[i], i)
+        count()
       }, '')
-      Playroom.grid(plot, 4)
-      function render() {
-        buttons.forEach((button, i) => {
-          const plant = cells[i]
-          button.innerHTML =
-            plant === 3
-              ? '+'
-              : '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#442c18" stroke-width="2.4" stroke-linejoin="round">' +
-                drawings[plant] +
-                '</svg>'
-          button.setAttribute('aria-label', 'Square ' + (i + 1) + ', ' + names[plant])
-        })
+      function draw(button, i) {
+        const plant = cells[i]
+        button.innerHTML =
+          plant === 3
+            ? '+'
+            : '<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#442c18" stroke-width="2.4" stroke-linejoin="round">' +
+              drawings[plant] +
+              '</svg>'
+        button.setAttribute('aria-label', 'Square ' + (i + 1) + ', ' + names[plant])
+      }
+      function count() {
         const counts = names.map((_, i) => cells.filter((n) => n === i).length)
-        document.getElementById('count').textContent = names
-          .map((n, i) => n + ' · ' + counts[i])
-          .join('　')
+        document.getElementById('count').replaceChildren(...names.map((name, i) => {
+          const label = document.createElement('span')
+          label.style.display = 'inline-block'
+          label.textContent = name + ' · ' + counts[i] + (i < names.length - 1 ? '　' : '')
+          return label
+        }))
         document.querySelector('progress').value = cells.length - counts[3]
       }
-      render()
+      buttons.forEach(draw)
+      count()
     </script>
   </body>
 </html>
