@@ -51,13 +51,13 @@ Gzip bytes on Node 24, with the same public registrations as the [budget tests](
 | Picker + Sequence | 5,989 | 4,763 | −1,226 |
 | Automatic links | 8,177 | 7,885 | −292 |
 | Explicit links | 4,049 | 4,378 | +329 |
-| Classic helper | 1,986 | 2,226 | +240 |
+| Classic helper | 1,986 | 2,232 | +246 |
 | Progress | 3,548 | 3,643 | +95 |
 | Travel | 2,947 | 2,952 | +5 |
 | Connected JS + CSS | 14,563 | 14,727 | +164 |
 | Direction JS + CSS | 15,780 | 15,867 | +87 |
-| Every element | 46,930 | 47,098 | +168 |
+| Every element | 46,930 | 47,102 | +172 |
 
-The full element bundle has only 6 bytes left under its existing 46 KiB limit on the two tested Node versions. Check the hosted build before releasing. For individual imports the candidate measured 4,051 bytes for Picker, 4,094 for Grid and 14,552 for Connected.
+The full element bundle has only 2 bytes left under its existing 46 KiB limit on the two tested Node versions. Check the hosted build before releasing. For individual imports the candidate measured 4,051 bytes for Picker, 4,103 for Grid and 14,552 for Connected.
 
 To repeat locally, run `npm run build`, `npm run build:starters`, `npm test`, `npm run test:types`, `npm run test:package`, `npm run test:reliability`, `npm run test:composition` and `npm run test:lab67`. Run `npm run test:gallery -- chromium` and repeat with `firefox` and `webkit`. Follow the [Bombadil instructions](../../../test/bombadil/README.md) for the nightly probes and negative controls.

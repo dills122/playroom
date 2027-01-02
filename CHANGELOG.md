@@ -3,7 +3,7 @@
 ## 0.27.0 · Keep your place
 
 - Linked controls retry a refused hash update for the latest choice. Use `onAddress` to show when a link can be copied. A replacement picker with the same live group and choice keeps its pending save.
-- Grids maintain a Tab entry when buttons disappear or become unavailable. Opt into skipping gaps with `skip-unavailable` or `{ skipUnavailable: true }`. Existing arrow behavior stays the default.
+- Grids maintain a Tab entry when buttons disappear or become unavailable. A temporarily disabled grid remembers the visitor’s cell when it reopens. Opt into skipping gaps with `skip-unavailable` or `{ skipUnavailable: true }`. Existing arrow behavior stays the default.
 - Connected scenes remeasure changed hit targets for smart fit and size nested boards from the outside in. A trip started during cancellation waits for cleanup before taking focus.
 - On browsers with the Navigation API, Back can restore the entry link even if a fast navigation skips `pagehide`. A canceled trip discards its saved focus target.
 - `saveSlot` accepts a synchronous `migrate(stored)` option. Reads validate the result without writing, including when another tab has edited the record. [Upgrade an old collection](https://github.com/dills122/playroom/blob/main/docs/reliability.md#upgrade-a-saved-collection).

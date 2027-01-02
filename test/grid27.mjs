@@ -127,7 +127,7 @@ try {
           return { nested, focus, blocked, restored, original: [a,b,c,d].map(b => b.getAttribute('tabindex')) }
         }, element)
         assert.deepEqual(ownership, {
-          nested: 'AC', focus: 'AD', blocked: '', restored: 'AC', original: ['4', null, null, '1'],
+          nested: 'AC', focus: 'AD', blocked: '', restored: 'AD', original: ['4', null, null, '1'],
         })
       }
       await page.goto(base + 'examples/cinema/')

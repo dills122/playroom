@@ -13,7 +13,7 @@
 
 ## Keep a keyboard entry
 
-Use native buttons and disable unavailable choices. A grid with at least one available cell keeps one Tab entry. When all cells are unavailable the grid has no Tab entry. Reopening a seat restores one. Arrow keys normally stop at a gap. To skip unavailable cells along the same row or column, use one of these two forms.
+Use native buttons and disable unavailable choices. A grid with at least one available cell keeps one Tab entry. When all cells are unavailable the grid has no Tab entry. Reopening the grid restores the previous cell if it is available, otherwise the first available cell. Arrow keys normally stop at a gap. To skip unavailable cells along the same row or column, use one of these two forms.
 
 ```html
 <pr-grid columns="3" skip-unavailable>

@@ -7,16 +7,18 @@ const marker = 'data-pr-grid-root'
 
 export function grid(root, columns, options = {}) {
   const width = Math.max(1, Math.floor(columns) || 1)
-  const mark = !root.matches?.('pr-grid,[' + marker + ']')
-  if (mark) root.setAttribute?.(marker, '')
-  let cells = [], entry, stopped = false
+  const mark = root.matches?.(':not(pr-grid,[' + marker + '])')
+  if (mark) root.setAttribute(marker, '')
+  let cells = [], entry, stopped
   const available = cell => !cell.matches?.(':disabled') && !cell.closest?.('[hidden],[inert]') &&
     (!cell.isConnected || cell.checkVisibility?.({ visibilityProperty: true }) !== false)
 
   function enter(button) {
-    entry = button
+    // Hide the Tab stop while the whole grid is unavailable. Keep the
+    // visitor's cell so a reopened fieldset or panel can restore it.
+    if (button) entry = button
     for (const cell of cells) {
-      const index = cell === entry ? 0 : -1
+      const index = cell === button ? 0 : -1
       // WebKit needs an explicit 0 on buttons even when tabIndex reads 0.
       if (cell.getAttribute('tabindex') !== String(index)) cell.tabIndex = index
     }
@@ -27,8 +29,9 @@ export function grid(root, columns, options = {}) {
   function move(event) {
     const { key } = event
     const horizontal = key === 'ArrowLeft' || key === 'ArrowRight'
-    const step = key === 'ArrowDown' ? width : key === 'ArrowUp' ? -width : key === 'ArrowLeft' ? -1 : 1
-    if (!horizontal && key !== 'ArrowUp' && key !== 'ArrowDown') return
+    const step = horizontal ? (key === 'ArrowLeft' ? -1 : 1) :
+      key === 'ArrowDown' ? width : key === 'ArrowUp' ? -width : 0
+    if (!step) return
     const start = cells.indexOf(event.currentTarget)
     event.preventDefault()
     for (let i = start + step; cells[i]; i += step) {
@@ -39,10 +42,11 @@ export function grid(root, columns, options = {}) {
   }
 
   function release(cell) {
+    if (cell === entry) entry = null
     cell.removeEventListener('focus', focus)
     cell.removeEventListener('keydown', move)
     if (cell[owner]?.grid !== refresh) return
-    const { original } = cell[owner]
+    const original = cell[owner].original
     delete cell[owner]
     if (original === null) cell.removeAttribute('tabindex')
     else cell.setAttribute('tabindex', original)
@@ -63,14 +67,15 @@ export function grid(root, columns, options = {}) {
     // Recovery sets the next Tab entry. Only a keyboard gesture moves focus.
     const active = root.getRootNode?.().activeElement
     enter(kept.has(active) && available(active) ? active :
-      kept.has(entry) && available(entry) ? entry : cells.find(available))
+      entry && available(entry) ? entry : cells.find(available))
   }
   const observer = typeof MutationObserver === 'function' && new MutationObserver(refresh)
   if (observer) {
+    const visibility = ['disabled', 'hidden', 'inert', 'style', 'class', 'open']
     observer.observe(root, { childList: true, subtree: true,
-      attributeFilter: ['disabled', 'hidden', 'inert', 'style', 'class', 'data-pr-scope', 'data-pr-command', marker] })
+      attributeFilter: [...visibility, 'data-pr-scope', 'data-pr-command', marker] })
     for (let node = root.parentElement; node; node = node.parentElement)
-      observer.observe(node, { attributeFilter: ['disabled', 'hidden', 'inert', 'style', 'class'] })
+      observer.observe(node, { attributeFilter: visibility })
   }
   refresh()
   function destroy() {
@@ -78,7 +83,7 @@ export function grid(root, columns, options = {}) {
     stopped = true
     if (observer) observer.disconnect()
     cells.forEach(release)
-    if (mark) root.removeAttribute?.(marker)
+    if (mark) root.removeAttribute(marker)
   }
   return { refresh, destroy }
 }

@@ -25,7 +25,7 @@
 <script type="module">
 const picker = $('pr-picker')
 let board = $('pr-grid'), arrows
-let selected = 0, entry = 0, focused = false, hidden = false, blocked = false
+let selected = 0, entry = 0, remembered = 0, focused = false, hidden = false, blocked = false
 const keys = Array.from('ABCDEFGHIJKL')
 const taken = new Set([1, 2, 8])
 const eligible = i => !taken.has(i) && !(hidden && i < 4) && !(blocked && i >= 4 && i < 8)
@@ -48,6 +48,7 @@ await tick()
 const act = observe(check => {
   const entries = all('#tools [data-key]').filter(b => b.tabIndex === 0)
   check('focus', 'one eligible tab entry', entries.map(b => b.dataset.key), entry < 0 ? [] : [keys[entry]])
+  if (entry >= 0) remembered = entry
   if (focused) check('focus', 'arrow destination', document.activeElement?.dataset.key, keys[entry])
   else check('focus', 'no focus theft', board.contains(document.activeElement), false)
   check('selection', 'arrows do not choose', picker.controller.index, selected)
@@ -93,8 +94,9 @@ $('#tools').addEventListener('click', event => {
   if (id === 'redraw' || id === 'switch') {
     seats()
     if (id === 'switch') arrows = arrows ? null : Playroom.grid(board, 4, { skipUnavailable: true })
-    entry = -1
+    remembered = entry = -1
   }
+  if (entry < 0 && remembered >= 0 && eligible(remembered)) entry = remembered
   if (entry < 0 || !eligible(entry) || id === 'first') entry = keys.findIndex((_, i) => eligible(i))
   if (id === 'first' && entry >= 0) {
     board.querySelectorAll('button')[entry].focus()
