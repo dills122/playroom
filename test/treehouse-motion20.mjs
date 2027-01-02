@@ -67,31 +67,42 @@ try {
           const camera = document.querySelector('.camera')
           const panels = [...document.querySelectorAll('.transit>div')]
           document.querySelector('.enter-pin').click()
-          const effects = [camera,...panels].map(el => el.getAnimations().find(a => a.effect.target === el))
+          const tunnel = document.querySelector('.passage')
+          const doors = document.querySelector('.transit')
+          const effects = [camera,tunnel,doors].map(el => el.getAnimations().find(a => a.effect.target === el))
           for (const effect of effects) effect.pause()
-          const end = Math.max(...effects.map(a => a.effect.getComputedTiming().endTime))
+          const [land, dark, end] = effects.map(a => a.effect.getComputedTiming().endTime)
+          const light = effects[2].effect.getTiming().delay
           const samples = []
           for (let step = 0; step <= 30; step++) {
             for (const effect of effects) effect.currentTime = Math.min(step * end / 30, effect.effect.getComputedTiming().endTime - .01)
-            const [a,b] = panels.map(el => el.getBoundingClientRect())
             const {a:scale} = new DOMMatrix(getComputedStyle(camera).transform)
-            samples.push([scale, b.top - a.bottom])
+            const gap = panels[1].getBoundingClientRect().top - panels[0].getBoundingClientRect().bottom
+            samples.push([scale, +getComputedStyle(tunnel).opacity, +getComputedStyle(doors).opacity, gap])
           }
-          return { samples, label:document.querySelector('dialog[open] button')?.textContent }
+          return { samples, land, dark, light,
+            label:document.querySelector('dialog[open] button')?.textContent }
         })
         assert.equal(data.label, 'Cancel trip')
         const {samples} = data
-        assert.ok(samples[0][1] > 500 && samples.at(-1)[1] <= 0, key + ' gate closes')
+        assert.ok(data.dark < data.land && data.light >= data.land && data.light - data.dark >= 40,
+          key + ' must enter shadow before the miniature room fills the screen')
+        assert.equal(samples[0][1], 0, key + ' starts on the tree')
+        assert.ok(samples.some(([,shade,gate]) => shade > .999 && gate === 0), key + ' reaches darkness')
+        assert.ok(samples.at(-1)[2] > .999, key + ' lights the closed doors before navigation')
+        assert.ok(samples.every(([,shade,gate,gap]) => gate === 0 || (shade > .999 && gap <= 0)),
+          key + ' has no closing wipe over the tree')
         assert.ok(samples.at(-1)[0] > 1.1, key + ' zoom runs')
         for (let i = 1; i < samples.length; i++) {
           const zoom = samples[i][0] - samples[i-1][0]
           assert.ok(zoom >= -.001 && zoom < .4, key + ' camera jumps at sample ' + i)
-          assert.ok(samples[i][1] <= samples[i-1][1] + .1, key + ' panels reversed while closing')
+          assert.ok(samples[i][1] >= samples[i-1][1] && samples[i][2] >= samples[i-1][2],
+            key + ' flashed the drawing or the doors')
         }
         await page.keyboard.press('Escape')
         assert.deepEqual(await page.evaluate(() => [
           document.querySelectorAll('dialog[open], .diving, .sealed').length,
-          document.querySelector('.camera').getAnimations().length,
+          ['.camera','.passage','.transit'].flatMap(s => document.querySelector(s).getAnimations()).length,
           document.activeElement.matches('.enter-pin'),
         ]), [0,0,true], key + ' restores keyboard focus and removes camera motion')
       }
@@ -132,7 +143,7 @@ try {
         assert.equal(await page.locator('dialog[open], html.diving, html.sealed').count(),0)
       }
       assert.deepEqual(errors,[])
-      console.log(engine.name(), 'five stagger reversals, six camera paths, panel continuity, six live entries and returns passed')
+      console.log(engine.name(), 'five stagger reversals, six dark approaches, closed-door handoff, six live entries and returns passed')
     } finally { await browser.close() }
   }
 } finally { server.close() }
@@ -157,6 +168,8 @@ function observeArrival() {
       const revealing = root.classList.contains('revealing')
       if (!revealing) {
         trace.closed = true
+        if ([gate.querySelector('.passage'),gate.querySelector('.transit')].some(el => +getComputedStyle(el).opacity < 1))
+          trace.issues.push('transparent gate during load')
         if (trace.revealed || next > 0 || top.top > 0 || bottom.bottom < innerHeight)
           trace.issues.push('uncovered during load')
       } else {

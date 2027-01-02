@@ -1,5 +1,5 @@
 // Trace the actual rehearsal. Never persist DOM snapshots or refire a command to inspect it.
-function installConnectionTrace(dialog, send, editSign) {
+function installConnectionTrace(dialog, send, editSign, checkView) {
   const pane = dialog.querySelector('#rehearsalTrace')
   pane.innerHTML = `
     <label>Follow
@@ -39,7 +39,9 @@ function installConnectionTrace(dialog, send, editSign) {
     render({value}) {
       active = value === 'connections'
       dialog.toggleAttribute('data-tracing', active)
-      dialog.querySelector('#rehearsalTitle').textContent = active ? 'Connections' : 'Rehearsal'
+      checkView(value === 'checks')
+      dialog.querySelector('#rehearsalTitle').textContent = active ? 'Connections' :
+        value === 'checks' ? 'Interaction checks' : 'Rehearsal'
       if (draft) render()
     }
   })
@@ -160,10 +162,10 @@ function installConnectionTrace(dialog, send, editSign) {
   $('Close').onclick = () => code.close()
   return {
     reset,
-    show(trace) {
+    show(tab) {
       Playroom.whenReady([dialog.querySelector('pr-picker')], () => {
         view.refresh()
-        view.restore('view', trace ? 'connections' : 'steps')
+        view.restore('view', tab)
       })
     },
     record(data, index) {

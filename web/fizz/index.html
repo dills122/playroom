@@ -335,8 +335,15 @@
       const dark = ['#950341', '#17621a', '#ab3106']
       const { data: club, save } = Playroom.saveSlot('playroom.web.frenzy', { unlocked: [] }, {
         notice: $('saving'),
+        sets: ['unlocked'],
+        // The first edition also minted cap 11. Never guess at newer editions.
+        migrate(record) {
+          const ids = record?.unlocked
+          if (!Array.isArray(ids) || Object.keys(record).length !== 1 ||
+              ids.some(id => ![0, 1, 2, 11].includes(id))) throw Error('Unknown cap album')
+          return { unlocked: [...new Set(ids.filter(id => id !== 11))] }
+        },
       })
-      // Older saves can have duplicates and retired prizes. Let collection clean the array before saving.
       const caps = Playroom.collection([0, 1, 2], {
         owned: club.unlocked,
         change: save,

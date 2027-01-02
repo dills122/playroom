@@ -22,6 +22,10 @@ declare namespace Progress {
     initial: T,
     options?: {
       storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
+      /** Transform a parsed stored record before validation, including refresh and
+       * concurrent writes. Synchronous and read-only. Throw on unfamiliar data
+       * to preserve it until a valid refresh or an explicit reset. */
+      migrate?: (stored: unknown) => T
       validate?: (value: T) => boolean
       notice?: HTMLElement | null
       /** These unordered arrays contain unique string or safe integer IDs. */

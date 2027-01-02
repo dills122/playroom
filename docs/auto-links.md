@@ -50,6 +50,16 @@ const cancel = links.whenReady('station', ({ name, scope }) => {
 
 `whenReady` runs once, immediately if the group is already ready. It waits for a usable group, including late registration or a repaired key. Call the returned `cancel()` to withdraw the request, or `links.destroy()` to stop everything. Without a scope, a name found in several places warns and ends the request; register again with the scope element. Use `links.restore(name, key, scope)` directly after startup. It returns false when the group or key is unavailable. Neither path saves or plays a sound.
 
+### Which ready callback should I use?
+
+| When you need… | Use | What you receive |
+| --- | --- | --- |
+| A controller for a specific element | `whenReady([picker], callback, { signal })` from `playroom-theme/elements` | The element controllers in order |
+| A choice shared by a picker and a field | `links.whenReady('station', callback, scope)` | A group with matching keys and a usable value |
+| The state after your framework commits a redraw | `links.refresh('station', scope)` | A snapshot with `ready`, `waiting` or `error` status |
+
+Both `whenReady` calls return a function that cancels the wait. Create a fresh lifetime signal for every mount. The linking helpers return an idle owner for an already aborted signal. Scene helpers such as `worlds` and `bindScene` require a live one. Wrap event callbacks as `() => links.refresh()` so a DOM event never stands in for a group name.
+
 ## Connect a display
 
 A single menu and an output or panel are enough. Try removing the picker from this example. Choose **Channel 2** and the output reads `acorn` while the active section shows **Story hour**.
@@ -147,9 +157,29 @@ Give a control a partner, a panel or an output. All controls in a group need the
 | `pr-sequence` | Give `options.items` an array of keys. Use `initial: false` so the link can set the starting position. |
 | `pr-connected` | Use selectable control keys from the map. Its paired directory already follows the map. |
 
-The helper waits for controllers to become ready. On initial connection it prefers the first native field's current value, then the first available shared key. A group without a native field starts from the first control's selection if available. A disabled `select` still counts, so a saved value in a read-only or loading form stays. A picker or tabs with every button disabled does not. If a script gives a `select` a new value, dispatch `change` so the others follow, even while it is disabled.
+The helper waits for controllers to become ready. On initial connection it prefers the first native field's current value, then the first available shared key. A group without a native field starts from the first control's selection if available. A disabled `select` still counts, so a saved value in a read-only or loading form stays. A picker or tabs with every button disabled does not. Assigning a field’s `value` alone sends no event. To restore from code, use `links.restore('station', key)` even while the select is disabled. Dispatching `change` models input and can start a save.
 
-Native radio buttons and checkboxes cannot join a group directly. Use a `pr-picker` for visible buttons or a single `select` for a form field. Keep native radios if you need their semantics and use your form’s change handler to call `links.restore(name, value)`. That updates the linked views silently. Save the native choice in your handler.
+Native radio buttons and checkboxes cannot join a group directly. For one choice, use a single `select` or put the visible choices in a `pr-picker`. The [saved gallery](../COMPOSING.md#build-a-saved-gallery) shows a picker with an inner grid, a menu and a catalog sharing one filter.
+
+When a form must keep native radio semantics, leave `data-pr-link` off its inputs. Give the form `id="tuner"` and its two radios `name="station"`. Use `value="acorn"` and `value="pond"` to match the linked controls above. Use this in place of the single `autoLinks` call. Both paths call your own `saveStation` once for a new choice.
+
+```js
+const form = document.querySelector('#tuner')
+const life = new AbortController()
+const links = autoLinks(radio, {
+  signal: life.signal,
+  render({ value }) { form.elements.namedItem('station').value = value },
+  onChange({ value }) { saveStation(value) },
+})
+form.addEventListener('change', event => {
+  const input = event.target
+  if (input.name !== 'station' || !input.checked) return
+  if (links.restore('station', input.value)) saveStation(input.value)
+}, { signal: life.signal })
+// Call life.abort() when removing the widget.
+```
+
+The form still owns its reset and disabled options. If you reset it, read its new radio value after the native reset finishes and call `restore` for a silent update. Use `data-pr-output="station"` to show the selected key.
 
 A `pr-grid` inside a picker arranges its choices. Buttons owned by `pr-command`, `pr-toast`, `pr-actions`, `pr-path` and `pr-inspector` are separate controls. Mark your own extra button with `data-pr-command`. A nested picker owns its own buttons.
 
@@ -180,13 +210,16 @@ A group that stays unconnected for five seconds also logs a console warning. [Fi
 
 ## Save once and clean up
 
-Use `onChange` or `pr-link-change` once per group for new visitor choices. `select()` and `selectKey()` on a linked controller synchronize the group silently. Use `links.restore()` for a saved value. Native property assignments send no browser event. See [when a change event fires](events.md).
+Choose one save point. `onChange(detail)` and the bubbling `pr-link-change` event report one new choice after the controls agree. Both supply `name`, `scope`, `source`, `value`, `previous` and a per-change `signal`. A parent listener hears the event once. `onHost(control, 'pr-link-change')` can hear it on any partner. [When a change event fires](events.md#linked-groups) covers repeated presses, code and form resets.
 
-Use `onChange(detail)` or listen for the bubbling `pr-link-change` event on a parent. The detail includes `name`, `scope`, `source`, `value`, `previous` and an abort `signal`. It fires after the controls agree, once per changed group on input or form reset. Repeated presses, initial setup, fallback and restoration are silent. Use the signal to cancel work when a new choice arrives, the group reconnects or the owner stops.
+| During a pending save | What happens to its signal |
+| --- | --- |
+| Redraw buttons, reorder partners or replace a whole picker while its select stays | The write stays current if the scope, group name and selected key survive. |
+| Move the picker into a second scope | The save stays with the original group if a partner survives there. The new scope keeps its own selection. |
+| Choose a new value, successfully restore, lose the key or replace all partners at once | The old signal is aborted. Only changed visitor input starts a new save. |
+| Destroy the owner | All its pending signals are aborted. |
 
-Calling `select()` on one of the controls moves its group without either. `onHost(control, 'pr-link-change')` on any control in the group hears a choice made on its partners, while a parent listener hears it once. See [when a change event fires](events.md#linked-groups).
-
-Replacing or reordering picker and tab buttons under the same controller with the same keys preserves a pending save and a queued `selectKey()`. If the selected key disappears, the group reconnects and the old signal is aborted. For a save that must outlive the group, let the page own the request.
+Check `signal.aborted` before committing a deferred result. Cancellation cannot undo a completed write. Give a save that must survive unmounting its own lifetime outside the widget. If you replace a sequence's external buttons, supply the new references in its options. See the [saved gallery](../COMPOSING.md#build-a-saved-gallery) for redraw, focus recovery and cleanup in plain HTML, Astro and React.
 
 When an app removes the root itself, call `links.destroy()` or pass a lifetime `signal` to `autoLinks` and abort it during component cleanup. Removing a control inside a running root is handled automatically. The controls keep their own actions when linking stops.
 

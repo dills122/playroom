@@ -10,6 +10,7 @@ type Intrinsic = {
     debug?: boolean
     active?: number
     columns?: number
+    'skip-unavailable'?: boolean
     preview?: string
     duration?: number
     'onpr-ready'?: (event: CustomEvent<{ control: HTMLElement; controller: PlayroomTags[K]['controller'] }>) => void

@@ -19,6 +19,7 @@
     <button data-side="1">Refresh right</button> <output></output></p>
   <button id="pair">Edit both copies</button>
   <button id="clear">Clear during edit</button>
+  <button id="legacy">Import old stamps</button>
 </section>
 <p id="notice" hidden></p>
 <script src="probe.js"></script>
@@ -34,13 +35,14 @@ const totals = all('output')
 const views = totals.map(total => {
   const slot = Playroom.saveSlot(key, { found: [] }, {
     notice: $('#notice'), sets: fault ? [] : ['found'],
+    migrate: record => ({found:[...new Set(record.found.filter(id => ids.includes(id)))]}),
   })
   const album = Playroom.collection(ids, { owned: slot.data.found, total, unit: 'stamps' })
   return { slot, album, expected: new Set() }
 })
 const disk = new Set()
 const sorted = values => [...values].sort()
-let stale
+let stale, imported
 function refresh(view) {
   view.slot.refresh()
   view.album.refresh()
@@ -65,14 +67,22 @@ const act = observe(check => {
     verify('save status ' + i, view.slot.status, 'saved')
   }
   if (stale) verify('clear wins over a stale save', stale, [false, 'conflict', null, false])
+  if (imported) verify('migration reads without writing', imported, [true, true])
   verify('warning cleared after refresh', $('#notice').hidden, true)
 })
 $('#tools').onclick = event => {
   const button = event.target.closest('button')
   if (!button) return
   const [left, right] = views
-  stale = null
-  if (button.id === 'pair') {
+  stale = imported = null
+  if (button.id === 'legacy') {
+    const old = JSON.stringify({found:['bee','bee','retired']})
+    localStorage.setItem(key, old)
+    disk.clear()
+    disk.add('bee')
+    views.forEach(refresh)
+    imported = [localStorage.getItem(key) === old, left.slot.save()]
+  } else if (button.id === 'pair') {
     views.forEach(refresh)
     flip(left, 'bee')
     flip(right, 'fox')

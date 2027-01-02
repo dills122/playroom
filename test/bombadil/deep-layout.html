@@ -64,12 +64,6 @@ function mount(i) {
 }
 function mountAll() {
   ;(insideFirst ? [2,1,0] : [0,1,2]).forEach(mount)
-  // Inner boards initially measure their parent before its center has a width.
-  // Keep ?cold for the unassisted first frame before ResizeObserver catches up.
-  if (insideFirst && !params.has('cold')) {
-    layouts[1].refresh()
-    layouts[2].refresh()
-  }
   requestAnimationFrame(() => { firstFrame = measure() })
 }
 mountAll()

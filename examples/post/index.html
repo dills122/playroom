@@ -162,6 +162,7 @@
               <span class="font-bold" id="position" aria-live="polite"></span>
               <button class="pr-button" id="next" aria-label="Next picture">Next ›</button>
             </pr-sequence>
+            <p class="pr-notice no-print" data-tone="hint" id="address" role="status">Copy this page’s link to share the picture. Your note stays here.</p>
           </div>
         </div>
       </div>
@@ -177,7 +178,8 @@
           Pick a thumbnail or use Next under the card.
           <a href="../../docs/components/index.html#link-controls">Playroom.linkControls</a>
           connects the picker and sequence. Only the picture key goes in the address. The message
-          stays on this page.
+          stays on this page. If you flip pictures faster than the browser can update the
+          address, <code>onAddress</code> tells you when to wait before copying the link.
           <code>data-pr-print</code> marks the card to print.
         </p>
         <p>
@@ -192,6 +194,8 @@
       'use strict'
       const $ = (id) => document.getElementById(id)
       const scenes = $('scenes')
+      const hint = $('address')
+      const ready = hint.textContent
       $('pictures').options = {
         items: Array.from(scenes.querySelectorAll('button'), (button) => button.dataset.key),
         initial: false,
@@ -204,8 +208,14 @@
         { picture: [scenes, $('pictures')] },
         {
           hash: 'picture',
-          render() {
-            const image = scenes.querySelector('[aria-pressed="true"] img')
+          onAddress(status) {
+            hint.dataset.state = status
+            hint.dataset.tone = status === 'ready' ? 'hint' : 'warning'
+            hint.textContent = status === 'pending' ? 'Updating picture link…'
+              : status === 'failed' ? 'Link out of date. Choose a picture again to retry.' : ready
+          },
+          render({ picture }) {
+            const image = scenes.querySelector('[data-key="' + picture + '"] img')
             $('front').src = image.src
             $('front').alt = image.alt
           },

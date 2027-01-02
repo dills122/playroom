@@ -78,10 +78,23 @@ const Transit = (() => {
   // artwork, cue points and mechanical sounds.
   const api=window.Playroom;
   const shutters=api?.coverEffect?.('transit',{effect:'split',enabled:animating});
-  if(shutters) shutters.cover.firstElementChild.innerHTML='<b>Sector <i>V</i></b>';
+  const passage=api?.coverEffect?.('passage',{effect:'fade',enabled:animating});
+  const light=shutters && api.coverEffect(shutters.cover,{effect:'fade',enabled:animating});
+  if(shutters) {
+    shutters.cover.firstElementChild.innerHTML='<b>Sector <i>V</i></b>';
+    passage.cover.append(shutters.cover);
+  }
+  // The tree disappears before the camera can land on the miniature room.
+  // Light the closed doors only after the last 60 ms of the flight in darkness.
+  const flight=600;
+  const darken={delay:230,duration:310};
+  const close={duration:275,easing:'cubic-bezier(.46,0,.72,.76)'};
+  const reveal={duration:360,easing:'cubic-bezier(.42,0,.58,.96)'};
   let zoom;
   function clear() {
-    html.classList.remove('departing','arriving','diving','sealed','revealing');
+    html.classList.remove('diving','sealed','revealing');
+    passage.reset();
+    light.reset();
     shutters.reset();
     zoom?.reset();
     zoom=null;
@@ -102,6 +115,8 @@ const Transit = (() => {
     motion();
     // A preference change should end motion without abandoning the link.
     if (!animating()) {
+      passage?.finish();
+      light?.finish();
       shutters?.finish();
       zoom?.finish();
     }
@@ -127,28 +142,33 @@ const Transit = (() => {
   if (shutters && api.zoomTo) api.travel?.(document, {
     key:'sv.arrival',
     label:'Opening room…',
-    cover:shutters.cover,
+    cover:passage.cover,
     returnKey:link=>link.matches('.enter-pin,.enter-room') ? marker(link) : undefined,
     returnTarget:key=>[...document.querySelectorAll('.enter-pin,.enter-room')].find(link=>marker(link)===key),
     enabled:()=>animating() && !!Element.prototype.animate,
-    onState(state) {
-      if (state==='leaving') html.classList.add('departing');
-      if (state==='arriving') html.classList.add('arriving');
-    },
     async leave({link,signal}) {
       snap();
       const target=document.querySelector('.door[data-door="'+link.dataset.trip+'"] > g');
       const camera=document.querySelector('.camera');
       const dive=!!(target && camera);
       if(dive) {
-        zoom=api.zoomTo(camera,target,{holdDrawing:true, enabled:animating, signal});
+        zoom=api.zoomTo(camera,target,{duration:flight, holdDrawing:true, enabled:animating, signal});
         html.classList.add('diving');
+        await Promise.all([
+          passage.leave({signal,...darken}),
+          light.leave({signal,delay:flight,duration:160,easing:'ease-out'}),
+        ]);
+      } else {
+        // Direct room links have no camera approach.
+        await shutters.leave({signal,...close});
       }
-      await shutters.leave({signal,duration:dive?390:310,delay:dive?375:0});
       if(signal.aborted) return;
-      if(animating()) strike(1.5);
       html.classList.add('sealed');
-      await frame();
+      if(!animating()) return;
+      strike(1.5);
+      // The old document owns the impact and second catch at +45 ms.
+      // Give both a short beat before navigation can cut off its audio.
+      await Promise.all([frame(),new Promise(resolve=>setTimeout(resolve,75))]);
     },
     async arrive({signal}) {
       // Reveal after the room has a painted frame. A slow font may catch up later.
@@ -157,7 +177,7 @@ const Transit = (() => {
       await frame();
       if(!signal.aborted && animating()) {
         html.classList.add('revealing');
-        await shutters.arrive({signal,duration:430});
+        await shutters.arrive({signal,...reveal});
       }
     },
     reset:clear,

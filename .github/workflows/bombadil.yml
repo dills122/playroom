@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [selection, partners, ownership, collections, interop, layout, stress, examples]
+        suite: [selection, partners, ownership, collections, interop, layout, stress, examples, treehouse]
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:

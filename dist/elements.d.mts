@@ -65,7 +65,7 @@ export interface PlayroomTags {
     "pr-filter-bar": PlayroomElement<Empty, undefined> & { readonly localName: "pr-filter-bar" }
     "pr-fit-screen": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/direction.mjs").fitScreen>[1]>, ReturnType<typeof import("../src/showtime/direction.mjs").fitScreen>> & { readonly localName: "pr-fit-screen" }
     "pr-frame": PlayroomElement<Empty, undefined> & { readonly localName: "pr-frame" }
-    "pr-grid": PlayroomElement<{ columns?: number }, ReturnType<typeof import("./playroom.js").grid>> & { readonly localName: "pr-grid" }
+    "pr-grid": PlayroomElement<{ columns?: number; skipUnavailable?: boolean }, ReturnType<typeof import("./playroom.js").grid>> & { readonly localName: "pr-grid" }
     "pr-grille": PlayroomElement<Empty, undefined> & { readonly localName: "pr-grille" }
     "pr-guide": PlayroomElement<NonNullable<Parameters<typeof import("../src/showtime/guide.mjs").guide>[1]>, ReturnType<typeof import("../src/showtime/guide.mjs").guide>> & { readonly localName: "pr-guide" }
     "pr-heading": PlayroomElement<Empty, undefined> & { readonly localName: "pr-heading" }

@@ -8,6 +8,7 @@ Decide what the visitor is doing first. A choice can have several views. A comma
 | Coordinate several named choices or use the URL fragment | [linkControls](https://github.com/dills122/playroom/blob/main/docs/link-controls.md) | Supply controls and initial keys explicitly |
 | Open a dialog, room or action from a drawing | [bindScene](https://github.com/dills122/playroom/blob/main/docs/connected.md) and [worlds](https://github.com/dills122/playroom/blob/main/docs/interactive-worlds.md) | Decide what each destination does |
 | Filter or reorder a list, remove a favorite | [catalog](https://github.com/dills122/playroom/blob/main/docs/catalog-options.md) | Decide where focus goes if the current item disappears |
+| Keep a saved filter through a redraw and remove the focused item | [Saved gallery](#build-a-saved-gallery) | Choose one host and a storage key |
 | Wait until a custom element has a controller | [whenReady](https://github.com/dills122/playroom/blob/main/docs/web-components.md) | Provide any required options before waiting |
 | Watch the change on one element and ignore nested changes | `onHost` from `playroom-theme/elements` | Choose an event, clean up on unmount |
 
@@ -309,6 +310,184 @@ export function Counter() {
   </section>
 }
 ```
+
+## Build a saved gallery
+
+In this tiny postcard gallery you can keep two pictures, switch to **Saved**, refresh and remove both with the keyboard. The picker and the menu share a single filter. The list owns focus recovery. A save slot holds only the filter and the picture IDs.
+
+### 1. Write one mount function
+
+Save this as `gallery.js`. The host supplies the four helpers, so the same file works with ordinary script tags and a bundler. The markup is static. Fill in your own pictures using stable IDs, and give each gallery its own storage key.
+
+```js
+export function mountGallery(root, { autoLinks, catalog, collection, saveSlot }, key) {
+  root.innerHTML = `
+    <h2 class="pr-heading">My postcards</h2>
+    <pr-picker class="pr-nav" data-pr-link="view" role="group" aria-label="Show postcards">
+      <pr-grid columns="2">
+        <button type="button" data-key="all">All</button>
+        <button type="button" data-key="saved">Saved</button>
+      </pr-grid>
+    </pr-picker>
+    <label>Show
+      <select class="pr-input" data-pr-link="view">
+        <option value="all">All pictures</option>
+        <option value="saved">Saved pictures</option>
+      </select>
+    </label>
+    <output aria-live="polite"></output>
+    <div class="pr-cluster"></div>
+    <p hidden>No saved postcards. Choose All to keep one.</p>
+    <p class="pr-notice" role="status" hidden></p>`
+
+  const pictures = [
+    { id: 'moon', title: 'Moonlit hill' },
+    { id: 'fox', title: 'Woodland' },
+    { id: 'tug', title: 'Harbor' },
+  ]
+  const find = selector => root.querySelector(selector)
+  const slot = saveSlot(key, { view: 'all', kept: [] }, {
+    sets: ['kept'], notice: find('[role=status]'),
+  })
+  const kept = collection(pictures.map(p => p.id), { owned: slot.data.kept })
+  const cards = catalog(pictures, {
+    list: find('.pr-cluster'), total: find('output'), empty: find('p'),
+    saved: kept,
+    focusOnRemove: ({ next, previous }) => next || previous || find('select'),
+    render(picture) {
+      const button = document.createElement('button')
+      button.type = 'button'
+      button.className = 'pr-button'
+      button.dataset.action = 'keep'
+      button.textContent = 'Keep ' + picture.title
+      button.setAttribute('aria-pressed', String(kept.has(picture.id)))
+      button.onclick = () => {
+        kept.toggle(picture.id)
+        slot.save()
+        cards.replace()
+      }
+      return button
+    },
+  })
+
+  const links = autoLinks(root, {
+    render({ value }) { cards.update({ onlySaved: value === 'saved' }) },
+    onChange({ value }) {
+      slot.data.view = value
+      slot.save()
+    },
+  })
+  links.whenReady('view', () => links.restore('view', slot.data.view))
+
+  return () => {
+    links.destroy()
+    cards.destroy()
+    root.replaceChildren()
+  }
+}
+```
+
+`pr-grid` handles arrow keys. The enclosing picker owns both choices, so only the picker and select need `data-pr-link`. The filter's first render calls `cards.update()`. A classic `catalog()` waits for that first call. A `pr-catalog` element performs its first update when it mounts. `cards.replace()` draws the current selection again without losing the filter.
+
+If some buttons can become unavailable, use `<pr-grid columns="2" skip-unavailable>` or `grid(root, 2, { skipUnavailable: true })` to let arrows continue past them. Keep the focused button mounted when possible. The grid maintains one way back in with Tab. Replacing the focused node itself can leave focus on the document. If a redraw must move focus, choose its destination in your page.
+
+Count calls to `save()` separately from storage writes. A silent restore changes the screen without saving. Changing back to the value already in storage can call `save()` once and write nothing.
+
+### 2. Choose one host
+
+**Plain HTML.** Serve the page and `gallery.js` together. Copy the package’s `dist/` and `fonts/` folders into `/playroom/` on your server. For a widget removed without navigation, call `stop()` before removing its host.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My postcards</title>
+<link rel="stylesheet" href="/playroom/dist/native.css">
+<link rel="stylesheet" href="/playroom/dist/elements.css">
+<main data-playroom="garden" class="pr-stack"></main>
+<script src="/playroom/dist/elements.js"></script>
+<script src="/playroom/dist/collection.js"></script>
+<script src="/playroom/dist/progress.js"></script>
+<script src="/playroom/dist/auto-links.js"></script>
+<script type="module">
+  import { mountGallery } from './gallery.js'
+  const stop = mountGallery(document.querySelector('main'), Playroom, 'cards.v1')
+  window.addEventListener('pagehide', event => {
+    if (!event.persisted) stop()
+  })
+</script>
+</html>
+```
+
+**Astro.** Install `playroom-theme`. Put the module at `src/gallery.js` and this page at `src/pages/gallery.astro`. The wrapper cleans up when Astro swaps the page, including client-side navigation.
+
+```astro
+---
+import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
+---
+<postcard-shelf data-playroom="garden" class="pr-stack"></postcard-shelf>
+<script>
+  import { definePicker, defineGrid } from 'playroom-theme/elements'
+  import { autoLinks } from 'playroom-theme/auto-links'
+  import { collection, catalog } from 'playroom-theme/collection'
+  import { saveSlot } from 'playroom-theme/progress'
+  import { mountGallery } from '../gallery.js'
+
+  defineGrid()
+  definePicker()
+  class PostcardShelf extends HTMLElement {
+    stop?: () => void
+    connectedCallback() {
+      this.stop = mountGallery(this, { autoLinks, collection, catalog, saveSlot }, 'cards.v1')
+    }
+    disconnectedCallback() { this.stop?.() }
+  }
+  if (!customElements.get('postcard-shelf')) customElements.define('postcard-shelf', PostcardShelf)
+</script>
+```
+
+**React 19.** Put this client component beside `gallery.js`. React owns the empty wrapper. The effect owns its contents and returns the cleanup function for unmounts and development remounts.
+
+```tsx
+'use client'
+import { useEffect, useRef } from 'react'
+import { defineGrid, definePicker } from 'playroom-theme/elements'
+import { autoLinks } from 'playroom-theme/auto-links'
+import { collection, catalog } from 'playroom-theme/collection'
+import { saveSlot } from 'playroom-theme/progress'
+import { mountGallery } from './gallery.js'
+import 'playroom-theme/native.css'
+import 'playroom-theme/elements.css'
+
+export function PostcardGallery() {
+  const host = useRef<HTMLElement>(null)
+  useEffect(() => {
+    if (!host.current) return
+    defineGrid()
+    definePicker()
+    return mountGallery(host.current, { autoLinks, collection, catalog, saveSlot }, 'cards.v1')
+  }, [])
+  return <section ref={host} className="pr-stack" data-playroom="garden" />
+}
+```
+
+### 3. Check the handoff
+
+| Try it | Expected behavior |
+| --- | --- |
+| Keep Moonlit hill and Woodland, then choose Saved | Both filters agree. The output reads `2 of 3`. Each toggle and the filter change save once. |
+| Reload and press Saved again | `links.whenReady` restores the saved filter. Initial rendering, restoration and the repeat press add no writes. |
+| Press Enter on Keep Moonlit hill | The tile disappears. Focus follows the matching `data-action` on Woodland. |
+| Press Enter again | The empty message appears. Focus moves to the menu so you can switch back to All. |
+| Remove and mount the host again | The cleanup releases listeners. A new choice triggers one save. |
+
+### Address and save signals
+
+Use `autoLinks` for the saved view above. If you want the address bar to follow a picture, use [explicit links](https://github.com/dills122/playroom/blob/main/docs/link-controls.md#share-a-picture) with `hash` instead. The [Postcard example](https://github.com/dills122/playroom/blob/main/examples/post/index.html) uses `onAddress` to warn when the browser temporarily refuses a write. A new picture appears immediately. Wait for the address to catch up before copying the link.
+
+A deferred save can check `signal.aborted` just before committing. With `autoLinks`, replacing a picker preserves that save while another partner, the same scope and the selected key survive. A new choice, successful restore or teardown retires the work. If an operation must survive unmounting, give it a separate lifetime in the host.
 
 ## Check your work
 

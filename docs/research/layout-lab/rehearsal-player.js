@@ -1,6 +1,6 @@
 // Serialized only into the rehearsal iframe. Use the same controls as a visitor
 // so the layout engine, worlds, discovery state and focus handling stay real.
-function rehearsalPlayer(session) {
+function rehearsalPlayer(session, sample, readLayout) {
   const $ = selector => document.querySelector(selector)
   const send = (type, data = {}) => parent.postMessage({
     session, type, variant:$('#drawing').dataset.prVariant, ...data,
@@ -74,9 +74,18 @@ function rehearsalPlayer(session) {
       count: parseInt($('output').textContent, 10) || 0,
     }
     const closing = step?.type === 'close' || step?.type === 'escape' ? modal() : null
-    let frame
+    let frame, early
+    const measure = () => sample(readLayout())
     const afterLayout = () => {
-      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(settle) })
+      frame = requestAnimationFrame(() => {
+        early = measure()
+        // On first load sample before the font swap and wait for fonts before
+        // declaring the drawing settled. The watchdog still covers a hidden frame.
+        if (step) frame = requestAnimationFrame(settle)
+        else document.fonts.ready.then(() => {
+          if (pending === settle) frame = requestAnimationFrame(settle)
+        })
+      })
     }
     const settle = () => {
       if (pending !== settle) return
@@ -102,6 +111,7 @@ function rehearsalPlayer(session) {
         opener = null
       } else if (trigger && after.dialog) opener = trigger
       send(step ? 'result' : 'ready', {step, after, problem, ...diagnostics(),
+        interaction: {early, settled:measure()},
         trace: { before, visits, selected: $('#drawing [aria-pressed="true"]')?.dataset.key },
       })
     }
@@ -209,12 +219,16 @@ function rehearsalPlayer(session) {
     [data-trace-peer] { outline: 4px dashed #004d99; outline-offset: -5px; background-color: #7fdfff66 }
     #drawing [data-trace-peer="source"], #map [data-trace-peer="source"] { outline: 4px solid #96304d; outline-offset: -5px; background-color: #ffe08388 }
     html.inspect :focus {outline:4px solid #e83260;outline-offset:-4px}
+    #drawing [data-check-sign] { outline: 5px solid #8e1538; outline-offset:-6px; background:#ffe568bb; box-shadow:inset 0 0 0 10px #fffbd4 }
   `
   document.head.append(style)
   addEventListener('message', event => {
     const data = event.data
     if (event.source !== parent || data?.session !== session) return
     if (data.type === 'visit') visit(data.step)
+    if (data.type === 'point')
+      for (const el of document.querySelectorAll('#drawing .pr-hit'))
+        el.toggleAttribute('data-check-sign', el.dataset.key === data.key)
     if (data.type === 'trace') {
       for (const el of document.querySelectorAll('[data-trace-peer]')) el.removeAttribute('data-trace-peer')
       if (data.key || data.id) for (const el of document.querySelectorAll('#drawing [data-key], [data-pr-go]')) {
@@ -239,5 +253,5 @@ function rehearsalPlayer(session) {
       progress()
     }
   })
-  document.fonts.ready.then(() => report())
+  report()
 }

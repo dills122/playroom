@@ -1,6 +1,6 @@
 {
   "name": "playroom-theme",
-  "version": "0.26.0",
+  "version": "0.27.0",
   "description": "A playful Tailwind CSS 4 design system with retro CD-ROM palettes, tactile controls, layouts and optional interactive scenes.",
   "author": "Dylan Steele",
   "license": "MIT",
@@ -183,6 +183,8 @@
     "gallery:previews": "node scripts/gallery-previews.cjs",
     "test:scene-parity": "node test/scene-parity.mjs",
     "test:lab65": "node test/lab65.mjs && node test/lab65-timing.mjs && node test/lab65-saved.mjs && node test/lab65-export.mjs",
+    "test:reliability": "node test/travel27.mjs && node test/geometry27.mjs && node test/grid27.mjs && node test/links27.mjs",
+    "test:lab67": "node test/lab67.mjs",
     "test:lab66": "node test/lab66.mjs",
     "test:matrix": "node test/matrix25.mjs",
     "test:composition": "node test/links25.mjs && node test/pairs25.mjs && node test/ownership25.mjs && node test/catalog25.mjs && node test/consumer25.mjs && node test/compose-docs25.mjs && node test/link-press25.mjs && node test/events25.mjs && node test/events25.mjs --firefox && node test/events25.mjs --webkit && node test/wiring-warnings.mjs && node test/composition26.mjs && node test/redraw26.mjs",

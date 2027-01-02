@@ -15,12 +15,12 @@
   const warnings = new WeakMap()
 
   // Flat JSON records. Preserve the original key and ignore fields the site did not opt into.
-  function saveSlot(key, initial, { storage, validate = () => true, notice, onStatus, sets = [], latest: newest = [] } = {}) {
+  function saveSlot(key, initial, { storage, migrate, validate = () => true, notice, onStatus, sets = [], latest: newest = [] } = {}) {
     const seed = JSON.stringify(initial)
     const fresh = () => JSON.parse(seed)
     const data = fresh()
     // Keep the record format unchanged. Compare to this tab's last successful read/write.
-    let raw, status, baseline = seed
+    let raw, status, blocked = false, baseline = seed
     // Fields both tabs changed: name to the other tab's value. Only these are held back.
     let held = new Map()
     function report(state) {
@@ -88,6 +88,18 @@
       if (storage === undefined) storage = root.localStorage
       return storage.getItem(key)
     }
+    // Keep the exact stored bytes for conflict checks. Transform only persisted
+    // input, never the current edit, and always apply the normal validation.
+    function decode(text) {
+      const source = JSON.parse(text)
+      const value = migrate ? migrate(source) : source
+      if (typeof value?.then === 'function') {
+        // A rejected async callback must not leak an unhandled rejection.
+        Promise.resolve(value).catch(() => {})
+        throw new TypeError('A save migration must be synchronous')
+      }
+      return record(value)
+    }
     function refresh() {
       let latest
       try {
@@ -96,16 +108,18 @@
         return report('memory')
       }
       try {
-        const next = latest == null ? fresh() : record(JSON.parse(latest))
+        const next = latest == null ? fresh() : decode(latest)
         baseline = JSON.stringify(next)
         apply(next)
       } catch {
-        // An explicit first save can repair a broken initial record. A failed refresh
-        // must not give a stale tab permission to overwrite a newly damaged record.
+        // Existing clients can explicitly repair a broken initial record. A
+        // rejected migration requires a successful refresh or intentional reset.
+        blocked = !!migrate
         if (!status) raw = latest
         return report('invalid')
       }
       raw = latest
+      blocked = false
       held = new Map()
       return report(raw == null ? 'empty' : 'saved')
     }
@@ -134,6 +148,7 @@
       return clashes
     }
     function save() {
+      if (blocked) return report('invalid')
       let clashes = new Map()
       const mine = Object.create(null)
       let latest, next, json
@@ -148,7 +163,7 @@
           // Clearing another tab's save takes precedence over a stale auto-save.
           if (latest == null) return report('conflict')
           const draft = JSON.parse(JSON.stringify(next))
-          clashes = merge(next, record(JSON.parse(latest)))
+          clashes = merge(next, decode(latest))
           for (const name of clashes.keys()) mine[name] = draft[name]
           next = record(next)
         }
@@ -181,6 +196,7 @@
         return report('memory')
       }
       raw = null
+      blocked = false
       held.clear()
       baseline = seed
       apply(fresh())

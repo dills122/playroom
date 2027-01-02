@@ -6,6 +6,52 @@
   box-shadow: 0 2px #183860;
 }
 #traceJump, #traceBack { display: none }
+#checkInteraction { color:#163b6a; background:#ffdf76 }
+#rehearsalChecks {
+  color:#173b63;
+  min-width:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  font-size:14px;
+}
+#checkVisit { min-width:0; width:100%; font:inherit; font-size:16px }
+.check-sheet {
+  border:2px solid #8faacf;
+  background:white;
+  border-radius:12px;
+  overflow:hidden;
+}
+#checkVerdict {
+  display:block;
+  background:#d7f7dc;
+  padding:7px 11px;
+  font:700 18px/1.2 Fredoka,sans-serif;
+  color:#125a43;
+}
+.has-issue #checkVerdict { background:#ffe0c0; color:#872b14 }
+#checkVerdict::before { content:"◆ "; font-size:.85em }
+.check-sheet p { padding:6px 11px; line-height:1.35; overflow-wrap:anywhere }
+.check-sheet dl { margin:0 11px }
+.check-sheet dl div {
+  display:flex;
+  padding:5px 0;
+  gap:10px;
+  justify-content:space-between;
+  border-top:1px dashed #9cb5d6;
+}
+.check-sheet dd { margin:0; font-weight:800; font-variant-numeric:tabular-nums; text-align:right; overflow-wrap:anywhere }
+#checkHint { color:#38597b; background:#eff6ff; font-size:13px }
+#checkBack { display:none }
+#rehearsal .trace-tabs button { padding-inline:6px }
+@media (min-width:961px) {
+  #rehearsal[data-checking] .take-grid { grid-template-columns:minmax(0,1fr) 386px }
+}
+@media (max-width:800px) {
+  #rehearsal[data-checking] #checkBack { display:block }
+  #rehearsal[data-checking] #rehearsalStage { height:clamp(240px,44dvh,480px) }
+}
 #rehearsal [hidden] { display: none !important }
 #rehearsal .take-test { display: grid; gap: 8px }
 #rehearsal .trace-tabs { display: flex; gap: 6px }

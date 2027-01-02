@@ -2,6 +2,7 @@
 import 'playroom-theme/playroom.css'
 import 'playroom-theme/elements.css'
 import 'playroom-theme/connected.css'
+import 'playroom-theme/direction.css'
 import { project } from '../map.js'
 ---
 
@@ -44,7 +45,8 @@ import { project } from '../map.js'
       )}
     </main>
     <script>
-      import { defineConnected } from 'playroom-theme/elements'
+      import { fitScreen } from 'playroom-theme/direction'
+      import { defineConnected, whenReady } from 'playroom-theme/elements'
       import { bindScene } from 'playroom-theme/scene-links'
       import { worlds } from 'playroom-theme/worlds'
       import { project } from '../map.js'
@@ -55,11 +57,12 @@ import { project } from '../map.js'
         const tour = worlds(site, { history: false })
         bindScene(map, { project, world: tour, breakpoint: 460 })
         defineConnected()
+        whenReady([map], () => fitScreen(document.body, { smart: true, maxScale: 1 }))
       }
     </script>
     <style>
       body { background: #062855; color: white; }
-      main { --pr-container-width: clamp(460px, 116svh, 62rem); }
+      main { max-width: 62rem; --pr-control-size: 4rem; }
       h1 { font-size: clamp(2rem, 6vw, 4rem); }
       label, output { font: 700 1.1rem var(--pr-display); }
       label { background: #154783; border-top: 4px solid var(--pr-gold); }

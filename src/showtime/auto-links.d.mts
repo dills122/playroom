@@ -29,7 +29,7 @@ export interface AutoLinkRender {
 export interface AutoLinkChange extends AutoLinkRender {
   readonly previous: string
   readonly source: HTMLElement
-  /** Aborted on another change to the group, rebinding or teardown. */
+  /** Kept across partner replacement while the same choice and a partner survive. Aborted on superseding input, restore, loss of the group or teardown. */
   readonly signal: AbortSignal
 }
 

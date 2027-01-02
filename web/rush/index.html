@@ -252,6 +252,13 @@
         {
           notice: $('saving'),
           sets: ['favorites'],
+          // Some older lists include the same game twice. Keep high scores.
+          migrate(record) {
+            if (!record || typeof record !== 'object' || Array.isArray(record) ||
+                Object.keys(record).some(k => !['favorites', 'best'].includes(k)) ||
+                ('favorites' in record && !Array.isArray(record.favorites))) throw Error('Unknown scorecard')
+            return { ...record, favorites: [...new Set(record.favorites ?? [])] }
+          },
           validate: (p) =>
             Playroom.indices(p.favorites, 6) && Object.values(p.best).every(Number.isFinite),
         }

@@ -8,6 +8,20 @@ import { exampleServer } from '../worlds/server.mjs'
 
 const enter = (selector) => ({ selector, key: 'Enter' })
 const journeys = {
+  'tree-hatches': ['#early', '#last-latch', '#reverse-twice', '#midway', '#early'],
+  'tree-flight': ['#approach', '#blackout', '#door-light', '#switch-entry', '#cancel-late', '#blackout'],
+  'tree-layout': [
+    '#narrow', '#next-room', '#rotate', '#next-room', '#next-room', '#rotate',
+    '#previous-room', '#wide', '#previous-room', '#previous-room', '#previous-room',
+  ],
+  'tree-history': [
+    '#cancel-trip', '#enter-and-back', '#change-room', '#toggle-motion',
+    '#enter-and-back', '#cancel-trip', '#toggle-motion', '#enter-and-back',
+  ],
+  'tree-file': [
+    '#field-file', '#save-mission', '#choose-mission', '#reload', '#field-file',
+    '#choose-mission', '#choose-mission', '#save-mission', '#reload', '#field-file',
+  ],
   'grid-resize': [
     '#start', { key: 'ArrowRight' }, { width: 390 }, { key: 'ArrowUp' },
     { key: 'Enter' }, { width: 665 }, { key: 'ArrowDown' }, { key: 'Tab' },
@@ -84,7 +98,8 @@ async function exercise(page, base, id, actions) {
   }
   let action = 'mount'
   try {
-    await page.goto(base + 'test/bombadil/' + id + '.html')
+    const path = id.startsWith('tree-') ? 'treehouse.html?' + id.slice(5) : id + '.html'
+    await page.goto(base + 'test/bombadil/' + path)
     await check()
     for (action of actions) {
       if (typeof action === 'string') await page.locator(action).click()

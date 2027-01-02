@@ -2,6 +2,7 @@
 import 'playroom-theme/playroom.css'
 import 'playroom-theme/elements.css'
 import 'playroom-theme/connected.css'
+import 'playroom-theme/direction.css'
 import { project } from '../map.js'
 ---
 
@@ -44,7 +45,7 @@ import { project } from '../map.js'
     </script>
     <style>
       body { background: #062855; color: white; }
-      main { --pr-container-width: clamp(460px, 116svh, 62rem); }
+      main { max-width: 62rem; --pr-control-size: 4rem; }
       h1 { font-size: clamp(2rem, 6vw, 4rem); }
       label, output { font: 700 1.1rem var(--pr-display); }
       label { background: #154783; border-top: 4px solid var(--pr-gold); }

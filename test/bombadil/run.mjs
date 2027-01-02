@@ -21,6 +21,7 @@ const groups = {
     recovery: ['recovery.html', 'contract', 'ownershipMatches'],
   },
   ownership: {
+    availability: ['availability.html', 'contract', 'focusMatches'],
     scopes: ['nested.html', 'contract', 'reportsMatch'],
     'inner-first': ['nested.html?inner', 'contract'],
     'outer-first': ['nested.html?outer', 'contract'],
@@ -49,6 +50,14 @@ const groups = {
     'deep-layout': ['deep-layout.html', 'contract', 'geometryMatches'],
     'grid-resize': ['grid-resize.html', 'contract', 'focusMatches'],
   },
+  treehouse: {
+    'tree-map': ['/after-school/sector-v/', 'treehouse'],
+    'tree-hatches': ['treehouse.html?hatches', 'contract', 'motionMatches'],
+    'tree-flight': ['treehouse.html?flight', 'contract', 'motionMatches'],
+    'tree-layout': ['treehouse.html?layout', 'contract', 'geometryMatches'],
+    'tree-history': ['treehouse.html?history', 'contract', 'travelMatches'],
+    'tree-file': ['treehouse.html?file', 'contract', 'persistenceMatches'],
+  },
   examples: {
     radio: ['/docs/composing/', 'radio'],
     library: ['/examples/library/', 'examples'],
@@ -59,8 +68,7 @@ const groups = {
 }
 
 const all = Object.assign({}, ...Object.values(groups))
-// Unresolved issues have their own explicit command and trace names.
-// Keep the unassisted paths reproducible alongside the workaround runs.
+// Keep old trace names valid. The three unassisted paths are now the defaults.
 const targetsByName = {
   ...all,
   'sync-retry': ['interrupt-trip.html?sync', 'contract'],
@@ -70,6 +78,15 @@ const targetsByName = {
 // Guard against vacuous passes, e.g. an overlay hiding a whole control.
 // Inspect only generated actions, never a property's diagnostics or replay command.
 const coverage = {
+  '/after-school/sector-v/': ['Exterior', 'Cutaway', 'Motion', 'Pressing Escape', 'Pressing Enter',
+    '1 · Lookout', '2 · Command center', '3 · Crew quarters', '4 · Hangar', '5 · 2×4 workshop', '6 · Secret basement',
+    '1Lookout', '2Command center', '3Crew quarters', '4Hangar', '52×4 workshop', '6Secret basement'],
+  'treehouse.html?hatches': ['Early', 'Midway', 'Last latch', 'Reverse twice'],
+  'treehouse.html?flight': ['Approach', 'Blackout', 'Door light', 'Cancel late', 'Switch entry'],
+  'treehouse.html?layout': ['Narrow', 'Wide', 'Rotate', 'Next room', 'Previous room'],
+  'treehouse.html?history': ['Enter and back', 'Change room', 'Cancel trip', 'Toggle motion'],
+  'treehouse.html?file': ['Choose mission', 'Save mission', 'Field file', 'Reload'],
+  'availability.html': ['Block entry', 'Hide row', 'Toggle fieldset', 'Reopen seat', 'Redraw seats', 'Switch owner', 'Focus first'],
   'controls.html': [
     'Pick ',
     'Tab ',
@@ -135,7 +152,7 @@ const coverage = {
   ],
   'writers.html': [
     'Left bee', 'Right bee', 'Left bat', 'Right bat', 'Left fox', 'Right fox',
-    'Refresh left', 'Refresh right', 'Edit both copies', 'Clear during edit',
+    'Refresh left', 'Refresh right', 'Edit both copies', 'Clear during edit', 'Import old stamps',
   ],
   'scene-scope.html': [
     'Toggle child scope', 'Move station dial', 'Move annex dial', 'Replace controls',
@@ -251,7 +268,8 @@ try {
           '--no-screenshots',
           '--time-limit',
           // The limit includes cold browser startup. Faults exit on the first violation.
-          smoke ? '4s' : '45s',
+          // Ten real round trips with motion can take over 15 seconds.
+          smoke ? (target === 'tree-history' ? '20s' : '4s') : '45s',
         ]
     const child = spawn(
       join(here, 'node_modules/.bin/bombadil'),
@@ -285,7 +303,7 @@ try {
     const buttons = actions.filter((line) => line.includes('Clicking <'))
     const clicks = buttons.length
     const distinct = new Set(buttons.map((line) => line.slice(line.indexOf('<')))).size
-    const required = coverage[path.split('?')[0]]
+    const required = coverage[path] ?? coverage[path.split('?')[0]]
     const missing = required.filter((item) => !actions.some((line) => line.includes(item)))
     const violations = Array.from(text.matchAll(/^(\w+) was violated:/gm), (match) => match[1])
     const violation = violations.join(', ') || undefined

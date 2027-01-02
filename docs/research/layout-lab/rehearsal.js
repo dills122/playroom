@@ -63,9 +63,11 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
         <pr-picker class="trace-tabs" data-pr-link="view" role="group" aria-label="Inspect this visit">
           <button data-key="steps">Steps</button>
           <button data-key="connections">Connections</button>
+          <button data-key="checks">Checks</button>
         </pr-picker>
         <ol id="rehearsalSteps" data-pr-panel="view" data-key="steps" aria-label="Recorded steps"></ol>
         <section id="rehearsalTrace" data-pr-panel="view" data-key="connections" aria-label="Connection trace" hidden></section>
+        <section id="rehearsalChecks" data-pr-panel="view" data-key="checks" aria-label="Interaction checks" hidden></section>
         <div class="row">
           <button class="gold" id="rehearsalReplay">Replay</button>
           <button id="rehearsalCheck">Check both layouts</button>
@@ -96,10 +98,14 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
   let session = 0, draft, size, initial, steps, mode, ready, timer, watchdog, paused, motion
   let run, cursor, checks, activeDialog, saved, kept, activeVariant, needsActivation
   const send = (type, data = {}) => frame.contentWindow.postMessage({type, session, ...data}, '*')
-  const trace = installConnectionTrace(dialog, send, (v, key) => {
+  const edit = (v, key) => {
     leave()
     editSign(v, key)
-  })
+  }
+  let stopAt, fixedSize
+  const interaction = installInteractionCheck(dialog, send, edit,
+    ({index, preset}) => replay(false, preset, index))
+  const trace = installConnectionTrace(dialog, send, edit, interaction.toggle)
   const settings = () => send('settings', {inspect:toggled($('Inspect')), speed:speed()})
   function fit() {
     if (!size || !dialog.open) return
@@ -120,6 +126,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
   function controls() {
     const recording = mode === 'record'
     const running = mode === 'replay' || mode === 'check'
+    dialog.querySelector('#checkReplay').disabled = running || !ready
     dialog.dataset.mode = mode
     if (mode === 'saved') $('Hint').textContent = 'Choose Replay to follow your saved steps.'
     if (mode === 'done' && $('Motion').disabled) $('Hint').textContent = 'Choose Start over to record another visit.'
@@ -195,10 +202,12 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
       stage.scrollIntoView({block:'nearest'})
     }
     trace.reset(draft, mode === 'saved', mode === 'check' && checks.length === 1)
+    interaction.reset(mode === 'check' && checks.length === 1)
     frame.srcdoc = render(draft.project, ++session)
     watchdog = setTimeout(() => fail('Preview did not start. Try again.'), 8000)
   }
   function start(restore = false) {
+    stopAt = fixedSize = null
     kept = restore
     steps = restore ? structuredClone(saved.steps) : []
     checks = []
@@ -279,6 +288,11 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
   function next() {
     if (paused || !ready) return
     if (cursor >= run.length) {
+      if (stopAt != null) {
+        mode = 'done'
+        status('At step ' + (stopAt + 1) + '. Replay the full visit to keep exploring.')
+        return
+      }
       if (mode === 'check') {
         checks.push(size.width + ' × ' + size.height + ' passed')
         $('Report').textContent = checks.join(' · ')
@@ -299,14 +313,17 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     send('visit', {step})
     watchdog = setTimeout(() => fail('No response from “' + step.label + '”.'), 5000)
   }
-  function replay(check, preset) {
-    if (preset !== phone) {
+  function replay(check, preset, until) {
+    stopAt = until
+    fixedSize = preset
+    if (!check || preset !== phone) {
       checks = []
       $('Report').textContent = ''
       $('Report').className = ''
     }
     mode = check ? 'check' : 'replay'
-    run = steps.map((step, index) => ({step, index})).filter(({step}) => !check || step.type !== 'resize')
+    run = steps.map((step, index) => ({step, index})).filter(({step, index}) =>
+      (until == null || index <= until) && (!preset || step.type !== 'resize'))
     cursor = 0
     paused = false
     load(preset || initial)
@@ -324,6 +341,8 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     activeDialog = !!data.after.dialog
     $('Found').textContent = data.after.count
     if (data.type === 'ready') settings()
+    interaction.record(data, data.step && !data.step.initial ?
+      (mode === 'record' ? steps.length : run?.[cursor]?.index) : null, fixedSize)
     if (!data.step || data.step.initial) trace.ready(data.variant)
     if (data.step && !data.step.initial) trace.record(data, mode === 'record' ? steps.length : run?.[cursor]?.index)
     if (mode === 'saved') return controls()
@@ -423,6 +442,7 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     steps = run = draft = saved = null
     $('Steps').replaceChildren()
     trace.close()
+    interaction.reset(false)
     dialog.querySelector('.take-test details').open = false
   }
   return event => {
@@ -435,7 +455,8 @@ function installRehearsal({read, render, saveFile, keep, editSign}) {
     dialog.showModal()
     saved = validRehearsal(draft.rehearsal) ? draft.rehearsal : null
     start(!!saved)
-    trace.show(event.currentTarget.id === 'traceConnections')
+    trace.show(event.currentTarget.id === 'traceConnections' ? 'connections' :
+      event.currentTarget.id === 'checkInteraction' ? 'checks' : 'steps')
     if (draft.rehearsal && !saved) storageNote('Saved steps could not be read. Your drawing is intact.')
   }
 }

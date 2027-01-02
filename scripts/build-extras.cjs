@@ -79,6 +79,20 @@ buildSync({
 for (const name of ['collection', 'progress', 'playroom']) {
   const source = 'src/' + name + '.js'
   const names = Object.keys(require('../' + source)).join(',')
+  if (name === 'playroom') {
+    buildSync({
+      stdin: {
+        contents: `import { ${names} } from './src/playroom.mjs'
+          publish({ ${names} })`,
+        resolveDir: process.cwd(),
+      },
+      bundle: true, minify: true, target: 'es2020', format: 'iife',
+      outfile: 'dist/playroom.js',
+      banner: { js: '(function(publish){' },
+      footer: { js: `})(api=>{if(typeof module==="object"&&module.exports){const {${names}}=api;module.exports={${names}}}else Object.assign(globalThis.Playroom ||= {},api)});` },
+    })
+    continue
+  }
   buildSync({
     entryPoints: [source],
     bundle: true,
@@ -94,23 +108,25 @@ for (const name of ['collection', 'progress', 'playroom']) {
   })
 }
 
-// The full build supports both script tags and require(). Keep the browser namespace shared.
-buildSync({
-  // Publish the module namespace directly, without a second interop copy.
-  stdin: {
-    contents: "import * as api from './src/showtime/index.mjs'; publish(api)",
-    resolveDir: process.cwd(),
-  },
-  bundle: true,
-  minify: true,
-  target: 'es2020',
-  format: 'iife',
-  outfile: 'dist/showtime.js',
-  banner: { js: '(function(publish){' },
-  footer: {
-    js: '})(api=>{if(typeof module==="object"&&module.exports)module.exports=api;else Object.assign(globalThis.Playroom ||= {},api)});',
-  },
-})
+// Share the module namespace directly between script tags and require().
+// Avoid a second interop copy in the standalone travel helper too.
+for (const [source, name] of [['index', 'showtime'], ['travel', 'travel']]) {
+  buildSync({
+    stdin: {
+      contents: `import * as api from './src/showtime/${source}.mjs'; publish(api)`,
+      resolveDir: process.cwd(),
+    },
+    bundle: true,
+    minify: true,
+    target: 'es2020',
+    format: 'iife',
+    outfile: 'dist/' + name + '.js',
+    banner: { js: '(function(publish){' },
+    footer: {
+      js: '})(api=>{if(typeof module==="object"&&module.exports)module.exports=api;else Object.assign(globalThis.Playroom ||= {},api)});',
+    },
+  })
+}
 // Single-purpose scripts skip the CommonJS interop wrapper.
 for (const name of [
   'activity',
@@ -191,7 +207,7 @@ declare global {
 // Geometry is also used by the offline authoring lab and measurement harness.
 for (const [file, name, expose] of [
   ['auto-links', 'dist/auto-links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
-  ...['motion', 'placement', 'travel', 'effects', 'dialogs', 'discoveries', 'scene-actions', 'scene-links', 'sound']
+  ...['motion', 'placement', 'effects', 'dialogs', 'discoveries', 'scene-actions', 'scene-links', 'sound']
     .map(file => [file, 'dist/' + file + '.js', 'Object.assign(globalThis.Playroom ||= {},api)']),
   ['links', 'dist/links.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
   ['studio', 'dist/studio.js', 'Object.assign(globalThis.Playroom ||= {},api)'],
@@ -274,14 +290,15 @@ buildSync({
   target: 'es2020',
   outfile: 'dist/native.css',
 })
-// A real ESM facade for bundlers alongside existing require() and script paths.
+// Keep independent controls tree-shakable. The other helpers still use a CommonJS facade.
 for (const name of ['collection', 'progress', 'playroom']) {
   const keys = Object.keys(require('../dist/' + name + '.js'))
   const modulePath = JSON.stringify('./' + name + '.js')
   buildSync({
     stdin: {
       contents:
-        'import api from "./src/' + name + '.js";export const { ' + keys.join(', ') + ' }=api',
+        name === 'playroom' ? 'export * from "./src/playroom.mjs"' :
+          'import api from "./src/' + name + '.js";export const { ' + keys.join(', ') + ' }=api',
       resolveDir: process.cwd(),
     },
     bundle: true,

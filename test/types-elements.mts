@@ -27,6 +27,7 @@ const bad: PlayroomStyle = { '--pr-pink-typo': 'black' }
 catalog([{ name: 'one' }])
 saveSlot('test', { id: 1 })
 grid(document.body, 3).destroy()
+grid(document.body, 3, { skipUnavailable: true }).destroy()
 
 const list = document.createElement('pr-catalog')
 list.options = {

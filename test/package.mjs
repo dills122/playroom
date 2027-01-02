@@ -109,6 +109,7 @@ try {
     for (const name of names) assert.equal(typeof api[name], 'function', name)
   }
   assert.equal(typeof require('playroom-theme/world.js').connect, 'function')
+  assert.equal(typeof require('playroom-theme/travel.js').travel, 'function')
   assert.equal(typeof require('playroom-theme/direction.js').direction, 'function')
   writeFileSync(
     join(dir, 'index.html'),

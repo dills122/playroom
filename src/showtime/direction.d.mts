@@ -121,6 +121,7 @@ export interface ScreenController {
   /** No measurement is available until the canvas has a size. */
   readonly state: ScreenState | undefined
   set(enabled: boolean, force?: boolean): void
+  /** Smart fit reacts to connected targets automatically. Refresh after resizing custom content inside a fixed canvas. */
   refresh(): void
   destroy(): void
 }

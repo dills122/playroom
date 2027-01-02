@@ -29,7 +29,12 @@ async function compare({ png, regions, shift }) {
     ctx.drawImage(image, 0, 0)
     return ctx.getImageData(0, 0, image.width, image.height).data
   }))
-  const [out, held, start, reveal] = pixels
+  const [out, held, start, reveal, shadow] = pixels
+  // Exclude the accessible Cancel control at the foot of the screen. No
+  // miniature, lit door, room artwork or uncovered edges should remain.
+  let lit = 0
+  for (let i = 0; i < (innerHeight - 110) * innerWidth * 4; i += 4)
+    if (shadow[i] > 28 || shadow[i+1] > 28 || shadow[i+2] > 28) lit++
   // The center twelve rows are exposed by the first movement. Look for
   // artwork there too: intact shutters can otherwise hide a white room.
   const center = innerWidth * innerHeight / 2
@@ -60,7 +65,7 @@ async function compare({ png, regions, shift }) {
     const mean = sum => +(sum / (width * height * 3)).toFixed(2)
     results[name] = { closed: mean(closed), first: mean(first), opening: mean(opening), gold, white }
   }
-  return { regions: results, whiteFraction: whiteGap / (12 * innerWidth) }
+  return { regions: results, whiteFraction: whiteGap / (12 * innerWidth), lit }
 }
 
 // The JS clock and the native animation clock run independently. Pause in
@@ -116,8 +121,25 @@ async function journey(browser, engine, width, height) {
     const pin = page.locator('.enter-pin')
     await pin.scrollIntoViewIfNeeded()
 
+    // Seek the real effects to the middle of the dark beat. Geometry cannot
+    // tell whether a closed pair of doors is transparent or actually painted.
+    await pin.evaluate(async link => {
+      link.click()
+      const [camera, shade, gate] = ['.camera','.passage','.transit'].map(selector =>
+        document.querySelector(selector).getAnimations()[0])
+      const effects = [camera, shade, gate]
+      for (const a of effects) a.pause()
+      await Promise.all(effects.map(a => a.ready))
+      const end = shade.effect.getComputedTiming().endTime
+      const start = gate.effect.getTiming().delay
+      for (const a of effects) a.currentTime = (start + end) / 2
+    })
+    const shadow = await capture('inside-hatch')
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('dialog[open]', { state:'hidden' })
+
     // Pause JS callbacks, not the browser's native Web Animations. This holds
-    // the last closed paint at the site's await frame(), before location.assign.
+    // the last closed paint during the impact beat, before location.assign.
     await page.clock.pauseAt(new Date('2030-01-01T00:01:00Z'))
     const enter = async () => {
       const box = await pin.boundingBox()
@@ -139,7 +161,9 @@ async function journey(browser, engine, width, height) {
     // A failed font request must not resize the cover over the destination.
     if (width < 600) await page.route('**/fonts/*.woff2', route => route.abort())
     const pending = page.waitForRequest('**/station.js')
-    await page.clock.runFor(18)
+    await page.clock.runFor(48)
+    assert.equal(await page.locator('html.sealed').count(), 1, 'Second metal catch plays before navigation')
+    await page.clock.runFor(48)
     await pending
     await page.waitForURL('**/command.html', { waitUntil: 'commit' })
     await page.waitForFunction(() => document.querySelector('dialog[data-pr-travel=arriving][open]'), null, { polling: 30 })
@@ -173,8 +197,8 @@ async function journey(browser, engine, width, height) {
     const opening = await layout()
     assert.ok(opening.cancel && opening.seam > 20 && opening.seam < height * .15, 'A small opening first')
     const near = await capture('reveal-20')
-    const { regions: result, whiteFraction } = await page.evaluate(compare, {
-      png: [outgoing, incoming, first, near],
+    const { regions: result, whiteFraction, lit } = await page.evaluate(compare, {
+      png: [outgoing, incoming, first, near, shadow],
       shift: [Math.round(opening.top), Math.round(opening.bottom - height)],
       regions: {
         screen: [0, 0, width, height],
@@ -185,6 +209,7 @@ async function journey(browser, engine, width, height) {
       }
     })
     console.log(engine, width, 'mean RGB differences', JSON.stringify(result))
+    assert.equal(lit, 0, 'The tree must vanish before the doors appear')
     assert.ok(whiteFraction < .3, 'The opening reveals the room without a white flash')
     for (const frame of [loading, after, start, opening]) {
       for (const k of ['x', 'y', 'width', 'height'])

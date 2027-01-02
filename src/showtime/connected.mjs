@@ -557,6 +557,7 @@ export function connected(root, project, options = {}) {
   function refresh() {
     if (dead) return
     const width = root.clientWidth
+    const count = report?.controls.length
     measuredWidth = width
     frame = activeFrame(width)
     const scale = width / frame.width
@@ -571,6 +572,7 @@ export function connected(root, project, options = {}) {
     )
     const fallback = options.mode !== 'presentation' && report.fallbackReasons.length > 0
     report.fallback = fallback
+    let resized = count !== report.controls.length
     const focus = canvas.contains(document.activeElement) ? document.activeElement.dataset.key : null
     root.toggleAttribute('data-directory', fallback)
     paired?.prepare(report)
@@ -728,6 +730,21 @@ export function connected(root, project, options = {}) {
       }
       if (button) {
         const b = node.button
+        // offsetWidth ignores the drawing's scale, padding and layer transforms.
+        // The directory uses ordinary, untransformed button boxes instead.
+        const size = fallback ? null : l.targetSize * scale
+        const target = Symbol.for('playroom.targetSize')
+        if (b[target]?.size !== size) resized = true
+        // Fit probes can temporarily narrow a parent. Project widths within
+        // this frame only. A different frame has a different aspect ratio.
+        b[target] = {
+          size,
+          measure() {
+            const trial = root.clientWidth
+            if (trial === width) return size
+            return !fallback && activeFrame(trial) === frame ? l.targetSize * trial / frame.width : 0
+          },
+        }
         b.setAttribute('aria-label', l.label)
         if (command) {
           b.removeAttribute('aria-pressed')
@@ -776,6 +793,7 @@ export function connected(root, project, options = {}) {
       )?.focus({ preventScroll: true })
     paired?.place(report, overlaps)
     if (options.debug && width) diagnostics = diagnose(report, width, options.debug, diagnostics)
+    if (resized) root.dispatchEvent(new CustomEvent('pr:layout', { detail: report }))
     options.change?.(report)
   }
   function select(key) {
@@ -791,9 +809,11 @@ export function connected(root, project, options = {}) {
       if (root.clientWidth !== measuredWidth) refresh()
     })
   })
+  canvas.addEventListener('pr:measure', resize)
   function destroy() {
     if (dead) return
     dead = true
+    canvas.removeEventListener('pr:measure', resize)
     observer.disconnect()
     stopResize?.()
     if (media) media.removeEventListener('change', resize)

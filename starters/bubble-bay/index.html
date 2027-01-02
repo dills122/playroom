@@ -82,7 +82,7 @@ npm install astro@7.5.3</code></pre>
         <section data-step="place" hidden>
           <h2 class="pr-heading">Place the first porthole</h2>
           <p>Keep Astro running. Open a second terminal in <code>bubble-bay</code> and install Playroom.</p>
-          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.26.0</a> as <code>playroom-theme.tgz</code> in <code>bubble-bay</code>. This is the same package included in the finished project.</p>
+          <p>Save <a href="../playroom-theme.tgz" download>Playroom 0.27.0</a> as <code>playroom-theme.tgz</code> in <code>bubble-bay</code>. This is the same package included in the finished project.</p>
           <pre data-snippet="bash"><code>npm install ./playroom-theme.tgz</code></pre>
           <h3>Draw on a grid</h3>
           <p>Imagine a sheet 800 units wide and 520 high. The top left is <code>(0, 0)</code>. A button’s <code>x</code> and <code>y</code> mark its <em>center</em>. The browser scales the whole sheet to fit.</p>
@@ -90,7 +90,7 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="javascript" data-part="map"></pre>
           <p>Every layer has a unique <code>key</code>. Its <code>label</code> is the name visitors hear or read. The <code>parameter</code> names a slider we’ll add in step 5.</p>
           <h3>Give the map a home</h3>
-          <p>Replace <code>src/pages/index.astro</code> with this version. The three stylesheets supply the theme, Web Components and drawing rules.</p>
+          <p>Replace <code>src/pages/index.astro</code> with this version. The four stylesheets supply the theme, Web Components, drawing rules and the screen fitting we’ll use in the last step. Keep them in this order so the theme loads first.</p>
           <pre data-snippet="html" data-part="page"></pre>
           <p>Astro builds the page above the script. In the browser, <code>bindScene</code> gives the drawing to the element with <code>id="bay"</code>. Then <code>defineConnected()</code> registers the map. <code>activate</code> tells the page which button you chose.</p>
           <p class="check"><strong>Try it</strong> Drag the two coordinate sliders under the preview. The project code above changes too. Click Reef or press Enter on it. You should see “You chose Reef.” Each step starts at the example coordinates, so copy any changes you want to keep.</p>
@@ -145,7 +145,7 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="javascript" data-part="project"></pre>
           <p>The <code>breakpoint: 460</code> in the page uses the width available to the map. Below 460 pixels, the tall frame takes over. If controls become too small or overlap, Playroom switches to a list of buttons.</p>
           <h3>3. Plug in the dial</h3>
-          <p>In <code>src/pages/index.astro</code>, add this import next to the three stylesheet imports, between the dashes. Keep the same import in the browser script. Astro and the browser each need the data.</p>
+          <p>In <code>src/pages/index.astro</code>, add this import after the four stylesheets, between the dashes. Keep the same project import in the browser script. Astro and the browser each need the data.</p>
           <pre data-snippet="javascript" data-part="data"></pre>
           <p>Put this label after <code>&lt;/pr-connected&gt;</code> and before the output. Astro reads the dial’s name and starting position from the drawing, so an edit in Layout Lab updates both the slider and the map.</p>
           <pre data-snippet="html" data-part="dial"></pre>
@@ -171,6 +171,7 @@ npm install astro@7.5.3</code></pre>
           <pre data-snippet="html" data-part="progress"></pre>
           <p>Replace the whole <code>&lt;script&gt;</code> block. Worlds finds your dialogs. Passing it to <code>bindScene</code> lets each button open its matching note and update the counter. The <code>data-pr-close</code> button takes you back to the map.</p>
           <pre data-snippet="html" data-part="script"></pre>
+          <p><code>whenReady</code> waits until the chart has real buttons to measure. Then <code>fitScreen</code> fits the page to a short window. If shrinking would take a button below 44 pixels, the page can scroll instead. Playroom checks again when a porthole changes size.</p>
           <p class="check"><strong>Take a dive</strong> Open Reef twice. You should see one visit. Try Escape, then Tab to another porthole and press Enter. Change Current, try the phone view and find all four notes.</p>
           <h3>Bonus · Pip’s crew log</h3>
           <p><a class="pr-button" href="preview/crew/" target="_blank" rel="noopener">Open the crew log ↗</a></p>

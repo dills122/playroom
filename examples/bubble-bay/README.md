@@ -6,6 +6,10 @@ Build a sea chart with Playroom Connected, Astro and four dive notes. Start with
 - [The project](src/map.js) places the submarine, four buttons and their cables. Change the first Reef coordinate in the wide frame and save. Try turning the Current dial. The hose follows the button.
 - [The drawing kit](src/art.js) supplies SVG fragments. Keep the keys when changing artwork or adjust the matching entries in the drawing kit.
 
+## Test the chart at different sizes
+
+Shorten the window, then switch to portrait. The chart uses `fitScreen(document.body, { smart: true, maxScale: 1 })` after the map is ready. Playroom fits the page while the smallest target stays at least 44 CSS pixels across. Below the limit the page scrolls. Changing the size of a porthole with `map.controller.update(project)` automatically rechecks that limit, even when the map itself stays the same size.
+
 ## Bonus chapter · Pip’s crew log
 
 Open **Pip’s crew log** from the main chart or go to `/crew/`. Choose Cave on the map, turn the page to Reef, press Escape, then choose Reef in the stamp book. You should have two stamps.

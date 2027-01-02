@@ -20,7 +20,7 @@ Catherine’s quarterly report looks suspicious. Open the flip chart, safe and r
 
 Open `index.html` in a checkout or serve the repository root. For changes to the authored modules, run `npm ci` and `npm run build` at the repository root. The committed `app.js` bundle lets the gallery preview work over HTTP and from disk. The same imports work in a bundler using the published `playroom-theme` package. Load its `playroom.css`, `connected.css`, `composition.css` and `elements.css` stylesheets and configure the bundler to load MP3s as data URLs and WebVTT files as text.
 
-This example uses Playroom 0.26.0. The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
+This example uses Playroom 0.27.0. The site build uses the repository’s own package exports and shared stylesheets. Run `npm run test:pages` to check the gallery integration. Refresh the card with `node scripts/gallery-previews.cjs lady-international` using Playwright Chromium and cwebp.
 
 ## Credits
 

@@ -71,7 +71,8 @@ const hatches = window.Playroom?.coordinateMotion?.(find('.paper'), {
 function drive(single, sweep) {
   const online = document.documentElement.classList.contains('online');
   const open = door => interior || door.dataset.door === single;
-  if (hatches) hatches.update(open, { stagger: sweep ? 83 : 0, instant: !online || !Transit.animating() });
+  // Give each latch its own beat while keeping a six-room sweep at 835 ms.
+  if (hatches) hatches.update(open, { stagger: sweep ? 95 : 0, instant: !online || !Transit.animating() });
   else for (const door of doors) door.classList.toggle('open', open(door));
   if (online) Transit.snap();
 }
